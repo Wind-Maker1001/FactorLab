@@ -47,7 +47,7 @@
       "shared_inventory_online": "BLOCKED_RISK_CONSTRAINT",
       "capital_reinitialized": false,
       "resource_sample": {"owner_pss_kib": 55110, "owner_rss_kib": 62808, "owner_swap_kib": 11668, "owner_vmhwm_kib": 75348, "cgroup_memory_peak_bytes": 108863488, "cgroup_swap_bytes": 27987968, "cgroup_cpu_nanoseconds": 42832824000, "worker_peak_recorded": false, "worker_child_cumulative_maxrss_kib": 76392, "worker_decision_seconds_range": [0.166556, 0.321455], "post_quote_owner_pss_kib": 62890, "post_quote_owner_swap_kib": 0, "post_quote_cgroup_memory_peak_bytes": 99663872, "post_quote_cgroup_cpu_nanoseconds": 2928503000},
-      "latest_main_integration": {"revision": "2ec56b0fe0d04aca60f5e02c409648200b45df75", "pr": 280, "status": "MERGE_REGRESSION_IN_PROGRESS", "capital_and_admission_tests": {"passed": 80, "seconds": 42.32}, "recovery_and_policy_replay_tests": {"passed": 35, "seconds": 71.05}}
+      "latest_main_integration": {"revision": "2ec56b0fe0d04aca60f5e02c409648200b45df75", "pr": 280, "status": "REGRESSION_PASSED", "real_interpreter_rerun": {"passed": 5, "deselected": 23, "seconds": 1204.82}, "initial_real_interpreter_run": {"passed": 23, "failed": 5, "seconds": 1048.20, "failure": "test probe NameError corrected"}, "final_quote_and_policy_tests": {"passed": 64, "seconds": 3.98}, "capital_and_admission_tests": {"passed": 80, "seconds": 42.32}, "recovery_and_policy_replay_tests": {"passed": 35, "seconds": 71.05}}
     },
     {
       "id": "trusted-ci-exact-policy-proof-repair",
