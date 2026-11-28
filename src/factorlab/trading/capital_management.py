@@ -146,6 +146,9 @@ def reduce_capital_event(db, event):
                    (account, event['strategy_id'], event['observed_at']))
         return
     if kind == 'CAPITAL_ACCOUNT_CONFIGURED':
+        for symbol in event.get('explicit_symbols', ()):
+            db.execute('INSERT OR IGNORE INTO capital_explicit_symbol_limits VALUES (?,?)',
+                       (account, symbol))
         db.execute('INSERT INTO capital_accounts (account,currency,budget,fee_rate,mode) '
                    'VALUES (?,?,?,?,?) ON CONFLICT(account) DO UPDATE SET mode=excluded.mode',
                    (account, event['currency'], event['budget'], event['fee_rate'], event['mode']))

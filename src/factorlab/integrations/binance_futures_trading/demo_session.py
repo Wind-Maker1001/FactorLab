@@ -167,6 +167,11 @@ class DemoSession:
         if shared is not None:
             allocation = decode(json.loads(shared))
             limits = replace(limits, account_budget=allocation['grid_budget'] + allocation['portfolio_budget'])
+        from .demo_fresh_capital import SOURCE_KEY
+        fresh = controller_store.event_payload(SOURCE_KEY)
+        if fresh is not None:
+            from factorlab.trading.control import RiskLimits
+            limits = RiskLimits(**decode(json.loads(fresh))['declaration']['risk_limits'])
         self.gateway = DemoExecutionGateway(self.adapter, observation, instruments,
             {'USDT': balance}, leverage=leverage, max_leverage=leverage)
         self.controller = TradingController(self.gateway, controller_store, clock=self._now, limits=limits)
@@ -238,6 +243,9 @@ class DemoSession:
                 raise SafetyBlocked('STALE_QUOTE at Demo dispatch')
         client_id = params.get('newClientOrderId', params.get('origClientOrderId'))
         key = client_id if client_id is not None else ('configuration', params['symbol'])
+        from .demo_fresh_capital import legacy_disabled
+        if legacy_disabled(self) and key not in self._instance_guards:
+            raise SafetyBlocked('reset cycle permits only V2 instance execution')
         self._instance_guards.get(key, self._write_guard)(method, params, plan)
 
     def _observe_response(self, request, response):

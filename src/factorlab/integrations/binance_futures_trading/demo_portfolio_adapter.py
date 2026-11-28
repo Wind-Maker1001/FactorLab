@@ -15,7 +15,8 @@ class DemoPortfolioAdapter:
     account-wide dispatch and exit budgets remain owned by DemoRuntime.
     """
 
-    def __init__(self, session, *, capability):
+    def __init__(self, session, *, capability, funding_since=None):
+        self.funding_since = funding_since
         self.session = session
         self.capability = capability
         self.owners = DemoAllocations(session.controller)
@@ -27,10 +28,17 @@ class DemoPortfolioAdapter:
         return self.session.adapter.risk_account(account)
 
     def funding_events(self):
-        return self.session.adapter.funding_events()
+        events = self.session.adapter.funding_events()
+        if self.funding_since is None:
+            return events
+        return tuple(event for event in events if event.event_time >= self.funding_since)
 
     def funding_coverage(self):
-        return self.session.adapter.funding_coverage()
+        coverage = self.session.adapter.funding_coverage()
+        if coverage is None or self.funding_since is None:
+            return coverage
+        return dict(coverage, complete=coverage['complete'] and
+            coverage['covered_from_ms'] <= int(self.funding_since.timestamp() * 1000))
 
     def margin_facts(self):
         return self.session.adapter.read_facts(sync_funding=True)

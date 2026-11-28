@@ -545,7 +545,7 @@ class PortfolioExecutor:
         if event_writer is not None:
             event_writer.resume()
         value = dict(allocation_id=allocation_id, capital=capital, initial_cash=initial_cash)
-        with self.store.transaction():
+        with (nullcontext() if self.store.db.in_transaction else self.store.transaction()):
             previous = self.store.allocation_basis(account_id, strategy_id)
             if previous is not None:
                 if previous != value:

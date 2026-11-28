@@ -1,0 +1,35 @@
+{
+  "cycle_id": "reset-20261128",
+  "status": "RESET_OFFICIAL_ROUND_TRIPS_AND_RESTART_RECONCILED",
+  "official_observed_at": "2026-11-28T17:37:55.461978+00:00",
+  "official_wallet_usdt": "4999.99065091",
+  "official_available_usdt": "4999.99065091",
+  "official_positions": [],
+  "official_open_orders": [],
+  "unknown_orders": 0,
+  "restart_requests": {"GET": 38, "POST": 0, "DELETE": 0},
+  "orders": [
+    {"symbol": "DOGEUSDT", "side": "BUY", "quantity": "106", "status": "FILLED", "client_order_id": "di3228f3ef7b6ba0686b5c322c6f08a6", "official_order_id": "2400129203", "average_fill_price": "0.056480", "filled_notional_usdt": "5.986880", "fee_usdt": "0.00239475", "reduce_only": false},
+    {"symbol": "XRPUSDT", "side": "BUY", "quantity": "6.3", "status": "FILLED", "client_order_id": "di71d683298629c7be14414bc6588316", "official_order_id": "3552217111", "average_fill_price": "0.9384", "filled_notional_usdt": "5.91192", "fee_usdt": "0.00236476", "reduce_only": false},
+    {"symbol": "DOGEUSDT", "side": "SELL", "quantity": "106", "status": "FILLED", "client_order_id": "difd494835692911824b8086b7c86795", "official_order_id": "2400135618", "average_fill_price": "0.056440", "filled_notional_usdt": "5.982640", "fee_usdt": "0.00239305", "reduce_only": true},
+    {"symbol": "XRPUSDT", "side": "SELL", "quantity": "6.3", "status": "FILLED", "client_order_id": "did1696af0a82fc59197185923ce685d", "official_order_id": "3552218942", "average_fill_price": "0.9391", "filled_notional_usdt": "5.91633", "fee_usdt": "0.00236653", "reduce_only": true}
+  ],
+  "instances": [
+    {"instance_id": "p10-12-binance-one-reset-20261128", "capital_usdt": "10", "cash_usdt": "9.99097220", "net_pnl_usdt": "-0.00902780", "claimed_quantity": "0", "reserved_cash_usdt": "0"},
+    {"instance_id": "p10-12-binance-two-reset-20261128", "capital_usdt": "10", "cash_usdt": "9.99967871", "net_pnl_usdt": "-0.00032129", "claimed_quantity": "0", "reserved_cash_usdt": "0"}
+  ],
+  "total_cash_usdt": "19.99065091",
+  "total_fees_usdt": "0.00951909",
+  "gross_trading_pnl_usdt": "0.00017000",
+  "net_pnl_usdt": "-0.00934909",
+  "wallet_delta_from_t0_usdt": "-0.00934909",
+  "active_public_orders": 0,
+  "initialization_replayed_without_duplicate_capital": true,
+  "runtime_admission": "EXACT_DEMO_ACCOUNT_MARGIN_SCOPE",
+  "historical_capital_migration": "HISTORICAL_MIGRATION_NOT_REQUIRED",
+  "historical_migration_succeeded": false,
+  "restored_service": {"state": "active/running", "health": "RUNNING", "account_recovered": true, "observer": "disabled", "cpu_quota": "100%", "memory_max_bytes": 402653184},
+  "bounded_run": {"exit_status": 0, "memory_peak_bytes": 69353472, "cpu_time_ns": 14348228000},
+  "host": {"vcpus": 2, "memory_bytes": 930168832},
+  "alpaca_service": "active"
+}

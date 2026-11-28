@@ -103,6 +103,9 @@ class CapitalPolicy:
             CREATE TABLE IF NOT EXISTS capital_symbol_limits (
                 account TEXT NOT NULL, symbol TEXT NOT NULL, max_exposure TEXT NOT NULL,
                 PRIMARY KEY(account,symbol));
+            CREATE TABLE IF NOT EXISTS capital_explicit_symbol_limits (
+                account TEXT NOT NULL, symbol TEXT NOT NULL,
+                PRIMARY KEY(account,symbol));
             CREATE TABLE IF NOT EXISTS capital_instances (
                 account TEXT NOT NULL, strategy TEXT NOT NULL, instance TEXT NOT NULL,
                 allocation TEXT NOT NULL, logical_strategy TEXT NOT NULL,
@@ -128,7 +131,7 @@ class CapitalPolicy:
                                  'FROM capital_symbols_exclusive')
                 store.db.execute('DROP TABLE capital_symbols_exclusive')
             for account, symbol, owner in store.db.execute('SELECT account,symbol,strategy FROM capital_symbols').fetchall():
-                self._tighten_symbol_limit(account, symbol, self.limits(account, owner, original=True).max_instrument_exposure)
+                self._apply_owner_symbol_limit(account, owner, symbol)
 
     def is_configured(self, account_id):
         return self.store.db.execute('SELECT 1 FROM capital_accounts WHERE account=?',
@@ -142,15 +145,20 @@ class CapitalPolicy:
             raise KeyError(account_id)
         return CapitalPolicyMode(row[0])
 
-    def configure(self, *, account_id, currency, budget, fee_rate, mode=None,
+    def configure(self, *, account_id, currency, budget, fee_rate, mode=None, symbol_limits=None,
                   event_writer=None, event_id=None):
+        """Configure immutable funding and independently specified aggregate ceilings.
+
+        Explicit aggregate ceilings may only tighten and retain independent
+        instance limits. Omitted symbols preserve their existing policy.
+        """
         decimal_value(budget, 'account capital budget', positive=True)
         decimal_value(fee_rate, 'fee reservation rate')
         if not account_id or not currency:
             raise ValueError('account and currency required')
         if event_writer is not None:
             event_writer.resume()
-        with self.store.transaction():
+        with (nullcontext() if self.store.db.in_transaction else self.store.transaction()):
             previous = self.store.db.execute(
                 'SELECT currency,budget,fee_rate FROM capital_accounts WHERE account=?', (account_id,)).fetchone()
             selected = (self.mode(account_id) if previous is not None else CapitalPolicyMode.EXCLUSIVE
@@ -163,18 +171,26 @@ class CapitalPolicy:
                 raise ValueError('existing allocations exceed account capital budget')
             if previous is None or selected != self.mode(account_id):
                 self._validate_mode(account_id, selected, changing=previous is not None)
-            existing = set(self.store.db.execute('SELECT symbol,strategy FROM portfolio_claims WHERE account=?', (account_id,)))
-            existing.update((order['record'].snapshot.intent.instrument_id, owner) for owner, order in self._orders(account_id))
+            explicit = dict(self.store.db.execute('SELECT symbol,1 FROM capital_explicit_symbol_limits '
+                'WHERE account=?', (account_id,)))
             ceilings = {}
-            for symbol, owner in sorted(existing):
-                limit = self.limits(account_id, owner, original=True).max_instrument_exposure
-                row = self.store.db.execute(
-                    'SELECT max_exposure FROM capital_symbol_limits WHERE account=? AND symbol=?',
-                    (account_id, symbol)).fetchone()
-                if row is not None:
-                    limit = min(limit, Decimal(row[0]))
+            for symbol, limit in ({} if symbol_limits is None else symbol_limits).items():
+                decimal_value(limit, 'aggregate symbol exposure limit')
+                if not symbol or limit > budget:
+                    raise ValueError('aggregate symbol limit requires a symbol and cannot exceed account budget')
+                row = self.store.db.execute('SELECT max_exposure FROM capital_symbol_limits '
+                    'WHERE account=? AND symbol=?', (account_id, symbol)).fetchone()
+                if row is not None and limit > Decimal(row[0]):
+                    raise ValueError('symbol limit cannot increase the existing risk boundary')
+                ceilings[symbol] = limit
+            new_explicit = sorted(set(ceilings) - set(explicit))
+            explicit.update(dict.fromkeys(ceilings, 1))
+            for symbol, owner in sorted(self._ownership(account_id, self._orders(account_id))):
+                if symbol in explicit:
+                    continue
+                limit = self._owner_symbol_ceiling(account_id, owner, symbol)
                 ceilings[symbol] = min(ceilings.get(symbol, limit), limit)
-            changed = previous is None or selected != self.mode(account_id)
+            changed = previous is None or selected != self.mode(account_id) or bool(new_explicit)
             changed |= any((row := self.store.db.execute(
                 'SELECT max_exposure FROM capital_symbol_limits WHERE account=? AND symbol=?',
                 (account_id, symbol)).fetchone()) is None or Decimal(row[0]) != limit
@@ -192,10 +208,14 @@ class CapitalPolicy:
                                           (selected.value, account_id))
                 for symbol, limit in ceilings.items():
                     self._tighten_symbol_limit(account_id, symbol, limit)
+                for symbol in new_explicit:
+                    self.store.db.execute('INSERT INTO capital_explicit_symbol_limits VALUES (?,?)',
+                                          (account_id, symbol))
                 return
             event = dict(event_id=event_id or str(uuid4()), targets=['portfolio'],
                          kind='CAPITAL_ACCOUNT_CONFIGURED', account_id=account_id,
                          currency=currency, budget=str(budget), fee_rate=str(fee_rate), mode=selected.value,
+                         explicit_symbols=new_explicit,
                          ceilings=[dict(symbol=symbol, limit=str(limit)) for symbol, limit in ceilings.items()])
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
@@ -205,16 +225,21 @@ class CapitalPolicy:
                 'WHERE p.account=?', (account_id,)):
             yield owner, decode(json.loads(payload))
 
-    def _validate_mode(self, account_id, mode, *, changing):
+    def _ownership(self, account_id, orders):
         from .contracts import TERMINAL
         claims = {(symbol, owner) for symbol, owner, quantity in self.store.db.execute(
             'SELECT symbol,strategy,quantity FROM portfolio_claims WHERE account=?', (account_id,))
                   if Decimal(quantity)}
         claims.update(self.store.db.execute('SELECT symbol,strategy FROM capital_symbols WHERE account=?',
                                            (account_id,)))
-        orders = tuple(self._orders(account_id))
         claims.update((order['record'].snapshot.intent.instrument_id, owner) for owner, order in orders
                       if order['record'].snapshot.status not in TERMINAL or order['uncertain'])
+        return claims
+
+    def _validate_mode(self, account_id, mode, *, changing):
+        from .contracts import TERMINAL
+        orders = tuple(self._orders(account_id))
+        claims = self._ownership(account_id, orders)
         owners = {}
         for symbol, owner in claims:
             owners.setdefault(symbol, set()).add(owner)
@@ -336,15 +361,12 @@ class CapitalPolicy:
                 self.store.db.execute('INSERT INTO capital_limits VALUES (?,?,?,?,?)',
                                       (account_id, strategy_id, *map(str, value)))
                 for symbol in symbols:
-                    self._tighten_symbol_limit(account_id, symbol, limits.max_instrument_exposure)
+                    self._apply_owner_symbol_limit(account_id, strategy_id, symbol)
                 return
             ceilings = []
             for symbol in symbols:
-                row = self.store.db.execute(
-                    'SELECT max_exposure FROM capital_symbol_limits WHERE account=? AND symbol=?',
-                    (account_id, symbol)).fetchone()
-                ceiling = (limits.max_instrument_exposure if row is None
-                           else min(Decimal(row[0]), limits.max_instrument_exposure))
+                ceiling = self._owner_symbol_ceiling(account_id, strategy_id, symbol,
+                    maximum=limits.max_instrument_exposure)
                 ceilings.append(dict(symbol=symbol, limit=str(ceiling)))
             event = dict(event_id=event_id or str(uuid4()), targets=['portfolio'],
                          kind='CAPITAL_INSTANCE_LIMITS_INITIALIZED', account_id=account_id,
@@ -514,6 +536,21 @@ class CapitalPolicy:
             raise KeyError((account_id, symbol))
         return Decimal(row[0])
 
+    def _owner_symbol_ceiling(self, account_id, strategy_id, symbol, *, maximum=None):
+        explicit = self.store.db.execute('SELECT 1 FROM capital_explicit_symbol_limits '
+            'WHERE account=? AND symbol=?', (account_id, symbol)).fetchone()
+        row = self.store.db.execute('SELECT max_exposure FROM capital_symbol_limits '
+            'WHERE account=? AND symbol=?', (account_id, symbol)).fetchone()
+        if explicit is not None:
+            return Decimal(row[0])
+        limit = (self.limits(account_id, strategy_id, original=True).max_instrument_exposure
+                 if maximum is None else maximum)
+        return limit if row is None else min(limit, Decimal(row[0]))
+
+    def _apply_owner_symbol_limit(self, account_id, strategy_id, symbol):
+        self._tighten_symbol_limit(account_id, symbol,
+            self._owner_symbol_ceiling(account_id, strategy_id, symbol))
+
     def _tighten_symbol_limit(self, account_id, symbol, limit):
         row = self.store.db.execute('SELECT max_exposure FROM capital_symbol_limits '
                                     'WHERE account=? AND symbol=?', (account_id, symbol)).fetchone()
@@ -551,11 +588,7 @@ class CapitalPolicy:
         if not symbol:
             raise ValueError('symbol required')
         self.validate_shared_symbol(account_id, strategy_id, symbol)
-        limit = self.limits(account_id, strategy_id, original=True).max_instrument_exposure
-        row = self.store.db.execute(
-            'SELECT max_exposure FROM capital_symbol_limits WHERE account=? AND symbol=?',
-            (account_id, symbol)).fetchone()
-        return dict(symbol=symbol, limit=str(limit if row is None else min(limit, Decimal(row[0]))))
+        return dict(symbol=symbol, limit=str(self._owner_symbol_ceiling(account_id, strategy_id, symbol)))
 
     def claim(self, account_id, strategy_id, symbol, *, event_writer=None, event_id=None):
         """Register a funded instance; writer-backed calls retain account ownership."""
@@ -630,11 +663,8 @@ class CapitalPolicy:
                 raise ValueError(f'position ownership conflict: {symbol}')
             if self.mode(account_id) == CapitalPolicyMode.SHARED_SAME_DIRECTION:
                 self._same_direction(account_id, symbol)
-            limit = self.limits(account_id, to_strategy, original=True).max_instrument_exposure
-            row = self.store.db.execute(
-                'SELECT max_exposure FROM capital_symbol_limits WHERE account=? AND symbol=?',
-                (account_id, symbol)).fetchone()
-            ceilings.append(dict(symbol=symbol, limit=str(limit if row is None else min(limit, Decimal(row[0])))))
+            ceilings.append(dict(symbol=symbol,
+                limit=str(self._owner_symbol_ceiling(account_id, to_strategy, symbol))))
         return ceilings
 
     def transfer_flat_ownership(self, account_id, from_strategy, to_strategy, symbols):

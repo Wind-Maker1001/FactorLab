@@ -6,6 +6,19 @@ import pytest
 from factorlab.strategies.runtime_migration import require_compatible, require_drained, _PROBE
 
 
+def test_probe_simulation_context_is_explicit(monkeypatch):
+    from factorlab.strategies.runtime_migration import probe
+    calls = []
+    def output(args, **kwargs):
+        calls.append(args)
+        return '{}'
+    monkeypatch.setattr('factorlab.strategies.runtime_migration.subprocess.check_output', output)
+    assert probe('python', 'package') == {}
+    assert probe('python', 'package', demo_validation=True) == {}
+    assert calls[0][-1] == 'default'
+    assert calls[1][-1] == 'demo'
+
+
 def ast_identity(tree):
     import ast
     import json
@@ -324,7 +337,9 @@ def paired_release_interpreters(tmp_path_factory):
     baselines = []
     for revision in ('47e58d9044e27dc47fc140f87b48b73531db6d3f',
                      '80d22fa23b2bedd557684dd4db9559e6180ffb9e',
-                     '2e02729157b1e6a9c277506533d1af1fc1a6a1a0'):
+                     '2e02729157b1e6a9c277506533d1af1fc1a6a1a0',
+                     'e9791e129fb9e0de8a489d17691e959023849e21',
+                     'e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14'):
         baseline = workspace / revision
         baseline.mkdir()
         archive = subprocess.check_output(['git', '-C', str(root), 'archive', revision, 'src'])
@@ -358,9 +373,15 @@ def paired_release_interpreters(tmp_path_factory):
                 os.link(source, target)
             except OSError:
                 shutil.copyfile(source, target)
+    reviewed_capital = workspace / 'reviewed-capital'
+    shutil.copytree(baselines[4], reviewed_capital)
+    (reviewed_capital / 'factorlab/trading/capital.py').write_bytes(subprocess.check_output(
+        ['git', 'show', 'dcff4f4:src/factorlab/trading/capital.py'], cwd=root))
     interpreters = []
     for label, sources in (('previous', baselines[0]), ('production', baselines[1]),
-                           ('announcements', baselines[2]), ('replacement', SOURCE_ROOT)):
+                           ('announcements', baselines[2]), ('reliability', baselines[3]),
+                           ('policy', baselines[4]), ('capital-policy', reviewed_capital),
+                           ('replacement', SOURCE_ROOT)):
         env = workspace / label
         venv.EnvBuilder(with_pip=False).create(env)
         python = env / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
@@ -378,7 +399,6 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
     from dataclasses import asdict
     from pathlib import Path
     from factorlab.strategies.package import build_package, install_package
-    from factorlab.strategies.runtime_migration import probe
     from factorlab.strategies.loader import SOURCE_ROOT
     root = SOURCE_ROOT.parent
     workspace, interpreters = paired_release_interpreters
@@ -423,18 +443,41 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
         manifest = build_blend_strategy_package(variant=variant, account_id='paper', capital='100',
             model_artifact=artifact, code_commit='a' * 40, destination=archive, evidence={'offline': True})
     release, _ = install_package(archive, tmp_path / 'releases')
-    previous, production, announcements, replacement = [probe(python, release) for python in interpreters]
-    for baseline in (previous, production, announcements):
+    from test_p10_12_policy_admission import migration
+    probes = [migration.policy_probe(python, release) for python in interpreters]
+    previous, production, announcements, reliability, policy, capital_policy, replacement = [result for result, _ in probes]
+    for baseline in (previous, production):
         assert baseline['binding']['runtime_sha256'] != replacement['binding']['runtime_sha256']
         with pytest.raises(ValueError, match='sources'):
             require_compatible(baseline, replacement, manifest)
+    require_compatible(announcements, reliability, manifest)
+    require_compatible(reliability, announcements, manifest)
+    for baseline in (announcements, reliability):
+        with pytest.raises(ValueError, match='sources'):
+            require_compatible(baseline, replacement, manifest)
+    if variant == 'v69':
+        receipt = migration.require_policy_transition(
+            reliability, policy, manifest, probes[3][1], probes[4][1])
+        assert receipt['kind'] == 'HOST_POLICY_CHANGE'
+        current_receipt = migration.require_policy_transition(
+            reliability, capital_policy, manifest, probes[3][1], probes[5][1])
+        assert current_receipt['kind'] == 'HOST_POLICY_CHANGE'
+        assert current_receipt['source_pairs'] != receipt['source_pairs']
+        with pytest.raises(ValueError):
+            migration.require_policy_transition(
+                reliability, replacement, manifest, probes[3][1], probes[6][1])
+        for label, target in (('historical', policy), ('capital-policy', capital_policy)):
+            directory = tmp_path / label
+            directory.mkdir()
+            _assert_admitted_runtime_chain(directory, manifest, production['binding'],
+                reliability['binding'], target['binding'])
     # Economic changes use a new qualified package, never a same-package receipt.
     import subprocess
     revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     upgraded_manifest = build_package(release, dict(manifest, code_commit=revision),
                                      tmp_path / 'upgraded.zip')
     upgraded_release, _ = install_package(tmp_path / 'upgraded.zip', tmp_path / 'releases')
-    upgraded = probe(interpreters[-1], upgraded_release)
+    upgraded, _ = migration.policy_probe(interpreters[-1], upgraded_release)
     assert upgraded['manifest'] == upgraded_manifest
     assert upgraded['binding']['package_id'] != announcements['binding']['package_id']
     with pytest.raises(ValueError, match='installed package|identity'):

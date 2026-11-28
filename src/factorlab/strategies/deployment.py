@@ -64,8 +64,10 @@ def reduce_deployment_decision(db, event):
 
 
 class DeploymentStore:
-    def __init__(self, path, *, instance_id=LEGACY, qualify=None, event_writer_factory=None):
+    def __init__(self, path, *, instance_id=LEGACY, qualify=None, demo_validation=False,
+                 event_writer_factory=None):
         self.path, self.instance_id, self.qualify = path, instance_id, qualify
+        self.demo_validation = demo_validation
         self.event_writer_factory = event_writer_factory
         self._controller_lock = Lock()
         self.db = sqlite3.connect(path, timeout=10)
@@ -259,6 +261,7 @@ class DeploymentStore:
         if self.path == ':memory:':
             raise ValueError('instance views require a persistent database')
         return type(self)(self.path, instance_id=instance_id, qualify=self.qualify,
+                          demo_validation=self.demo_validation,
                           event_writer_factory=self.event_writer_factory)
 
     def instances(self):
@@ -332,6 +335,9 @@ class DeploymentStore:
 
     def request(self, manifest, candidate, *, mode='hot', boot='unknown'):
         validate_manifest(manifest, qualify=self.qualify)
+        if (candidate.get('schema') == 'FACTORLAB_DEMO_VALIDATION_V2'
+                or manifest.get('validation_scope') == 'DEMO_ONLY') and not self.demo_validation:
+            raise ValueError('Demo validation requires a simulation deployment owner')
         selection = candidate_package(candidate, manifest)
         if self.legacy != (manifest['interface'] != V2):
             raise ValueError('V2 requires a registered nonlegacy instance')

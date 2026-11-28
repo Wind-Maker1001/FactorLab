@@ -567,17 +567,19 @@ class LoadedStrategy:
             runtime_sha256=runtime_identity())
 
     @classmethod
-    def from_strategy_package(cls, release_dir, manifest=None, *, trusted=False, timeout=15, qualify=None):
+    def from_strategy_package(cls, release_dir, manifest=None, *, trusted=False, timeout=15, qualify=None,
+                              demo_validation=False):
         """Load a verified S03 StrategyPackage using the S01 isolated worker process."""
         if trusted is not True:
             raise ValueError('explicit trusted=True is required for Python strategy code')
         try:
-            return cls._from_strategy_package(release_dir, manifest, timeout=timeout, qualify=qualify)
+            return cls._from_strategy_package(release_dir, manifest, timeout=timeout, qualify=qualify,
+                                             demo_validation=demo_validation)
         except (OSError, ValueError, TypeError, KeyError, ArithmeticError) as error:
             raise StrategyPackageError(str(error)) from error
 
     @classmethod
-    def _from_strategy_package(cls, release_dir, manifest, *, timeout, qualify):
+    def _from_strategy_package(cls, release_dir, manifest, *, timeout, qualify, demo_validation):
         from .package import (
             digest,
             manifest_spec,
@@ -589,6 +591,8 @@ class LoadedStrategy:
         )
         root = Path(release_dir).resolve()
         installed, payload = read_package(root, qualify=qualify)
+        if installed.get('validation_scope') == 'DEMO_ONLY' and not demo_validation:
+            raise ValueError('Demo-only package requires a simulation execution owner')
         if manifest is not None:
             validate_manifest(manifest, qualify=qualify)
             if manifest != installed:

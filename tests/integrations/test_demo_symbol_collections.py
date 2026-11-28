@@ -61,9 +61,10 @@ def test_closed_bar_readers_are_independent_unsigned_and_owner_drained():
         def share_demo_clock(self, client):
             pass
         def demo_time(self, **kwargs):
-            return SimpleNamespace(lower_ms=120000, upper_ms=120000)
+            return SimpleNamespace(lower_ms=120000.75, upper_ms=120001.25)
         def request(self, method, path, params, *, signed):
             assert method == 'GET' and path == '/fapi/v1/klines' and not signed
+            assert all(type(params[key]) is int for key in ('startTime', 'endTime', 'limit'))
             self.telemetry.before_request('feed', method, path)
             threads.append(get_ident())
             if params['symbol'] == 'BTCUSDT':

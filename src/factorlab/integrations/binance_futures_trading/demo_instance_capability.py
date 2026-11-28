@@ -53,7 +53,8 @@ class DemoInstanceCapability:
             max_orders=authorization['total_orders'],
             max_open_orders=min(authorization['total_orders'],
                 int(session.symbol_context(intent.instrument_id).rules.filters['MAX_NUM_ORDERS']['limit'])),
-            max_seconds=seconds, max_loss=Decimal(authorization['max_loss']), max_margin=budget,
+            max_seconds=seconds, max_loss=Decimal(authorization['max_loss']),
+            max_margin=session.controller.limits.account_budget,
             expires_at=session._now() + timedelta(seconds=seconds),
             client_id_prefix=intent.client_order_id[:20], cleanup='CANCEL_KNOWN_THEN_STOP',
             recovery='GET_RECONCILE_NO_RESUBMIT')

@@ -40,6 +40,49 @@ def funded(path):
                                       allocation_id=owner + '-funded')
 
 
+def test_explicit_symbol_policy_survives_offsite_ack_loss_replay_and_instance_limits(tmp_path):
+    import sqlite3
+    from factorlab.trading.control import RiskLimits
+
+    path = tmp_path / 'source.db'
+    funded(path)
+    baseline = SnapshotPosition('paper', 'g1', 0, None)
+    with closing(BatchReceiver(tmp_path / 'offsite', stream='paper', generation='g1')) as receiver:
+        with closing(PortfolioStore(path)) as store, closing(sqlite3.connect(tmp_path / 'admission.db')) as journal:
+            domain = DomainReplay(store.db, reduce_capital_event, baseline=baseline)
+            with closing(sqlite3.connect(tmp_path / 'snapshot.db')) as snapshot:
+                store.db.backup(snapshot)
+            def lose_ack(payload):
+                receiver.accept(payload)
+                raise TimeoutError('lost explicit policy ACK')
+            admission = EventAdmission(journal, stream='paper', generation='g1', send=lose_ack)
+            writer = AccountEventWriter(admission, AccountReplay({'portfolio': domain}, baseline=baseline))
+            configuration = dict(account_id='paper', currency='USD', budget=D(1000), fee_rate=D(0),
+                mode='SHARED_SAME_DIRECTION', symbol_limits={'AAPL': D(900)})
+            with pytest.raises(TimeoutError):
+                store.capital_policy.configure(**configuration, event_writer=writer, event_id='explicit')
+            assert store.db.execute('SELECT 1 FROM capital_explicit_symbol_limits').fetchone() is None
+            def acknowledge(payload):
+                receiver.accept(payload)
+                return receiver.cursor()
+            admission.send = acknowledge
+            store.capital_policy.configure(**configuration, event_writer=writer, event_id='explicit')
+            store.capital_policy.claim('paper', 'A', 'AAPL', event_writer=writer, event_id='claim')
+            store.capital_policy.set_limits('paper', 'A', RiskLimits(D(50), D(60), D(200)),
+                event_writer=writer, event_id='limits')
+            assert store.capital_policy.symbol_limit('paper', 'AAPL') == D(900)
+            assert store.capital_policy.limits('paper', 'A').max_instrument_exposure == D(60)
+            with pytest.raises(ValueError, match='cannot increase'):
+                store.capital_policy.configure(**dict(configuration, symbol_limits={'AAPL': D(901)}),
+                    event_writer=writer)
+        with closing(PortfolioStore(tmp_path / 'snapshot.db')) as restored:
+            AccountReplay({'portfolio': DomainReplay(restored.db, reduce_capital_event, baseline=baseline)},
+                baseline=baseline).catch_up(receiver)
+            assert restored.capital_policy.symbol_limit('paper', 'AAPL') == D(900)
+            assert restored.db.execute('SELECT symbol FROM capital_explicit_symbol_limits').fetchall() == [('AAPL',)]
+            assert restored.capital_policy.limits('paper', 'A').max_instrument_exposure == D(60)
+
+
 def test_transfer_top_up_withdraw_and_retire_preserve_budget_identity_and_wallet(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
