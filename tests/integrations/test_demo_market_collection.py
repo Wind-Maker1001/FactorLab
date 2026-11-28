@@ -32,6 +32,49 @@ class Reader:
         return dict(symbol='NVDAUSDT', time=market, bidPrice='100', askPrice='101')
 
 
+@pytest.mark.parametrize('updated_lower,updated_upper,accepted', [
+    (1100, 1400, True), (990, 1290, False), (6100, 6400, False),
+])
+def test_ambiguous_future_quote_recalibrates_once_then_keeps_strict_bounds(
+        updated_lower, updated_upper, accepted):
+    from types import SimpleNamespace
+    readings = iter([SimpleNamespace(lower_ms=995, upper_ms=1295),
+        SimpleNamespace(lower_ms=updated_lower, upper_ms=updated_upper)])
+    calibrations = []
+    reader = SimpleNamespace(_calibrate_demo=lambda: calibrations.append('calibrated'))
+    collection = DemoBookCollection(reader, poll_seconds=2,
+        exchange_time=lambda **_: next(readings))
+    if accepted:
+        collection._validate_time(1001)
+    else:
+        with pytest.raises(FeedPaused, match='STALE_OR_FUTURE_QUOTE'):
+            collection._validate_time(1001)
+    assert calibrations == ['calibrated']
+
+
+def test_ambiguous_quote_does_not_suppress_calibration_failure():
+    from types import SimpleNamespace
+
+    def calibrate():
+        raise RuntimeError('clock calibration rejected')
+
+    collection = DemoBookCollection(SimpleNamespace(_calibrate_demo=calibrate), poll_seconds=2,
+        exchange_time=lambda **_: SimpleNamespace(lower_ms=995, upper_ms=1295))
+    with pytest.raises(RuntimeError, match='clock calibration rejected'):
+        collection._validate_time(1001)
+
+
+@pytest.mark.parametrize('market_ms', [1300, -5000])
+def test_proven_future_or_stale_quote_is_not_recalibrated(market_ms):
+    from types import SimpleNamespace
+    def unexpected():
+        raise AssertionError('unambiguous rejection must not recalibrate')
+    collection = DemoBookCollection(SimpleNamespace(_calibrate_demo=unexpected), poll_seconds=2,
+        exchange_time=lambda **_: SimpleNamespace(lower_ms=995, upper_ms=1295))
+    with pytest.raises(FeedPaused, match='STALE_OR_FUTURE_QUOTE'):
+        collection._validate_time(market_ms)
+
+
 def test_collection_has_no_owner_callbacks_and_joins():
     reader = Reader([(1, 1000), (2, 2000)])
     collection = DemoBookCollection(reader, poll_seconds=.01, clock=lambda: reader.elapsed)

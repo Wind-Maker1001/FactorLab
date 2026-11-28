@@ -1,4 +1,4 @@
-"""Qualify the exact Demo candle integer-parameter repair under the existing owner lock."""
+"""Qualify exact Demo input repairs under the existing owner lock."""
 import argparse
 from contextlib import closing
 from copy import deepcopy
@@ -37,10 +37,16 @@ FUNDING_PAIRS = {
 }
 
 
-def qualify(previous, replacement, manifest, old_closure, new_closure, *, fresh_funding=False):
+QUOTE_PAIR = (PAIR[1], '5593ac44c2236c16929204ae71ef0dac9fe3286cd99c4c1e4afc054fee065a97')
+
+
+def qualify(previous, replacement, manifest, old_closure, new_closure, *, fresh_funding=False,
+            quote_clock=False):
     if manifest.get('validation_scope') != 'DEMO_ONLY':
         raise ValueError('Demo-only package required')
-    pairs = FUNDING_PAIRS if fresh_funding else {SOURCE: PAIR}
+    if fresh_funding and quote_clock:
+        raise ValueError('select one exact repair')
+    pairs = FUNDING_PAIRS if fresh_funding else {SOURCE: QUOTE_PAIR if quote_clock else PAIR}
     if set(pairs) & (old_closure | new_closure):
         raise ValueError('Demo repair changes strategy compute closure')
     if any((previous['sources'].get(name), replacement['sources'].get(name)) != pair
@@ -52,7 +58,7 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, fresh_
     require_compatible(previous, normalized, manifest)
 
 
-def migrate(root, previous_python, *, fresh_funding=False):
+def migrate(root, previous_python, *, fresh_funding=False, quote_clock=False):
     root = Path(root).resolve(strict=True)
     with operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry:
         prepared = []
@@ -71,7 +77,7 @@ def migrate(root, previous_python, *, fresh_funding=False):
                 previous, old_closure = policy_probe(previous_python, package, demo_validation=True)
                 replacement, new_closure = policy_probe(sys.executable, package, demo_validation=True)
                 qualify(previous, replacement, manifest, old_closure, new_closure,
-                    fresh_funding=fresh_funding)
+                    fresh_funding=fresh_funding, quote_clock=quote_clock)
                 prepared.append((row['instance_id'], package_id, previous['binding'], replacement['binding']))
         result = []
         for owner, package_id, previous, replacement in prepared:
@@ -79,6 +85,7 @@ def migrate(root, previous_python, *, fresh_funding=False):
                 created = view.admit_runtime_upgrade(package_id, previous, replacement)
                 result.append(dict(instance_id=owner, package_id=package_id, admission_created=created,
                     qualification=('EXACT_DEMO_FRESH_FUNDING_BASELINE' if fresh_funding
+                                   else 'EXACT_DEMO_QUOTE_CLOCK_RECALIBRATION' if quote_clock
                                    else 'EXACT_DEMO_CANDLE_INTEGER_PARAMETERS')))
         return result
 
@@ -88,7 +95,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--state-root', required=True, type=Path)
     parser.add_argument('--previous-python', required=True, type=Path)
-    parser.add_argument('--fresh-funding-baseline', action='store_true')
+    repairs = parser.add_mutually_exclusive_group()
+    repairs.add_argument('--fresh-funding-baseline', action='store_true')
+    repairs.add_argument('--quote-clock-recalibration', action='store_true')
     args = parser.parse_args()
     print(json.dumps(migrate(args.state_root, args.previous_python,
-        fresh_funding=args.fresh_funding_baseline), sort_keys=True))
+        fresh_funding=args.fresh_funding_baseline, quote_clock=args.quote_clock_recalibration),
+        sort_keys=True))

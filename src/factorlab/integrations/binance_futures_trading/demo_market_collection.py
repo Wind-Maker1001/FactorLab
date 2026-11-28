@@ -103,6 +103,9 @@ class DemoBookCollection:
     def _validate_time(self, market_ms):
         if self.exchange_time is not None:
             reading = self.exchange_time(allow_refresh=False)
+            if reading.lower_ms < market_ms <= reading.upper_ms:
+                self.reader._calibrate_demo()
+                reading = self.exchange_time(allow_refresh=False)
             if market_ms > reading.lower_ms or reading.upper_ms - market_ms > 5000:
                 raise FeedPaused('STALE_OR_FUTURE_QUOTE')
 

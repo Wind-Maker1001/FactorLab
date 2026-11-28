@@ -477,7 +477,7 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
     upgraded_manifest = build_package(release, dict(manifest, code_commit=revision),
                                      tmp_path / 'upgraded.zip')
     upgraded_release, _ = install_package(tmp_path / 'upgraded.zip', tmp_path / 'releases')
-    upgraded = probe(interpreters[-1], upgraded_release)
+    upgraded, _ = migration.policy_probe(interpreters[-1], upgraded_release)
     assert upgraded['manifest'] == upgraded_manifest
     assert upgraded['binding']['package_id'] != announcements['binding']['package_id']
     with pytest.raises(ValueError, match='installed package|identity'):

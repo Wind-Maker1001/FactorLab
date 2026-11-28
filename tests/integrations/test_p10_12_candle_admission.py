@@ -64,8 +64,9 @@ def test_exact_pair_matches_reviewed_sources(migration):
     root = Path(__file__).resolve().parents[2]
     path = 'src/' + migration.SOURCE.replace('.', '/') + '.py'
     previous = subprocess.check_output(['git', 'show', '7ac628d:' + path], cwd=root)
+    replacement = subprocess.check_output(['git', 'show', 'd3a0ff0:' + path], cwd=root)
     assert tuple(namespace['ast_identity'](ast.parse(source))
-        for source in (previous, (root / path).read_bytes())) == migration.PAIR
+        for source in (previous, replacement)) == migration.PAIR
 
 
 def test_funding_transition_is_exact_and_retains_all_other_guards(migration, transition):
@@ -85,6 +86,44 @@ def test_funding_transition_is_exact_and_retains_all_other_guards(migration, tra
     changed['sources']['other'] = 'changed'
     with pytest.raises(ValueError, match='sources'):
         migration.qualify(before, changed, before['manifest'], set(), set(), fresh_funding=True)
+
+
+@pytest.mark.parametrize('changed', [None, 'sources', 'dependencies', 'interpreter', 'binding', 'manifest'])
+def test_quote_clock_pair_retains_other_identity_guards(migration, transition, changed):
+    before, after = transition
+    before['sources'][migration.SOURCE], after['sources'][migration.SOURCE] = migration.QUOTE_PAIR
+    if changed is None:
+        migration.qualify(before, after, before['manifest'], set(), set(), quote_clock=True)
+    else:
+        after[changed]['unexpected'] = 'changed'
+        with pytest.raises(ValueError):
+            migration.qualify(before, after, before['manifest'], set(), set(), quote_clock=True)
+
+
+@pytest.mark.parametrize('side', [0, 1])
+def test_quote_clock_rejects_compute_imports_and_unknown_sources(migration, transition, side):
+    before, after = transition
+    before['sources'][migration.SOURCE], after['sources'][migration.SOURCE] = migration.QUOTE_PAIR
+    closures = [set(), set()]
+    closures[side].add(migration.SOURCE)
+    with pytest.raises(ValueError, match='compute closure'):
+        migration.qualify(before, after, before['manifest'], *closures, quote_clock=True)
+    transition[side]['sources'][migration.SOURCE] = 'unreviewed'
+    with pytest.raises(ValueError, match='source pair'):
+        migration.qualify(before, after, before['manifest'], set(), set(), quote_clock=True)
+
+
+def test_quote_clock_pair_binds_reviewed_sources(migration):
+    from factorlab.strategies.runtime_migration import _PROBE
+    node = next(node for node in ast.parse(_PROBE).body
+        if isinstance(node, ast.FunctionDef) and node.name == 'ast_identity')
+    namespace = dict(ast=ast, json=json, sha256=hashlib.sha256)
+    exec(compile(ast.Module(body=[node], type_ignores=[]), '<identity>', 'exec'), namespace)
+    root = Path(__file__).resolve().parents[2]
+    path = 'src/' + migration.SOURCE.replace('.', '/') + '.py'
+    previous = subprocess.check_output(['git', 'show', 'dcff4f4:' + path], cwd=root)
+    assert tuple(namespace['ast_identity'](ast.parse(source))
+        for source in (previous, (root / path).read_bytes())) == migration.QUOTE_PAIR
 
 
 def test_funding_pairs_bind_reviewed_sources(migration):
