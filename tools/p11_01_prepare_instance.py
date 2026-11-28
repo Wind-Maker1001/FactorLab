@@ -37,14 +37,15 @@ def prepare(root, configuration, source, revision):
     requirements['capital']['requested'] = '20'
     artifacts = root / 'p11-01'
     artifacts.mkdir(mode=0o700, exist_ok=True)
+    archive = artifacts / ('lifecycle-' + revision + '.zip')
     manifest = build_package(source / 'examples/alpaca_long_short',
         dict(schema_version=2, interface='FACTORLAB_DECISION_V2', strategy_id=declaration.strategy_id,
             strategy_version='1', market=declaration.market, account_id=account_id,
             symbols=declaration.symbols, execution_mode='target_weights', requirements=requirements,
             code_commit=revision, entrypoint='strategy:PaperLifecycle', files={'strategy.py': ''},
             configuration=parameters, dependencies=[], evidence={'offline': True}, migration='wait_flat'),
-        artifacts / 'lifecycle.zip')
-    install_package(artifacts / 'lifecycle.zip', Path(config['releases']))
+        archive)
+    install_package(archive, Path(config['releases']))
     binding = dict(market=declaration.market, account_id=account_id,
         strategy_id=declaration.strategy_id, instance_id=owner, allocation_id='p11-01-test-usd')
     deployments = DeploymentStore(root / 'deployments.sqlite3')
@@ -52,9 +53,12 @@ def prepare(root, configuration, source, revision):
         deployments.register_instance(binding)
         view = deployments.for_instance(owner)
         try:
-            if view.snapshot()['active'] != manifest['package_id'] and view.pending() is None:
+            pending = view.pending()
+            if pending is not None and pending['new'] != manifest['package_id']:
+                raise ValueError('pending test deployment belongs to a different source revision')
+            if view.snapshot()['active'] != manifest['package_id'] and pending is None:
                 view.request(manifest, dict(schema='FACTORLAB_CHAMPION_PROMOTION_V2', binding=binding,
-                    selection_id='p11-01-bounded-execution', decision='PROMOTE', qualified=True,
+                    selection_id='p11-01-bounded-execution:' + revision, decision='PROMOTE', qualified=True,
                     strictly_better=True, expected_active=None, package_id=manifest['package_id'],
                     evidence=manifest['evidence']))
         finally:
