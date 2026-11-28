@@ -1,0 +1,112 @@
+"""Admit the qualified P11-01 executor transition for unchanged Alpaca packages."""
+import argparse
+from contextlib import closing
+from copy import deepcopy
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+
+from factorlab.integrations.alpaca.cloud_runtime import owner_lock, private_root
+from factorlab.strategies.deployment import DeploymentStore
+from factorlab.strategies.runtime_migration import (_AUDITED, _PROBE, _events,
+    require_compatible, require_drained)
+from factorlab.trading.storage import decode
+
+
+PACKAGES = {
+    'V69_CAUSAL': 'd5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5',
+    'P10-12-V179': 'a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d',
+    'P10-12-V182': '125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1',
+}
+COMPUTE_CHANGES = frozenset({
+    'factorlab.integrations.alpaca.adapter', 'factorlab.integrations.alpaca.models',
+    'factorlab.integrations.alpaca.storage', 'factorlab.strategies.loader',
+    'factorlab.strategies.package', 'factorlab.strategies.protocol',
+    'factorlab.trading.contracts',
+})
+TRANSITION_FILE = Path(__file__).parent / 'migration' / 'p11_01_transition.json'
+
+
+def probe(python, package):
+    script = _PROBE + '\nprint(json.dumps(sorted(visited)))\n'
+    output = subprocess.check_output([str(python), '-I', '-c', script, str(package),
+        json.dumps(_AUDITED), 'default'], text=True, timeout=300)
+    result, closure = output.splitlines()
+    return decode(json.loads(result)), set(json.loads(closure))
+
+
+def qualify(previous, replacement, manifest, previous_closure, replacement_closure, transition):
+    """Bind reviewed endpoints; leave every unlisted identity under the normal gate."""
+    package_id = manifest['package_id']
+    if package_id not in PACKAGES.values() or manifest.get('validation_scope') == 'DEMO_ONLY':
+        raise ValueError('unchanged qualified Alpaca package required')
+    pairs = transition['source_pairs']
+    closure = previous_closure | replacement_closure
+    if set(pairs) & closure != COMPUTE_CHANGES:
+        raise ValueError('unsupported compute closure transition')
+    normalized = deepcopy(replacement)
+    for name, pair in pairs.items():
+        if (previous['sources'].get(name) != pair['previous']
+                or replacement['sources'].get(name) != pair['replacement']):
+            raise ValueError('unsupported exact source pair: ' + name)
+        if pair['previous'] is None:
+            normalized['sources'].pop(name, None)
+        else:
+            normalized['sources'][name] = pair['previous']
+    require_compatible(previous, normalized, manifest)
+    return dict(kind='P11_01_QUALIFIED_EXECUTOR_TRANSITION',
+        qualification=transition['qualification'], source_pairs=pairs)
+
+
+def migrate(root, previous_python):
+    root = private_root(root)
+    transition = json.loads(TRANSITION_FILE.read_text())
+    with owner_lock(root), closing(DeploymentStore(root / 'deployments.sqlite3')) as registry:
+        # No admission is written until every active original instance is verified.
+        prepared = []
+        active = dict(registry.db.execute(
+            'SELECT instance_id,active FROM instance_deployment WHERE active IS NOT NULL'))
+        if active != PACKAGES:
+            raise ValueError('exact original active package population required')
+        with closing(sqlite3.connect(
+                (root / 'portfolio.sqlite3').as_uri() + '?mode=ro', uri=True)) as portfolio:
+            if portfolio.execute("SELECT 1 FROM sqlite_master WHERE name='dr_replay_identity'").fetchone():
+                raise ValueError('restored ledger requires its writer-backed recovery path')
+            for payload, in portfolio.execute('SELECT payload FROM portfolio_risk_config'):
+                config = decode(json.loads(payload))
+                if set(config['limits'].get('equity_margin', {})) & PACKAGES.keys():
+                    raise ValueError('original instances must retain cash-only authorization')
+        try:
+            for owner, package_id in sorted(active.items()):
+                view = registry.for_instance(owner)
+                prepared.append((view, package_id, None, None, None))
+                if view.pending() is not None or view.activation_callback() is not None:
+                    raise ValueError('runtime upgrade requires stable instance ' + owner)
+                require_drained(view, package_id, _events(root, 'alpaca', view, package_id))
+                manifest = view.manifest(package_id)
+                package = root / 'strategy-releases' / package_id
+                previous, old_closure = probe(previous_python, package)
+                replacement, new_closure = probe(sys.executable, package)
+                receipt = qualify(previous, replacement, manifest, old_closure, new_closure, transition)
+                prepared[-1] = (view, package_id, previous['binding'], replacement['binding'], receipt)
+            results = []
+            for view, package_id, previous, replacement, receipt in prepared:
+                created = view.admit_runtime_upgrade(package_id, previous, replacement)
+                results.append(dict(instance_id=view.instance_id, package_id=package_id,
+                    previous_runtime_sha256=previous['runtime_sha256'],
+                    runtime_sha256=replacement['runtime_sha256'], admission_created=created,
+                    qualification=receipt))
+            return results
+        finally:
+            for view, *_ in prepared:
+                view.close()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--state-root', required=True, type=Path)
+    parser.add_argument('--previous-python', required=True, type=Path)
+    args = parser.parse_args()
+    print(json.dumps(migrate(args.state_root, args.previous_python), indent=2))
