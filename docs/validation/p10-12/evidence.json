@@ -33,6 +33,20 @@
   },
   "acceptance_results": [
     {
+      "id": "binance-doge-xrp-official-lifecycle",
+      "status": "PARTIAL_OFFICIAL_LIFECYCLE",
+      "evidence_file": "binance-current-official-orders.json",
+      "doge": {"entry_order_id": 2400081658, "exit_order_id": 2400087617, "entry_filled": "106", "exit_filled": "106", "official_statuses": ["FILLED", "FILLED"], "fees_usdt": "0.00358491", "realized_pnl_usdt": "0.00106000", "net_trading_pnl_usdt": "-0.00252491", "remaining_instance_quantity": "0"},
+      "xrp": {"entry_order_id": 3552165087, "official_status": "NEW", "quantity": "6.3", "limit_price": "0.9384", "executed_quantity": "0", "duplicate_entry_submitted": false},
+      "funding_baseline_regression": {"passed": 16, "seconds": 3.55},
+      "funding_runtime_admissions": 2,
+      "historical_capital_migration": "INCOMPLETE",
+      "shared_inventory_online": "BLOCKED_RISK_CONSTRAINT",
+      "capital_reinitialized": false,
+      "resource_sample": {"owner_pss_kib": 55110, "owner_rss_kib": 62808, "owner_swap_kib": 11668, "owner_vmhwm_kib": 75348, "cgroup_memory_peak_bytes": 108863488, "cgroup_swap_bytes": 27987968, "cgroup_cpu_nanoseconds": 42832824000, "worker_peak_recorded": false},
+      "latest_main_integration": {"revision": "2ec56b0fe0d04aca60f5e02c409648200b45df75", "pr": 280, "status": "MERGE_REGRESSION_IN_PROGRESS", "capital_and_admission_tests": {"passed": 80, "seconds": 42.32}, "recovery_and_policy_replay_tests": {"passed": 35, "seconds": 71.05}}
+    },
+    {
       "id": "trusted-ci-exact-policy-proof-repair",
       "status": "OFFLINE_ACCEPTED",
       "paired_interpreter_regression": {"passed": 42, "seconds": 977.16},
@@ -54,7 +68,7 @@
       "status": "DEMO_VALIDATION_IMPLEMENTATION_IN_PROGRESS",
       "demo_validation": {"candidate_type": "FACTORLAB_DEMO_VALIDATION_V2", "default_deployment_owner_rejects": true, "default_loader_rejects": true, "focused_tests_passed": 9, "focused_test_seconds": 10.37, "deployed": true, "active_instances": 2, "candle_integer_parameter_regression": {"passed": 3, "seconds": 2.60}, "exact_candle_and_policy_guards": {"passed": 39, "seconds": 2.78}, "exact_candle_runtime_admissions": 2, "runtime_release": "d3a0ff066719fddec3d402a60d4cb9c154d06142", "runtime_pid": 1523988},
       "previous_admission_blocker": "MODEL_REFRESH requires a genuine frozen model artifact; bounded decision-only packages have none and do not have qualified Champion promotion evidence",
-      "bounded_packages": {"symbols": ["DOGEUSDT", "XRPUSDT"], "interval_seconds": 60, "capital_each_usdt": "10", "entry_target_weight": "0.6", "first_zero_decision": [4, 6], "activation_requests": 0},
+      "bounded_packages": {"symbols": ["DOGEUSDT", "XRPUSDT"], "interval_seconds": 60, "capital_each_usdt": "10", "entry_target_weight": "0.6", "first_zero_decision": [4, 6], "activation_requests": 2},
       "shared_inventory_online": "BLOCKED_RISK_CONSTRAINT",
       "preserved_risk_limits_usdt": {"max_order_notional": "7", "max_instrument_exposure": "7", "account_budget": "27"},
       "official_minimum_notional_usdt": {"5": 560, "20": 1, "50": 1},
@@ -69,7 +83,7 @@
       "targeted_regression": {"passed": 27, "seconds": 25.75, "public_registration_atomic_rollback": true, "controller_mirror_recovery": true},
       "public_capital_compatibility_regression": {"passed": 55, "seconds": 60.05},
       "historical_capital_migration": "INCOMPLETE",
-      "official_new_orders": 0
+      "official_new_orders": 3
     },
     {
       "id": "binance-new-instance-current-capital-baseline",

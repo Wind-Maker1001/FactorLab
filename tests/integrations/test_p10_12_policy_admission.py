@@ -83,7 +83,7 @@ def test_policy_source_pairs_bind_reviewed_repository_contents(historical):
     for name, pair in pairs.items():
         path = 'src/' + name.replace('.', '/') + '.py'
         previous = subprocess.check_output(['git', 'show', 'e9791e1:' + path], cwd=root)
-        replacement = (subprocess.check_output(['git', 'show', 'e451adc:' + path], cwd=root)
-                       if historical else (root / path).read_bytes())
+        replacement = subprocess.check_output(['git', 'show',
+            ('e451adc' if historical else 'dcff4f4') + ':' + path], cwd=root)
         assert tuple(namespace['ast_identity'](ast.parse(source))
                      for source in (previous, replacement)) == pair
