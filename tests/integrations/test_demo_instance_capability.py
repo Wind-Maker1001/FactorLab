@@ -23,7 +23,8 @@ def test_capability_uses_existing_account_budget_and_records_original_receipt(tm
     binding = dict(account_id=account, instance_id='one', allocation_id='funded', configuration={})
     entry = replace(intent('di-original', quantity='.05'), order_type=OrderType.LIMIT, limit_price=D(100))
     facts = SimpleNamespace(usdt=lambda: dict(walletBalance=D(5000), unrealizedProfit=D(0)))
-    session = SimpleNamespace(controller=SimpleNamespace(store=store),
+    session = SimpleNamespace(controller=SimpleNamespace(store=store,
+        limits=SimpleNamespace(account_budget=D(27))),
         adapter=SimpleNamespace(account_id=account, facts=facts), _now=now,
         _instance_receipt_sinks={},
         symbol_context=lambda symbol: SimpleNamespace(rules=SimpleNamespace(
@@ -44,6 +45,7 @@ def test_capability_uses_existing_account_budget_and_records_original_receipt(tm
         assert capability.plan.symbol == 'NVDAUSDT'
         assert capability.plan.max_notional == D(7)
         assert capability.plan.max_open_orders == 2
+        assert capability.plan.max_margin == D(27)
         appreciated_exit = replace(entry, client_order_id='di-appreciated-exit',
             side=Side.SELL,
             reduce_only=True, limit_price=D(150))
@@ -204,7 +206,8 @@ def test_dispatch_gate_blocks_before_reservation_or_budget_consumption(tmp_path)
     account = 'DEMO:FactorLab-Demo:fixture'
     binding = dict(account_id=account, instance_id='one', allocation_id='funded', configuration={})
     entry = replace(intent('di-stopped', quantity='.05'), order_type=OrderType.LIMIT, limit_price=D(100))
-    session = SimpleNamespace(controller=SimpleNamespace(store=store),
+    session = SimpleNamespace(controller=SimpleNamespace(store=store,
+        limits=SimpleNamespace(account_budget=D(27))),
         adapter=SimpleNamespace(account_id=account), _now=now, _instance_receipt_sinks={},
         symbol_context=lambda symbol: SimpleNamespace(rules=SimpleNamespace(
             filters={'MAX_NUM_ORDERS': {'limit': 200}})))

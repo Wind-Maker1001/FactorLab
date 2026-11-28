@@ -40,13 +40,21 @@ FUNDING_PAIRS = {
 QUOTE_PAIR = (PAIR[1], '5593ac44c2236c16929204ae71ef0dac9fe3286cd99c4c1e4afc054fee065a97')
 
 
+MARGIN_PAIRS = {
+    'factorlab.integrations.binance_futures_trading.demo_instance_capability': (
+        '5d889216769576bc9b951d70f6e1e7c4d1a92eb04e05c0eb9de9043aa57b8950',
+        '87135108cffda861e3404f00e8d6ad673ec38cfe592ec01dee76fd7c945c6ea2'),
+}
+
+
 def qualify(previous, replacement, manifest, old_closure, new_closure, *, fresh_funding=False,
-            quote_clock=False):
+            quote_clock=False, account_margin=False):
     if manifest.get('validation_scope') != 'DEMO_ONLY':
         raise ValueError('Demo-only package required')
-    if fresh_funding and quote_clock:
+    if sum((fresh_funding, quote_clock, account_margin)) > 1:
         raise ValueError('select one exact repair')
-    pairs = FUNDING_PAIRS if fresh_funding else {SOURCE: QUOTE_PAIR if quote_clock else PAIR}
+    pairs = (MARGIN_PAIRS if account_margin else FUNDING_PAIRS if fresh_funding
+             else {SOURCE: QUOTE_PAIR if quote_clock else PAIR})
     if set(pairs) & (old_closure | new_closure):
         raise ValueError('Demo repair changes strategy compute closure')
     if any((previous['sources'].get(name), replacement['sources'].get(name)) != pair
@@ -58,7 +66,7 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, fresh_
     require_compatible(previous, normalized, manifest)
 
 
-def migrate(root, previous_python, *, fresh_funding=False, quote_clock=False):
+def migrate(root, previous_python, *, fresh_funding=False, quote_clock=False, account_margin=False):
     root = Path(root).resolve(strict=True)
     with operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry:
         prepared = []
@@ -77,14 +85,15 @@ def migrate(root, previous_python, *, fresh_funding=False, quote_clock=False):
                 previous, old_closure = policy_probe(previous_python, package, demo_validation=True)
                 replacement, new_closure = policy_probe(sys.executable, package, demo_validation=True)
                 qualify(previous, replacement, manifest, old_closure, new_closure,
-                    fresh_funding=fresh_funding, quote_clock=quote_clock)
+                    fresh_funding=fresh_funding, quote_clock=quote_clock, account_margin=account_margin)
                 prepared.append((row['instance_id'], package_id, previous['binding'], replacement['binding']))
         result = []
         for owner, package_id, previous, replacement in prepared:
             with closing(registry.for_instance(owner)) as view:
                 created = view.admit_runtime_upgrade(package_id, previous, replacement)
                 result.append(dict(instance_id=owner, package_id=package_id, admission_created=created,
-                    qualification=('EXACT_DEMO_FRESH_FUNDING_BASELINE' if fresh_funding
+                    qualification=('EXACT_DEMO_ACCOUNT_MARGIN_SCOPE' if account_margin
+                                   else 'EXACT_DEMO_FRESH_FUNDING_BASELINE' if fresh_funding
                                    else 'EXACT_DEMO_QUOTE_CLOCK_RECALIBRATION' if quote_clock
                                    else 'EXACT_DEMO_CANDLE_INTEGER_PARAMETERS')))
         return result
@@ -98,7 +107,9 @@ if __name__ == '__main__':
     repairs = parser.add_mutually_exclusive_group()
     repairs.add_argument('--fresh-funding-baseline', action='store_true')
     repairs.add_argument('--quote-clock-recalibration', action='store_true')
+    repairs.add_argument('--account-margin-scope', action='store_true')
     args = parser.parse_args()
     print(json.dumps(migrate(args.state_root, args.previous_python,
-        fresh_funding=args.fresh_funding_baseline, quote_clock=args.quote_clock_recalibration),
+        fresh_funding=args.fresh_funding_baseline, quote_clock=args.quote_clock_recalibration,
+        account_margin=args.account_margin_scope),
         sort_keys=True))

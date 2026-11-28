@@ -69,23 +69,26 @@ def test_exact_pair_matches_reviewed_sources(migration):
         for source in (previous, replacement)) == migration.PAIR
 
 
-def test_funding_transition_is_exact_and_retains_all_other_guards(migration, transition):
+@pytest.mark.parametrize('repair', ['fresh_funding', 'account_margin'])
+def test_funding_transition_is_exact_and_retains_all_other_guards(migration, transition, repair):
+    pairs = migration.FUNDING_PAIRS if repair == 'fresh_funding' else migration.MARGIN_PAIRS
+    options = {repair: True}
     before, after = transition
     after['sources'][migration.SOURCE] = before['sources'][migration.SOURCE]
-    for name, pair in migration.FUNDING_PAIRS.items():
+    for name, pair in pairs.items():
         before['sources'][name], after['sources'][name] = pair
-    migration.qualify(before, after, before['manifest'], set(), set(), fresh_funding=True)
-    for name in migration.FUNDING_PAIRS:
+    migration.qualify(before, after, before['manifest'], set(), set(), **options)
+    for name in pairs:
         with pytest.raises(ValueError, match='compute closure'):
-            migration.qualify(before, after, before['manifest'], {name}, set(), fresh_funding=True)
+            migration.qualify(before, after, before['manifest'], {name}, set(), **options)
         changed = deepcopy(after)
         changed['sources'][name] = 'unreviewed'
         with pytest.raises(ValueError, match='source pair'):
-            migration.qualify(before, changed, before['manifest'], set(), set(), fresh_funding=True)
+            migration.qualify(before, changed, before['manifest'], set(), set(), **options)
     changed = deepcopy(after)
     changed['sources']['other'] = 'changed'
     with pytest.raises(ValueError, match='sources'):
-        migration.qualify(before, changed, before['manifest'], set(), set(), fresh_funding=True)
+        migration.qualify(before, changed, before['manifest'], set(), set(), **options)
 
 
 @pytest.mark.parametrize('changed', [None, 'sources', 'dependencies', 'interpreter', 'binding', 'manifest'])
