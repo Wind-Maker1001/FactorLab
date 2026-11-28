@@ -42,8 +42,8 @@ QUOTE_PAIR = (PAIR[1], '5593ac44c2236c16929204ae71ef0dac9fe3286cd99c4c1e4afc054f
 
 MARGIN_PAIRS = {
     'factorlab.integrations.binance_futures_trading.demo_instance_capability': (
-        '5d889216769576bc9b951d70f6e1e7c4d1a92eb04e05c0eb9de9043aa57b8950',
-        '87135108cffda861e3404f00e8d6ad673ec38cfe592ec01dee76fd7c945c6ea2'),
+        '417df513f36241b56b8b4c33285c112ae635f4fda537d091257a2f3082ddd7ea',
+        '6500e932a4e71d1d3b07584f77c12ceca1d1027821d92f2e64729d3c96773e98'),
 }
 
 

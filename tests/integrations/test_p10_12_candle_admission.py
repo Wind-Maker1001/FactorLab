@@ -67,6 +67,12 @@ def test_exact_pair_matches_reviewed_sources(migration):
     replacement = subprocess.check_output(['git', 'show', 'd3a0ff0:' + path], cwd=root)
     assert tuple(namespace['ast_identity'](ast.parse(source))
         for source in (previous, replacement)) == migration.PAIR
+    for name, pair in migration.MARGIN_PAIRS.items():
+        path = 'src/' + name.replace('.', '/') + '.py'
+        previous = subprocess.check_output(['git', 'show', 'f602980:' + path], cwd=root)
+        replacement = (root / path).read_bytes()
+        assert tuple(namespace['ast_identity'](ast.parse(source))
+            for source in (previous, replacement)) == pair
 
 
 @pytest.mark.parametrize('repair', ['fresh_funding', 'account_margin'])
