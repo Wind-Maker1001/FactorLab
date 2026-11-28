@@ -391,18 +391,36 @@ class FinancingLifecycle:
                 pending.append(reason)
                 blocked_observations.add(observation_id)
                 continue
-            groups = {}
+            groups, mark_evidence, missing_marks = {}, {}, []
             for owner, basis in previous['sleeves'].items():
                 if basis['cash'] < 0 and 'funding' in previous['models']:
                     groups.setdefault(('funding', 'ACCOUNT'), {})[owner] = -basis['cash']
                 if 'borrow' in previous['models']:
                     for symbol, quantity in basis['holdings'].items():
                         if quantity < 0:
-                            if symbol not in previous['marks']:
-                                pending.append({'start': start, 'end': end, 'instrument_id': symbol,
-                                                'reason': 'HISTORICAL_BORROW_MARK_REQUIRED'})
-                                continue
-                            groups.setdefault(('borrow', symbol), {})[owner] = -quantity * previous['marks'][symbol]
+                            mark = previous['marks'].get(symbol)
+                            if mark is None:
+                                supplied = self.configuration.get('historical_marks', {}).get(
+                                    previous['snapshot_id'], {}).get(symbol)
+                                if supplied is None:
+                                    missing_marks.append(symbol)
+                                    continue
+                                if (self._time(supplied['observed_at']) != previous['at']
+                                        or not supplied['source']):
+                                    raise ValueError('original snapshot-time mark evidence required')
+                                mark = Decimal(str(supplied['price']))
+                                if not mark.is_finite() or mark <= 0:
+                                    raise ValueError('positive historical borrow mark required')
+                                mark_evidence[symbol] = dict(supplied)
+                            groups.setdefault(('borrow', symbol), {})[owner] = -quantity * mark
+            if missing_marks:
+                reason = dict(start=start, end=end, instruments=sorted(set(missing_marks)),
+                    snapshot_id=previous['snapshot_id'], reason='HISTORICAL_BORROW_MARK_REQUIRED')
+                with self.store.transaction():
+                    self.store.record_metadata('financing-pending-mark:' + interval, reason)
+                pending.append(reason)
+                blocked_observations.add(observation_id)
+                continue
             for (name, symbol), weights in groups.items():
                 model = previous['models'][name]
                 identity = 'scheduled:' + interval + ':' + name + ':' + symbol
@@ -433,7 +451,8 @@ class FinancingLifecycle:
                     evidence={'source': 'CONFIGURED_PREVIOUS_OBSERVATION_CONSTANT_PRINCIPAL_MODEL',
                               'ownership': {'snapshot_id': previous['snapshot_id']},
                               'principal': {'snapshot_id': previous['snapshot_id'], 'model': name,
-                                            'mark_model': 'PREVIOUS_OBSERVED_MARK_CONSTANT'},
+                                            'mark_model': 'PREVIOUS_OBSERVED_MARK_CONSTANT',
+                                            'historical_mark': mark_evidence.get(symbol)},
                               'rate': model['rate_evidence']})
             accrued = self.charges.tick(self.account_id, through=end)
             simulated.extend(accrued)

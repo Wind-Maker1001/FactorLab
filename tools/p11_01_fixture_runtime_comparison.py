@@ -86,9 +86,15 @@ def compare(root, fixture, previous_python, replacement_python):
                 for python in (previous_python, replacement_python)]
             if outputs[0] != outputs[1]:
                 raise ValueError('offline paired decision/checkpoint mismatch: ' + owner)
+            active = sum(bool(case['decision']['targets']) for case in outputs[0])
+            if active != len(outputs[0]):
+                raise ValueError('offline scenario did not exercise target construction: ' + owner)
+            if any(case['repeated']['targets'] for case in outputs[0]):
+                raise ValueError('repeated event produced another rebalance: ' + owner)
             results.append(dict(instance_id=owner,package_id=package,
                 source='OFFLINE_FROZEN_FIXTURE',scenarios=len(outputs[0]),
                 compared_decisions=2*len(outputs[0]),decisions_and_checkpoints_equal=True,
+                nonempty_initial_decisions=active,repeated_rebalances=0,
                 official_network_requests=0))
     return results
 

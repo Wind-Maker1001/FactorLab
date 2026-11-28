@@ -88,6 +88,31 @@ def test_subcent_ticks_accumulate_rounding_carry(store):
     assert sum((event['amount'] for event in lifecycle.charges.events('account')), D(0)) == D('0.01')
 
 
+def test_missing_borrow_mark_survives_restart_and_evidence_books_once(store):
+    store.db.execute("UPDATE portfolio_allocations SET initial_cash='1000'")
+    store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
+                     ('account', 'AAPL', 'A', '-10', '-10', '100'))
+    configuration = config()
+    configuration['borrow'] = configuration.pop('funding')
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', configuration)
+    first = lifecycle.tick(account(), START)
+    tomorrow = START + timedelta(days=1)
+    pending = lifecycle.tick(account(), tomorrow)
+    assert not pending['simulated']
+    assert pending['pending_intervals'][0]['reason'] == 'HISTORICAL_BORROW_MARK_REQUIRED'
+    assert store.db.execute('SELECT count(*) FROM financing_observations WHERE done=0').fetchone()[0] == 1
+    configuration['historical_marks'] = {first['snapshot_id']: {'AAPL': dict(
+        price='100', observed_at=START.isoformat(), source='archived official snapshot')}}
+    restored = FinancingLifecycle(store, Adapter(), 'account', configuration)
+    resolved = restored.tick(account(), tomorrow)
+    assert len(resolved['simulated']) == 1
+    assert resolved['simulated'][0]['amount'] == D('1')
+    assert resolved['simulated'][0]['evidence']['principal']['historical_mark']['source'] == 'archived official snapshot'
+    assert not restored.tick(account(), tomorrow)['simulated']
+    assert store.db.execute('SELECT count(*) FROM financing_observations WHERE done=0').fetchone()[0] == 0
+    assert store.cash('account', 'A') == D('1000')
+
+
 def test_borrow_uses_signed_historical_sleeve_and_previous_mark(store):
     store.db.execute("UPDATE portfolio_allocations SET initial_cash='1000'")
     store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
