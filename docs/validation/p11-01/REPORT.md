@@ -1,40 +1,64 @@
 # P11-01 Alpaca 有符号组合执行验收
 
-基线：`68b4c4d73d6e9bcd68bf90908545b52277bb2ee8`。
-
-工程验收进行中。最终定向回归 69 项通过（121.39 秒），证据见 `signed-regression.txt`。覆盖真实策略包→实例事件→V2 决策运行时→公共执行器→SQLite outbox/确认/报告及重启；包含现金多头、融资多头、独立空头、多空混合、两向反转、资格拒绝、购买力拒绝留在相关计划、同方向共享空头、部分成交撤单、UNKNOWN 恢复、费用来源与幂等。测试券商是明确标记的离线替身，不是官方回执。初始保证金配置下限及相关风险回归另有 9 项通过（8.23 秒），见 `margin-regression.txt`。完整 trading/integrations 回归已推进至 86%，当前已输出部分未见失败，最终结果待进程完成。
-
-官方交易尚未发生，ONLINE_ACCEPTED 尚未授予。官方时钟给出的下一自然开市为 2026-11-30 09:30 America/New_York（14:30 UTC）。独立实例采用现有动态资本机制：`p11-01-test-pool-100` 已完成，从 V69 闲置资本释放 100 美元；`p11-01-return-surplus-80` 已完成，精确归还其中 80 美元，公共池为测试实例保留 20 美元（见 `capital-surplus-return.json`）。账户总授权仍为 100,000 美元，现役策略包不变。独立实例配置已生成，测试包已绑定提交 `17f0c3f`（包 ID `0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782`）；修正版本化归档后的打包登记测试通过（82.33 秒），远端登记成功，见 `instance-preparation.txt`。候选依赖安装成功，但既有迁移器以 `unproved runtime compatibility: sources` 拒绝升级，安装器未切换 current 并执行旧服务恢复路径。差异清单见 `runtime-source-differences.json`，除本次有符号执行外，还包含现役版本到仓库基线之间的资本管理、账本复制及宿主变化。三个现役包的独立闭包探测结果一致，均有 7 个变化模块进入计算闭包（adapter、models、storage、loader、package、protocol、contracts），见 `runtime-compute-differences.json`。现有仅宿主政策变化准入不能覆盖这些差异。TODO: 审查完整执行路径差异并证明现役包兼容后完成迁移；不得以策略测试通过替代运行时准入，或绕过原有兼容校验。迁移拒绝后已确认 Alpaca、Binance、observer 三服务均 active/running，current 保持原版本 e451adc；三服务当前内存分别为 97,955,840 / 41,226,240 / 27,697,152 字节，见 `post-migration-service-state.txt`。服务尚未加载该配置，不能把公共池释放或部署请求登记视为实例已获资或官方交易验收。工程代码已提交并推送，Draft PR 为 #281；完整回归及在线证据将继续补充。
-
-官方最近 F ask=12.91，资产 marginable/shortable/easy_to_borrow；一股空头保守预留 `12.91 × 1.5 × 1.01 = 19.55865` 美元，按整美元向上取整选择测试资本 20 美元，实例 gross 上限 40 美元。该收盘后报价不作为开盘下单依据；正常提交仍使用新鲜行情及全部既有风控。SNAP 的官方 ask 为零，未用其为交易定价。
-
-实例杠杆与实际账户融资分别验收：官方现金 100,000.05 美元，保留账户 gross 上限 100,000 美元。即使忽略手续费，实际融资借款要求多头买入超过 100,000.05 美元，已经高于总 gross 上限 0.05 美元；相对测试实例 40 美元 gross 上限，缺口为 99,960.05 美元以上。不得以测试实例现金为负代替官方融资借款证据，也不提高原总风险预算以制造该结果。该项为风险预算约束，不是券商能力不可用。
+基线：`68b4c4d73d6e9bcd68bf90908545b52277bb2ee8`。候选运行版本：`a90e00dec582966804c53104694b744008850c59`。Draft PR：#281。
 
 ## 验收状态矩阵
 
-| 维度 | 状态 | 当前证据与待办 |
+| 维度 | 状态 | 证据 |
 | --- | --- | --- |
-| 工程 | 进行中 | 有符号执行、账本及费用恢复定向回归通过；完整回归最终结果待返回 |
-| 离线兼容 | 已完成既定成对比较；迁移准入测试通过 | 三个原包 12 组成对决策、账本投影、三种旧订单恢复；精确迁移边界 91 项通过（1.44 秒） |
-| 部署 | 候选切换、实例恢复及测试授资完成；稳态健康待确认 | 候选 `a90e00dec582966804c53104694b744008850c59` 已运行，账户 recovered=true、无阻塞实例；三个原包身份不变；测试实例资本 20 美元、原准备包已激活并 WAITING_SESSION；交易流首份候选快照仍 STARTING |
-| 官方交易 | PENDING_NATURAL_EVENT | 等待自然开市完成最小卖空、平空、恢复和经济对账 |
-| 官方账户融资借款 | 风险预算受限 | 所需账户多头金额超过现有 gross 上限；不扩大预算 |
+| 工程 | ENGINEERING_ACCEPTED | 完整 trading/integrations 回归 2638 passed、20 skipped、零失败；定向有符号执行、保证金及费用恢复回归通过 |
+| 离线 | OFFLINE_ACCEPTED | 三个原包 12 组成对决策及检查点一致、现役账本投影一致、三种旧订单跨版本恢复、91 项精确迁移准入测试通过 |
+| 部署 | DEPLOYMENT_ACCEPTED | 候选 healthy=true、账户恢复、行情和交易流 CONNECTED、无阻塞实例；原三个包不变；独立实例已获资激活；三服务无重启 |
+| 官方交易 | PENDING_NATURAL_EVENT | 尚无 P11 官方成交；等待最小卖空、平空、库存恢复及经济对账 |
+| 官方账户融资借款 | 风险预算受限 | 所需多头金额超过既有账户 gross 上限，不提高预算，不以实例负现金替代官方借款 |
 
-精确迁移入口为 `tools/migrate_p11_01_runtime.py`，限定原三个实例及包身份，拒绝原实例保证金授权、未排空冻结输入及普通路径运行恢复账本。源码端点以 `tools/migration/p11_01_transition.json` 绑定；未列出的身份变化仍由原 `require_compatible` 拒绝。测试证据为 `runtime-admission-tests.txt`，包括最后一个实例失败时不写入任何准入。
+## 工程及离线证据
 
-候选切换及准入回执见 `qualified-candidate-deployment.txt`，启动证据见 `candidate-startup-state.txt`。候选运行期间的离线调仓负载见 `candidate-concurrent-resources.txt`：40 次交替有符号目标、79 次离线成交，CPU 4.995 秒、墙钟 8.437 秒、负载峰值 RSS 29,356,032 字节，官方请求 0。同期 Alpaca/Binance/observer 当前内存分别为 201,867,264 / 38,768,640 / 32,755,712 字节，Alpaca 本次启动峰值 249,266,176 字节；系统 2 vCPU、总可见 RAM 930,168,832 字节、available 503,910,400 字节。系统已有 swap 使用 459,501,568 字节，不能据此宣称无换页运行。该负载为候选执行器离线调仓，不是官方成交或候选服务完成初始化的证明。
+复用公共 PortfolioExecutor、CapitalPolicy、PortfolioRisk、SQLite outbox/确认及既有实例 tick；默认现金多头不变，保证金与卖空显式按实例授权。支持有符号目标、先平后开的跨零反转、公共购买力及保证金预留、同方向共享空头、两方向成本/PnL、UNKNOWN 原订单身份恢复。跨实例反向持仓和内部虚拟净额结算不在本次范围。
 
-## 已接入
+- `offline-regression.txt`：完整 trading/integrations 回归 2638 passed、20 skipped，3485.53 秒（58 分 05 秒）；跳过项全部因缺少可选 LightGBM/XGBoost 依赖。
+- `signed-regression.txt`：69 passed，121.39 秒。覆盖真实策略包→V2 运行时→公共执行器→持久化订单/账本/报告及重启，包括多空、杠杆、两向反转、资格和购买力拒绝、共享库存、部分成交撤单及 UNKNOWN。
+- `margin-regression.txt`：9 passed，8.23 秒，包含初始保证金配置下限。
+- `financing-compatibility.txt`：59 passed，384.50 秒，包含费用自动化、初始化事务回滚、独立实例打包和 V69/V179/V182 兼容。
+- `financing-recovery-regression.txt`：34 passed，41.56 秒。缺失历史借券价格的区间持久待处理，补入原快照时间且有来源的价格后重启，单次计提且不重复。
 
-- 真实账户和证券资格字段及显式按实例启用的风险政策；默认现金路径不启用融资或卖空。
-- 有符号目标、两阶段跨零反转、订单身份恢复、多空成本基础与损益。
-- 公共购买力、初始/维持保证金及未确认订单风险预留。
-- BROKER 与 SIMULATED 经济费用分离、原始归属持久化、重复恢复及实际费用替换模拟费用。
+费用采集、ACT/360/ACT/365F 显式研究模型、持久到期调度及舍入余数已接入账户 tick。借方 INT 按官方合同识别；通用 FEE 需要精确分类证据。实际费用需要历史义务归属，不能按记账日猜测。BROKER 与 SIMULATED 来源分开，实际结算替换同一模拟义务；无法由已确认成交解释的资本或公司行动边界保留待归属区间。当前候选快照没有实际或模拟费用，不据此声称官方已扣费。
 
-## 待完成
+### 精确运行时迁移
 
-- TODO: 收敛完整 trading/integrations 回归与部署迁移证明，并据实赋予 ENGINEERING_ACCEPTED/OFFLINE_ACCEPTED。新旧运行时历史回放入口已补充，能拒绝两侧决策或原始回执不一致，并拒绝空目标及重复调仓的无效对比；5 项测试通过（2.92 秒），见 `runtime-comparison-tests.txt`。实际部署账本中三个现役包均无已提交决策，历史回放结果为 INSUFFICIENT_COMMITTED_HISTORY（`paired-runtime-decisions.txt`），不作为兼容通过。仓库冻结市场数据成对计算已完成：三个相同已安装包各 2 个场景（小额空仓、持仓及拆分因子），包含首次和重复决策，共 12 组决策及检查点在新旧运行时完全一致，6 次首次决策均生成非空目标，6 次重复事件均未再次调仓；官方网络请求 0，见 `paired-fixture-decisions.txt`。该证据证明这些离线输入下的策略计算一致。同一份现役 SQLite 快照在新旧运行时的现金、资本、持仓投影及订单记录一致，见 `paired-installed-portfolio-state.txt`；V69 可用现金 99,880 美元，V179/V182 各 50 美元。快照中的订单数均为 0，该对比不作为旧订单恢复证据。迁移必须保留三个现役实例的现金模式、分配及原限制，保证金政策仅授权独立测试实例。旧订单跨版本恢复已验证：由现役 e451adc 运行时创建部分成交、UNKNOWN、成交后确认丢失状态，再由候选 17f0c3f 执行器恢复；三种场景均沿用原 ID、仅一次离线 POST，最终持仓 5 股及现金 50 美元，UNKNOWN 原 ID 查询缺失期间预留不释放，见 `legacy-order-runtime-recovery.txt`。这组证据不包含官方请求。TODO: 将已验证的精确版本及政策变化纳入迁移准入，完成候选服务安装。
-- 已接通既有账户 tick 内的官方活动自动采集、显式 ACT/360/ACT/365F 模型计提、持久化到期调度、舍入余数、去重与重启恢复。借方 INT 按官方活动合同识别为利息，通用 FEE 必须有精确分类证据；实际费用仍需历史义务归属，不能以记账日猜测负债区间。无法由已确认成交解释的资本或公司行动边界保留为待归属区间。费用集成回归发现初始化 DDL 隐式提交外层事务，已修复；费用自动化、事务回滚、独立实例打包登记及 V69/V179/V182 兼容回归 59 项全部通过（384.50 秒），见 `financing-compatibility.txt`。后续审查发现缺失历史借券价格的区间会被误标完成；已改为持久待处理，并支持按原快照时间补入有来源的历史价格，新增重启后补证与单次计提回归通过，费用恢复与经济费用回归共 34 项通过（41.56 秒），见 `financing-recovery-regression.txt`。
-- 本地离线测量见 `offline-resources.json`：Windows/Python 3.12.7，40 次交替有符号目标、79 次离线成交；导入后 RSS 93,966,336 字节、初始化 96,813,056 字节、完成/峰值 102,305,792 字节，CPU 8.671875 秒、墙钟 29.146 秒、官方网络请求 0。此为执行测试负载，不是 Linux 服务启动/稳态测量。
-- 已启动既有 observer，Linux 并发负载证据见 `linux-concurrent-resources.txt`：Binance、Alpaca、observer 均 active；候选源码在独立进程执行 40 次多空目标及 79 次离线成交，导入后峰值 RSS 27,697,152 字节，初始化及执行峰值 29,241,344 字节，CPU 4.833 秒、墙钟 8.160 秒；三服务当前内存分别为 55,402,496 / 44,826,624 / 98,742,272 字节，系统 available 448,098,304 字节。官方网络请求为 0；不是官方调仓成交。TODO: 完成费用自动化后的候选服务安装、启动与稳态取证，保留现役包和账本。
-- TODO: 专项资本确定后进行官方 Paper 卖空/平空成交及对账验证；当前仅实现只读采集入口。
+现役旧版本 `e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14` 到候选包含 39 个源码端点对，其中 adapter、models、storage、loader、package、protocol、contracts 七个变化模块进入三个原包的计算闭包。首次普通迁移以 `unproved runtime compatibility: sources` 拒绝，未切换 current；其记录见 `candidate-installation.txt`、`runtime-source-differences.json`、`runtime-compute-differences.json`。
+
+随后沿 DeploymentStore.admit_runtime_upgrade 完成限定准入。`tools/migration/p11_01_transition.json` 绑定审查过的精确端点和语义；`tools/migrate_p11_01_runtime.py` 限定原三个实例及包身份，拒绝原实例新增保证金授权、未排空冻结输入及普通路径运行恢复账本。未列出的身份变化仍由原 require_compatible 拒绝；三个实例全部验证后才写入任何准入。`runtime-admission-tests.txt`：91 passed，1.44 秒，包含未审查端点、额外闭包、依赖/包身份及最后一个实例失败时不提前准入。
+
+复用的兼容证据：
+
+- `paired-fixture-decisions.txt`：三个相同已安装原包，各两个场景（小额空仓、持仓及拆分因子），首次及重复决策共 12 组输出和检查点一致；六次首次目标非空、六次重复不再调仓。
+- `paired-runtime-decisions.txt`：实际账本三个原包都没有已提交决策历史，明确为 INSUFFICIENT_COMMITTED_HISTORY，不作为通过证据。比较入口自身 5 项测试通过，见 `runtime-comparison-tests.txt`。
+- `paired-installed-portfolio-state.txt`：同一现役 SQLite 快照在新旧运行时的现金、资本、持仓及订单投影一致；V69 现金 99,880 美元，另两个各 50 美元。订单数为零，不将它作为旧订单恢复证明。
+- `legacy-order-runtime-recovery.txt`：旧运行时创建部分成交、UNKNOWN、成交后确认丢失状态，候选恢复；均沿用原 ID、仅一次离线 POST，最终 5 股及现金 50 美元。UNKNOWN 查询缺失期间预留不释放。
+
+上述离线替身和冻结数据证据均不冒充官方券商回执。
+
+## 部署、资本与资源
+
+`qualified-candidate-deployment.txt` 记录候选安装及三个原包的限定准入。`candidate-instance-recovery.txt` 确认原包身份未变，独立实例 `P11-01-LONG-SHORT` 获得 20 美元资本，已准备包 `0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782` 激活并 WAITING_SESSION。
+
+资本来自既有动态资本机制：`p11-01-test-pool-100` 从 V69 释放 100 美元，`p11-01-return-surplus-80` 归还 80 美元；V69 净减 20 美元，另两个原实例不变，账户预算仍为 100,000 美元。测试实例 gross 上限 40 美元，初始和维持保证金上限各 20 美元。原实例保持现金模式，未替换策略包或订单身份。
+
+`candidate-steady-state.txt`：候选 healthy=true、account_recovered=true、error=null、无阻塞实例、行情及交易流 CONNECTED；V69 等待原自然周，V179/V182 和独立实例等待交易时段。三服务 active/running 且 NRestarts=0。该官方健康快照时间为 2026-11-28T21:45:47.981687+00:00。
+
+Linux 保持原 2 vCPU，总可见 RAM 930,168,832 字节：
+
+- `candidate-startup-state.txt` / `candidate-concurrent-resources.txt`：Alpaca 本次启动峰值内存 249,266,176 字节。
+- `candidate-concurrent-resources.txt`：候选离线执行器在三个服务并发运行时完成 40 次交替有符号目标、79 次离线成交，CPU 4.995 秒、墙钟 8.437 秒、负载峰值 RSS 29,356,032 字节，官方请求 0。这不是官方调仓成交。
+- `candidate-steady-state.txt`：Alpaca/Binance/observer 当前内存分别 60,166,144 / 49,618,944 / 30,015,488 字节；系统 available 517,910,528 字节。系统已有 swap 使用 462,569,472 字节，不宣称无换页运行。
+
+此前 Windows 离线测量在 `offline-resources.json`，候选安装前 Linux 并发测量在 `linux-concurrent-resources.txt`；部署结论采用上述候选实际运行证据。
+
+## 官方交易与剩余自然事件
+
+官方时钟给出的下一开市为 2026-11-30 09:30 America/New_York（14:30 UTC）。最近官方 F ask=12.91，资产 marginable/shortable/easy_to_borrow；一股空头保守预留 `12.91 × 1.5 × 1.01 = 19.55865` 美元，因而选取 20 美元资本。历史收盘报价不作为开盘下单依据，仍须新鲜行情和既有风控。SNAP 官方 ask 为零，未用来定价。
+
+TODO: 开市后沿已激活实例完成最小官方 Paper 卖空、买入平空、库存恢复及成交/经济账本对账，记录原订单身份和实际回执；完成前不授予 ONLINE_ACCEPTED。不增加逐笔人工审批，不扩大预算。
+
+实际账户融资与实例杠杆分别验收。官方现金 100,000.05 美元，账户 gross 上限 100,000 美元；即使忽略手续费，实际借款要求多头买入超过 100,000.05 美元，超出账户 gross 上限至少 0.05 美元，相对测试实例 40 美元 gross 上限缺口超过 99,960.05 美元。不强求超预算在线借款，不以实例负现金替代，不将此预算约束标为券商能力不可用。
