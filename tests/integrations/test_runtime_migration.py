@@ -6,6 +6,19 @@ import pytest
 from factorlab.strategies.runtime_migration import require_compatible, require_drained, _PROBE
 
 
+def test_probe_simulation_context_is_explicit(monkeypatch):
+    from factorlab.strategies.runtime_migration import probe
+    calls = []
+    def output(args, **kwargs):
+        calls.append(args)
+        return '{}'
+    monkeypatch.setattr('factorlab.strategies.runtime_migration.subprocess.check_output', output)
+    assert probe('python', 'package') == {}
+    assert probe('python', 'package', demo_validation=True) == {}
+    assert calls[0][-1] == 'default'
+    assert calls[1][-1] == 'demo'
+
+
 def ast_identity(tree):
     import ast
     import json

@@ -1,4 +1,12 @@
+from contextlib import closing
+from copy import deepcopy
 from decimal import Decimal
+
+import pytest
+
+from factorlab.strategies.deployment import DeploymentStore
+from factorlab.strategies.loader import LoadedStrategy, StrategyPackageError
+from factorlab.strategies.package import candidate_package, demo_validation_candidate
 import importlib.util
 import json
 from pathlib import Path
@@ -31,3 +39,35 @@ def test_packages_enter_then_exit_and_keep_zero_targets_after_restart(tmp_path):
             decision = strategy.decide({}, state)
             assert decision.targets == {symbol: Decimal('.6') if count <= exit_after else Decimal(0)}
             state = decision.state
+
+
+def test_demo_admission_is_bound_replayable_and_rejected_by_default_owners(tmp_path):
+    prepared, root = tmp_path / 'prepared', tmp_path / 'owner'
+    root.mkdir()
+    tools = Path(__file__).parents[2] / 'tools'
+    load_module('prepare_demo', tools / 'prepare_p10_12_binance.py').prepare(prepared,
+        account_id='demo-test', symbols=['DOGEUSDT', 'XRPUSDT'], revision='a' * 40)
+    activate = load_module('activate_demo', tools / 'activate_p10_12_binance.py').activate
+    assert activate(root, prepared) == activate(root, prepared)
+    identity = json.loads((prepared / 'packages.json').read_text())[0]
+    release, manifest = install_package(prepared / identity['archive'], root / 'strategy-releases')
+    candidate = demo_validation_candidate(identity['binding'], manifest,
+        expected_active=None, selection_id='bound-validation')
+    for key, value in [('package_id', 'b' * 64), ('evidence', {}),
+                       ('selection_id', ''), ('decision', 'PROMOTE')]:
+        changed = dict(candidate, **{key: value})
+        with pytest.raises(ValueError):
+            candidate_package(changed, manifest)
+    changed = deepcopy(candidate)
+    changed['binding']['account_id'] = 'different-account'
+    with pytest.raises(ValueError):
+        candidate_package(changed, manifest)
+    with closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry:
+        with closing(registry.for_instance(identity['binding']['instance_id'])) as view:
+            with pytest.raises(ValueError, match='simulation deployment owner'):
+                view.request(manifest, candidate)
+    with pytest.raises(StrategyPackageError, match='simulation execution owner'):
+        LoadedStrategy.from_strategy_package(release, trusted=True)
+    with closing(LoadedStrategy.from_strategy_package(release, trusted=True, demo_validation=True)) as loaded:
+        assert loaded.spec.account_id == 'demo-test'
+    assert not (root / 'portfolio.sqlite3').exists()

@@ -34,8 +34,9 @@
   "acceptance_results": [
     {
       "id": "binance-independent-new20-authorization",
-      "status": "BLOCKED_PACKAGE_ADMISSION",
-      "admission_blocker": "MODEL_REFRESH requires a genuine frozen model artifact; bounded decision-only packages have none and do not have qualified Champion promotion evidence",
+      "status": "DEMO_VALIDATION_IMPLEMENTATION_IN_PROGRESS",
+      "demo_validation": {"candidate_type": "FACTORLAB_DEMO_VALIDATION_V2", "default_deployment_owner_rejects": true, "default_loader_rejects": true, "focused_tests_passed": 9, "focused_test_seconds": 10.37, "deployed": false},
+      "previous_admission_blocker": "MODEL_REFRESH requires a genuine frozen model artifact; bounded decision-only packages have none and do not have qualified Champion promotion evidence",
       "bounded_packages": {"symbols": ["DOGEUSDT", "XRPUSDT"], "interval_seconds": 60, "capital_each_usdt": "10", "entry_target_weight": "0.6", "first_zero_decision": [4, 6], "activation_requests": 0},
       "shared_inventory_online": "BLOCKED_RISK_CONSTRAINT",
       "preserved_risk_limits_usdt": {"max_order_notional": "7", "max_instrument_exposure": "7", "account_budget": "27"},

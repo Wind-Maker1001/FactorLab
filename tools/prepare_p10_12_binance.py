@@ -10,8 +10,6 @@ from factorlab.strategies.protocol import StrategySpecV2, V2
 from factorlab.trading.storage import dumps
 
 
-# TODO: Bind bounded acceptance packages through a qualified non-Champion admission path.
-# MODEL_REFRESH requires a real frozen model artifact; these packages have none.
 def prepare(directory, *, account_id, symbols, revision):
     directory.mkdir(parents=True)
     allocations, packages = [], []
@@ -40,7 +38,7 @@ def prepare(directory, *, account_id, symbols, revision):
         data = asdict(declaration)
         requirements = {key:data[key] for key in ('data','schedule','state','capital','execution')}
         requirements['capital'] = dict(requirements['capital'], requested='10')
-        manifest = dict(schema_version=2, interface=V2, strategy_id=declaration.strategy_id,
+        manifest = dict(schema_version=2, interface=V2, validation_scope='DEMO_ONLY', strategy_id=declaration.strategy_id,
             strategy_version='1', market=declaration.market, account_id=account_id, symbols=assets,
             execution_mode='target_weights', requirements=requirements, code_commit=revision,
             entrypoint='strategy:Strategy', files={'strategy.py':''}, configuration={}, dependencies=[],

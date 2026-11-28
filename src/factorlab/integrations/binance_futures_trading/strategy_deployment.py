@@ -6,12 +6,13 @@ from .strategy_package import _qualification
 
 
 class DeploymentStore(_DeploymentStore):
-    def __init__(self, path, *, instance_id=LEGACY, qualify=None):
+    def __init__(self, path, *, instance_id=LEGACY, qualify=None, demo_validation=False):
         self._market_qualifier = qualify
         super().__init__(path, instance_id=instance_id,
-                         qualify=lambda manifest: _qualification(manifest, qualify))
+                         qualify=lambda manifest: _qualification(manifest, qualify), demo_validation=demo_validation)
 
     def for_instance(self, instance_id):
         if self.path == ':memory:':
             raise ValueError('instance views require a persistent database')
-        return type(self)(self.path, instance_id=instance_id, qualify=self._market_qualifier)
+        return type(self)(self.path, instance_id=instance_id, qualify=self._market_qualifier,
+                          demo_validation=self.demo_validation)

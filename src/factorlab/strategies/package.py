@@ -426,9 +426,29 @@ def model_refresh_candidate(binding, manifest, *, expected_active, selection_id)
     )
 
 
+def demo_validation_candidate(binding, manifest, *, expected_active, selection_id):
+    """Bind engineering-validation evidence without asserting research superiority."""
+    validate_manifest(manifest)
+    candidate = dict(schema='FACTORLAB_DEMO_VALIDATION_V2', binding=dict(binding),
+        selection_id=selection_id, decision='DEMO_VALIDATION', expected_active=expected_active,
+        package_id=manifest['package_id'], evidence=manifest['evidence'])
+    candidate_package(candidate, manifest)
+    return candidate
+
+
 def candidate_package(candidate, manifest):
     """Bind promotion or compatible model-refresh evidence, without interpreting research metrics."""
     v2 = manifest['interface'] == V2
+    if candidate.get('schema') == 'FACTORLAB_DEMO_VALIDATION_V2':
+        if (not v2 or manifest.get('validation_scope') != 'DEMO_ONLY'
+                or candidate.get('decision') != 'DEMO_VALIDATION'
+                or candidate.get('package_id') != manifest['package_id']
+                or candidate.get('evidence') != manifest['evidence']
+                or manifest['evidence'].get('champion_promotion') is not False
+                or not isinstance(candidate.get('selection_id'), str) or not candidate['selection_id']):
+            raise ValueError('evidence-bound Demo-only validation request required')
+        manifest_spec(manifest).require_binding(candidate['binding'])
+        return candidate['selection_id']
     if v2 and candidate.get('schema') == 'FACTORLAB_MODEL_REFRESH_V2':
         if (manifest['migration'] != 'artifact_refresh' or 'model_artifact' not in manifest
                 or candidate.get('decision') != 'REFRESH_MODEL' or candidate.get('qualified') is not True

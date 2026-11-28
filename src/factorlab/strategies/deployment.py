@@ -34,8 +34,9 @@ PENDING = "phase NOT IN ('SUCCEEDED','ROLLED_BACK','FAILED')"
 
 
 class DeploymentStore:
-    def __init__(self, path, *, instance_id=LEGACY, qualify=None):
+    def __init__(self, path, *, instance_id=LEGACY, qualify=None, demo_validation=False):
         self.path, self.instance_id, self.qualify = path, instance_id, qualify
+        self.demo_validation = demo_validation
         self._controller_lock = Lock()
         self.db = sqlite3.connect(path, timeout=10)
         self.db.row_factory = sqlite3.Row
@@ -220,7 +221,8 @@ class DeploymentStore:
     def for_instance(self, instance_id):
         if self.path == ':memory:':
             raise ValueError('instance views require a persistent database')
-        return type(self)(self.path, instance_id=instance_id, qualify=self.qualify)
+        return type(self)(self.path, instance_id=instance_id, qualify=self.qualify,
+                          demo_validation=self.demo_validation)
 
     def instances(self):
         return [dict(instance_id=r['instance_id'], binding=json.loads(r['binding']) if r['binding'] else None,
@@ -293,6 +295,9 @@ class DeploymentStore:
 
     def request(self, manifest, candidate, *, mode='hot', boot='unknown'):
         validate_manifest(manifest, qualify=self.qualify)
+        if (candidate.get('schema') == 'FACTORLAB_DEMO_VALIDATION_V2'
+                or manifest.get('validation_scope') == 'DEMO_ONLY') and not self.demo_validation:
+            raise ValueError('Demo validation requires a simulation deployment owner')
         selection = candidate_package(candidate, manifest)
         if self.legacy != (manifest['interface'] != V2):
             raise ValueError('V2 requires a registered nonlegacy instance')

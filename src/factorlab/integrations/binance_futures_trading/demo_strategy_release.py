@@ -157,7 +157,7 @@ class ReleaseConsumer:
     def __init__(self, base, directory, stack):
         self.base = base
         self.releases = Path(directory) / 'strategy-releases'
-        self.store = DeploymentStore(Path(directory) / 'strategy-deployment.sqlite3')
+        self.store = DeploymentStore(Path(directory) / 'strategy-deployment.sqlite3', demo_validation=True)
         stack.callback(self.store.close)
         self.adapter = DemoReleaseAdapter(self)
         self.deployer = DeploymentController(self.store, self.adapter)

@@ -248,8 +248,10 @@ class DemoInstanceHost:
             raise SafetyBlocked('account execution is not running')
 
     def load(self, view, version):
+        manifest = view.manifest(version)
+        options = {'demo_validation': True} if manifest.get('validation_scope') == 'DEMO_ONLY' else {}
         return LoadedStrategy.from_strategy_package(self.releases / version,
-            manifest=view.manifest(version), trusted=True)
+            manifest=manifest, trusted=True, **options)
 
     def refresh(self):
         store = self.owner.execution.executor.store
