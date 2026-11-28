@@ -21,11 +21,13 @@ def load_module(name, path):
     return module
 
 
-def test_packages_enter_then_exit_and_keep_zero_targets_after_restart(tmp_path):
+@pytest.mark.parametrize('cycle_id', [None, 'reset-test'])
+def test_packages_enter_then_exit_and_keep_zero_targets_after_restart(tmp_path, cycle_id):
     prepared = tmp_path / 'prepared'
     tool = load_module('prepare_p10_12_binance',
         Path(__file__).parents[2] / 'tools' / 'prepare_p10_12_binance.py')
-    tool.prepare(prepared, account_id='demo-test', symbols=['DOGEUSDT', 'XRPUSDT'], revision='a' * 40)
+    tool.prepare(prepared, account_id='demo-test', symbols=['DOGEUSDT', 'XRPUSDT'],
+        revision='a' * 40, cycle_id=cycle_id)
     for identity, symbol, exit_after in zip(json.loads((prepared / 'packages.json').read_text()),
                                           ['DOGEUSDT', 'XRPUSDT'], [3, 5]):
         release, manifest = install_package(prepared / identity['archive'], tmp_path / 'releases')

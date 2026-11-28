@@ -130,6 +130,14 @@ def test_reset_baseline_replay_disables_legacy_without_adopting_history(deployme
         assert receipt['declaration']['retained_legacy_capital'] == 0
         assert store.allocated_capital(session.adapter.account_id) == D(20)
         assert legacy_disabled(session)
+        session._order_quote_at = session._now()
+        params = dict(symbol='NVDAUSDT', newClientOrderId='old-grid-order')
+        with pytest.raises(SafetyBlocked, match='only V2 instance execution'):
+            session._admit_write('POST', params, None)
+        admitted = []
+        session._instance_guards['new-instance-order'] = lambda *args: admitted.append(args)
+        session._admit_write('POST', dict(params, newClientOrderId='new-instance-order'), None)
+        assert len(admitted) == 1
         assert initialize(session, executor, **configuration(), reset_baseline=baseline) == receipt
         assert session.controller.store.event_payload('demo:static-shared-account:v1') is None
         consumer = DemoPortfolioConsumer(session, runtime, root)
@@ -152,6 +160,32 @@ def test_reset_baseline_replay_disables_legacy_without_adopting_history(deployme
         changed = dict(baseline, cycle_id='different-cycle')
         with pytest.raises(SafetyBlocked, match='identity or risk limits changed'):
             initialize(session, executor, **configuration(), reset_baseline=changed)
+
+
+@pytest.mark.parametrize('kind', ['legacy', 'wallet', 'identity', 'disabled'])
+def test_reset_baseline_rejects_unproven_or_old_cycle_state(deployment, kind):
+    root, credentials, campaign, _ = deployment
+    with closing(DemoRuntime(root)) as runtime, open_session(root, credentials, runtime,
+            dict(GET=0, POST=0, DELETE=0), campaign=campaign) as (session, _), closing(PortfolioStore(root/'portfolio.sqlite3')) as store:
+        session.gateway.recover(session.controller)
+        baseline = dict(account_id=session.adapter.account_id, cycle_id='reset-test',
+            archive='/private/archive', legacy_consumers_disabled=True,
+            wallet=session.adapter.facts.usdt()['walletBalance'],
+            observed_at=session.gateway.read_account().observed_at)
+        if kind == 'legacy':
+            shared(session)
+        elif kind == 'wallet':
+            baseline['wallet'] += D(1)
+        elif kind == 'identity':
+            baseline['account_id'] = 'another-account'
+        else:
+            baseline['legacy_consumers_disabled'] = False
+        executor = PortfolioExecutor(DemoPortfolioAdapter(session, capability=lambda *_: None),
+            store, quote_currency='USDT', clock=session._now)
+        with pytest.raises(SafetyBlocked):
+            initialize(session, executor, **configuration(), reset_baseline=baseline)
+        assert store.allocated_capital(session.adapter.account_id) == 0
+        assert source(session, store) is None
 
 
 @pytest.mark.parametrize('kind', ['amount','legacy','cash','unreconciled'])

@@ -1,0 +1,28 @@
+{
+  "status": "RESET_T0_INITIALIZED",
+  "cycle_id": "reset-20261128",
+  "observed_at": "2026-11-28T17:16:50.528852+00:00",
+  "official_wallet_usdt": "5000.00000000",
+  "official_available_usdt": "5000.00000000",
+  "official_positions": [],
+  "official_open_orders": [],
+  "unknown_orders": 0,
+  "bound_account_matches": true,
+  "official_configuration_matches": true,
+  "retained_legacy_capital_usdt": "0",
+  "strategy_capital_usdt": "20",
+  "instance_capital_usdt": ["10", "10"],
+  "risk_limits": {
+    "max_order_notional": "7",
+    "max_instrument_exposure": "7",
+    "account_budget": "27",
+    "orders_per_minute": 20,
+    "max_quote_age_seconds": 5
+  },
+  "capital_replay_equal": true,
+  "historical_capital_migration": "HISTORICAL_MIGRATION_NOT_REQUIRED",
+  "historical_migration_succeeded": false,
+  "validation_request_ids": [1, 2],
+  "official_orders_submitted_during_initialization": false,
+  "runtime_revision": "f602980ee72c1bc8f18586fb7aee9a3a06634cc0"
+}

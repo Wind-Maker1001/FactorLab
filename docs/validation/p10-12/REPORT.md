@@ -12,9 +12,11 @@ Binance 当前是 legacy-grid，不是多实例验收结果。08:06:30 UTC 健�
 
 当前交付切换为官方 Demo Reset 后重新建立执行基线；以下既有 Binance 验收属于旧周期，不作为新 T0 的成交或资本证据。历史处理目标为 `HISTORICAL_MIGRATION_NOT_REQUIRED`：保留归档，不声称历史迁移成功。
 
-Reset 前官方对账于 2026-11-28 17:00:28 UTC 完成，状态 `DEMO_RECONCILED`，钱包及可用余额均为 4999.39831344 USDT，持仓及挂单为空，无需额外撤单或清仓。原连续授权已持久化为 STOPPED，Binance Execute 与 TradFi Observer 已停止并取消开机启动，旧消费者不再运行。旧资本承诺保留在归档，不转入新周期；新周期资本释放与初始化尚待 Reset 后完成。
+Reset 前官方对账于 2026-11-28 17:00:28 UTC 完成，状态 `DEMO_RECONCILED`，钱包及可用余额均为 4999.39831344 USDT，持仓及挂单为空，无需额外撤单或清仓。原连续授权已持久化为 STOPPED，Binance Execute 与 TradFi Observer 已停止并取消开机启动，旧消费者不再运行。旧资本承诺保留在归档，不转入新周期；新周期初始化结果见下。
 
-完整旧状态及服务配置已归档到主机私有目录 `/var/lib/factorlab-demo/archives/p10-12-before-reset-20261128T170106Z`（状态文件45个，包含旧订单、成交、资金费、公共资本及部署/策略状态）。用户已完成官方 Demo Reset。2026-11-28 17:05:49 UTC 官方 GET 回读确认钱包及可用余额均为 5000.00000000 USDT，持仓、挂单为空，ONE_WAY、can_trade=true，状态 DEMO_RECONCILED。当前正在准备独立新周期状态，尚未初始化策略资本或恢复执行。Alpaca 三实例不变，灾备复制保持关闭。
+完整旧状态及服务配置已归档到主机私有目录 `/var/lib/factorlab-demo/archives/p10-12-before-reset-20261128T170106Z`（状态文件45个，包含旧订单、成交、资金费、公共资本及部署/策略状态）。官方 Demo Reset 已完成。2026-11-28 17:05:49 UTC 官方 GET 回读确认钱包及可用余额均为 5000.00000000 USDT，持仓、挂单为空，ONE_WAY、can_trade=true，状态 DEMO_RECONCILED。2026-11-28 17:16:50 UTC 已沿原公共账本建立独立 T0，两个新周期实例各10 USDT，重复初始化回执相同、无重复授资；旧资本承诺为零。账户绑定和官方配置回读相符，全部原风险限制保持7/7/27 USDT、20单/分钟和5秒行情门限。历史处理现为 `HISTORICAL_MIGRATION_NOT_REQUIRED`，不是迁移成功。两个新周期包切换请求已登记，初始化没有官方下单，正在进入有界运行验证。T0脱敏回执见 [binance-reset-t0.json](binance-reset-t0.json)。现有 fresh-capital 初始化已加入显式 Reset 基线，复用公共账本事务与回执镜像；Reset 周期不保留旧27 USDT承诺，公共策略资本固定20 USDT。原执行器的旧 Grid 决策/行情/维护入口及旧 Portfolio 消费入口被该基线禁用，官方写入仅允许已注册 V2 instance guard。定向回归74项通过（105.74秒），涵盖旧消费隔离、资本重放、监督器和实例能力。Alpaca 三实例不变，灾备复制保持关闭。
+
+新周期运行于17:18:15 UTC完成DOGEUSDT买入106单位，官方FILLED，手续费0.00239475 USDT；随后第二实例提交被`plan margin limit`阻断，执行进程退出。17:21:43 UTC重启回读确认该持仓、零挂单、UNKNOWN=0，经济回执已补齐。有界诊断定位到实例能力将单实例资本作为账户级保证金上限；修复改为沿用controller已有账户预算27 USDT，单实例授资、单笔及单标的限制保持不变。实例能力及Reset回归17项通过（26.95秒），精确准入回归21项通过（0.61秒）。首次现场准入因语义指纹未使用正式规范化方式而拒绝，随后改用正式探针并补充实际源码配对回归；两个原包均获得`EXACT_DEMO_ACCOUNT_MARGIN_SCOPE`准入，绑定不变。修复运行时已完成480秒有界验证，退出码0；DOGE与XRP分别完成106及6.3单位开仓—成交—reduce-only退出，四单全部官方FILLED。公共claims归零、活动订单和现金预留归零；两实例现金分别9.99097220及9.99967871 USDT，合计19.99065091。手续费合计0.00951909、毛交易损益0.00017000、净损益-0.00934909 USDT，与T0后官方钱包变化完全一致。交易后的受控重启于17:37:55 UTC官方对账确认钱包及可用4999.99065091、零持仓、零挂单、UNKNOWN=0；该重启GET38次、POST/DELETE均零，无重复下单或授资。旧资金费不计入新周期，当前周期现金及钱包差额无额外资金费过账。新周期成交及最终资本回执见[binance-reset-final.json](binance-reset-final.json)。已移除有界运行参数并恢复Execute开机启动和原on-failure策略，最终健康RUNNING、account_recovered=true、reason=null，Observer仍disabled，Alpaca服务active。Execute继续限制1 vCPU/384 MiB；有界执行峰值内存69353472字节、累计CPU14.348秒；主机为2 vCPU、930168832字节内存。新周期保持独立状态根和V2-only入口，不启用旧任务消费。
 
 ## 旧周期验收状态
 
