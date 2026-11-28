@@ -9,6 +9,7 @@ from factorlab.integrations.binance_futures_trading.demo_instance_capability imp
 from factorlab.integrations.binance_futures_trading.demo_runtime import DemoRuntime, now
 from factorlab.integrations.binance_futures_trading.rules import order_parameters
 from factorlab.trading import OrderType, OrderStatus, Side
+from factorlab.trading.control import RiskLimits
 from factorlab.trading.storage import PaperStore
 from test_binance_demo_execution import intent
 
@@ -18,7 +19,8 @@ def test_default_capability_resolves_partial_and_final_exit_from_original_entrie
     runtime = DemoRuntime(tmp_path)
     store = PaperStore(tmp_path / 'controller.sqlite3')
     gateway = SimpleNamespace(state=SimpleNamespace(orders={}))
-    controller = SimpleNamespace(store=store, broker=gateway)
+    controller = SimpleNamespace(store=store, broker=gateway,
+        limits=RiskLimits(max_order_notional=D(7), max_instrument_exposure=D(7), account_budget=D(27)))
     account = 'DEMO:FactorLab-Demo:fixture'
     binding = dict(account_id=account, instance_id='one', allocation_id='funded', configuration={})
     facts = SimpleNamespace(usdt=lambda: dict(walletBalance=D(5000), unrealizedProfit=D(0)))
