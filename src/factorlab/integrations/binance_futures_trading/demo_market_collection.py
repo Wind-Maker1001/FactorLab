@@ -310,7 +310,7 @@ class DemoSymbolCollections:
         from .demo_market_feed import INTERVALS, read_closed_bars, timestamp
         width = INTERVALS[interval] * 1000
         reading = reader.demo_time(min_valid_seconds=5)
-        server = reading.lower_ms
+        server = int(reading.lower_ms)
         boundary = server // width * width
         start = boundary - min(history_limit, 1000) * width if after is None else after
         page_boundary = min(boundary, start + 1000 * width)
