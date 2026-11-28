@@ -44,6 +44,7 @@ class DemoInstanceHost:
             from .demo_fresh_capital import SOURCE_KEY
             from factorlab.trading.control import RiskLimits
             session.controller.store.record_metadata(SOURCE_KEY, self.fresh_capital)
+            self.owner.execution.executor.adapter.funding_since = self.fresh_capital['observed_at']
             session.controller.limits = RiskLimits(**self.fresh_capital['declaration']['risk_limits'])
         from .demo_strategy_context import DemoStrategyContext
         self.context = DemoStrategyContext(self.owner.execution.store)
