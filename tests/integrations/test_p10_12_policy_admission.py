@@ -12,16 +12,18 @@ migration = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(migration)
 
 
-@pytest.fixture
-def transition():
+@pytest.fixture(params=['current', 'historical'])
+def transition(request):
+    pairs = (migration._POLICY_SOURCES if request.param == 'current'
+             else migration._HISTORICAL_POLICY_SOURCES)
     before = dict(manifest={'package': 'native'},
                   binding={'package_id': 'native', 'runtime_sha256': 'old'},
-                  sources={name: pair[0] for name, pair in migration._POLICY_SOURCES.items()},
+                  sources={name: pair[0] for name, pair in pairs.items()},
                   dependencies={'numpy': 'unchanged'}, interpreter={'stdlib': 'unchanged'})
     before['sources']['factorlab.integrations.alpaca.native_v69'] = 'unchanged'
     after = deepcopy(before)
     after['binding']['runtime_sha256'] = 'new'
-    after['sources'].update({name: pair[1] for name, pair in migration._POLICY_SOURCES.items()})
+    after['sources'].update({name: pair[1] for name, pair in pairs.items()})
     return before, after
 
 
@@ -65,7 +67,8 @@ def test_other_runtime_changes_are_rejected(transition, key):
         qualify(before, after)
 
 
-def test_policy_source_pairs_bind_reviewed_repository_contents():
+@pytest.mark.parametrize('historical', [False, True])
+def test_policy_source_pairs_bind_reviewed_repository_contents(historical):
     import ast
     import hashlib
     import json
@@ -76,9 +79,11 @@ def test_policy_source_pairs_bind_reviewed_repository_contents():
     namespace = dict(ast=ast, json=json, sha256=hashlib.sha256)
     exec(compile(ast.Module(body=[node], type_ignores=[]), '<identity>', 'exec'), namespace)
     root = Path(__file__).resolve().parents[2]
-    for name, pair in migration._POLICY_SOURCES.items():
+    pairs = migration._HISTORICAL_POLICY_SOURCES if historical else migration._POLICY_SOURCES
+    for name, pair in pairs.items():
         path = 'src/' + name.replace('.', '/') + '.py'
         previous = subprocess.check_output(['git', 'show', 'e9791e1:' + path], cwd=root)
-        replacement = (root / path).read_bytes()
+        replacement = (subprocess.check_output(['git', 'show', 'e451adc:' + path], cwd=root)
+                       if historical else (root / path).read_bytes())
         assert tuple(namespace['ast_identity'](ast.parse(source))
                      for source in (previous, replacement)) == pair

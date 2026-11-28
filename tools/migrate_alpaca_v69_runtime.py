@@ -17,7 +17,7 @@ from factorlab.trading.storage import decode
 
 
 # Exact economic-policy transition; these are not lifecycle exemptions.
-_POLICY_SOURCES = {
+_HISTORICAL_POLICY_SOURCES = {
     'factorlab.trading.capital': (
         '4fdda3534fad2339c02208011ecba937cb4576b7078c22aed25ff90b85803c1d',
         'abe021468f812a5b9a4e6d643ce7a3c207c46f5bd89de7d0e19cbf7e39247fa7'),
@@ -25,6 +25,14 @@ _POLICY_SOURCES = {
         '67a4053e847a583c37f97ed1917ee1cf3b8e3bbef10cda6c6b6cbbab3c6ab3e7',
         '38a46a599e2de6de768a1adfe7c434bd5097a6c5a61449aecfb7ef7a98abd367'),
 }
+
+
+# configure joins its caller's transaction; its funding/risk statements are unchanged.
+_POLICY_SOURCES = dict(_HISTORICAL_POLICY_SOURCES, **{
+    'factorlab.trading.capital': (
+        '4fdda3534fad2339c02208011ecba937cb4576b7078c22aed25ff90b85803c1d',
+        '5a3d72c8d2177d65fb885886a88b01e118c178c2bd5e2bb978fc557c35f4e843'),
+})
 
 
 def policy_probe(python, package):
@@ -41,15 +49,18 @@ def policy_probe(python, package):
 def require_policy_transition(previous, replacement, manifest, previous_closure, replacement_closure):
     if set(_POLICY_SOURCES) & (previous_closure | replacement_closure):
         raise ValueError('host policy transition changes strategy compute closure')
+    pairs = next((pairs for pairs in (_POLICY_SOURCES, _HISTORICAL_POLICY_SOURCES)
+        if all(previous['sources'].get(name) == before and replacement['sources'].get(name) == after
+               for name, (before, after) in pairs.items())), None)
+    if pairs is None:
+        raise ValueError('unsupported host policy source pair')
     normalized = deepcopy(replacement)
-    for name, (before, after) in _POLICY_SOURCES.items():
-        if previous['sources'].get(name) != before or replacement['sources'].get(name) != after:
-            raise ValueError('unsupported host policy source pair: ' + name)
+    for name, (before, _) in pairs.items():
         normalized['sources'][name] = before
     require_compatible(previous, normalized, manifest)
     return dict(kind='HOST_POLICY_CHANGE', source_pairs={
         name: dict(previous=before, replacement=after)
-        for name, (before, after) in _POLICY_SOURCES.items()})
+        for name, (before, after) in pairs.items()})
 
 
 def migrate(root, previous_python, *, host_policy_transition=False):

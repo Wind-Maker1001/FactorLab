@@ -338,10 +338,15 @@ def paired_release_interpreters(tmp_path_factory):
                 os.link(source, target)
             except OSError:
                 shutil.copyfile(source, target)
+    reviewed_capital = workspace / 'reviewed-capital'
+    shutil.copytree(baselines[4], reviewed_capital)
+    shutil.copyfile(SOURCE_ROOT / 'factorlab/trading/capital.py',
+                    reviewed_capital / 'factorlab/trading/capital.py')
     interpreters = []
     for label, sources in (('previous', baselines[0]), ('production', baselines[1]),
                            ('announcements', baselines[2]), ('reliability', baselines[3]),
-                           ('policy', baselines[4]), ('replacement', SOURCE_ROOT)):
+                           ('policy', baselines[4]), ('capital-policy', reviewed_capital),
+                           ('replacement', SOURCE_ROOT)):
         env = workspace / label
         venv.EnvBuilder(with_pip=False).create(env)
         python = env / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
@@ -405,7 +410,7 @@ def test_actual_baseline_candidate_probe_preserves_package_and_admits_host_upgra
     release, _ = install_package(archive, tmp_path / 'releases')
     from test_p10_12_policy_admission import migration
     probes = [migration.policy_probe(python, release) for python in interpreters]
-    previous, production, announcements, reliability, policy, replacement = [result for result, _ in probes]
+    previous, production, announcements, reliability, policy, capital_policy, replacement = [result for result, _ in probes]
     for baseline in (previous, production):
         assert baseline['binding']['runtime_sha256'] != replacement['binding']['runtime_sha256']
         with pytest.raises(ValueError, match='sources'):
@@ -419,11 +424,18 @@ def test_actual_baseline_candidate_probe_preserves_package_and_admits_host_upgra
         receipt = migration.require_policy_transition(
             reliability, policy, manifest, probes[3][1], probes[4][1])
         assert receipt['kind'] == 'HOST_POLICY_CHANGE'
+        current_receipt = migration.require_policy_transition(
+            reliability, capital_policy, manifest, probes[3][1], probes[5][1])
+        assert current_receipt['kind'] == 'HOST_POLICY_CHANGE'
+        assert current_receipt['source_pairs'] != receipt['source_pairs']
         with pytest.raises(ValueError):
             migration.require_policy_transition(
-                reliability, replacement, manifest, probes[3][1], probes[5][1])
-        _assert_admitted_runtime_chain(tmp_path, manifest, production['binding'],
-            reliability['binding'], policy['binding'])
+                reliability, replacement, manifest, probes[3][1], probes[6][1])
+        for label, target in (('historical', policy), ('capital-policy', capital_policy)):
+            directory = tmp_path / label
+            directory.mkdir()
+            _assert_admitted_runtime_chain(directory, manifest, production['binding'],
+                reliability['binding'], target['binding'])
 
 
 def _assert_admitted_runtime_chain(tmp_path, manifest, original, admitted, replacement):

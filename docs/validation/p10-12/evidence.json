@@ -33,6 +33,22 @@
   },
   "acceptance_results": [
     {
+      "id": "trusted-ci-exact-policy-proof-repair",
+      "status": "PAIRED_INTERPRETER_VALIDATION_IN_PROGRESS",
+      "integrated_main": "44cb49bf499298a27075cebe17b1e667d8aaaba9",
+      "historical_exact_policy_pair_retained": true,
+      "current_capital_transaction_pair_explicit": true,
+      "independent_review": "Existing Alpaca startup retains standalone transaction boundaries; funding checks, risk calculations and native V69 compute semantics are unchanged",
+      "policy_guard_regression": {"passed": 30, "seconds": 2.37},
+      "capital_and_demo_admission_regression": {"passed": 67, "seconds": 93.36},
+      "ci_run": 46153178988,
+      "coverage_job": 141012267860,
+      "coverage_failure_step": "Require all shard executions to succeed",
+      "actual_coverage_validation": "SKIPPED",
+      "ci_gates_modified": false,
+      "alpaca_redeployed": false
+    },
+    {
       "id": "binance-independent-new20-authorization",
       "status": "DEMO_VALIDATION_IMPLEMENTATION_IN_PROGRESS",
       "demo_validation": {"candidate_type": "FACTORLAB_DEMO_VALIDATION_V2", "default_deployment_owner_rejects": true, "default_loader_rejects": true, "focused_tests_passed": 9, "focused_test_seconds": 10.37, "deployed": false},
