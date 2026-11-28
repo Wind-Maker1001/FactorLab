@@ -49,7 +49,7 @@ Binance 原历史只读清点取得 80 个 NVDAUSDT grid deployment 和 7 个 QQ
 | Alpaca 自然开市调仓 | PENDING_NATURAL_EVENT | 三实例已接入；V179/V182 等待 session，原 V69 等待自然周，下一开市 2026-11-30 14:30 UTC |
 | Binance 原历史迁移接入 | HISTORICAL_CAPITAL_MIGRATION_INCOMPLETE | 两个原 allocation 身份及交易经济记录保留，原始现金/结算 UNKNOWN；停止搜索，不作为新增实例的全局门禁 |
 | Binance 新实例独立资本基线 | PENDING_INITIALIZATION | 新增独立20 USDT授权，保留原7/20；接线已实现，尚未部署或初始化 |
-| Binance 双实例双标的官方成交退出 | BLOCKED_PACKAGE_ADMISSION | 普通有界决策包不能使用要求真实冻结模型工件的MODEL_REFRESH，亦无Champion晋升证据 |
+| Binance 双实例双标的官方成交退出 | IMPLEMENTATION_IN_PROGRESS | 已增加独立DEMO_VALIDATION准入，保留MODEL_REFRESH/CHAMPION合同；准备Binance-only候选，尚无官方新成交 |
 | Binance 同标的共享库存在线验收 | BLOCKED_RISK_CONSTRAINT | 官方最低订单5 USDT，两实例同时开仓至少10，超过保留的单标的7 USDT上限 |
 | 双市场实例成交、退出与库存隔离 | IMPLEMENTED | 现有运行时具备相关路径；本次尚无官方生命周期证据 |
 | 资本追加、撤回、转移、分阶段回收及 TWR/XIRR | IMPLEMENTED | 既有资本路径有离线回归；本次未形成在线资本事件证据 |

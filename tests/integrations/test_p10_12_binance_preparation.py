@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from factorlab.strategies.deployment import DeploymentStore
+from factorlab.strategies.deployment import DeploymentController, DeploymentStore, OfflineAdapter
 from factorlab.strategies.loader import LoadedStrategy, StrategyPackageError
 from factorlab.strategies.package import candidate_package, demo_validation_candidate
 import importlib.util
@@ -70,4 +70,15 @@ def test_demo_admission_is_bound_replayable_and_rejected_by_default_owners(tmp_p
         LoadedStrategy.from_strategy_package(release, trusted=True)
     with closing(LoadedStrategy.from_strategy_package(release, trusted=True, demo_validation=True)) as loaded:
         assert loaded.spec.account_id == 'demo-test'
+        with closing(DeploymentStore(root / 'strategy-deployment.sqlite3', demo_validation=True)) as registry:
+            with closing(registry.for_instance(identity['binding']['instance_id'])) as view:
+                DeploymentController(view, OfflineAdapter(), load_strategy=lambda _: loaded).step()
+                assert view.snapshot()['active'] == manifest['package_id']
+    with closing(DeploymentStore(root / 'strategy-deployment.sqlite3', demo_validation=True)) as registry:
+        with closing(registry.for_instance(identity['binding']['instance_id'])) as view:
+            assert view.snapshot()['active'] == manifest['package_id']
+            assert view.pending() is None
+            stale = dict(candidate, expected_active='not-active', selection_id='stale-validation')
+            with pytest.raises(ValueError, match='stale promotion'):
+                view.request(manifest, stale)
     assert not (root / 'portfolio.sqlite3').exists()

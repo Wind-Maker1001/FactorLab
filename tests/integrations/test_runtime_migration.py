@@ -303,7 +303,8 @@ def paired_release_interpreters(tmp_path_factory):
     for revision in ('47e58d9044e27dc47fc140f87b48b73531db6d3f',
                      '80d22fa23b2bedd557684dd4db9559e6180ffb9e',
                      '2e02729157b1e6a9c277506533d1af1fc1a6a1a0',
-                     'e9791e129fb9e0de8a489d17691e959023849e21'):
+                     'e9791e129fb9e0de8a489d17691e959023849e21',
+                     'e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14'):
         baseline = workspace / revision
         baseline.mkdir()
         archive = subprocess.check_output(['git', '-C', str(root), 'archive', revision, 'src'])
@@ -340,7 +341,7 @@ def paired_release_interpreters(tmp_path_factory):
     interpreters = []
     for label, sources in (('previous', baselines[0]), ('production', baselines[1]),
                            ('announcements', baselines[2]), ('reliability', baselines[3]),
-                           ('replacement', SOURCE_ROOT)):
+                           ('policy', baselines[4]), ('replacement', SOURCE_ROOT)):
         env = workspace / label
         venv.EnvBuilder(with_pip=False).create(env)
         python = env / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
@@ -404,7 +405,7 @@ def test_actual_baseline_candidate_probe_preserves_package_and_admits_host_upgra
     release, _ = install_package(archive, tmp_path / 'releases')
     from test_p10_12_policy_admission import migration
     probes = [migration.policy_probe(python, release) for python in interpreters]
-    previous, production, announcements, reliability, replacement = [result for result, _ in probes]
+    previous, production, announcements, reliability, policy, replacement = [result for result, _ in probes]
     for baseline in (previous, production):
         assert baseline['binding']['runtime_sha256'] != replacement['binding']['runtime_sha256']
         with pytest.raises(ValueError, match='sources'):
@@ -416,10 +417,13 @@ def test_actual_baseline_candidate_probe_preserves_package_and_admits_host_upgra
             require_compatible(baseline, replacement, manifest)
     if variant == 'v69':
         receipt = migration.require_policy_transition(
-            reliability, replacement, manifest, probes[3][1], probes[4][1])
+            reliability, policy, manifest, probes[3][1], probes[4][1])
         assert receipt['kind'] == 'HOST_POLICY_CHANGE'
+        with pytest.raises(ValueError):
+            migration.require_policy_transition(
+                reliability, replacement, manifest, probes[3][1], probes[5][1])
         _assert_admitted_runtime_chain(tmp_path, manifest, production['binding'],
-            reliability['binding'], replacement['binding'])
+            reliability['binding'], policy['binding'])
 
 
 def _assert_admitted_runtime_chain(tmp_path, manifest, original, admitted, replacement):

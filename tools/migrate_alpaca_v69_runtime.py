@@ -32,7 +32,7 @@ def policy_probe(python, package):
     # The identical probe retains its compute traversal separately from host roots.
     script = _PROBE + '\nprint(json.dumps(sorted(visited)))\n'
     output = subprocess.check_output(
-        [str(python), '-I', '-c', script, str(package), json.dumps(_AUDITED)],
+        [str(python), '-I', '-c', script, str(package), json.dumps(_AUDITED), 'default'],
         text=True, timeout=300)
     result, closure = output.splitlines()
     return decode(json.loads(result)), set(json.loads(closure))
