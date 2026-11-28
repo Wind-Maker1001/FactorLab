@@ -243,6 +243,9 @@ class DemoSession:
                 raise SafetyBlocked('STALE_QUOTE at Demo dispatch')
         client_id = params.get('newClientOrderId', params.get('origClientOrderId'))
         key = client_id if client_id is not None else ('configuration', params['symbol'])
+        from .demo_fresh_capital import legacy_disabled
+        if legacy_disabled(self) and key not in self._instance_guards:
+            raise SafetyBlocked('reset cycle permits only V2 instance execution')
         self._instance_guards.get(key, self._write_guard)(method, params, plan)
 
     def _observe_response(self, request, response):

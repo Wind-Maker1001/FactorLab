@@ -449,6 +449,15 @@ class ReleaseConsumer:
             if DemoInstanceHost.registered(self.store, self.bridge.session.adapter.account_id):
                 self.instance_host = DemoInstanceHost(self.bridge.session, self.bridge.runtime,
                     self.store, self.releases, self.releases.parent, self._instance_stack, self.base.control)
+        from .demo_fresh_capital import legacy_disabled
+        if legacy_disabled(self.bridge.session):
+            self.bridge.session.recover()
+            if self.base.control.desired() == 'RUNNING' and self.base.ensure_campaign:
+                self.base.ensure_campaign()
+            if self.instance_host is not None and self._refresh_readiness():
+                self.instance_host.step()
+                self.reason = None
+            return
         if (self.instance_host is not None and self.base.control.desired() == 'RUNNING'
                 and durable_control_state(self.bridge.runtime) is None):
             self.instance_host.step()
@@ -522,6 +531,9 @@ class ReleaseConsumer:
         if self.store.pending() or self.store.activation_callback() is not None:
             return False
         if state['active'] == LEGACY:
+            from .demo_fresh_capital import legacy_disabled
+            if legacy_disabled(self.bridge.session):
+                return False
             return self.base.historical_bar(bar)
         if self._is_decision_package(state['active']) and self.running and bar.complete:
             try:
@@ -541,6 +553,9 @@ class ReleaseConsumer:
         if self.store.pending() or self.store.activation_callback() is not None:
             return False
         if state['active'] == LEGACY:
+            from .demo_fresh_capital import legacy_disabled
+            if legacy_disabled(self.bridge.session):
+                return False
             return self.base.closed_bar(bar)
         if (not self.running or not self._refresh_readiness()
                 or bar.closed_at <= self.base.eligible_after or not bar.complete):
@@ -621,6 +636,9 @@ class ReleaseConsumer:
             self.maintenance = False
 
     def quote(self, quote):
+        from .demo_fresh_capital import legacy_disabled
+        if legacy_disabled(self.bridge.session):
+            return None
         if self.store.pending() or self.store.activation_callback() is not None:
             return None
         state = self.store.snapshot()
@@ -682,6 +700,9 @@ class ReleaseConsumer:
             self.send(state['active'], state['watermark'], intent, index=index)
 
     def maintain(self, raw):
+        from .demo_fresh_capital import legacy_disabled
+        if legacy_disabled(self.bridge.session):
+            return None
         self.base.set_latest_book(raw)
         if (not self.store.pending() and self.store.activation_callback() is None
                 and self.store.snapshot()['active'] == LEGACY):
@@ -706,5 +727,10 @@ class ReleaseConsumer:
                           grid_state='RUNNING', grid_reason=self.reason, reason=self.reason)
         if self.instance_host is not None:
             state['instance_runtime'] = dict(self.instance_host.instance_status)
+        from .demo_fresh_capital import legacy_disabled
+        if legacy_disabled(self.bridge.session):
+            state['active_protocol'] = 'V2_INSTANCES_ONLY'
+            result.update(effective='RUNNING' if self.running and not self.reason else 'PAUSED',
+                grid_state='DISABLED', grid_reason='RESET_CYCLE', reason=self.reason)
         result['strategy_release'] = state
         return result

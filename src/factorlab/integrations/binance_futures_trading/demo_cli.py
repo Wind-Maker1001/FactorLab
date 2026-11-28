@@ -192,7 +192,9 @@ def run_command(args, root, store, runtime, requests, smoke_id):
                     quote_currency='USDT', clock=session._now)
                 receipt = initialize(session, executor, **configuration)
             return dict(status='DEMO_FRESH_CAPITAL_INITIALIZED', capital='20',
-                total_allocation_ceiling='47', observed_at=receipt['observed_at'].isoformat())
+                total_allocation_ceiling=str(receipt['declaration']['capital']
+                    + receipt['declaration']['retained_legacy_capital']),
+                observed_at=receipt['observed_at'].isoformat())
     if command == 'capital-history-import':
         from pathlib import Path
         from factorlab.trading.storage import decode

@@ -112,6 +112,48 @@ def test_fresh_baseline_rolls_back_partial_public_funding(deployment, monkeypatc
         assert store.allocated_capital(session.adapter.account_id) == D(20)
 
 
+def test_reset_baseline_replay_disables_legacy_without_adopting_history(deployment):
+    from factorlab.integrations.binance_futures_trading.demo_fresh_capital import legacy_disabled
+    from factorlab.integrations.binance_futures_trading.demo_portfolio_consumer import DemoPortfolioConsumer
+    root, credentials, campaign, _ = deployment
+    with closing(DemoRuntime(root)) as runtime, open_session(root, credentials, runtime,
+            dict(GET=0, POST=0, DELETE=0), campaign=campaign) as (session, _), closing(PortfolioStore(root/'portfolio.sqlite3')) as store:
+        session.gateway.recover(session.controller)
+        baseline = dict(account_id=session.adapter.account_id, cycle_id='reset-test',
+            archive='/private/archive', legacy_consumers_disabled=True,
+            wallet=session.adapter.facts.usdt()['walletBalance'],
+            observed_at=session.gateway.read_account().observed_at)
+        executor = PortfolioExecutor(DemoPortfolioAdapter(session, capability=lambda *_: None),
+            store, quote_currency='USDT', clock=session._now)
+        receipt = initialize(session, executor, **configuration(), reset_baseline=baseline)
+        assert receipt['historical_capital_migration'] == 'HISTORICAL_MIGRATION_NOT_REQUIRED'
+        assert receipt['declaration']['retained_legacy_capital'] == 0
+        assert store.allocated_capital(session.adapter.account_id) == D(20)
+        assert legacy_disabled(session)
+        assert initialize(session, executor, **configuration(), reset_baseline=baseline) == receipt
+        assert session.controller.store.event_payload('demo:static-shared-account:v1') is None
+        consumer = DemoPortfolioConsumer(session, runtime, root)
+        (consumer.directory/'old.json').write_text('not valid JSON')
+        consumer._poll()
+        from factorlab.integrations.binance_futures_trading.demo_strategy_release import ReleaseConsumer
+        from factorlab.integrations.binance_futures_trading.strategy_deployment import LEGACY
+        def forbidden(*_):
+            raise AssertionError('legacy consumer executed')
+        router = object.__new__(ReleaseConsumer)
+        router.base = SimpleNamespace(bridge=SimpleNamespace(session=session),
+            closed_bar=forbidden, historical_bar=forbidden, quote=forbidden, maintain=forbidden)
+        router.instance_host = None
+        router.store = SimpleNamespace(snapshot=lambda: dict(active=LEGACY), pending=lambda: None,
+            activation_callback=lambda: None)
+        assert router.closed_bar(None) is False
+        assert router.historical_bar(None) is False
+        router.quote(None)
+        router.maintain(None)
+        changed = dict(baseline, cycle_id='different-cycle')
+        with pytest.raises(SafetyBlocked, match='identity or risk limits changed'):
+            initialize(session, executor, **configuration(), reset_baseline=changed)
+
+
 @pytest.mark.parametrize('kind', ['amount','legacy','cash','unreconciled'])
 def test_fresh_baseline_rejects_invalid_funding_without_postings(deployment, monkeypatch, kind):
     root, credentials, campaign, _ = deployment

@@ -10,11 +10,11 @@ from factorlab.strategies.protocol import StrategySpecV2, V2
 from factorlab.trading.storage import dumps
 
 
-def prepare(directory, *, account_id, symbols, revision):
+def prepare(directory, *, account_id, symbols, revision, cycle_id=None):
     directory.mkdir(parents=True)
     allocations, packages = [], []
     for label, assets, exit_after in (('one', symbols[:1], 3), ('two', symbols[1:], 5)):
-        instance = 'p10-12-binance-' + label
+        instance = 'p10-12-binance-' + label + ('' if cycle_id is None else '-' + cycle_id)
         declaration = StrategySpecV2(strategy_id='p10-12-bounded-'+label, version='1',
             market='BINANCE_USDM', account_id=account_id, symbols=assets, decision_kind='target_weights',
             data=dict(data_types=['closed_bar'], history_limit=1, historical_observations=False),
@@ -62,5 +62,7 @@ if __name__ == '__main__':
     parser.add_argument('--account-id',required=True)
     parser.add_argument('--symbols',nargs=2,required=True)
     parser.add_argument('--revision',required=True)
+    parser.add_argument('--cycle-id')
     args=parser.parse_args()
-    print(json.dumps(prepare(args.directory,account_id=args.account_id,symbols=args.symbols,revision=args.revision)))
+    print(json.dumps(prepare(args.directory,account_id=args.account_id,symbols=args.symbols,
+        revision=args.revision,cycle_id=args.cycle_id)))

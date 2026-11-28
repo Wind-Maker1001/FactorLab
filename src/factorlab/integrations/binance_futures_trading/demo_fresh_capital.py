@@ -16,13 +16,23 @@ def source(session, store=None):
     return None if raw is None else decode(json.loads(raw))
 
 
-def initialize(session, executor, *, allocations, symbols, fee_rate):
-    """Record a fixed NEW20 cash baseline; retain the original 7/20 commitments."""
+def legacy_disabled(session):
+    receipt = source(session)
+    return receipt is not None and receipt['declaration'].get('reset_baseline') is not None
+
+
+def initialize(session, executor, *, allocations, symbols, fee_rate, reset_baseline=None):
+    """Initialize authorized cash, optionally in an archived, officially reset cycle."""
     account_id = session.adapter.account_id
     declaration = dict(account_id=account_id, capital=CAPITAL,
         retained_legacy_capital=LEGACY_CAPITAL, allocations=allocations,
         symbols=sorted(symbols), fee_rate=fee_rate,
         risk_limits=asdict(session.controller.limits))
+    if reset_baseline is not None:
+        if (reset_baseline['account_id'] != account_id or not reset_baseline['cycle_id']
+                or not reset_baseline['archive'] or not reset_baseline['legacy_consumers_disabled']):
+            raise SafetyBlocked('reset baseline requires bound identity, archive and disabled legacy consumers')
+        declaration.update(retained_legacy_capital=Decimal(0), reset_baseline=reset_baseline)
     previous = source(session, executor.store)
     if previous is not None:
         if previous['declaration'] != declaration:
@@ -35,16 +45,24 @@ def initialize(session, executor, *, allocations, symbols, fee_rate):
             or sum((row['capital'] for row in allocations), Decimal(0)) != CAPITAL):
         raise SafetyBlocked('independent allocations must total exactly 20 USDT')
     shared = session.controller.store.event_payload('demo:static-shared-account:v1')
-    if shared is None:
-        raise SafetyBlocked('original shared account allocation declaration required')
-    shared = decode(json.loads(shared))
-    if shared['grid_budget'] != Decimal(7) or shared['portfolio_budget'] != Decimal(20):
-        raise SafetyBlocked('original grid and legacy portfolio commitments changed')
+    if reset_baseline is None:
+        if shared is None:
+            raise SafetyBlocked('original shared account allocation declaration required')
+        shared = decode(json.loads(shared))
+        if shared['grid_budget'] != Decimal(7) or shared['portfolio_budget'] != Decimal(20):
+            raise SafetyBlocked('original grid and legacy portfolio commitments changed')
+    elif (shared is not None or session.gateway.state.orders
+            or executor.store.db.execute('SELECT 1 FROM portfolio_allocations LIMIT 1').fetchone()):
+        raise SafetyBlocked('reset initialization requires a new execution and capital journal')
     account = session.gateway.read_account()
     funds = session.adapter.read_facts().usdt()
+    required = CAPITAL + declaration['retained_legacy_capital']
     if (not account.reconciled or account.positions or account.open_orders
-            or funds['availableBalance'] < CAPITAL + LEGACY_CAPITAL):
-        raise SafetyBlocked('fresh baseline requires flat reconciled account and unencumbered 47 USDT cash')
+            or funds['availableBalance'] < required):
+        raise SafetyBlocked('fresh baseline requires flat reconciled account and unencumbered authorized cash')
+    if reset_baseline is not None and (funds['walletBalance'] != reset_baseline['wallet']
+            or account.observed_at < reset_baseline['observed_at']):
+        raise SafetyBlocked('official reset facts differ from the declared baseline')
     store = executor.store
     expected = {row['instance_id']: dict(allocation_id=row['allocation_id'],
         capital=row['capital'], initial_cash=row['capital']) for row in allocations}
@@ -53,7 +71,8 @@ def initialize(session, executor, *, allocations, symbols, fee_rate):
             raise SafetyBlocked('fresh baseline conflicts with existing public capital')
     receipt = dict(declaration=declaration, observed_at=account.observed_at,
         official_wallet=funds['walletBalance'], official_available=funds['availableBalance'],
-        historical_capital_migration='INCOMPLETE')
+        historical_capital_migration=('INCOMPLETE' if reset_baseline is None
+            else 'HISTORICAL_MIGRATION_NOT_REQUIRED'))
     with store.transaction():
         store.capital_policy.configure(account_id=account_id, currency='USDT', budget=CAPITAL,
             fee_rate=fee_rate, mode='SHARED_SAME_DIRECTION',

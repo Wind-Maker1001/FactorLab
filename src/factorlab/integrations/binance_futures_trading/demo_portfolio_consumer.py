@@ -48,6 +48,9 @@ class DemoPortfolioConsumer:
 
     def _poll(self):
         self.active_mailbox_task = None
+        from .demo_fresh_capital import legacy_disabled
+        if legacy_disabled(self.session):
+            return
         if durable_control_state(self.runtime) is not None:
             return
         requests = [p for p in sorted(self.directory.glob('*.json'))
