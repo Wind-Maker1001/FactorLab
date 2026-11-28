@@ -1,0 +1,174 @@
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal as D
+from types import SimpleNamespace
+
+import pytest
+
+from factorlab.integrations.alpaca.financing import FinancingLifecycle, OfficialCostCollector
+from factorlab.trading.equity_financing import EconomicCharges
+from factorlab.trading.portfolio_execution import PortfolioStore
+
+
+START = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+
+class Adapter:
+    def __init__(self):
+        self.receipts = []
+        self.after = []
+
+    def read_account_activities(self, *, after):
+        self.after.append(after)
+        return self.receipts
+
+
+@pytest.fixture
+def store(tmp_path):
+    result = PortfolioStore(tmp_path / 'financing.db')
+    result.db.execute('INSERT INTO capital_accounts VALUES (?,?,?,?,?)',
+                      ('account', 'USD', '1000', '0', 'EXCLUSIVE'))
+    result.db.execute('INSERT INTO portfolio_allocations VALUES (?,?,?,?,?)',
+                      ('account', 'A', 'allocation', '1000', '-1000'))
+    yield result
+    result.close()
+
+
+def config():
+    return {'currency': 'USD', 'activity_start': START.isoformat(), 'lookback_days': 7,
+            'funding': {'annual_rate': '0.365', 'rate_evidence': 'configured model v1',
+                        'day_count': 'ACT/365F', 'settlement_quantum': '0.01'}}
+
+
+def account():
+    return SimpleNamespace(account_id='account', positions=())
+
+
+def test_automatic_simulation_restart_and_actual_replacement(store):
+    adapter = Adapter()
+    configuration = config()
+    lifecycle = FinancingLifecycle(store, adapter, 'account', configuration)
+    assert not lifecycle.tick(account(), START)['simulated']
+    tomorrow = START + timedelta(days=1)
+    result = lifecycle.tick(account(), tomorrow)
+    assert result['simulated'][0]['amount'] == D('1')
+    assert store.cash('account', 'A') == D('-1000')
+    assert lifecycle.charges.adjustments('account', 'A')[0].amount == D('-1')
+    restored = FinancingLifecycle(store, adapter, 'account', configuration)
+    assert not restored.tick(account(), tomorrow)['simulated']
+    event = result['simulated'][0]
+    configuration['receipt_mappings'] = {'receipt': {
+        'charge_id': event['charge_id'], 'effective_at': tomorrow.isoformat()}}
+    adapter.receipts = [{'id': 'receipt', 'activity_type': 'INT', 'net_amount': '-1.23',
+                         'status': 'executed'}]
+    settled = restored.tick(account(), tomorrow)
+    assert settled['actual'][0]['amount'] == D('1.23')
+    assert store.cash('account', 'A') == D('-1001.23')
+    assert not lifecycle.charges.adjustments('account', 'A')
+
+
+def test_changed_principal_keeps_interval_pending_and_raw_fees_unclassified(store):
+    adapter = Adapter()
+    lifecycle = FinancingLifecycle(store, adapter, 'account', config())
+    lifecycle.tick(account(), START)
+    store.db.execute("UPDATE portfolio_allocations SET initial_cash='-500' WHERE strategy='A'")
+    adapter.receipts = [{'id': 'unknown', 'activity_type': 'FEE', 'net_amount': '-2'}]
+    result = lifecycle.tick(account(), START + timedelta(days=1))
+    assert result['unclassified'] == ('unknown',)
+    assert not result['simulated']
+    assert result['pending_intervals'][0]['reason'] == 'HISTORICAL_EXECUTION_OR_CAPITAL_BOUNDARY_REQUIRED'
+    adapter.receipts = []
+    assert lifecycle.tick(account(), START + timedelta(days=2))['unclassified'] == ('unknown',)
+
+
+def test_subcent_ticks_accumulate_rounding_carry(store):
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    lifecycle.tick(account(), START)
+    for minute in range(1, 11):
+        result = lifecycle.tick(account(), START + timedelta(minutes=minute))
+    assert sum((event['amount'] for event in lifecycle.charges.events('account')), D(0)) == D('0.01')
+
+
+def test_borrow_uses_signed_historical_sleeve_and_previous_mark(store):
+    store.db.execute("UPDATE portfolio_allocations SET initial_cash='1000'")
+    store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
+                     ('account', 'AAPL', 'A', '-10', '-10', '100'))
+    configuration = config()
+    configuration.pop('funding')
+    configuration['borrow'] = {'annual_rate': '0.365', 'rate_evidence': 'borrow model v1',
+                               'day_count': 'ACT/365F', 'settlement_quantum': '0.01'}
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', configuration)
+    observed = account()
+    observed.positions = (SimpleNamespace(instrument_id='AAPL', mark_price=D('100')),)
+    lifecycle.tick(observed, START)
+    observed.positions = (SimpleNamespace(instrument_id='AAPL', mark_price=D('200')),)
+    result = lifecycle.tick(observed, START + timedelta(days=1))
+    assert result['simulated'][0]['charge_kind'] == 'BORROW_FEE'
+    assert result['simulated'][0]['amount'] == D('1')
+    assert result['simulated'][0]['owner_weights'] == {'A': D('1000')}
+
+
+def test_pending_official_receipt_replays_after_cursor_advance(store):
+    adapter = Adapter()
+    configuration = config()
+    lifecycle = FinancingLifecycle(store, adapter, 'account', configuration)
+    initial = lifecycle.tick(account(), START)
+    adapter.receipts = [{'id': 'late', 'activity_type': 'INT', 'net_amount': '-1',
+                         'status': 'pending'}]
+    assert lifecycle.tick(account(), START + timedelta(days=1))['pending'] == ('late',)
+    configuration['receipt_mappings'] = {'late': {
+        'snapshot_id': initial['snapshot_id'], 'effective_at': START.isoformat(),
+        'instrument_id': 'ACCOUNT', 'obligation_id': 'actual-liability'}}
+    adapter.receipts[0]['status'] = 'executed'
+    result = FinancingLifecycle(store, adapter, 'account', configuration).tick(
+        account(), START + timedelta(days=2))
+    assert result['actual'][0]['amount'] == D('1')
+    adapter.receipts = []
+    restored = FinancingLifecycle(store, adapter, 'account', configuration)
+    restored.tick(account(), START + timedelta(days=3))
+    assert store.cash('account', 'A') == D('-1001')
+
+
+def test_execution_chronology_splits_offline_interval(store, monkeypatch):
+    from factorlab.trading.contracts import OrderEvent, OrderStatus, Side
+    from factorlab.trading.storage import dumps
+
+    observed_cash, holdings, orders = [D('-1000')], [{}], []
+    monkeypatch.setattr(store, 'cash', lambda *_, **__: observed_cash[0])
+    monkeypatch.setattr(store, 'holdings', lambda *_: holdings[0])
+    monkeypatch.setattr(store, 'account_orders', lambda *_: orders)
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    lifecycle.tick(account(), START)
+    observed_cash[0], holdings[0] = D('-2000'), {'AAPL': D('10')}
+    intent = SimpleNamespace(client_order_id='order', instrument_id='AAPL', side=Side.BUY)
+    snapshot = SimpleNamespace(intent=intent, cumulative_filled_quantity=D('10'), cumulative_fee=D(0))
+    orders.append(('A', {'record': SimpleNamespace(snapshot=snapshot), 'filled_notional': D('1000')}))
+    event = OrderEvent('order', 'official-order', OrderStatus.FILLED, D('10'), D('100'),
+                       START + timedelta(hours=12), 'BROKER', 'fill-1', cumulative_filled_notional=D('1000'))
+    store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)', ('account', event.event_id, dumps(event)))
+    result = lifecycle.tick(account(), START + timedelta(days=1))
+    assert not result['pending_intervals']
+    assert [event['amount'] for event in result['simulated']] == [D('0.50'), D('1.00')]
+    assert result['simulated'][1]['evidence']['principal']['snapshot_id'].startswith('financing-replay:')
+
+
+def test_completed_history_is_not_replayed_and_corporate_rules_are_disjoint(store, monkeypatch):
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    lifecycle.tick(account(), START)
+    lifecycle.tick(account(), START + timedelta(days=1))
+    def unexpected(*_):
+        raise AssertionError('completed observation replayed')
+    monkeypatch.setattr(lifecycle, '_intervals', unexpected)
+    assert not lifecycle.tick(account(), START + timedelta(days=1))['simulated']
+    assert store.db.execute('SELECT count(*) FROM economic_schedule_pending').fetchone()[0] == 0
+    with pytest.raises(ValueError, match='already owned'):
+        OfficialCostCollector(lifecycle.charges, Adapter(), account_id='account',
+            start=START, overlap=timedelta(days=1), historical_basis=lambda *_: None,
+            rules=[{'activity_type': 'DIV', 'match': {}, 'kind': 'SHORT_DIVIDEND', 'evidence': 'contract'}])
+
+
+def test_generic_fee_rule_is_rejected(store):
+    with pytest.raises(ValueError, match='generic FEE'):
+        OfficialCostCollector(EconomicCharges(store), Adapter(), account_id='account',
+            start=START, overlap=timedelta(days=1), historical_basis=lambda *_: None,
+            rules=[{'activity_type': 'FEE', 'match': {}, 'kind': 'BORROW_FEE',
+                    'evidence': 'not enough'}])

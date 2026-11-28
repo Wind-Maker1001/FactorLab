@@ -11,7 +11,7 @@ from typing import Mapping, Protocol
 from uuid import uuid4
 
 from .contracts import (AccountSnapshot, Market, OrderEvent, OrderIntent, OrderSnapshot,
-                        OrderStatus, OrderType, Side, TERMINAL, decimal_value, utc)
+                        OrderStatus, OrderType, Side, TERMINAL, decimal_value, signed_decimal_value, utc)
 from .portfolio_target import plan_targets
 from .state import OrderRecord, advance
 from .portfolio_risk import PortfolioRisk, PortfolioRiskLimits, PortfolioRiskRejected
@@ -89,6 +89,10 @@ class InstrumentRules:
     time_in_force: str = 'GTC'
     price_tick: D | None = None
     limit_price_tolerance: D = ZERO
+    marginable: bool = False
+    shortable: bool = False
+    easy_to_borrow: bool = False
+    maintenance_margin_requirement: D | None = None
 
     def __post_init__(self):
         decimal_value(self.quantity_step, 'quantity_step', positive=True)
@@ -451,12 +455,13 @@ class PortfolioExecutor:
             if not self._emergency_allowed(account, config, equity):
                 return None
             remaining = {}
+            owned = self.store.holdings(account.account_id, request['strategy'])
             for order in self.store.orders(identity):
                 saved = order['record'].snapshot
                 if saved.status in TERMINAL and not order['uncertain']:
                     continue
                 intent = saved.intent
-                if (intent.side is not Side.SELL
+                if (intent.side is not (Side.BUY if owned.get(intent.instrument_id, ZERO) < ZERO else Side.SELL)
                         or account.market is Market.BINANCE_USDM and not intent.reduce_only):
                     raise ValueError('emergency plan requires owned reduction orders')
                 symbol = intent.instrument_id
@@ -464,7 +469,7 @@ class PortfolioExecutor:
                                      - saved.cumulative_filled_quantity)
             owned = self.store.holdings(account.account_id, request['strategy'])
             if 'direct_orders' not in request or any(
-                    quantity > owned.get(symbol, ZERO) for symbol, quantity in remaining.items()):
+                    quantity > abs(owned.get(symbol, ZERO)) for symbol, quantity in remaining.items()):
                 raise ValueError('emergency plan requires preauthorized instance inventory')
         return self.run_once(identity, equity=equity, quotes=quotes, rules=rules, now=now,
                              not_before=not_before, emergency=True)
@@ -674,9 +679,10 @@ class PortfolioExecutor:
         owned_symbols = tuple(owned_symbols)
         if not all((account_id, strategy_id, strategy_version, trading_session)):
             raise ValueError('complete rebalance identity required')
+        margin_policy = self.capital_policy.equity_margin_policy(account_id, strategy_id)
         for weight in weights.values():
-            decimal_value(weight, 'weight')
-        if sum(weights.values(), ZERO) > 1 or set(weights) - set(owned_symbols):
+            (signed_decimal_value if margin_policy is not None else decimal_value)(weight, 'weight')
+        if (margin_policy is None and sum(weights.values(), ZERO) > 1) or set(weights) - set(owned_symbols):
             raise ValueError('long-only weights and explicit symbol ownership required')
         if initial_capital is not None:
             decimal_value(initial_capital, 'initial capital', positive=True)
@@ -705,6 +711,8 @@ class PortfolioExecutor:
                        owned=sorted(owned_symbols), initial=initial, multipliers=multipliers,
                        initial_capital=initial_capital, quantity_deltas=deltas,
                        signal_inputs=signal_inputs)
+        if margin_policy is not None:
+            request['equity_margin'] = True
         if direct_orders is not None:
             if weights or deltas is not None:
                 raise ValueError('direct orders cannot mix with portfolio targets')
@@ -721,7 +729,9 @@ class PortfolioExecutor:
         if concurrent_direct_orders:
             request['concurrent_direct_orders'] = True
         if emergency_only:
-            if not direct_orders or any(intent.side is not Side.SELL or (
+            held = self.store.holdings(account_id, strategy_id)
+            if not direct_orders or any(intent.side is not (
+                    Side.BUY if held.get(intent.instrument_id, ZERO) < ZERO else Side.SELL) or (
                     intent.market is Market.BINANCE_USDM and not intent.reduce_only)
                     for intent, _ in direct_orders):
                 raise ValueError('emergency plan requires owned reduction orders')
@@ -777,7 +787,7 @@ class PortfolioExecutor:
                         'SELECT quantity FROM portfolio_claims WHERE account=? AND symbol=? AND strategy=?',
                         (account_id, symbol, strategy_id)).fetchone()[0])
                     target = quantity + deltas.get(symbol, ZERO)
-                    if target < 0:
+                    if target < 0 and (margin_policy is None or not margin_policy.allow_short):
                         raise ValueError('strategy order exceeds owned inventory')
                     targets[symbol] = target
             plan = dict(id=identity, request=request, created_at=now, phase='REDUCE',
@@ -792,7 +802,7 @@ class PortfolioExecutor:
                 for intent, _ in direct_orders:
                     if intent.side == Side.SELL:
                         sells[intent.instrument_id] = sells.get(intent.instrument_id, ZERO) + intent.quantity
-                if any(quantity > self.store.available_inventory(account_id, strategy_id, symbol)
+                if margin_policy is None and any(quantity > self.store.available_inventory(account_id, strategy_id, symbol)
                        for symbol, quantity in sells.items()):
                     raise ValueError('direct orders exceed owned inventory')
                 account = self.adapter.read_account()
@@ -808,7 +818,7 @@ class PortfolioExecutor:
                         or self._account_uncertain(account_id, owned_symbols)):
                     raise ValueError('direct reservation requires a matching reconciled account')
                 config = self.store.portfolio_risk.config(account_id)
-                if any(intent.side == Side.BUY for intent, _ in direct_orders):
+                if margin_policy is None and any(intent.side == Side.BUY for intent, _ in direct_orders):
                     allocation = self.store.allocation(account_id, strategy_id)
                     if allocation is not None and self.store.cash(account_id, strategy_id) < ZERO:
                         raise DirectOrderCapitalRejected('direct orders exceed allocated cash')
@@ -851,7 +861,7 @@ class PortfolioExecutor:
                 risk_ids = ids if len({intent.side for intent, _ in direct_orders}) == 1 else None
                 try:
                     self.capital_policy.validate_orders(
-                        account, strategy_id, risk_now=self.clock() if config and risk_ids else None,
+                        account, strategy_id, risk_now=self.clock() if config and (risk_ids or margin_policy is not None) else None,
                         risk_ids=risk_ids, _prepared_events=_prepared_events)
                 except PortfolioRiskRejected as error:
                     if not record_risk_rejection:
@@ -1282,7 +1292,7 @@ class PortfolioExecutor:
                 'SELECT quantity FROM portfolio_claims WHERE account=? AND symbol=? AND strategy=?',
                 (account, intent.instrument_id, plan['request']['strategy'])).fetchone()
             quantity = D(row[0]) + (delta if intent.side == Side.BUY else -delta)
-            if quantity < 0:
+            if quantity < 0 and not plan['request'].get('equity_margin', False):
                 raise ValueError('broker fill exceeds strategy-owned inventory')
             claim = dict(quantity=str(quantity), symbol=intent.instrument_id)
         order['filled_notional'] = (event.cumulative_filled_notional
@@ -1450,6 +1460,8 @@ class PortfolioExecutor:
 
     def _prepare(self, plan, account, equity, quotes, rules, now, not_before):
         request = plan['request']
+        margin_policy = self.capital_policy.equity_margin_policy(request['account'], request['strategy'])
+        margin = account.market is Market.ALPACA_US_EQUITY and margin_policy is not None
         if account.account_id != request['account'] or not account.reconciled:
             raise ValueError('matching reconciled official account required')
         decimal_value(equity, 'official equity', positive=True)
@@ -1480,7 +1492,7 @@ class PortfolioExecutor:
             for symbol in request['owned']:
                 remaining = request['quantity_deltas'].get(symbol, ZERO) - executed.get(symbol, ZERO)
                 plan['targets'][symbol] = owned[symbol] + remaining
-                if plan['targets'][symbol] < ZERO:
+                if plan['targets'][symbol] < ZERO and (not margin or not margin_policy.allow_short):
                     raise ValueError('strategy order exceeds recovered owned inventory')
         own_ids = {row['record'].snapshot.intent.client_order_id for row in orders}
         pending_symbols = {row['record'].snapshot.intent.instrument_id for row in orders
@@ -1528,7 +1540,7 @@ class PortfolioExecutor:
         legs = [] if request.get('quantity_deltas') is not None else plan_targets(account=planning, equity=plan['equity'],
             weights={s: request['weights'].get(s, ZERO) for s in eligible},
             prices=prices, steps=steps, owned_symbols=eligible,
-            economic_multipliers=request['multipliers'], quote_currency=self.quote_currency)
+            economic_multipliers=request['multipliers'], quote_currency=self.quote_currency, margin=margin)
         # The legacy planner returns reductions first. Populate targets in both
         # phases from the same primitive without inventing a separate sizing rule.
         for leg in legs:
@@ -1538,14 +1550,22 @@ class PortfolioExecutor:
             for leg in plan_targets(account=flat, equity=plan['equity'],
                     weights={s: request['weights'].get(s, ZERO) for s in eligible},
                     prices=prices, steps=steps, owned_symbols=eligible,
-                    quote_currency=self.quote_currency):
+                    quote_currency=self.quote_currency, margin=margin):
                 plan['targets'].setdefault(leg.symbol, leg.target)
-        attempted = {o['record'].snapshot.intent.instrument_id: o for o in orders}
+        attempted = {}
+        for order in orders:
+            symbol = order['record'].snapshot.intent.instrument_id
+            # A confirmed close is the sole predecessor allowed before a reverse open.
+            if not (margin and order.get('closing_leg') and owned[symbol] == ZERO
+                    and order['record'].snapshot.status == OrderStatus.FILLED and not order['uncertain']):
+                attempted[symbol] = order
         blocked_reductions = [s for s in request['owned']
             if s not in attempted and s not in eligible and owned[s] > ZERO
             and (s not in plan['targets'] or owned[s] > plan['targets'][s])]
-        reductions = [s for s in sorted(eligible) if owned[s] > plan['targets'][s]
-                      and s not in attempted]
+        reductions = [s for s in sorted(eligible) if (
+            owned[s] != ZERO and (owned[s] * plan['targets'][s] <= ZERO
+                                 or abs(plan['targets'][s]) < abs(owned[s]))
+            if margin else owned[s] > plan['targets'][s]) and s not in attempted]
         if blocked_reductions and not reductions:
             plan['phase'] = 'BLOCKED'
             return []
@@ -1557,7 +1577,7 @@ class PortfolioExecutor:
             return []
         phase = 'REDUCE' if reductions else 'INCREASE'
         plan['phase'] = phase
-        cash, cash_reason = (ZERO, '') if reductions else self._available_cash(
+        cash, cash_reason = (ZERO, '') if reductions or margin else self._available_cash(
             account, quotes, request, now, not_before)
         if cash_reason:
             for symbol in eligible:
@@ -1573,12 +1593,22 @@ class PortfolioExecutor:
                     plan['reasons'][symbol] = f'ORDER_{status.value}_RESIDUAL'
                 continue
             target, current = plan['targets'][symbol], owned[symbol]
-            delta = target - current
+            if margin and target < ZERO and not margin_policy.allow_short:
+                plan['reasons'][symbol] = 'SHORTING_NOT_AUTHORIZED'
+                continue
+            closing_leg = margin and current * target < ZERO
+            delta = -current if closing_leg else target - current
             if not delta:
                 continue
             side = Side.SELL if delta < 0 else Side.BUY
-            if phase == 'INCREASE' and side == Side.SELL:
+            if phase == 'INCREASE' and side == Side.SELL and not margin:
                 continue
+            if margin:
+                reason = self._equity_order_eligibility(account, margin_policy, rules[symbol],
+                    current, delta)
+                if reason:
+                    plan['reasons'][symbol] = reason
+                    continue
             reference = quotes[symbol].bid if side == Side.SELL else quotes[symbol].ask
             tolerance = rules[symbol].limit_price_tolerance
             price = reference * (D(1) - tolerance if side == Side.SELL else D(1) + tolerance)
@@ -1588,12 +1618,12 @@ class PortfolioExecutor:
                 price = (price / tick).to_integral_value(rounding=rounding) * tick
             step = rules[symbol].quantity_step
             quantity = (abs(delta) // step) * step
-            if side == Side.SELL:
+            if side == Side.SELL and not margin:
                 available = self.store.available_inventory(request['account'], request['strategy'], symbol)
                 quantity = min(quantity, (available // step) * step)
                 if quantity < abs(delta):
                     plan['reasons'][symbol] = 'INSUFFICIENT_INSTANCE_INVENTORY'
-            if side == Side.BUY:
+            if side == Side.BUY and not margin:
                 quantity = min(quantity, (cash / price // rules[symbol].quantity_step)
                                * rules[symbol].quantity_step)
                 if quantity < delta:
@@ -1601,7 +1631,10 @@ class PortfolioExecutor:
             if quantity == 0 or quantity * price < rules[symbol].minimum_notional:
                 plan['reasons'].setdefault(symbol, 'BELOW_MINIMUM_NOTIONAL')
                 continue
-            client_id = 'flp-' + sha256(dumps([plan['id'], symbol, side.value]).encode()).hexdigest()[
+            child_identity = [plan['id'], symbol, side.value]
+            if margin:
+                child_identity.append('close' if closing_leg else 'target')
+            client_id = 'flp-' + sha256(dumps(child_identity).encode()).hexdigest()[
                 :32 if account.market is Market.BINANCE_USDM else 40]
             intent = OrderIntent(account.market, symbol, side, OrderType.LIMIT,
                 quantity, price, client_id, time_in_force=rules[symbol].time_in_force,
@@ -1610,6 +1643,17 @@ class PortfolioExecutor:
             order = dict(record=OrderRecord(OrderSnapshot(intent), now, price),
                          reference_price=reference, reservation_price=price,
                          attempted=False, uncertain=False)
+            if margin:
+                order['closing_leg'] = closing_leg
+                short = target < ZERO
+                rate = rules[symbol].maintenance_margin_requirement
+                if rate is not None:
+                    rate /= D(100)
+                    if short:
+                        rate = max(rate, max(D(1), D('2.5') / price) if price < D(5)
+                                   else max(D('.3'), D(5) / price))
+                    order['maintenance_margin_rate'] = rate
+                order['initial_margin_rate'] = D('1.5') if short else D('.5')
             self.store.db.execute('INSERT INTO portfolio_orders (id,plan,payload) VALUES (?,?,?)',
                                   (client_id, plan['id'], dumps(order)))
             prepared.append(client_id)
@@ -1622,6 +1666,25 @@ class PortfolioExecutor:
                 for symbol in request['owned'])
             plan['phase'] = 'COMPLETE' if resolved else 'BLOCKED'
         return prepared
+
+    @staticmethod
+    def _equity_order_eligibility(account, policy, rule, current, delta):
+        target = current + delta
+        increasing = current == ZERO or current * delta > ZERO or abs(target) > abs(current)
+        if not increasing:
+            return ''
+        if account.margin_multiplier is None or account.margin_multiplier < D(2):
+            return 'MARGIN_ACCOUNT_REQUIRED'
+        if target < ZERO:
+            if not policy.allow_short or account.shorting_enabled is not True:
+                return 'SHORTING_NOT_AUTHORIZED'
+            if not (rule.marginable and rule.shortable and rule.easy_to_borrow):
+                return 'ASSET_NOT_BORROWABLE'
+            if abs(delta) != abs(delta).to_integral_value():
+                return 'FRACTIONAL_SHORT_UNSUPPORTED'
+        if not rule.marginable:
+            return 'ASSET_NOT_MARGINABLE'
+        return ''
 
     def _require_unreplicated_order_execution(self):
         # TODO: Replace quarantine with complete order/ownership/reservation and
@@ -1696,7 +1759,10 @@ class PortfolioExecutor:
                     for o in self.store.orders(identity)) else 'WAITING'
             else:
                 self._prepare(plan, account, equity, quotes, rules, now, not_before)
-            self.capital_policy.validate_orders(account, plan['request']['strategy'])
+            self.capital_policy.validate_orders(account, plan['request']['strategy'],
+                risk_now=self.clock() if self.capital_policy.equity_margin_policy(
+                    account.account_id, plan['request']['strategy']) is not None else None,
+                apply_portfolio=False)
             self.store.save_plan(plan)
         self.enforce_portfolio_risk(account.account_id, account=account, official_equity=equity)
         # Commit SUBMITTING before POST: a crash or an eventually-consistent 404
@@ -1740,7 +1806,8 @@ class PortfolioExecutor:
                         plan['reasons'][intent.instrument_id] = 'ACCOUNT_RECONCILIATION_REQUIRED'
                         self.store.save_plan(plan)
                         continue
-                    if intent.side == Side.SELL and intent.quantity > self.store.available_inventory(
+                    margin = self.capital_policy.equity_margin_policy(request['account'], request['strategy']) is not None
+                    if not margin and intent.side == Side.SELL and intent.quantity > self.store.available_inventory(
                             request['account'], request['strategy'], intent.instrument_id, exclude_id=client_id):
                         raise ValueError('sell exceeds owned inventory')
                     conflict = self._order_conflict(account, intent.instrument_id, exclude_ids={client_id})
@@ -1748,7 +1815,7 @@ class PortfolioExecutor:
                         plan['reasons'][intent.instrument_id] = conflict
                         self.store.save_plan(plan)
                         continue
-                    if intent.side == Side.BUY:
+                    if intent.side == Side.BUY and not margin:
                         balance = next(a for a in account.assets if a.currency == self.quote_currency)
                         # Every local outbox has already reserved its notional.
                         # Official available cash must still fund this child order.
@@ -1822,9 +1889,13 @@ class PortfolioExecutor:
                             reason = 'ACCOUNT_RECONCILIATION_REQUIRED'
                         elif conflict := self._order_conflict(account, intent.instrument_id, exclude_ids={client_id}):
                             reason = conflict
-                        elif intent.side == Side.SELL and intent.quantity > self.store.available_inventory(
+                        elif not margin and intent.side == Side.SELL and intent.quantity > self.store.available_inventory(
                                 request['account'], request['strategy'], intent.instrument_id, exclude_id=client_id):
                             reason = 'INSUFFICIENT_INSTANCE_INVENTORY'
+                        elif margin and not reason:
+                            policy = self.capital_policy.equity_margin_policy(request['account'], request['strategy'])
+                            reason = self._equity_order_eligibility(account, policy, rule, owned,
+                                intent.quantity if intent.side == Side.BUY else -intent.quantity)
                         elif intent.side == Side.BUY and not reason:
                             cash, reason = self._available_cash(account, quotes, request, submission_now,
                                                                 not_before, exclude_id=client_id)
@@ -1861,6 +1932,8 @@ class PortfolioExecutor:
                                     self.capital_policy.validate_orders(
                                         fresh_account, request['strategy'], include_id=client_id,
                                         risk_now=self.clock())
+                                    return self.capital_policy.equity_margin_policy(
+                                        request['account'], request['strategy'])
                                 except ValueError as error:
                                     raise PortfolioRiskRejected(str(error)) from error
                             event = late_admission(intent, admit)
@@ -2021,12 +2094,15 @@ class PortfolioExecutor:
                                  + sum((p.quantity * p.mark_price for p in account.positions), ZERO))
                 if sleeve_equity > ZERO:
                     official_equity = sleeve_equity
+            from .equity_financing import EconomicCharges
+            charges = EconomicCharges(self.store).adjustments(request['account'], request['strategy'],
+                currency=self.quote_currency, through=account.observed_at)
             result = build_portfolio_report(starting_inventory=starting, intents=intents,
                 events=[event for event in events if event.client_order_id in ids],
                 reference_prices={o['record'].snapshot.intent.client_order_id: o['reference_price'] for o in orders},
                 account=account, prices={p.instrument_id: p.mark_price for p in account.positions},
                 official_equity=official_equity, target_weights=request['weights'],
-                adjustments=adjustments, economic_multipliers=request['multipliers'], initial_capital=capital,
+                adjustments=(*adjustments, *charges), economic_multipliers=request['multipliers'], initial_capital=capital,
                 quote_currency=self.quote_currency, fees_in_basis=not derivatives, corporate_actions=[decode(json.loads(payload)) for payload, in self.store.db.execute(
                     'SELECT payload FROM portfolio_corporate_actions WHERE account=? AND strategy=? ORDER BY rowid',
                     (request['account'], request['strategy']))])

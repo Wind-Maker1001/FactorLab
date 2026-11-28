@@ -25,6 +25,19 @@ class AlpacaAccount:
     account_blocked: bool
     observed_at: datetime
     initial_margin: Decimal | None = None
+    regt_buying_power: Decimal | None = None
+    daytrading_buying_power: Decimal | None = None
+    non_marginable_buying_power: Decimal | None = None
+    maintenance_margin: Decimal | None = None
+    last_equity: Decimal | None = None
+    multiplier: Decimal | None = None
+    shorting_enabled: bool = False
+    pattern_day_trader: bool = False
+    trade_suspended_by_user: bool = False
+    transfers_blocked: bool = False
+    long_market_value: Decimal | None = None
+    short_market_value: Decimal | None = None
+    sma: Decimal | None = None
 
     @classmethod
     def from_payload(cls, row):
@@ -33,7 +46,24 @@ class AlpacaAccount:
         return cls(row["id"], D(row["equity"]), D(row["cash"]), D(row["buying_power"]),
                    row["status"], row["trading_blocked"], row["account_blocked"],
                    datetime.now(timezone.utc),
-                   None if row.get("initial_margin") is None else D(row["initial_margin"]))
+                   **{name: None if row.get(name) is None else D(row[name])
+                      for name in ('initial_margin', 'regt_buying_power',
+                                   'daytrading_buying_power', 'non_marginable_buying_power',
+                                   'maintenance_margin', 'last_equity', 'multiplier',
+                                   'long_market_value', 'short_market_value', 'sma')},
+                   shorting_enabled=row.get('shorting_enabled', False),
+                   pattern_day_trader=row.get('pattern_day_trader', False),
+                   trade_suspended_by_user=row.get('trade_suspended_by_user', False),
+                   transfers_blocked=row.get('transfers_blocked', False))
+
+
+def maintenance_rate(price, *, short, asset_requirement):
+    """Official asset percentage with Reg-T short-stock per-share maintenance floors."""
+    requirement = asset_requirement / D(100)
+    if short:
+        floor = max(D(1), D('2.5') / price) if price < D(5) else max(D('.3'), D(5) / price)
+        return max(requirement, floor)
+    return requirement
 
 
 def order_parameters(intent, asset):

@@ -64,6 +64,12 @@ class StrategyInstances:
                 currency=policy['currency'], budget=D(policy['budget']), fee_rate=D(policy['fee_rate']),
                 mode=policy.get('mode'),
                 symbol_limits={symbol: D(limit) for symbol, limit in policy.get('symbol_limits', {}).items()})
+        if configuration.get('portfolio_risk') is not None:
+            from factorlab.trading.portfolio_risk import PortfolioRiskLimits
+            if policy is None:
+                raise ValueError('portfolio risk requires the shared capital policy')
+            self.runner.executor.configure_portfolio_risk(facts.account_id,
+                PortfolioRiskLimits.from_config(configuration['portfolio_risk']))
         for registration in configuration['instances']:
             binding = registration['binding']
             if binding['account_id'] != facts.account_id:
@@ -108,6 +114,11 @@ class StrategyInstances:
                 self.state['instances'][owner] = {'state': 'WAITING_PACKAGE_ACTIVATION'}
                 continue
             self.attach(owner, package, account)
+        self.financing = None
+        if configuration.get('financing') is not None:
+            from .financing import FinancingLifecycle
+            self.financing = FinancingLifecycle(self.store, adapter, facts.account_id,
+                                                configuration['financing'])
 
     def attach(self, owner, package, account):
         self._bind(owner, package, account)
@@ -131,7 +142,8 @@ class StrategyInstances:
     def _bind(self, owner, package_id, account):
         view = self.views[owner]
         spec = manifest_spec(view.manifest(package_id))
-        assets = StrategyAssets(self.adapter, self.store, clock=self.clock)
+        assets = StrategyAssets(self.adapter, self.store, clock=self.clock,
+                                capital_policy=self.runner.executor.capital_policy)
         data = StrategyData(
             assets,
             clock=self.clock,
@@ -235,6 +247,8 @@ class StrategyInstances:
             account = self.adapter.recover()
         else:
             account = self.runner.reconcile_account(facts.account_id)
+        if self.financing is not None:
+            self.state['financing'] = self.financing.tick(account, account.observed_at)
         blocked = self.corporate_actions(at.astimezone(ZoneInfo('America/New_York')).date().isoformat(),
                                          facts.account_id)
         if not blocked:

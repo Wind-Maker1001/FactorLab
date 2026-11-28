@@ -29,6 +29,34 @@ EMERGENCY_LIMITS = {
 
 
 @dataclass(frozen=True)
+class EquityMarginPolicy:
+    """Explicit instance ceilings and conservative reservation rates, not broker facts."""
+
+    max_gross_exposure: Decimal
+    max_initial_margin: Decimal
+    max_maintenance_margin: Decimal
+    long_initial_rate: Decimal
+    short_initial_rate: Decimal
+    long_maintenance_rate: Decimal
+    short_maintenance_rate: Decimal
+    allow_short: bool = False
+    max_effective_gross_exposure: Decimal | None = None
+    max_long_symbol_weight: Decimal | None = None
+    max_buying_power: Decimal | None = None
+
+    def __post_init__(self):
+        if type(self.allow_short) is not bool:
+            raise ValueError('allow_short must be boolean')
+        for name, value in vars(self).items():
+            if name != 'allow_short' and value is not None:
+                decimal_value(value, name)
+        if self.long_initial_rate < Decimal('.5') or self.short_initial_rate < Decimal('1.5'):
+            raise ValueError('equity initial margin rates cannot undercut reservation floors')
+        if self.max_long_symbol_weight is not None and self.max_long_symbol_weight > ONE:
+            raise ValueError('max_long_symbol_weight must not exceed one')
+
+
+@dataclass(frozen=True)
 class PortfolioRiskLimits:
     """Opt-in ceilings in settlement currency unless the field is a ratio."""
 
@@ -49,11 +77,36 @@ class PortfolioRiskLimits:
     paused_symbols: tuple[str, ...] = ()
     cancel_open_on_breach: bool = False
     emergency_reduction_reasons: tuple[str, ...] = ()
+    equity_margin: dict[str, EquityMarginPolicy] | None = None
+
+    @classmethod
+    def from_config(cls, payload):
+        """Parse JSON configuration without treating numeric strings as broker facts."""
+        values = dict(payload)
+        for name, value in values.items():
+            if value is not None and name.startswith(('min_', 'max_')) and name != 'max_account_age_seconds':
+                values[name] = Decimal(str(value))
+        if values.get('equity_margin') is not None:
+            values['equity_margin'] = {owner: EquityMarginPolicy(**{
+                key: (value if key == 'allow_short' or value is None else Decimal(str(value)))
+                for key, value in policy.items()}) for owner, policy in values['equity_margin'].items()}
+        for name in ('paused_strategies', 'paused_symbols', 'emergency_reduction_reasons'):
+            if name in values:
+                values[name] = tuple(values[name])
+        return cls(**values)
 
     def __post_init__(self):
         for name, value in vars(self).items():
             if value is not None and name.startswith(('min_', 'max_')) and name != 'max_account_age_seconds':
                 decimal_value(value, name)
+        if self.equity_margin is not None:
+            object.__setattr__(self, 'equity_margin', {
+                owner: EquityMarginPolicy(**policy) if isinstance(policy, dict) else policy
+                for owner, policy in self.equity_margin.items()})
+        if self.equity_margin is not None and any(
+                not owner or not isinstance(policy, EquityMarginPolicy)
+                for owner, policy in self.equity_margin.items()):
+            raise ValueError('equity margin requires explicit instance policies')
         if any(reason not in EMERGENCY_LIMITS for reason in self.emergency_reduction_reasons):
             raise ValueError('emergency reduction requires a known limit reason')
         for name in ('max_drawdown', 'max_symbol_concentration'):
@@ -115,6 +168,14 @@ class PortfolioRiskSnapshot:
     realized_pnl: Decimal | None = None
     unrealized_pnl: Decimal | None = None
     funding: Decimal | None = None
+    long_exposure: Decimal | None = None
+    short_exposure: Decimal | None = None
+    projected_net_exposure: Decimal | None = None
+    buying_power: Decimal | None = None
+    projected_buying_power: Decimal | None = None
+    maintenance_margin: Decimal | None = None
+    projected_maintenance_margin: Decimal | None = None
+    equity_margin_usage: dict | None = None
 
     @property
     def valid(self):
@@ -135,6 +196,7 @@ class OrderRisk:
     reflected: bool
     cancel_pending: bool
     uncertain: bool
+    side: Side | None = None
 
 
 class PortfolioRiskRejected(ValueError):
@@ -227,6 +289,9 @@ class PortfolioRisk:
         if row is not None:
             config = decode(json.loads(row[0]))
             limits = config['limits']
+            if limits.get('equity_margin') is not None:
+                limits['equity_margin'] = {owner: EquityMarginPolicy(**policy)
+                                           for owner, policy in limits['equity_margin'].items()}
             for name in ('paused_strategies', 'paused_symbols', 'emergency_reduction_reasons'):
                 limits[name] = tuple(limits[name])
             return PortfolioRiskLimits(**limits), config['multipliers']
@@ -435,12 +500,40 @@ class PortfolioRisk:
         if orders is None:
             orders = self.store.active_orders(account_id)
         order_risk, opening = {}, {}
+        margin_policies = limits.equity_margin or {}
+        margin_usage = {owner: dict(gross=ZERO, effective=ZERO, initial=ZERO,
+                                   maintenance=ZERO, buying_power=ZERO, longs={})
+                        for owner in margin_policies}
+        for owner, usage in margin_usage.items():
+            policy = margin_policies[owner]
+            from .equity_financing import EconomicCharges
+            charges = EconomicCharges(self.store).adjustments(
+                account_id, owner, currency=currency, through=account.observed_at)
+            usage['nav'] = self.store.cash(account_id, owner, reserve=False) + sum((
+                quantity * positions[symbol].mark_price
+                for symbol, quantity in holdings[owner].items() if symbol in positions), ZERO) + sum((
+                    charge.amount for charge in charges), ZERO)
+            for symbol, quantity in holdings[owner].items():
+                if symbol not in positions:
+                    continue
+                nominal = abs(quantity) * positions[symbol].mark_price
+                usage['gross'] += nominal
+                usage['effective'] += nominal * multipliers.get(symbol, ONE)
+                usage['initial'] += nominal * (policy.long_initial_rate if quantity > ZERO else policy.short_initial_rate)
+                official_rate = (getattr(account, 'maintenance_requirements', None) or {}).get(symbol, ZERO)
+                usage['maintenance'] += nominal * max(official_rate,
+                    policy.long_maintenance_rate if quantity > ZERO else policy.short_maintenance_rate)
+                if quantity > ZERO:
+                    usage['longs'][symbol] = nominal
+        margin_local_initial = margin_local_maintenance = margin_local_buying = ZERO
+        pending_net = ZERO
         by_owner = defaultdict(lambda: ZERO)
         cancel_by_owner = defaultdict(lambda: ZERO)
         reserved_cash = local_cash = local_margin = pending = pending_cancel = notional = ZERO
 
         def add(snapshot, owner, price, order=None, remote=None):
             nonlocal reserved_cash, local_cash, local_margin, pending, pending_cancel, notional
+            nonlocal margin_local_initial, margin_local_maintenance, margin_local_buying, pending_net
             intent = snapshot.intent
             oid, symbol = intent.client_order_id, intent.instrument_id
             uncertain = snapshot.reconcile_required if order is None else order['uncertain']
@@ -458,9 +551,37 @@ class PortfolioRisk:
                 return
             held = holdings.get(owner, {}).get(symbol, ZERO)
             effect = 'UNKNOWN' if owner is None else inventory_effect(intent.side, quantity, held)
+            policy = margin_policies.get(owner)
+            if policy is not None and price is not None:
+                usage = margin_usage[owner]
+                nominal = quantity * price
+                reducing = effect in ('REDUCE', 'CLOSE')
+                initial_rate = max(policy.long_initial_rate if intent.side is Side.BUY else policy.short_initial_rate,
+                                   ZERO if order is None else order.get('initial_margin_rate', ZERO))
+                maintenance_rate = max(policy.long_maintenance_rate if intent.side is Side.BUY else policy.short_maintenance_rate,
+                    (getattr(account, 'maintenance_requirements', None) or {}).get(symbol, ZERO),
+                    ZERO if order is None else order.get('maintenance_margin_rate', ZERO))
+                initial = ZERO if reducing else nominal * initial_rate
+                maintenance = ZERO if reducing else nominal * maintenance_rate
+                buying = nominal if intent.side is Side.BUY else initial
+                usage['buying_power'] += buying
+                usage['initial'] += initial
+                usage['maintenance'] += maintenance
+                if not reducing:
+                    usage['gross'] += nominal
+                    usage['effective'] += nominal * multipliers.get(symbol, ONE)
+                    if intent.side is Side.BUY:
+                        usage['longs'][symbol] = usage['longs'].get(symbol, ZERO) + nominal
+                if oid not in reflected:
+                    margin_local_initial += initial
+                    margin_local_maintenance += maintenance
+                    margin_local_buying += buying
             if effect in ('REDUCE', 'CLOSE'):
+                if price is None:
+                    missing.add('order_price')
                 order_risk[oid] = OrderRisk(
-                    oid, owner, symbol, intent.quantity * price, quantity * price, ZERO,
+                    oid, owner, symbol, None if price is None else intent.quantity * price,
+                    None if price is None else quantity * price, ZERO,
                     effect, oid in reflected, cancel, uncertain)
                 return
             if price is None:
@@ -477,6 +598,7 @@ class PortfolioRisk:
                 missing.add('order_ownership')
             cash = (amount or ZERO) if intent.side is Side.BUY or account.market is Market.BINANCE_USDM else ZERO
             pending += economic
+            pending_net += economic if intent.side is Side.BUY else -economic
             notional += amount or ZERO
             pending_cancel += economic if cancel else ZERO
             risk_symbols[symbol] += economic
@@ -487,8 +609,12 @@ class PortfolioRisk:
             else:
                 local_cash += cash
                 local_margin += amount or ZERO
+                if margin_policies and policy is None:
+                    margin_local_initial += amount or ZERO
+                    margin_local_maintenance += amount or ZERO
+                    margin_local_buying += amount or ZERO
             entry = OrderRisk(oid, owner, symbol, original, amount, None if price is None else economic,
-                              effect, oid in reflected, cancel, uncertain)
+                              effect, oid in reflected, cancel, uncertain, intent.side)
             opening[oid] = order_risk[oid] = entry
 
         seen_local = set()
@@ -527,7 +653,12 @@ class PortfolioRisk:
                                      (account_id,)).fetchone()[0])
         projected_cash = None if cash is None or available is None or 'order_price' in missing else (
             min(available, cash - reserved_cash * (ONE + fee)) - local_cash * (ONE + fee))
-        projected_margin = None if margin is None or 'order_price' in missing else margin + local_margin
+        projected_margin = None if margin is None or 'order_price' in missing else margin + (
+            margin_local_initial if margin_policies else local_margin)
+        buying_power = getattr(account, 'buying_power', None)
+        maintenance_margin = getattr(account, 'maintenance_margin', None)
+        projected_buying = None if buying_power is None or 'order_price' in missing else buying_power - margin_local_buying
+        projected_maintenance = None if maintenance_margin is None or 'order_price' in missing else maintenance_margin + margin_local_maintenance
         for name, value in (('equity', equity), ('cash', cash), ('available_cash', available),
                             ('margin', margin), ('capital_cash_flow', account.cumulative_external_cash_flow)):
             if value is None:
@@ -584,7 +715,16 @@ class PortfolioRisk:
             gross, net, notional, pending, pending_cancel, projected_gross, dict(risk_symbols),
             concentration, contributions, logical_contributions, bindings, order_risk,
             drawdown, daily, rolling, tuple(sorted(missing)),
-            unrealized_pnl=account.unrealized_pnl)
+            unrealized_pnl=account.unrealized_pnl,
+            long_exposure=None if gross is None else sum((p.quantity * p.mark_price
+                for p in positions.values() if p.quantity > ZERO), ZERO),
+            short_exposure=None if gross is None else sum((-p.quantity * p.mark_price
+                for p in positions.values() if p.quantity < ZERO), ZERO),
+            projected_net_exposure=None if net is None else net + pending_net,
+            buying_power=buying_power, projected_buying_power=projected_buying,
+            maintenance_margin=maintenance_margin,
+            projected_maintenance_margin=projected_maintenance,
+            equity_margin_usage=margin_usage)
         return snapshot, opening
 
     @staticmethod
@@ -600,6 +740,32 @@ class PortfolioRisk:
                      'order_ownership', 'order_price', 'economic_multiplier', 'pending_capital'):
             if name in snapshot.missing:
                 return 'PORTFOLIO_RISK_' + name.upper()
+        policy = (limits.equity_margin or {}).get(opening.owner)
+        if limits.equity_margin is not None and opening.side is Side.SELL and (policy is None or not policy.allow_short):
+            return 'PORTFOLIO_SHORT_NOT_AUTHORIZED'
+        if policy is not None:
+            usage = snapshot.equity_margin_usage[opening.owner]
+            for name, ceiling, actual in (
+                    ('INSTANCE_GROSS', policy.max_gross_exposure, usage['gross']),
+                    ('INSTANCE_EFFECTIVE_GROSS', policy.max_effective_gross_exposure, usage['effective']),
+                    ('INSTANCE_INITIAL_MARGIN', policy.max_initial_margin, usage['initial']),
+                    ('INSTANCE_MAINTENANCE_MARGIN', policy.max_maintenance_margin, usage['maintenance']),
+                    ('INSTANCE_BUYING_POWER', policy.max_buying_power, usage['buying_power'])):
+                if ceiling is not None and actual > ceiling:
+                    return 'PORTFOLIO_' + name + '_LIMIT'
+            for name, actual in (('BUYING_POWER', snapshot.projected_buying_power),
+                                 ('INITIAL_MARGIN', snapshot.projected_initial_margin),
+                                 ('MAINTENANCE_MARGIN', snapshot.projected_maintenance_margin)):
+                if actual is None or (name != 'BUYING_POWER' and snapshot.official_equity is None):
+                    return 'PORTFOLIO_UNKNOWN_' + name
+                if (actual < ZERO if name == 'BUYING_POWER' else actual > snapshot.official_equity):
+                    return 'PORTFOLIO_' + name + '_LIMIT'
+            if policy.max_long_symbol_weight is not None:
+                if usage['nav'] <= ZERO:
+                    return 'PORTFOLIO_UNKNOWN_INSTANCE_NAV'
+                if any(value / usage['nav'] > policy.max_long_symbol_weight
+                       for value in usage['longs'].values()):
+                    return 'PORTFOLIO_LONG_SYMBOL_WEIGHT_LIMIT'
         owner = snapshot.logical_strategies.get(logical)
         limits_and_facts = (
             ('GROSS_EXPOSURE', limits.max_gross_exposure, snapshot.projected_gross_exposure),

@@ -13,15 +13,31 @@ class StrategyAssetIneligible(ValueError):
 
 
 class StrategyAssets:
-    def __init__(self, adapter, store, *, clock):
+    def __init__(self, adapter, store, *, clock, capital_policy=None):
         self.adapter, self.store, self.clock = adapter, store, clock
+        self.capital_policy = capital_policy
         self.assets = {}
 
     def qualify(self, spec, binding, allocation):
         spec.require_binding(binding)
         if spec.market != Market.ALPACA_US_EQUITY.value or spec.capital['currency'] != 'USD':
             raise StrategyAssetIneligible('Alpaca US equity USD binding required')
-        if (spec.execution['shorting'] or spec.execution['reduce_only']
+        shorting = spec.execution['shorting']
+        if shorting:
+            policy = (None if self.capital_policy is None else
+                      self.capital_policy.equity_margin_policy(
+                          binding['account_id'], binding['instance_id']))
+            if policy is None or not policy.allow_short:
+                raise StrategyAssetIneligible('unsupported cash-only Alpaca execution requirements')
+            account = self.adapter.read_account_details()
+            if (not account.shorting_enabled or account.multiplier is None
+                    or account.multiplier < 2 or account.status != 'ACTIVE'
+                    or account.trading_blocked or account.account_blocked
+                    or account.trade_suspended_by_user):
+                raise StrategyAssetIneligible('Alpaca account is not enabled for margin shorting')
+            if spec.execution['fractional_quantities']:
+                raise StrategyAssetIneligible('Alpaca short sales require whole-share quantities')
+        if (spec.execution['reduce_only']
                 or not spec.execution['order_types']
                 or not set(spec.execution['order_types']) <= {'LIMIT', 'MARKET'}
                 or not spec.execution['time_in_force']
@@ -40,7 +56,11 @@ class StrategyAssets:
               or not 60 <= schedule['interval_seconds'] <= 3600 or schedule['interval_seconds'] % 60):
             raise StrategyAssetIneligible('unsupported Alpaca bar interval')
         for symbol in spec.symbols:
-            self.resolve(symbol, fractional=spec.execution['fractional_quantities'])
+            asset = self.resolve(symbol, fractional=spec.execution['fractional_quantities'])
+            if shorting and not (asset.get('marginable', False)
+                                 and asset.get('shortable', False)
+                                 and asset.get('easy_to_borrow', False)):
+                raise StrategyAssetIneligible('official asset is not available for shorting: ' + symbol)
 
     def resolve(self, symbol, *, fractional=False):
         try:
@@ -82,5 +102,11 @@ class StrategyAssets:
             rules[symbol] = InstrumentRules(
                 D('.000000001') if fractional_quantities and asset['fractionable'] else D(1),
                 D(1), tradable=asset['tradable'], time_in_force='DAY', price_tick=tick,
-                limit_price_tolerance=D('.001'))
+                limit_price_tolerance=D('.001'),
+                marginable=asset.get('marginable', False),
+                shortable=asset.get('shortable', False),
+                easy_to_borrow=asset.get('easy_to_borrow', False),
+                maintenance_margin_requirement=(
+                    None if asset.get('maintenance_margin_requirement') is None
+                    else D(str(asset['maintenance_margin_requirement']))))
         return rules
