@@ -102,3 +102,9 @@ def test_observations_use_original_capital_and_persist_without_economic_postings
         assert report.observe(host) == second
         saved = decode(json.loads(store.db.execute('SELECT payload FROM events ORDER BY rowid DESC LIMIT 1').fetchone()[0]))
         assert saved == second
+        session._now = lambda: NOW+timedelta(minutes=2)
+        risks[0].complete = False
+        assert report.observe(host) == second
+        assert host.research_observation_status['incomplete_instances'] == ['funding']
+        assert host.research_observation_status['reconciled'] is True
+        assert host.research_observation_status['risk_missing'] == ['rolling_loss']

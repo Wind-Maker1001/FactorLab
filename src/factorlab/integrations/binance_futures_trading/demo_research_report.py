@@ -84,7 +84,10 @@ def observe(host):
     portfolio = executor.portfolio_risk_snapshot(account_id,
         official_equity=funds['walletBalance']+funds['unrealizedProfit'])
     snapshot = portfolio.capital
-    if not snapshot.reconciled or not all(value.complete for value in snapshot.strategies):
+    host.research_observation_status = dict(observed_at=at, reconciled=snapshot.reconciled,
+        incomplete_instances=[value.capital.strategy_id for value in snapshot.strategies if not value.complete],
+        risk_missing=list(portfolio.missing))
+    if not snapshot.reconciled or host.research_observation_status['incomplete_instances']:
         return previous
     old_instances = {} if previous is None else previous['instances']
     result = dict(observed_at=at, currency='USDT', instances={}, logical_strategies={})

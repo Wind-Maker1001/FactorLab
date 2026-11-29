@@ -38,7 +38,9 @@ Campaign 当前有效至 2026-11-29 11:17:58 UTC，显示 NVDAUSDT、最大名�
 
 12:04:44 UTC 启动段在首次自然 bar 构造 F11 上下文时触发 DOGEUSDT collection 缺失；退出报价读取没有像原提交路径一样先调用 market_sources.require。该段发生3次自动重启，12:06:53 UTC 主动停止完成，inactive/dead。修复复用原标的注册入口，不另建采集器；新增首次 bar 报价注册测试，与原网格、生命周期及 host 组合24项通过（36.07秒）。
 
-TODO: 部署报价注册修复，确认恢复、原实例自然运行及研究观测输出。
+e2438ea 经原精确准入后于12:09:59 UTC启动PID1852423；账户恢复为true、服务及两实例RUNNING、UNKNOWN=0。启动时行情 collection 暂时不可用，12:10:46.465919 UTC恢复；历史 last_exception 保留 MARKET_COLLECTION_UNAVAILABLE。采样内存92192768字节、峰值113315840字节、swap21413888字节；NRestarts=3为此前失败段累计值。官方钱包4999.99065091 USDT，零持仓/挂单，本进程POST=0、DELETE=0。原检查点确认资金费实例 WAITING_FUNDING_HISTORY；波动率实例对12:00自然闭合小时线触发BREAKOUT，撤回未提交提案，WAITING_NEXT_BAR_ROTATION。未制造订单。
+
+TODO: 定位研究观测未持久化的原因，验证完整经济投影并整理脱敏证据。自然执行尚无官方订单或成交。
 
 ## 当前结论
 
