@@ -30,6 +30,12 @@ Campaign 当前有效至 2026-11-29 11:17:58 UTC，显示 NVDAUSDT、最大名�
 
 部署前冻结源码组合回归91项通过（37.08秒）；随后将账户损失度量改为直接复用 PortfolioRisk，相关观测、包及 host 回归13项通过（9.99秒）。P8-R11 与 P8-S02-F01 的冻结结论保持不变：历史网格及趋势候选均未证明真实成本后的稳健正样本外收益，现金为不交易研究对照；DOGEUSDT/XRPUSDT 的本次运行不继承 NVDAUSDT 的金融资格。当前基线仓库未找到 P9-UCR-02/P9-UCR-06 对应文档，不能将未核实材料计作已审阅证据。
 
+## 首次现场切换
+
+2026-11-29 11:57:37 UTC 停止旧 PID 1556517，11:57:38 UTC 启动候选 d6671e5、PID 1849112。原 DeploymentController 完成两个研究包激活，旧包保留 previous；替换工具没有授资或提交订单。11:58:09 UTC 进程以 78/CONFIG 退出：首次实际采集 `/fapi/v1/fundingRate` 被传输层 READ_PATHS 拒绝，触发 POLL_OR_CONSUMER_FAILED/SAFETY_BLOCKED。该路径是资金费策略所需官方只读历史接口，候选补入原只读白名单，不改变写接口、环境或账户限制。服务当前 failed；尚未形成持续研究运行。退出前零持仓、零挂单，POST=0、DELETE=0。该进程内存峰值115716096字节、Swap=0。
+
+TODO: 验证资金费只读路径修复并部署；确认原实例自然运行与观测输出。
+
 ## 当前结论
 
 尚未授予本任务 ENGINEERING_ACCEPTED、DEPLOYMENT_ACCEPTED、CONTINUOUS_RUNTIME_ACTIVE 或 NATURAL_EXECUTION_ACCEPTED。现有 V2 工程实例的持续健康不能替代研究策略部署及自然执行证据。金融研究证据为 FINANCIAL_EVIDENCE_INSUFFICIENT。
