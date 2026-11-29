@@ -137,9 +137,15 @@ artifact does not establish December 2026 model coverage; workers must not train
 or silently extend it. Native instances retaining an IEX declaration must keep
 their existing service/feed path rather than inherit a global SIP switch.
 
-A retained-input run through production `MarketCache`, `MarketDataService` and
-`prepare_history` prepared all 39 assets over 252 sessions using SIP raw/adjusted
-pairs. An official read-only calendar extension supplies the November 30 opening
+The final committed-runtime candidates all passed retained-input preparation
+through production `MarketCache`, `MarketDataService`, `prepare_history` and
+`StrategyData` history/reference preparation: 39 assets over 252 sessions using
+SIP raw/adjusted pairs, with 252 independent original Yahoo benchmark records.
+Trading/reference pools were 13/26 for v234, v235 and v242, 14/25 for d32 and
+7/32 for z36. All five complete event attempts stopped at
+`MISSING_EXECUTION_QUOTES`; no decisions were run on fabricated execution inputs.
+This benchmark snapshot was acquired 2026-11-28 11:07:41.884203 UTC, distinct from
+the November 29 benchmark acquisition used for frozen-model provenance. An official read-only calendar extension supplies the November 30 opening
 session and November 27 signal cutoff. Complete installed-candidate event
 acceptance still needs execution quotes: the declaration requires quotes, while
 these retained inputs contain only history, calendar, assets and benchmark. No
