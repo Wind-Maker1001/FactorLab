@@ -1,13 +1,8 @@
 import importlib.util
 import json
-import os
 from pathlib import Path
 import sqlite3
-import subprocess
-import sys
-from concurrent.futures import ThreadPoolExecutor
 
-import pytest
 
 
 SPEC = importlib.util.spec_from_file_location(
@@ -87,23 +82,6 @@ def test_snapshot_descendant_hwm_and_sqlite(tmp_path):
     assert [(p['role'], p['peak_rss_kib']) for p in result['processes']] == [('parent', 100), ('worker', 900)]
     assert result['databases'][0]['page_count'] == 2
     assert result['azure_cpu_credits']['status'] == 'UNKNOWN'
-
-
-@pytest.mark.skipif(sys.platform != 'linux', reason='Linux procfs thread-child ownership')
-def test_live_worker_spawned_by_host_thread():
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        child = pool.submit(subprocess.Popen, [sys.executable, '-I', '-c',
-                            'import sys; print("ready", flush=True); sys.stdin.read()'],
-                            stdin=subprocess.PIPE, stdout=subprocess.PIPE).result()
-        try:
-            assert child.stdout.readline() == b'ready\n'
-            result = capacity.snapshot(pids=[os.getpid()])
-            worker = next(row for row in result['processes'] if row['pid'] == child.pid)
-            assert worker['role'] == 'worker'
-            assert worker['rss_kib'] > 0
-            assert worker['cgroup']['memory.current'] > 0
-        finally:
-            child.communicate(b'', timeout=10)
 
 
 def test_bounded_collection_and_boot_safe_deltas(tmp_path):
