@@ -76,10 +76,11 @@ def observe(host):
         host.research_observation = None if row is None else decode(json.loads(row[0]))
     previous = host.research_observation
     at = host.session._now()
-    if previous is not None and (at-previous['observed_at']).total_seconds() < 60:
+    last_attempt = getattr(host, 'research_observation_status', previous)
+    if last_attempt is not None and (at-last_attempt['observed_at']).total_seconds() < 60:
         return previous
     executor = host.owner.execution.executor
-    funds = host.session.adapter.read_facts().usdt()
+    funds = host.session.adapter.read_facts(sync_funding=True).usdt()
     account_id = host.session.adapter.account_id
     portfolio = executor.portfolio_risk_snapshot(account_id,
         official_equity=funds['walletBalance']+funds['unrealizedProfit'])

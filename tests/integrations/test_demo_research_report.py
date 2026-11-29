@@ -70,8 +70,13 @@ def test_observations_use_original_capital_and_persist_without_economic_postings
                 package_manifest={'evidence':{'research_family':key}})
             instances[key] = (NS(strategy=strategy, package_id=key+'-package', store=view), None)
         funds = dict(walletBalance=D('4999.98'), unrealizedProfit=D(0), availableBalance=D('4999.98'))
+        reads = []
+        def read_facts(*, sync_funding):
+            assert sync_funding is True
+            reads.append(sync_funding)
+            return NS(usdt=lambda: funds)
         session = NS(_now=lambda: NOW, adapter=NS(account_id='account',
-            read_facts=lambda: NS(usdt=lambda: funds)), controller=NS(store=store),
+            read_facts=read_facts), controller=NS(store=store),
             gateway=NS(state=NS(orders={})))
         host = NS(session=session, owner=NS(instances=instances,
             execution=NS(store=store, executor=executor)),
@@ -108,3 +113,7 @@ def test_observations_use_original_capital_and_persist_without_economic_postings
         assert host.research_observation_status['incomplete_instances'] == ['funding']
         assert host.research_observation_status['reconciled'] is True
         assert host.research_observation_status['risk_missing'] == ['rolling_loss']
+        attempts = len(reads)
+        session._now = lambda: NOW+timedelta(minutes=2, seconds=30)
+        assert report.observe(host) == second
+        assert len(reads) == attempts

@@ -40,7 +40,9 @@ Campaign 当前有效至 2026-11-29 11:17:58 UTC，显示 NVDAUSDT、最大名�
 
 e2438ea 经原精确准入后于12:09:59 UTC启动PID1852423；账户恢复为true、服务及两实例RUNNING、UNKNOWN=0。启动时行情 collection 暂时不可用，12:10:46.465919 UTC恢复；历史 last_exception 保留 MARKET_COLLECTION_UNAVAILABLE。采样内存92192768字节、峰值113315840字节、swap21413888字节；NRestarts=3为此前失败段累计值。官方钱包4999.99065091 USDT，零持仓/挂单，本进程POST=0、DELETE=0。原检查点确认资金费实例 WAITING_FUNDING_HISTORY；波动率实例对12:00自然闭合小时线触发BREAKOUT，撤回未提交提案，WAITING_NEXT_BAR_ROTATION。未制造订单。
 
-TODO: 定位研究观测未持久化的原因，验证完整经济投影并整理脱敏证据。自然执行尚无官方订单或成交。
+12:17:12 UTC停止PID1852423，12:17:15 UTC启动观测状态版PID1855139；12:17:28.122952 UTC完成恢复，无恢复失败、last_exception=null。新增状态确认账户已对账，但两个实例资金费投影不完整，风险缺失funding/rolling_loss。原因是报告使用read_facts默认不更新资金费覆盖，却刷新了账户观测时点，导致覆盖区间落后；原决策上下文使用同步资金费的margin_facts，不存在该时点错配。报告改为read_facts(sync_funding=True)，不完整尝试也每分钟最多一次；rolling_loss仍需真实历史窗口，不补零。
+
+TODO: 部署同一时点资金费观测修复，验证完整经济投影并整理脱敏证据。自然执行尚无官方订单或成交。
 
 ## 当前结论
 
