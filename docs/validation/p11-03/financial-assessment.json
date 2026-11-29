@@ -1,0 +1,36 @@
+{
+  "study_id": "p11-03",
+  "status": "INCONCLUSIVE",
+  "deployment_candidate": null,
+  "independent_oos": "INSUFFICIENT_FRESH_OOS",
+  "historical_status": "NO_QUALIFIED_CHALLENGER",
+  "source_commit": "047c60eb2c5d397a86d7b5618308cce4e00f13ef",
+  "colab_cu_used": 0,
+  "colab_cu_ceiling": 10,
+  "test_folds": 10,
+  "test_days": 600,
+  "successful_test_cells": 165,
+  "retained_failed_test_cells": 15,
+  "multiplicity_family_size": 1920,
+  "rank_policy_net_returns": [-0.04452371247074216, -0.07287175944604707, 0.02631707432964525, -0.26480864963883965],
+  "rank_policy_max_drawdowns": [0.1495758658476093, 0.1591484549429839, 0.14246069022222763, 0.34255659017642426],
+  "rank_1_attribution_usdt_rounded": {"BTCUSDT": -62.95, "ETHUSDT": 297.70, "SOLUSDT": -616.29},
+  "rank_1_positive_contribution_max_share": 1.0,
+  "risk_model_status_counts": {
+    "gbm": {"converged": 21},
+    "moving_block_bootstrap": {"converged": 21},
+    "jump": {"converged": 21},
+    "regime": {"converged": 11, "insufficient_training_support": 10}
+  },
+  "independent_audit": {"sampled_cells": 13, "passed": true, "tolerance_usdt": 0.000001},
+  "unestablished_claims": [
+    "independent_post_freeze_profitability",
+    "historical_exchange_rule_validity",
+    "full_calendar_BH_superiority",
+    "matched_panel_incumbent_superiority",
+    "same_base_paired_overlay_increment",
+    "intrabar_gross_exposure_ceiling",
+    "equity_market_transfer",
+    "accelerator_speedup"
+  ]
+}

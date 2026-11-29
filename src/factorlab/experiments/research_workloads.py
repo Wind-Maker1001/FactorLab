@@ -38,7 +38,12 @@ def benchmark_memory(cell, workers=1, device='cpu', *, free_gpu_bytes=None, gpu_
 
 def admission_task(task, input_root):
     params = task['parameters']
-    if task['entry'] == 'static_grid':
+    if task['entry'] == 'multi_mechanism':
+        definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
+        panel = definition.get('original', definition)
+        normalized = dict(params, history_rows=panel['data_shape']['rows'],
+                          assets=panel['data_shape']['assets'])
+    elif task['entry'] == 'static_grid':
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
         normalized = {'paths': 100000, 'batch_size': 4096, 'seed': 1729}
         normalized.update(params)

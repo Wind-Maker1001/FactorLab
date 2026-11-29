@@ -1,0 +1,11 @@
+{
+  "pid": 68192,
+  "executable": "D:\\Code\\FactorLab-local\\evidence\\p11-03-runtime-20261129\\Scripts\\python.exe",
+  "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+  "factorlab": "D:\\Code\\FactorLab-local\\evidence\\p11-03-runtime-20261129\\Lib\\site-packages\\factorlab",
+  "loaded_versions": {
+    "numpy": "2.3.4",
+    "scipy": "1.16.3"
+  },
+  "dependency_constraints_validated": true
+}

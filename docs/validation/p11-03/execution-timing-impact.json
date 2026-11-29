@@ -1,0 +1,13 @@
+{
+  "scope": "Original 10 test-fold terminal hours, BTCUSDT/ETHUSDT/SOLUSDT pinned funding events",
+  "data_sha256_identity": "f1ccf8513d7f39e4512b968136af1ef242ff3a1a492ca42843adaa4cd576a3e5",
+  "original_behavior": "Terminal liquidation uses final bar close price but records its open timestamp; funding cutoff is that final open",
+  "supplement_behavior": "Explicit terminal close timestamp and funding settlements through close, before exact-time fills",
+  "omitted_terminal_hour_funding_events": 0,
+  "fold_symbol_intervals_inspected": 30,
+  "interval": "final_bar_open < funding_timestamp < fold_end_exclusive",
+  "original_funding_pnl_affected_by_terminal_cutoff": false,
+  "original_165_successful_test_cells_reused": true,
+  "original_evidence_overwritten": false,
+  "interpretation": "A real timestamp-contract limitation exists; no actual pinned terminal-hour funding settlement is omitted in these original test cells. Supplemental lifecycle timestamps are versioned separately. Capacity/peak-exposure instrumentation is not retrospectively certified by daily original metrics."
+}
