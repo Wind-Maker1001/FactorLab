@@ -47,6 +47,11 @@ The instance-runtime suite completed **17 tests in 43.19 seconds**, all passing,
 including official account maintenance-margin deficiency propagation, equality at
 the maintenance boundary, and rejection of missing required margin facts.
 
+The signed-execution, synthetic ownership and existing real V69/V179/V182
+runtime integration suites passed **30 tests in 247.81 seconds** after the new
+production wiring. This includes the existing three-strategy execution and
+recovery paths; it is separate from the private eight-strategy sample scenario.
+
 ## Installed-package execution samples
 
 Each installed package generated a decision from a fresh USD 1,000 allocation
@@ -59,6 +64,35 @@ blocked on fractional short orders (`FRACTIONAL_SHORT_UNSUPPORTED`). These broke
 constraints were retained without rounding away or rewriting the original signals.
 This is a five-package execution sample, not a complete portfolio acceptance run.
 
+## Eight actual-strategy decision samples
+
+Five rebuilt private packages and the native V69/V179/V182 implementations
+produced actual decisions from their frozen inputs, each with a USD 1,000 empty
+allocation. Their decisions were submitted to one shared same-direction portfolio
+executor with eight independent owners. Source sessions were retained: the five
+private samples and the three existing samples came from different dates. Quotes
+were synthetic execution quotes derived from those source snapshots. This is
+cross-date execution compatibility, not a same-date eight-strategy replay.
+
+The normal-fill scenario submitted 24 broker orders. The three trend owners
+retained fractional-short blocks; admissible orders and the other five owners'
+orders filled with quantity-step residuals. Aggregate broker quantities matched
+the sum of owner quantities. Repeated receipts preserved plan identities and did
+not submit additional broker orders; persisted holdings survived reopening.
+
+In the partial-fill scenario, one broker order partially filled; the common
+executor retained its pending residual and blocked subsequent risk with
+`SYMBOL_ORDER_PENDING` / `PORTFOLIO_RISK_PENDING_CAPITAL`. All eight plans remained
+waiting, rather than being reported as fully executed. In the lost-acknowledgement
+scenario, eight broker orders were submitted; several symbols ended with
+`ORDER_REJECTED_RESIDUAL`, and the trend short blocks remained. Ownership,
+persisted partial holdings and repeated-receipt identity checks passed; these
+results do not establish successful completion of every intended order. Reopened
+execution in the partial/lost-ack samples did not duplicate submissions or change
+recorded owner holdings. No opposing-direction exception occurred in these
+samples; rejected short orders must not be counted as evidence that opposite
+positions can coexist.
+
 ## Archived target-direction conflicts
 
 Across all ten pairs of the five private versions, aligned archived target records
@@ -70,7 +104,10 @@ No signals were netted or rewritten for this measurement.
 
 ## Pending acceptance work
 
-- TODO: finish and record all installed ZIP replays.
+- TODO: finish and record all installed ZIP replays. The rebuilt releases tied to
+  `bcf2274968f13fcb87ce672501ab83d82daaf263` have a separate full 2,355-record
+  Windows replay underway, with explicit zero financing adjustment for archived
+  account inputs and separate result files from the immutable Linux baseline.
 The 252-session input window was compared with the complete prefix on all 2,355
 archived decisions, using frozen-model inference for the trend versions. Maximum
 absolute target error was 2.609024107869118e-15. Returned state matched exactly;
@@ -84,7 +121,20 @@ margin-call input overrode that gate; a newly loaded package with the persisted
 checkpoint returned exactly the same forced decision and state. These 15
 version/capital combinations exercise actual private signals, without asserting
 linear order scaling across participation limits or covering every daily session.
-- TODO: finish Linux execution-lock compatibility and constrained resource measurements.
+Five rebuilt packages completed concurrent installed-worker decision samples under
+Linux `CPUQuota=200%` and `MemoryMax=1G`: elapsed orchestration time **10.449 s**,
+service runtime **10.748 s**, CPU consumed **9.762 s**, peak cgroup memory
+**355.2M**, swap **0B**, and all child processes exited successfully. Each host
+loaded only its bounded 252-session event, not the full research dataset. This
+measures concurrent signal generation, not broker execution or sustained service
+capacity.
+A second constrained run invoked each of the five packages three times, retaining
+fresh-worker isolation on every invocation. All 15 decisions succeeded in
+**12.025 s** total orchestration time; service runtime was **12.325 s**, CPU
+consumed **15.529 s**, peak memory **517M**, and swap **0B**. Subsequent calls do
+not reuse a private signal process; this is repeated bounded-event sampling, not
+a long-duration service observation.
+- TODO: finish complete Linux historical replay and sustained resource acceptance.
 The branch has merged the official financing integration from origin/main
 (40143a9). Earlier installed-package replays stopped when the runtime identity
 changed during development; completed windows are diagnostic evidence only. A
@@ -111,9 +161,13 @@ without changing spendable cash. The focused settlement integration test passed:
 a simulated obligation reduces research NAV only, its matching broker settlement
 replaces it with an actual cash debit, and future obligations are excluded.
 The accompanying signal-runtime/package tests passed, including nonzero NAV
-adjustments with unchanged raw-order conversion. This declaration change requires
-rebuilt private release manifests; the ongoing historical replay remains tied to
-its earlier immutable runtime and releases.
+adjustments with unchanged raw-order conversion. All five private release manifests
+were rebuilt against commit `bcf2274968f13fcb87ce672501ab83d82daaf263`, separately
+from the earlier archives. Installed rebuilt-package samples passed simulated /
+settled financing decision-and-state equivalence, unchanged simulated-charge cash,
+same-week nondecision behavior and exact forced-decision restoration after reload.
+The ongoing historical replay remains tied to its earlier immutable runtime and
+releases; these boundary samples do not replace full historical replay.
 
 Private source, exact configuration, model artifacts, frozen data, original ledgers
 and finished strategy archives remain outside this public repository. Historical
