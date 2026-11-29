@@ -14,7 +14,8 @@ import weakref
 
 from factorlab.trading.storage import dumps, decode
 from .model import model_effective_at, require_model_effective
-from .protocol import (StrategySpecV2, V1, V2, json_value, read_spec, read_decision, spec_payload)
+from .protocol import (MAX_REQUEST_BYTES, StrategySpecV2, V1, V2, json_value, read_spec,
+                       read_decision, spec_payload)
 
 WORKER = Path(__file__).with_name('worker.py')
 SOURCE_ROOT = Path(__file__).resolve().parents[2]
@@ -674,6 +675,10 @@ class LoadedStrategy:
         return instance
 
     def _call(self, operation, event=None, state=None):
+        request = dict(operation=operation, manifest=self.manifest, event=event, state=state)
+        payload_bytes = dumps(request).encode('utf-8')
+        if len(payload_bytes) > MAX_REQUEST_BYTES:
+            raise StrategyWorkerError('strategy request exceeds size limit')
         deadline = time.monotonic() + float(self.timeout)
         pool_limit = worker_pool_limit()
         slot = _WORKER_POOL.acquire(self, limit=pool_limit, deadline=deadline)
@@ -700,8 +705,6 @@ class LoadedStrategy:
                     dest = root / self.manifest['model']['file']
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes(self._model_payload)
-                request = dict(operation=operation, manifest=self.manifest, event=event, state=state)
-                payload_bytes = dumps(request).encode('utf-8')
                 # No inherited environment, user HOME, current directory, handles,
                 # PYTHONPATH, cloud credentials or Demo credential store location.
                 environment = {key: os.environ[key] for key in ('SYSTEMROOT', 'WINDIR') if key in os.environ}

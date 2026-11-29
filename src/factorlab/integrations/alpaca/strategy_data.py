@@ -57,7 +57,9 @@ class StrategyData:
             for day, row in calendar.schedule.iterrows()
         ]
 
-    def _adjusted_daily_frames(self, service, instruments, days, *, window, adjustment_basis, partial_symbols):
+    def _adjusted_daily_frames(self, service, instruments, days, *, window, adjustment_basis, partial_symbols,
+                               expected_close=None):
+        # TODO: support same-day completed daily references after prepare_history permits them.
         prepared = service.prepare_history(
             instruments,
             start=days[0],
@@ -66,6 +68,7 @@ class StrategyData:
             adjustment_basis=adjustment_basis,
         )
         acquired = max(pd.Timestamp(self.clock()), pd.Timestamp(prepared.prepared_at))
+        expected_close = pd.Timestamp(window.signal_cutoff if expected_close is None else expected_close)
         frames = {}
         factors = {}
         for instrument in instruments:
@@ -81,7 +84,7 @@ class StrategyData:
             if instrument.symbol in partial_symbols:
                 # Pre-listing / warmup symbol (e.g. SNDK) may have fewer than `limit` rows,
                 # or even 0 rows before listing; once listed, rows must end cleanly if present.
-                if not bars.empty and pd.Timestamp(bars.iloc[-1].closed_at) != pd.Timestamp(window.signal_cutoff):
+                if not bars.empty and pd.Timestamp(bars.iloc[-1].closed_at) != expected_close:
                     raise PreparationIncomplete('INCOMPLETE_HISTORY:' + instrument.symbol)
                 if not bars.empty:
                     last = bars.iloc[-1]
@@ -89,7 +92,7 @@ class StrategyData:
                 else:
                     factor = D(1)
             else:
-                if len(bars) != len(days) or pd.Timestamp(bars.iloc[-1].closed_at) != pd.Timestamp(window.signal_cutoff):
+                if len(bars) != len(days) or pd.Timestamp(bars.iloc[-1].closed_at) != expected_close:
                     raise PreparationIncomplete('INCOMPLETE_HISTORY:' + instrument.symbol)
                 last = bars.iloc[-1]
                 factor = D(str(last.adjusted_close)) / D(str(last.raw_close))
@@ -151,6 +154,7 @@ class StrategyData:
                         frames, _ = self._adjusted_daily_frames(
                             service, [instrument], expected.index, window=window,
                             adjustment_basis='yahoo_ratio', partial_symbols=set(),
+                            expected_close=expected.iloc[-1],
                         )
                         frame = frames[symbol]
                         if list(frame.closed_at) != list(expected):

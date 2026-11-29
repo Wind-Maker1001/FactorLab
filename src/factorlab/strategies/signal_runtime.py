@@ -58,10 +58,10 @@ class ResearchSignalStrategy:
 
     def _signal(self):
         # Discovery must not execute private imports or install process-global shims.
-        parent, _, _ = self.signal_module.rpartition('.')
-        if parent:
-            package = import_module(parent)
-            sys.path.insert(0, str(Path(package.__file__).parent))
+        root, separator, _ = self.signal_module.partition('.private_signal.')
+        if separator:
+            package = sys.modules[root]
+            sys.path.insert(0, str(Path(next(iter(package.__path__))) / 'private_signal'))
         return getattr(import_module(self.signal_module), self.signal_function)
 
     def decide(self, event, state):
@@ -136,6 +136,7 @@ class ResearchSignalStrategy:
                 or pd.Timestamp(result['execution_time']) != execution):
             raise ValueError('signal callable returned different session dates')
         deltas = {}
+        adjusted_deltas = {}
         for order in result['orders']:
             symbol = order['ticker']
             if symbol not in cfg['trade_symbols'] or order['direction'] not in {'BUY', 'SELL'}:
@@ -144,8 +145,14 @@ class ResearchSignalStrategy:
             if not quantity.is_finite() or quantity <= 0:
                 raise ValueError('signal order must have finite positive quantity')
             official = mapping[symbol]
-            signed = quantity * factors[symbol] * (1 if order['direction'] == 'BUY' else -1)
-            deltas[official] = deltas.get(official, Decimal(0)) + signed
+            adjusted = quantity * (1 if order['direction'] == 'BUY' else -1)
+            adjusted_deltas[symbol] = adjusted_deltas.get(symbol, Decimal(0)) + adjusted
+            deltas[official] = deltas.get(official, Decimal(0)) + adjusted * factors[symbol]
+        for symbol, adjusted in adjusted_deltas.items():
+            if (result['target_weights'] is not None
+                    and result['target_weights'].get(symbol) == 0
+                    and adjusted == -Decimal(str(holdings[symbol]))):
+                deltas[mapping[symbol]] = -Decimal(str(positions.get(mapping[symbol], 0)))
         if 'raw_quantity_step' in cfg:
             from decimal import ROUND_DOWN
 
@@ -159,4 +166,4 @@ class ResearchSignalStrategy:
         return DecisionV2('quantity_deltas', targets=deltas, state=dict(
             checkpoint=result['state'], last_signal=dict(target_weights=result['target_weights'],
                 orders=result['orders'], market_state=result['market_state'],
-                signal_time=result['signal_time'], execution_time=result['execution_time'])))
+                signal_time=signal_date.isoformat(), execution_time=execution.isoformat())))

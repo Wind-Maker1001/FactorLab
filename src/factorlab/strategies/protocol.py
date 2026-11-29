@@ -88,6 +88,9 @@ BINDING_FIELDS = frozenset({'market', 'account_id', 'instance_id', 'allocation_i
 OBSERVATION_TYPES = frozenset({'closed_bar', 'quote', 'order_event', 'funding_forecast',
                                'funding_settlement', 'volatility'})
 REFERENCE_TYPES = (OBSERVATION_TYPES - {'order_event'}) | {'feature', 'prediction'}
+# A complete 39-asset, 252-session adjusted-bar request exceeds 4 MiB.
+MAX_REQUEST_BYTES = 8 * 1024 * 1024
+MAX_EVENT_OBSERVATIONS = 20000
 
 
 def _validate_inputs(data, symbols):
@@ -96,7 +99,8 @@ def _validate_inputs(data, symbols):
         raise ValueError('reference symbols must be separate from trading symbols')
     if references and data['data_types'][0] != 'closed_bar':
         raise ValueError('reference data requires a closed-bar decision event')
-    total_history = 0
+    total_history = len(symbols) * len(data['data_types']) * (data['history_limit'] + 1)
+    reference_history = 0
     for symbol, streams in references.items():
         if (not isinstance(symbol, str) or not symbol.strip() or not isinstance(streams, dict)
                 or not streams or not set(streams) <= REFERENCE_TYPES):
@@ -114,9 +118,12 @@ def _validate_inputs(data, symbols):
                     or not requirement['price_basis'].strip() or type(requirement['interval_seconds']) is not int
                     or requirement['interval_seconds'] <= 0):
                 raise ValueError('reference bars require an explicit price basis and interval')
-            total_history += requirement['history_limit']
-    if total_history > 16384:
+            reference_history += requirement['history_limit']
+            total_history += requirement['history_limit'] + 1
+    if reference_history > 16384:
         raise ValueError('reference histories exceed the event budget')
+    if total_history > MAX_EVENT_OBSERVATIONS:
+        raise ValueError('declared histories and latest observations exceed the event budget')
     for name in ('account_fields', 'allocation_fields'):
         fields = data.get(name, [])
         if (not isinstance(fields, list) or any(not isinstance(field, str) or not field.strip() for field in fields)

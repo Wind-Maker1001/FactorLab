@@ -111,7 +111,8 @@ def test_noncausal_input_is_rejected_before_private_code(monkeypatch):
         runtime.decide(event, {})
 
 
-def test_packages_with_same_private_module_names_use_fresh_workers(tmp_path):
+@pytest.mark.parametrize('layout', ['top_level', 'nested_regular', 'nested_namespace'])
+def test_packages_with_same_private_module_names_use_fresh_workers(tmp_path, layout):
     from factorlab.strategies.loader import LoadedStrategy
     from factorlab.strategies.package import install_package
     from factorlab.strategies.signal_package import build_signal_package
@@ -141,10 +142,19 @@ def calculate_signal(version, branch, close, volume, opening, benchmark, holding
             row['source'] = 'SYNTHETIC'
             row['payload'].update(price_basis='yahoo_ratio', interval_seconds=86400)
         envelope['observations'] = {'closed_bar': envelope['history']['closed_bar'][-1]}
+    module = 'entry' if layout == 'top_level' else 'nested.entry'
+    entry = source / (module.replace('.', '/') + '.py')
+    entry.parent.mkdir(parents=True, exist_ok=True)
     for amount in (1, 3):
-        (source / 'entry.py').write_text(code.replace('AMOUNT', str(amount)), encoding='utf-8')
+        (source / 'root_helper.py').write_text(f'AMOUNT = {amount}\n', encoding='utf-8')
+        entry.write_text('from root_helper import AMOUNT\n' + code, encoding='utf-8')
+        (source / '__init__.py').write_text('import root_helper\n', encoding='utf-8')
+        sources = ['__init__.py', 'root_helper.py', entry.relative_to(source).as_posix()]
+        if layout == 'nested_regular':
+            (entry.parent / '__init__.py').write_text('import root_helper\n', encoding='utf-8')
+            sources.append('nested/__init__.py')
         archive = tmp_path / f'release-{amount}.zip'
-        build_signal_package(private_source=source, source_files=['entry.py'], signal_module='entry',
+        build_signal_package(private_source=source, source_files=sources, signal_module=module,
             configuration=runtime.configuration, account_id='test', capital='20', code_commit='a'*40,
             destination=archive, evidence={'synthetic': True})
         release, _ = install_package(archive, tmp_path / 'installed')
@@ -156,6 +166,160 @@ def calculate_signal(version, branch, close, volume, opening, benchmark, holding
             assert resumed.state['checkpoint']['calls'] == 1
         finally:
             loaded.close()
+
+
+@pytest.mark.parametrize('position', ['1', '2', '-1', '-2'])
+def test_full_close_restores_exact_raw_position(monkeypatch, position):
+    runtime, event = fixture()
+    runtime.configuration['raw_quantity_step'] = '1'
+    runtime.configuration['execution']['fractional_quantities'] = False
+    event['context']['factors']['NEW'] = '0.23'
+    event['allocation']['positions']['NEW'] = position
+
+    def signal(*args):
+        return dict(target_weights={'OLD': 0},
+            orders=[dict(ticker='OLD', amount=abs(args[6]['OLD']),
+                         direction='SELL' if args[6]['OLD'] > 0 else 'BUY')],
+            state=args[8], market_state={}, signal_time=args[9], execution_time=args[10])
+
+    monkeypatch.setattr(runtime, '_signal', lambda: signal)
+    assert runtime.decide(event, {}).targets == {'NEW': -Decimal(position)}
+
+
+@pytest.mark.parametrize('timestamps', [False, True])
+@pytest.mark.parametrize('no_orders', [False, True])
+def test_signal_dates_are_canonical_json_across_checkpoint_resume(monkeypatch, timestamps, no_orders):
+    from factorlab.trading.storage import dumps, decode
+    from factorlab.strategies.protocol import decision_payload
+    import json
+
+    runtime, event = fixture()
+
+    def signal(*args):
+        date = (lambda value: value) if timestamps else (lambda value: str(value.date()))
+        return dict(target_weights=None if no_orders else {'OLD': 0},
+            orders=[] if no_orders else [dict(ticker='OLD', amount=1, direction='SELL')],
+            state=args[8], market_state={}, signal_time=date(args[9]), execution_time=date(args[10]))
+
+    monkeypatch.setattr(runtime, '_signal', lambda: signal)
+    first = runtime.decide(event, {})
+    first.validate(runtime.describe())
+    resumed_state = decode(json.loads(dumps(decision_payload(first))))['state']
+    resumed = runtime.decide(event, resumed_state)
+    for decision in (first, resumed):
+        assert decision.state['last_signal']['signal_time'] == '2025-01-03T00:00:00'
+        assert decision.state['last_signal']['execution_time'] == '2025-01-06T00:00:00'
+
+
+def test_admitted_reference_and_trade_history_fit_worker_request_budget():
+    from factorlab.strategies.protocol import MAX_REQUEST_BYTES
+    from factorlab.strategies.protocol import spec_payload
+    from factorlab.trading.storage import dumps
+
+    runtime, event = fixture()
+    cfg = runtime.configuration
+    cfg['input_columns'] = ['OLD', *[f'READ{i}' for i in range(8)]]
+    cfg['symbol_mapping'] = {'OLD': 'NEW', **{f'READ{i}': f'REF{i}' for i in range(8)}}
+    cfg['history_limit'] = 1000
+    declaration = runtime.describe()
+    row = dict(observed_at='2025-01-03T21:00:00+00:00', effective_at='2025-01-03T21:00:00+00:00',
+        source='SYNTHETIC', payload=dict(session='2025-01-03', price_basis='yahoo_ratio',
+        interval_seconds=86400, open='123.456789012345', high='124.456789012345',
+        low='122.456789012345', close='123.456789012345', volume='12345678',
+        adjusted_open='123.456789012345', adjusted_close='123.456789012345',
+        adjusted_volume='12345678', adjustment_factor='1.000000000000'))
+    envelope = dict(history={'closed_bar': [row] * 1000}, observations={'closed_bar': row})
+    event['symbols'] = {'NEW': envelope}
+    event['references'] = {f'REF{i}': envelope for i in range(8)}
+    request = dict(operation='decide', manifest=spec_payload(declaration), event=event, state={})
+    assert 4 * 1024 * 1024 < len(dumps(request).encode('utf-8')) <= MAX_REQUEST_BYTES
+    cfg['history_limit'] = 252
+    cfg['input_columns'] = ['OLD', *[f'READ{i}' for i in range(38)]]
+    cfg['symbol_mapping'] = {'OLD': 'NEW', **{f'READ{i}': f'REF{i}' for i in range(38)}}
+    runtime.describe()
+    envelope['history']['closed_bar'] = [row] * 252
+    event['references'] = {f'REF{i}': envelope for i in range(38)}
+    event['symbols'] = {'NEW': dict(history=envelope['history'],
+        observations=dict(envelope['observations'], quote=dict(row, payload=dict(bid='123', ask='124'))))}
+    benchmark = event['context']['benchmark']['SYNTHETIC_TOTAL_RETURN']
+    benchmark['history'] = [benchmark['history'][0]] * 252
+    request.update(manifest=dict(file='strategy.py', package=True, version='1',
+        parameters=dict(configuration=cfg, account_id='test', capital='20', signal_module='entry'),
+        **{'class': 'Strategy'}), state=dict(checkpoint=dict(peak=50, week=[2025, 2])))
+    assert 4 * 1024 * 1024 < len(dumps(request).encode('utf-8')) <= MAX_REQUEST_BYTES
+
+
+def test_signal_date_validation_is_preserved(monkeypatch):
+    runtime, event = fixture()
+    def signal(*args):
+        return dict(target_weights=None, orders=[], state=args[8], market_state={},
+                    signal_time='2025-01-02', execution_time=args[10])
+    monkeypatch.setattr(runtime, '_signal', lambda: signal)
+    with pytest.raises(ValueError, match='different session dates'):
+        runtime.decide(event, {})
+
+
+@pytest.mark.parametrize('field', ['state', 'manifest'])
+def test_complete_request_budget_is_enforced_before_pool_or_spawn(monkeypatch, field):
+    import factorlab.strategies.loader as loader
+    from factorlab.strategies.protocol import MAX_REQUEST_BYTES
+
+    loaded = object.__new__(loader.LoadedStrategy)
+    loaded.manifest = {}
+    state = {}
+    if field == 'state':
+        state['large'] = 'é' * MAX_REQUEST_BYTES
+    else:
+        loaded.manifest['large'] = 'é' * MAX_REQUEST_BYTES
+    monkeypatch.setattr(loader._WORKER_POOL, 'acquire', lambda *a, **k: pytest.fail('pool acquired'))
+    monkeypatch.setattr(loader.subprocess, 'Popen', lambda *a, **k: pytest.fail('worker spawned'))
+    with pytest.raises(loader.StrategyWorkerError, match='request exceeds size limit'):
+        loaded._call('decide', {}, state)
+
+
+@pytest.mark.parametrize('factor,step', [('0.23', '1'), ('0.47', '0.1')])
+def test_near_close_reductions_and_grouped_orders_do_not_snap(monkeypatch, factor, step):
+    from decimal import ROUND_DOWN
+    runtime, event = fixture()
+    runtime.configuration['raw_quantity_step'] = step
+    event['context']['factors']['NEW'] = factor
+
+    def signal(*args):
+        return dict(target_weights={'OLD': 0}, orders=[
+            dict(ticker='OLD', amount=args[6]['OLD'], direction='SELL'),
+            dict(ticker='OLD', amount=0.001, direction='BUY')], state=args[8],
+            market_state={}, signal_time=args[9], execution_time=args[10])
+
+    monkeypatch.setattr(runtime, '_signal', lambda: signal)
+    held = Decimal(str(float(Decimal('2') / Decimal(factor))))
+    raw = (-held + Decimal('.001')) * Decimal(factor)
+    expected = (raw / Decimal(step)).to_integral_value(rounding=ROUND_DOWN) * Decimal(step)
+    assert runtime.decide(event, {}).targets == {'NEW': expected}
+
+
+def test_worker_request_limit_counts_encoded_bytes(monkeypatch, capsys, tmp_path):
+    import io
+    import sys
+    from pathlib import Path
+    from types import SimpleNamespace
+    from factorlab.strategies import worker
+    from factorlab.strategies.protocol import MAX_REQUEST_BYTES
+
+    monkeypatch.setattr(sys, 'argv', ['worker.py', str(Path(worker.__file__).parents[2]), str(tmp_path)])
+    monkeypatch.setattr(sys, 'stdin', SimpleNamespace(buffer=io.BytesIO(
+        ('é' * (MAX_REQUEST_BYTES // 2 + 1)).encode('utf-8'))))
+    worker.main()
+    assert 'strategy request exceeds size limit' in capsys.readouterr().out
+
+
+def test_trade_history_and_latest_are_in_aggregate_declaration_budget():
+    runtime, _ = fixture()
+    runtime.configuration['history_limit'] = 1000
+    runtime.configuration['input_columns'] = [f'T{i}' for i in range(10)]
+    runtime.configuration['trade_symbols'] = runtime.configuration['input_columns']
+    runtime.configuration['symbol_mapping'] = {s: s for s in runtime.configuration['input_columns']}
+    with pytest.raises(ValueError, match='histories and latest'):
+        runtime.describe()
 
 
 def test_reference_asset_cannot_generate_order(monkeypatch):
