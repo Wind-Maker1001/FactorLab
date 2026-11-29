@@ -154,12 +154,17 @@ def funding(rows, symbol, start, end):
         if row['symbol'] != symbol or not start <= int(row['fundingTime']) < end:
             raise DataQualityError('funding record outside requested contract/range')
         _decimal(row['fundingRate'])
-        if row.get('markPrice') is not None:
-            _decimal(row['markPrice'], nonnegative=True)
+        # Historical funding responses use an empty string when no settlement
+        # mark is supplied. Preserve the rate and an explicit missing mark.
+        mark_price = row.get('markPrice')
+        if mark_price == '':
+            mark_price = None
+        if mark_price is not None:
+            _decimal(mark_price, nonnegative=True)
         kind = row.get('rateType')
         if kind is not None and kind not in {'Regular', 'Special'}:
             raise DataQualityError('unknown funding rateType; retain raw response for schema review')
-        records.append([int(row['fundingTime']), row['fundingRate'], row.get('markPrice'), kind])
+        records.append([int(row['fundingTime']), row['fundingRate'], mark_price, kind])
     frame = pd.DataFrame(records, columns=FUNDING_COLUMNS)
     frame['funding_time'] = pd.to_datetime(frame.funding_time, unit='ms', utc=True)
     for field in FUNDING_COLUMNS[1:]:

@@ -1,0 +1,692 @@
+[
+  {
+    "factors": [
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-01",
+        "horizon_days": 7,
+        "id": "downside_volatility_720-rank-h7",
+        "score": "downside_volatility_720-rank",
+        "train_rank_ic": -0.04878030198227242,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7682926829268293,
+        "validation_rank_ic": 0.18515549024379974
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-01",
+        "horizon_days": 7,
+        "id": "illiquidity_168-rank-h7",
+        "score": "illiquidity_168-rank",
+        "train_rank_ic": -0.049750840507143027,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6341463414634146,
+        "validation_rank_ic": 0.14278243483457947
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-01",
+        "horizon_days": 7,
+        "id": "atr_168-rank-h7",
+        "score": "atr_168-rank",
+        "train_rank_ic": -0.04271889716688324,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6707317073170732,
+        "validation_rank_ic": 0.13579325543160697
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-01",
+        "horizon_days": 7,
+        "id": "drawdown_720-rank-h7",
+        "score": "drawdown_720-rank",
+        "train_rank_ic": 0.00972802194221431,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6951219512195121,
+        "validation_rank_ic": 0.10975164563103415
+      }
+    ],
+    "fold": {
+      "id": "fold-01",
+      "test": [
+        "2025-02-12T00:00:00+00:00",
+        "2025-04-13T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2024-10-31T00:00:00+00:00"
+      ],
+      "validation": [
+        "2024-11-07T00:00:00+00:00",
+        "2025-02-05T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:45:26.246517+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  },
+  {
+    "factors": [
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-02",
+        "horizon_days": 7,
+        "id": "beta_720-rank-h7",
+        "score": "beta_720-rank",
+        "train_rank_ic": -0.06061896977302582,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6951219512195121,
+        "validation_rank_ic": 0.2071458351946157
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-02",
+        "horizon_days": 7,
+        "id": "volatility_720-zscore-h7",
+        "score": "volatility_720-zscore",
+        "train_rank_ic": -0.053958651949224994,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7682926829268293,
+        "validation_rank_ic": 0.17807260490187318
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-02",
+        "horizon_days": 7,
+        "id": "volatility_168-rank-h7",
+        "score": "volatility_168-rank",
+        "train_rank_ic": -0.03568660544597037,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7317073170731707,
+        "validation_rank_ic": 0.1472497692009887
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-02",
+        "horizon_days": 7,
+        "id": "funding_sum_168-rank-h7",
+        "score": "funding_sum_168-rank",
+        "train_rank_ic": -0.03939411028943664,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7439024390243902,
+        "validation_rank_ic": 0.1472283135337041
+      }
+    ],
+    "fold": {
+      "id": "fold-02",
+      "test": [
+        "2025-04-13T00:00:00+00:00",
+        "2025-06-12T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2024-12-30T00:00:00+00:00"
+      ],
+      "validation": [
+        "2025-01-06T00:00:00+00:00",
+        "2025-04-06T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:46:33.562424+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  },
+  {
+    "factors": [
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-03",
+        "horizon_days": 7,
+        "id": "funding_sum_168-rank-h7",
+        "score": "funding_sum_168-rank",
+        "train_rank_ic": -0.04682729862701924,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6951219512195121,
+        "validation_rank_ic": 0.11117633044462309
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-03",
+        "horizon_days": 3,
+        "id": "deviation_168-rank-h3",
+        "score": "deviation_168-rank",
+        "train_rank_ic": 0.02583330116486615,
+        "validation_dates": 86,
+        "validation_positive_fraction": 0.6744186046511628,
+        "validation_rank_ic": 0.08899423573842177
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-03",
+        "horizon_days": 7,
+        "id": "funding_level-rank-h7",
+        "score": "funding_level-rank",
+        "train_rank_ic": -0.04269549493054111,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6951219512195121,
+        "validation_rank_ic": 0.08803568554131884
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-03",
+        "horizon_days": 7,
+        "id": "funding_sum_24-rank-h7",
+        "score": "funding_sum_24-rank",
+        "train_rank_ic": -0.04661889735849707,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6707317073170732,
+        "validation_rank_ic": 0.08657298015911277
+      }
+    ],
+    "fold": {
+      "id": "fold-03",
+      "test": [
+        "2025-06-12T00:00:00+00:00",
+        "2025-08-11T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2025-02-28T00:00:00+00:00"
+      ],
+      "validation": [
+        "2025-03-07T00:00:00+00:00",
+        "2025-06-05T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:47:41.013998+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  },
+  {
+    "factors": [
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-04",
+        "horizon_days": 7,
+        "id": "downside_volatility_720-rank-h7",
+        "score": "downside_volatility_720-rank",
+        "train_rank_ic": -0.07178103644680411,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.5975609756097561,
+        "validation_rank_ic": 0.15012269573245182
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-04",
+        "horizon_days": 7,
+        "id": "illiquidity_168-rank-h7",
+        "score": "illiquidity_168-rank",
+        "train_rank_ic": -0.06427505982890303,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6951219512195121,
+        "validation_rank_ic": 0.13674707406414724
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-04",
+        "horizon_days": 7,
+        "id": "drawdown_720-rank-h7",
+        "score": "drawdown_720-rank",
+        "train_rank_ic": 0.026580870294651813,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.5975609756097561,
+        "validation_rank_ic": 0.08652505423336827
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-04",
+        "horizon_days": 7,
+        "id": "drawdown_168-rank-h7",
+        "score": "drawdown_168-rank",
+        "train_rank_ic": 0.0026842828366620206,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.5365853658536586,
+        "validation_rank_ic": 0.08592944277238929
+      }
+    ],
+    "fold": {
+      "id": "fold-04",
+      "test": [
+        "2025-08-11T00:00:00+00:00",
+        "2025-10-10T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2025-04-29T00:00:00+00:00"
+      ],
+      "validation": [
+        "2025-05-06T00:00:00+00:00",
+        "2025-08-04T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:48:49.652664+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  },
+  {
+    "factors": [
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-05",
+        "horizon_days": 7,
+        "id": "illiquidity_168-rank-h7",
+        "score": "illiquidity_168-rank",
+        "train_rank_ic": -0.07152687355771743,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.8170731707317073,
+        "validation_rank_ic": 0.16740254325620177
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-05",
+        "horizon_days": 7,
+        "id": "volatility_720-rank-h7",
+        "score": "volatility_720-rank",
+        "train_rank_ic": -0.07572575380234363,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6341463414634146,
+        "validation_rank_ic": 0.1664488221805295
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-05",
+        "horizon_days": 7,
+        "id": "idiosyncratic_volatility_720-rank-h7",
+        "score": "idiosyncratic_volatility_720-rank",
+        "train_rank_ic": -0.04946928233013834,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7195121951219512,
+        "validation_rank_ic": 0.12291640608713779
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-05",
+        "horizon_days": 7,
+        "id": "drawdown_720-rank-h7",
+        "score": "drawdown_720-rank",
+        "train_rank_ic": 0.0389264924685952,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6097560975609756,
+        "validation_rank_ic": 0.1094559417544655
+      }
+    ],
+    "fold": {
+      "id": "fold-05",
+      "test": [
+        "2025-10-10T00:00:00+00:00",
+        "2025-12-09T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2025-06-28T00:00:00+00:00"
+      ],
+      "validation": [
+        "2025-07-05T00:00:00+00:00",
+        "2025-10-03T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:49:56.333898+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  },
+  {
+    "factors": [
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-06",
+        "horizon_days": 7,
+        "id": "atr_168-rank-h7",
+        "score": "atr_168-rank",
+        "train_rank_ic": -0.05880150011467914,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7560975609756098,
+        "validation_rank_ic": 0.26640712945590994
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-06",
+        "horizon_days": 7,
+        "id": "drawdown_720-rank-h7",
+        "score": "drawdown_720-rank",
+        "train_rank_ic": 0.03131704389594846,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7317073170731707,
+        "validation_rank_ic": 0.2073143108823784
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-06",
+        "horizon_days": 7,
+        "id": "drawdown_168-rank-h7",
+        "score": "drawdown_168-rank",
+        "train_rank_ic": 0.010772183716354652,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7317073170731707,
+        "validation_rank_ic": 0.1659100604297102
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-06",
+        "horizon_days": 7,
+        "id": "illiquidity_168-rank-h7",
+        "score": "illiquidity_168-rank",
+        "train_rank_ic": -0.07746049241089391,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.8170731707317073,
+        "validation_rank_ic": 0.149718574108818
+      }
+    ],
+    "fold": {
+      "id": "fold-06",
+      "test": [
+        "2025-12-09T00:00:00+00:00",
+        "2026-02-07T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2025-08-27T00:00:00+00:00"
+      ],
+      "validation": [
+        "2025-09-03T00:00:00+00:00",
+        "2025-12-02T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:51:04.238923+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  },
+  {
+    "factors": [
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-07",
+        "horizon_days": 7,
+        "id": "beta_720-rank-h7",
+        "score": "beta_720-rank",
+        "train_rank_ic": -0.09046918438492525,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7804878048780488,
+        "validation_rank_ic": 0.2919043151969981
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-07",
+        "horizon_days": 7,
+        "id": "drawdown_168-rank-h7",
+        "score": "drawdown_168-rank",
+        "train_rank_ic": 0.023909889942476052,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.8048780487804879,
+        "validation_rank_ic": 0.21798615112576675
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-07",
+        "horizon_days": 7,
+        "id": "idiosyncratic_volatility_720-rank-h7",
+        "score": "idiosyncratic_volatility_720-rank",
+        "train_rank_ic": -0.058664066820177045,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6829268292682927,
+        "validation_rank_ic": 0.1773170731707317
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-07",
+        "horizon_days": 7,
+        "id": "illiquidity_168-rank-h7",
+        "score": "illiquidity_168-rank",
+        "train_rank_ic": -0.09147004483463869,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6829268292682927,
+        "validation_rank_ic": 0.14044090056285177
+      }
+    ],
+    "fold": {
+      "id": "fold-07",
+      "test": [
+        "2026-02-07T00:00:00+00:00",
+        "2026-04-08T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2025-10-26T00:00:00+00:00"
+      ],
+      "validation": [
+        "2025-11-02T00:00:00+00:00",
+        "2026-01-31T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:52:22.232255+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  },
+  {
+    "factors": [
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-08",
+        "horizon_days": 7,
+        "id": "volatility_168-rank-h7",
+        "score": "volatility_168-rank",
+        "train_rank_ic": -0.0826792314969655,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.8292682926829268,
+        "validation_rank_ic": 0.29943714821763606
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-08",
+        "horizon_days": 7,
+        "id": "volatility_720-zscore-h7",
+        "score": "volatility_720-zscore",
+        "train_rank_ic": -0.10638911633985525,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.8170731707317073,
+        "validation_rank_ic": 0.2723264540337711
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-08",
+        "horizon_days": 7,
+        "id": "drawdown_168-rank-h7",
+        "score": "drawdown_168-rank",
+        "train_rank_ic": 0.043036400527676266,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.7926829268292683,
+        "validation_rank_ic": 0.20206535877912649
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-08",
+        "horizon_days": 7,
+        "id": "idiosyncratic_volatility_720-rank-h7",
+        "score": "idiosyncratic_volatility_720-rank",
+        "train_rank_ic": -0.06536954428580044,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.8414634146341463,
+        "validation_rank_ic": 0.18701688555347093
+      }
+    ],
+    "fold": {
+      "id": "fold-08",
+      "test": [
+        "2026-04-08T00:00:00+00:00",
+        "2026-06-07T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2025-12-25T00:00:00+00:00"
+      ],
+      "validation": [
+        "2026-01-01T00:00:00+00:00",
+        "2026-04-01T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:53:55.437436+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  },
+  {
+    "factors": [
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-09",
+        "horizon_days": 1,
+        "id": "idiosyncratic_volatility_720-rank-h1",
+        "score": "idiosyncratic_volatility_720-rank",
+        "train_rank_ic": -0.05502664281900998,
+        "validation_dates": 88,
+        "validation_positive_fraction": 0.6477272727272727,
+        "validation_rank_ic": 0.1064784090836654
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-09",
+        "horizon_days": 1,
+        "id": "volatility_168-rank-h1",
+        "score": "volatility_168-rank",
+        "train_rank_ic": -0.0712947267800624,
+        "validation_dates": 88,
+        "validation_positive_fraction": 0.625,
+        "validation_rank_ic": 0.09869994339601665
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-09",
+        "horizon_days": 3,
+        "id": "drawdown_168-rank-h3",
+        "score": "drawdown_168-rank",
+        "train_rank_ic": 0.02051030904428945,
+        "validation_dates": 86,
+        "validation_positive_fraction": 0.5930232558139535,
+        "validation_rank_ic": 0.08464104206189343
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-09",
+        "horizon_days": 1,
+        "id": "beta_720-zscore-h1",
+        "score": "beta_720-zscore",
+        "train_rank_ic": -0.06866549416187408,
+        "validation_dates": 88,
+        "validation_positive_fraction": 0.6022727272727273,
+        "validation_rank_ic": 0.07658513434373165
+      }
+    ],
+    "fold": {
+      "id": "fold-09",
+      "test": [
+        "2026-06-07T00:00:00+00:00",
+        "2026-08-06T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2026-02-23T00:00:00+00:00"
+      ],
+      "validation": [
+        "2026-03-02T00:00:00+00:00",
+        "2026-05-31T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:55:24.790774+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  },
+  {
+    "factors": [
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-10",
+        "horizon_days": 1,
+        "id": "drawdown_168-rank-h1",
+        "score": "drawdown_168-rank",
+        "train_rank_ic": 0.01464400186949945,
+        "validation_dates": 88,
+        "validation_positive_fraction": 0.6931818181818182,
+        "validation_rank_ic": 0.13446563868605751
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-10",
+        "horizon_days": 3,
+        "id": "atr_168-rank-h3",
+        "score": "atr_168-rank",
+        "train_rank_ic": -0.08181625067036413,
+        "validation_dates": 86,
+        "validation_positive_fraction": 0.6395348837209303,
+        "validation_rank_ic": 0.10208406861086336
+      },
+      {
+        "direction": 1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-10",
+        "horizon_days": 3,
+        "id": "drawdown_720-rank-h3",
+        "score": "drawdown_720-rank",
+        "train_rank_ic": 0.03261116523593977,
+        "validation_dates": 86,
+        "validation_positive_fraction": 0.6395348837209303,
+        "validation_rank_ic": 0.08343349459268992
+      },
+      {
+        "direction": -1,
+        "eligible_for_portfolio_screen": true,
+        "fold": "fold-10",
+        "horizon_days": 7,
+        "id": "signed_volume_168-rank-h7",
+        "score": "signed_volume_168-rank",
+        "train_rank_ic": -0.0071052320088838584,
+        "validation_dates": 82,
+        "validation_positive_fraction": 0.6097560975609756,
+        "validation_rank_ic": 0.07540862107139944
+      }
+    ],
+    "fold": {
+      "id": "fold-10",
+      "test": [
+        "2026-08-06T00:00:00+00:00",
+        "2026-10-05T00:00:00+00:00"
+      ],
+      "train": [
+        "2023-11-01T00:00:00+00:00",
+        "2026-04-24T00:00:00+00:00"
+      ],
+      "validation": [
+        "2026-05-01T00:00:00+00:00",
+        "2026-07-30T00:00:00+00:00"
+      ]
+    },
+    "locked_utc": "2026-11-29T13:56:35.264718+00:00",
+    "selection_source": "MATURED_TRAIN_AND_VALIDATION_ONLY"
+  }
+]

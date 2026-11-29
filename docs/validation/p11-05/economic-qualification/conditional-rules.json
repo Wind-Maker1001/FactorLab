@@ -1,0 +1,176 @@
+{
+  "BTCUSDT": {
+    "stepSize": "0.001",
+    "minQty": "0.001",
+    "minNotional": "50",
+    "tickSize": "0.10"
+  },
+  "ETHUSDT": {
+    "stepSize": "0.001",
+    "minQty": "0.001",
+    "minNotional": "20",
+    "tickSize": "0.01"
+  },
+  "SOLUSDT": {
+    "stepSize": "0.01",
+    "minQty": "0.01",
+    "minNotional": "5",
+    "tickSize": "0.0100"
+  },
+  "BNBUSDT": {
+    "stepSize": "0.01",
+    "minQty": "0.01",
+    "minNotional": "5",
+    "tickSize": "0.010"
+  },
+  "XRPUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.0001"
+  },
+  "DOGEUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.000010"
+  },
+  "ADAUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.00010"
+  },
+  "AVAXUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.0010"
+  },
+  "LINKUSDT": {
+    "stepSize": "0.01",
+    "minQty": "0.01",
+    "minNotional": "20",
+    "tickSize": "0.001"
+  },
+  "DOTUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.000100"
+  },
+  "LTCUSDT": {
+    "stepSize": "0.001",
+    "minQty": "0.001",
+    "minNotional": "20",
+    "tickSize": "0.01"
+  },
+  "BCHUSDT": {
+    "stepSize": "0.001",
+    "minQty": "0.001",
+    "minNotional": "20",
+    "tickSize": "0.01"
+  },
+  "TRXUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.00001"
+  },
+  "ETCUSDT": {
+    "stepSize": "0.01",
+    "minQty": "0.01",
+    "minNotional": "20",
+    "tickSize": "0.001"
+  },
+  "ATOMUSDT": {
+    "stepSize": "0.01",
+    "minQty": "0.01",
+    "minNotional": "5",
+    "tickSize": "0.001"
+  },
+  "XLMUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.00001"
+  },
+  "NEARUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.0010"
+  },
+  "UNIUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.0010"
+  },
+  "AAVEUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.010"
+  },
+  "FILUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.000100"
+  },
+  "ICPUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.001000"
+  },
+  "APTUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.00010"
+  },
+  "ARBUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.000010"
+  },
+  "OPUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.0000100"
+  },
+  "SUIUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.000100"
+  },
+  "INJUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.001000"
+  },
+  "RUNEUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.0001"
+  },
+  "FTMUSDT": {
+    "stepSize": "1",
+    "minQty": "1",
+    "minNotional": "5",
+    "tickSize": "0.000100"
+  },
+  "WAVESUSDT": {
+    "stepSize": "0.1",
+    "minQty": "0.1",
+    "minNotional": "5",
+    "tickSize": "0.0001"
+  }
+}

@@ -32,7 +32,8 @@ def _frame(frame):
 
 def replay(bars, weights, funding, rules, start, end, capital=10000,
            fee_rate=.0005, slippage_bps=3, participation=.01, fill_ratio=1., delay_bars=0,
-           lifecycle=None, observer=None):
+           lifecycle=None, observer=None, allow_short=False, reserve_policy=None,
+           allow_missing=False, capture_details=True, adverse_hourly_rate_shift=0.):
     """Return daily marks, fills, audit events, metrics and explicit residuals.
 
     daily columns: equity, cash, gross, fees, funding, return. Fees/funding are
@@ -55,15 +56,27 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     grid = frames[symbols[0]].index
     if any(not f.index.equals(grid) for f in frames.values()):
         raise ValueError("bars must share one timestamp grid")
-    arrays = {}
+    if allow_missing and not allow_short:
+        raise ValueError("missing-grid research requires the signed lifecycle path")
+    arrays, available_bars = {}, {}
     for s, f in frames.items():
         a = f[["open", "high", "low", "close", "volume"]].to_numpy(dtype=float)
-        if not np.isfinite(a).all() or (a[:, :4] <= 0).any() or (a[:, 4] < 0).any():
+        available = np.isfinite(a).all(axis=1)
+        absent = np.isnan(a).all(axis=1)
+        if ((not allow_missing and not available.all())
+                or (allow_missing and not (available | absent).all())
+                or (a[available, :4] <= 0).any() or (a[available, 4] < 0).any()):
             raise ValueError("invalid OHLCV")
-        arrays[s] = a
+        arrays[s], available_bars[s] = a, available
     w = _frame(weights).reindex(columns=symbols, fill_value=0)
-    if not np.isfinite(w.to_numpy()).all() or (w < 0).any().any() or (w.sum(axis=1) > 1 + 1e-12).any():
-        raise ValueError("weights must be finite, long-only and gross <= 1")
+    if (not np.isfinite(w.to_numpy()).all() or (not allow_short and (w < 0).any().any())
+            or (w.abs().sum(axis=1) > 1 + 1e-12).any()):
+        raise ValueError("weights must be finite, gross <= 1 and long-only unless allow_short")
+    if allow_short and lifecycle is not None:
+        raise ValueError("BH lifecycle contracts require long-only holdings")
+    if reserve_policy is not None:
+        if not allow_short or not 0 <= reserve_policy['trigger'] < reserve_policy['restore'] < 1:
+            raise ValueError("signed reserve policy requires 0 <= trigger < restore < 1")
     start, end = pd.to_datetime(start, utc=True), pd.to_datetime(end, utc=True)
     indices = np.flatnonzero((grid >= start) & (grid <= end))
     if not len(indices):
@@ -81,13 +94,18 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
         if first <= indices[-1]:
             schedule.setdefault(first, prior.iloc[-1].to_numpy(dtype=float))
     bar_duration = grid[1] - grid[0]
-    terminal_time = grid[indices[-1]] + bar_duration if lifecycle else grid[indices[-1]]
+    terminal_time = grid[indices[-1]] + bar_duration if lifecycle or allow_short else grid[indices[-1]]
     events = []
     for s, f in funding.items():
-        for row in f.to_dict("records"):
+        previous = None
+        for row in f.sort_values('timestamp').to_dict("records"):
             timestamp = pd.to_datetime(row["timestamp"], utc=True)
             if start <= timestamp <= terminal_time:
-                events.append((timestamp, s, _d(row["rate"]), _d(row["mark"])))
+                hours = _d((timestamp-previous).total_seconds()/3600) if previous is not None else None
+                adverse_rate = (hours*_d(adverse_hourly_rate_shift) if hours is not None
+                                else None if adverse_hourly_rate_shift else Decimal(0))
+                events.append((timestamp, s, _d(row["rate"]), _d(row["mark"]), adverse_rate))
+            previous = timestamp
     events.sort(key=lambda item: (item[0], item[1]))
     now = start.to_pydatetime()
     broker = PaperBroker(Market.BINANCE_USDM, "offline-replay",
@@ -113,7 +131,10 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     exiting = False
     reducing = False
     def snapshot(phase, **details):
-        if not lifecycle and observer is None and phase != "terminal":
+        if not capture_details and observer is None and phase not in (
+                'before_open_policy', 'before_reserve_policy', 'default', 'terminal'):
+            return None
+        if not lifecycle and not allow_short and observer is None and phase != "terminal":
             return None
         account = broker.read_account().assets[0]
         collateral = sum((abs(p.quantity)*p.entry_price for p in broker.state.positions.values()), Decimal(0))
@@ -123,8 +144,11 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             entry_collateral=float(collateral), available=float(account.available),
             pending=float(broker.state.cash["USDT"]-collateral-account.available),
             unrealized=float(unrealized), equity=float(broker.state.cash["USDT"]+unrealized),
-            gross=float(gross), marked_notional=float(gross), reserved_utilization=float((collateral+broker.state.cash["USDT"]-collateral-account.available)/broker.state.cash["USDT"]) if broker.state.cash["USDT"] else None, fees=float(fees), funding=float(broker.state.funding.get("USDT", 0)), **details)
-        if lifecycle or observer:
+            gross=float(gross), net_notional=float(sum((p.quantity*p.mark_price for p in broker.state.positions.values()), Decimal(0))),
+            long_notional=float(sum((p.quantity*p.mark_price for p in broker.state.positions.values() if p.quantity > 0), Decimal(0))),
+            short_notional=float(sum((-p.quantity*p.mark_price for p in broker.state.positions.values() if p.quantity < 0), Decimal(0))),
+            marked_notional=float(gross), reserved_utilization=float((collateral+broker.state.cash["USDT"]-collateral-account.available)/broker.state.cash["USDT"]) if broker.state.cash["USDT"] else None, fees=float(fees), funding=float(broker.state.funding.get("USDT", 0)), **details)
+        if lifecycle or allow_short or observer:
             snapshots.append(row)
         if observer:
             observer(row)
@@ -138,9 +162,16 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
         price = reference * (1 + _d(slippage_bps) / 10000 * (1 if side == Side.BUY else -1))
         price = (price / r["tickSize"]).to_integral_value(rounding=ROUND_UP if side == Side.BUY else ROUND_DOWN) * r["tickSize"]
         requested = quantity
-        if side == Side.BUY:
+        old_position = broker.state.positions.get(s)
+        signed = 1 if side == Side.BUY else -1
+        reduction = old_position is not None and old_position.quantity * signed < 0
+        if reduction:
+            quantity = min(quantity, abs(old_position.quantity))
+        if (allow_short and not reduction) or (not allow_short and side == Side.BUY):
             available = broker.read_account().assets[0].available
-            gross = sum((p.quantity * p.mark_price for p in broker.state.positions.values()), Decimal(0))
+            if reserve_policy is not None:
+                available -= _d(reserve_policy['restore']) * _d(capital)
+            gross = sum((abs(p.quantity) * p.mark_price for p in broker.state.positions.values()), Decimal(0))
             quantity = min(quantity, max(Decimal(0), available) / (price * (1 + _d(fee_rate))),
                            max(Decimal(0), equity() - gross) / (price * (1 + _d(fee_rate))))
         quantity = (quantity / r["stepSize"]).to_integral_value(rounding=ROUND_DOWN) * r["stepSize"]
@@ -150,9 +181,16 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             return Decimal(0)
         identity = f"replay-{len(fills)}-{len(audit)}"
         intent = OrderIntent(Market.BINANCE_USDM, s, side, OrderType.MARKET,
-                             quantity, None, identity, reduce_only=side == Side.SELL)
-        old_position = broker.state.positions.get(s)
-        realized = actual * (price-old_position.entry_price) if side == Side.SELL and old_position else Decimal(0)
+                             quantity, None, identity, reduce_only=reduction)
+        realized = (actual * (price-old_position.entry_price)
+                    * (1 if old_position.quantity > 0 else -1)) if reduction else Decimal(0)
+        if allow_short:
+            available = broker.read_account().assets[0].available
+            released = actual * old_position.entry_price if reduction else -actual * price
+            if available < 0 or available + released + realized - actual*price*_d(fee_rate) < 0:
+                termination = "default_with_liability"
+                snapshot("default", symbol=s, reason="signed_collateral_admission")
+                return Decimal(0)
         snapshot("before_submit", symbol=s, side=side.value, reason=reason)
         if lifecycle and side == Side.SELL:
             available = broker.read_account().assets[0].available
@@ -191,19 +229,23 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     def settle_until(boundary, inclusive=True):
         nonlocal now, event_index, termination
         while event_index < len(events) and (events[event_index][0] <= boundary if inclusive else events[event_index][0] < boundary):
-            t, s, rate, mark = events[event_index]
+            t, s, rate, mark, adverse_rate = events[event_index]
             now = t.to_pydatetime()
-            if lifecycle:
+            if lifecycle or allow_short:
                 broker.set_quote(Quote(s, mark, now))
             position = broker.state.positions.get(s)
-            amount = -(position.quantity if position else Decimal(0)) * mark * rate
+            quantity = position.quantity if position else Decimal(0)
+            if quantity and adverse_rate is None:
+                raise ValueError(f'adverse funding requires preceding settlement for held asset: {s} {t}')
+            amount = (-quantity * mark * rate - abs(quantity) * mark * adverse_rate
+                      if quantity else Decimal(0))
             identity = str(event_index)
             symbol_pnl[s] += amount
             snapshot("before_funding", symbol=s, amount=float(amount))
             broker.apply_funding(FundingEvent("offline-replay", identity, s, "USDT", "FUNDING_FEE",
                                       amount, now, "offline", f"funding:{identity}"))
             snapshot("funding", symbol=s, amount=float(amount))
-            if lifecycle and broker.read_account().assets[0].available < 0:
+            if (lifecycle or allow_short) and broker.read_account().assets[0].available < 0:
                 termination = "default_with_liability"
                 snapshot("default", reason="negative_available_after_settlement")
             event_index += 1
@@ -212,10 +254,13 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
         settle_until(timestamp)
         now = timestamp.to_pydatetime()
         # Decimal account work occurs only on scheduled execution/funding days.
-        if lifecycle or observer or i in schedule or i == indices[-1]:
-            allowance = {s: _d(arrays[s][i-1, 4] if i else 0) * _d(participation) * _d(fill_ratio) for s in symbols}
+        if lifecycle or allow_short or observer or i in schedule or i == indices[-1]:
+            allowance = {s: _d(arrays[s][i-1, 4] if i and available_bars[s][i-1] else 0) * _d(participation) * _d(fill_ratio) for s in symbols}
             for s in symbols:
-                broker.set_quote(Quote(s, _d(arrays[s][i, 0]), now))
+                if available_bars[s][i]:
+                    broker.set_quote(Quote(s, _d(arrays[s][i, 0]), now))
+                elif s in broker.state.positions:
+                    raise ValueError(f"held asset lacks an observed execution/valuation bar: {s} {timestamp}")
         if lifecycle:
             state = snapshot("before_open_policy")
             if not termination and broker.state.positions:
@@ -243,44 +288,106 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
                         # Round upward so the paid reduction reaches its declared buffer.
                         quantity = min(position.quantity, (quantity/rule[s]["stepSize"]).to_integral_value(rounding=ROUND_UP)*rule[s]["stepSize"])
                         allowance[s] -= execute(s, quantity, Side.SELL, price, allowance[s], "collateral_exit" if exiting else "buffer_reduction")
+        if allow_short and not termination:
+            if equity() <= 0:
+                termination = "default_with_liability"
+                snapshot("default", reason="nonpositive_equity")
+            elif reserve_policy is not None and broker.state.positions:
+                state = snapshot("before_reserve_policy")
+                reducing = reducing or (state['available'] <= reserve_policy['trigger']*capital
+                                        or state['gross'] > state['equity'])
+                if reducing:
+                    desired = _d(reserve_policy['restore']) * _d(capital)
+                    release = sum((abs(p.quantity)*p.entry_price
+                        + p.quantity*(p.mark_price-p.entry_price)
+                        - abs(p.quantity)*p.mark_price*_d(fee_rate)
+                        for p in broker.state.positions.values()), Decimal(0))
+                    fraction = min(Decimal(1), max(Decimal(0),
+                        (desired-_d(state['available']))/release if release > 0 else Decimal(1),
+                        1-equity()/_d(state['gross']) if state['gross'] else Decimal(0)))
+                    snapshot("trigger", reason="signed_buffer_reduction", fraction=float(fraction))
+                    for s in symbols:
+                        position = broker.state.positions.get(s)
+                        if position is None or termination:
+                            continue
+                        quantity = min(abs(position.quantity),
+                            (abs(position.quantity)*fraction/rule[s]['stepSize']).to_integral_value(
+                                rounding=ROUND_UP)*rule[s]['stepSize'])
+                        if quantity:
+                            allowance[s] -= execute(s, quantity,
+                                Side.SELL if position.quantity > 0 else Side.BUY,
+                                _d(arrays[s][i, 0]), allowance[s], "buffer_reduction")
+                    reducing = (broker.read_account().assets[0].available < desired
+                        or sum((abs(p.quantity)*p.mark_price for p in broker.state.positions.values()), Decimal(0)) > equity())
         if i in schedule and not termination and not exiting:
             budget = equity()
-            targets = {s: budget * _d(weight) / _d(arrays[s][i, 0]) for s, weight in zip(symbols, schedule[i])}
-            for side in (Side.SELL, Side.BUY):
-                for s in symbols:
-                    held = broker.state.positions[s].quantity if s in broker.state.positions else Decimal(0)
-                    delta = targets[s] - held
-                    if (delta < 0 and side == Side.SELL) or (delta > 0 and side == Side.BUY):
-                        prior_volume = arrays[s][i-1, 4] if i else 0
-                        participation_demands.append(float(abs(delta)) / prior_volume if prior_volume else float('inf'))
-                        allowance[s] -= execute(s, abs(delta), side, _d(arrays[s][i, 0]), allowance[s], "target")
-        if observer or lifecycle:
+            targets = {}
+            for s, weight in zip(symbols, schedule[i]):
+                if not available_bars[s][i]:
+                    if weight:
+                        raise ValueError(f"target requires an unobserved execution bar: {s} {timestamp}")
+                    targets[s] = Decimal(0)
+                else:
+                    targets[s] = budget * _d(weight) / _d(arrays[s][i, 0])
+            if allow_short:
+                # Close/reduce both sides before opening either side. A partial
+                # close must finish before the same symbol may reverse direction.
+                for phase in ("reduce", "open"):
+                    for s in symbols:
+                        held = broker.state.positions[s].quantity if s in broker.state.positions else Decimal(0)
+                        target = targets[s]
+                        if phase == "reduce":
+                            quantity = (abs(held) if held*target <= 0 else max(Decimal(0), abs(held)-abs(target)))
+                            side = Side.SELL if held > 0 else Side.BUY
+                        else:
+                            if held*target < 0:
+                                continue
+                            quantity = max(Decimal(0), abs(target)-abs(held))
+                            side = Side.BUY if target > 0 else Side.SELL
+                        if quantity > 0 and not termination:
+                            prior_volume = arrays[s][i-1, 4] if i else 0
+                            participation_demands.append(float(quantity) / prior_volume if prior_volume else float('inf'))
+                            allowance[s] -= execute(s, quantity, side, _d(arrays[s][i, 0]), allowance[s], "target")
+            else:
+                for side in (Side.SELL, Side.BUY):
+                    for s in symbols:
+                        held = broker.state.positions[s].quantity if s in broker.state.positions else Decimal(0)
+                        delta = targets[s] - held
+                        if (delta < 0 and side == Side.SELL) or (delta > 0 and side == Side.BUY):
+                            prior_volume = arrays[s][i-1, 4] if i else 0
+                            participation_demands.append(float(abs(delta)) / prior_volume if prior_volume else float('inf'))
+                            allowance[s] -= execute(s, abs(delta), side, _d(arrays[s][i, 0]), allowance[s], "target")
+        if observer or lifecycle or allow_short:
             snapshot("open")
         # Daily reporting uses floats; no per-bar broker snapshots or Decimal marks.
         is_last = i == indices[-1]
-        if lifecycle:
+        if lifecycle or allow_short:
             close_time = timestamp + bar_duration
             settle_until(close_time, inclusive=is_last)
         if is_last:
-            if lifecycle:
+            if lifecycle or allow_short:
                 now = terminal_time.to_pydatetime()
             for s in symbols:
-                broker.set_quote(Quote(s, _d(arrays[s][i, 3]), now))
+                if available_bars[s][i]:
+                    broker.set_quote(Quote(s, _d(arrays[s][i, 3]), now))
             for s in symbols:
                 if s in broker.state.positions and termination != "default_with_liability":
-                    execute(s, broker.state.positions[s].quantity, Side.SELL,
+                    position = broker.state.positions[s]
+                    execute(s, abs(position.quantity), Side.SELL if position.quantity > 0 else Side.BUY,
                             _d(arrays[s][i, 3]), allowance[s], "final_liquidation")
         if is_last or grid[i+1].date() != timestamp.date():
             cash = float(broker.state.cash["USDT"])
-            gross = sum(float(p.quantity) * arrays[s][i, 3] for s, p in broker.state.positions.items())
+            gross = sum(abs(float(p.quantity)) * arrays[s][i, 3] for s, p in broker.state.positions.items())
+            net = sum(float(p.quantity) * arrays[s][i, 3] for s, p in broker.state.positions.items())
             nav = cash + sum(float(p.quantity) * (arrays[s][i, 3] - float(p.entry_price)) for s, p in broker.state.positions.items())
             daily.append({"timestamp": timestamp, "equity": nav, "cash": cash,
-                          "gross": gross / nav if nav else np.nan, "fees": float(fees),
+                          "gross": gross / nav if nav else np.nan, "net": net / nav if nav else np.nan,
+                          "fees": float(fees),
                           "funding": float(broker.state.funding.get("USDT", 0))})
     daily = pd.DataFrame(daily).set_index("timestamp")
     daily["return"] = daily.equity.pct_change()
     daily.iloc[0, daily.columns.get_loc("return")] = daily.equity.iloc[0] / capital - 1
-    if lifecycle:
+    if lifecycle or allow_short:
         daily.loc[daily.equity.shift(1).le(0), "return"] = np.nan
         daily["investable_return"] = daily.equity.gt(0) & daily.equity.shift(1, fill_value=capital).gt(0)
         defaults = [pd.Timestamp(row["timestamp"]) for row in snapshots if row["phase"] == "default"]
@@ -298,7 +405,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     capacity = capital * participation / max_demand if max_demand > 0 and np.isfinite(max_demand) else None
     terminal = snapshot("terminal", termination=termination or ("paid_orderly_exit" if not residuals else "residual_inventory"),
         account_status="terminated_residual_obligation_valuation_only" if termination == "default_with_liability" else "active_or_paid_exit",
-        default_timestamp=str(default_time) if lifecycle and default_time is not None else None)
+        default_timestamp=str(default_time) if (lifecycle or allow_short) and default_time is not None else None)
     return {"snapshots": snapshots, "terminal": terminal, "daily": daily, "fills": pd.DataFrame(fills, columns=["timestamp", "symbol", "side", "quantity", "price", "reference_price", "slippage_usdt", "fee", "reason", "unfilled"]), "audit": audit,
             "capacity_usdt": capacity, "max_participation": max_demand if np.isfinite(max_demand) else None,
             "symbol_fees": symbol_fees,
