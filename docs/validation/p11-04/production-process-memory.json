@@ -1,0 +1,644 @@
+{
+  "at": "2026-11-29T10:59:01.099507+00:00",
+  "processes": [
+    {
+      "pid": 1810457,
+      "name": "python",
+      "rss_kib": 50952,
+      "swap_kib": 50004,
+      "pss_kib": 42360,
+      "cgroup": "/system.slice/factorlab-alpaca-paper.service",
+      "memory": {
+        "memory.current": "33234944",
+        "memory.peak": "213372928",
+        "memory.swap.current": "63438848",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 20",
+        "memory.stat": "anon 28016640\nfile 2535424\nkernel 2064384\nkernel_stack 98304\npagetables 626688\nsec_pagetables 0\npercpu 1936\nsock 4096\nvmalloc 53248\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 1359872\nfile_dirty 16384\nfile_writeback 0\nswapcached 12328960\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 16003072\nactive_anon 12111872\ninactive_file 16384\nactive_file 2514944\nunevictable 4096\nslab_reclaimable 948272\nslab_unreclaimable 334632\nslab 1282904\nworkingset_refault_anon 17480\nworkingset_refault_file 21696\nworkingset_activate_anon 3911\nworkingset_activate_file 13419\nworkingset_restore_anon 1020\nworkingset_restore_file 91\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 122273\npgsteal 93837\npswpin 15282\npswpout 20136\npgscan_kswapd 115699\npgscan_direct 6574\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 88899\npgsteal_direct 4938\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 104015\npgmajfault 14949\npgrefill 100858\npgactivate 7234\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 2198\nswpout_zero 2989\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 577019,
+      "name": "mdsd",
+      "rss_kib": 32008,
+      "swap_kib": 47852,
+      "pss_kib": 29392,
+      "cgroup": "/system.slice/azuremonitoragent.service",
+      "memory": {
+        "memory.current": "41058304",
+        "memory.peak": "62001152",
+        "memory.swap.current": "49463296",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 228",
+        "memory.stat": "anon 24563712\nfile 12812288\nkernel 3284992\nkernel_stack 1327104\npagetables 638976\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 5431296\nfile_dirty 16384\nfile_writeback 0\nswapcached 856064\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 11964416\nactive_anon 13004800\ninactive_file 8744960\nactive_file 4067328\nunevictable 0\nslab_reclaimable 297344\nslab_unreclaimable 1016384\nslab 1313728\nworkingset_refault_anon 5452206\nworkingset_refault_file 9363296\nworkingset_activate_anon 1546246\nworkingset_activate_file 3270769\nworkingset_restore_anon 954046\nworkingset_restore_file 582976\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 21090798\npgsteal 15047088\npswpin 5293792\npswpout 3892383\npgscan_kswapd 19851911\npgscan_direct 1238887\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 14062329\npgsteal_direct 984759\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 16144902\npgmajfault 3651735\npgrefill 11023504\npgactivate 1846421\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 158416\nswpout_zero 79285\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1606527,
+      "name": "python",
+      "rss_kib": 26576,
+      "swap_kib": 39732,
+      "pss_kib": 18700,
+      "cgroup": "/system.slice/factorlab-demo-tradfi-observer.service",
+      "memory": {
+        "memory.current": "21323776",
+        "memory.peak": "114028544",
+        "memory.swap.current": "54910976",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 6",
+        "memory.stat": "anon 14430208\nfile 5951488\nkernel 892928\nkernel_stack 16384\npagetables 348160\nsec_pagetables 0\npercpu 2368\nsock 0\nvmalloc 65536\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 2355200\nfile_dirty 16384\nfile_writeback 0\nswapcached 14274560\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 1007616\nactive_anon 13471744\ninactive_file 5935104\nactive_file 16384\nunevictable 0\nslab_reclaimable 241416\nslab_unreclaimable 215896\nslab 457312\nworkingset_refault_anon 22787\nworkingset_refault_file 74358\nworkingset_activate_anon 10111\nworkingset_activate_file 1422\nworkingset_restore_anon 8845\nworkingset_restore_file 34005\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 214853\npgsteal 150172\npswpin 22718\npswpout 22586\npgscan_kswapd 203088\npgscan_direct 11765\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 140652\npgsteal_direct 9520\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 41400\npgmajfault 20656\npgrefill 854871\npgactivate 46716\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 69\nswpout_zero 219\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 577238,
+      "name": "AstExtension",
+      "rss_kib": 3148,
+      "swap_kib": 24792,
+      "pss_kib": 145,
+      "cgroup": "/system.slice/azuremonitor-astextension.service",
+      "memory": {
+        "memory.current": "704512",
+        "memory.peak": "42553344",
+        "memory.swap.current": "25391104",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 4096\nfile 0\nkernel 430080\nkernel_stack 65536\npagetables 266240\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 0\nfile_dirty 0\nfile_writeback 0\nswapcached 274432\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 192512\nactive_anon 81920\ninactive_file 0\nactive_file 0\nunevictable 0\nslab_reclaimable 7152\nslab_unreclaimable 89136\nslab 96288\nworkingset_refault_anon 70707\nworkingset_refault_file 23206\nworkingset_activate_anon 19259\nworkingset_activate_file 10342\nworkingset_restore_anon 4090\nworkingset_restore_file 1105\nworkingset_nodereclaim 5\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 136904\npgsteal 105109\npswpin 70264\npswpout 25955\npgscan_kswapd 128850\npgscan_direct 8054\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 99235\npgsteal_direct 5874\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 27812\npgmajfault 8248\npgrefill 18687\npgactivate 5648\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 443\nswpout_zero 162\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 577306,
+      "name": "python3",
+      "rss_kib": 5024,
+      "swap_kib": 18736,
+      "pss_kib": 665,
+      "cgroup": "/azure.slice/azure-vmextensions.slice/azure-vmextensions-Microsoft.Azure.Monitor.AzureMonitorLinuxAgent.slice/enable_c8ae786f-2c8e-4a0e-905b-ccd925a90ab6.scope",
+      "memory": {
+        "memory.current": "9015296",
+        "memory.peak": "127307776",
+        "memory.swap.current": "57245696",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 2",
+        "memory.stat": "anon 3596288\nfile 3923968\nkernel 1433600\nkernel_stack 98304\npagetables 389120\nsec_pagetables 0\npercpu 192\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 1171456\nfile_dirty 0\nfile_writeback 0\nswapcached 757760\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 950272\nactive_anon 2707456\ninactive_file 3768320\nactive_file 155648\nunevictable 0\nslab_reclaimable 743032\nslab_unreclaimable 202264\nslab 945296\nworkingset_refault_anon 146937\nworkingset_refault_file 60838\nworkingset_activate_anon 19652\nworkingset_activate_file 45256\nworkingset_restore_anon 144\nworkingset_restore_file 21675\nworkingset_nodereclaim 596\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 553686\npgsteal 364760\npswpin 145278\npswpout 19298\npgscan_kswapd 531964\npgscan_direct 21722\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 350627\npgsteal_direct 14133\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 27518650\npgmajfault 11616\npgrefill 583534\npgactivate 165691\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 1659\nswpout_zero 177\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 576867,
+      "name": "python3",
+      "rss_kib": 7812,
+      "swap_kib": 18288,
+      "pss_kib": 2825,
+      "cgroup": "/azure.slice/azure-vmextensions.slice/azure-vmextensions-Microsoft.Azure.Monitor.AzureMonitorLinuxAgent.slice/enable_c8ae786f-2c8e-4a0e-905b-ccd925a90ab6.scope",
+      "memory": {
+        "memory.current": "9015296",
+        "memory.peak": "127307776",
+        "memory.swap.current": "57245696",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 2",
+        "memory.stat": "anon 3596288\nfile 3923968\nkernel 1433600\nkernel_stack 98304\npagetables 389120\nsec_pagetables 0\npercpu 192\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 1171456\nfile_dirty 0\nfile_writeback 0\nswapcached 757760\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 950272\nactive_anon 2707456\ninactive_file 3768320\nactive_file 155648\nunevictable 0\nslab_reclaimable 743032\nslab_unreclaimable 202264\nslab 945296\nworkingset_refault_anon 146937\nworkingset_refault_file 60838\nworkingset_activate_anon 19652\nworkingset_activate_file 45256\nworkingset_restore_anon 144\nworkingset_restore_file 21675\nworkingset_nodereclaim 596\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 553686\npgsteal 364760\npswpin 145278\npswpout 19298\npgscan_kswapd 531964\npgscan_direct 21722\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 350627\npgsteal_direct 14133\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 27518650\npgmajfault 11616\npgrefill 583534\npgactivate 165691\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 1659\nswpout_zero 177\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 576868,
+      "name": "python3",
+      "rss_kib": 5544,
+      "swap_kib": 18200,
+      "pss_kib": 1222,
+      "cgroup": "/azure.slice/azure-vmextensions.slice/azure-vmextensions-Microsoft.Azure.Monitor.AzureMonitorLinuxAgent.slice/enable_c8ae786f-2c8e-4a0e-905b-ccd925a90ab6.scope",
+      "memory": {
+        "memory.current": "9015296",
+        "memory.peak": "127307776",
+        "memory.swap.current": "57245696",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 2",
+        "memory.stat": "anon 3596288\nfile 3923968\nkernel 1433600\nkernel_stack 98304\npagetables 389120\nsec_pagetables 0\npercpu 192\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 1171456\nfile_dirty 0\nfile_writeback 0\nswapcached 757760\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 950272\nactive_anon 2707456\ninactive_file 3768320\nactive_file 155648\nunevictable 0\nslab_reclaimable 743032\nslab_unreclaimable 202264\nslab 945296\nworkingset_refault_anon 146937\nworkingset_refault_file 60838\nworkingset_activate_anon 19652\nworkingset_activate_file 45256\nworkingset_restore_anon 144\nworkingset_restore_file 21675\nworkingset_nodereclaim 596\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 553686\npgsteal 364760\npswpin 145278\npswpout 19298\npgscan_kswapd 531964\npgscan_direct 21722\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 350627\npgsteal_direct 14133\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 27518650\npgmajfault 11616\npgrefill 583534\npgactivate 165691\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 1659\nswpout_zero 177\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1014154,
+      "name": "python3",
+      "rss_kib": 5720,
+      "swap_kib": 18132,
+      "pss_kib": 509,
+      "cgroup": "/azure.slice/walinuxagent.service",
+      "memory": {
+        "memory.current": "16912384",
+        "memory.peak": "270675968",
+        "memory.swap.current": "38871040",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 13766656\nfile 1273856\nkernel 856064\nkernel_stack 98304\npagetables 299008\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 405504\nfile_dirty 8192\nfile_writeback 0\nswapcached 7319552\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 2777088\nactive_anon 12009472\ninactive_file 327680\nactive_file 942080\nunevictable 0\nslab_reclaimable 298072\nslab_unreclaimable 158976\nslab 457048\nworkingset_refault_anon 78789\nworkingset_refault_file 30923\nworkingset_activate_anon 11865\nworkingset_activate_file 9726\nworkingset_restore_anon 4271\nworkingset_restore_file 6276\nworkingset_nodereclaim 454\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 256663\npgsteal 198311\npswpin 78311\npswpout 37037\npgscan_kswapd 245897\npgscan_direct 10766\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 189880\npgsteal_direct 8431\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 509761\npgmajfault 30236\npgrefill 371360\npgactivate 23279\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 479\nswpout_zero 97\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 577183,
+      "name": "amacoreagent",
+      "rss_kib": 7784,
+      "swap_kib": 16432,
+      "pss_kib": 5344,
+      "cgroup": "/system.slice/azuremonitor-coreagent.service",
+      "memory": {
+        "memory.current": "12836864",
+        "memory.peak": "114962432",
+        "memory.swap.current": "20221952",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 3534848\nfile 7585792\nkernel 827392\nkernel_stack 131072\npagetables 401408\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 1851392\nfile_dirty 0\nfile_writeback 0\nswapcached 4284416\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 958464\nactive_anon 3465216\ninactive_file 5738496\nactive_file 1847296\nunevictable 0\nslab_reclaimable 147512\nslab_unreclaimable 143456\nslab 290968\nworkingset_refault_anon 124123\nworkingset_refault_file 2547010\nworkingset_activate_anon 50207\nworkingset_activate_file 638197\nworkingset_restore_anon 42362\nworkingset_restore_file 2290\nworkingset_nodereclaim 179\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 2967342\npgsteal 2702651\npswpin 120707\npswpout 27764\npgscan_kswapd 2871371\npgscan_direct 95971\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 2613999\npgsteal_direct 88652\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 82685\npgmajfault 47584\npgrefill 428359\npgactivate 216374\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 3417\nswpout_zero 2589\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1014200,
+      "name": "python3",
+      "rss_kib": 20032,
+      "swap_kib": 13668,
+      "pss_kib": 14274,
+      "cgroup": "/azure.slice/walinuxagent.service",
+      "memory": {
+        "memory.current": "16912384",
+        "memory.peak": "270675968",
+        "memory.swap.current": "38871040",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 13766656\nfile 1273856\nkernel 856064\nkernel_stack 98304\npagetables 299008\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 405504\nfile_dirty 8192\nfile_writeback 0\nswapcached 7319552\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 2777088\nactive_anon 12009472\ninactive_file 327680\nactive_file 942080\nunevictable 0\nslab_reclaimable 298072\nslab_unreclaimable 158976\nslab 457048\nworkingset_refault_anon 78789\nworkingset_refault_file 30923\nworkingset_activate_anon 11865\nworkingset_activate_file 9726\nworkingset_restore_anon 4271\nworkingset_restore_file 6276\nworkingset_nodereclaim 454\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 256663\npgsteal 198311\npswpin 78311\npswpout 37037\npgscan_kswapd 245897\npgscan_direct 10766\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 189880\npgsteal_direct 8431\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 509761\npgmajfault 30236\npgrefill 371360\npgactivate 23279\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 479\nswpout_zero 97\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 577123,
+      "name": "agentlauncher",
+      "rss_kib": 11096,
+      "swap_kib": 11708,
+      "pss_kib": 8820,
+      "cgroup": "/system.slice/azuremonitor-agentlauncher.service",
+      "memory": {
+        "memory.current": "10502144",
+        "memory.peak": "28360704",
+        "memory.swap.current": "20172800",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 8503296\nfile 466944\nkernel 503808\nkernel_stack 114688\npagetables 221184\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 454656\nfile_dirty 4096\nfile_writeback 0\nswapcached 9211904\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 7970816\nactive_anon 1560576\ninactive_file 12288\nactive_file 454656\nunevictable 0\nslab_reclaimable 47296\nslab_unreclaimable 117736\nslab 165032\nworkingset_refault_anon 229099\nworkingset_refault_file 94282\nworkingset_activate_anon 26988\nworkingset_activate_file 5818\nworkingset_restore_anon 899\nworkingset_restore_file 297\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 433843\npgsteal 333483\npswpin 226354\npswpout 71775\npgscan_kswapd 427525\npgscan_direct 6318\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 328832\npgsteal_direct 4651\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 76415\npgmajfault 49715\npgrefill 71702\npgactivate 28278\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 2745\nswpout_zero 251\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 577693,
+      "name": "MetricsExtensio",
+      "rss_kib": 34356,
+      "swap_kib": 11688,
+      "pss_kib": 31607,
+      "cgroup": "/system.slice/metrics-extension.service",
+      "memory": {
+        "memory.current": "40194048",
+        "memory.peak": "52838400",
+        "memory.swap.current": "33959936",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 108",
+        "memory.stat": "anon 25653248\nfile 12132352\nkernel 2236416\nkernel_stack 983040\npagetables 475136\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 6201344\nfile_dirty 0\nfile_writeback 0\nswapcached 22151168\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 24068096\nactive_anon 1761280\ninactive_file 184320\nactive_file 11943936\nunevictable 0\nslab_reclaimable 21888\nslab_unreclaimable 756352\nslab 778240\nworkingset_refault_anon 3927700\nworkingset_refault_file 7584017\nworkingset_activate_anon 1658252\nworkingset_activate_file 2813935\nworkingset_restore_anon 1100884\nworkingset_restore_file 359168\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 17371792\npgsteal 11873603\npswpin 3904018\npswpout 3406257\npgscan_kswapd 16290989\npgscan_direct 1080803\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 11051691\npgsteal_direct 821912\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 4540729\npgmajfault 3094113\npgrefill 11561303\npgactivate 1853282\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 23683\nswpout_zero 20222\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 915,
+      "name": "networkd-dispat",
+      "rss_kib": 4372,
+      "swap_kib": 10224,
+      "pss_kib": 273,
+      "cgroup": "/system.slice/networkd-dispatcher.service",
+      "memory": {
+        "memory.current": "319488",
+        "memory.peak": "13590528",
+        "memory.swap.current": "10473472",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 4096\nfile 0\nkernel 188416\nkernel_stack 0\npagetables 110592\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 0\nfile_dirty 0\nfile_writeback 0\nswapcached 131072\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 40960\nactive_anon 90112\ninactive_file 0\nactive_file 0\nunevictable 0\nslab_reclaimable 15776\nslab_unreclaimable 58608\nslab 74384\nworkingset_refault_anon 19686\nworkingset_refault_file 0\nworkingset_activate_anon 4076\nworkingset_activate_file 0\nworkingset_restore_anon 11\nworkingset_restore_file 0\nworkingset_nodereclaim 24\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 25226\npgsteal 22579\npswpin 19386\npswpout 2540\npgscan_kswapd 24299\npgscan_direct 927\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 21672\npgsteal_direct 907\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 3970\npgmajfault 28\npgrefill 879\npgactivate 101\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 300\nswpout_zero 17\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1050,
+      "name": "unattended-upgr",
+      "rss_kib": 4504,
+      "swap_kib": 9452,
+      "pss_kib": 302,
+      "cgroup": "/system.slice/unattended-upgrades.service",
+      "memory": {
+        "memory.current": "380928",
+        "memory.peak": "10297344",
+        "memory.swap.current": "9682944",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 4096\nfile 0\nkernel 225280\nkernel_stack 16384\npagetables 118784\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 0\nfile_dirty 0\nfile_writeback 0\nswapcached 155648\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 114688\nactive_anon 40960\ninactive_file 0\nactive_file 0\nunevictable 0\nslab_reclaimable 9784\nslab_unreclaimable 78008\nslab 87792\nworkingset_refault_anon 16246\nworkingset_refault_file 0\nworkingset_activate_anon 3397\nworkingset_activate_file 0\nworkingset_restore_anon 11\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 20949\npgsteal 18578\npswpin 16198\npswpout 2347\npgscan_kswapd 20318\npgscan_direct 631\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 17954\npgsteal_direct 624\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 3254\npgmajfault 19\npgrefill 459\npgactivate 24\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 48\nswpout_zero 18\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1556517,
+      "name": "python",
+      "rss_kib": 58736,
+      "swap_kib": 6520,
+      "pss_kib": 50523,
+      "cgroup": "/system.slice/factorlab-demo-execute.service",
+      "memory": {
+        "memory.current": "71708672",
+        "memory.peak": "100999168",
+        "memory.swap.current": "37990400",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 1967",
+        "memory.stat": "anon 48214016\nfile 21307392\nkernel 1708032\nkernel_stack 49152\npagetables 282624\nsec_pagetables 0\npercpu 1936\nsock 0\nvmalloc 53248\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 5582848\nfile_dirty 32768\nfile_writeback 0\nswapcached 31318016\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 15540224\nactive_anon 32677888\ninactive_file 19726336\nactive_file 1576960\nunevictable 4096\nslab_reclaimable 1169640\nslab_unreclaimable 149064\nslab 1318704\nworkingset_refault_anon 80038\nworkingset_refault_file 91931\nworkingset_activate_anon 21624\nworkingset_activate_file 7223\nworkingset_restore_anon 15020\nworkingset_restore_file 25875\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 412849\npgsteal 295739\npswpin 72687\npswpout 62743\npgscan_kswapd 385595\npgscan_direct 27254\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 274483\npgsteal_direct 21256\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 10916190\npgmajfault 56392\npgrefill 1782572\npgactivate 86371\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 7351\nswpout_zero 7355\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1039913,
+      "name": "fwupd",
+      "rss_kib": 9104,
+      "swap_kib": 4336,
+      "pss_kib": 3505,
+      "cgroup": "/system.slice/fwupd.service",
+      "memory": {
+        "memory.current": "4771840",
+        "memory.peak": "215347200",
+        "memory.swap.current": "6029312",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 2260992\nfile 1323008\nkernel 868352\nkernel_stack 49152\npagetables 303104\nsec_pagetables 0\npercpu 4096\nsock 0\nvmalloc 118784\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 471040\nfile_dirty 0\nfile_writeback 0\nswapcached 1908736\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 1167360\nactive_anon 1417216\ninactive_file 950272\nactive_file 368640\nunevictable 0\nslab_reclaimable 116424\nslab_unreclaimable 273960\nslab 390384\nworkingset_refault_anon 11109\nworkingset_refault_file 23810\nworkingset_activate_anon 2384\nworkingset_activate_file 6815\nworkingset_restore_anon 1270\nworkingset_restore_file 410\nworkingset_nodereclaim 198\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 74341\npgsteal 53449\npswpin 11103\npswpout 7104\npgscan_kswapd 73157\npgscan_direct 1184\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 52711\npgsteal_direct 738\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 104220\npgmajfault 5967\npgrefill 18869\npgactivate 13094\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 6\nswpout_zero 4\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 218,
+      "name": "systemd-udevd",
+      "rss_kib": 2600,
+      "swap_kib": 2776,
+      "pss_kib": 225,
+      "cgroup": "/system.slice/systemd-udevd.service/udev",
+      "memory": {}
+    },
+    {
+      "pid": 577989,
+      "name": "azureotelcollec",
+      "rss_kib": 33740,
+      "swap_kib": 2488,
+      "pss_kib": 33732,
+      "cgroup": "/system.slice/azureotelcollector.service",
+      "memory": {
+        "memory.current": "64499712",
+        "memory.peak": "132108288",
+        "memory.swap.current": "21209088",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 27488256\nfile 34238464\nkernel 2768896\nkernel_stack 131072\npagetables 421888\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 7053312\nfile_dirty 0\nfile_writeback 0\nswapcached 18665472\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 12316672\nactive_anon 15175680\ninactive_file 33849344\nactive_file 389120\nunevictable 0\nslab_reclaimable 2095768\nslab_unreclaimable 116848\nslab 2212616\nworkingset_refault_anon 5751995\nworkingset_refault_file 29938771\nworkingset_activate_anon 2929838\nworkingset_activate_file 9767852\nworkingset_restore_anon 1803069\nworkingset_restore_file 431487\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 44586177\npgsteal 36376594\npswpin 5483515\npswpout 4847802\npgscan_kswapd 41472260\npgscan_direct 3113917\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 33821818\npgsteal_direct 2554776\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 11545944\npgmajfault 4253884\npgrefill 13337612\npgactivate 2076472\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 268481\nswpout_zero 423436\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 577812,
+      "name": "telegraf",
+      "rss_kib": 11372,
+      "swap_kib": 2092,
+      "pss_kib": 9909,
+      "cgroup": "/system.slice/metrics-sourcer.service",
+      "memory": {
+        "memory.current": "14430208",
+        "memory.peak": "23379968",
+        "memory.swap.current": "9338880",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 7516160\nfile 5996544\nkernel 634880\nkernel_stack 147456\npagetables 270336\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 2715648\nfile_dirty 0\nfile_writeback 0\nswapcached 7462912\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 1277952\nactive_anon 6504448\ninactive_file 0\nactive_file 5996544\nunevictable 0\nslab_reclaimable 66592\nslab_unreclaimable 147080\nslab 213672\nworkingset_refault_anon 92779\nworkingset_refault_file 595687\nworkingset_activate_anon 42099\nworkingset_activate_file 270253\nworkingset_restore_anon 29607\nworkingset_restore_file 11732\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 843951\npgsteal 707663\npswpin 85068\npswpout 49158\npgscan_kswapd 829577\npgscan_direct 14374\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 695962\npgsteal_direct 11701\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 43491920\npgmajfault 57634\npgrefill 1117777\npgactivate 80828\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 7711\nswpout_zero 6476\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 472,
+      "name": "systemd-resolve",
+      "rss_kib": 4352,
+      "swap_kib": 1876,
+      "pss_kib": 963,
+      "cgroup": "/system.slice/systemd-resolved.service",
+      "memory": {
+        "memory.current": "1507328",
+        "memory.peak": "5099520",
+        "memory.swap.current": "2015232",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 479232\nfile 311296\nkernel 442368\nkernel_stack 0\npagetables 90112\nsec_pagetables 0\npercpu 4096\nsock 4096\nvmalloc 118784\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 307200\nfile_dirty 0\nfile_writeback 0\nswapcached 98304\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 94208\nactive_anon 397312\ninactive_file 0\nactive_file 307200\nunevictable 0\nslab_reclaimable 52648\nslab_unreclaimable 173160\nslab 225808\nworkingset_refault_anon 2193\nworkingset_refault_file 259\nworkingset_activate_anon 388\nworkingset_activate_file 56\nworkingset_restore_anon 46\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 12710\npgsteal 3504\npswpin 2193\npswpout 843\npgscan_kswapd 12434\npgscan_direct 276\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 3451\npgsteal_direct 53\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 1937\npgmajfault 298\npgrefill 85205\npgactivate 8335\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 5\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1014147,
+      "name": "ModemManager",
+      "rss_kib": 4596,
+      "swap_kib": 1752,
+      "pss_kib": 741,
+      "cgroup": "/system.slice/ModemManager.service",
+      "memory": {
+        "memory.current": "827392",
+        "memory.peak": "7278592",
+        "memory.swap.current": "2138112",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 344064\nfile 16384\nkernel 409600\nkernel_stack 49152\npagetables 139264\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 12288\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 16384\nfile_dirty 0\nfile_writeback 0\nswapcached 401408\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 77824\nactive_anon 323584\ninactive_file 0\nactive_file 16384\nunevictable 0\nslab_reclaimable 12744\nslab_unreclaimable 192960\nslab 205704\nworkingset_refault_anon 2636\nworkingset_refault_file 3659\nworkingset_activate_anon 411\nworkingset_activate_file 1011\nworkingset_restore_anon 92\nworkingset_restore_file 6\nworkingset_nodereclaim 3\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 10322\npgsteal 8258\npswpin 2636\npswpout 896\npgscan_kswapd 10188\npgscan_direct 134\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 8173\npgsteal_direct 85\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 1864\npgmajfault 522\npgrefill 2751\npgactivate 898\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 942,
+      "name": "udisksd",
+      "rss_kib": 5672,
+      "swap_kib": 1632,
+      "pss_kib": 1455,
+      "cgroup": "/system.slice/udisks2.service",
+      "memory": {
+        "memory.current": "1454080",
+        "memory.peak": "5705728",
+        "memory.swap.current": "2416640",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 745472\nfile 188416\nkernel 438272\nkernel_stack 81920\npagetables 151552\nsec_pagetables 0\npercpu 208\nsock 0\nvmalloc 4096\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 143360\nfile_dirty 0\nfile_writeback 0\nswapcached 827392\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 86016\nactive_anon 741376\ninactive_file 98304\nactive_file 90112\nunevictable 0\nslab_reclaimable 19336\nslab_unreclaimable 177376\nslab 196712\nworkingset_refault_anon 17599\nworkingset_refault_file 73538\nworkingset_activate_anon 7263\nworkingset_activate_file 24243\nworkingset_restore_anon 4608\nworkingset_restore_file 3961\nworkingset_nodereclaim 2\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 131099\npgsteal 110496\npswpin 17599\npswpout 5737\npgscan_kswapd 128509\npgscan_direct 2590\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 108450\npgsteal_direct 2046\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 13687\npgmajfault 7898\npgrefill 29375\npgactivate 13049\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 8699,
+      "name": "systemd-journal",
+      "rss_kib": 20916,
+      "swap_kib": 1552,
+      "pss_kib": 13882,
+      "cgroup": "/system.slice/systemd-journald.service",
+      "memory": {
+        "memory.current": "41943040",
+        "memory.peak": "123764736",
+        "memory.swap.current": "2920448",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 1269760\nfile 39362560\nkernel 1052672\nkernel_stack 0\npagetables 229376\nsec_pagetables 0\npercpu 2512\nsock 0\nvmalloc 73728\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 12386304\nfile_dirty 1409024\nfile_writeback 0\nswapcached 1269760\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 94208\nactive_anon 1179648\ninactive_file 30289920\nactive_file 9068544\nunevictable 0\nslab_reclaimable 628696\nslab_unreclaimable 115176\nslab 743872\nworkingset_refault_anon 36652\nworkingset_refault_file 5456630\nworkingset_activate_anon 25305\nworkingset_activate_file 2573020\nworkingset_restore_anon 18824\nworkingset_restore_file 133836\nworkingset_nodereclaim 8007\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 6561680\npgsteal 6111350\npswpin 35949\npswpout 33680\npgscan_kswapd 6301774\npgscan_direct 259906\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 5862895\npgsteal_direct 248455\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 3718595\npgmajfault 37445\npgrefill 1270390\npgactivate 203594\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 703\nswpout_zero 624\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1,
+      "name": "systemd",
+      "rss_kib": 10672,
+      "swap_kib": 1200,
+      "pss_kib": 5301,
+      "cgroup": "/init.scope",
+      "memory": {
+        "memory.current": "17424384",
+        "memory.peak": "36835328",
+        "memory.swap.current": "425984",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 4669440\nfile 8867840\nkernel 3616768\nkernel_stack 491520\npagetables 4096\nsec_pagetables 0\npercpu 2304\nsock 0\nvmalloc 65536\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 4702208\nfile_dirty 0\nfile_writeback 0\nswapcached 32768\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 0\nactive_anon 4681728\ninactive_file 6254592\nactive_file 2609152\nunevictable 0\nslab_reclaimable 2219504\nslab_unreclaimable 831136\nslab 3050640\nworkingset_refault_anon 15824\nworkingset_refault_file 209863\nworkingset_activate_anon 8121\nworkingset_activate_file 130192\nworkingset_restore_anon 1091\nworkingset_restore_file 14708\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 445519\npgsteal 390685\npswpin 15090\npswpout 15553\npgscan_kswapd 438092\npgscan_direct 7427\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 385063\npgsteal_direct 5622\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 41665950\npgmajfault 25121\npgrefill 1008177\npgactivate 45394\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 734\nswpout_zero 328\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 666,
+      "name": "systemd-network",
+      "rss_kib": 3816,
+      "swap_kib": 1160,
+      "pss_kib": 377,
+      "cgroup": "/system.slice/systemd-networkd.service",
+      "memory": {
+        "memory.current": "540672",
+        "memory.peak": "3985408",
+        "memory.swap.current": "1228800",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 126976\nfile 28672\nkernel 364544\nkernel_stack 0\npagetables 81920\nsec_pagetables 0\npercpu 3808\nsock 0\nvmalloc 110592\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 24576\nfile_dirty 0\nfile_writeback 0\nswapcached 49152\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 81920\nactive_anon 69632\ninactive_file 0\nactive_file 24576\nunevictable 0\nslab_reclaimable 28592\nslab_unreclaimable 136656\nslab 165248\nworkingset_refault_anon 5618\nworkingset_refault_file 26077\nworkingset_activate_anon 1454\nworkingset_activate_file 2324\nworkingset_restore_anon 36\nworkingset_restore_file 12\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 35961\npgsteal 32394\npswpin 5552\npswpout 499\npgscan_kswapd 35015\npgscan_direct 946\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 31583\npgsteal_direct 811\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 1409\npgmajfault 468\npgrefill 4594\npgactivate 1796\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 66\nswpout_zero 5\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1014125,
+      "name": "sshd",
+      "rss_kib": 6428,
+      "swap_kib": 936,
+      "pss_kib": 1413,
+      "cgroup": "/system.slice/ssh.service",
+      "memory": {
+        "memory.current": "10899456",
+        "memory.peak": "24977408",
+        "memory.swap.current": "962560",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 7",
+        "memory.stat": "anon 1933312\nfile 8577024\nkernel 401408\nkernel_stack 16384\npagetables 143360\nsec_pagetables 0\npercpu 0\nsock 4096\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 5627904\nfile_dirty 0\nfile_writeback 0\nswapcached 20480\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 20480\nactive_anon 1933312\ninactive_file 8441856\nactive_file 135168\nunevictable 0\nslab_reclaimable 115144\nslab_unreclaimable 123768\nslab 238912\nworkingset_refault_anon 11929\nworkingset_refault_file 179270\nworkingset_activate_anon 8040\nworkingset_activate_file 106819\nworkingset_restore_anon 661\nworkingset_restore_file 29850\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 331528\npgsteal 291927\npswpin 11586\npswpout 21872\npgscan_kswapd 325806\npgscan_direct 5722\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 287052\npgsteal_direct 4875\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 7968007\npgmajfault 18429\npgrefill 678476\npgactivate 14531\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 343\nswpout_zero 1040\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 937,
+      "name": "systemd-logind",
+      "rss_kib": 5476,
+      "swap_kib": 696,
+      "pss_kib": 1224,
+      "cgroup": "/system.slice/systemd-logind.service",
+      "memory": {
+        "memory.current": "1220608",
+        "memory.peak": "2433024",
+        "memory.swap.current": "1142784",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 585728\nfile 200704\nkernel 417792\nkernel_stack 0\npagetables 90112\nsec_pagetables 0\npercpu 4384\nsock 0\nvmalloc 126976\nshmem 8192\nzswap 0\nzswapped 0\nfile_mapped 192512\nfile_dirty 0\nfile_writeback 0\nswapcached 434176\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 73728\nactive_anon 536576\ninactive_file 4096\nactive_file 188416\nunevictable 0\nslab_reclaimable 38280\nslab_unreclaimable 154200\nslab 192480\nworkingset_refault_anon 7918\nworkingset_refault_file 2139\nworkingset_activate_anon 1513\nworkingset_activate_file 767\nworkingset_restore_anon 151\nworkingset_restore_file 316\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 18397\npgsteal 10592\npswpin 7863\npswpout 1056\npgscan_kswapd 17798\npgscan_direct 599\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 10280\npgsteal_direct 312\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 2802\npgmajfault 1101\npgrefill 27226\npgactivate 6049\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 55\nswpout_zero 21\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1037,
+      "name": "chronyd",
+      "rss_kib": 2632,
+      "swap_kib": 596,
+      "pss_kib": 286,
+      "cgroup": "/system.slice/chrony.service",
+      "memory": {
+        "memory.current": "839680",
+        "memory.peak": "2768896",
+        "memory.swap.current": "831488",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 126976\nfile 208896\nkernel 479232\nkernel_stack 32768\npagetables 139264\nsec_pagetables 0\npercpu 3440\nsock 0\nvmalloc 94208\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 143360\nfile_dirty 4096\nfile_writeback 0\nswapcached 65536\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 36864\nactive_anon 114688\ninactive_file 24576\nactive_file 184320\nunevictable 0\nslab_reclaimable 28952\nslab_unreclaimable 179008\nslab 207960\nworkingset_refault_anon 3985\nworkingset_refault_file 3766\nworkingset_activate_anon 681\nworkingset_activate_file 230\nworkingset_restore_anon 28\nworkingset_restore_file 36\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 15393\npgsteal 12001\npswpin 3985\npswpout 588\npgscan_kswapd 15015\npgscan_direct 378\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 11696\npgsteal_direct 305\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 2284\npgmajfault 476\npgrefill 22688\npgactivate 2683\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1014134,
+      "name": "polkitd",
+      "rss_kib": 4852,
+      "swap_kib": 588,
+      "pss_kib": 830,
+      "cgroup": "/system.slice/polkit.service",
+      "memory": {
+        "memory.current": "1908736",
+        "memory.peak": "4206592",
+        "memory.swap.current": "684032",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 372736\nfile 987136\nkernel 516096\nkernel_stack 49152\npagetables 102400\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 131072\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 823296\nfile_dirty 0\nfile_writeback 0\nswapcached 114688\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 131072\nactive_anon 274432\ninactive_file 163840\nactive_file 823296\nunevictable 0\nslab_reclaimable 32168\nslab_unreclaimable 197520\nslab 229688\nworkingset_refault_anon 943\nworkingset_refault_file 1146\nworkingset_activate_anon 86\nworkingset_activate_file 152\nworkingset_restore_anon 14\nworkingset_restore_file 68\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 9631\npgsteal 5745\npswpin 943\npswpout 219\npgscan_kswapd 9528\npgscan_direct 103\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 5683\npgsteal_direct 62\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 1057\npgmajfault 152\npgrefill 26915\npgactivate 3669\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 577599,
+      "name": "rsyslogd",
+      "rss_kib": 5396,
+      "swap_kib": 584,
+      "pss_kib": 2053,
+      "cgroup": "/system.slice/rsyslog.service",
+      "memory": {
+        "memory.current": "10911744",
+        "memory.peak": "26431488",
+        "memory.swap.current": "1548288",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 1327104\nfile 8638464\nkernel 782336\nkernel_stack 49152\npagetables 86016\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 57344\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 524288\nfile_dirty 114688\nfile_writeback 0\nswapcached 1114112\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 348160\nactive_anon 1142784\ninactive_file 7798784\nactive_file 839680\nunevictable 0\nslab_reclaimable 484728\nslab_unreclaimable 101888\nslab 586616\nworkingset_refault_anon 10844\nworkingset_refault_file 11215\nworkingset_activate_anon 3385\nworkingset_activate_file 6122\nworkingset_restore_anon 213\nworkingset_restore_file 118\nworkingset_nodereclaim 3698\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 310745\npgsteal 297132\npswpin 9425\npswpout 1135\npgscan_kswapd 305691\npgscan_direct 5054\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 292311\npgsteal_direct 4821\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 4464\npgmajfault 970\npgrefill 30726\npgactivate 12241\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 1419\nswpout_zero 202\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1041,
+      "name": "chronyd",
+      "rss_kib": 488,
+      "swap_kib": 580,
+      "pss_kib": 63,
+      "cgroup": "/system.slice/chrony.service",
+      "memory": {
+        "memory.current": "839680",
+        "memory.peak": "2768896",
+        "memory.swap.current": "831488",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 126976\nfile 208896\nkernel 479232\nkernel_stack 32768\npagetables 139264\nsec_pagetables 0\npercpu 3440\nsock 0\nvmalloc 94208\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 143360\nfile_dirty 4096\nfile_writeback 0\nswapcached 65536\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 36864\nactive_anon 114688\ninactive_file 24576\nactive_file 184320\nunevictable 0\nslab_reclaimable 28952\nslab_unreclaimable 179008\nslab 207960\nworkingset_refault_anon 3985\nworkingset_refault_file 3766\nworkingset_activate_anon 681\nworkingset_activate_file 230\nworkingset_restore_anon 28\nworkingset_restore_file 36\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 15393\npgsteal 12001\npswpin 3985\npswpout 588\npgscan_kswapd 15015\npgscan_direct 378\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 11696\npgsteal_direct 305\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 2284\npgmajfault 476\npgrefill 22688\npgactivate 2683\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 910,
+      "name": "dbus-daemon",
+      "rss_kib": 4896,
+      "swap_kib": 376,
+      "pss_kib": 1329,
+      "cgroup": "/system.slice/dbus.service",
+      "memory": {
+        "memory.current": "1257472",
+        "memory.peak": "2334720",
+        "memory.swap.current": "524288",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 749568\nfile 335872\nkernel 151552\nkernel_stack 0\npagetables 61440\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 327680\nfile_dirty 0\nfile_writeback 0\nswapcached 159744\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 77824\nactive_anon 692224\ninactive_file 16384\nactive_file 319488\nunevictable 0\nslab_reclaimable 38864\nslab_unreclaimable 48952\nslab 87816\nworkingset_refault_anon 4263\nworkingset_refault_file 3346\nworkingset_activate_anon 838\nworkingset_activate_file 283\nworkingset_restore_anon 104\nworkingset_restore_file 81\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 11290\npgsteal 8476\npswpin 4083\npswpout 481\npgscan_kswapd 11023\npgscan_direct 267\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 8315\npgsteal_direct 161\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 20845\npgmajfault 604\npgrefill 130829\npgactivate 2413\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 180\nswpout_zero 6\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 469026,
+      "name": "hv_kvp_daemon",
+      "rss_kib": 2624,
+      "swap_kib": 244,
+      "pss_kib": 727,
+      "cgroup": "/system.slice/hv-kvp-daemon.service",
+      "memory": {
+        "memory.current": "1335296",
+        "memory.peak": "3481600",
+        "memory.swap.current": "249856",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 663552\nfile 585728\nkernel 73728\nkernel_stack 0\npagetables 53248\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 28672\nfile_dirty 0\nfile_writeback 0\nswapcached 12288\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 45056\nactive_anon 630784\ninactive_file 557056\nactive_file 28672\nunevictable 0\nslab_reclaimable 2904\nslab_unreclaimable 14720\nslab 17624\nworkingset_refault_anon 1654\nworkingset_refault_file 2325\nworkingset_activate_anon 218\nworkingset_activate_file 40\nworkingset_restore_anon 0\nworkingset_restore_file 2294\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 6677\npgsteal 4426\npswpin 1654\npswpout 61\npgscan_kswapd 6597\npgscan_direct 80\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 4399\npgsteal_direct 27\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 872\npgmajfault 27\npgrefill 158213\npgactivate 2197\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1022,
+      "name": "cron",
+      "rss_kib": 2340,
+      "swap_kib": 164,
+      "pss_kib": 188,
+      "cgroup": "/system.slice/cron.service",
+      "memory": {
+        "memory.current": "1421312",
+        "memory.peak": "4632576",
+        "memory.swap.current": "172032",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 94208\nfile 1052672\nkernel 139264\nkernel_stack 0\npagetables 57344\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 733184\nfile_dirty 4096\nfile_writeback 0\nswapcached 135168\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 147456\nactive_anon 81920\ninactive_file 401408\nactive_file 651264\nunevictable 0\nslab_reclaimable 49992\nslab_unreclaimable 28664\nslab 78656\nworkingset_refault_anon 6394\nworkingset_refault_file 9685\nworkingset_activate_anon 2839\nworkingset_activate_file 1929\nworkingset_restore_anon 1\nworkingset_restore_file 984\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 42080\npgsteal 39632\npswpin 6394\npswpout 57\npgscan_kswapd 41242\npgscan_direct 838\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 38828\npgsteal_direct 804\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 739401\npgmajfault 6574\npgrefill 107989\npgactivate 2344\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1116,
+      "name": "agetty",
+      "rss_kib": 1836,
+      "swap_kib": 140,
+      "pss_kib": 55,
+      "cgroup": "/system.slice/system-serial\\x2dgetty.slice/serial-getty@ttyS0.service",
+      "memory": {
+        "memory.current": "98304",
+        "memory.peak": "1445888",
+        "memory.swap.current": "147456",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 4096\nfile 0\nkernel 73728\nkernel_stack 0\npagetables 53248\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 0\nfile_dirty 0\nfile_writeback 0\nswapcached 24576\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 20480\nactive_anon 4096\ninactive_file 0\nactive_file 0\nunevictable 0\nslab_reclaimable 2952\nslab_unreclaimable 16016\nslab 18968\nworkingset_refault_anon 756\nworkingset_refault_file 0\nworkingset_activate_anon 269\nworkingset_activate_file 0\nworkingset_restore_anon 8\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 853\npgsteal 801\npswpin 740\npswpout 36\npgscan_kswapd 824\npgscan_direct 29\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 775\npgsteal_direct 26\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 511\npgmajfault 11\npgrefill 254\npgactivate 15\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 16\nswpout_zero 1\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1127,
+      "name": "agetty",
+      "rss_kib": 1776,
+      "swap_kib": 136,
+      "pss_kib": 53,
+      "cgroup": "/system.slice/system-getty.slice/getty@tty1.service",
+      "memory": {
+        "memory.current": "86016",
+        "memory.peak": "1118208",
+        "memory.swap.current": "143360",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 4096\nfile 0\nkernel 73728\nkernel_stack 0\npagetables 57344\nsec_pagetables 0\npercpu 64\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 0\nfile_dirty 0\nfile_writeback 0\nswapcached 12288\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 12288\nactive_anon 0\ninactive_file 0\nactive_file 0\nunevictable 0\nslab_reclaimable 1224\nslab_unreclaimable 14456\nslab 15680\nworkingset_refault_anon 691\nworkingset_refault_file 0\nworkingset_activate_anon 230\nworkingset_activate_file 0\nworkingset_restore_anon 8\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 769\npgsteal 724\npswpin 691\npswpout 35\npgscan_kswapd 708\npgscan_direct 61\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 683\npgsteal_direct 41\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 476\npgmajfault 7\npgrefill 216\npgactivate 10\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 1\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 202,
+      "name": "multipathd",
+      "rss_kib": 27332,
+      "swap_kib": 0,
+      "pss_kib": 22863,
+      "cgroup": "/system.slice/multipathd.service",
+      "memory": {
+        "memory.current": "20221952",
+        "memory.peak": "20856832",
+        "memory.swap.current": "4096",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 19009536\nfile 835584\nkernel 372736\nkernel_stack 98304\npagetables 118784\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 4096\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 835584\nfile_dirty 0\nfile_writeback 0\nswapcached 4096\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 0\nactive_anon 4096\ninactive_file 0\nactive_file 0\nunevictable 19845120\nslab_reclaimable 26056\nslab_unreclaimable 125464\nslab 151520\nworkingset_refault_anon 1\nworkingset_refault_file 0\nworkingset_activate_anon 1\nworkingset_activate_file 0\nworkingset_restore_anon 0\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 29\npgsteal 22\npswpin 1\npswpout 1\npgscan_kswapd 23\npgscan_direct 6\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 18\npgsteal_direct 4\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 5571\npgmajfault 6\npgrefill 1\npgactivate 0\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1832332,
+      "name": "sshd",
+      "rss_kib": 10552,
+      "swap_kib": 0,
+      "pss_kib": 3813,
+      "cgroup": "/user.slice/user-1000.slice/session-2809.scope",
+      "memory": {
+        "memory.current": "27279360",
+        "memory.peak": "47476736",
+        "memory.swap.current": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 7622656\nfile 18554880\nkernel 761856\nkernel_stack 49152\npagetables 237568\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 2490368\nfile_dirty 0\nfile_writeback 0\nswapcached 0\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 0\nactive_anon 7471104\ninactive_file 8810496\nactive_file 9740288\nunevictable 0\nslab_reclaimable 262984\nslab_unreclaimable 197784\nslab 460768\nworkingset_refault_anon 0\nworkingset_refault_file 0\nworkingset_activate_anon 0\nworkingset_activate_file 0\nworkingset_restore_anon 0\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 0\npgsteal 0\npswpin 0\npswpout 0\npgscan_kswapd 0\npgscan_direct 0\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 0\npgsteal_direct 0\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 15869\npgmajfault 24\npgrefill 0\npgactivate 0\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1832356,
+      "name": "systemd",
+      "rss_kib": 11604,
+      "swap_kib": 0,
+      "pss_kib": 5184,
+      "cgroup": "/user.slice/user-1000.slice/user@1000.service/init.scope",
+      "memory": {
+        "memory.current": "409600",
+        "memory.peak": "745472",
+        "memory.swap.current": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 311296\nfile 0\nkernel 98304\nkernel_stack 0\npagetables 0\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 0\nfile_dirty 0\nfile_writeback 0\nswapcached 0\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 0\nactive_anon 311296\ninactive_file 0\nactive_file 0\nunevictable 0\nslab_reclaimable 67576\nslab_unreclaimable 27416\nslab 94992\nworkingset_refault_anon 0\nworkingset_refault_file 0\nworkingset_activate_anon 0\nworkingset_activate_file 0\nworkingset_restore_anon 0\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 0\npgsteal 0\npswpin 0\npswpout 0\npgscan_kswapd 0\npgscan_direct 0\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 0\npgsteal_direct 0\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 90\npgmajfault 0\npgrefill 0\npgactivate 0\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1832357,
+      "name": "(sd-pam)",
+      "rss_kib": 3572,
+      "swap_kib": 0,
+      "pss_kib": 1992,
+      "cgroup": "/user.slice/user-1000.slice/user@1000.service/init.scope",
+      "memory": {
+        "memory.current": "409600",
+        "memory.peak": "745472",
+        "memory.swap.current": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 311296\nfile 0\nkernel 98304\nkernel_stack 0\npagetables 0\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 0\nzswap 0\nzswapped 0\nfile_mapped 0\nfile_dirty 0\nfile_writeback 0\nswapcached 0\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 0\nactive_anon 311296\ninactive_file 0\nactive_file 0\nunevictable 0\nslab_reclaimable 67576\nslab_unreclaimable 27416\nslab 94992\nworkingset_refault_anon 0\nworkingset_refault_file 0\nworkingset_activate_anon 0\nworkingset_activate_file 0\nworkingset_restore_anon 0\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 0\npgsteal 0\npswpin 0\npswpout 0\npgscan_kswapd 0\npgscan_direct 0\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 0\npgsteal_direct 0\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 90\npgmajfault 0\npgrefill 0\npgactivate 0\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1832438,
+      "name": "sshd",
+      "rss_kib": 7156,
+      "swap_kib": 0,
+      "pss_kib": 2567,
+      "cgroup": "/user.slice/user-1000.slice/session-2809.scope",
+      "memory": {
+        "memory.current": "27279360",
+        "memory.peak": "47476736",
+        "memory.swap.current": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 7622656\nfile 18554880\nkernel 761856\nkernel_stack 49152\npagetables 237568\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 2490368\nfile_dirty 0\nfile_writeback 0\nswapcached 0\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 0\nactive_anon 7471104\ninactive_file 8810496\nactive_file 9740288\nunevictable 0\nslab_reclaimable 262984\nslab_unreclaimable 197784\nslab 460768\nworkingset_refault_anon 0\nworkingset_refault_file 0\nworkingset_activate_anon 0\nworkingset_activate_file 0\nworkingset_restore_anon 0\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 0\npgsteal 0\npswpin 0\npswpout 0\npgscan_kswapd 0\npgscan_direct 0\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 0\npgsteal_direct 0\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 15869\npgmajfault 24\npgrefill 0\npgactivate 0\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1832439,
+      "name": "sudo",
+      "rss_kib": 7000,
+      "swap_kib": 0,
+      "pss_kib": 2827,
+      "cgroup": "/user.slice/user-1000.slice/session-2809.scope",
+      "memory": {
+        "memory.current": "27279360",
+        "memory.peak": "47476736",
+        "memory.swap.current": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 7622656\nfile 18554880\nkernel 761856\nkernel_stack 49152\npagetables 237568\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 2490368\nfile_dirty 0\nfile_writeback 0\nswapcached 0\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 0\nactive_anon 7471104\ninactive_file 8810496\nactive_file 9740288\nunevictable 0\nslab_reclaimable 262984\nslab_unreclaimable 197784\nslab 460768\nworkingset_refault_anon 0\nworkingset_refault_file 0\nworkingset_activate_anon 0\nworkingset_activate_file 0\nworkingset_restore_anon 0\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 0\npgsteal 0\npswpin 0\npswpout 0\npgscan_kswapd 0\npgscan_direct 0\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 0\npgsteal_direct 0\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 15869\npgmajfault 24\npgrefill 0\npgactivate 0\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    },
+    {
+      "pid": 1832440,
+      "name": "python3",
+      "rss_kib": 12184,
+      "swap_kib": 0,
+      "pss_kib": 8349,
+      "cgroup": "/user.slice/user-1000.slice/session-2809.scope",
+      "memory": {
+        "memory.current": "27279360",
+        "memory.peak": "47476736",
+        "memory.swap.current": "0",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.stat": "anon 7622656\nfile 18554880\nkernel 761856\nkernel_stack 49152\npagetables 237568\nsec_pagetables 0\npercpu 0\nsock 0\nvmalloc 0\nshmem 4096\nzswap 0\nzswapped 0\nfile_mapped 2490368\nfile_dirty 0\nfile_writeback 0\nswapcached 0\nanon_thp 0\nfile_thp 0\nshmem_thp 0\ninactive_anon 0\nactive_anon 7471104\ninactive_file 8810496\nactive_file 9740288\nunevictable 0\nslab_reclaimable 262984\nslab_unreclaimable 197784\nslab 460768\nworkingset_refault_anon 0\nworkingset_refault_file 0\nworkingset_activate_anon 0\nworkingset_activate_file 0\nworkingset_restore_anon 0\nworkingset_restore_file 0\nworkingset_nodereclaim 0\npgdemote_kswapd 0\npgdemote_direct 0\npgdemote_khugepaged 0\npgdemote_proactive 0\npgpromote_success 0\npgscan 0\npgsteal 0\npswpin 0\npswpout 0\npgscan_kswapd 0\npgscan_direct 0\npgscan_khugepaged 0\npgscan_proactive 0\npgsteal_kswapd 0\npgsteal_direct 0\npgsteal_khugepaged 0\npgsteal_proactive 0\npgfault 15869\npgmajfault 24\npgrefill 0\npgactivate 0\npgdeactivate 0\npglazyfree 0\npglazyfreed 0\nswpin_zero 0\nswpout_zero 0\nzswpin 0\nzswpout 0\nzswpwb 0\nthp_fault_alloc 0\nthp_collapse_alloc 0\nthp_swpout 0\nthp_swpout_fallback 0\nnuma_pages_migrated 0\nnuma_pte_updates 0\nnuma_hint_faults 0"
+      }
+    }
+  ]
+}

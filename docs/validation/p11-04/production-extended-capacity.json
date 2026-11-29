@@ -1,0 +1,145 @@
+{
+  "observed_at": 1795950011.3950226,
+  "observed_at_utc": "2026-11-29T11:00:11.395026+00:00",
+  "boot_id": "f12d54c1-4413-416f-9df9-f07ea9fefd39",
+  "mem_total_kib": 908368,
+  "mem_available_kib": 487680,
+  "page_size_bytes": 4096,
+  "pressure": {
+    "memory": {
+      "some": {
+        "avg10": 0.0,
+        "avg60": 0.09,
+        "avg300": 0.18,
+        "total": 5492234213
+      },
+      "full": {
+        "avg10": 0.0,
+        "avg60": 0.07,
+        "avg300": 0.16,
+        "total": 5038847430
+      }
+    },
+    "io": {
+      "some": {
+        "avg10": 2.35,
+        "avg60": 3.09,
+        "avg300": 3.17,
+        "total": 54725020551
+      },
+      "full": {
+        "avg10": 1.93,
+        "avg60": 2.77,
+        "avg300": 2.88,
+        "total": 49839859081
+      }
+    },
+    "cpu": {
+      "some": {
+        "avg10": 2.81,
+        "avg60": 2.06,
+        "avg300": 1.97,
+        "total": 11767047652
+      },
+      "full": {
+        "avg10": 0.0,
+        "avg60": 0.0,
+        "avg300": 0.0,
+        "total": 0
+      }
+    }
+  },
+  "swap_used_kib": 472076,
+  "swap_in_pages": 71333060,
+  "swap_out_pages": 70754045,
+  "oom_kill": 0,
+  "cpu_ticks": [
+    5171366,
+    4602,
+    1935716,
+    99982716,
+    9719852,
+    0,
+    358888,
+    0,
+    0,
+    0
+  ],
+  "processes": [
+    {
+      "pid": 1556517,
+      "role": "parent",
+      "rss_kib": 59992,
+      "peak_rss_kib": 63056,
+      "pss_kib": 51779,
+      "swap_kib": 5348,
+      "cgroup": {
+        "path": "/system.slice/factorlab-demo-execute.service",
+        "memory.current": 70651904,
+        "memory.peak": 100999168,
+        "memory.swap.current": 37990400,
+        "memory.events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 2059
+        }
+      }
+    },
+    {
+      "pid": 1606527,
+      "role": "parent",
+      "rss_kib": 26552,
+      "peak_rss_kib": 92048,
+      "pss_kib": 18675,
+      "swap_kib": 39756,
+      "cgroup": {
+        "path": "/system.slice/factorlab-demo-tradfi-observer.service",
+        "memory.current": 20672512,
+        "memory.peak": 114028544,
+        "memory.swap.current": 54910976,
+        "memory.events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 6
+        }
+      }
+    },
+    {
+      "pid": 1810457,
+      "role": "parent",
+      "rss_kib": 50728,
+      "peak_rss_kib": 128348,
+      "pss_kib": 42136,
+      "swap_kib": 50240,
+      "cgroup": {
+        "path": "/system.slice/factorlab-alpaca-paper.service",
+        "memory.current": 33574912,
+        "memory.peak": 213372928,
+        "memory.swap.current": 63598592,
+        "memory.events": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 20
+        }
+      }
+    }
+  ],
+  "databases": [],
+  "caches": [],
+  "azure_cpu_credits": {
+    "status": "UNKNOWN",
+    "reason": "Azure Monitor permission not provided"
+  }
+}

@@ -251,6 +251,27 @@ def test_compute_closure_can_be_proved_for_installed_framework():
     assert 'factorlab.integrations.binance_futures_trading.demo_cloud_storage' not in namespace['sources']
 
 
+def test_idle_receive_admission_preserves_full_recovery_and_rejects_readiness_changes():
+    import ast
+    import subprocess
+    from factorlab.strategies.loader import SOURCE_ROOT
+    from factorlab.strategies.runtime_migration import _AUDITED
+
+    relative = 'src/factorlab/integrations/alpaca/cloud_runtime.py'
+    before = subprocess.check_output(['git', 'show', '40143a9:' + relative]).decode()
+    after = (SOURCE_ROOT.parent / relative).read_text(encoding='utf-8')
+    expected = before.replace('socket.recv(timeout=min(timeout, supervisor.interval))',
+                              'socket.recv(timeout=min(timeout, supervisor.interval, 1))')
+    assert ast.dump(ast.parse(after)) == ast.dump(ast.parse(expected))
+    allowed = _AUDITED['factorlab.integrations.alpaca.cloud_runtime']
+    assert ast_identity(ast.parse(before)) in allowed
+    assert ast_identity(ast.parse(after)) in allowed
+    unsafe = after.replace("value['healthy'] = (value['account_recovered'] and value['error'] is None",
+                           "value['healthy'] = (True and value['error'] is None")
+    assert ast_identity(ast.parse(unsafe)) not in allowed
+    assert ast_identity(ast.parse(after.replace('supervisor.interval, 1)', 'supervisor.interval, 2)'))) not in allowed
+
+
 def test_audited_host_changes_admit_only_outside_strategy_import_closure(tmp_path):
     import ast
     from hashlib import sha256
@@ -394,9 +415,35 @@ def paired_release_interpreters(tmp_path_factory):
     return workspace, interpreters
 
 
+@pytest.fixture(scope='module')
+def stability_baseline_python(paired_release_interpreters):
+    import io
+    from pathlib import Path
+    import subprocess
+    import sys
+    import tarfile
+    import venv
+    from factorlab.strategies.loader import SOURCE_ROOT
+
+    workspace, _ = paired_release_interpreters
+    baseline = workspace / 'stability-baseline'
+    baseline.mkdir()
+    archive = subprocess.check_output(['git', 'archive', '40143a9', 'src'], cwd=SOURCE_ROOT.parent)
+    with tarfile.open(fileobj=io.BytesIO(archive)) as source:
+        source.extractall(baseline, filter='data')
+    environment = workspace / 'stability-interpreter'
+    venv.EnvBuilder(with_pip=False).create(environment)
+    python = environment / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
+    site = Path(subprocess.check_output([str(python), '-I', '-c',
+        'import sysconfig; print(sysconfig.get_path("purelib"))'], text=True).strip())
+    (site / 'runtime-pair.pth').write_text(str(baseline / 'src') + '\n' +
+                                        str(workspace / 'dependencies') + '\n')
+    return python
+
+
 @pytest.mark.parametrize('variant', ['external', 'binance-frozen', 'v69', 'v179', 'v182'])
 def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade(
-        tmp_path, paired_release_interpreters, variant):
+        tmp_path, paired_release_interpreters, stability_baseline_python, monkeypatch, variant):
     import json
     from dataclasses import asdict
     from pathlib import Path
@@ -448,6 +495,17 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
     from test_p10_12_policy_admission import migration
     probes = [migration.policy_probe(python, release) for python in interpreters]
     previous, production, announcements, reliability, policy, capital_policy, replacement = [result for result, _ in probes]
+    if variant != 'binance-frozen':
+        from tools import migrate_p11_01_runtime as stability
+        baseline, baseline_closure = stability.probe(stability_baseline_python, release)
+        transition = json.loads(stability.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
+        # Fixture packages retain their generated identities throughout both probes.
+        monkeypatch.setattr(stability, 'REVIEW_FIX_PACKAGES', {variant: manifest['package_id']})
+        receipt = stability.qualify(baseline, replacement, manifest, baseline_closure,
+                                    probes[-1][1], transition, runtime_stability=True)
+        assert receipt['kind'] == 'P11_04_RUNTIME_STABILITY_TRANSITION'
+        with pytest.raises(ValueError, match='sources'):
+            require_compatible(baseline, replacement, manifest)
     for baseline in (previous, production):
         assert baseline['binding']['runtime_sha256'] != replacement['binding']['runtime_sha256']
         with pytest.raises(ValueError, match='sources'):

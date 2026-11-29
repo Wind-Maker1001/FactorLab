@@ -1,7 +1,13 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import sqlite3
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
 
 
 SPEC = importlib.util.spec_from_file_location(
@@ -39,26 +45,65 @@ def test_alpaca_unit_collects_from_overridden_state_root(tmp_path, monkeypatch):
 def test_snapshot_descendant_hwm_and_sqlite(tmp_path):
     proc = tmp_path / 'proc'
     proc.mkdir()
-    (proc / 'meminfo').write_text('MemAvailable: 200 kB\nSwapTotal: 100 kB\nSwapFree: 90 kB\n')
+    (proc / 'meminfo').write_text('MemTotal: 1024 kB\nMemAvailable: 200 kB\nSwapTotal: 100 kB\nSwapFree: 90 kB\n')
     (proc / 'vmstat').write_text('pswpin 2\npswpout 3\noom_kill 0\n')
     (proc / 'stat').write_text('cpu 10 0 5 80 5 0 0 0 0 0\n')
     boot = proc / 'sys/kernel/random'
     boot.mkdir(parents=True)
     (boot / 'boot_id').write_text('boot-a')
-    for pid, children, hwm in ((10, '11 12', 100), (11, '', 900)):
+    for pid, children, hwm in ((10, '12', 100), (11, '', 900)):
         root = proc / str(pid)
         task = root / 'task' / str(pid)
         task.mkdir(parents=True)
         (task / 'children').write_text(children)
         (root / 'status').write_text(f'VmRSS: 50 kB\nVmHWM: {hwm} kB\n')
         (root / 'smaps_rollup').write_text('Pss: 40 kB\n')
+    spawning_thread = proc / '10/task/100'
+    spawning_thread.mkdir()
+    (spawning_thread / 'children').write_text('11')
     database = tmp_path / 'state.sqlite3'
     with sqlite3.connect(database) as db:
         db.execute('CREATE TABLE data(value)')
-    result = capacity.snapshot(proc, pids=[10], databases=[database])
+    cgroups = tmp_path / 'cgroups'
+    group = cgroups / 'system.slice/runtime.service'
+    group.mkdir(parents=True)
+    for name, value in (('memory.current', '70000'), ('memory.peak', '95000'),
+                        ('memory.swap.current', '12000'), ('memory.events', 'oom 0\noom_kill 0\n')):
+        (group / name).write_text(value)
+    for pid in (10, 11):
+        (proc / str(pid) / 'cgroup').write_text('0::/system.slice/runtime.service\n')
+    pressure = proc / 'pressure'
+    pressure.mkdir()
+    (pressure / 'memory').write_text('some avg10=0.77 avg60=0.50 avg300=0.28 total=12345\n'
+                                    'full avg10=0.72 avg60=0.47 avg300=0.26 total=12000\n')
+    result = capacity.snapshot(proc, pids=[10], databases=[database], cgroup_root=cgroups)
+    assert result['mem_total_kib'] == 1024
+    assert result['pressure']['memory']['some'] == dict(avg10=.77, avg60=.50, avg300=.28, total=12345)
+    assert result['processes'][0]['cgroup'] == {
+        'path': '/system.slice/runtime.service', 'memory.current': 70000,
+        'memory.peak': 95000, 'memory.swap.current': 12000,
+        'memory.events': {'oom': 0, 'oom_kill': 0}}
+    assert result['processes'][1]['cgroup'] == result['processes'][0]['cgroup']
     assert [(p['role'], p['peak_rss_kib']) for p in result['processes']] == [('parent', 100), ('worker', 900)]
     assert result['databases'][0]['page_count'] == 2
     assert result['azure_cpu_credits']['status'] == 'UNKNOWN'
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='Linux procfs thread-child ownership')
+def test_live_worker_spawned_by_host_thread():
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        child = pool.submit(subprocess.Popen, [sys.executable, '-I', '-c',
+                            'import sys; print("ready", flush=True); sys.stdin.read()'],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE).result()
+        try:
+            assert child.stdout.readline() == b'ready\n'
+            result = capacity.snapshot(pids=[os.getpid()])
+            worker = next(row for row in result['processes'] if row['pid'] == child.pid)
+            assert worker['role'] == 'worker'
+            assert worker['rss_kib'] > 0
+            assert worker['cgroup']['memory.current'] > 0
+        finally:
+            child.communicate(b'', timeout=10)
 
 
 def test_bounded_collection_and_boot_safe_deltas(tmp_path):

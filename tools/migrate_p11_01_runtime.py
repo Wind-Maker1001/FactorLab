@@ -28,6 +28,11 @@ COMPUTE_CHANGES = frozenset({
 })
 TRANSITION_FILE = Path(__file__).parent / 'migration' / 'p11_01_transition.json'
 REVIEW_FIX_TRANSITION_FILE = Path(__file__).parent / 'migration' / 'p11_01_review_fix_transition.json'
+RUNTIME_STABILITY_TRANSITION_FILE = Path(__file__).parent / 'migration' / 'p11_04_transition.json'
+RUNTIME_STABILITY_COMPUTE = frozenset({
+    'factorlab.cross_market.calendar',
+    'factorlab.integrations.alpaca.market_data.inputs',
+})
 REVIEW_FIX_PACKAGES = dict(PACKAGES, **{
     'P11-01-LONG-SHORT': '0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782',
 })
@@ -42,16 +47,20 @@ def probe(python, package):
 
 
 def qualify(previous, replacement, manifest, previous_closure, replacement_closure, transition,
-            *, review_fixes=False):
+            *, review_fixes=False, runtime_stability=False):
     """Bind reviewed endpoints; leave every unlisted identity under the normal gate."""
     package_id = manifest['package_id']
-    packages = REVIEW_FIX_PACKAGES if review_fixes else PACKAGES
-    compute_changes = frozenset() if review_fixes else COMPUTE_CHANGES
+    packages = REVIEW_FIX_PACKAGES if review_fixes or runtime_stability else PACKAGES
+    compute_changes = (RUNTIME_STABILITY_COMPUTE if runtime_stability else
+                       frozenset() if review_fixes else COMPUTE_CHANGES)
     if package_id not in packages.values() or manifest.get('validation_scope') == 'DEMO_ONLY':
         raise ValueError('unchanged qualified Alpaca package required')
     pairs = transition['source_pairs']
     closure = previous_closure | replacement_closure
-    if set(pairs) & closure != compute_changes:
+    if runtime_stability:
+        if previous_closure != replacement_closure or set(pairs) != compute_changes:
+            raise ValueError('unsupported compute closure transition')
+    elif set(pairs) & closure != compute_changes:
         raise ValueError('unsupported compute closure transition')
     normalized = deepcopy(replacement)
     for name, pair in pairs.items():
@@ -63,22 +72,25 @@ def qualify(previous, replacement, manifest, previous_closure, replacement_closu
         else:
             normalized['sources'][name] = pair['previous']
     require_compatible(previous, normalized, manifest)
-    return dict(kind=('P11_01_REVIEW_FIX_TRANSITION' if review_fixes
+    return dict(kind=('P11_04_RUNTIME_STABILITY_TRANSITION' if runtime_stability
+                      else 'P11_01_REVIEW_FIX_TRANSITION' if review_fixes
                       else 'P11_01_QUALIFIED_EXECUTOR_TRANSITION'),
         qualification=transition['qualification'], source_pairs=pairs)
 
 
-def migrate(root, previous_python, *, review_fixes=False):
+def migrate(root, previous_python, *, review_fixes=False, runtime_stability=False):
     root = private_root(root)
-    transition_file = REVIEW_FIX_TRANSITION_FILE if review_fixes else TRANSITION_FILE
+    transition_file = (RUNTIME_STABILITY_TRANSITION_FILE if runtime_stability else
+                       REVIEW_FIX_TRANSITION_FILE if review_fixes else TRANSITION_FILE)
     transition = json.loads(transition_file.read_text())
-    packages = REVIEW_FIX_PACKAGES if review_fixes else PACKAGES
+    packages = REVIEW_FIX_PACKAGES if review_fixes or runtime_stability else PACKAGES
     with owner_lock(root), closing(DeploymentStore(root / 'deployments.sqlite3')) as registry:
         # No admission is written until every active original instance is verified.
         prepared = []
         active = dict(registry.db.execute(
             'SELECT instance_id,active FROM instance_deployment WHERE active IS NOT NULL'))
-        if active != packages:
+        allowed_populations = (PACKAGES, REVIEW_FIX_PACKAGES) if runtime_stability else (packages,)
+        if active not in allowed_populations:
             raise ValueError('exact qualified active package population required')
         with closing(sqlite3.connect(
                 (root / 'portfolio.sqlite3').as_uri() + '?mode=ro', uri=True)) as portfolio:
@@ -100,7 +112,7 @@ def migrate(root, previous_python, *, review_fixes=False):
                 previous, old_closure = probe(previous_python, package)
                 replacement, new_closure = probe(sys.executable, package)
                 receipt = qualify(previous, replacement, manifest, old_closure, new_closure, transition,
-                                  review_fixes=review_fixes)
+                                  review_fixes=review_fixes, runtime_stability=runtime_stability)
                 prepared[-1] = (view, package_id, previous['binding'], replacement['binding'], receipt)
             results = []
             for view, package_id, previous, replacement, receipt in prepared:
@@ -119,7 +131,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--state-root', required=True, type=Path)
     parser.add_argument('--previous-python', required=True, type=Path)
-    parser.add_argument('--review-fixes', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--review-fixes', action='store_true')
+    mode.add_argument('--runtime-stability', action='store_true')
     args = parser.parse_args()
     print(json.dumps(migrate(args.state_root, args.previous_python,
-                             review_fixes=args.review_fixes), indent=2))
+                             review_fixes=args.review_fixes,
+                             runtime_stability=args.runtime_stability), indent=2))

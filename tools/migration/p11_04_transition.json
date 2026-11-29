@@ -1,0 +1,19 @@
+{
+  "qualification": {
+    "previous_revision": "40143a9",
+    "policy": "Exact calendar and bar-normalization endpoints; unchanged package identities, dependencies, interpreter and import closure. Inclusive coverage, session membership and bar validation remain unchanged.",
+    "evidence": [
+      "docs/validation/p11-04/REPORT.md"
+    ]
+  },
+  "source_pairs": {
+    "factorlab.cross_market.calendar": {
+      "previous": "cf297b3171e50c13b40b6adfa6b0d88116eedcc53fb6160c6f30616cc280ecf5",
+      "replacement": "055a68fb778c5bc5779ef9c6c4198b26c76a9d0e44d28ac18db1f75eec7e9e5d"
+    },
+    "factorlab.integrations.alpaca.market_data.inputs": {
+      "previous": "ce3c5b2a1fa434f2c5232e8471142d90b1d2ea0659fddad8140ac273ace0ff18",
+      "replacement": "e7e86b9973cac7b6a2285c36b93aad59201bb0a721f0fe4b0e498b4c0d85d6af"
+    }
+  }
+}
