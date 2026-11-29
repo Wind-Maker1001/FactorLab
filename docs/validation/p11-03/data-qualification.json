@@ -1,0 +1,272 @@
+{
+  "boundaries": [
+    "NO_LIVE_MONEY",
+    "PIT_UNVERIFIED",
+    "FORMAL_ADMISSION_BLOCKED"
+  ],
+  "http_attempts": 84,
+  "http_status_counts": {
+    "200": 84
+  },
+  "local_finished_utc": "2026-11-29T11:04:31.863005+00:00",
+  "local_started_utc": "2026-11-29T11:03:41.159000+00:00",
+  "oos_scope": "NOT_FRESH_INDEPENDENT_OOS; acquisition does not establish unseen strategy evaluation",
+  "python": "D:\\Code\\FactorLab-worktrees\\_runtimes\\local-envs\\pr261-py313\\Scripts\\python.exe",
+  "python_version": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+  "requested_start_utc": "2023-11-29T11:00:00+00:00",
+  "rules_scope": "CURRENT_SNAPSHOT_ONLY; historical execution is a conditional assumption, not historical rule verification",
+  "source": "https://fapi.binance.com/fapi/v1/",
+  "symbols": {
+    "BTCUSDT": {
+      "bars_1h": {
+        "coverage": {
+          "calendar": "BINANCE_PERPETUAL_UTC_BUCKETS; NOT_SPOT_SESSIONS",
+          "complete": true,
+          "expected_closed_bars": 26304,
+          "funding_coverage": "OBSERVED_EVENTS_ONLY; NO_ASSUMED_SCHEDULE; NO_FILL",
+          "missing_ranges": [],
+          "observed_closed_bars": 26304,
+          "pre_onboard_excluded": false,
+          "unclosed_or_future_excluded": false
+        },
+        "first_utc": "2023-11-29T11:00:00+00:00",
+        "full_three_year_window": true,
+        "last_utc": "2026-11-29T10:00:00+00:00",
+        "pagination_finished": true,
+        "records_before_current_onboard": 0,
+        "rows": 26304,
+        "schema": {
+          "close": "string",
+          "close_time": "datetime64[ns, UTC]",
+          "high": "string",
+          "low": "string",
+          "open": "string",
+          "open_time": "datetime64[ns, UTC]",
+          "quote_volume": "string",
+          "taker_buy_quote_volume": "string",
+          "taker_buy_volume": "string",
+          "trade_count": "int64",
+          "volume": "string"
+        }
+      },
+      "contract_type": "PERPETUAL",
+      "current_rules_available": true,
+      "current_status": "TRADING",
+      "cutoff_basis": "minimum of local UTC and official premiumIndex time",
+      "end_exclusive_utc": "2026-11-29T11:00:00+00:00",
+      "errors": [],
+      "fresh_independent_oos": false,
+      "funding": {
+        "coverage": "OBSERVED_EVENTS_ONLY; NO_ASSUMED_SCHEDULE; NO_FILL",
+        "first_utc": "2023-11-29T16:00:00+00:00",
+        "last_utc": "2026-11-29T08:00:00.002000+00:00",
+        "mark_price_nonnull_rows": 3288,
+        "pagination_finished": true,
+        "records_before_current_onboard": 0,
+        "rows": 3288,
+        "schema": {
+          "funding_rate": "string",
+          "funding_time": "datetime64[ns, UTC]",
+          "mark_price": "string",
+          "rate_type": "string"
+        }
+      },
+      "historical_rules_verified": false,
+      "official_snapshot_utc": "2026-11-29T11:03:40.001000+00:00",
+      "onboard_time": 1567965300000,
+      "onboard_utc": "2019-09-08T17:55:00+00:00",
+      "research_data_eligible": true
+    },
+    "ETHUSDT": {
+      "bars_1h": {
+        "coverage": {
+          "calendar": "BINANCE_PERPETUAL_UTC_BUCKETS; NOT_SPOT_SESSIONS",
+          "complete": true,
+          "expected_closed_bars": 26304,
+          "funding_coverage": "OBSERVED_EVENTS_ONLY; NO_ASSUMED_SCHEDULE; NO_FILL",
+          "missing_ranges": [],
+          "observed_closed_bars": 26304,
+          "pre_onboard_excluded": false,
+          "unclosed_or_future_excluded": false
+        },
+        "first_utc": "2023-11-29T11:00:00+00:00",
+        "full_three_year_window": true,
+        "last_utc": "2026-11-29T10:00:00+00:00",
+        "pagination_finished": true,
+        "records_before_current_onboard": 0,
+        "rows": 26304,
+        "schema": {
+          "close": "string",
+          "close_time": "datetime64[ns, UTC]",
+          "high": "string",
+          "low": "string",
+          "open": "string",
+          "open_time": "datetime64[ns, UTC]",
+          "quote_volume": "string",
+          "taker_buy_quote_volume": "string",
+          "taker_buy_volume": "string",
+          "trade_count": "int64",
+          "volume": "string"
+        }
+      },
+      "contract_type": "PERPETUAL",
+      "current_rules_available": true,
+      "current_status": "TRADING",
+      "cutoff_basis": "minimum of local UTC and official premiumIndex time",
+      "end_exclusive_utc": "2026-11-29T11:00:00+00:00",
+      "errors": [],
+      "fresh_independent_oos": false,
+      "funding": {
+        "coverage": "OBSERVED_EVENTS_ONLY; NO_ASSUMED_SCHEDULE; NO_FILL",
+        "first_utc": "2023-11-29T16:00:00+00:00",
+        "last_utc": "2026-11-29T08:00:00.002000+00:00",
+        "mark_price_nonnull_rows": 3288,
+        "pagination_finished": true,
+        "records_before_current_onboard": 0,
+        "rows": 3288,
+        "schema": {
+          "funding_rate": "string",
+          "funding_time": "datetime64[ns, UTC]",
+          "mark_price": "string",
+          "rate_type": "string"
+        }
+      },
+      "historical_rules_verified": false,
+      "official_snapshot_utc": "2026-11-29T11:03:55+00:00",
+      "onboard_time": 1574840700000,
+      "onboard_utc": "2019-11-27T07:45:00+00:00",
+      "research_data_eligible": true
+    },
+    "NVDAUSDT": {
+      "bars_1h": {
+        "coverage": {
+          "calendar": "BINANCE_PERPETUAL_UTC_BUCKETS; NOT_SPOT_SESSIONS",
+          "complete": true,
+          "expected_closed_bars": 5948,
+          "funding_coverage": "OBSERVED_EVENTS_ONLY; NO_ASSUMED_SCHEDULE; NO_FILL",
+          "missing_ranges": [],
+          "observed_closed_bars": 5949,
+          "pre_onboard_excluded": true,
+          "unclosed_or_future_excluded": false
+        },
+        "first_utc": "2026-03-26T14:00:00+00:00",
+        "full_three_year_window": false,
+        "last_utc": "2026-11-29T10:00:00+00:00",
+        "pagination_finished": true,
+        "records_before_current_onboard": 1,
+        "rows": 5949,
+        "schema": {
+          "close": "string",
+          "close_time": "datetime64[ns, UTC]",
+          "high": "string",
+          "low": "string",
+          "open": "string",
+          "open_time": "datetime64[ns, UTC]",
+          "quote_volume": "string",
+          "taker_buy_quote_volume": "string",
+          "taker_buy_volume": "string",
+          "trade_count": "int64",
+          "volume": "string"
+        }
+      },
+      "contract_type": "TRADIFI_PERPETUAL",
+      "current_rules_available": true,
+      "current_status": "TRADING",
+      "cutoff_basis": "minimum of local UTC and official premiumIndex time",
+      "end_exclusive_utc": "2026-11-29T11:00:00+00:00",
+      "errors": [
+        {
+          "dataset": "bars_1h",
+          "reason": "Official historical records precede current exchangeInfo onboardDate; retained without rewriting identity history",
+          "type": "IdentityChronologyReviewRequired"
+        },
+        {
+          "dataset": "funding",
+          "reason": "Official historical records precede current exchangeInfo onboardDate; retained without rewriting identity history",
+          "type": "IdentityChronologyReviewRequired"
+        }
+      ],
+      "fresh_independent_oos": false,
+      "funding": {
+        "coverage": "OBSERVED_EVENTS_ONLY; NO_ASSUMED_SCHEDULE; NO_FILL",
+        "first_utc": "2026-03-25T08:00:00.001000+00:00",
+        "last_utc": "2026-11-29T08:00:00+00:00",
+        "mark_price_nonnull_rows": 762,
+        "pagination_finished": true,
+        "records_before_current_onboard": 4,
+        "rows": 762,
+        "schema": {
+          "funding_rate": "string",
+          "funding_time": "datetime64[ns, UTC]",
+          "mark_price": "string",
+          "rate_type": "string"
+        }
+      },
+      "historical_rules_verified": false,
+      "official_snapshot_utc": "2026-11-29T11:04:25.362000+00:00",
+      "onboard_time": 1774536000000,
+      "onboard_utc": "2026-03-26T14:40:00+00:00",
+      "research_data_eligible": false
+    },
+    "SOLUSDT": {
+      "bars_1h": {
+        "coverage": {
+          "calendar": "BINANCE_PERPETUAL_UTC_BUCKETS; NOT_SPOT_SESSIONS",
+          "complete": true,
+          "expected_closed_bars": 26304,
+          "funding_coverage": "OBSERVED_EVENTS_ONLY; NO_ASSUMED_SCHEDULE; NO_FILL",
+          "missing_ranges": [],
+          "observed_closed_bars": 26304,
+          "pre_onboard_excluded": false,
+          "unclosed_or_future_excluded": false
+        },
+        "first_utc": "2023-11-29T11:00:00+00:00",
+        "full_three_year_window": true,
+        "last_utc": "2026-11-29T10:00:00+00:00",
+        "pagination_finished": true,
+        "records_before_current_onboard": 0,
+        "rows": 26304,
+        "schema": {
+          "close": "string",
+          "close_time": "datetime64[ns, UTC]",
+          "high": "string",
+          "low": "string",
+          "open": "string",
+          "open_time": "datetime64[ns, UTC]",
+          "quote_volume": "string",
+          "taker_buy_quote_volume": "string",
+          "taker_buy_volume": "string",
+          "trade_count": "int64",
+          "volume": "string"
+        }
+      },
+      "contract_type": "PERPETUAL",
+      "current_rules_available": true,
+      "current_status": "TRADING",
+      "cutoff_basis": "minimum of local UTC and official premiumIndex time",
+      "end_exclusive_utc": "2026-11-29T11:00:00+00:00",
+      "errors": [],
+      "fresh_independent_oos": false,
+      "funding": {
+        "coverage": "OBSERVED_EVENTS_ONLY; NO_ASSUMED_SCHEDULE; NO_FILL",
+        "first_utc": "2023-11-29T16:00:00+00:00",
+        "last_utc": "2026-11-29T08:00:00.002000+00:00",
+        "mark_price_nonnull_rows": 3288,
+        "pagination_finished": true,
+        "records_before_current_onboard": 0,
+        "rows": 3288,
+        "schema": {
+          "funding_rate": "string",
+          "funding_time": "datetime64[ns, UTC]",
+          "mark_price": "string",
+          "rate_type": "string"
+        }
+      },
+      "historical_rules_verified": false,
+      "official_snapshot_utc": "2026-11-29T11:04:11+00:00",
+      "onboard_time": 1600066800000,
+      "onboard_utc": "2020-09-14T07:00:00+00:00",
+      "research_data_eligible": true
+    }
+  }
+}

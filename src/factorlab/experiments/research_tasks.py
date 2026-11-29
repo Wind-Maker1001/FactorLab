@@ -4,7 +4,7 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 
-ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'benchmark')
+ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'benchmark', 'multi_mechanism')
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
@@ -12,6 +12,7 @@ PARAMETERS = {
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'static_grid': {'paths', 'batch_size', 'seed'},
     'benchmark': {'benchmark', 'first_seed_only', 'statistics', 'workers'},
+    'multi_mechanism': {'stage'},
 }
 
 
@@ -92,11 +93,15 @@ def validate_manifest(manifest, root=None):
             for key in ('first_seed_only', 'statistics'):
                 if key in params and type(params[key]) is not bool:
                     raise ValueError(key + ' must be boolean')
+        if task['entry'] == 'multi_mechanism' and params.get('stage') != 'history':
+            raise ValueError('multi_mechanism requires history stage; use registered MC entries for accelerator risk')
         inputs = task['inputs']
         if not isinstance(inputs, dict):
             raise ValueError('Inputs must be a named mapping')
-        expected = {'definition'} if task['entry'] == 'static_grid' else ({'returns'} if task['entry'] == 'bootstrap' else set())
-        if set(inputs) - expected or (task['entry'] == 'static_grid' and set(inputs) != expected):
+        expected = ({'definition', 'data'} if task['entry'] == 'multi_mechanism'
+                    else {'definition'} if task['entry'] == 'static_grid'
+                    else ({'returns'} if task['entry'] == 'bootstrap' else set()))
+        if set(inputs) - expected or (task['entry'] in {'static_grid', 'multi_mechanism'} and set(inputs) != expected):
             raise ValueError('Unexpected or missing registered input')
         for value in inputs.values():
             relative_path(value)

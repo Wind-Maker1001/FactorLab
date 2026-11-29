@@ -64,7 +64,12 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, MonteCarloRunner
     params = task['parameters']
     started = monotonic()
-    if task['entry'] in ('gbm', 'bootstrap'):
+    if task['entry'] == 'multi_mechanism':
+        from factorlab.research.multi_mechanism import run_registered
+        report = run_registered(input_path(input_root, task['inputs']['definition']),
+            input_path(input_root, task['inputs']['data']), output,
+            stage=params['stage'], device=device, commit=commit)
+    elif task['entry'] in ('gbm', 'bootstrap'):
         cell = dict(model='gbm' if task['entry'] == 'gbm' else 'moving_block_bootstrap',
                     assets=params.get('assets', 1))
         inputs = make_inputs(cell)

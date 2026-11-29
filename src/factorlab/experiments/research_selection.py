@@ -79,6 +79,12 @@ def _positive(value, name, *, integer=False):
 
 def _memory(task):
     p = task["parameters"]
+    if task['entry'] == 'multi_mechanism':
+        rows = p.get('history_rows', 26304)
+        assets = p.get('assets', 4)
+        host = 512 * _MIB + rows * assets * 8 * 128
+        return host, 0, {'memory_basis': 'hourly panel, targets and Paper audit',
+                         'history_rows': rows, 'assets': assets}
     if task['entry'] == 'benchmark' and 'cells' in p:
         workers = _positive(p['workers'], 'workers', integer=True)
         from factorlab.experiments.research_workloads import benchmark_memory
@@ -120,7 +126,7 @@ def _memory(task):
 
 def _report_evidence(task, resources):
     p = task["parameters"]
-    if task['entry'] == 'benchmark' and 'cells' in p:
+    if task['entry'] == 'multi_mechanism' or (task['entry'] == 'benchmark' and 'cells' in p):
         return None
     model = task["entry"] if task["entry"] != "benchmark" else p.get("model")
     matched = (model in ("gbm", "bootstrap") and p["assets"] == 1
@@ -161,8 +167,12 @@ def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -
     choice = task["device"]
     if choice not in ("cpu", "local_gpu", "colab", "auto"):
         raise ValueError("device must be cpu, local_gpu, colab or auto")
-    if task["entry"] not in ("gbm", "bootstrap", "static_grid", "benchmark"):
+    if task["entry"] not in ("gbm", "bootstrap", "static_grid", "benchmark", "multi_mechanism"):
         raise ValueError("unsupported task entry")
+    if task['entry'] == 'multi_mechanism' and choice in {'local_gpu', 'colab'}:
+        raise ValueError('PaperBroker historical execution is CPU-only; use registered MC tasks for accelerators')
+    if task['entry'] == 'multi_mechanism':
+        cloud = None
     budget = _positive(task["memory_budget_mb"], "memory_budget_mb", integer=True) * _MIB
     timeout = _positive(task["timeout_seconds"], "timeout_seconds")
     limit = task.get("gpu_memory_limit_mb")

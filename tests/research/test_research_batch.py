@@ -33,6 +33,10 @@ def test_registered_entries(manifest, tmp_path, entry):
         task.update(parameters={}, inputs={'definition': 'grid.json'})
     elif entry == 'benchmark':
         task['parameters'] = {'benchmark': tasks.BENCHMARKS[0]}
+    elif entry == 'multi_mechanism':
+        (tmp_path / 'definition.json').write_text('{}')
+        np.savez(tmp_path / 'data.npz', timestamps=np.arange(2))
+        task.update(parameters={'stage':'history'},inputs={'definition':'definition.json','data':'data.npz'})
     assert tasks.validate_manifest(manifest, tmp_path) is manifest
 
 
