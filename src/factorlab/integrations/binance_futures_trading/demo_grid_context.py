@@ -32,7 +32,7 @@ def grid_context(host, runtime):
     if not snapshot.reconciled or not risk.complete:
         return None
     holdings = executor.store.holdings(binding['account_id'], binding['instance_id'])
-    account, rules = {}, {}
+    account, rules, exits = {}, {}, {}
     turnover = D(0)
     for client_id, in host.owner.execution.store.db.execute(
             'SELECT client_id FROM demo_order_owners WHERE instance_id=? AND allocation_id=?',
@@ -45,6 +45,12 @@ def grid_context(host, runtime):
         rules[symbol] = dict(step_size=D(filters['LOT_SIZE']['stepSize']),
             tick_size=D(filters['PRICE_FILTER']['tickSize']),
             min_quantity=D(filters['LOT_SIZE']['minQty']), min_notional=D(filters['MIN_NOTIONAL']['notional']))
+        if runtime.strategy.binding['configuration'].get('lifecycle') == 'F11_F08':
+            payload = None if host.owner.market_sources is None else host.owner.market_sources.book(symbol)
+            book = host.session._fresh_book(payload, symbol=symbol)
+            exits[symbol] = dict(book=book, filters=filters,
+                max_quantity=D(filters['LOT_SIZE']['maxQty']),
+                max_notional=host.session.controller.limits.max_order_notional)
         basis = sum((position.owned_cost_basis for position in risk.positions
                      if position.instrument_id == symbol), D(0))
         committed = basis + risk.capital.reserved
@@ -53,5 +59,5 @@ def grid_context(host, runtime):
         account[symbol] = dict(inventory=holdings.get(symbol, D(0)), available=available,
             equity=risk.nav, committed=committed, turnover=turnover, account_id=binding['account_id'],
             instrument_id=symbol, market=Market.BINANCE_USDM, reconciled=True)
-    return dict(package_id=runtime.package_id, grid_accounts=account, grid_rules=rules,
+    return dict(package_id=runtime.package_id, grid_accounts=account, grid_rules=rules, grid_exits=exits,
         execution=dict(native_to_client=native_orders(host.owner.execution.store, binding, runtime.package_id)))

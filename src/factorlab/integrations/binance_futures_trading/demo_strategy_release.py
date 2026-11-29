@@ -727,6 +727,7 @@ class ReleaseConsumer:
                           grid_state='RUNNING', grid_reason=self.reason, reason=self.reason)
         if self.instance_host is not None:
             state['instance_runtime'] = dict(self.instance_host.instance_status)
+            state['research_observation'] = getattr(self.instance_host, 'research_observation', None)
         from .demo_fresh_capital import legacy_disabled
         if legacy_disabled(self.bridge.session):
             state['active_protocol'] = 'V2_INSTANCES_ONLY'

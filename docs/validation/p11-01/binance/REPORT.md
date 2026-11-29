@@ -1,0 +1,37 @@
+# P11-01 — Binance V2 研究型多策略持续模拟交易
+
+## 当前部署基线
+
+仓库基线：`40143a984522006a1c0f75c04692978477f9ee8d`。PR #279 合并提交：`68b4c4d73d6e9bcd68bf90908545b52277bb2ee8`。
+
+2026-11-29 10:57–10:59 UTC 现场只读采集确认：Binance Execute 使用 `/opt/factorlab/releases/p10-12-reset-margin/venv/bin/python`，systemd 最终生效状态根是 `/var/lib/factorlab-demo/execute-state-reset-20261128`。`execute-state-r01-return` 属于 Reset 前旧周期，不能使用其中的 STOPPED 状态、资本或请求计数判定当前运行情况。服务 active/running、enabled，当前进程 NRestarts=0；该数字不是状态根累计重启次数。
+
+当前周期健康 RUNNING、account_recovered=true、UNKNOWN=0；官方账户投影钱包和可用余额均为 4999.99065091 USDT，零持仓、零挂单。新周期累计4次POST、提交名义额23.809740 USDT，均为 P10-12 既有工程往返，不是本任务自然研究交易。当前进程请求计数 POST=0、DELETE=0，不能与跨进程累计预算混为一谈。
+
+现有两个实例仍为 P10-12 bounded 包，注册策略资本各10 USDT，公共资本预算20 USDT，费用预留率0.001，资本模式 SHARED_SAME_DIRECTION。实例标的分别 DOGEUSDT、XRPUSDT，公共标的暴露上限各7 USDT；两实例 claim 均为零。研究包尚未切换。
+
+Campaign 当前有效至 2026-11-29 11:17:58 UTC，显示 NVDAUSDT、最大名义额7 USDT、数量0.04、最多一个挂单、窗口4次POST。必须结合 V2 实例能力实际使用的账户授权判断，不将 legacy Campaign 的标的显示直接视为实例可交易标的。
+
+服务现场 MemoryCurrent=71,999,488 字节、MemoryPeak=100,999,168 字节、MemorySwapCurrent=37,990,400 字节。当前部署资源数字不构成候选研究包资源验收。
+
+## 研究网格生命周期接线
+
+现有 `AdaptiveGridV2` 已有普通买入/反向卖出及检查点恢复，但缺少突破/资金费终止后的 F11 退出和 F08 下一代轮换。本次正在沿原引擎补齐这些路径，而非把原 bounded 包的计数交易解释为研究信号。F11 的规则对齐、名义额分块和碎仓规划从原 Demo bridge 提取为共享函数；候选通过显式 lifecycle 配置启用，原包默认语义不变。V2 候选在原实例状态内保存代次及退出计数，只在已对账、无活动订单、无持仓和无占用的下一根自然小时线轮换，生成独立原生订单身份。回归与部署验证尚在进行。
+
+官方公共接口于 2026-11-29 11:00 UTC 左右确认 DOGEUSDT/XRPUSDT 为 TRADING/PERPETUAL、最低名义额5 USDT，数量步长分别1和0.1；NVDAUSDT 为 TRADING/TRADIFI_PERPETUAL、数量步长0.01、最低名义额5 USDT。不同标的可分别满足既有7 USDT暴露约束；共享 NVDA 两笔各至少5 USDT的同时持仓不能绕开单标的上限。非 NVDA 上沿用研究参数属于工程研究，不延伸既有 NVDA 金融结论。
+
+2026-11-29 本地定向回归：生命周期、研究包隔离执行和原自适应网格共14项通过（39.22秒）。覆盖持仓突破后的 reduce-only 退出、部分成交、平仓后下一小时线轮换、跨代旧确认重放及非生命周期检查点拒绝。研究包使用官方采集规则验证 DOGEUSDT/XRPUSDT 的5–7 USDT原生订单，并通过原隔离加载器；这是测试输入下的工程证据，不是官方自然成交。此前原 owner、实例 host、连续 Campaign 和 legacy bridge 的组合回归中79项通过；当时两个失败分别已由上述回归修复验证。
+
+包替换及原实例 host 回归20项通过（36.43秒）；F11 原订单撤单确认先于重报价的生命周期回归7项通过（0.94秒）。替换工具复用原 Demo admission，新增 expected-active 映射，错误旧包身份拒绝；替换请求不创建公共资本账本、不授资、不直接提交官方订单。
+
+## 持续研究观测接线
+
+正在验证的观测路径从原公共资本风险投影读取 NAV、分配资本、利用率、已实现/未实现损益、实际手续费及资金费；研究包首次观测保存财务基线，以便扣除同一实例此前的工程往返结果。资金流收益链复用原 CapitalPerformance 与资本事件中的转资前估值，持久化峰值和观测回撤。订单成交率分母为当前研究包对应的原账户订单记录；持仓时长按原累计成交确认的增量和数量加权 FIFO 计算，未成交不补零。账户观测保留官方权益、可用余额、未归属公共现金及 Reset 钱包/未实现损益对账残差；账户回撤、日内/滚动损失直接消费原 PortfolioRisk 的外部资金流调整口径及持久化高水位；缺失指标保留 UNKNOWN，不用原始权益另算替代值。现金对照为不交易的 USDT 反事实基准，不是新增资金实例。观测每分钟最多写一次原元数据事件日志，并进入已有健康输出；不新增经济分录或账户 owner。本地观测及执行组合回归27项通过（29.01秒）；冷切换、公共资本、唯一 owner、连续 Campaign 及 legacy bridge 组合回归73项通过（18.44秒）。待现场验证。冷启动遇到已持久化的包替换请求时，由原 DeploymentController 先完成排空与切换，不先绑定待淘汰旧包到新运行时；不使用任意 runtime admission 绕过原身份校验。
+
+部署前冻结源码组合回归91项通过（37.08秒）；随后将账户损失度量改为直接复用 PortfolioRisk，相关观测、包及 host 回归13项通过（9.99秒）。P8-R11 与 P8-S02-F01 的冻结结论保持不变：历史网格及趋势候选均未证明真实成本后的稳健正样本外收益，现金为不交易研究对照；DOGEUSDT/XRPUSDT 的本次运行不继承 NVDAUSDT 的金融资格。当前基线仓库未找到 P9-UCR-02/P9-UCR-06 对应文档，不能将未核实材料计作已审阅证据。
+
+## 当前结论
+
+尚未授予本任务 ENGINEERING_ACCEPTED、DEPLOYMENT_ACCEPTED、CONTINUOUS_RUNTIME_ACTIVE 或 NATURAL_EXECUTION_ACCEPTED。现有 V2 工程实例的持续健康不能替代研究策略部署及自然执行证据。金融研究证据为 FINANCIAL_EVIDENCE_INSUFFICIENT。
+
+TODO: 完成官方市场规则和研究包合法性核实、必要接线及回归、原公共资本内的包切换、部署后自然运行与经济对账，更新对应证据及结论。没有自然成交时明确记录等待，不制造信号。

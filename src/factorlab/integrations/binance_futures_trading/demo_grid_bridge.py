@@ -2,7 +2,7 @@
 from copy import copy
 from dataclasses import asdict
 from datetime import timedelta
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
+from decimal import Decimal, ROUND_CEILING
 import json
 
 from factorlab.strategies.grid_execution import GridAccount, GridExecution
@@ -17,7 +17,6 @@ from .demo_runtime import MAX_NOTIONAL, MAX_QUANTITY
 from .execution import DemoExecutionGateway, DemoExecutionTransport
 from .protocol import SafetyBlocked
 from .demo_session import DemoSession
-from .rules import common_step
 
 ZERO = Decimal(0)
 EXIT_REPRICE_SECONDS = 180
@@ -331,54 +330,12 @@ class DemoGridBridge:
         return dict(bidPrice=previous.price, askPrice=previous.price, time_utc=previous.observed_at)
 
     def _plan_limit_exit(self, inventory, book):
-        filters = self.gateway.rules.filters
-        price_filter = filters.get('PRICE_FILTER') or {}
-        tick = Decimal(price_filter['tickSize'])
-        if tick <= 0:
-            return None, None, 'EXIT_PRICE_FILTER'
-        # The exit must satisfy both current exchange filters and the saved Grid deployment.
-        tick = common_step(tick, self.grid.rules.tick_size)
-        price = (book['bidPrice'] / tick).to_integral_value(rounding=ROUND_FLOOR) * tick
-        min_price = Decimal(price_filter['minPrice']) if price_filter.get('minPrice') is not None else ZERO
-        max_price = Decimal(price_filter['maxPrice']) if price_filter.get('maxPrice') is not None else ZERO
-        if (price <= 0 or price < Decimal(str(self.grid.config.minimum_price))
-                or (min_price and price < min_price) or (max_price and price > max_price)
-                or price % tick):
-            return None, None, 'EXIT_PRICE_FILTER'
-
-        lot = filters.get('LOT_SIZE') or {}
-        step = common_step(Decimal(lot['stepSize']), self.grid.rules.step_size)
-        min_qty = max(self.grid.rules.min_quantity, Decimal(lot['minQty']))
-        max_qty = min(MAX_QUANTITY, Decimal(lot['maxQty']))
-        min_notional = max(self.grid.rules.min_notional, Decimal(filters['MIN_NOTIONAL']['notional']))
-        available_qty = (inventory / step).to_integral_value(rounding=ROUND_FLOOR) * step
-        if available_qty <= 0 or available_qty < min_qty:
-            return None, None, 'EXIT_MIN_QUANTITY'
-        if available_qty * price < min_notional:
-            return None, None, 'EXIT_MIN_NOTIONAL'
-
-        quote = self.gateway.state.quotes[self.grid.instrument_id].price
-        quote_price = max(price, book['askPrice'], quote)
-        max_by_notional = (MAX_NOTIONAL / quote_price / step).to_integral_value(rounding=ROUND_FLOOR) * step
-        cap = min(max_qty, max_by_notional)
-        if available_qty <= cap:
-            quantity = available_qty
-        else:
-            minimum = (max(min_qty, min_notional / price) / step).to_integral_value(rounding=ROUND_CEILING) * step
-            if cap < minimum:
-                return None, None, 'EXIT_MAX_NOTIONAL' if max_by_notional < minimum else 'EXIT_MAX_QUANTITY'
-            chunks = (available_qty / cap).to_integral_value(rounding=ROUND_CEILING)
-            quantity = (min(cap, available_qty - (chunks - 1) * minimum) / step).to_integral_value(
-                rounding=ROUND_FLOOR) * step
-            if quantity < minimum:
-                return None, None, 'EXIT_MAX_NOTIONAL'
-
-        if quantity <= 0 or quantity > inventory or quantity < min_qty or quantity > max_qty:
-            return None, None, 'EXIT_MIN_QUANTITY'
-        if quantity * price < min_notional:
-            return None, None, 'EXIT_MIN_NOTIONAL'
-        if quantity * quote_price > MAX_NOTIONAL:
-            return None, None, 'EXIT_MAX_NOTIONAL'
+        from factorlab.strategies.grid_limit_exit import plan_limit_exit
+        price, quantity, reason = plan_limit_exit(self.grid, inventory, book, self.gateway.rules.filters,
+            quote=self.gateway.state.quotes[self.grid.instrument_id].price,
+            max_quantity=MAX_QUANTITY, max_notional=MAX_NOTIONAL)
+        if reason is not None:
+            return price, quantity, reason
         if self._dispatched_exit_attempts() >= self.exit_max_attempts:
             return None, None, 'EXIT_RETRY_LIMIT_EXCEEDED'
 
