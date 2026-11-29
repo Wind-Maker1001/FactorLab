@@ -1,6 +1,6 @@
 {
   "qualification": {
-    "previous_revision": "40143a9",
+    "previous_revision": "7b4b4bdfddb5c019bd8f53441ade97572aea5fda",
     "policy": "Exact calendar/input, worker lifecycle/resource receipts, bounded filesystem writer and V2 health endpoints; unchanged packages, dependencies and interpreter. The only permitted compute-closure addition is factorlab._filesystem; removed or other new imports are rejected. Freshness, recovery and dispatch gates remain enforced.",
     "evidence": [
       "docs/validation/p11-04/REPORT.md"

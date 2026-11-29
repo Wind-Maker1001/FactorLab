@@ -420,6 +420,7 @@ def paired_release_interpreters(tmp_path_factory):
 @pytest.fixture(scope='module')
 def stability_baseline_python(paired_release_interpreters):
     import io
+    import json
     from pathlib import Path
     import subprocess
     import sys
@@ -430,7 +431,9 @@ def stability_baseline_python(paired_release_interpreters):
     workspace, _ = paired_release_interpreters
     baseline = workspace / 'stability-baseline'
     baseline.mkdir()
-    archive = subprocess.check_output(['git', 'archive', '40143a9', 'src'], cwd=SOURCE_ROOT.parent)
+    transition = json.loads((SOURCE_ROOT.parent / 'tools/migration/p11_04_transition.json').read_text())
+    archive = subprocess.check_output(['git', 'archive', transition['qualification']['previous_revision'], 'src'],
+                                      cwd=SOURCE_ROOT.parent)
     with tarfile.open(fileobj=io.BytesIO(archive)) as source:
         source.extractall(baseline, filter='data')
     environment = workspace / 'stability-interpreter'
