@@ -1,0 +1,22 @@
+{
+  "HISTORICAL_STUDY_ACCEPTED": true,
+  "OVERLAY_ABLATION_ACCEPTED": true,
+  "BENCHMARK_LIFECYCLE_ACCEPTED": true,
+  "HISTORICAL_RESEARCH_DELIVERY_COMPLETE": true,
+  "independent_confirmation_state": "NO_FROZEN_CANDIDATE",
+  "FRESH_OOS_ACCEPTED": false,
+  "FINANCIAL_CONCLUSION": "INCONCLUSIVE_NO_DEPLOYMENT_CANDIDATE",
+  "CHAMPION_PROMOTED": false,
+  "original_successful_test_cells": 165,
+  "original_retained_failed_test_cells": 15,
+  "original_independent_audit_cells": 13,
+  "overlay_completed_cells": 1620,
+  "overlay_failed_cells": 0,
+  "overlay_independent_audit_cells": 14,
+  "benchmark_completed_cells": 60,
+  "benchmark_daily_audited_marks": 3600,
+  "supplement_execution_commit": "79c26dbdb424efc1e8a3f5926e90f26d1cf7ee55",
+  "classification": "HISTORICAL_REUSE_PSEUDO_OOS",
+  "colab_compute_units": 0,
+  "automatic_merge": false
+}

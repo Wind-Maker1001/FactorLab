@@ -1,0 +1,22 @@
+{
+  "id": "historical-campaign",
+  "state": "SUCCEEDED",
+  "selection": {
+    "device": "cpu",
+    "compute_device": "cpu",
+    "reason": "explicit CPU placement; no fallback",
+    "estimated_seconds": null,
+    "estimated_cost_cu": null,
+    "estimated_host_bytes": 617603072,
+    "estimated_gpu_bytes": 0,
+    "evidence": [
+      {
+        "memory_basis": "hourly panel, targets and Paper audit",
+        "history_rows": 26280,
+        "assets": 3
+      }
+    ]
+  },
+  "exit_code": 0,
+  "elapsed_seconds": 148.4526280000573
+}

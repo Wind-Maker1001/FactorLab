@@ -1,0 +1,310 @@
+"""Offline target-weight execution through the existing USD-M paper account.
+
+Bar timestamps identify opens; weights at a timestamp are close signals and execute
+at the following open (plus delay_bars). All symbols require the same UTC grid.
+Rules map symbols to stepSize, minQty, minNotional and tickSize. Orders are
+single-bar attempts: partial remainders are canceled, not silently carried forward.
+Every supplied signal row requests a rebalance. Final close liquidation pays normal
+friction and shares the final bar's volume allowance; residual inventory is reported.
+"""
+from __future__ import annotations
+
+from decimal import Decimal, ROUND_DOWN, ROUND_UP
+
+import numpy as np
+import pandas as pd
+
+from factorlab.trading.contracts import FundingEvent, Market, OrderIntent, OrderType, Side
+from factorlab.trading.paper import Instrument, PaperBroker, Quote
+
+
+def _d(value):
+    return Decimal(str(value))
+
+
+def _frame(frame):
+    frame = frame.copy()
+    frame.index = pd.to_datetime(frame.pop("date") if "date" in frame else frame.index, utc=True)
+    if not frame.index.is_unique or not frame.index.is_monotonic_increasing:
+        raise ValueError("timestamps must be unique and increasing")
+    return frame
+
+
+def replay(bars, weights, funding, rules, start, end, capital=10000,
+           fee_rate=.0005, slippage_bps=3, participation=.01, fill_ratio=1., delay_bars=0,
+           lifecycle=None, observer=None):
+    """Return daily marks, fills, audit events, metrics and explicit residuals.
+
+    daily columns: equity, cash, gross, fees, funding, return. Fees/funding are
+    cumulative USDT amounts (funding signed). fills contain actual broker fills;
+    audit includes submissions, cancellations, funding and skipped attempts.
+    Gross is marked position notional/equity. Purchases are bounded by both
+    marked unlevered exposure and PaperBroker's entry-notional collateral API.
+    Funding uses only supplied realized events, before any same-time order.
+    """
+    if capital <= 0 or not 0 <= fee_rate < 1 or slippage_bps < 0:
+        raise ValueError("invalid capital or friction")
+    if not 0 <= participation <= 1 or not 0 <= fill_ratio <= 1:
+        raise ValueError("participation and fill_ratio must lie in [0, 1]")
+    if not isinstance(delay_bars, int) or delay_bars < 0:
+        raise ValueError("delay_bars must be a nonnegative integer")
+    if lifecycle not in (None, "BH-A", "BH-B"):
+        raise ValueError("unknown lifecycle")
+    symbols = sorted(bars)
+    frames = {s: _frame(bars[s]) for s in symbols}
+    grid = frames[symbols[0]].index
+    if any(not f.index.equals(grid) for f in frames.values()):
+        raise ValueError("bars must share one timestamp grid")
+    arrays = {}
+    for s, f in frames.items():
+        a = f[["open", "high", "low", "close", "volume"]].to_numpy(dtype=float)
+        if not np.isfinite(a).all() or (a[:, :4] <= 0).any() or (a[:, 4] < 0).any():
+            raise ValueError("invalid OHLCV")
+        arrays[s] = a
+    w = _frame(weights).reindex(columns=symbols, fill_value=0)
+    if not np.isfinite(w.to_numpy()).all() or (w < 0).any().any() or (w.sum(axis=1) > 1 + 1e-12).any():
+        raise ValueError("weights must be finite, long-only and gross <= 1")
+    start, end = pd.to_datetime(start, utc=True), pd.to_datetime(end, utc=True)
+    indices = np.flatnonzero((grid >= start) & (grid <= end))
+    if not len(indices):
+        raise ValueError("empty replay interval")
+    schedule = {}
+    # Each supplied row is an explicit rebalance decision, including retries
+    # after partial fills. Warmup targets do not silently initialize inventory.
+    for timestamp, row in w.iterrows():
+        i = grid.searchsorted(timestamp, side="right") + delay_bars
+        if i < len(grid) and start <= grid[i] <= end:
+            schedule[i] = row.to_numpy(dtype=float)
+    prior = w.loc[w.index < start]
+    if len(prior):
+        first = indices[0] + delay_bars
+        if first <= indices[-1]:
+            schedule.setdefault(first, prior.iloc[-1].to_numpy(dtype=float))
+    bar_duration = grid[1] - grid[0]
+    terminal_time = grid[indices[-1]] + bar_duration if lifecycle else grid[indices[-1]]
+    events = []
+    for s, f in funding.items():
+        for row in f.to_dict("records"):
+            timestamp = pd.to_datetime(row["timestamp"], utc=True)
+            if start <= timestamp <= terminal_time:
+                events.append((timestamp, s, _d(row["rate"]), _d(row["mark"])))
+    events.sort(key=lambda item: (item[0], item[1]))
+    now = start.to_pydatetime()
+    broker = PaperBroker(Market.BINANCE_USDM, "offline-replay",
+                         tuple(Instrument(s, "USDT") for s in symbols),
+                         {"USDT": _d(capital)}, fee_rate=_d(fee_rate))
+    audit, fills, daily = [], [], []
+    broker.clock = lambda: now
+    def record(event):
+        audit.append(event)
+        return True
+    broker.record_event = record
+    rule = {s: {k: _d(rules[s][k]) for k in
+                ("stepSize", "minQty", "minNotional", "tickSize")} for s in symbols}
+    if any(r["stepSize"] <= 0 or r["tickSize"] <= 0 or r["minQty"] < 0 or r["minNotional"] < 0 for r in rule.values()):
+        raise ValueError("invalid exchange rules")
+    fees = Decimal(0)
+    participation_demands = []
+    symbol_fees = {s: 0. for s in symbols}
+    symbol_pnl = {s: Decimal(0) for s in symbols}
+    event_index = 0
+    snapshots = []
+    termination = None
+    exiting = False
+    reducing = False
+    def snapshot(phase, **details):
+        if not lifecycle and observer is None and phase != "terminal":
+            return None
+        account = broker.read_account().assets[0]
+        collateral = sum((abs(p.quantity)*p.entry_price for p in broker.state.positions.values()), Decimal(0))
+        unrealized = sum((p.quantity*(p.mark_price-p.entry_price) for p in broker.state.positions.values()), Decimal(0))
+        gross = sum((abs(p.quantity)*p.mark_price for p in broker.state.positions.values()), Decimal(0))
+        row = dict(timestamp=now, phase=phase, cash=float(broker.state.cash["USDT"]),
+            entry_collateral=float(collateral), available=float(account.available),
+            pending=float(broker.state.cash["USDT"]-collateral-account.available),
+            unrealized=float(unrealized), equity=float(broker.state.cash["USDT"]+unrealized),
+            gross=float(gross), marked_notional=float(gross), reserved_utilization=float((collateral+broker.state.cash["USDT"]-collateral-account.available)/broker.state.cash["USDT"]) if broker.state.cash["USDT"] else None, fees=float(fees), funding=float(broker.state.funding.get("USDT", 0)), **details)
+        if lifecycle or observer:
+            snapshots.append(row)
+        if observer:
+            observer(row)
+        return row
+    def equity():
+        return broker.state.cash["USDT"] + sum(
+            (p.quantity * (p.mark_price - p.entry_price) for p in broker.state.positions.values()), Decimal(0))
+    def execute(s, quantity, side, reference, allowance, reason):
+        nonlocal fees, termination
+        r = rule[s]
+        price = reference * (1 + _d(slippage_bps) / 10000 * (1 if side == Side.BUY else -1))
+        price = (price / r["tickSize"]).to_integral_value(rounding=ROUND_UP if side == Side.BUY else ROUND_DOWN) * r["tickSize"]
+        requested = quantity
+        if side == Side.BUY:
+            available = broker.read_account().assets[0].available
+            gross = sum((p.quantity * p.mark_price for p in broker.state.positions.values()), Decimal(0))
+            quantity = min(quantity, max(Decimal(0), available) / (price * (1 + _d(fee_rate))),
+                           max(Decimal(0), equity() - gross) / (price * (1 + _d(fee_rate))))
+        quantity = (quantity / r["stepSize"]).to_integral_value(rounding=ROUND_DOWN) * r["stepSize"]
+        actual = (min(quantity, allowance) / r["stepSize"]).to_integral_value(rounding=ROUND_DOWN) * r["stepSize"]
+        if actual < r["minQty"] or actual * price < r["minNotional"] or actual == 0:
+            audit.append({"timestamp": now, "symbol": s, "reason": reason, "requested": requested, "unfilled": requested})
+            return Decimal(0)
+        identity = f"replay-{len(fills)}-{len(audit)}"
+        intent = OrderIntent(Market.BINANCE_USDM, s, side, OrderType.MARKET,
+                             quantity, None, identity, reduce_only=side == Side.SELL)
+        old_position = broker.state.positions.get(s)
+        realized = actual * (price-old_position.entry_price) if side == Side.SELL and old_position else Decimal(0)
+        snapshot("before_submit", symbol=s, side=side.value, reason=reason)
+        if lifecycle and side == Side.SELL:
+            available = broker.read_account().assets[0].available
+            # Submission itself is checked before any collateral release by fill.
+            # Reduction releases entry collateral and realizes PnL: net release=q*price-fee.
+            post_available = available + actual*price*(1-_d(fee_rate))
+            if available < 0 or post_available < 0:
+                termination = "default_with_liability"
+                snapshot("default", symbol=s, reason="reduce_only_admission")
+                return Decimal(0)
+        try:
+            broker.submit_order(intent)
+        except (ValueError, ArithmeticError):
+            snapshot("failed_submit_postmutation", symbol=s)
+            raise
+        snapshot("after_submit", symbol=s)
+        snapshot("before_fill", symbol=s, quantity=float(actual), price=float(price))
+        try:
+            event = broker.fill(identity, actual, price)
+        except (ValueError, ArithmeticError):
+            snapshot("failed_fill_postmutation", symbol=s)
+            raise
+        symbol_pnl[s] += realized-event.cumulative_fee
+        if actual < quantity:
+            broker.cancel_order(identity)
+        fees += event.cumulative_fee
+        symbol_fees[s] += float(event.cumulative_fee)
+        fills.append({"timestamp": now, "symbol": s, "side": side.value,
+                      "quantity": float(actual), "price": float(price),
+                      "reference_price": float(reference), "slippage_usdt": float(actual*abs(price-reference)),
+                      "fee": float(event.cumulative_fee), "reason": reason,
+                      "unfilled": float(requested - actual)})
+        snapshot("after_fill", symbol=s, side=side.value, quantity=float(actual),
+                 reference=float(reference), price=float(price), slippage_usdt=float(actual*abs(price-reference)), reason=reason)
+        return actual
+    def settle_until(boundary, inclusive=True):
+        nonlocal now, event_index, termination
+        while event_index < len(events) and (events[event_index][0] <= boundary if inclusive else events[event_index][0] < boundary):
+            t, s, rate, mark = events[event_index]
+            now = t.to_pydatetime()
+            if lifecycle:
+                broker.set_quote(Quote(s, mark, now))
+            position = broker.state.positions.get(s)
+            amount = -(position.quantity if position else Decimal(0)) * mark * rate
+            identity = str(event_index)
+            symbol_pnl[s] += amount
+            snapshot("before_funding", symbol=s, amount=float(amount))
+            broker.apply_funding(FundingEvent("offline-replay", identity, s, "USDT", "FUNDING_FEE",
+                                      amount, now, "offline", f"funding:{identity}"))
+            snapshot("funding", symbol=s, amount=float(amount))
+            if lifecycle and broker.read_account().assets[0].available < 0:
+                termination = "default_with_liability"
+                snapshot("default", reason="negative_available_after_settlement")
+            event_index += 1
+    for i in indices:
+        timestamp = grid[i]
+        settle_until(timestamp)
+        now = timestamp.to_pydatetime()
+        # Decimal account work occurs only on scheduled execution/funding days.
+        if lifecycle or observer or i in schedule or i == indices[-1]:
+            allowance = {s: _d(arrays[s][i-1, 4] if i else 0) * _d(participation) * _d(fill_ratio) for s in symbols}
+            for s in symbols:
+                broker.set_quote(Quote(s, _d(arrays[s][i, 0]), now))
+        if lifecycle:
+            state = snapshot("before_open_policy")
+            if not termination and broker.state.positions:
+                breach = state["available"] < 0
+                trigger = (state["available"] <= .1*capital or state["gross"] > state["equity"])
+                reducing = reducing or (lifecycle == "BH-B" and trigger)
+                if reducing and state["available"] >= .2*capital and state["gross"] <= state["equity"]:
+                    reducing = False
+                if breach:
+                    termination = "default_with_liability"
+                    snapshot("default", reason="negative_available_after_settlement")
+                elif (lifecycle == "BH-A" and state["available"] <= 0) or (lifecycle == "BH-B" and trigger):
+                    exiting = lifecycle == "BH-A"
+                    snapshot("trigger", reason="collateral_termination" if exiting else "buffer_reduction")
+                if exiting or reducing:
+                    for s in symbols:
+                        position = broker.state.positions.get(s)
+                        if position is None:
+                            continue
+                        available = broker.read_account().assets[0].available
+                        gross = sum((p.quantity*p.mark_price for p in broker.state.positions.values()), Decimal(0))
+                        price = _d(arrays[s][i, 0])
+                        needed = max(Decimal(0), _d(.2*capital)-available, gross-equity())
+                        quantity = position.quantity if exiting else min(position.quantity, needed/(price*(1-_d(fee_rate))))
+                        # Round upward so the paid reduction reaches its declared buffer.
+                        quantity = min(position.quantity, (quantity/rule[s]["stepSize"]).to_integral_value(rounding=ROUND_UP)*rule[s]["stepSize"])
+                        allowance[s] -= execute(s, quantity, Side.SELL, price, allowance[s], "collateral_exit" if exiting else "buffer_reduction")
+        if i in schedule and not termination and not exiting:
+            budget = equity()
+            targets = {s: budget * _d(weight) / _d(arrays[s][i, 0]) for s, weight in zip(symbols, schedule[i])}
+            for side in (Side.SELL, Side.BUY):
+                for s in symbols:
+                    held = broker.state.positions[s].quantity if s in broker.state.positions else Decimal(0)
+                    delta = targets[s] - held
+                    if (delta < 0 and side == Side.SELL) or (delta > 0 and side == Side.BUY):
+                        prior_volume = arrays[s][i-1, 4] if i else 0
+                        participation_demands.append(float(abs(delta)) / prior_volume if prior_volume else float('inf'))
+                        allowance[s] -= execute(s, abs(delta), side, _d(arrays[s][i, 0]), allowance[s], "target")
+        if observer or lifecycle:
+            snapshot("open")
+        # Daily reporting uses floats; no per-bar broker snapshots or Decimal marks.
+        is_last = i == indices[-1]
+        if lifecycle:
+            close_time = timestamp + bar_duration
+            settle_until(close_time, inclusive=is_last)
+        if is_last:
+            if lifecycle:
+                now = terminal_time.to_pydatetime()
+            for s in symbols:
+                broker.set_quote(Quote(s, _d(arrays[s][i, 3]), now))
+            for s in symbols:
+                if s in broker.state.positions and termination != "default_with_liability":
+                    execute(s, broker.state.positions[s].quantity, Side.SELL,
+                            _d(arrays[s][i, 3]), allowance[s], "final_liquidation")
+        if is_last or grid[i+1].date() != timestamp.date():
+            cash = float(broker.state.cash["USDT"])
+            gross = sum(float(p.quantity) * arrays[s][i, 3] for s, p in broker.state.positions.items())
+            nav = cash + sum(float(p.quantity) * (arrays[s][i, 3] - float(p.entry_price)) for s, p in broker.state.positions.items())
+            daily.append({"timestamp": timestamp, "equity": nav, "cash": cash,
+                          "gross": gross / nav if nav else np.nan, "fees": float(fees),
+                          "funding": float(broker.state.funding.get("USDT", 0))})
+    daily = pd.DataFrame(daily).set_index("timestamp")
+    daily["return"] = daily.equity.pct_change()
+    daily.iloc[0, daily.columns.get_loc("return")] = daily.equity.iloc[0] / capital - 1
+    if lifecycle:
+        daily.loc[daily.equity.shift(1).le(0), "return"] = np.nan
+        daily["investable_return"] = daily.equity.gt(0) & daily.equity.shift(1, fill_value=capital).gt(0)
+        defaults = [pd.Timestamp(row["timestamp"]) for row in snapshots if row["phase"] == "default"]
+        default_time = min(defaults) if defaults else None
+        daily["valuation_only"] = False
+        if default_time is not None:
+            boundaries = daily.index + bar_duration
+            default_included = (boundaries > default_time) | ((boundaries == default_time) & (boundaries == terminal_time))
+            daily.loc[default_included, "investable_return"] = False
+            daily.loc[default_included, "valuation_only"] = True
+        daily["valuation_return"] = daily["return"]
+        daily.loc[~daily.investable_return, "return"] = np.nan
+    residuals = {s: float(p.quantity) for s, p in broker.state.positions.items()}
+    max_demand = max(participation_demands, default=0.)
+    capacity = capital * participation / max_demand if max_demand > 0 and np.isfinite(max_demand) else None
+    terminal = snapshot("terminal", termination=termination or ("paid_orderly_exit" if not residuals else "residual_inventory"),
+        account_status="terminated_residual_obligation_valuation_only" if termination == "default_with_liability" else "active_or_paid_exit",
+        default_timestamp=str(default_time) if lifecycle and default_time is not None else None)
+    return {"snapshots": snapshots, "terminal": terminal, "daily": daily, "fills": pd.DataFrame(fills, columns=["timestamp", "symbol", "side", "quantity", "price", "reference_price", "slippage_usdt", "fee", "reason", "unfilled"]), "audit": audit,
+            "capacity_usdt": capacity, "max_participation": max_demand if np.isfinite(max_demand) else None,
+            "symbol_fees": symbol_fees,
+            "attribution": {s: float(symbol_pnl[s] + (broker.state.positions[s].quantity *
+                (_d(arrays[s][indices[-1],3])-broker.state.positions[s].entry_price)
+                if s in broker.state.positions else Decimal(0))) for s in symbols},
+            "residuals": residuals, "metrics": {"total_return": daily.equity.iloc[-1] / capital - 1,
+            "fees": float(fees), "funding": float(broker.state.funding.get("USDT", 0)),
+            "fully_liquidated": not residuals}}

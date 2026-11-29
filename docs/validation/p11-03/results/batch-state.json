@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "commit": "047c60eb2c5d397a86d7b5618308cce4e00f13ef",
+  "provenance": {
+    "commit": "047c60eb2c5d397a86d7b5618308cce4e00f13ef"
+  },
+  "remote": false,
+  "outcomes": [
+    {
+      "id": "historical-campaign",
+      "state": "SUCCEEDED",
+      "selection": {
+        "device": "cpu",
+        "compute_device": "cpu",
+        "reason": "explicit CPU placement; no fallback",
+        "estimated_seconds": null,
+        "estimated_cost_cu": null,
+        "estimated_host_bytes": 617603072,
+        "estimated_gpu_bytes": 0,
+        "evidence": [
+          {
+            "memory_basis": "hourly panel, targets and Paper audit",
+            "history_rows": 26280,
+            "assets": 3
+          }
+        ]
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 148.4526280000573
+    }
+  ],
+  "state": "SUCCEEDED",
+  "elapsed_seconds": 148.4636953000445,
+  "estimated_execution_cu": 0.0
+}

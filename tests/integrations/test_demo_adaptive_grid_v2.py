@@ -117,7 +117,8 @@ def package_strategy(tmp_path, strategy):
         'class Strategy(AdaptiveGridV2):\n'
         '    def __init__(self):\n'
         '        super().__init__(decode(json.loads(' + repr(dumps(strategy.deployment)) + ')), '
-        'decode(json.loads(' + repr(dumps(asdict(strategy.spec))) + ')))\n', encoding='utf-8')
+        'decode(json.loads(' + repr(dumps(asdict(strategy.spec))) + ')), '
+        'lifecycle=' + repr(strategy.lifecycle) + ')\n', encoding='utf-8')
     declaration = asdict(strategy.spec)
     requirements = {key: declaration[key] for key in ('data', 'schedule', 'state', 'capital', 'execution')}
     requirements['capital'] = dict(requirements['capital'], requested='7')

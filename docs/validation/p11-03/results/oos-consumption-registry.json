@@ -1,0 +1,56 @@
+{
+  "entries": [
+    {
+      "bars_sha256": "f1ccf8513d7f39e4512b968136af1ef242ff3a1a492ca42843adaa4cd576a3e5",
+      "completed_at_utc": "2026-11-29T11:21:08.283295+00:00",
+      "declared_oos_eligibility": "HISTORICAL_REUSE_PSEUDO_OOS",
+      "effective_oos_eligibility": "HISTORICAL_REUSE_PSEUDO_OOS",
+      "funding_sha256": "f1ccf8513d7f39e4512b968136af1ef242ff3a1a492ca42843adaa4cd576a3e5",
+      "market": "BINANCE_USDM",
+      "promoted": false,
+      "reserved_at_utc": "2026-11-29T11:18:42.922453+00:00",
+      "source_kind": "REAL_CANDIDATE",
+      "status": "COMPLETED",
+      "study_id": "p11-03",
+      "symbol": "BTCUSDT",
+      "test_end": "2026-10-29T00:00:00+00:00",
+      "test_start": "2025-03-08T00:00:00+00:00",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "bars_sha256": "f1ccf8513d7f39e4512b968136af1ef242ff3a1a492ca42843adaa4cd576a3e5",
+      "completed_at_utc": "2026-11-29T11:21:08.290653+00:00",
+      "declared_oos_eligibility": "HISTORICAL_REUSE_PSEUDO_OOS",
+      "effective_oos_eligibility": "HISTORICAL_REUSE_PSEUDO_OOS",
+      "funding_sha256": "f1ccf8513d7f39e4512b968136af1ef242ff3a1a492ca42843adaa4cd576a3e5",
+      "market": "BINANCE_USDM",
+      "promoted": false,
+      "reserved_at_utc": "2026-11-29T11:18:42.935211+00:00",
+      "source_kind": "REAL_CANDIDATE",
+      "status": "COMPLETED",
+      "study_id": "p11-03",
+      "symbol": "ETHUSDT",
+      "test_end": "2026-10-29T00:00:00+00:00",
+      "test_start": "2025-03-08T00:00:00+00:00",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "bars_sha256": "f1ccf8513d7f39e4512b968136af1ef242ff3a1a492ca42843adaa4cd576a3e5",
+      "completed_at_utc": "2026-11-29T11:21:08.297564+00:00",
+      "declared_oos_eligibility": "HISTORICAL_REUSE_PSEUDO_OOS",
+      "effective_oos_eligibility": "HISTORICAL_REUSE_PSEUDO_OOS",
+      "funding_sha256": "f1ccf8513d7f39e4512b968136af1ef242ff3a1a492ca42843adaa4cd576a3e5",
+      "market": "BINANCE_USDM",
+      "promoted": false,
+      "reserved_at_utc": "2026-11-29T11:18:42.947854+00:00",
+      "source_kind": "REAL_CANDIDATE",
+      "status": "COMPLETED",
+      "study_id": "p11-03",
+      "symbol": "SOLUSDT",
+      "test_end": "2026-10-29T00:00:00+00:00",
+      "test_start": "2025-03-08T00:00:00+00:00",
+      "verdict": "INCONCLUSIVE"
+    }
+  ],
+  "schema": "FACTORLAB_OOS_CONSUMPTION_REGISTRY_V1"
+}
