@@ -47,8 +47,14 @@ one B2 compatibility regression: root-only setup removed nested sibling absolute
 imports. Both the private root and nested module directory are now installed
 before private initializers/imports; ordinary and namespace nested packages cover
 both approved root and sibling helpers with fresh-worker isolation. The focused
-runtime/package rerun passes 45 tests in 34.96 seconds. Final correction review
-and latest-head trusted CI remain pending.
+runtime/package rerun passes 45 tests in 34.96 seconds. Independent review of correction HEAD
+`c623f3dc9939db41be7f655ec60421260ba64412` is complete with no outstanding
+findings; all five candidates rebuilt against it pass execution and qualification.
+Trusted CI is blocked during dependency installation: unconstrained supplier
+resolution selects an lxml source archive and Windows lacks libxml2 headers.
+Supplier requirements now match the existing full lock's `lxml==6.1.3`, which
+provides Python 3.13/3.14 Windows wheels. New-head CI must validate this dependency
+correction; no tests or merge requirements are bypassed.
 
 Private-source root setup precedes private initializers and nested imports.
 Full-close restoration requires an explicit zero target and grouped adjusted
