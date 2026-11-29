@@ -59,6 +59,24 @@ reference history is bounded at 16,384 observations. The benchmark is supplied u
 its declared identity, independently of executable assets. A declared warmup is not
 proof of equivalence to the complete historical prefix.
 
+## Production data providers
+
+For Alpaca read-only references, declare `reference_source=ALPACA:<history feed>`
+with the exact configured historical feed. Daily references support
+`price_basis=yahoo_ratio` through the existing `prepare_history` raw/all acquisition
+path; intraday references require raw prices. Reference payloads preserve raw
+OHLCV, `adjusted_*`, `adjust_ratio`, `adjustment_basis`, `adjusted_source`,
+`adjusted_feed`, and `adjustment`. Observation time is the later raw/adjusted arrival
+time, and both bars must be complete and end at the required official session.
+Reference assets remain outside the tradable symbol declaration.
+
+Other reference sources continue through an injected `reference_provider`, including
+`DataHubReferences`. The benchmark remains independent through `benchmark_provider`
+or the existing `benchmark_source` configuration. Supply the original total-return
+series with its exact identity and provenance; an ETF or price index is not a
+replacement. Deployment requires historical-feed authorization, official asset
+mapping, and a configured benchmark source covering the requested sessions.
+
 ## Callable and event contract
 
 The private callable has the following interface:
@@ -84,11 +102,18 @@ retains missing values. Observation knowledge times must be causal. Context cont
 - `factors` keyed by official trading symbol, using adjusted/raw price ratios;
 - `benchmark[benchmark_series]` with exact `series_id` and dated observation history.
 
-Allocation projections supply `cash`, signed instance-owned `positions`, and
-`margin_call`. Cash includes the instance's financing economics; it is not account
-buying power or another instance's capital. The adapter derives previous-close NAV
-from those quantities and adjusted prices. It initializes peak from actual NAV,
-then carries forward the high-water mark and callable state.
+Allocation projections supply `cash`, signed instance-owned `positions`,
+`margin_call`, and `nav_adjustment`. Cash retains settled instance economics; it is
+not account buying power or another instance's capital. `nav_adjustment` is the
+signed value of outstanding simulated financing obligations at the account
+observation time, using the existing economic-charge journal. It affects research
+NAV but never increases spendable cash. A matching broker settlement replaces the
+simulated obligation and flows through cash, rather than being charged twice.
+The adapter derives previous-close NAV from cash, this adjustment and adjusted
+position values. It initializes peak from actual NAV, then carries forward the
+high-water mark and callable state. `margin_call` is true when official account
+equity is below official maintenance margin; missing required broker facts block
+the event.
 
 The host schedules every session open so a margin-call signal is not suppressed by
 a weekly-only host schedule. The callable retains responsibility for its original

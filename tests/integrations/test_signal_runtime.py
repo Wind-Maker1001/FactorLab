@@ -23,7 +23,7 @@ def fixture():
     bars = [observation(day, adjusted_close=10, adjusted_volume=1000, adjusted_open=9) for day in days]
     envelope = dict(history={'closed_bar': bars})
     event = dict(event_time='2025-01-06T14:30:00Z', symbols={'NEW': envelope},
-        references={'REF': envelope}, allocation=dict(cash='10', positions={'NEW': '2'}, margin_call=False),
+        references={'REF': envelope}, allocation=dict(cash='10', positions={'NEW': '2'}, margin_call=False, nav_adjustment='0'),
         context=dict(execution_session='2025-01-06', coverage_start='2025-01-02', coverage_end='2025-01-06',
             calendar=[dict(date=day, open='09:30', close='16:00') for day in [*days, '2025-01-06']],
             factors={'NEW': '0.5'}, benchmark={'SYNTHETIC_TOTAL_RETURN': dict(
@@ -31,8 +31,10 @@ def fixture():
     return runtime, event
 
 
-def test_original_order_amounts_are_not_recomputed_from_weights(monkeypatch):
+@pytest.mark.parametrize('adjustment', ['0', '-3.5'])
+def test_original_order_amounts_are_not_recomputed_from_weights(monkeypatch, adjustment):
     runtime, event = fixture()
+    event['allocation']['nav_adjustment'] = adjustment
     seen = {}
     def signal(version, branch, close, volume, opening, benchmark, holdings, nav, state, signal_date, execution_date):
         seen.update(holdings=holdings, nav=nav, peak=state['peak'])
@@ -41,7 +43,9 @@ def test_original_order_amounts_are_not_recomputed_from_weights(monkeypatch):
             market_state={}, signal_time=signal_date.isoformat(), execution_time=execution_date.isoformat())
     monkeypatch.setattr(runtime, '_signal', lambda: signal)
     result = runtime.decide(event, {})
-    assert seen == dict(holdings={'OLD': 4.0}, nav=50.0, peak=50.0)
+    expected_nav = float(Decimal(50) + Decimal(adjustment))
+    assert seen == dict(holdings={'OLD': 4.0}, nav=expected_nav, peak=expected_nav)
+    assert event['allocation']['cash'] == '10'
     assert result.targets == {'NEW': Decimal('-0.625')}
     assert result.state['checkpoint']['week'] == [2025, 2]
     result.validate(runtime.describe())
@@ -62,6 +66,23 @@ def test_nondecision_and_checkpoint_resume(monkeypatch):
     assert result.targets == {}
     assert result.state['last_signal']['target_weights'] is None
     assert result.state['checkpoint']['peak'] == 65
+
+
+@pytest.mark.parametrize('cash,position', [('20', '0'), ('10', '2'), ('10000', '2000')])
+def test_capital_and_forced_margin_state_are_instance_inputs(monkeypatch, cash, position):
+    runtime, event = fixture()
+    event['allocation'].update(cash=cash, positions={'NEW': position}, margin_call=True)
+    expected_nav = float(Decimal(cash) + Decimal(position) / Decimal('.5') * 10)
+    def signal(*args):
+        assert args[7] == expected_nav
+        assert args[8]['peak'] == expected_nav
+        assert args[8]['margin_call'] is True
+        return dict(target_weights={'OLD': 0, 'READ': 0}, orders=[], state=args[8], market_state={},
+                    signal_time=args[9].isoformat(), execution_time=args[10].isoformat())
+    monkeypatch.setattr(runtime, '_signal', lambda: signal)
+    decision = runtime.decide(event, {})
+    assert decision.state['checkpoint']['peak'] == expected_nav
+    assert decision.state['last_signal']['target_weights'] == {'OLD': 0, 'READ': 0}
 
 
 def test_noncausal_input_is_rejected_before_private_code(monkeypatch):

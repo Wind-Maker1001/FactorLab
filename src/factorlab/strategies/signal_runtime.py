@@ -44,7 +44,7 @@ class ResearchSignalStrategy:
                     historical_observations=False, adjustment_basis='yahoo_ratio',
                     benchmark_series=cfg['benchmark_series'], references=references,
                     allow_partial_symbol_history=[mapping[s] for s in cfg.get('partial_history_symbols', [])],
-                    allocation_fields=['cash', 'positions', 'margin_call'])
+                    allocation_fields=['cash', 'positions', 'margin_call', 'nav_adjustment'])
         if 'feed' in cfg:
             data['feed'] = cfg['feed']
         return StrategySpecV2(
@@ -124,7 +124,7 @@ class ResearchSignalStrategy:
             raise ValueError('allocation contains positions outside declared trading pool')
         holdings = {s: float(Decimal(str(positions.get(mapping[s], 0))) / factors[s])
                     for s in cfg['trade_symbols']}
-        nav = Decimal(str(allocation['cash'])) + sum(
+        nav = Decimal(str(allocation['cash'])) + Decimal(str(allocation['nav_adjustment'])) + sum(
             Decimal(str(holdings[s])) * Decimal(str(close.at[signal_date, s]))
             for s in cfg['trade_symbols'] if holdings[s] != 0)
         checkpoint = dict(state.get('checkpoint', {}))

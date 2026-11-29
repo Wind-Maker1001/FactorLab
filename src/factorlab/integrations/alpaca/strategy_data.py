@@ -109,7 +109,8 @@ class StrategyData:
                     source = 'ALPACA:' + getattr(service, 'history_client', service.client).feed
                     interval = request.get('interval_seconds')
                     if (kind != 'closed_bar' or request['source'] != source
-                            or request['price_basis'] != 'raw'
+                            or request['price_basis'] not in {'raw', 'yahoo_ratio'}
+                            or request['price_basis'] == 'yahoo_ratio' and interval != 86400
                             or interval != 86400 and (not 60 <= interval <= 3600 or interval % 60)):
                         raise ReferenceUnavailable('unavailable Alpaca reference series: ' + symbol + '/' + kind)
                 elif self.reference_provider is None or not self.reference_provider.supports(symbol, kind, request):
@@ -144,11 +145,34 @@ class StrategyData:
                     minute_interval = None if interval == 86400 else interval
                     expected = _bar_window(calendar, window.signal_cutoff, minute_interval, limit)
                     instrument = self.assets.reference_instrument(symbol)
-                    rows = self._bars(service, instrument, expected, minute_interval, limit)
+                    if request['price_basis'] == 'yahoo_ratio':
+                        if len(expected) != limit:
+                            raise PreparationIncomplete('INSUFFICIENT_REFERENCE_CALENDAR:' + symbol)
+                        frames, _ = self._adjusted_daily_frames(
+                            service, [instrument], expected.index, window=window,
+                            adjustment_basis='yahoo_ratio', partial_symbols=set(),
+                        )
+                        frame = frames[symbol]
+                        if list(frame.closed_at) != list(expected):
+                            raise PreparationIncomplete('INCOMPLETE_HISTORY:' + symbol)
+                        rows = frame.to_dict('records')
+                    else:
+                        rows = self._bars(service, instrument, expected, minute_interval, limit)
                     observations = []
                     for row in rows:
                         observation = _observation(row)
-                        observation['payload'].update(price_basis=row['adjustment'], interval_seconds=interval)
+                        observation['payload'].update(price_basis=request['price_basis'], interval_seconds=interval)
+                        if request['price_basis'] == 'yahoo_ratio':
+                            observation['observed_at'] = max(
+                                observation['observed_at'],
+                                pd.Timestamp(row['adjusted_bar_received_at']).to_pydatetime(),
+                            )
+                            observation['payload'].update(
+                                adjustment_basis='yahoo_ratio',
+                                adjusted_source=row['adjusted_bar_source'],
+                                adjusted_feed=row['adjusted_bar_feed'],
+                                adjustment=row['adjusted_bar_adjustment'],
+                            )
                         observations.append(observation)
                 else:
                     if kind == 'closed_bar':
