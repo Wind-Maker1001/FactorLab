@@ -40,8 +40,9 @@ def admission_task(task, input_root):
     params = task['parameters']
     if task['entry'] == 'multi_mechanism':
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
-        normalized = dict(params, history_rows=definition['data_shape']['rows'],
-                          assets=definition['data_shape']['assets'])
+        panel = definition.get('original', definition)
+        normalized = dict(params, history_rows=panel['data_shape']['rows'],
+                          assets=panel['data_shape']['assets'])
     elif task['entry'] == 'static_grid':
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
         normalized = {'paths': 100000, 'batch_size': 4096, 'seed': 1729}

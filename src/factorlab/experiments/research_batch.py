@@ -65,10 +65,26 @@ def execute_task(task, device, output, input_root, commit):
     params = task['parameters']
     started = monotonic()
     if task['entry'] == 'multi_mechanism':
-        from factorlab.research.multi_mechanism import run_registered
-        report = run_registered(input_path(input_root, task['inputs']['definition']),
-            input_path(input_root, task['inputs']['data']), output,
-            stage=params['stage'], device=device, commit=commit)
+        definition_path = input_path(input_root, task['inputs']['definition'])
+        data_path = input_path(input_root, task['inputs']['data'])
+        if params['stage'] == 'history':
+            from factorlab.research.multi_mechanism import run_registered
+            report = run_registered(definition_path, data_path, output,
+                stage=params['stage'], device=device, commit=commit)
+        elif params['stage'] == 'overlay_ablation':
+            if device != 'cpu':
+                raise ValueError('Overlay Paper execution is CPU-only')
+            definition = json.loads(definition_path.read_text(encoding='utf-8'))
+            if definition['code_commit'] != commit:
+                raise ValueError('Overlay freeze differs from installed source commit')
+            from factorlab.research.multi_mechanism_overlay import run
+            run(definition_path, data_path, output)
+            report = json.loads((output/'report.json').read_text(encoding='utf-8'))
+        else:
+            if device != 'cpu':
+                raise ValueError('BH lifecycle Paper execution is CPU-only')
+            from factorlab.research.multi_mechanism_bh import run_study
+            report = run_study(definition_path, data_path, output, commit)
     elif task['entry'] in ('gbm', 'bootstrap'):
         cell = dict(model='gbm' if task['entry'] == 'gbm' else 'moving_block_bootstrap',
                     assets=params.get('assets', 1))

@@ -1,0 +1,11 @@
+{
+  "study_id": "p11-03-f02-bh-lifecycle",
+  "benchmarks": {
+    "BH-A": {"initial_gross": 1.0, "policy": "fixed_holdings_until_collateral_termination; paid_orderly_exit_when_admissible_otherwise_default_with_liability"},
+    "BH-B": {"initial_gross": 0.8, "trigger_available_fraction_initial_capital": 0.1, "target_available_fraction_initial_capital": 0.2, "gross_limit": 1.0, "rebuys": false}
+  },
+  "cash_injections": false,
+  "funding": "settlement_before_exact_tie_fill; through_true_final_close",
+  "default": "account_terminated_no_further_trading; unresolved_residual_contracts_remain_liabilities; subsequent_marks_and_funding_are_obligation_valuation_only_not_operating_account_returns; investable_returns_undefined_from_default",
+  "execution": "existing_replay_and_PaperBroker; paid_partial_fills; prior_bar_volume_shared_with_terminal_exit"
+}

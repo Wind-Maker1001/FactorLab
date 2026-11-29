@@ -93,8 +93,9 @@ def validate_manifest(manifest, root=None):
             for key in ('first_seed_only', 'statistics'):
                 if key in params and type(params[key]) is not bool:
                     raise ValueError(key + ' must be boolean')
-        if task['entry'] == 'multi_mechanism' and params.get('stage') != 'history':
-            raise ValueError('multi_mechanism requires history stage; use registered MC entries for accelerator risk')
+        if task['entry'] == 'multi_mechanism' and params.get('stage') not in {
+                'history', 'overlay_ablation', 'bh_lifecycle'}:
+            raise ValueError('Unregistered multi_mechanism stage; use registered MC entries for accelerator risk')
         inputs = task['inputs']
         if not isinstance(inputs, dict):
             raise ValueError('Inputs must be a named mapping')
