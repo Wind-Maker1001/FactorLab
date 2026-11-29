@@ -15,6 +15,36 @@ TRANSITION = json.loads(TRANSITION_FILE.read_text())
 PAIRS = TRANSITION['source_pairs']
 
 
+@pytest.mark.parametrize('manifest_path,replacement_revision', [
+    (migration.TRANSITION_FILE, 'a90e00dec582966804c53104694b744008850c59'),
+    (migration.REVIEW_FIX_TRANSITION_FILE, '97d029a419105203141c6b3a385ff03f28ae52ff'),
+])
+def test_p11_transitions_bind_historical_source_endpoints(manifest_path, replacement_revision):
+    import ast
+    import hashlib
+    from pathlib import Path
+    import subprocess
+    from factorlab.strategies.runtime_migration import _PROBE
+
+    transition = json.loads(manifest_path.read_text())
+    root = Path(__file__).resolve().parents[2]
+    node = next(node for node in ast.parse(_PROBE).body
+        if isinstance(node, ast.FunctionDef) and node.name == 'ast_identity')
+    namespace = dict(ast=ast, json=json, sha256=hashlib.sha256)
+    exec(compile(ast.Module(body=[node], type_ignores=[]), '<identity>', 'exec'), namespace)
+    for name, pair in transition['source_pairs'].items():
+        path = 'src/' + name.replace('.', '/') + '.py'
+        for side, revision in [('previous', transition['qualification']['previous_revision']),
+                               ('replacement', replacement_revision)]:
+            result = subprocess.run(['git', 'show', revision + ':' + path], cwd=root,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if pair[side] is None:
+                assert result.returncode != 0
+            else:
+                assert result.returncode == 0, result.stderr.decode()
+                assert namespace['ast_identity'](ast.parse(result.stdout)) == pair[side], (name, side)
+
+
 @pytest.fixture
 def probes():
     manifest = dict(package_id=PACKAGES['V69_CAUSAL'])

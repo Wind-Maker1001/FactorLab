@@ -1,0 +1,43 @@
+{
+  "source_revision": "4280116ae7fabfa4db28d515a5c19afddfe4cb1e",
+  "source_directory": "/opt/factorlab/releases/p11-01-binance-funding-clock/source/src",
+  "state_root": "/var/lib/factorlab-demo/execute-state-reset-20261128",
+  "service": "factorlab-demo-execute.service",
+  "stop_completed_at": "2026-11-29T12:32:20Z",
+  "start_completed_at": "2026-11-29T12:32:22Z",
+  "recovered_at": "2026-11-29T12:32:34.234118+00:00",
+  "heartbeat_at": 1795955601.7717688,
+  "pid": 1859921,
+  "status": "RUNNING",
+  "account_recovered": true,
+  "unknown_count": 0,
+  "last_exception": null,
+  "requests": {"GET": 185, "POST": 0, "DELETE": 0},
+  "positions": [],
+  "open_orders": [],
+  "instance_runtime": {
+    "p10-12-binance-one-reset-20261128": {"state": "RUNNING", "package_id": "787db486baf260790b5db1c8c434a39a6731dcabbe31ca0029a17f35a8225464"},
+    "p10-12-binance-two-reset-20261128": {"state": "RUNNING", "package_id": "d0f0a500d328167578bf3d6b0f58e45c986d954fa21d6f5db80aa4205df4d876"}
+  },
+  "funding_settlement_observations": {
+    "DOGEUSDT": {"count": 500, "first": "2026-06-14T16:00:00+00:00", "last": "2026-11-29T08:00:00+00:00"}
+  },
+  "research_observation": {
+    "observed_at": "2026-11-29T12:33:19.775525+00:00",
+    "baseline_observed_at": "2026-11-29T12:20:55.057009+00:00",
+    "reconciled": true,
+    "incomplete_instances": [],
+    "risk_missing": ["rolling_loss"],
+    "wallet": "4999.99065091",
+    "allocated": "20",
+    "wallet_reconciliation_residual": "0E-8",
+    "unrealized_reconciliation_residual": "0E-8",
+    "funding_instance_nav": "9.99097220",
+    "volatility_instance_nav": "9.99967871",
+    "research_submitted_orders": 0,
+    "research_orders_with_fills": 0
+  },
+  "runtime_qualification": "EXACT_FUNDING_CLOCK_INTEGER_MILLISECONDS",
+  "natural_execution": "WAITING_NEXT_NATURAL_HOURLY_BAR",
+  "financial_evidence": "INSUFFICIENT"
+}

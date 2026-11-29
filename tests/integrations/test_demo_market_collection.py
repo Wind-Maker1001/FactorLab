@@ -8,6 +8,33 @@ from factorlab.integrations.binance_futures_trading.demo_market_feed import Feed
 from test_binance_demo_network import wired
 
 
+def test_funding_accepts_projected_clock_fractional_milliseconds():
+    from types import SimpleNamespace
+    from decimal import Decimal
+    from factorlab.integrations.binance_futures_trading.demo_market_collection import DemoSymbolCollections
+    from factorlab.integrations.binance_futures_trading.demo_market_feed import timestamp
+
+    class FundingReader:
+        def request(self, method, path, params, *, signed):
+            assert method == 'GET' and not signed
+            if path.endswith('/fundingRate'):
+                return [dict(symbol='DOGEUSDT', fundingTime=1000,
+                    fundingRate='0.0001', markPrice='0.05')]
+            assert path.endswith('/premiumIndex')
+            return dict(symbol='DOGEUSDT', time=2000, nextFundingTime=3000,
+                lastFundingRate='0.0002', markPrice='0.05')
+
+        def demo_time(self, *, min_valid_seconds):
+            assert min_valid_seconds == 5
+            return SimpleNamespace(upper_ms=2000.75)
+
+    observations = DemoSymbolCollections._read_funding(FundingReader(),
+        'DOGEUSDT', None, {'funding_settlement', 'funding_forecast'}, 1000)
+    assert [value['kind'] for value in observations] == ['funding_settlement', 'funding_forecast']
+    assert all(value['observed_at'] == timestamp(2000) for value in observations)
+    assert observations[0]['payload']['funding_rate'] == Decimal('0.0001')
+
+
 class Reader:
     timeout = 1
 
