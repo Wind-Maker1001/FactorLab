@@ -64,7 +64,7 @@ Extended历史准入断言改为真实历史端点：QUOTE_PAIR使用dcff4f47726
 
 Codex P2已在原F08生命周期复现：平稳100历史后轮换至150，新代sequence=0漏计当前已完成close。修复仅在波动率轮换分支将当前闭合close放入新代预热尾部，复用原有截断；资金费参数不变。回归覆盖极端波动阻止BUY、正常波动合法订单、三代连续轮换、检查点恢复及旧确认不重复消费close。
 
-现场初查PID1859921、账户恢复、UNKNOWN0、零持仓；XRP已有自然BUY挂单di83008dba175458491ec25016f87af8（filled0），因此现役部署受该策略计算缺陷影响。13:00之后研究财务投影不完整，不能把停留在13:00的完整报告当作最新风险。原资本账本与初始化授权收据核实：共享资本20 USDT、实例各10 USDT、DOGE/XRP标的限额各7 USDT，订单限额7 USDT、每分钟20单、报价最大年龄5秒；收据中的原控制器account_budget为27 USDT，不替代公共资本20 USDT预算。两实例账本持仓均0。TODO: 以新StrategyPackage合法替换现役包并记录最终边界；不得以runtime兼容准入放行此经济变化。完整可信CI、Codex复审及部署证据尚待本轮完成。
+现场初查PID1859921、账户恢复、UNKNOWN0、零持仓；XRP已有自然BUY挂单di83008dba175458491ec25016f87af8（filled0），因此现役部署受该策略计算缺陷影响。13:00之后研究财务投影不完整，不能把停留在13:00的完整报告当作最新风险。原资本账本与初始化授权收据核实：共享资本20 USDT、实例各10 USDT、DOGE/XRP标的限额各7 USDT，订单限额7 USDT、每分钟20单、报价最大年龄5秒；收据中的原控制器account_budget为27 USDT，不替代公共资本20 USDT预算。两实例账本持仓均0。TODO: 以新StrategyPackage合法替换现役包并记录最终边界；不得以runtime兼容准入放行此经济变化。修复提交c5a54b279b7f3cc73391c36287404327797ed5cd已推送并回复Codex原线程、请求复审。主机上保持原strategy.py与全部参数重建的资金费包472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0、波动率包9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d均通过原隔离加载器，migration仍为wait_flat，未授资或发单；完整定向组合回归222项通过（1219.06秒）。14:01:35 UTC请求停止，14:01:42停止完成并启动修复进程PID1891407；原替换请求5/6已使两新包成为active，旧包保留previous，未执行经济runtime兼容准入。原XRP自然BUY于14:01:57.888 UTC由原控制器撤单，累计成交0；修复进程POST=0、DELETE=1。启动行情短暂不可用发生于14:02:15.628560，14:02:25.686825恢复，健康RUNNING、account_recovered=true、两实例RUNNING、UNKNOWN0、官方零持仓/挂单。该恢复时间已交付P11-04作为新连续运行边界。14:02:00.461560经济投影完整，钱包4999.99065091 USDT，钱包及未实现损益残差0；rolling_loss继续因历史窗口不足保留null。新包实例研究基线从该观测建立，账户研究基线仍保留12:20:55，旧包自然挂单记录不计作新包提交。历史last_exception保留MARKET_COLLECTION_UNAVAILABLE，当前reason=null。完整可信CI及Codex复审尚待终态。
 
 ## 当前结论
 
