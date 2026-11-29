@@ -385,7 +385,7 @@ class FinancingLifecycle:
         for at, _, _, kind, event in sorted(timeline, key=lambda item: item[:3]):
             if at < state['at'] or at > following['at']:
                 return [(previous, following)]
-            if at > state['at']:
+            if kind != 'execution' and at > state['at']:
                 boundary = dict(state, at=at)
                 segments.append((deepcopy(state), boundary))
                 state = deepcopy(boundary)

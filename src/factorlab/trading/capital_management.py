@@ -325,9 +325,12 @@ class CapitalManagement:
                     withdrawal = min(withdrawal, s.capital.cash - reserved + min(ZERO, s.funding))
                 withdrawable = ZERO if owner in pending and pending[owner] is None else max(ZERO, withdrawal)
                 unavailable = max(ZERO, s.wallet - withdrawable)
+            nav = (s.nav if derivatives else s.wallet + exact_sum(
+                quantity * marks[symbol] for symbol, quantity in store.holdings(account_id, owner).items()
+                if quantity)) if s.nav is not None else None
             strategies.append(StrategyCapital(owner, bindings[owner], s.capital.allocation_id,
                 base['capital'], s.capital.capital, cash_in, cash_out, s.wallet, reserved,
-                s.occupied, exit_fee, withdrawable, unavailable, s.nav - liabilities[owner] if s.nav is not None else None, s.realized_pnl,
+                s.occupied, exit_fee, withdrawable, unavailable, nav - liabilities[owner] if nav is not None else None, s.realized_pnl,
                 s.unrealized_pnl, s.fees, s.funding, s.corporate_cash_flow, retired, owner in pending))
         unallocated = risk.budget - risk.allocated
         allocatable = (max(ZERO, min(unallocated, pool_cash, wallet_room, equity - risk.allocated))

@@ -122,6 +122,46 @@ def test_unpaid_economic_charge_preserves_cash_but_reserves_withdrawal(tmp_path)
         assert settled.reserved == 0
 
 
+@pytest.mark.parametrize('with_plan', [False, True])
+def test_empty_quantity_plan_counts_simulated_borrow_once_in_capital_performance(tmp_path, with_plan):
+    from factorlab.trading.equity_financing import EconomicCharges
+
+    path = tmp_path / 'empty-plan-borrow.db'
+    funded(path)
+    with closing(PortfolioStore(path)) as store:
+        executor = open_executor(store)
+        if with_plan:
+            executor.create(account_id='paper', strategy_id='A', strategy_version='1',
+                trading_session='session', weights={}, owned_symbols=('AAPL',), now=NOW,
+                quantity_deltas={})
+        EconomicCharges(store).record(account_id='paper', charge_id='simulation',
+            obligation_id='borrow-day', kind='BORROW_FEE', source='SIMULATED', amount=D(3),
+            currency='USD', instrument_id='AAPL', effective_at=NOW, attribution_at=NOW,
+            owner_weights={'A': D(1)},
+            evidence={'source': 'daily model', 'ownership': 'historical A attribution'})
+        capital = executor.capital.snapshot('paper').strategies[0]
+        returns = executor.capital.performance('paper', 'A')['returns']
+        assert (capital.cash, capital.equity, capital.reserved, capital.withdrawable,
+                returns.nav[-1].equity, returns.absolute_pnl, returns.twr) == (
+            D(400), D(397), D(3), D(397), D(397), D(-3), D('-0.0075'))
+    with closing(PortfolioStore(path)) as store:
+        executor = open_executor(store)
+        assert executor.capital.performance('paper', 'A')['returns'].absolute_pnl == D(-3)
+        moved = executor.capital.change(account_id='paper', event_id='transfer',
+            source='A', destination='B', amount=D(100))
+        assert moved.applied == D(100)
+        EconomicCharges(store).record(account_id='paper', charge_id='settlement',
+            obligation_id='borrow-day', kind='BORROW_FEE', source='BROKER', amount=D(3),
+            currency='USD', instrument_id='AAPL', effective_at=NOW, attribution_at=NOW,
+            owner_weights={'A': D(1)},
+            evidence={'source': 'daily model', 'ownership': 'historical A attribution'})
+        executor.adapter.cash -= D(3)
+        settled = executor.capital.snapshot('paper').strategies[0]
+        assert (settled.cash, settled.equity, settled.reserved, settled.withdrawable) == (
+            D(297), D(297), D(0), D(297))
+        assert executor.capital.performance('paper', 'A')['returns'].absolute_pnl == D(-3)
+
+
 def test_economic_liability_horizon_restart_and_partial_transfer(tmp_path):
     from dataclasses import replace
     from datetime import timedelta

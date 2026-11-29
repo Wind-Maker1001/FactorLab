@@ -221,6 +221,37 @@ def test_execution_chronology_splits_offline_interval(store, monkeypatch):
     assert result['simulated'][1]['evidence']['principal']['snapshot_id'].startswith('financing-replay:')
 
 
+@pytest.mark.parametrize('status', ['PARTIALLY_FILLED', 'CANCELED'])
+@pytest.mark.parametrize('fee', [D(0), D(1)])
+def test_zero_economic_ack_after_fill_preserves_replay_boundary(store, monkeypatch, status, fee):
+    from factorlab.trading.contracts import OrderEvent, OrderStatus, Side
+    from factorlab.trading.storage import dumps
+
+    cash, holdings, orders = [D('-1000')], [{}], []
+    monkeypatch.setattr(store, 'cash', lambda *_, **__: cash[0])
+    monkeypatch.setattr(store, 'holdings', lambda *_: holdings[0])
+    monkeypatch.setattr(store, 'account_orders', lambda *_: orders)
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    lifecycle.tick(account(), START)
+    cash[0], holdings[0] = D('-2000') - fee, {'AAPL': D('10')}
+    intent = SimpleNamespace(client_order_id='order', instrument_id='AAPL', side=Side.BUY)
+    snapshot = SimpleNamespace(intent=intent, cumulative_filled_quantity=D('10'), cumulative_fee=fee)
+    orders.append(('A', {'record': SimpleNamespace(snapshot=snapshot), 'filled_notional': D('1000')}))
+    for identity, hour, order_status in [('fill', 6, OrderStatus.PARTIALLY_FILLED),
+                                          ('ack', 12, OrderStatus[status])]:
+        event = OrderEvent('order', 'official-order', order_status, D('10'), D('100'),
+            START + timedelta(hours=hour), 'BROKER', identity,
+            cumulative_fee=fee if identity == 'ack' else D(0),
+            cumulative_filled_notional=D('1000'))
+        store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)',
+                         ('account', identity, dumps(event)))
+    result = lifecycle.tick(account(), START + timedelta(days=1))
+    assert not result['pending_intervals']
+    assert sum((event['amount'] for event in result['simulated']), D(0)) == D('1.75')
+    assert not FinancingLifecycle(store, Adapter(), 'account', config()).tick(
+        account(), START + timedelta(days=1))['simulated']
+
+
 def test_completed_history_is_not_replayed_and_corporate_rules_are_disjoint(store, monkeypatch):
     lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
     lifecycle.tick(account(), START)
