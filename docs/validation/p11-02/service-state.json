@@ -1,0 +1,14 @@
+{
+  "evidence_kind": "READ_ONLY_SYSTEMCTL_AND_RELEASE_LINK",
+  "observed_date_utc": "2026-11-29",
+  "unit": "factorlab-alpaca-paper.service",
+  "MainPID": 1810457,
+  "NRestarts": 0,
+  "ActiveState": "active",
+  "SubState": "running",
+  "ExecStart_start_time_utc": "2026-11-29T09:40:20+00:00",
+  "current_release": "97d029a419105203141c6b3a385ff03f28ae52ff",
+  "instances_configuration": "r01-return/p11-01/instances.json",
+  "actions": ["systemctl show", "readlink -f"],
+  "service_changes": 0
+}
