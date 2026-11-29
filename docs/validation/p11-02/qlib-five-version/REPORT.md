@@ -105,12 +105,50 @@ positions after partial fills and does not include the existing deployed strateg
 those execution-state combinations remain part of portfolio integration testing.
 No signals were netted or rewritten for this measurement.
 
+## Final-candidate acceptance boundary
+
+The superseded Linux baseline replay was stopped after the confirmed 942 records
+for the first two versions; its logs, archives and identities are retained. It is
+not required to complete the remaining historical records. The rebuilt candidate
+completed all 2,355 installed-package historical records without restarting.
+
+The frozen datasets currently have no session satisfying all eight runtimes'
+input requirements: the private delivery ends on 2025-12-31 with only 216 valid
+post-listing SNDK observations, while native V69 requires 252 complete observations
+for every asset. The existing extended fixture reaches SNDK's 252nd valid session
+on 2026-02-24, outside the private delivery. Same-date validation therefore needs
+additional authorized market history and causal private-model coverage beyond
+that delivery; pre-listing NaNs must not be filled to manufacture eligibility.
+A separate current-vintage SIP/all snapshot now supplies 47,208 rows across the
+39 assets. Its 1,231-session training calendar, 2022-01-03 through 2026-11-27,
+matched the separately acquired original Yahoo `^SP500TR` series exactly. Each
+asset had contiguous supplied sessions after its first observation; SNDK retained
+its missing prefix and had 450 sessions from 2025-02-13, while SHEL began on
+2022-02-01. Positive finite OHLCV checks passed. The existing local monthly Ridge
+trainer produced 47 models with unchanged parameters and coverage for every
+month from February through November 2026. The three trend configurations share
+these training inputs and therefore share the resulting model artifact. These
+artifacts are separate from the historical acceptance packages. Across 11 Monday
+execution sessions in September–November 2026, all five direct-entry comparisons
+passed (55 version/session samples); original training and frozen inference had
+zero target-weight difference and matching ordered orders and state. Independently
+installed candidate ZIPs then passed the same 55 samples through isolated workers
+with bounded history: maximum absolute target error was 5.828670879282072e-16,
+ordered orders passed the unchanged research tolerances, checkpoint state matched,
+and raw quantity deltas matched conversion using actual SIP raw/adjusted close
+ratios. These are empty-holdings USD 1,000 signal samples, not eight-instance
+execution or portfolio-conflict frequency evidence.
+
 ## Pending acceptance work
 
-- TODO: finish and record all installed ZIP replays. The rebuilt releases tied to
-  `bcf2274968f13fcb87ce672501ab83d82daaf263` have a separate full 2,355-record
-  Windows replay underway, with explicit zero financing adjustment for archived
-  account inputs and separate result files from the immutable Linux baseline.
+The rebuilt releases tied to `bcf2274968f13fcb87ce672501ab83d82daaf263`
+completed the full 2,355-record Windows installed-package replay successfully,
+with explicit zero financing adjustment for archived account inputs and separate
+result files from the immutable Linux baseline. Each version passed 471 records;
+all ordered orders passed the original research tolerances. Maximum absolute
+target errors were 1.7763568394002505e-15 (v234), 1.9984014443252818e-15
+(v235), 2.040034807748725e-15 (v242), 1.915134717478395e-15 (d32), and
+2.609024107869118e-15 (z36), below the 1e-10 acceptance threshold.
 The 252-session input window was compared with the complete prefix on all 2,355
 archived decisions, using frozen-model inference for the trend versions. Maximum
 absolute target error was 2.609024107869118e-15. Returned state matched exactly;
@@ -137,15 +175,76 @@ fresh-worker isolation on every invocation. All 15 decisions succeeded in
 consumed **15.529 s**, peak memory **517M**, and swap **0B**. Subsequent calls do
 not reuse a private signal process; this is repeated bounded-event sampling, not
 a long-duration service observation.
-- TODO: finish complete Linux historical replay and sustained resource acceptance.
-The branch has merged the official financing integration from origin/main
-(40143a9). Earlier installed-package replays stopped when the runtime identity
-changed during development; completed windows are diagnostic evidence only. A
-fresh complete replay uses an immutable copy of the merged runtime under Linux
-with CPUQuota=200% and MemoryMax=1G.
 
-- TODO: finish common execution, eight-instance portfolio ownership,
-  reverse-direction conflicts and recovery validation on the merged runtime.
+The existing production-host snapshot at 2026-11-29 11:00:11 UTC records
+908,368 KiB total memory, 487,680 KiB available memory, 472,076 KiB used swap
+and a cumulative OOM-kill count of zero. It is retained separately from the
+isolated five-instance samples: these measurements do not establish an
+eight-instance decision peak alongside the production services, and historical
+per-service memory peaks cannot be added to reconstruct a simultaneous peak.
+
+An isolated local Linux eight-process run under `CPUQuota=200%` and
+`MemoryMax=1G` completed all five installed private-worker decisions and three
+native decisions successfully: orchestration 12.360 s, service runtime 12.437 s,
+CPU 15.794 s, peak memory 1007.3M and swap 0B. The measurement harness loaded
+full training-history JSON in each native process only to obtain current
+adjustment ratios. Removing that unnecessary load yielded a second successful
+run: orchestration 10.779 s, service runtime 10.847 s, CPU 14.251 s, peak memory
+939.8M and swap 0B. A single-session-input run then removed the harness's
+unnecessary decoding of all 11 archived events before selecting one: all eight
+processes succeeded in 9.466 s orchestration time, service runtime 11.157 s,
+CPU 12.857 s, peak memory 661.9M and swap 0B under the same limits. Input-file
+preparation is included in service runtime but precedes decision orchestration.
+These isolated measurements do not establish coexistence capacity with existing
+production services.
+- TODO: complete eight-instance resource acceptance alongside the existing services.
+The five-instance constrained samples above remain valid and are retained. The
+superseded Linux historical replay is stopped. The completed final-candidate
+Windows replay took 1,608.315 seconds for v234, 1,443.791 for v235, 1,491.824
+for v242, 1,597.134 for d32, and 1,302.232 for z36. Across all version/window
+combinations, mean worker times ranged from 1.663 to 2.437 seconds.
+
+Eleven September–November 2026 sessions now have same-date decisions for all
+eight strategies on the authorized snapshot. The five private decisions came
+from the installed candidate samples; V69/V179/V182 used their native entrypoints
+with the matching frozen artifact. Execution used synthetic previous-close raw
+quotes and the existing offline broker, not next-open fills. Across 88 instance
+samples per mode, normal fills submitted 346 orders: 52 plans completed and 36
+were blocked. Fractional-short rejection appeared in 106 owner/symbol samples.
+Partial fills submitted 65 orders: 60 plans remained waiting, 25 were blocked and
+3 completed; pending-symbol and pending-capital reasons were retained. Every
+scenario reconciled aggregate broker positions with independent economic owner
+holdings, preserved receipt idempotency, and restored holdings exactly after
+restart. No executed direction conflict occurred in this fixed owner ordering;
+rejected short orders must not be counted as evidence of compatible signal
+intent. These are independent empty-holdings samples, not a sequential portfolio
+replay or completed partial-order lifecycle.
+Original submitted order intents had no opposing owner/symbol pairs on any of
+these 11 sessions. The 106 fractional-short blocks represented USD 2,444.93 of
+summed independent-sample previous-close notional, not realized P&L loss.
+Reversing all eight owners preserved normal-fill holdings in all 88 instance
+samples, with the same 346 orders and 52 complete / 36 blocked plans. Under
+partial fills, 24 of 88 owner holdings differed from forward ordering; reverse
+ordering submitted 30 orders and left 61 waiting, 24 blocked and 3 complete plans.
+Ownership reconciliation, idempotency and restart checks passed in both orders.
+Explicit remaining-fill injection followed by execution and restart processing
+passed all 11 sessions in each owner order. Both orders produced 346 total broker
+orders, with unique client-order identities, exact persisted holdings before
+restart progression, and reconciled broker/economic holdings after progression.
+Restart legitimately submitted 238 additional orders in forward order and 234 in
+reverse order as earlier reservations cleared; a blanket no-new-orders assertion
+was inappropriate for these nonterminal plans. Recorded plan phases precede the
+last restart progression and are not final-completion counts.
+A flat eight-owner offline account also completed an actual CapitalManagement
+USD 100 transfer from v234 to v235. Repeating the same request was idempotent,
+broker cash remained unchanged, and reopening the portfolio database retained
+USD 900 / USD 1,100 owner cash. Installed private candidates on 2026-09-14 used
+these actual amounts as initial NAV/peak; the other three private owners retained
+USD 1,000. For all five candidates, a USD 3 simulated NAV adjustment with unchanged
+spendable cash produced exactly the same decision and state as a matching settled
+cash debit. This tests a flat transfer and signal-input settlement equivalence;
+occupied-capital transfers and eight-owner financing attribution remain separate
+acceptance work.
 Daily Alpaca read-only references now support `yahoo_ratio` through the existing
 production history preparation path, with exact historical-feed qualification,
 raw/adjusted provenance and causal complete-session checks. The combined production data, instance-runtime, signal-runtime and package suites
@@ -157,6 +256,29 @@ total-return series identity are retained.
 - TODO: bind private release configurations to the deployment's authorized
   historical feed and original total-return benchmark source. The replay-only
   reference-source identifier is not a production feed configuration.
+A GET-only probe using the existing service credential successfully queried all
+39 official asset records. Both explicitly selected IEX and SIP historical feeds
+returned HTTP-successful adjusted daily history for 2025-01-01 through the
+completed 2026-11-27 session, with 18,614 rows each. Full responses are retained
+privately. All 39 official assets were active and tradable, including the verified
+NYSE `BRK.B` mapping. A separate raw-history query and official calendar query
+established 9,828 aligned raw/adjusted symbol-session pairs per feed for the latest
+252 sessions, 2025-11-26 through 2026-11-27. OHLCV values were positive and finite,
+and close adjustment factors were positive and finite. The original total-return
+benchmark matched those same 252 sessions exactly. SNDK had 450 supplied sessions
+in the wider query. This resolves current market-history availability; it does not
+supply missing private causal model coverage or qualify a release configuration.
+Acquisition times remain actual observation times, not historical PIT timestamps.
+No service configuration or broker state was changed.
+
+The existing production benchmark file was read directly: it contains 252
+complete session records from 2025-11-26 through 2026-11-27, with original
+Yahoo `^SP500TR` chart provenance. Acquisition and record observation time are
+2026-11-28 11:07:41.884203 UTC; the last signal cutoff is 2026-11-27 18:00 UTC.
+This is available input for subsequent execution, not evidence that this data
+vintage was known at earlier historical signal times. No ETF or price-index
+substitute was used.
+
 Outstanding simulated financing obligations now enter the declared allocation
 `nav_adjustment`, using the existing economic-charge journal at the broker account
 observation time. The signal adapter adds this signed amount to research NAV,
@@ -169,8 +291,9 @@ were rebuilt against commit `bcf2274968f13fcb87ce672501ab83d82daaf263`, separate
 from the earlier archives. Installed rebuilt-package samples passed simulated /
 settled financing decision-and-state equivalence, unchanged simulated-charge cash,
 same-week nondecision behavior and exact forced-decision restoration after reload.
-The ongoing historical replay remains tied to its earlier immutable runtime and
-releases; these boundary samples do not replace full historical replay.
+The completed 2,355-record final-candidate historical replay used these rebuilt
+releases and explicit zero financing adjustment for archived accounts; the
+boundary samples above separately exercise financing and restoration behavior.
 
 Private source, exact configuration, model artifacts, frozen data, original ledgers
 and finished strategy archives remain outside this public repository. Historical
