@@ -1,0 +1,2501 @@
+{
+  "observed_at": "2026-11-29T11:11:00.041000+00:00",
+  "source": "BINANCE_USDM_OFFICIAL_DEMO_PUBLIC_REST",
+  "symbols": {
+    "DOGEUSDT": {
+      "contract": {
+        "symbol": "DOGEUSDT",
+        "pair": "DOGEUSDT",
+        "contractType": "PERPETUAL",
+        "deliveryDate": 4133404800000,
+        "onboardDate": 1569398400000,
+        "status": "TRADING",
+        "maintMarginPercent": "2.5000",
+        "requiredMarginPercent": "5.0000",
+        "baseAsset": "DOGE",
+        "quoteAsset": "USDT",
+        "marginAsset": "USDT",
+        "pricePrecision": 6,
+        "quantityPrecision": 0,
+        "baseAssetPrecision": 8,
+        "quotePrecision": 8,
+        "underlyingType": "COIN",
+        "underlyingSubType": [
+          "HOT"
+        ],
+        "triggerProtect": "0.0005",
+        "liquidationFee": "0.020000",
+        "marketTakeBound": "0.10",
+        "maxMoveOrderLimit": 10000,
+        "filters": [
+          {
+            "minPrice": "0.002440",
+            "maxPrice": "30",
+            "filterType": "PRICE_FILTER",
+            "tickSize": "0.000010"
+          },
+          {
+            "minQty": "1",
+            "stepSize": "1",
+            "maxQty": "10000000",
+            "filterType": "LOT_SIZE"
+          },
+          {
+            "filterType": "MARKET_LOT_SIZE",
+            "stepSize": "1",
+            "minQty": "1",
+            "maxQty": "10000000"
+          },
+          {
+            "limit": 199,
+            "filterType": "MAX_NUM_ORDERS"
+          },
+          {
+            "notional": "5",
+            "filterType": "MIN_NOTIONAL"
+          },
+          {
+            "filterType": "PERCENT_PRICE",
+            "multiplierDecimal": "4",
+            "multiplierUp": "1.0500",
+            "multiplierDown": "0.9500"
+          },
+          {
+            "positionControlSide": "NONE",
+            "filterType": "POSITION_RISK_CONTROL"
+          }
+        ],
+        "orderTypes": [
+          "LIMIT",
+          "MARKET",
+          "STOP",
+          "STOP_MARKET",
+          "TAKE_PROFIT",
+          "TAKE_PROFIT_MARKET",
+          "TRAILING_STOP_MARKET"
+        ],
+        "timeInForce": [
+          "GTC",
+          "IOC",
+          "FOK",
+          "GTX",
+          "GTD"
+        ],
+        "permissionSets": [
+          "GRID",
+          "COPY"
+        ]
+      },
+      "closed_bars": [
+        {
+          "opened_at": "2026-11-27T09:00:00+00:00",
+          "closed_at": "2026-11-27T10:00:00+00:00",
+          "open": "0.058190",
+          "high": "0.058520",
+          "low": "0.058100",
+          "close": "0.058450",
+          "volume": "73315237535"
+        },
+        {
+          "opened_at": "2026-11-27T10:00:00+00:00",
+          "closed_at": "2026-11-27T11:00:00+00:00",
+          "open": "0.058450",
+          "high": "0.058770",
+          "low": "0.058390",
+          "close": "0.058550",
+          "volume": "53713464101"
+        },
+        {
+          "opened_at": "2026-11-27T11:00:00+00:00",
+          "closed_at": "2026-11-27T12:00:00+00:00",
+          "open": "0.058550",
+          "high": "0.058870",
+          "low": "0.058400",
+          "close": "0.058840",
+          "volume": "75446260146"
+        },
+        {
+          "opened_at": "2026-11-27T12:00:00+00:00",
+          "closed_at": "2026-11-27T13:00:00+00:00",
+          "open": "0.058840",
+          "high": "0.058930",
+          "low": "0.058450",
+          "close": "0.058650",
+          "volume": "78178380552"
+        },
+        {
+          "opened_at": "2026-11-27T13:00:00+00:00",
+          "closed_at": "2026-11-27T14:00:00+00:00",
+          "open": "0.058650",
+          "high": "0.059030",
+          "low": "0.058520",
+          "close": "0.058980",
+          "volume": "73466601388"
+        },
+        {
+          "opened_at": "2026-11-27T14:00:00+00:00",
+          "closed_at": "2026-11-27T15:00:00+00:00",
+          "open": "0.058980",
+          "high": "0.059060",
+          "low": "0.056660",
+          "close": "0.056670",
+          "volume": "96433988488"
+        },
+        {
+          "opened_at": "2026-11-27T15:00:00+00:00",
+          "closed_at": "2026-11-27T16:00:00+00:00",
+          "open": "0.056680",
+          "high": "0.057780",
+          "low": "0.056390",
+          "close": "0.057690",
+          "volume": "99985508114"
+        },
+        {
+          "opened_at": "2026-11-27T16:00:00+00:00",
+          "closed_at": "2026-11-27T17:00:00+00:00",
+          "open": "0.057690",
+          "high": "0.057800",
+          "low": "0.057430",
+          "close": "0.057530",
+          "volume": "93095290250"
+        },
+        {
+          "opened_at": "2026-11-27T17:00:00+00:00",
+          "closed_at": "2026-11-27T18:00:00+00:00",
+          "open": "0.057530",
+          "high": "0.057810",
+          "low": "0.057160",
+          "close": "0.057690",
+          "volume": "98143415548"
+        },
+        {
+          "opened_at": "2026-11-27T18:00:00+00:00",
+          "closed_at": "2026-11-27T19:00:00+00:00",
+          "open": "0.057690",
+          "high": "0.057810",
+          "low": "0.057420",
+          "close": "0.057730",
+          "volume": "69389254774"
+        },
+        {
+          "opened_at": "2026-11-27T19:00:00+00:00",
+          "closed_at": "2026-11-27T20:00:00+00:00",
+          "open": "0.057730",
+          "high": "0.058020",
+          "low": "0.057700",
+          "close": "0.057750",
+          "volume": "62668413051"
+        },
+        {
+          "opened_at": "2026-11-27T20:00:00+00:00",
+          "closed_at": "2026-11-27T21:00:00+00:00",
+          "open": "0.057740",
+          "high": "0.057780",
+          "low": "0.057540",
+          "close": "0.057730",
+          "volume": "52680311292"
+        },
+        {
+          "opened_at": "2026-11-27T21:00:00+00:00",
+          "closed_at": "2026-11-27T22:00:00+00:00",
+          "open": "0.057730",
+          "high": "0.057790",
+          "low": "0.057550",
+          "close": "0.057550",
+          "volume": "41065084037"
+        },
+        {
+          "opened_at": "2026-11-27T22:00:00+00:00",
+          "closed_at": "2026-11-27T23:00:00+00:00",
+          "open": "0.057550",
+          "high": "0.057560",
+          "low": "0.057160",
+          "close": "0.057490",
+          "volume": "60370669686"
+        },
+        {
+          "opened_at": "2026-11-27T23:00:00+00:00",
+          "closed_at": "2026-11-28T00:00:00+00:00",
+          "open": "0.057480",
+          "high": "0.057720",
+          "low": "0.057420",
+          "close": "0.057700",
+          "volume": "45623423559"
+        },
+        {
+          "opened_at": "2026-11-28T00:00:00+00:00",
+          "closed_at": "2026-11-28T01:00:00+00:00",
+          "open": "0.057700",
+          "high": "0.057860",
+          "low": "0.057700",
+          "close": "0.057750",
+          "volume": "38409826927"
+        },
+        {
+          "opened_at": "2026-11-28T01:00:00+00:00",
+          "closed_at": "2026-11-28T02:00:00+00:00",
+          "open": "0.057750",
+          "high": "0.058050",
+          "low": "0.057690",
+          "close": "0.057970",
+          "volume": "57072348051"
+        },
+        {
+          "opened_at": "2026-11-28T02:00:00+00:00",
+          "closed_at": "2026-11-28T03:00:00+00:00",
+          "open": "0.057970",
+          "high": "0.058080",
+          "low": "0.057620",
+          "close": "0.057630",
+          "volume": "48693448644"
+        },
+        {
+          "opened_at": "2026-11-28T03:00:00+00:00",
+          "closed_at": "2026-11-28T04:00:00+00:00",
+          "open": "0.057620",
+          "high": "0.057710",
+          "low": "0.057350",
+          "close": "0.057680",
+          "volume": "57750245625"
+        },
+        {
+          "opened_at": "2026-11-28T04:00:00+00:00",
+          "closed_at": "2026-11-28T05:00:00+00:00",
+          "open": "0.057680",
+          "high": "0.057770",
+          "low": "0.057280",
+          "close": "0.057300",
+          "volume": "57298559152"
+        },
+        {
+          "opened_at": "2026-11-28T05:00:00+00:00",
+          "closed_at": "2026-11-28T06:00:00+00:00",
+          "open": "0.057310",
+          "high": "0.057310",
+          "low": "0.056680",
+          "close": "0.056820",
+          "volume": "81904314948"
+        },
+        {
+          "opened_at": "2026-11-28T06:00:00+00:00",
+          "closed_at": "2026-11-28T07:00:00+00:00",
+          "open": "0.056820",
+          "high": "0.057060",
+          "low": "0.056730",
+          "close": "0.056960",
+          "volume": "54378930711"
+        },
+        {
+          "opened_at": "2026-11-28T07:00:00+00:00",
+          "closed_at": "2026-11-28T08:00:00+00:00",
+          "open": "0.056960",
+          "high": "0.056990",
+          "low": "0.056460",
+          "close": "0.056950",
+          "volume": "72202479990"
+        },
+        {
+          "opened_at": "2026-11-28T08:00:00+00:00",
+          "closed_at": "2026-11-28T09:00:00+00:00",
+          "open": "0.056950",
+          "high": "0.056970",
+          "low": "0.056640",
+          "close": "0.056810",
+          "volume": "60260560702"
+        },
+        {
+          "opened_at": "2026-11-28T09:00:00+00:00",
+          "closed_at": "2026-11-28T10:00:00+00:00",
+          "open": "0.056810",
+          "high": "0.056880",
+          "low": "0.056690",
+          "close": "0.056740",
+          "volume": "46597838906"
+        },
+        {
+          "opened_at": "2026-11-28T10:00:00+00:00",
+          "closed_at": "2026-11-28T11:00:00+00:00",
+          "open": "0.056740",
+          "high": "0.056750",
+          "low": "0.056360",
+          "close": "0.056660",
+          "volume": "59607063687"
+        },
+        {
+          "opened_at": "2026-11-28T11:00:00+00:00",
+          "closed_at": "2026-11-28T12:00:00+00:00",
+          "open": "0.056650",
+          "high": "0.056810",
+          "low": "0.056560",
+          "close": "0.056710",
+          "volume": "52726595251"
+        },
+        {
+          "opened_at": "2026-11-28T12:00:00+00:00",
+          "closed_at": "2026-11-28T13:00:00+00:00",
+          "open": "0.056710",
+          "high": "0.056850",
+          "low": "0.056530",
+          "close": "0.056590",
+          "volume": "54644627988"
+        },
+        {
+          "opened_at": "2026-11-28T13:00:00+00:00",
+          "closed_at": "2026-11-28T14:00:00+00:00",
+          "open": "0.056580",
+          "high": "0.056640",
+          "low": "0.056160",
+          "close": "0.056270",
+          "volume": "69155956327"
+        },
+        {
+          "opened_at": "2026-11-28T14:00:00+00:00",
+          "closed_at": "2026-11-28T15:00:00+00:00",
+          "open": "0.056260",
+          "high": "0.056720",
+          "low": "0.056260",
+          "close": "0.056560",
+          "volume": "74531567868"
+        },
+        {
+          "opened_at": "2026-11-28T15:00:00+00:00",
+          "closed_at": "2026-11-28T16:00:00+00:00",
+          "open": "0.056560",
+          "high": "0.056580",
+          "low": "0.056310",
+          "close": "0.056440",
+          "volume": "58814097788"
+        },
+        {
+          "opened_at": "2026-11-28T16:00:00+00:00",
+          "closed_at": "2026-11-28T17:00:00+00:00",
+          "open": "0.056440",
+          "high": "0.056500",
+          "low": "0.056170",
+          "close": "0.056420",
+          "volume": "61116615808"
+        },
+        {
+          "opened_at": "2026-11-28T17:00:00+00:00",
+          "closed_at": "2026-11-28T18:00:00+00:00",
+          "open": "0.056420",
+          "high": "0.056530",
+          "low": "0.056200",
+          "close": "0.056290",
+          "volume": "54640844494"
+        },
+        {
+          "opened_at": "2026-11-28T18:00:00+00:00",
+          "closed_at": "2026-11-28T19:00:00+00:00",
+          "open": "0.056300",
+          "high": "0.056500",
+          "low": "0.056180",
+          "close": "0.056400",
+          "volume": "52972822502"
+        },
+        {
+          "opened_at": "2026-11-28T19:00:00+00:00",
+          "closed_at": "2026-11-28T20:00:00+00:00",
+          "open": "0.056400",
+          "high": "0.056500",
+          "low": "0.056240",
+          "close": "0.056330",
+          "volume": "39023601276"
+        },
+        {
+          "opened_at": "2026-11-28T20:00:00+00:00",
+          "closed_at": "2026-11-28T21:00:00+00:00",
+          "open": "0.056330",
+          "high": "0.056500",
+          "low": "0.056320",
+          "close": "0.056490",
+          "volume": "41706023699"
+        },
+        {
+          "opened_at": "2026-11-28T21:00:00+00:00",
+          "closed_at": "2026-11-28T22:00:00+00:00",
+          "open": "0.056490",
+          "high": "0.056500",
+          "low": "0.056230",
+          "close": "0.056490",
+          "volume": "41936573671"
+        },
+        {
+          "opened_at": "2026-11-28T22:00:00+00:00",
+          "closed_at": "2026-11-28T23:00:00+00:00",
+          "open": "0.056490",
+          "high": "0.056860",
+          "low": "0.056480",
+          "close": "0.056770",
+          "volume": "65191315496"
+        },
+        {
+          "opened_at": "2026-11-28T23:00:00+00:00",
+          "closed_at": "2026-11-29T00:00:00+00:00",
+          "open": "0.056770",
+          "high": "0.056830",
+          "low": "0.056680",
+          "close": "0.056730",
+          "volume": "36497134022"
+        },
+        {
+          "opened_at": "2026-11-29T00:00:00+00:00",
+          "closed_at": "2026-11-29T01:00:00+00:00",
+          "open": "0.056720",
+          "high": "0.056730",
+          "low": "0.056280",
+          "close": "0.056340",
+          "volume": "49565733558"
+        },
+        {
+          "opened_at": "2026-11-29T01:00:00+00:00",
+          "closed_at": "2026-11-29T02:00:00+00:00",
+          "open": "0.056340",
+          "high": "0.056510",
+          "low": "0.056310",
+          "close": "0.056470",
+          "volume": "45240075256"
+        },
+        {
+          "opened_at": "2026-11-29T02:00:00+00:00",
+          "closed_at": "2026-11-29T03:00:00+00:00",
+          "open": "0.056470",
+          "high": "0.056640",
+          "low": "0.056340",
+          "close": "0.056420",
+          "volume": "41964835786"
+        },
+        {
+          "opened_at": "2026-11-29T03:00:00+00:00",
+          "closed_at": "2026-11-29T04:00:00+00:00",
+          "open": "0.056420",
+          "high": "0.056550",
+          "low": "0.056190",
+          "close": "0.056310",
+          "volume": "46643326865"
+        },
+        {
+          "opened_at": "2026-11-29T04:00:00+00:00",
+          "closed_at": "2026-11-29T05:00:00+00:00",
+          "open": "0.056320",
+          "high": "0.056380",
+          "low": "0.056220",
+          "close": "0.056270",
+          "volume": "31072167845"
+        },
+        {
+          "opened_at": "2026-11-29T05:00:00+00:00",
+          "closed_at": "2026-11-29T06:00:00+00:00",
+          "open": "0.056270",
+          "high": "0.056660",
+          "low": "0.056250",
+          "close": "0.056630",
+          "volume": "45874320321"
+        },
+        {
+          "opened_at": "2026-11-29T06:00:00+00:00",
+          "closed_at": "2026-11-29T07:00:00+00:00",
+          "open": "0.056630",
+          "high": "0.056730",
+          "low": "0.056440",
+          "close": "0.056490",
+          "volume": "40144695347"
+        },
+        {
+          "opened_at": "2026-11-29T07:00:00+00:00",
+          "closed_at": "2026-11-29T08:00:00+00:00",
+          "open": "0.056490",
+          "high": "0.056760",
+          "low": "0.056350",
+          "close": "0.056450",
+          "volume": "52472757060"
+        },
+        {
+          "opened_at": "2026-11-29T08:00:00+00:00",
+          "closed_at": "2026-11-29T09:00:00+00:00",
+          "open": "0.056450",
+          "high": "0.056490",
+          "low": "0.055780",
+          "close": "0.055910",
+          "volume": "70919145653"
+        },
+        {
+          "opened_at": "2026-11-29T09:00:00+00:00",
+          "closed_at": "2026-11-29T10:00:00+00:00",
+          "open": "0.055910",
+          "high": "0.055950",
+          "low": "0.055590",
+          "close": "0.055760",
+          "volume": "63352768473"
+        },
+        {
+          "opened_at": "2026-11-29T10:00:00+00:00",
+          "closed_at": "2026-11-29T11:00:00+00:00",
+          "open": "0.055750",
+          "high": "0.055780",
+          "low": "0.055360",
+          "close": "0.055590",
+          "volume": "78980613941"
+        }
+      ],
+      "book": {
+        "symbol": "DOGEUSDT",
+        "bidPrice": "0.055640",
+        "bidQty": "1146004028",
+        "askPrice": "0.055650",
+        "askQty": "136422162",
+        "time": 1795950660872,
+        "lastUpdateId": 490589284224
+      },
+      "funding": [
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793088000000,
+          "fundingRate": "0.00008075",
+          "markPrice": "0.07741550",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793116800000,
+          "fundingRate": "0.00006683",
+          "markPrice": "0.07814000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793145600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07906000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793174400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.08004000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793203200001,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07930000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793232000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07975333",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793260800000,
+          "fundingRate": "0.00008818",
+          "markPrice": "0.07769266",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793289600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.08062000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793318400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07523541",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793347200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07562000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793376000000,
+          "fundingRate": "0.00009706",
+          "markPrice": "0.07586000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793404800000,
+          "fundingRate": "0.00006206",
+          "markPrice": "0.07595000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793433600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07512263",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793462400000,
+          "fundingRate": "0.00003234",
+          "markPrice": "0.07566861",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793491200000,
+          "fundingRate": "0.00006478",
+          "markPrice": "0.07560000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793520000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07580000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793548800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07565000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793577600000,
+          "fundingRate": "0.00005740",
+          "markPrice": "0.07549080",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793606400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07516996",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793635200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07498061",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793664000000,
+          "fundingRate": "0.00002758",
+          "markPrice": "0.07422241",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793692800001,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07403276",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793721600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07551014",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793750400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07518000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793779200000,
+          "fundingRate": "0.00009093",
+          "markPrice": "0.07483000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793808000000,
+          "fundingRate": "0.00001368",
+          "markPrice": "0.07728124",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793836800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07705393",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793865600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07640067",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793894400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07183380",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793923200000,
+          "fundingRate": "0.00008931",
+          "markPrice": "0.07113092",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793952000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07175000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1793980800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07309000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794009600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07238892",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794038400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07207000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794067200000,
+          "fundingRate": "0.00005414",
+          "markPrice": "0.07158068",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794096000000,
+          "fundingRate": "0.00003571",
+          "markPrice": "0.07160731",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794124800000,
+          "fundingRate": "0.00007225",
+          "markPrice": "0.07129245",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794153600001,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07136506",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794182400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.06891000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794211200000,
+          "fundingRate": "0.00005055",
+          "markPrice": "0.06804000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794240000000,
+          "fundingRate": "0.00008474",
+          "markPrice": "0.07081745",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794268800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07001000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794297600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.07006596",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794326400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.06759851",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794355200000,
+          "fundingRate": "-0.00002836",
+          "markPrice": "0.06802000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794384000000,
+          "fundingRate": "0.00007240",
+          "markPrice": "0.06812197",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794412800000,
+          "fundingRate": "0.00002675",
+          "markPrice": "0.06901643",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794441600001,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.06748484",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794470400000,
+          "fundingRate": "0.00000444",
+          "markPrice": "0.06702242",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794499200000,
+          "fundingRate": "0.00004400",
+          "markPrice": "0.06540000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794528000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.06648000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794556800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.06440149",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794585600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.06524000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794614400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.06450000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794643200000,
+          "fundingRate": "0.00009875",
+          "markPrice": "0.06261000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794672000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.06106673",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794700800000,
+          "fundingRate": "0.00004923",
+          "markPrice": "0.05733000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794729600000,
+          "fundingRate": "0.00001659",
+          "markPrice": "0.05755000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794758400000,
+          "fundingRate": "-0.00000109",
+          "markPrice": "0.05849750",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794787200000,
+          "fundingRate": "0.00005870",
+          "markPrice": "0.05985000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794816000000,
+          "fundingRate": "0.00003228",
+          "markPrice": "0.05899369",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794844800000,
+          "fundingRate": "-0.00005137",
+          "markPrice": "0.05872014",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794873600000,
+          "fundingRate": "0.00006995",
+          "markPrice": "0.05891200",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794902400000,
+          "fundingRate": "-0.00002823",
+          "markPrice": "0.05910000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794931200001,
+          "fundingRate": "0.00004249",
+          "markPrice": "0.05830394",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794960000001,
+          "fundingRate": "0.00004623",
+          "markPrice": "0.06010777",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1794988800000,
+          "fundingRate": "0.00004673",
+          "markPrice": "0.05976000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795017600000,
+          "fundingRate": "0.00006577",
+          "markPrice": "0.05873146",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795046400001,
+          "fundingRate": "0.00000411",
+          "markPrice": "0.05876084",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795075200000,
+          "fundingRate": "0.00005371",
+          "markPrice": "0.05955359",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795104000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.05857771",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795132800000,
+          "fundingRate": "-0.00003768",
+          "markPrice": "0.05815760",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795161600000,
+          "fundingRate": "-0.00002729",
+          "markPrice": "0.05754000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795190400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.05378000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795219200000,
+          "fundingRate": "-0.00004303",
+          "markPrice": "0.05436000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795248000000,
+          "fundingRate": "-0.00001753",
+          "markPrice": "0.05286582",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795276800000,
+          "fundingRate": "-0.00000624",
+          "markPrice": "0.05513000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795305600000,
+          "fundingRate": "0.00008166",
+          "markPrice": "0.05527908",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795334400001,
+          "fundingRate": "-0.00000859",
+          "markPrice": "0.05425000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795363200000,
+          "fundingRate": "0.00004938",
+          "markPrice": "0.05524622",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795392000000,
+          "fundingRate": "-0.00003083",
+          "markPrice": "0.05531000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795420800000,
+          "fundingRate": "0.00004741",
+          "markPrice": "0.05556556",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795449600001,
+          "fundingRate": "-0.00036888",
+          "markPrice": "0.05874132",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795478400000,
+          "fundingRate": "-0.00006054",
+          "markPrice": "0.05637000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795507200000,
+          "fundingRate": "0.00006912",
+          "markPrice": "0.05618000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795536000001,
+          "fundingRate": "0.00001226",
+          "markPrice": "0.05456283",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795564800000,
+          "fundingRate": "0.00001020",
+          "markPrice": "0.05529000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795593600000,
+          "fundingRate": "0.00005159",
+          "markPrice": "0.05428000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795622400000,
+          "fundingRate": "-0.00003726",
+          "markPrice": "0.05339000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795651200000,
+          "fundingRate": "0.00005598",
+          "markPrice": "0.05602293",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795680000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.05647649",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795708800001,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.05662000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795737600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.05644082",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795766400000,
+          "fundingRate": "0.00000100",
+          "markPrice": "0.05816659",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795795200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.05769000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795824000000,
+          "fundingRate": "-0.00002246",
+          "markPrice": "0.05770702",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795852800000,
+          "fundingRate": "0.00002368",
+          "markPrice": "0.05696813",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795881600000,
+          "fundingRate": "-0.00004900",
+          "markPrice": "0.05644000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795910400000,
+          "fundingRate": "0.00002038",
+          "markPrice": "0.05673000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "DOGEUSDT",
+          "fundingTime": 1795939200000,
+          "fundingRate": "0.00001619",
+          "markPrice": "0.05645000",
+          "rateType": "Regular"
+        }
+      ]
+    },
+    "XRPUSDT": {
+      "contract": {
+        "symbol": "XRPUSDT",
+        "pair": "XRPUSDT",
+        "contractType": "PERPETUAL",
+        "deliveryDate": 4133404800000,
+        "onboardDate": 1569398400000,
+        "status": "TRADING",
+        "maintMarginPercent": "2.5000",
+        "requiredMarginPercent": "5.0000",
+        "baseAsset": "XRP",
+        "quoteAsset": "USDT",
+        "marginAsset": "USDT",
+        "pricePrecision": 4,
+        "quantityPrecision": 1,
+        "baseAssetPrecision": 8,
+        "quotePrecision": 8,
+        "underlyingType": "COIN",
+        "underlyingSubType": [],
+        "triggerProtect": "0.0500",
+        "liquidationFee": "0.020000",
+        "marketTakeBound": "0.10",
+        "maxMoveOrderLimit": 10000,
+        "filters": [
+          {
+            "minPrice": "0.0143",
+            "filterType": "PRICE_FILTER",
+            "tickSize": "0.0001",
+            "maxPrice": "100000"
+          },
+          {
+            "filterType": "LOT_SIZE",
+            "stepSize": "0.1",
+            "minQty": "0.1",
+            "maxQty": "1000000"
+          },
+          {
+            "filterType": "MARKET_LOT_SIZE",
+            "stepSize": "0.1",
+            "maxQty": "1000000",
+            "minQty": "0.1"
+          },
+          {
+            "filterType": "MAX_NUM_ORDERS",
+            "limit": 200
+          },
+          {
+            "filterType": "MIN_NOTIONAL",
+            "notional": "5"
+          },
+          {
+            "multiplierDown": "0.9500",
+            "filterType": "PERCENT_PRICE",
+            "multiplierUp": "1.0500",
+            "multiplierDecimal": "4"
+          },
+          {
+            "positionControlSide": "NONE",
+            "filterType": "POSITION_RISK_CONTROL"
+          }
+        ],
+        "orderTypes": [
+          "LIMIT",
+          "MARKET",
+          "STOP",
+          "STOP_MARKET",
+          "TAKE_PROFIT",
+          "TAKE_PROFIT_MARKET",
+          "TRAILING_STOP_MARKET"
+        ],
+        "timeInForce": [
+          "GTC",
+          "IOC",
+          "FOK",
+          "GTX",
+          "GTD"
+        ],
+        "permissionSets": [
+          "GRID",
+          "COPY",
+          "DCA"
+        ]
+      },
+      "closed_bars": [
+        {
+          "opened_at": "2026-11-27T09:00:00+00:00",
+          "closed_at": "2026-11-27T10:00:00+00:00",
+          "open": "0.9759",
+          "high": "0.9810",
+          "low": "0.9756",
+          "close": "0.9788",
+          "volume": "4357749952.5"
+        },
+        {
+          "opened_at": "2026-11-27T10:00:00+00:00",
+          "closed_at": "2026-11-27T11:00:00+00:00",
+          "open": "0.9788",
+          "high": "0.9852",
+          "low": "0.9768",
+          "close": "0.9804",
+          "volume": "4156315120.7"
+        },
+        {
+          "opened_at": "2026-11-27T11:00:00+00:00",
+          "closed_at": "2026-11-27T12:00:00+00:00",
+          "open": "0.9804",
+          "high": "0.9811",
+          "low": "0.9744",
+          "close": "0.9756",
+          "volume": "5167588816.0"
+        },
+        {
+          "opened_at": "2026-11-27T12:00:00+00:00",
+          "closed_at": "2026-11-27T13:00:00+00:00",
+          "open": "0.9758",
+          "high": "0.9773",
+          "low": "0.9692",
+          "close": "0.9734",
+          "volume": "4555648000.0"
+        },
+        {
+          "opened_at": "2026-11-27T13:00:00+00:00",
+          "closed_at": "2026-11-27T14:00:00+00:00",
+          "open": "0.9734",
+          "high": "0.9736",
+          "low": "0.9684",
+          "close": "0.9689",
+          "volume": "3259135725.7"
+        },
+        {
+          "opened_at": "2026-11-27T14:00:00+00:00",
+          "closed_at": "2026-11-27T15:00:00+00:00",
+          "open": "0.9688",
+          "high": "0.9689",
+          "low": "0.9377",
+          "close": "0.9411",
+          "volume": "5536675985.0"
+        },
+        {
+          "opened_at": "2026-11-27T15:00:00+00:00",
+          "closed_at": "2026-11-27T16:00:00+00:00",
+          "open": "0.9394",
+          "high": "0.9530",
+          "low": "0.9327",
+          "close": "0.9521",
+          "volume": "6029678311.5"
+        },
+        {
+          "opened_at": "2026-11-27T16:00:00+00:00",
+          "closed_at": "2026-11-27T17:00:00+00:00",
+          "open": "0.9520",
+          "high": "0.9522",
+          "low": "0.9462",
+          "close": "0.9487",
+          "volume": "5954803533.8"
+        },
+        {
+          "opened_at": "2026-11-27T17:00:00+00:00",
+          "closed_at": "2026-11-27T18:00:00+00:00",
+          "open": "0.9485",
+          "high": "0.9518",
+          "low": "0.9409",
+          "close": "0.9476",
+          "volume": "5703530799.8"
+        },
+        {
+          "opened_at": "2026-11-27T18:00:00+00:00",
+          "closed_at": "2026-11-27T19:00:00+00:00",
+          "open": "0.9476",
+          "high": "0.9505",
+          "low": "0.9450",
+          "close": "0.9501",
+          "volume": "3606652901.5"
+        },
+        {
+          "opened_at": "2026-11-27T19:00:00+00:00",
+          "closed_at": "2026-11-27T20:00:00+00:00",
+          "open": "0.9501",
+          "high": "0.9533",
+          "low": "0.9486",
+          "close": "0.9505",
+          "volume": "3017458878.3"
+        },
+        {
+          "opened_at": "2026-11-27T20:00:00+00:00",
+          "closed_at": "2026-11-27T21:00:00+00:00",
+          "open": "0.9505",
+          "high": "0.9506",
+          "low": "0.9465",
+          "close": "0.9488",
+          "volume": "3277037013.1"
+        },
+        {
+          "opened_at": "2026-11-27T21:00:00+00:00",
+          "closed_at": "2026-11-27T22:00:00+00:00",
+          "open": "0.9488",
+          "high": "0.9506",
+          "low": "0.9470",
+          "close": "0.9487",
+          "volume": "2479617265.7"
+        },
+        {
+          "opened_at": "2026-11-27T22:00:00+00:00",
+          "closed_at": "2026-11-27T23:00:00+00:00",
+          "open": "0.9487",
+          "high": "0.9492",
+          "low": "0.9417",
+          "close": "0.9449",
+          "volume": "4192339689.3"
+        },
+        {
+          "opened_at": "2026-11-27T23:00:00+00:00",
+          "closed_at": "2026-11-28T00:00:00+00:00",
+          "open": "0.9449",
+          "high": "0.9483",
+          "low": "0.9445",
+          "close": "0.9483",
+          "volume": "2217827773.3"
+        },
+        {
+          "opened_at": "2026-11-28T00:00:00+00:00",
+          "closed_at": "2026-11-28T01:00:00+00:00",
+          "open": "0.9483",
+          "high": "0.9509",
+          "low": "0.9473",
+          "close": "0.9493",
+          "volume": "1925886613.9"
+        },
+        {
+          "opened_at": "2026-11-28T01:00:00+00:00",
+          "closed_at": "2026-11-28T02:00:00+00:00",
+          "open": "0.9493",
+          "high": "0.9544",
+          "low": "0.9484",
+          "close": "0.9536",
+          "volume": "3125566525.7"
+        },
+        {
+          "opened_at": "2026-11-28T02:00:00+00:00",
+          "closed_at": "2026-11-28T03:00:00+00:00",
+          "open": "0.9535",
+          "high": "0.9551",
+          "low": "0.9490",
+          "close": "0.9493",
+          "volume": "2829344885.8"
+        },
+        {
+          "opened_at": "2026-11-28T03:00:00+00:00",
+          "closed_at": "2026-11-28T04:00:00+00:00",
+          "open": "0.9493",
+          "high": "0.9502",
+          "low": "0.9463",
+          "close": "0.9499",
+          "volume": "2660114408.3"
+        },
+        {
+          "opened_at": "2026-11-28T04:00:00+00:00",
+          "closed_at": "2026-11-28T05:00:00+00:00",
+          "open": "0.9499",
+          "high": "0.9520",
+          "low": "0.9466",
+          "close": "0.9485",
+          "volume": "3090404207.2"
+        },
+        {
+          "opened_at": "2026-11-28T05:00:00+00:00",
+          "closed_at": "2026-11-28T06:00:00+00:00",
+          "open": "0.9485",
+          "high": "0.9485",
+          "low": "0.9434",
+          "close": "0.9461",
+          "volume": "4797574976.5"
+        },
+        {
+          "opened_at": "2026-11-28T06:00:00+00:00",
+          "closed_at": "2026-11-28T07:00:00+00:00",
+          "open": "0.9461",
+          "high": "0.9485",
+          "low": "0.9446",
+          "close": "0.9458",
+          "volume": "3206709314.5"
+        },
+        {
+          "opened_at": "2026-11-28T07:00:00+00:00",
+          "closed_at": "2026-11-28T08:00:00+00:00",
+          "open": "0.9458",
+          "high": "0.9460",
+          "low": "0.9404",
+          "close": "0.9449",
+          "volume": "4630797267.7"
+        },
+        {
+          "opened_at": "2026-11-28T08:00:00+00:00",
+          "closed_at": "2026-11-28T09:00:00+00:00",
+          "open": "0.9449",
+          "high": "0.9450",
+          "low": "0.9385",
+          "close": "0.9396",
+          "volume": "3056863579.6"
+        },
+        {
+          "opened_at": "2026-11-28T09:00:00+00:00",
+          "closed_at": "2026-11-28T10:00:00+00:00",
+          "open": "0.9396",
+          "high": "0.9421",
+          "low": "0.9396",
+          "close": "0.9409",
+          "volume": "2478701809.0"
+        },
+        {
+          "opened_at": "2026-11-28T10:00:00+00:00",
+          "closed_at": "2026-11-28T11:00:00+00:00",
+          "open": "0.9411",
+          "high": "0.9420",
+          "low": "0.9359",
+          "close": "0.9377",
+          "volume": "2844099945.8"
+        },
+        {
+          "opened_at": "2026-11-28T11:00:00+00:00",
+          "closed_at": "2026-11-28T12:00:00+00:00",
+          "open": "0.9377",
+          "high": "0.9395",
+          "low": "0.9359",
+          "close": "0.9394",
+          "volume": "2997240363.1"
+        },
+        {
+          "opened_at": "2026-11-28T12:00:00+00:00",
+          "closed_at": "2026-11-28T13:00:00+00:00",
+          "open": "0.9395",
+          "high": "0.9426",
+          "low": "0.9394",
+          "close": "0.9405",
+          "volume": "3379794510.2"
+        },
+        {
+          "opened_at": "2026-11-28T13:00:00+00:00",
+          "closed_at": "2026-11-28T14:00:00+00:00",
+          "open": "0.9405",
+          "high": "0.9405",
+          "low": "0.9332",
+          "close": "0.9344",
+          "volume": "3628602265.6"
+        },
+        {
+          "opened_at": "2026-11-28T14:00:00+00:00",
+          "closed_at": "2026-11-28T15:00:00+00:00",
+          "open": "0.9344",
+          "high": "0.9420",
+          "low": "0.9344",
+          "close": "0.9399",
+          "volume": "3913588797.6"
+        },
+        {
+          "opened_at": "2026-11-28T15:00:00+00:00",
+          "closed_at": "2026-11-28T16:00:00+00:00",
+          "open": "0.9399",
+          "high": "0.9420",
+          "low": "0.9381",
+          "close": "0.9418",
+          "volume": "3355678128.7"
+        },
+        {
+          "opened_at": "2026-11-28T16:00:00+00:00",
+          "closed_at": "2026-11-28T17:00:00+00:00",
+          "open": "0.9417",
+          "high": "0.9419",
+          "low": "0.9371",
+          "close": "0.9406",
+          "volume": "3484157976.7"
+        },
+        {
+          "opened_at": "2026-11-28T17:00:00+00:00",
+          "closed_at": "2026-11-28T18:00:00+00:00",
+          "open": "0.9406",
+          "high": "0.9419",
+          "low": "0.9348",
+          "close": "0.9360",
+          "volume": "3225016618.5"
+        },
+        {
+          "opened_at": "2026-11-28T18:00:00+00:00",
+          "closed_at": "2026-11-28T19:00:00+00:00",
+          "open": "0.9360",
+          "high": "0.9395",
+          "low": "0.9349",
+          "close": "0.9381",
+          "volume": "2096156492.9"
+        },
+        {
+          "opened_at": "2026-11-28T19:00:00+00:00",
+          "closed_at": "2026-11-28T20:00:00+00:00",
+          "open": "0.9381",
+          "high": "0.9391",
+          "low": "0.9361",
+          "close": "0.9377",
+          "volume": "2450898184.1"
+        },
+        {
+          "opened_at": "2026-11-28T20:00:00+00:00",
+          "closed_at": "2026-11-28T21:00:00+00:00",
+          "open": "0.9376",
+          "high": "0.9393",
+          "low": "0.9355",
+          "close": "0.9369",
+          "volume": "2130007911.3"
+        },
+        {
+          "opened_at": "2026-11-28T21:00:00+00:00",
+          "closed_at": "2026-11-28T22:00:00+00:00",
+          "open": "0.9369",
+          "high": "0.9373",
+          "low": "0.9332",
+          "close": "0.9371",
+          "volume": "2094361694.2"
+        },
+        {
+          "opened_at": "2026-11-28T22:00:00+00:00",
+          "closed_at": "2026-11-28T23:00:00+00:00",
+          "open": "0.9371",
+          "high": "0.9425",
+          "low": "0.9369",
+          "close": "0.9399",
+          "volume": "3279009093.1"
+        },
+        {
+          "opened_at": "2026-11-28T23:00:00+00:00",
+          "closed_at": "2026-11-29T00:00:00+00:00",
+          "open": "0.9399",
+          "high": "0.9401",
+          "low": "0.9380",
+          "close": "0.9396",
+          "volume": "2538457664.8"
+        },
+        {
+          "opened_at": "2026-11-29T00:00:00+00:00",
+          "closed_at": "2026-11-29T01:00:00+00:00",
+          "open": "0.9395",
+          "high": "0.9404",
+          "low": "0.9357",
+          "close": "0.9372",
+          "volume": "2539478122.7"
+        },
+        {
+          "opened_at": "2026-11-29T01:00:00+00:00",
+          "closed_at": "2026-11-29T02:00:00+00:00",
+          "open": "0.9372",
+          "high": "0.9381",
+          "low": "0.9358",
+          "close": "0.9377",
+          "volume": "1954932760.2"
+        },
+        {
+          "opened_at": "2026-11-29T02:00:00+00:00",
+          "closed_at": "2026-11-29T03:00:00+00:00",
+          "open": "0.9378",
+          "high": "0.9401",
+          "low": "0.9360",
+          "close": "0.9372",
+          "volume": "2217470932.5"
+        },
+        {
+          "opened_at": "2026-11-29T03:00:00+00:00",
+          "closed_at": "2026-11-29T04:00:00+00:00",
+          "open": "0.9369",
+          "high": "0.9389",
+          "low": "0.9343",
+          "close": "0.9346",
+          "volume": "2195838441.9"
+        },
+        {
+          "opened_at": "2026-11-29T04:00:00+00:00",
+          "closed_at": "2026-11-29T05:00:00+00:00",
+          "open": "0.9349",
+          "high": "0.9350",
+          "low": "0.9321",
+          "close": "0.9327",
+          "volume": "2079903518.8"
+        },
+        {
+          "opened_at": "2026-11-29T05:00:00+00:00",
+          "closed_at": "2026-11-29T06:00:00+00:00",
+          "open": "0.9327",
+          "high": "0.9362",
+          "low": "0.9313",
+          "close": "0.9354",
+          "volume": "2886817107.1"
+        },
+        {
+          "opened_at": "2026-11-29T06:00:00+00:00",
+          "closed_at": "2026-11-29T07:00:00+00:00",
+          "open": "0.9354",
+          "high": "0.9358",
+          "low": "0.9327",
+          "close": "0.9327",
+          "volume": "2133251422.2"
+        },
+        {
+          "opened_at": "2026-11-29T07:00:00+00:00",
+          "closed_at": "2026-11-29T08:00:00+00:00",
+          "open": "0.9327",
+          "high": "0.9352",
+          "low": "0.9298",
+          "close": "0.9310",
+          "volume": "2860128922.9"
+        },
+        {
+          "opened_at": "2026-11-29T08:00:00+00:00",
+          "closed_at": "2026-11-29T09:00:00+00:00",
+          "open": "0.9309",
+          "high": "0.9310",
+          "low": "0.9196",
+          "close": "0.9203",
+          "volume": "4907008012.0"
+        },
+        {
+          "opened_at": "2026-11-29T09:00:00+00:00",
+          "closed_at": "2026-11-29T10:00:00+00:00",
+          "open": "0.9204",
+          "high": "0.9216",
+          "low": "0.9178",
+          "close": "0.9199",
+          "volume": "3164842107.4"
+        },
+        {
+          "opened_at": "2026-11-29T10:00:00+00:00",
+          "closed_at": "2026-11-29T11:00:00+00:00",
+          "open": "0.9198",
+          "high": "0.9200",
+          "low": "0.9149",
+          "close": "0.9160",
+          "volume": "2896798385.4"
+        }
+      ],
+      "book": {
+        "symbol": "XRPUSDT",
+        "bidPrice": "0.9185",
+        "bidQty": "28498430.6",
+        "askPrice": "0.9186",
+        "askQty": "4224604.2",
+        "time": 1795950662641,
+        "lastUpdateId": 490589304842
+      },
+      "funding": [
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793088000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.30266205",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793116800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.32050000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793145600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.33090000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793174400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.32860000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793203200001,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.31125620",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793232000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.32550000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793260800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.28834204",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793289600000,
+          "fundingRate": "0.00007804",
+          "markPrice": "1.30949813",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793318400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.23760648",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793347200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25090000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793376000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25450000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793404800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25605023",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793433600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.24567918",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793462400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25280000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793491200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25110000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793520000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25350000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793548800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25050000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793577600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25080350",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793606400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25040000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793635200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.24860000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793664000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25002437",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793692800001,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.25360000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793721600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.28109651",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793750400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.27684304",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793779200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.27340000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793808000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.31560000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793836800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.30550000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793865600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.31398026",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793894400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.24655090",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793923200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.20734911",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793952000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.18570000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1793980800000,
+          "fundingRate": "0.00006655",
+          "markPrice": "1.18712431",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794009600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.17831137",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794038400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.17520000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794067200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.15766894",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794096000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.16360000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794124800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.16441504",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794153600001,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.15580000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794182400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.11200000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794211200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.08380000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794240000000,
+          "fundingRate": "-0.00006258",
+          "markPrice": "1.11400000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794268800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.09837426",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794297600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.09581853",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794326400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.04200000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794355200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.05644022",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794384000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.05923943",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794412800000,
+          "fundingRate": "0.00001698",
+          "markPrice": "1.07229200",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794441600001,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.05235449",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794470400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.04360000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794499200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.02640000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794528000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.04081316",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794556800000,
+          "fundingRate": "0.00009858",
+          "markPrice": "1.02561256",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794585600000,
+          "fundingRate": "0.00005488",
+          "markPrice": "1.02012631",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794614400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "1.01050000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794643200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.98240000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794672000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.97095547",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794700800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.91340000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794729600000,
+          "fundingRate": "-0.00001965",
+          "markPrice": "0.94760000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794758400000,
+          "fundingRate": "0.00008755",
+          "markPrice": "0.95768335",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794787200000,
+          "fundingRate": "-0.00005584",
+          "markPrice": "0.97390000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794816000000,
+          "fundingRate": "0.00004293",
+          "markPrice": "0.95990000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794844800000,
+          "fundingRate": "-0.00003036",
+          "markPrice": "0.95220000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794873600000,
+          "fundingRate": "0.00009761",
+          "markPrice": "0.95500000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794902400000,
+          "fundingRate": "0.00001258",
+          "markPrice": "0.96200000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794931200001,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.95820000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794960000001,
+          "fundingRate": "0.00002966",
+          "markPrice": "0.98331667",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1794988800000,
+          "fundingRate": "-0.00003845",
+          "markPrice": "1.00224711",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795017600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.97696399",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795046400001,
+          "fundingRate": "0.00006712",
+          "markPrice": "0.96751373",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795075200000,
+          "fundingRate": "0.00003820",
+          "markPrice": "0.98294552",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795104000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.96989115",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795132800000,
+          "fundingRate": "0.00008464",
+          "markPrice": "0.95978321",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795161600000,
+          "fundingRate": "0.00003394",
+          "markPrice": "0.96500000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795190400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.90919485",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795219200000,
+          "fundingRate": "-0.00001411",
+          "markPrice": "0.91047091",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795248000000,
+          "fundingRate": "-0.00003178",
+          "markPrice": "0.89090000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795276800000,
+          "fundingRate": "0.00006011",
+          "markPrice": "0.92340000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795305600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.93162680",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795334400001,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.91520000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795363200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.92457483",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795392000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.92840000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795420800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.93690000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795449600001,
+          "fundingRate": "-0.00059155",
+          "markPrice": "0.99174274",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795478400000,
+          "fundingRate": "-0.00005041",
+          "markPrice": "0.94030000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795507200000,
+          "fundingRate": "-0.00000384",
+          "markPrice": "0.94330000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795536000001,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.91390000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795564800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.92480000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795593600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.91420000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795622400000,
+          "fundingRate": "-0.00000001",
+          "markPrice": "0.90410000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795651200000,
+          "fundingRate": "0.00008617",
+          "markPrice": "0.93744927",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795680000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.95276661",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795708800001,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.94754605",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795737600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.94374255",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795766400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.97871950",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795795200000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.95210000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795824000000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.94830000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795852800000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.94490000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795881600000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.94180000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795910400000,
+          "fundingRate": "0.00010000",
+          "markPrice": "0.93960000",
+          "rateType": "Regular"
+        },
+        {
+          "symbol": "XRPUSDT",
+          "fundingTime": 1795939200000,
+          "fundingRate": "0.00004538",
+          "markPrice": "0.93090000",
+          "rateType": "Regular"
+        }
+      ]
+    }
+  }
+}

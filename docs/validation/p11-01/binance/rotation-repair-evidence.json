@@ -1,0 +1,43 @@
+{
+  "code_commit": "c5a54b279b7f3cc73391c36287404327797ed5cd",
+  "validation_scope": "DEMO_ONLY",
+  "targeted_regression": {"passed": 222, "seconds": 1219.06},
+  "deployment": {
+    "stop_requested_at": "2026-11-29T14:01:35Z",
+    "stopped_at": "2026-11-29T14:01:42Z",
+    "started_at": "2026-11-29T14:01:42Z",
+    "pid": 1891407,
+    "recovered_at": "2026-11-29T14:02:25.686825Z",
+    "migration": "wait_flat",
+    "economic_runtime_admission": false,
+    "capital_applied": false,
+    "packages": {
+      "funding": "472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0",
+      "volatility": "9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d"
+    }
+  },
+  "recovery": {
+    "status": "RUNNING",
+    "account_recovered": true,
+    "unknown_count": 0,
+    "positions": [],
+    "open_orders": [],
+    "instances_running": 2,
+    "prior_natural_buy": {"status": "CANCELED", "filled_quantity": "0.0", "exchange_updated_at": "2026-11-29T14:01:57.888Z"},
+    "process_requests": {"POST": 0, "DELETE": 1},
+    "historical_last_exception": "MARKET_COLLECTION_UNAVAILABLE",
+    "current_reason": null
+  },
+  "economic_observation": {
+    "observed_at": "2026-11-29T14:02:00.461560Z",
+    "reconciled": true,
+    "incomplete_instances": [],
+    "official_wallet": "4999.99065091",
+    "allocated": "20",
+    "budget": "20",
+    "wallet_reconciliation_residual": "0",
+    "unrealized_reconciliation_residual": "0",
+    "risk_missing": ["rolling_loss"]
+  },
+  "natural_execution_accepted": false
+}

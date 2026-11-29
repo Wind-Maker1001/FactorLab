@@ -278,7 +278,7 @@ class DemoSymbolCollections:
             if not isinstance(forecast, dict):
                 raise FeedPaused('INVALID_FUNDING_FORECAST')
         reading = reader.demo_time(min_valid_seconds=5)
-        observed_at = timestamp(reading.upper_ms)
+        observed_at = timestamp(int(reading.upper_ms))
         observations = []
         previous = None
         for row in rows:
