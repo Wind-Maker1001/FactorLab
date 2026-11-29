@@ -115,7 +115,7 @@ def _validate_inputs(data, symbols):
                     or requirement['interval_seconds'] <= 0):
                 raise ValueError('reference bars require an explicit price basis and interval')
             total_history += requirement['history_limit']
-    if total_history > 4096:
+    if total_history > 16384:
         raise ValueError('reference histories exceed the event budget')
     for name in ('account_fields', 'allocation_fields'):
         fields = data.get(name, [])

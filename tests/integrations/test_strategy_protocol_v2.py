@@ -26,6 +26,17 @@ def spec(kind='target_weights', **changes):
     return StrategySpecV2(**values)
 
 
+def test_bounded_wide_reference_panel():
+    data = dict(data_types=['closed_bar'], history_limit=512, historical_observations=False,
+        references={f'READ_ONLY_{i}': {'closed_bar': dict(source='SYNTHETIC', history_limit=512,
+            price_basis='adjusted', interval_seconds=86400)} for i in range(32)})
+    assert len(spec(data=data).data['references']) == 32
+    data['references']['EXTRA'] = {'closed_bar': dict(source='SYNTHETIC', history_limit=1,
+        price_basis='adjusted', interval_seconds=86400)}
+    with pytest.raises(ValueError, match='event budget'):
+        spec(data=data)
+
+
 def roundtrip(value):
     return decode(json.loads(dumps(value)))
 

@@ -73,11 +73,17 @@ def strategy_package_identity(manifest):
         research_evidence_sha256=digest(manifest['evidence']))
 
 
+def _is_text_member(name):
+    basename = PurePosixPath(name).name
+    return (name.endswith(('.py', '.json')) or basename in {'LICENSE', 'NOTICE'}
+            or basename.startswith(('LICENSE-', 'NOTICE-')))
+
+
 def _member_path(name, model_file):
     path = PurePosixPath(name)
     if (path.is_absolute() or '..' in path.parts or '\\' in name or ':' in name
             or str(path) != name or len(path.parts) > 10
-            or not (name.endswith('.py') or name == model_file)):
+            or not (_is_text_member(name) or name == model_file)):
         raise ValueError('invalid package inventory member')
     return path
 
@@ -191,14 +197,14 @@ def validate_manifest(m, *, qualify=None):
 
 
 def build_package(source, manifest, destination, *, qualify=None):
-    """Build an archive from the declared Python files and optional model artifact."""
+    """Build an archive from declared Python/text files and an optional model artifact."""
     destination = Path(destination)
     m = dict(manifest)
     payload = _read_members(source, m)
     m['files'] = {name: sha256(data).hexdigest() for name, data in payload.items()}
     m['package_id'] = digest({k: v for k, v in m.items() if k != 'package_id'})
     validate_manifest(m, qualify=qualify)
-    _validate_model(m, payload)
+    _validate_payload(m, payload)
     manifest_bytes = encoded(m)
     if len(manifest_bytes) + sum(map(len, payload.values())) > MAX_PACKAGE_BYTES:
         raise ValueError('oversized package')
@@ -243,7 +249,10 @@ def install_package(archive, releases, *, qualify=None):
     return target, m
 
 
-def _validate_model(manifest, payload):
+def _validate_payload(manifest, payload):
+    for name, data in payload.items():
+        if name != _model_file(manifest) and not name.endswith('.py'):
+            data.decode('utf-8')
     if 'model' in manifest:
         model = manifest['model']
         LinearModel.read(model, payload[model['file']])
@@ -252,7 +261,7 @@ def _validate_model(manifest, payload):
 def _verify_members(manifest, payload):
     if any(sha256(data).hexdigest() != manifest['files'][name] for name, data in payload.items()):
         raise ValueError('package source identity mismatch')
-    _validate_model(manifest, payload)
+    _validate_payload(manifest, payload)
 
 
 def _read_members(root, manifest, *, remaining=MAX_PACKAGE_BYTES):
