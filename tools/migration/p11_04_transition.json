@@ -1,7 +1,7 @@
 {
   "qualification": {
     "previous_revision": "40143a9",
-    "policy": "Exact calendar and bar-normalization endpoints; unchanged package identities, dependencies, interpreter and import closure. Inclusive coverage, session membership and bar validation remain unchanged.",
+    "policy": "Exact calendar/input, worker lifecycle/resource receipts, bounded filesystem writer and V2 health endpoints; unchanged packages, dependencies and interpreter. The only permitted compute-closure addition is factorlab._filesystem; removed or other new imports are rejected. Freshness, recovery and dispatch gates remain enforced.",
     "evidence": [
       "docs/validation/p11-04/REPORT.md"
     ]
@@ -14,6 +14,26 @@
     "factorlab.integrations.alpaca.market_data.inputs": {
       "previous": "ce3c5b2a1fa434f2c5232e8471142d90b1d2ea0659fddad8140ac273ace0ff18",
       "replacement": "e7e86b9973cac7b6a2285c36b93aad59201bb0a721f0fe4b0e498b4c0d85d6af"
+    },
+    "factorlab.strategies.loader": {
+      "previous": "20926475190833ad76969336aa95bf9c9afdc44fb1d6463b20b623dac25fa33f",
+      "replacement": "dac55ea7d42cd33fb09f1fa1e685ee6e2afc7ae0101f99ff118acd0f8b6c6bb2"
+    },
+    "factorlab.strategies.worker": {
+      "previous": "587dab79855045745cd9f25921ba5f11caaef6823301fbf3357f60b1ff842099",
+      "replacement": "0be627f103e0c6ce1ed07ad8c047afdf1f0af8b19dd9565c08438d1c75c2f18f"
+    },
+    "factorlab._filesystem": {
+      "previous": "9e8bb5f1b3c7f70ad750ecb419476d3333630b1886a7811c6c3e22d6bb5f7895",
+      "replacement": "8e08ef29a7a59c57968acac0fd1a397431b2ef51f9485152cf971115d05a8901"
+    },
+    "factorlab.integrations.binance_futures_trading.demo_cloud_monitor": {
+      "previous": "ca1fd6fbbc2247acff31793067afe9b78d0a50d013193eb853ad895ba6ad748f",
+      "replacement": "811e18ffa86ddb6dc637b7c74cffcbe58ca305783709eeafb2a2d045245d0d62"
+    },
+    "factorlab.integrations.binance_futures_trading.demo_cloud_runtime": {
+      "previous": "144d481e178bfaea8c6702dfd730ad3147f330be3cc400606109d3bb8459bb6b",
+      "replacement": "f3146d1f1f048b1a543a277c4b56c24ba534498c4c32c29557343dd05e466d5c"
     }
   }
 }

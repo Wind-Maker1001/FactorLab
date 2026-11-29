@@ -43,6 +43,7 @@ def test_snapshot_descendant_hwm_and_sqlite(tmp_path):
     (proc / 'meminfo').write_text('MemTotal: 1024 kB\nMemAvailable: 200 kB\nSwapTotal: 100 kB\nSwapFree: 90 kB\n')
     (proc / 'vmstat').write_text('pswpin 2\npswpout 3\noom_kill 0\n')
     (proc / 'stat').write_text('cpu 10 0 5 80 5 0 0 0 0 0\n')
+    (proc / 'loadavg').write_text('0.10 0.20 0.30 1/50 123\n')
     boot = proc / 'sys/kernel/random'
     boot.mkdir(parents=True)
     (boot / 'boot_id').write_text('boot-a')
@@ -53,6 +54,7 @@ def test_snapshot_descendant_hwm_and_sqlite(tmp_path):
         (task / 'children').write_text(children)
         (root / 'status').write_text(f'VmRSS: 50 kB\nVmHWM: {hwm} kB\n')
         (root / 'smaps_rollup').write_text('Pss: 40 kB\n')
+        (root / 'schedstat').write_text('10000 2000 30\n')
     spawning_thread = proc / '10/task/100'
     spawning_thread.mkdir()
     (spawning_thread / 'children').write_text('11')
@@ -63,7 +65,9 @@ def test_snapshot_descendant_hwm_and_sqlite(tmp_path):
     group = cgroups / 'system.slice/runtime.service'
     group.mkdir(parents=True)
     for name, value in (('memory.current', '70000'), ('memory.peak', '95000'),
-                        ('memory.swap.current', '12000'), ('memory.events', 'oom 0\noom_kill 0\n')):
+                        ('memory.swap.current', '12000'), ('memory.events', 'oom 0\noom_kill 0\n'),
+                        ('memory.stat', 'anon 30000\nfile 40000\npgmajfault 7\n'),
+                        ('cpu.stat', 'usage_usec 5000\nnr_throttled 2\nthrottled_usec 300\n')):
         (group / name).write_text(value)
     for pid in (10, 11):
         (proc / str(pid) / 'cgroup').write_text('0::/system.slice/runtime.service\n')
@@ -72,12 +76,16 @@ def test_snapshot_descendant_hwm_and_sqlite(tmp_path):
     (pressure / 'memory').write_text('some avg10=0.77 avg60=0.50 avg300=0.28 total=12345\n'
                                     'full avg10=0.72 avg60=0.47 avg300=0.26 total=12000\n')
     result = capacity.snapshot(proc, pids=[10], databases=[database], cgroup_root=cgroups)
+    assert result['load_average'] == [0.1, 0.2, 0.3]
+    assert result['processes'][0]['scheduler'] == dict(runtime_ns=10000, runqueue_wait_ns=2000, timeslices=30)
     assert result['mem_total_kib'] == 1024
     assert result['pressure']['memory']['some'] == dict(avg10=.77, avg60=.50, avg300=.28, total=12345)
     assert result['processes'][0]['cgroup'] == {
         'path': '/system.slice/runtime.service', 'memory.current': 70000,
         'memory.peak': 95000, 'memory.swap.current': 12000,
-        'memory.events': {'oom': 0, 'oom_kill': 0}}
+        'memory.events': {'oom': 0, 'oom_kill': 0},
+        'memory.stat': {'anon': 30000, 'file': 40000, 'pgmajfault': 7},
+        'cpu.stat': {'usage_usec': 5000, 'nr_throttled': 2, 'throttled_usec': 300}}
     assert result['processes'][1]['cgroup'] == result['processes'][0]['cgroup']
     assert [(p['role'], p['peak_rss_kib']) for p in result['processes']] == [('parent', 100), ('worker', 900)]
     assert result['databases'][0]['page_count'] == 2
@@ -103,5 +111,7 @@ def test_bounded_collection_and_boot_safe_deltas(tmp_path):
     assert interval['databases'][0]['freelist_count_delta'] == -2
     assert interval['databases'][0]['page_count_delta'] == 0
     assert capacity.interval_metrics(second, dict(second, boot_id='b')) == {'status': 'BASELINE'}
+    assert capacity.interval_metrics(first, dict(second, swap_in_pages=0)) == {'status': 'COUNTER_DISCONTINUITY'}
+    assert capacity.interval_metrics(first, dict(second, observed_at=99)) == {'status': 'COUNTER_DISCONTINUITY'}
     capacity.record_capacity(dict(second, observed_at=100 + 10 * 86400, boot_id='b'), tmp_path)
     assert len((tmp_path / 'capacity-samples.jsonl').read_text().splitlines()) == 1

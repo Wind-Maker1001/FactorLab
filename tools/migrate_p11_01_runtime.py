@@ -32,6 +32,13 @@ RUNTIME_STABILITY_TRANSITION_FILE = Path(__file__).parent / 'migration' / 'p11_0
 RUNTIME_STABILITY_COMPUTE = frozenset({
     'factorlab.cross_market.calendar',
     'factorlab.integrations.alpaca.market_data.inputs',
+    'factorlab.strategies.loader',
+    'factorlab.strategies.worker',
+    'factorlab._filesystem',
+})
+RUNTIME_STABILITY_HOST = frozenset({
+    'factorlab.integrations.binance_futures_trading.demo_cloud_monitor',
+    'factorlab.integrations.binance_futures_trading.demo_cloud_runtime',
 })
 REVIEW_FIX_PACKAGES = dict(PACKAGES, **{
     'P11-01-LONG-SHORT': '0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782',
@@ -58,7 +65,9 @@ def qualify(previous, replacement, manifest, previous_closure, replacement_closu
     pairs = transition['source_pairs']
     closure = previous_closure | replacement_closure
     if runtime_stability:
-        if previous_closure != replacement_closure or set(pairs) != compute_changes:
+        if (previous_closure - replacement_closure
+                or replacement_closure - previous_closure - {'factorlab._filesystem'}
+                or set(pairs) != compute_changes | RUNTIME_STABILITY_HOST):
             raise ValueError('unsupported compute closure transition')
     elif set(pairs) & closure != compute_changes:
         raise ValueError('unsupported compute closure transition')

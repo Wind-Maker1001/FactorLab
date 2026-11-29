@@ -207,6 +207,23 @@ def test_coordinator_failure_terminates_worker_and_releases_cut(state, tmp_path,
     change(state)
 
 
+def test_scheduled_backup_cli_preserves_bounded_child_error(tmp_path, monkeypatch, capsys):
+    def failed(*args):
+        raise subprocess.CalledProcessError(1, ['snapshot'], output='private snapshot content',
+                                            stderr='x' * 9000 + 'PermissionError: snapshot denied')
+    monkeypatch.setattr(dr, 'scheduled_alpaca_backup', failed)
+    with pytest.raises(SystemExit) as error:
+        dr.main(['schedule-alpaca', '--state-root', str(tmp_path),
+                 '--backup-root', str(tmp_path / 'backups'), '--release', str(tmp_path),
+                 '--recovery-file', str(tmp_path / 'resume.json')])
+    assert error.value.code == 1
+    output = capsys.readouterr()
+    assert output.out == ''
+    assert 'PermissionError: snapshot denied' in output.err
+    assert 'private snapshot content' not in output.err
+    assert len(output.err) < 8300
+
+
 def test_scheduled_backup_records_only_stop_to_resume_window(state, tmp_path):
     release = tmp_path / REVISION
     release.mkdir()

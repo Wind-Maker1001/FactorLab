@@ -37,6 +37,9 @@ def cgroup_metrics(proc, pid, root):
     for name in ('memory.current', 'memory.peak', 'memory.swap.current'):
         values[name] = int((group / name).read_text())
     values['memory.events'] = counters(group / 'memory.events')
+    for name in ('memory.stat', 'cpu.stat'):
+        if (group / name).exists():
+            values[name] = counters(group / name)
     return dict(path=unified, **values)
 
 
@@ -74,6 +77,13 @@ def snapshot(proc=Path('/proc'), *, pids=(), worker_pids=(), databases=(), cache
         process = dict(pid=pid, role='parent' if pid in parents else 'worker',
                        rss_kib=status.get('VmRSS'), peak_rss_kib=status.get('VmHWM'),
                        pss_kib=rollup.get('Pss'), swap_kib=status.get('VmSwap'))
+        schedstat = root / 'schedstat'
+        try:
+            process['scheduler'] = (dict(zip(('runtime_ns', 'runqueue_wait_ns', 'timeslices'),
+                                            map(int, schedstat.read_text().split())))
+                                    if schedstat.exists() else None)
+        except (FileNotFoundError, ProcessLookupError):
+            process['scheduler'] = None
         if group is not None:
             process['cgroup'] = group
         processes.append(process)
@@ -81,6 +91,9 @@ def snapshot(proc=Path('/proc'), *, pids=(), worker_pids=(), databases=(), cache
     return dict(observed_at=time.time(),
                 observed_at_utc=datetime.now(timezone.utc).isoformat(),
                 boot_id=(proc / 'sys/kernel/random/boot_id').read_text().strip(),
+                load_average=([float(value) for value in (proc / 'loadavg').read_text().split()[:3]]
+                              if (proc / 'loadavg').exists() else None),
+                scheduler_scope='Per-process main-thread schedstat; not all-thread or market-processing latency',
                 mem_total_kib=mem['MemTotal'],
                 mem_available_kib=mem['MemAvailable'],
                 page_size_bytes=os.sysconf('SC_PAGE_SIZE') if hasattr(os, 'sysconf') else None,
@@ -149,6 +162,9 @@ def interval_metrics(previous, current):
         return dict(status='BASELINE')
     before, after = previous['cpu_ticks'][:8], current['cpu_ticks'][:8]
     ticks = [b - a for a, b in zip(before, after)]
+    if (current['observed_at'] <= previous['observed_at'] or any(value < 0 for value in ticks)
+            or any(current[key] < previous[key] for key in ('swap_in_pages', 'swap_out_pages', 'oom_kill'))):
+        return dict(status='COUNTER_DISCONTINUITY')
     total = sum(ticks)
     old_databases = {row['path']: row for row in previous['databases']}
     databases = []

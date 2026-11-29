@@ -249,6 +249,8 @@ def test_compute_closure_can_be_proved_for_installed_framework():
         namespace['visit'](name)
     assert 'factorlab.integrations.alpaca.cloud_runtime' not in namespace['sources']
     assert 'factorlab.integrations.binance_futures_trading.demo_cloud_storage' not in namespace['sources']
+    assert 'factorlab._filesystem' in namespace['sources']
+    assert 'factorlab.integrations.binance_futures_trading.demo_cloud_monitor' not in namespace['sources']
 
 
 def test_idle_receive_admission_preserves_full_recovery_and_rejects_readiness_changes():
