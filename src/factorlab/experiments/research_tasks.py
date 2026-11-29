@@ -12,7 +12,7 @@ PARAMETERS = {
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'static_grid': {'paths', 'batch_size', 'seed'},
     'benchmark': {'benchmark', 'first_seed_only', 'statistics', 'workers'},
-    'multi_mechanism': {'stage'},
+    'multi_mechanism': {'stage', 'workers'},
 }
 
 
@@ -94,8 +94,11 @@ def validate_manifest(manifest, root=None):
                 if key in params and type(params[key]) is not bool:
                     raise ValueError(key + ' must be boolean')
         if task['entry'] == 'multi_mechanism' and params.get('stage') not in {
-                'history', 'overlay_ablation', 'bh_lifecycle'}:
+                'history', 'overlay_ablation', 'bh_lifecycle', 'cross_sectional_replay'}:
             raise ValueError('Unregistered multi_mechanism stage; use registered MC entries for accelerator risk')
+        if task['entry'] == 'multi_mechanism' and 'workers' in params:
+            if params['stage'] != 'cross_sectional_replay' or params['workers'] > 16:
+                raise ValueError('Bounded workers are only supported for cross-sectional replay (1-16)')
         inputs = task['inputs']
         if not isinstance(inputs, dict):
             raise ValueError('Inputs must be a named mapping')

@@ -1,0 +1,484 @@
+{
+  "study": "P11-05",
+  "contract_state": "FROZEN_PRE_TEST",
+  "historical_scope": "2023-11-01T00:00:00+00:00/2026-11-01T00:00:00+00:00",
+  "warmup_scope": "2022-11-01T00:00:00+00:00/2023-11-01T00:00:00+00:00",
+  "fresh_independent_oos": false,
+  "universe": {
+    "min_history_hours": 1440,
+    "liquidity_hours": 720,
+    "min_quote_volume": 600000000,
+    "completeness_fraction": 0.99,
+    "max_assets": 50,
+    "min_assets": 20,
+    "current_status_as_historical_admission": false,
+    "historical_rules_scope": "CONDITIONAL_CURRENT_SNAPSHOT",
+    "pit_scope": "CONDITIONAL_UNIVERSE",
+    "historical_listing_inventory_complete": false
+  },
+  "factor_registry": "factorlab.research.cross_sectional_factors.definitions",
+  "factor_definitions": [
+    {
+      "id": "momentum_24",
+      "kind": "momentum",
+      "hours": 24
+    },
+    {
+      "id": "momentum_72",
+      "kind": "momentum",
+      "hours": 72
+    },
+    {
+      "id": "momentum_168",
+      "kind": "momentum",
+      "hours": 168
+    },
+    {
+      "id": "momentum_336",
+      "kind": "momentum",
+      "hours": 336
+    },
+    {
+      "id": "momentum_720",
+      "kind": "momentum",
+      "hours": 720
+    },
+    {
+      "id": "risk_momentum_168",
+      "kind": "risk_momentum",
+      "hours": 168
+    },
+    {
+      "id": "risk_momentum_720",
+      "kind": "risk_momentum",
+      "hours": 720
+    },
+    {
+      "id": "skip_momentum_168",
+      "kind": "skip_momentum",
+      "hours": 168
+    },
+    {
+      "id": "skip_momentum_720",
+      "kind": "skip_momentum",
+      "hours": 720
+    },
+    {
+      "id": "reversal_24",
+      "kind": "reversal",
+      "hours": 24
+    },
+    {
+      "id": "reversal_72",
+      "kind": "reversal",
+      "hours": 72
+    },
+    {
+      "id": "deviation_24",
+      "kind": "deviation",
+      "hours": 24
+    },
+    {
+      "id": "deviation_168",
+      "kind": "deviation",
+      "hours": 168
+    },
+    {
+      "id": "residual_reversal_24",
+      "kind": "residual_reversal",
+      "hours": 24
+    },
+    {
+      "id": "residual_reversal_72",
+      "kind": "residual_reversal",
+      "hours": 72
+    },
+    {
+      "id": "extreme_reversal_24",
+      "kind": "extreme_reversal",
+      "hours": 24
+    },
+    {
+      "id": "extreme_reversal_72",
+      "kind": "extreme_reversal",
+      "hours": 72
+    },
+    {
+      "id": "volatility_168",
+      "kind": "volatility",
+      "hours": 168
+    },
+    {
+      "id": "volatility_720",
+      "kind": "volatility",
+      "hours": 720
+    },
+    {
+      "id": "downside_volatility_168",
+      "kind": "downside_volatility",
+      "hours": 168
+    },
+    {
+      "id": "downside_volatility_720",
+      "kind": "downside_volatility",
+      "hours": 720
+    },
+    {
+      "id": "atr_168",
+      "kind": "atr",
+      "hours": 168
+    },
+    {
+      "id": "beta_720",
+      "kind": "beta",
+      "hours": 720
+    },
+    {
+      "id": "idiosyncratic_volatility_720",
+      "kind": "idiosyncratic_volatility",
+      "hours": 720
+    },
+    {
+      "id": "drawdown_168",
+      "kind": "drawdown",
+      "hours": 168
+    },
+    {
+      "id": "drawdown_720",
+      "kind": "drawdown",
+      "hours": 720
+    },
+    {
+      "id": "relative_volume_24",
+      "kind": "relative_volume",
+      "hours": 24
+    },
+    {
+      "id": "relative_volume_168",
+      "kind": "relative_volume",
+      "hours": 168
+    },
+    {
+      "id": "volume_change_24",
+      "kind": "volume_change",
+      "hours": 24
+    },
+    {
+      "id": "volume_change_168",
+      "kind": "volume_change",
+      "hours": 168
+    },
+    {
+      "id": "amount_change_24",
+      "kind": "amount_change",
+      "hours": 24
+    },
+    {
+      "id": "amount_change_168",
+      "kind": "amount_change",
+      "hours": 168
+    },
+    {
+      "id": "signed_volume_24",
+      "kind": "signed_volume",
+      "hours": 24
+    },
+    {
+      "id": "signed_volume_168",
+      "kind": "signed_volume",
+      "hours": 168
+    },
+    {
+      "id": "illiquidity_168",
+      "kind": "illiquidity",
+      "hours": 168
+    },
+    {
+      "id": "funding_sum_24",
+      "kind": "funding_sum",
+      "hours": 24
+    },
+    {
+      "id": "funding_sum_168",
+      "kind": "funding_sum",
+      "hours": 168
+    },
+    {
+      "id": "funding_change_24",
+      "kind": "funding_change",
+      "hours": 24
+    },
+    {
+      "id": "funding_change_168",
+      "kind": "funding_change",
+      "hours": 168
+    },
+    {
+      "id": "funding_momentum_168",
+      "kind": "funding_momentum",
+      "hours": 168
+    },
+    {
+      "id": "funding_level",
+      "kind": "funding_level",
+      "hours": 0
+    },
+    {
+      "id": "funding_extreme",
+      "kind": "funding_extreme",
+      "hours": 0
+    }
+  ],
+  "factor_processing": {
+    "transforms": [
+      "rank",
+      "zscore"
+    ],
+    "winsor_quantile": 0.01,
+    "missing": "PRESERVE_NO_IMPUTATION",
+    "direction": "MATURED_TRAIN_MEAN_RANK_IC_SIGN",
+    "decision_hour_utc": 23,
+    "groups": 5,
+    "horizon_days": [
+      1,
+      3,
+      7
+    ],
+    "market_residuals": "TRAILING_720H_BETA_LAGGED_ONE_HOUR",
+    "funding": "ONLY_SETTLEMENTS_STRICTLY_BEFORE_DECISION_INSTANT"
+  },
+  "walk_forward": {
+    "initial_train_days": 365,
+    "purge_days": 7,
+    "validation_days": 90,
+    "embargo_days": 7,
+    "test_days": 60,
+    "step_days": 60
+  },
+  "inference": {
+    "confidence_level": 0.95,
+    "hac_lags": 20,
+    "bootstrap_block_days": 20,
+    "bootstrap_repetitions": 2000,
+    "min_valid_days": 60,
+    "min_coverage": 0.8,
+    "random_seed": 1105
+  },
+  "screening": {
+    "max_factors_per_fold": 4,
+    "training_mature_rank_ic_required": true,
+    "validation_directional_rank_ic_min": 0,
+    "validation_positive_ic_fraction_min": 0.5,
+    "validation_min_days": 60,
+    "max_absolute_pair_correlation": 0.8,
+    "test_result_may_select_candidates": false,
+    "primary_factor_family": "ALL_42_DEFINITIONS_X_2_TRANSFORMS_X_3_HORIZONS_X_3_METRICS",
+    "fold_state_asset_diagnostics": "DESCRIPTIVE_NOT_ADDITIONAL_CONFIRMATORY_TESTS",
+    "all_attempts_and_failures_retained": true
+  },
+  "portfolio": {
+    "initial_capital_usdt": 10000,
+    "target_gross": 0.8,
+    "hard_opening_gross_limit": 1,
+    "reserve_trigger_initial_capital_fraction": 0.1,
+    "reserve_restore_initial_capital_fraction": 0.2,
+    "top_k": [
+      3,
+      5
+    ],
+    "rebalance_days": [
+      1,
+      3,
+      7
+    ],
+    "rank_exit_buffer": [
+      0,
+      2
+    ],
+    "minimum_holding_days": [
+      0,
+      3
+    ],
+    "weight_change_threshold": [
+      0,
+      0.02
+    ],
+    "max_adjustment_weight_per_rebalance": [
+      1,
+      0.1
+    ],
+    "long_only": [
+      "equal",
+      "risk_adjusted",
+      "inverse_volatility",
+      "rank_buffer"
+    ],
+    "long_short": [
+      "notional_neutral",
+      "beta_neutral",
+      "risk_budget"
+    ],
+    "multi_factor": [
+      "equal_score",
+      "train_ic_weighted",
+      "decorrelated_equal",
+      "ridge"
+    ],
+    "ridge_alpha": 1,
+    "max_validation_selected_finalists": 4,
+    "turnover_controls": "ONE_AT_A_TIME_PAIRED_TO_SAME_BASE_NOT_FULL_CARTESIAN_SEARCH",
+    "multi_factor_complexity_expansion": false
+  },
+  "execution": {
+    "fee_rate": 0.0005,
+    "slippage_bps": 3,
+    "participation": 0.01,
+    "fill_ratio": 1,
+    "delay_bars": 0,
+    "signal_timing": "AFTER_CLOSE_NEXT_OPEN",
+    "funding_before_same_time_fill": true,
+    "collateral": "EXISTING_PAPER_ENTRY_NOTIONAL_SHARED_ACCOUNT_NO_INJECTION",
+    "terminal_exit": "NORMAL_FRICTION_SHARED_VOLUME_ALLOWANCE_EXPLICIT_RESIDUAL",
+    "default": "STOP_TRADING_CONTINUE_SEPARATE_OBLIGATION_VALUATION_NOT_INVESTABLE_RETURN"
+  },
+  "cost_cases": [
+    {
+      "id": "base",
+      "fee_multiplier": 1,
+      "slippage_multiplier": 1,
+      "capacity_multiplier": 1,
+      "fill_ratio": 1,
+      "delay_bars": 0
+    },
+    {
+      "id": "double_cost",
+      "fee_multiplier": 2,
+      "slippage_multiplier": 2,
+      "capacity_multiplier": 1,
+      "fill_ratio": 1,
+      "delay_bars": 0
+    },
+    {
+      "id": "execution_stress",
+      "fee_multiplier": 2,
+      "slippage_multiplier": 2,
+      "capacity_multiplier": 0.5,
+      "fill_ratio": 0.5,
+      "delay_bars": 1
+    },
+    {
+      "id": "adverse_funding",
+      "fee_multiplier": 1,
+      "slippage_multiplier": 1,
+      "capacity_multiplier": 1,
+      "fill_ratio": 1,
+      "delay_bars": 0,
+      "adverse_hourly_rate_shift": 1.25e-05
+    }
+  ],
+  "benchmarks": [
+    "CASH",
+    "DYNAMIC_EQUAL_WEIGHT",
+    "DYNAMIC_INVERSE_VOLATILITY",
+    "MOMENTUM_168_TOP5",
+    "FUNDING_LEVEL_BOTTOM5",
+    "P11_03_RELATIVE_STRENGTH_24_168",
+    "BH_A",
+    "BH_B"
+  ],
+  "champion": {
+    "reuse_existing_selector": true,
+    "minimum_fresh_complete_days": 120,
+    "do_not_relax_existing_gates": true,
+    "no_candidate_state": "NO_FROZEN_CANDIDATE",
+    "historical_research_is_not_promotion": true
+  },
+  "independent_audit": {
+    "reuse_signed_fifo_control": true,
+    "tolerance_usdt": 1e-06,
+    "sample_seed": 1105,
+    "samples": [
+      "RANDOM",
+      "BEST",
+      "WORST",
+      "STRESS",
+      "BOTH_SIDES",
+      "PARTIAL_FILL",
+      "REVERSAL",
+      "TERMINATION"
+    ]
+  },
+  "input_identity": {
+    "BTCUSDT\\bars_1h.parquet": "3796b3017fa6f8449db4373ea78e9f351ea51076b4ba80b2679d68e5840dd9c8",
+    "BTCUSDT\\funding.parquet": "0e9d81ef44275a151fefc8875b0347e471e790a6172ebf81e7dccf156ef9f1bf",
+    "ETHUSDT\\bars_1h.parquet": "17f1623f0b7cfc6d012394b2056f4515cf249c152872457f1f4f36bf800c7322",
+    "ETHUSDT\\funding.parquet": "d4863d1af8f8e4866198e872bb7f98e3937d46f8ce085ac7ec03f90314b60b33",
+    "SOLUSDT\\bars_1h.parquet": "73816ffb8a860280e1d912b97fbf9d640eff577a413dcfff6243509469ce4104",
+    "SOLUSDT\\funding.parquet": "79683aa49dfba63ad653150d976293160bd93a99ed91c7bfb8d0957a4d7add09",
+    "BNBUSDT\\bars_1h.parquet": "c9d96ff580a562f05caf88341ae7a1b7114151961817dfae5bba94836eb930e9",
+    "BNBUSDT\\funding.parquet": "994b10d97595bc93d2dfc1715228704042fdd741bbf6c7cbccdbf9bfccb6d9a2",
+    "XRPUSDT\\bars_1h.parquet": "d10fd6809b4c051bc664225c78340798680115673f48724a76c706d2a069ee21",
+    "XRPUSDT\\funding.parquet": "e58f4ec3859a9651251b9a895c54b2bbf746b4c6e8fdc09c788452bc8133463b",
+    "DOGEUSDT\\bars_1h.parquet": "51cb3ade6564c01e62c413d88a1862d618aa1e02ce55685d9ff4072a456aa15e",
+    "DOGEUSDT\\funding.parquet": "fd297f6992b79dac369f2ba69b84cfa94bab2a47de0f6c835bd6e9bc92fd5dba",
+    "ADAUSDT\\bars_1h.parquet": "edb6cbe5591695b8176f44bb5cf1c5374681895c6f74e0aad4310b43a4076f07",
+    "ADAUSDT\\funding.parquet": "70cf76c52acd53b7f88ac1691a475a8a605b20f2fcc8725d0bde3305db06ac2a",
+    "AVAXUSDT\\bars_1h.parquet": "d27c251503abf723e0636b1f7947976ffe618635ea4e636f38b3b496ce4bcb27",
+    "AVAXUSDT\\funding.parquet": "76e7a3cc2acbd92848d70ecd738bed02b7c605999cfe7ae1b8d4a8f597bc5d76",
+    "LINKUSDT\\bars_1h.parquet": "80ebb906147068b882872091944b2a63d3c0231cdcbd8a152edfa3aa01dbe869",
+    "LINKUSDT\\funding.parquet": "b2fbdb5f8c86effcd4ceae50a12cb91eba422d09d54ad6de14819bdbe6e8d40d",
+    "DOTUSDT\\bars_1h.parquet": "94b022496ff1d65f08bd23665f8052ec1d5f9a4ae99fab5a7d8f54e667b5aac8",
+    "DOTUSDT\\funding.parquet": "9e64821c1bf750de10b3f25a0c24f2fb8514d9df8d1409f884bdff0f9697fbfa",
+    "LTCUSDT\\bars_1h.parquet": "fc1d2797565a17fbec5ae1868a37c48b05f850a35aa83a8bdac23a580478a236",
+    "LTCUSDT\\funding.parquet": "9581caf65fe5f685f8eaf83032f643e062bf1b164d6d644ced781b659c286300",
+    "BCHUSDT\\bars_1h.parquet": "1e6e1d0cc86f6a846d33ad2ea52dfdf0e535d34ac1270978507b313c673087b3",
+    "BCHUSDT\\funding.parquet": "759fd7550d9ddd7c874dbca2f468479285cb9591c5c52e1fa16a881ea49c7a65",
+    "TRXUSDT\\bars_1h.parquet": "16dbd9b446098878985848a6ca9eee2cfe7ce357a8b38e286e82c3ef0cec83d2",
+    "TRXUSDT\\funding.parquet": "bcf7905f5126e03d36312d815370e20b1e8493af3066b7d2a3e2e8d839937c82",
+    "ETCUSDT\\bars_1h.parquet": "801117dd282e4eaeaba78f7daedd902afb427be1c11c95b0388f7dd795b7a207",
+    "ETCUSDT\\funding.parquet": "197d967aa2ae4e48f211628fadfd11c017339a26b6a2cfcbfddfeeea8f4e31ae",
+    "ATOMUSDT\\bars_1h.parquet": "b776079d35be440a4acccfe1f618c464476aaa1943264585bc1742209fe13605",
+    "ATOMUSDT\\funding.parquet": "9b06a9ca03fee331f9ff1baa6d6df245da2512954ff1b49168556a2c5410b77b",
+    "XLMUSDT\\bars_1h.parquet": "114e06c632a8ffc17cb445bc9128de6da4c57e56a13ffa856ea44841fa275da2",
+    "XLMUSDT\\funding.parquet": "64c7c32afe7892a2acd5db3255bebfbd6995eb2cfcf95403e0a13dd49a2dcccf",
+    "NEARUSDT\\bars_1h.parquet": "5ccf669cb3642e1ebfab96911504efb12127f5988d03e409b04fa9f64eb79f59",
+    "NEARUSDT\\funding.parquet": "e995702f876c41fc686e59b5f77590f84d230f9557543f80ec7162427269a232",
+    "UNIUSDT\\bars_1h.parquet": "082e7b92e1b2461432534710fe59f8694bb8e43a0555d9bfcd2703d3cac2d438",
+    "UNIUSDT\\funding.parquet": "1f897149bb7bfc17685ca14439e374dda085f63714e4571b4ecbf52c4911c1c0",
+    "AAVEUSDT\\bars_1h.parquet": "11ce4f48f1e0b8ae245ad5f0bb9d846cb334f28ac336fbe12367b45771e2da28",
+    "AAVEUSDT\\funding.parquet": "8db0ff66d48a653324fec9a703a5577bfd6b794aee7416bea609d342daec1d09",
+    "FILUSDT\\bars_1h.parquet": "f11f05445ee0503d110ac28023d98acbbbcb126b320a716e739559a58300168a",
+    "FILUSDT\\funding.parquet": "5a1978a58c0811e101f0c614f26cb785b395038418757a80f82d4551e99c043d",
+    "ICPUSDT\\bars_1h.parquet": "a02bccaccb0dd16e87dfab9b89aec739b84803018014ee14ca86173fec6a4666",
+    "ICPUSDT\\funding.parquet": "610cad76a19c6b64baea3608c7f1a8622821754e21fc5fc79cb4a808870f263f",
+    "APTUSDT\\bars_1h.parquet": "1f0afdd84afa8c3de126caeadbf92a8199352531e2fb36a298aec9cf72027b0d",
+    "APTUSDT\\funding.parquet": "8cdb34386a30834743fcdc645276b05cbcd027661e2b17f2da9297cd6db95bb7",
+    "ARBUSDT\\bars_1h.parquet": "9297c639a96f824abbd98061f13e0a49a51e65a18969c1f04fc049c40e121fff",
+    "ARBUSDT\\funding.parquet": "7204ebd19e007b22e1e356617cb6740a10347a932b949eb73ee0e30311b42a7c",
+    "OPUSDT\\bars_1h.parquet": "2031c9755993f958da1f08ea41f43ac3bb47b8bd82955f29b492503f02fb0225",
+    "OPUSDT\\funding.parquet": "5b5e39b48135ff4894252ddcd7084c152a72962b7895fec6ae2147e990eb343e",
+    "SUIUSDT\\bars_1h.parquet": "1afdccc9946ddfd32854fcaec57fb2711de8268dc536c103b81ab688ca472e4d",
+    "SUIUSDT\\funding.parquet": "5ce56b1463a80adef63ddeb371b4b93aa2a8e20429a0137532ab77bf05876d6e",
+    "INJUSDT\\bars_1h.parquet": "bb5e5f469ca9d2a921a32a50e338be93423e585dad44ef58b82e20e0bffbe960",
+    "INJUSDT\\funding.parquet": "55fa1b9b0f9879e5ceb0847b4dddaefc6f8525d667cc4f1235fdf81f52e78ab6",
+    "RUNEUSDT\\bars_1h.parquet": "891d0e9960db8fcaa3c0fd1bfaba3fb0a1a72d31356525c73875b59e3861ee0c",
+    "RUNEUSDT\\funding.parquet": "a5c9782eae1d68cf43968812454c2749117c498ce3967f39b16b4ef4c831d300",
+    "FTMUSDT\\bars_1h.parquet": "d4f571e940b14e0947c617d5477c75235e75109e559f30c6c700c573ef3cd969",
+    "FTMUSDT\\funding.parquet": "cde2c659ba57575238af6a639858789186262e80c4e1c7afb2672d7e33775681",
+    "EOSUSDT\\bars_1h.parquet": "c68ff061934f35befb284636f16fe72cc7da242c83bff640956786c966fa2968",
+    "EOSUSDT\\funding.parquet": "43041a88bfe80eec7d07a6c1edaf8a90dbbf0438e65c36caae62f125e44e9869",
+    "WAVESUSDT\\bars_1h.parquet": "9d89a11cd516cd9110a1074db4a72d00e7764f5cfea7aff7c8b4cd12303e79d7",
+    "WAVESUSDT\\funding.parquet": "834406bb26f3e1a870cdcc9432aaf52ceb167f88cd54363ff16c778f439a7b3c",
+    "qualification_manifest.json": "395e0463abf7755b04f00859141b1c33f7ff1da7b3f087d6219404314e06dc12"
+  },
+  "source_identity": {
+    "src/factorlab/research/cross_sectional_data.py": "e32138a6bd2dd49baca781ec233d8c51e28d90ca313dcfbd33ce0db96e6ca5a1",
+    "src/factorlab/research/cross_sectional_factors.py": "3782706c9796ba7b64e58b23590690f64164afe994ba8c0467b9ce66d2280e9d",
+    "src/factorlab/research/cross_sectional_statistics.py": "0e9fec5d64f4f813da50f7bdfa676cab3c5bb895e144d7905ec8d186c19e557f",
+    "src/factorlab/research/cross_sectional_study.py": "b8a21a294593ed5f4eb1985f62e1074a7079a2254e1e94d46cb081564661b247",
+    "src/factorlab/factors/preprocess.py": "303702a3f10616f1ce92cac0dee89d71e31cc12e3c303fa7694625ecf6d2c073",
+    "src/factorlab/metrics/robustness.py": "b310bbbc914b2baf19dd521e8cf0d3692b8311ed06f967f7dca17d1524afbb47"
+  },
+  "data_root": "D:\\Code\\FactorLab-local\\evidence\\p11-05-normalized-20261129\\binance_public_mainnet",
+  "frozen_utc": "2026-11-29T13:43:18.265962+00:00"
+}

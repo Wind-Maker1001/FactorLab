@@ -1,0 +1,54 @@
+{
+  "groups": [
+    {
+      "group": "selected_three_cases",
+      "audited_paths": 120,
+      "failed_paths": 0
+    },
+    {
+      "group": "selected_adverse",
+      "audited_paths": 40,
+      "failed_paths": 0
+    },
+    {
+      "group": "dynamic",
+      "audited_paths": 180,
+      "failed_paths": 0
+    },
+    {
+      "group": "bh",
+      "audited_paths": 60,
+      "failed_paths": 0
+    },
+    {
+      "group": "dynamic_adverse",
+      "audited_paths": 60,
+      "failed_paths": 0
+    },
+    {
+      "group": "bh_adverse",
+      "audited_paths": 20,
+      "failed_paths": 0
+    },
+    {
+      "group": "mechanisms",
+      "audited_paths": 232,
+      "failed_paths": 0
+    },
+    {
+      "group": "ablations",
+      "audited_paths": 200,
+      "failed_paths": 0
+    },
+    {
+      "group": "gross_controls",
+      "audited_paths": 80,
+      "failed_paths": 0
+    }
+  ],
+  "audited_executed_paths": 992,
+  "failed_paths": 0,
+  "diagnostic_track_references": 360,
+  "scope": "TERMINAL_CASH_FEES_FUNDING_COLLATERAL_RESIDUALS_AND_FLAT_FIFO_NAV",
+  "does_not_certify_exchange_liquidation_or_point_in_time_contract_rules": true
+}

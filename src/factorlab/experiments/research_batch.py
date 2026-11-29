@@ -71,6 +71,10 @@ def execute_task(task, device, output, input_root, commit):
             from factorlab.research.multi_mechanism import run_registered
             report = run_registered(definition_path, data_path, output,
                 stage=params['stage'], device=device, commit=commit)
+        elif params['stage'] == 'cross_sectional_replay':
+            from factorlab.research.cross_sectional_registered import run_registered
+            report = run_registered(definition_path, data_path, output,
+                device=device, commit=commit, workers=params.get('workers', 1))
         elif params['stage'] == 'overlay_ablation':
             if device != 'cpu':
                 raise ValueError('Overlay Paper execution is CPU-only')
