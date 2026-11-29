@@ -8,7 +8,7 @@
 
 修复源码版本：`97d029a419105203141c6b3a385ff03f28ae52ff`。受影响资本、保证金、多实例及灾备回归 134 passed（594.46 秒，`review-fix-affected-regression.txt`）；执行器、有符号执行及资本资金回归 74 passed，减仓隔离及恢复准入 4 passed（`review-fix-execution-regression.txt`）；四实例精确准入、部署入口及回执保留测试 109 passed（`review-fix-runtime-admission.txt`）。这些测试组有重叠，不合计为独立用例总数。
 
-四实例精确运行时准入保留原包、资金、账本和订单身份，原三实例维持现金授权。资本转移继续保留被阻塞计划的资金承诺；风险准入只延后尚不能执行的增仓，并继续检查未物化决策回执。三个原审查线程已回复并解决，已触发修复 HEAD 的 Codex 复审和可信 CI。修复版本已完成云端安装和四实例精确迁移准入（`review-fix-cloud-deployment.txt`），新版本进程已启动；部署后取得的健康文件仍为旧进程退出快照，新进程健康状态待确认。下一官方开市为 2026-11-30 14:30 UTC。
+四实例精确运行时准入保留原包、资金、账本和订单身份，原三实例维持现金授权。资本转移继续保留被阻塞计划的资金承诺；风险准入只延后尚不能执行的增仓，并继续检查未物化决策回执。三个原审查线程已回复并解决，已触发修复 HEAD 的 Codex 复审和可信 CI。修复版本已完成云端安装和四实例精确迁移准入（`review-fix-cloud-deployment.txt`），新进程于 2026-11-29T09:59:42 UTC 的健康快照为 healthy=true、account_recovered=true、error=null，行情和交易流均 CONNECTED、无阻塞实例，四实例均恢复至各自等待状态（`review-fix-cloud-current-health.txt`）。下一官方开市为 2026-11-30 14:30 UTC。
 
 本轮 CI 的 Linux 离线及最小双运行时任务暴露安装器回滚测试夹具缺少 `migration` 初始化，`set -u` 因此在执行迁移前退出（`migration: parameter not set`）。夹具现显式提供模式，并覆盖默认及 P11 修复迁移、服务原本运行及停止的四种组合，保留迁移失败返回码和原服务状态恢复断言。迁移、部署及四实例修复准入回归 46 passed，967.29 秒（`review-fix-ci-migration-regression.txt`）。
 
