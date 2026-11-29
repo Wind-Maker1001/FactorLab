@@ -1,5 +1,6 @@
 """Render static research figures beside their machine-readable source tables."""
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -24,13 +25,18 @@ def render(source, output):
         frame=pd.read_csv(source/f'walk-forward-rank-{rank}.csv',parse_dates=['date']).set_index('date')
         curves[f'Validation rank {rank}']=frame.strategy_return
     returns=pd.read_csv(source/'oos-returns.csv',index_col=0,parse_dates=True)
-    curves['Buy and hold']=returns.BH.dropna()
+    # Failed collateral windows are not a continuous investable benchmark.
+    if returns.BH.notna().all():
+        curves['Buy and hold']=returns.BH
     fig,axes=plt.subplots(2,1,figsize=(11,7),sharex=True,layout='constrained')
-    for (label,r),color,style in zip(curves.items(),COLORS,['-','--',':']):
+    for series_index,((label,r),color,style) in enumerate(zip(curves.items(),COLORS,['-','--',':'])):
         nav=(1+r).cumprod()
         dd=nav/np.maximum.accumulate(np.r_[1.,nav])[1:]-1
         axes[0].plot(nav.index,nav,color=color,ls=style,lw=2,label=label)
         axes[1].plot(dd.index,dd*100,color=color,ls=style,lw=2,label=label)
+        axes[0].annotate(label,xy=(nav.index[-1],nav.iloc[-1]),xytext=(8,series_index*16-16),
+                         textcoords='offset points',fontsize=8,color='#191919')
+    axes[0].margins(x=.2)
     axes[0].axhline(1,color='#666666',lw=1,ls='--',label='Cash')
     axes[0].set(title='Walk-forward net equity — historical conditional execution',ylabel='Equity / initial capital')
     axes[1].set(ylabel='Drawdown (%)',xlabel='UTC test date')
@@ -74,6 +80,37 @@ def render(source, output):
     fig.savefig(output/'correlation.png',dpi=160)
     plt.close(fig)
     matrix.to_csv(output/'correlation-table.csv')
+    selections=json.loads((source/'folds.json').read_text())
+    selected={f['fold']['id']:f['finalists'][0] for f in selections if f['finalists']}
+    attribution=pd.read_csv(source/'attribution.csv')
+    active=attribution[attribution['case'].eq('base') &
+        attribution.apply(lambda r:selected.get(r['fold'])==r.candidate_id,axis=1)]
+    contribution=active.groupby('symbol').net_pnl_usdt.sum()
+    fig,ax=plt.subplots(figsize=(8,4),layout='constrained')
+    bars=ax.barh(contribution.index,contribution.values,color=COLORS[0],height=.45,
+                 edgecolor='white',linewidth=2,hatch='//')
+    ax.axvline(0,color='#666666',lw=1)
+    ax.bar_label(bars,fmt='%.2f',padding=5,color='#191919')
+    ax.margins(x=.2)
+    ax.set(title='Validation-rank-1 net P&L attribution',xlabel='Net P&L (USDT, selected test windows)')
+    fig.savefig(output/'asset-contribution.png',dpi=160);plt.close(fig)
+    contribution.to_csv(output/'asset-contribution-table.csv')
+    risk=pd.read_csv(source/'risk'/'scenarios.csv')
+    if not risk.empty and 'daily_cvar95' in risk:
+        usable=risk.dropna(subset=['daily_cvar95'])
+        models=list(usable.model.unique())
+        fig,axes=plt.subplots(1,len(models),figsize=(max(8,len(models)*3.5),max(4,usable.candidate.nunique()*.4)),
+                              layout='constrained',squeeze=False,sharey=True)
+        names=sorted(usable.candidate.unique())
+        for ax,model in zip(axes[0],models):
+            subset=usable[usable.model.eq(model)].set_index('candidate').reindex(names)
+            ax.errorbar(subset.daily_cvar95*100,np.arange(len(names)),
+                        xerr=subset.ci95_half_width*100,fmt='o',color=COLORS[0],markersize=7,capsize=3)
+            ax.set_yticks(np.arange(len(names)),names)
+            ax.set(title=model,xlabel='Daily CVaR95 (%)')
+            ax.grid(axis='x',alpha=.18)
+        fig.suptitle('Training-calibrated conditional risk — 95% Monte Carlo error intervals')
+        fig.savefig(output/'conditional-risk.png',dpi=160);plt.close(fig)
 
 
 if __name__=='__main__':

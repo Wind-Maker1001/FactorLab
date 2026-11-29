@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "commit": "047c60eb2c5d397a86d7b5618308cce4e00f13ef",
+  "timeout_seconds": 3700,
+  "budget_cu": 0,
+  "tasks": [
+    {
+      "id": "historical-campaign",
+      "entry": "multi_mechanism",
+      "parameters": {
+        "stage": "history"
+      },
+      "inputs": {
+        "definition": "definition.json",
+        "data": "data.npz"
+      },
+      "device": "cpu",
+      "memory_budget_mb": 32768,
+      "gpu_memory_limit_mb": null,
+      "timeout_seconds": 3600,
+      "outputs": [
+        "report.json",
+        "candidate-results.csv",
+        "generalization.csv",
+        "champion-cash-comparison.json",
+        "risk/risk.json"
+      ]
+    }
+  ]
+}

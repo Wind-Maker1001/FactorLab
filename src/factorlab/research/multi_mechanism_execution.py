@@ -4,7 +4,7 @@ Bar timestamps identify opens; weights at a timestamp are close signals and exec
 at the following open (plus delay_bars). All symbols require the same UTC grid.
 Rules map symbols to stepSize, minQty, minNotional and tickSize. Orders are
 single-bar attempts: partial remainders are canceled, not silently carried forward.
-Unchanged daily signals do not rebalance. Final close liquidation pays normal
+Every supplied signal row requests a rebalance. Final close liquidation pays normal
 friction and shares the final bar's volume allowance; residual inventory is reported.
 """
 from __future__ import annotations
