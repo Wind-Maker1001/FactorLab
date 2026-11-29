@@ -1,5 +1,71 @@
 # Private signal integration validation
 
+## Confirmed-defect regression closure
+
+Validation is in progress against `aeebd518acf2ed5685d00b0295fb41620fddb112`.
+The strategy-runtime reproductions expose the admitted 9,000-bar request exceeding
+4,194,304 characters, nested private-package import failures, one-/two-share full
+closes truncated at adjustment factor 0.23, and non-JSON timestamp state. The
+initial regression run reports nine failures and eleven passes. The economic
+regressions also reproduce both repeated-fill/cancel replay conflicts and the
+400-dollar empty-plan case reporting NAV 394 instead of 397, P&L −6 instead of
+−3 and TWR −1.5% instead of −0.75%. The first six defects are reproduced before fixes. The final seven-defect scope
+also includes intraday preparation of adjusted daily reference history: historical
+completeness must use the expected daily sequence's last close while causality
+and arrival checks retain the actual intraday signal cutoff. Before correction,
+its targeted regression reports four failures and eight passes: valid previous
+sessions are rejected at ordinary, holiday/weekend and early-close boundaries,
+including November 30 14:31 UTC following November 27 18:00 UTC. Missing and
+not-yet-arrived controls continue to reject. All seven defects are reproduced;
+the focused strategy-runtime and market-data regression now passes 48 tests on
+Python 3.13. The stable broader selection passes 116 tests; three added
+same-day post-close cases exercise a separate existing preparation restriction
+rather than the intraday reference defect and are excluded from this correction.
+The required prior-session early-close, ordinary intraday, weekend/holiday,
+missing-history and arrival controls remain covered. Final focused verification
+passes 81 tests in 39.98 seconds. Both correction groups are integrated; combined
+runtime/worker/native selection passes 141 tests on Python 3.13 in 534.80
+seconds, including package/protocol, adjusted reference preparation, unified
+strategy/cloud, private execution and V69/V179/V182 compatibility. Selected original-history replay
+passes all 15 sessions (one per version/window), covering 32 exact raw full
+closes, unchanged original orders, canonical dates and persisted restart with
+no-order decisions. Maximum target-weight error is 1.0547118733938987e-15.
+Five private candidates rebuilt against correction commit
+`7f98ec4c6513271ca5e947388bbf8c5a1bb4ba3c` pass all five installed execution
+samples and all five retained-asset qualifications. Existing historical artifacts
+and the 2,355-case evidence are retained.
+
+The complete 39×252 request with benchmark, configuration and checkpoint measures
+5,027,117 encoded bytes. Request transport is bounded at 8 MiB on both host and
+worker, including the full serialized request; oversized requests reject before
+pool acquisition. The 4-MiB response bound and 16,384-reference-history ceiling
+remain unchanged, with an additional 20,000-observation aggregate declaration
+budget including trading/reference histories and latest observations.
+
+Private-source root setup precedes private initializers and nested imports.
+Full-close restoration requires an explicit zero target and grouped adjusted
+orders exactly opposing the supplied adjusted holding; ordinary reductions keep
+step truncation. Dates normalize only after the existing session validation.
+Daily-reference completeness uses the expected sequence's last close, while
+causal and arrival filtering retains the actual signal cutoff.
+The economic corrections are integrated: execution deltas are checked before
+opening an economic boundary, and spot capital NAV uses wallet plus marked
+holdings before applying liabilities once. Repeated confirmations retain their
+status/cursor semantics; fee-only deltas remain economic changes. The initial
+four-suite economic run passes 71 tests, with four expanded fee-only/zero-delta
+cases also passing on Python 3.13. The integrated financing, capital, reserve,
+transfer and settlement selection passes 108 tests on Python 3.13 in 210.66
+seconds. The affected execution and V69/V179/V182 native-compatibility selection
+passes 193 tests on Python 3.13 in 406.30 seconds. Strategy integration remains
+in progress.
+
+A scan of retained original records finds 1,909 exact opposing-held full-close
+orders across the five versions; archived session columns are timestamps. The
+private signal wrapper already emits ISO strings, so original date values should
+remain unchanged. Retained 2,355-case signal-equivalence evidence remains
+unchanged; targeted historical coverage follows conversion and date-state
+semantics rather than repeating all isolated workers.
+
 ## Final acceptance work in progress
 
 Five private deployment candidates were rebuilt against runtime commit
