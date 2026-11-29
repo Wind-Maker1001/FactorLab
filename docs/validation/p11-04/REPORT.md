@@ -97,7 +97,7 @@ Production experiments must not interrupt #282's natural-trading observation. No
 ## Acceptance state
 
 - ENGINEERING_ACCEPTED: yes for the submitted engineering changes; continuation qualification passed 163 tests, mainline integration passed 81 tests initially and all four failed paired cases passed after correcting the fixed baseline. Independent scoped review found no verified P1/P2. Production stage-delay attribution and deployment remain separate pending work.
-- MERGE_READY: pending trusted CI for the submitted HEAD.
+- MERGE_READY: not yet established. CI for `468bf53` exposed an outdated capacity fixture missing the new scheduler=None field (minimal x64/ARM64 and Ubuntu offline checks) and a Python 3.14 Windows supplier install failure: lxml 6.2.1 lacked a matching wheel and its source build lacked external libxml2 headers. The fixture is corrected (3 targeted tests passed in 2.80 seconds). Supplier requirements pin lxml 6.2.0 only on Python 3.14 Windows, where the published CPython wheel is available; other platforms/interpreters are unchanged. Latest repair HEAD still requires trusted CI.
 - PRODUCTION_DEPLOYMENT_ACCEPTED: not established; the continuation candidate has not been deployed or qualified against all currently deployed package/runtime endpoints.
 - RESOURCE_ACCEPTED: not established; real active paging is observed and actual strategy-worker/parallel aggregate peak evidence remains pending.
 - BACKUP_INTERRUPTION_TARGET_MET: not established; prior measured result exceeds five seconds.

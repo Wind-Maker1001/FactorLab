@@ -47,5 +47,5 @@ def test_linux_snapshot_units_and_counters(tmp_path):
     assert result['swap_in_pages'] == 3
     assert result['swap_out_pages'] == 7
     assert result['oom_kill'] == 2
-    assert result['processes'] == [dict(pid=123, role='parent', rss_kib=80, peak_rss_kib=90, pss_kib=60, swap_kib=None)]
+    assert result['processes'] == [dict(pid=123, role='parent', rss_kib=80, peak_rss_kib=90, pss_kib=60, swap_kib=None, scheduler=None)]
     assert result['azure_cpu_credits']['status'] == 'UNKNOWN'
