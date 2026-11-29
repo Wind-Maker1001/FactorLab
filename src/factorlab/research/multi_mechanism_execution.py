@@ -112,6 +112,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
                          tuple(Instrument(s, "USDT") for s in symbols),
                          {"USDT": _d(capital)}, fee_rate=_d(fee_rate))
     audit, fills, daily = [], [], []
+    execution_constraints = []
     broker.clock = lambda: now
     def record(event):
         audit.append(event)
@@ -174,8 +175,24 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             gross = sum((abs(p.quantity) * p.mark_price for p in broker.state.positions.values()), Decimal(0))
             quantity = min(quantity, max(Decimal(0), available) / (price * (1 + _d(fee_rate))),
                            max(Decimal(0), equity() - gross) / (price * (1 + _d(fee_rate))))
+        budget_quantity = quantity
         quantity = (quantity / r["stepSize"]).to_integral_value(rounding=ROUND_DOWN) * r["stepSize"]
         actual = (min(quantity, allowance) / r["stepSize"]).to_integral_value(rounding=ROUND_DOWN) * r["stepSize"]
+        if capture_details and (actual < requested or actual < r["minQty"] or actual * price < r["minNotional"]):
+            causes = []
+            if budget_quantity < requested:
+                causes.append("opening_capital_or_gross_limit" if not reduction else "reduce_only_position_limit")
+            if quantity < budget_quantity or actual < min(quantity, allowance):
+                causes.append("quantity_precision")
+            if allowance < quantity:
+                causes.append("participation_or_partial_fill")
+            if actual < r["minQty"]:
+                causes.append("minimum_quantity")
+            if actual * price < r["minNotional"]:
+                causes.append("minimum_notional")
+            execution_constraints.append(dict(timestamp=now, symbol=s, reason="execution_constraints",
+                order_reason=reason, side=side.value, requested=requested,
+                admitted=actual, allowance=allowance, causes=causes))
         if actual < r["minQty"] or actual * price < r["minNotional"] or actual == 0:
             audit.append({"timestamp": now, "symbol": s, "reason": reason, "requested": requested, "unfilled": requested})
             return Decimal(0)
@@ -406,7 +423,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     terminal = snapshot("terminal", termination=termination or ("paid_orderly_exit" if not residuals else "residual_inventory"),
         account_status="terminated_residual_obligation_valuation_only" if termination == "default_with_liability" else "active_or_paid_exit",
         default_timestamp=str(default_time) if (lifecycle or allow_short) and default_time is not None else None)
-    return {"snapshots": snapshots, "terminal": terminal, "daily": daily, "fills": pd.DataFrame(fills, columns=["timestamp", "symbol", "side", "quantity", "price", "reference_price", "slippage_usdt", "fee", "reason", "unfilled"]), "audit": audit,
+    return {"snapshots": snapshots, "terminal": terminal, "daily": daily, "fills": pd.DataFrame(fills, columns=["timestamp", "symbol", "side", "quantity", "price", "reference_price", "slippage_usdt", "fee", "reason", "unfilled"]), "audit": audit, "execution_constraints": execution_constraints,
             "capacity_usdt": capacity, "max_participation": max_demand if np.isfinite(max_demand) else None,
             "symbol_fees": symbol_fees,
             "attribution": {s: float(symbol_pnl[s] + (broker.state.positions[s].quantity *

@@ -16,7 +16,7 @@ from factorlab.research.cross_sectional_combinations import combine_scores
 from factorlab.research.cross_sectional_data import eligibility
 from factorlab.research.cross_sectional_economic_data import prepare_execution_panel
 from factorlab.research.cross_sectional_factors import forward_labels
-from factorlab.research.cross_sectional_portfolios import construct_targets
+from factorlab.research.cross_sectional_portfolios_frozen import construct_targets
 from factorlab.research.multi_mechanism_execution import replay
 
 
@@ -57,6 +57,8 @@ def save_replay(root, result):
                                      for key, value in result['terminal'].items()})
     write_json(root/'summary.json', economic_summary(result))
     write_json(root/'attribution.json', result['attribution'])
+    write_json(root/'execution-constraints.json',
+               json.loads(json.dumps(result['execution_constraints'], default=str)))
 
 
 def run_economic_validation(panel, definition, factor_root, output, *, workers=1, resume=False,
@@ -76,7 +78,7 @@ def run_economic_validation(panel, definition, factor_root, output, *, workers=1
         scope='HISTORICAL_OBSERVED_NOT_FRESH_OOS', status='RUNNING', workers=workers,
         runner_source_identity=file_hash(Path(__file__)),
         performance_source_identity={name: file_hash(Path(__file__).with_name(name)) for name in (
-            'cross_sectional_portfolios.py', 'cross_sectional_parallel.py',
+            'cross_sectional_portfolios.py', 'cross_sectional_portfolios_frozen.py', 'cross_sectional_parallel.py',
             'cross_sectional_checkpoint.py', 'multi_mechanism_execution.py')},
         factor_validation_lock_identity=file_hash(factor_root/'validation-locks.json'))
     if resume:
@@ -95,7 +97,7 @@ def run_economic_validation(panel, definition, factor_root, output, *, workers=1
         rules=rules, execution={},
         implementations={name: file_hash(Path(__file__).with_name(name)) for name in (
             'cross_sectional_economics.py', 'cross_sectional_portfolios.py',
-            'cross_sectional_combinations.py', 'cross_sectional_parallel.py',
+            'cross_sectional_portfolios_frozen.py', 'cross_sectional_combinations.py', 'cross_sectional_parallel.py',
             'multi_mechanism_execution.py')})
     for symbol in symbols:
         binding['execution'][symbol] = {

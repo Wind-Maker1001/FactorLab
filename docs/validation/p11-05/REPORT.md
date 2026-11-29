@@ -1,5 +1,31 @@
 # P11-05 — Cross-sectional factor and portfolio research
 
+## P11-05-F01 — Independently identified neutrality remediation
+
+The original frozen experiment, results and conclusions below remain unchanged. This supplement studies a construction repair on already-observed history; it is not fresh independent OOS.
+
+Full-path reconstruction retains all 7,840 original candidate identities and reproduces the 5,712 original unique targets. Corrected construction changes 3,360 full candidate paths, including 3,314 validation-window paths and 3,244 test-window paths. Among the 40 original fold/rank selections, 18 test targets change, across folds 2, 6, 7, 8 and 10. These counts include the separately identified joint-adjustment neutrality repair and must not be represented as 3,360 instances of the overlap defect alone.
+
+The [signed-target impact evidence](neutrality-remediation/impact/signed-target-aggregate.csv) records original underfilled test targets for 426 candidate identities across 140 distinct test dates; two identities have at least one active single-sided target. Underfill includes eligibility exits and adjustment controls as well as buffered overlap, so this is an observed-state count rather than an overlap-cause count. Corrected active targets have no single-sided observations. Across validation and test decisions, corrected notional-neutral targets remain within the frozen `1e-10` net-weight tolerance (maximum absolute residual `8.61e-13`); corrected beta-neutral targets remain within the same beta-weight tolerance (maximum absolute residual `3.06e-16`). Beta-neutral net notional is not required to vanish, and risk-budget dollar balance does not establish beta neutrality.
+
+The reviewed replay and [paired financial analysis](neutrality-remediation/results/paired-financial-comparisons.csv) are complete. All 3,394 audited account captures pass the original `1e-6 USDT` reconciliation tolerance; this total includes reused captures from the first supplement execution and is not a count of newly rerun paths in the reviewed revision. Exact full-target reuse retains 7,834 validation identity results across the review correction; only six identities require different reviewed targets. Original 992 audited paths are not rerun.
+
+| Base-case track | Net return | Maximum drawdown | Sharpe |
+|---|---:|---:|---:|
+| Original ranks 1 / 2 / 3 / 4 | −52.01% / −46.27% / −16.24% / −18.94% | 53.00% / 48.34% / 42.54% / 42.76% | −1.139 / −0.945 / −0.122 / −0.170 |
+| A: same identities, repaired | −50.58% / −45.07% / −16.81% / −18.94% | 51.60% / 48.29% / 42.54% / 42.76% | −1.090 / −0.906 / −0.133 / −0.170 |
+| B: repaired validation selection | −49.53% / −27.11% / −17.36% / −40.12% | 50.58% / 48.62% / 42.54% / 42.76% | −1.052 / −0.339 / −0.140 / −0.767 |
+| Validation-best notional-neutral | −36.99% | 36.99% | −1.099 |
+| Validation-best beta-neutral | −28.39% | 31.46% | −1.128 |
+| Validation-best risk-budget | −6.84% | 27.26% | −0.057 |
+
+Selection changes in folds 6, 7 and 10. Every A/B rank loses in all four economic cases. The single predeclared family contains 152 mean-return/Sharpe contrasts across six comparison categories and four cases; none establishes a Holm-significant positive improvement. Sortino, Calmar, annual return, VaR/CVaR and market beta are retained in the [performance evidence](neutrality-remediation/results/performance.json). Correct construction improves some original rank outcomes descriptively, but does not significantly establish risk-adjusted improvement or independent neutral returns. The risk-budget long sleeve gains 11.78% in the base case, while the full signed strategy loses 6.84%; this diagnostic is not a replacement validation-selected challenger.
+
+Target neutrality does not imply realized neutrality. Actual quantities, price drift, partial execution, precision, minimum order constraints, capital admission, funding and reserve reductions remain real account effects. Hourly exposure reconstruction uses strictly preceding beta information, excludes unsubmitted pre-fold decisions, records unavailable beta separately, and preserves deviations and durations. No virtual fills, account restatement or active neutrality-repair trades are introduced. Exposure summaries cover 680 unique test/control path references, including directional original/control strategies; pooled maxima therefore are not neutral-method acceptance statistics. The [per-path exposure evidence](neutrality-remediation/results/path-exposure.json) separates target, actual and tracking error, concentration, reserve usage and unfilled side weights.
+
+The supplement concludes **NO_QUALIFIED_CHALLENGER / NO_FROZEN_CANDIDATE**, with **CHAMPION_PROMOTED=false**. Construction remediation, target neutrality, realized exposure evaluation, affected-path replay, independent financial auditing and conditional historical research are complete within this supplement's recorded scope. These are report states, not production states. No prospective candidate freeze is created. The original experiment conclusions below remain permanent.
+
+
 ## Research question
 
 Do cross-sectional momentum, reversal, settled-funding, liquidity and risk signals predict Binance USD-M returns, and can conservative shared-account portfolios retain value after actual funding and execution friction?

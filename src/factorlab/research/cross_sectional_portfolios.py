@@ -2,41 +2,80 @@
 import numpy as np
 import pandas as pd
 
+from .cross_sectional_portfolios_frozen import METHODS, candidate_registry
+from .cross_sectional_portfolios_frozen import construct_targets as _frozen_targets
 
-METHODS = ('equal', 'risk_adjusted', 'inverse_volatility', 'rank_buffer',
-           'notional_neutral', 'beta_neutral', 'risk_budget')
+
+def _allocate(rankings, previous, entered, now, day, count, buffer, holding):
+    """Allocate competing claims before jointly refilling unoccupied slots."""
+    claims = []
+    ranks = [{symbol: rank for rank, symbol in enumerate(ranking)}
+             for ranking in rankings]
+    for side, ranking in enumerate(rankings):
+        sign = 1 if side == 0 else -1
+        for rank, symbol in enumerate(ranking):
+            held = previous[symbol]*sign > 0
+            young = held and now-entered[symbol] < holding*day
+            buffered = held and rank < count+buffer
+            priority = 0 if young else 1 if buffered else 2
+            strength = ranks[1-side][symbol]-rank
+            claims.append((priority, -strength, side, rank, symbol))
+    selected = [[], []]
+    occupied = set()
+    for _, _, side, _, symbol in sorted(claims):
+        if len(selected[side]) < count and symbol not in occupied:
+            selected[side].append(symbol)
+            occupied.add(symbol)
+    return [np.asarray(side, dtype=int) for side in selected]
 
 
-def candidate_registry(contract):
-    """Expand the frozen one-at-a-time space without reading outcomes."""
-    settings = contract['portfolio']
-    candidates = []
-    controls = [('rebalance_days', settings['rebalance_days']),
-                ('exit_buffer', settings['rank_exit_buffer']),
-                ('minimum_holding_days', settings['minimum_holding_days']),
-                ('weight_change_threshold', settings['weight_change_threshold']),
-                ('max_adjustment', settings['max_adjustment_weight_per_rebalance'])]
-    for method in settings['long_only']+settings['long_short']:
-        for k in settings['top_k']:
-            base = dict(method=method, k=k, gross=settings['target_gross'],
-                        rebalance_days=1, exit_buffer=0, minimum_holding_days=0,
-                        weight_change_threshold=0., max_adjustment=1.)
-            variants = [base]
-            for control, values in controls:
-                variants.extend(dict(base, **{control: value}) for value in values if value != base[control])
-            for variant in variants:
-                candidates.append(dict(id=f"{method}-k{k}-v{len(candidates):03d}", parameters=variant))
-    return candidates
+def _neutralize(weights, exposure):
+    """Restore neutrality by reducing side budgets, never increasing a name."""
+    result = weights.copy()
+    long = result > 0
+    short = result < 0
+    left = float(result[long] @ exposure[long])
+    right = float(-result[short] @ exposure[short])
+    if not long.any() or not short.any():
+        return np.zeros_like(result)
+    if left*right <= 0:
+        return np.zeros_like(result)
+    if abs(left) > abs(right):
+        result[long] *= right/left
+    else:
+        result[short] *= left/right
+    return result
+
+
+def _joint_control(previous, target, exposure, threshold, adjustment):
+    delta = target-previous
+    active = np.abs(delta) >= threshold
+    lower = np.where(active, np.maximum(np.minimum(delta, 0.), -adjustment), 0.)
+    upper = np.where(active, np.minimum(np.maximum(delta, 0.), adjustment), 0.)
+    change = np.clip(delta, lower, upper)
+    # Zero change is feasible because the mandatory-exit baseline is neutral.
+    # Correct clipped deltas jointly within their original directional bounds.
+    for _ in range(len(delta)+1):
+        residual = float(change @ exposure)
+        if abs(residual) <= 1e-12:
+            break
+        direction = -np.sign(residual)*exposure
+        free = ((direction > 0) & (change < upper)) | ((direction < 0) & (change > lower))
+        correction = -residual/(exposure[free] @ exposure[free])
+        change[free] = np.clip(change[free]+correction*exposure[free],
+                               lower[free], upper[free])
+    return previous+change
 
 
 def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
                       rebalance_days=1, exit_buffer=0, minimum_holding_days=0,
                       weight_change_threshold=0., max_adjustment=1.):
-    """Use only contemporaneous inputs and previously requested membership.
+    """Construct exclusive buffered sides with hard contemporaneous neutrality.
 
-    Beta neutrality scales the two side budgets, not the asset forecasts. It
-    does not also imply dollar neutrality. Infeasible signed beta budgets stay
-    in cash. Holding controls govern targets, never presumed broker fills.
+    Shortage reduces both counts and scales budgets by feasible K / requested K.
+    Mandatory legality exits and their risk-reducing neutrality adjustment take
+    precedence over holding, scheduling, thresholds and adjustment limits.
+    Beta inputs are the supplied causal estimates, not forecast replacements.
     """
     if method not in METHODS or k < 1 or not 0 < gross <= 1:
         raise ValueError('invalid portfolio definition')
@@ -44,70 +83,66 @@ def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
         raise ValueError('invalid holding controls')
     if not 0 <= weight_change_threshold <= 1 or not 0 < max_adjustment <= 1:
         raise ValueError('invalid target adjustment controls')
-    values = scores.to_numpy(dtype=float)
-    vol = volatility.reindex_like(scores).to_numpy(dtype=float)
-    betas = beta.reindex_like(scores).to_numpy(dtype=float)
+    if method not in ('notional_neutral', 'beta_neutral', 'risk_budget'):
+        return _frozen_targets(
+            scores, volatility, beta, method=method, k=k, gross=gross,
+            rebalance_days=rebalance_days, exit_buffer=exit_buffer,
+            minimum_holding_days=minimum_holding_days,
+            weight_change_threshold=weight_change_threshold, max_adjustment=max_adjustment)
+    # Canonical working order makes ranking ties and all floating reductions
+    # independent of the caller's column traversal order.
+    columns = sorted(scores.columns)
+    canonical = scores.reindex(columns=columns)
+    values = canonical.to_numpy(dtype=float)
+    vol = volatility.reindex_like(canonical).to_numpy(dtype=float)
+    betas = beta.reindex_like(canonical).to_numpy(dtype=float)
     times = scores.index.as_unit('ns').asi8
     day = pd.Timedelta(days=1).value
-    previous = np.zeros(values.shape[1])
-    entered = np.zeros(values.shape[1], dtype=np.int64)
+    previous = np.zeros(len(columns))
+    entered = np.zeros(len(columns), dtype=np.int64)
     rows = np.empty_like(values)
     last_rebalance = None
-    signed = method in ('notional_neutral', 'beta_neutral', 'risk_budget')
-    inverse_risk = method in ('risk_adjusted', 'inverse_volatility', 'risk_budget')
     for i, score in enumerate(values):
-        observed = ~np.isnan(score)
-        previous = np.where(observed, previous, 0.)
-        if last_rebalance is not None and times[i]-last_rebalance < rebalance_days*day:
-            rows[i] = previous
-            continue
-        last_rebalance = times[i]
-        usable = observed.copy()
-        if inverse_risk:
-            usable &= vol[i] > 0
+        usable = np.isfinite(score)
+        if method == 'risk_budget':
+            usable &= np.isfinite(vol[i]) & (vol[i] > 0)
         if method == 'beta_neutral':
-            usable &= ~np.isnan(betas[i])
-        indices = np.flatnonzero(usable)
-        ordered = indices[np.argsort(-score[indices], kind='stable')]
-        target = np.zeros(values.shape[1])
-        if len(ordered) >= (2*k if signed else k):
-            selected_sides = []
-            for sign in ([1, -1] if signed else [1]):
-                ranking = ordered if sign == 1 else ordered[::-1]
-                held = previous[ranking]*sign > 0
-                young = held & (times[i]-entered[ranking] < minimum_holding_days*day)
-                buffered = held & ~young & (np.arange(len(ranking)) < k+exit_buffer)
-                selected = list(ranking[young])+list(ranking[buffered])
-                selected = selected[:k]
-                selected += [s for s in ranking if s not in selected][:k-len(selected)]
-                if selected_sides:
-                    # FIXME: Frozen buffer semantics can underfill the short side after overlap removal;
-                    # correcting side admission requires a separately identified economic experiment.
-                    selected = [s for s in selected if s not in selected_sides[0][0]]
-                selected = np.asarray(selected, dtype=int)
-                weights = np.full(len(selected), 1./len(selected)) if len(selected) else np.empty(0)
-                if inverse_risk and len(weights):
-                    weights /= vol[i, selected]
-                    if method == 'risk_adjusted':
-                        chosen = score[selected]
-                        # Average ties, matching Series.rank(pct=True) on selected names.
-                        ranks = ((chosen[:, None] > chosen).sum(axis=1)
-                                 +(chosen[:, None] == chosen).sum(axis=1)*.5+.5)/len(chosen)
-                        weights *= ranks
-                    weights /= weights.sum()
-                selected_sides.append((selected, weights))
-            budgets = [gross/2, gross/2] if signed else [gross]
+            usable &= np.isfinite(betas[i])
+        exposure = np.where(usable, betas[i], 0.) if method == 'beta_neutral' else np.ones(len(columns))
+        baseline = _neutralize(np.where(usable, previous, 0.), exposure)
+        count = min(k, int(usable.sum())//2)
+        budget = gross*count/k
+        baseline_gross = np.abs(baseline).sum()
+        if baseline_gross > budget:
+            baseline *= budget/baseline_gross
+        if count == 0:
+            target = np.zeros(len(columns))
+        elif last_rebalance is not None and times[i]-last_rebalance < rebalance_days*day:
+            target = baseline
+        else:
+            last_rebalance = times[i]
+            indices = np.flatnonzero(usable)
+            rankings = [indices[np.argsort(-score[indices], kind='stable')],
+                        indices[np.argsort(score[indices], kind='stable')]]
+            sides = _allocate(rankings, baseline, entered, times[i], day,
+                              count, exit_buffer, minimum_holding_days)
+            target = np.zeros(len(columns))
+            weights = []
+            for selected in sides:
+                weight = 1/vol[i, selected] if method == 'risk_budget' else np.ones(count)
+                weights.append(weight/weight.sum())
+            budgets = [budget/2, budget/2]
             if method == 'beta_neutral':
-                long_beta, short_beta = [float((weights*betas[i, selected]).sum())
-                                         for selected, weights in selected_sides]
-                budgets = ([0., 0.] if long_beta*short_beta <= 0 else
-                    [gross*short_beta/(long_beta+short_beta), gross*long_beta/(long_beta+short_beta)])
-            for (selected, weights), budget, sign in zip(selected_sides, budgets, [1, -1]):
-                target[selected] = sign*budget*weights
-        delta = target-previous
-        controlled = np.clip(np.where(np.abs(delta) >= weight_change_threshold, delta, 0.),
-                             -max_adjustment, max_adjustment)
-        target = np.where(observed, previous+controlled, 0.)
+                left, right = [float(weight @ betas[i, selected])
+                               for selected, weight in zip(sides, weights)]
+                budgets = ([budget*right/(left+right), budget*left/(left+right)]
+                           if left*right > 0 else [0., 0.])
+            for selected, weight, side_budget, sign in zip(sides, weights, budgets, [1, -1]):
+                target[selected] = sign*side_budget*weight
+            if not target.any():
+                baseline[:] = 0.
+            target = _joint_control(baseline, target, exposure,
+                                    weight_change_threshold, max_adjustment)
         actual_gross = np.abs(target).sum()
         if actual_gross > gross:
             target *= gross/actual_gross
@@ -115,4 +150,4 @@ def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
         entered[opened] = times[i]
         previous = target
         rows[i] = target
-    return pd.DataFrame(rows, index=scores.index, columns=scores.columns)
+    return pd.DataFrame(rows, index=scores.index, columns=columns).reindex(columns=scores.columns)
