@@ -42,10 +42,24 @@ e2438ea 经原精确准入后于12:09:59 UTC启动PID1852423；账户恢复为tr
 
 12:17:12 UTC停止PID1852423，12:17:15 UTC启动观测状态版PID1855139；12:17:28.122952 UTC完成恢复，无恢复失败、last_exception=null。新增状态确认账户已对账，但两个实例资金费投影不完整，风险缺失funding/rolling_loss。原因是报告使用read_facts默认不更新资金费覆盖，却刷新了账户观测时点，导致覆盖区间落后；原决策上下文使用同步资金费的margin_facts，不存在该时点错配。报告改为read_facts(sync_funding=True)，不完整尝试也每分钟最多一次；rolling_loss仍需真实历史窗口，不补零。
 
-TODO: 部署同一时点资金费观测修复，验证完整经济投影并整理脱敏证据。自然执行尚无官方订单或成交。
+同一时点资金费观测修复11项通过（7.12秒），提交799fa48；12:20:41 UTC停止旧PID1855139，12:20:44 UTC启动PID1856503。主机采样MemAvailable524607488字节、swap已用447496192字节、磁盘可用11940790272字节；单元enabled。未修改主机参数。
+
+systemd异常段精确边界：12:04:44启动→12:05:10退出；自动重启12:05:25→12:05:39退出、12:05:54→12:06:11退出、12:06:26→12:06:43退出；12:06:53主动停止。
+
+799fa48现场观测于12:20:55.057009 UTC形成，12:20:57.044429 UTC完成启动恢复：RUNNING、account_recovered=true、两实例RUNNING、UNKNOWN=0、last_exception=null。两个实例经济投影均完整，原公共元数据日志成功保存研究基线。官方钱包/权益4999.99065091 USDT、未归属现金4980 USDT、公共资本20 USDT；钱包和未实现损益对账残差均0。DOGE资金费实例NAV9.99097220、XRP波动率实例NAV9.99967871；两者利用率0、研究包提交/成交数0。基线保留旧工程累计费用0.00478780/0.00473129及已实现损益-0.00902780/-0.00032129，不作为研究包表现。实际资金费均0；未成交时成交率及持仓时长为null。账户观测回撤及日内损失0，rolling_loss因真实历史窗口不足保留null。现金对照return_index=1。
+
+本进程systemd active/running、NRestarts=0、MemoryCurrent71860224字节（68.5MiB）、MemoryPeak85778432字节（81.8MiB）、swap18038784字节（17.2MiB）。这是启动运行段采样，不是长期容量或收益结论。部署源码799fa48、原固定依赖解释器及Reset根保留；单元enabled，未修改其他市场服务。脱敏现场输出见deployment-evidence.json。
+
+TODO: 自然行情异步到来后继续采集官方研究订单/成交及实际费用/资金费；当前等待资金费历史与下一根自然小时线，不强制发单。P9-UCR-02/P9-UCR-06材料仍待补齐。
 
 ## 当前结论
 
-尚未授予本任务 ENGINEERING_ACCEPTED、DEPLOYMENT_ACCEPTED、CONTINUOUS_RUNTIME_ACTIVE 或 NATURAL_EXECUTION_ACCEPTED。现有 V2 工程实例的持续健康不能替代研究策略部署及自然执行证据。金融研究证据为 FINANCIAL_EVIDENCE_INSUFFICIENT。
+ENGINEERING_ACCEPTED：研究包、F11/F08生命周期、原owner/资本/风险接线与定向回归通过；现场暴露的只读接口、报价注册及资金费覆盖时点缺口已修复。
 
-TODO: 完成官方市场规则和研究包合法性核实、必要接线及回归、原公共资本内的包切换、部署后自然运行与经济对账，更新对应证据及结论。没有自然成交时明确记录等待，不制造信号。
+DEPLOYMENT_ACCEPTED：两个研究包由原部署控制器替换到原实例，保留原资本及账户owner；修复源码通过精确运行时准入，官方账户恢复、经济投影和残差核实完成。
+
+CONTINUOUS_RUNTIME_ACTIVE：最新进程及两个实例RUNNING，单元enabled，沿用原持续授权和自动Campaign机制。该状态表示部署正在运行，不表示已取得长期稳定性证据。
+
+NATURAL_EXECUTION_ACCEPTED 尚未满足：自然小时线已产生独立策略状态，但研究包官方提交/成交均0，当前为WAITING；不以旧工程往返或未提交提案替代执行证据。
+
+FINANCIAL_EVIDENCE_INSUFFICIENT：本次尚无研究成交收益证据，也不改变历史非正期望研究结论；不晋升Champion。
