@@ -58,6 +58,14 @@ TODO: P11-04前置只读核查发现持久health.service仍使用80d22fa旧relea
 
 TODO: 自然行情异步到来后继续采集官方研究订单/成交及实际费用/资金费；等待下一根自然小时线，不强制发单。P9-UCR-02/P9-UCR-06材料仍待补齐。
 
+## Extended CI与轮换Bar修复
+
+Extended历史准入断言改为真实历史端点：QUOTE_PAIR使用dcff4f477262d268dff0924c9634a2ae491d76aa→d5af12ff1f1bc4be80e7840d9739067698b01e72；FUNDING_PAIRS使用d3a0ff066719fddec3d402a60d4cb9c154d06142→dcff4f477262d268dff0924c9634a2ae491d76aa。不修改旧准入哈希、经济语义或拒绝条件；P11原始及review-fix迁移另增加真实历史端点绑定验证。
+
+Codex P2已在原F08生命周期复现：平稳100历史后轮换至150，新代sequence=0漏计当前已完成close。修复仅在波动率轮换分支将当前闭合close放入新代预热尾部，复用原有截断；资金费参数不变。回归覆盖极端波动阻止BUY、正常波动合法订单、三代连续轮换、检查点恢复及旧确认不重复消费close。
+
+现场初查PID1859921、账户恢复、UNKNOWN0、零持仓；XRP已有自然BUY挂单di83008dba175458491ec25016f87af8（filled0），因此现役部署受该策略计算缺陷影响。13:00之后研究财务投影不完整，不能把停留在13:00的完整报告当作最新风险。原资本账本与初始化授权收据核实：共享资本20 USDT、实例各10 USDT、DOGE/XRP标的限额各7 USDT，订单限额7 USDT、每分钟20单、报价最大年龄5秒；收据中的原控制器account_budget为27 USDT，不替代公共资本20 USDT预算。两实例账本持仓均0。TODO: 以新StrategyPackage合法替换现役包并记录最终边界；不得以runtime兼容准入放行此经济变化。完整可信CI、Codex复审及部署证据尚待本轮完成。
+
 ## 当前结论
 
 ENGINEERING_ACCEPTED：研究包、F11/F08生命周期、原owner/资本/风险接线与定向回归通过；现场暴露的只读接口、报价注册及资金费覆盖时点缺口已修复。
@@ -66,6 +74,6 @@ DEPLOYMENT_ACCEPTED：两个研究包由原部署控制器替换到原实例，�
 
 CONTINUOUS_RUNTIME_ACTIVE：最新进程及两个实例RUNNING，单元enabled，沿用原持续授权和自动Campaign机制。该状态表示部署正在运行，不表示已取得长期稳定性证据。
 
-NATURAL_EXECUTION_ACCEPTED 尚未满足：自然小时线已产生独立策略状态，但研究包官方提交/成交均0，当前为WAITING；不以旧工程往返或未提交提案替代执行证据。
+NATURAL_EXECUTION_ACCEPTED 尚未满足：13:00自然小时线后XRP研究实例已出现官方BUY挂单，现场初查累计成交为0；自然提交已发生，成交与退出证据仍待后续事件。不以旧工程往返、未提交提案或未成交挂单替代完整执行证据。
 
 FINANCIAL_EVIDENCE_INSUFFICIENT：本次尚无研究成交收益证据，也不改变历史非正期望研究结论；不晋升Champion。

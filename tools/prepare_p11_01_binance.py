@@ -10,7 +10,7 @@ from factorlab.experiments.grid_funding_adaptive import (
 )
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
-from factorlab.strategies.package import build_package
+from factorlab.strategies.package import build_package, load_package
 from factorlab.strategies.protocol import StrategySpecV2, V2
 from factorlab.trading import Market
 from factorlab.trading.storage import dumps
@@ -82,6 +82,26 @@ def prepare(directory, *, bindings, market, revision):
         packages.append(dict(archive=label+'.zip', package_id=manifest['package_id'], binding=binding,
             research_family=label, symbol=symbol, quantity_unit=str(quantity)))
     (directory/'packages.json').write_text(json.dumps(packages,indent=2),encoding='utf-8')
+    return dict(packages=len(packages), capital_applied=False, official_orders_submitted=False,
+        champion_promoted=False)
+
+
+def rebuild(directory, *, releases, identities, revision):
+    """Repackage reviewed compute repairs without recalibrating deployed parameters."""
+    directory.mkdir(parents=True)
+    packages = []
+    for identity in identities:
+        package = releases / identity['package_id']
+        original = load_package(package)
+        if (original.get('validation_scope') != 'DEMO_ONLY'
+                or original['configuration'] != dict(lifecycle='F11_F08')
+                or original['migration'] != 'wait_flat'):
+            raise ValueError('original research lifecycle package required')
+        manifest = dict(original, code_commit=revision, evidence=dict(original['evidence'],
+            supersedes=original['package_id'], repair='ROTATION_COMPLETED_CLOSE'))
+        manifest = build_package(package, manifest, directory / identity['archive'])
+        packages.append(dict(identity, package_id=manifest['package_id']))
+    (directory / 'packages.json').write_text(json.dumps(packages, indent=2), encoding='utf-8')
     return dict(packages=len(packages), capital_applied=False, official_orders_submitted=False,
         champion_promoted=False)
 

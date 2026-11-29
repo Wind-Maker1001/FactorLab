@@ -60,6 +60,34 @@ def test_research_packages_keep_ownership_and_execute_causal_grid_events(tmp_pat
         assert all(D(5) <= order.quantity*order.limit_price <= D(7) for order in decision.orders)
 
 
+def test_compute_repair_repackages_without_changing_parameters_or_binding(tmp_path):
+    from contextlib import closing
+    from tools.prepare_p11_01_binance import rebuild
+
+    market = json.loads((Path(__file__).parents[2]/'docs/validation/p11-01/binance/market-input.json').read_text())
+    prepared = tmp_path / 'original'
+    prepare(prepared, bindings=[('volatility', dict(market='BINANCE_USDM', account_id='account',
+        instance_id='volatility', allocation_id='capital', strategy_id='volatility'), 'XRPUSDT')],
+        market=market, revision='a' * 40)
+    identities = json.loads((prepared / 'packages.json').read_text())
+    source, original = install_package(prepared / identities[0]['archive'], tmp_path / 'releases')
+    repaired = tmp_path / 'repaired'
+    result = rebuild(repaired, releases=tmp_path / 'releases', identities=identities, revision='b' * 40)
+    assert result['capital_applied'] is False and result['official_orders_submitted'] is False
+    replacement_identity = json.loads((repaired / 'packages.json').read_text())[0]
+    release, replacement = install_package(repaired / replacement_identity['archive'], tmp_path / 'releases')
+    assert replacement_identity['binding'] == identities[0]['binding']
+    assert replacement['package_id'] != original['package_id']
+    assert replacement['code_commit'] == 'b' * 40
+    assert replacement['evidence']['supersedes'] == original['package_id']
+    assert {k:v for k,v in replacement.items() if k not in {'package_id','code_commit','evidence'}} == {
+        k:v for k,v in original.items() if k not in {'package_id','code_commit','evidence'}}
+    assert (release / 'strategy.py').read_bytes() == (source / 'strategy.py').read_bytes()
+    with closing(LoadedStrategy.from_strategy_package(release, trusted=True, demo_validation=True)) as loaded:
+        assert loaded.spec.strategy_id == 'volatility'
+        assert loaded.spec.capital['requested'] == 10
+
+
 def test_research_replacement_requires_exact_active_packages_and_preserves_bindings(tmp_path):
     from contextlib import closing
     import pytest

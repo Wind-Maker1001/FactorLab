@@ -104,7 +104,7 @@ class AdaptiveGridV2:
                 previous['config'] = dict(config, lower=price * (1-half_width),
                     upper=price * (1+half_width), initial_price=price, initial_inventory=0)
                 if previous['r10_strategy'] == 'C_VOL_ADAPTIVE_GRID':
-                    previous['warmup_closes'] = list(grid.close_history)
+                    previous['warmup_closes'] = [*grid.close_history, price]
                 cycle = dict(generation=cycle['generation'] + 1, deployment=dumps(previous),
                     exit_attempts=0, exit_bar=None, reason=None,
                     previous_terminal_reason=grid.reason)

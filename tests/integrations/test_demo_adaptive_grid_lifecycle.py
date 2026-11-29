@@ -137,6 +137,63 @@ def test_working_exit_waits_for_original_cancellation_before_repricing(kind):
     assert repriced.state['cycle']['exit_attempts'] == 2
 
 
+@pytest.mark.parametrize('rotation_close,blocked', [('150', True), ('100', False)])
+def test_rotation_prices_current_completed_bar_before_buy_gate(rotation_close, blocked):
+    import json
+    from factorlab.trading.storage import decode
+
+    original, event = strategy_event('volatility')
+    deployment = dict(original.deployment, warmup_closes=[100.0] * 100,
+        rules=dict(original.deployment['rules'], quantity_unit=D('.04') if blocked else D('.06')))
+    strategy = AdaptiveGridV2(deployment, asdict(original.spec), lifecycle=True)
+    broken = bar(event, '100')
+    closed = strategy.decide(broken, {})
+    assert closed.state['cycle']['reason'] == 'WAITING_NEXT_BAR_ROTATION'
+    rotation = bar(broken, rotation_close)
+    restored = AdaptiveGridV2(deployment, asdict(strategy.spec), lifecycle=True)
+    rotated = restored.decide(rotation, roundtrip(closed.state))
+    grid = restored._engine(rotation, 1, decode(json.loads(rotated.state['cycle']['deployment'])))
+    grid.restore_decision_checkpoint(decode(json.loads(rotated.state['grid'])))
+    assert rotated.state['cycle']['generation'] == 1
+    assert grid.close_history[-1] == float(rotation_close)
+    assert grid.close_history.count(float(rotation_close)) == (1 if blocked else len(grid.close_history))
+    assert len(grid.close_history) == max(grid.vol_policy.vol_window_hours + 2, 10)
+    assert grid._is_extreme_vol(grid.current_vol_1h) is blocked
+    assert bool(rotated.orders) is not blocked
+    for order in rotated.orders:
+        assert D(5) <= order.quantity * order.limit_price <= D(7)
+    assert restored.decide(rotation, roundtrip(closed.state)) == rotated
+
+
+def test_consecutive_rotations_restore_each_close_once_and_ignore_old_confirmation():
+    import json
+    from factorlab.trading.storage import decode
+
+    strategy, event = strategy_event('volatility')
+    first = strategy.decide(event, {})
+    old_order = first.orders[0]
+    current = bar(event, '100')
+    decision = strategy.decide(current, roundtrip(first.state))
+    expected = [132.89] * max(strategy.deployment['vol_policy']['vol_window_hours'] + 2, 10) + [100.0]
+    for price, generation in [('150', 1), ('200', 1), ('250', 2), ('300', 2), ('350', 3)]:
+        current = bar(current, price)
+        restored = AdaptiveGridV2(strategy.deployment, asdict(strategy.spec), lifecycle=True)
+        decision = restored.decide(current, roundtrip(decision.state))
+        native = restored._engine(current, generation,
+            decode(json.loads(decision.state['cycle']['deployment'])))
+        native.restore_decision_checkpoint(decode(json.loads(decision.state['grid'])))
+        expected.append(float(price))
+        limit = (max(native.vol_policy.vol_window_hours + 2, 10)
+            if price in {'150', '250', '350'} else native.vol_policy.vol_window_hours + 8)
+        expected = expected[-limit:]
+        assert decision.state['cycle']['generation'] == generation
+        assert native.close_history == expected
+        assert not decision.orders
+        old = confirmation(current, old_order, OrderStatus.SUBMITTED, D(0), D(0))
+        unchanged = restored.decide(old, roundtrip(decision.state))
+        assert unchanged.state == roundtrip(decision.state)
+
+
 def test_lifecycle_configuration_cannot_restore_a_non_lifecycle_checkpoint():
     original, event = fixture('volatility')
     first = original.decide(event, {})
