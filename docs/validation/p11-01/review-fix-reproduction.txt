@@ -1,0 +1,19 @@
+Independent pre-fix reproductions, 2026-11-29
+
+P1-01: tests/trading/test_capital_zero_quantity_snapshot.py
+4 failed in 7.80s. All four failed with KeyError when capital.py indexed official marks for a zero-quantity claim. Includes CapitalManagement.change -> snapshot and offsite replay recovery setup.
+After two zero-quantity filters: dedicated cases and neighboring equity-margin/shared-capital snapshot tests: 14 passed in 21.06s.
+
+P1-02: tests/integrations/test_p11_02_direct_short_maintenance.py
+Initial reproduction: 2 failed, 2 passed in 12.68s.
+- test_four_dollar_short_requires_forty_not_twelve: broker POST incorrectly contained SELL 10 LIMIT 4 despite maintenance ceiling 20.
+- test_missing_official_asset_maintenance_rejects_without_post: broker POST incorrectly contained SELL 10 LIMIT 4 despite missing official asset maintenance input.
+After reuse of maintenance_rate and official inputs: dedicated cases + existing signed execution/equity-margin tests: 29 passed in 33.90s.
+
+P2-01: tests/integrations/test_alpaca_blocked_short_reduction.py
+Original target_weights reproduction entered INCREASE instead of BLOCKED.
+Original target_quantities reproduction entered WAITING instead of BLOCKED.
+After signed predicate fix, no IWM POST, but independent instance opening exposed account-wide PORTFOLIO_RISK_PENDING_CAPITAL from deferred increases (2 failed, 71 passed).
+After plan-scoped risk deferral with unchanged capital reservation default: 4 passed in 8.02s. Includes independent beta/gamma plans and re-eligibility buying-power revalidation.
+
+The above initial/pass figures are individual reproduction runs, not a summed non-overlapping regression total. Consolidated post-fix results are recorded separately.

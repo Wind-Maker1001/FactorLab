@@ -1,0 +1,35 @@
+[
+  {
+    "instance_id": "V69_CAUSAL",
+    "package_id": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+    "source": "OFFLINE_FROZEN_FIXTURE",
+    "scenarios": 2,
+    "compared_decisions": 4,
+    "decisions_and_checkpoints_equal": true,
+    "nonempty_initial_decisions": 2,
+    "repeated_rebalances": 0,
+    "official_network_requests": 0
+  },
+  {
+    "instance_id": "P10-12-V179",
+    "package_id": "a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d",
+    "source": "OFFLINE_FROZEN_FIXTURE",
+    "scenarios": 2,
+    "compared_decisions": 4,
+    "decisions_and_checkpoints_equal": true,
+    "nonempty_initial_decisions": 2,
+    "repeated_rebalances": 0,
+    "official_network_requests": 0
+  },
+  {
+    "instance_id": "P10-12-V182",
+    "package_id": "125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1",
+    "source": "OFFLINE_FROZEN_FIXTURE",
+    "scenarios": 2,
+    "compared_decisions": 4,
+    "decisions_and_checkpoints_equal": true,
+    "nonempty_initial_decisions": 2,
+    "repeated_rebalances": 0,
+    "official_network_requests": 0
+  }
+]

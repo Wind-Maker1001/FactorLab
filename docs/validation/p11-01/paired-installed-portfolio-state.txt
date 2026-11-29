@@ -1,0 +1,28 @@
+{
+  "source": "FROZEN_INSTALLED_SQLITE_SNAPSHOT",
+  "economic_projections_equal": true,
+  "instances": [
+    {
+      "instance_id": "P10-12-V179",
+      "cash": "50",
+      "unreserved_cash": "50",
+      "owned_symbols": 0,
+      "orders": 0
+    },
+    {
+      "instance_id": "P10-12-V182",
+      "cash": "50",
+      "unreserved_cash": "50",
+      "owned_symbols": 0,
+      "orders": 0
+    },
+    {
+      "instance_id": "V69_CAUSAL",
+      "cash": "99880",
+      "unreserved_cash": "99880",
+      "owned_symbols": 2,
+      "orders": 0
+    }
+  ],
+  "official_network_requests": 0
+}

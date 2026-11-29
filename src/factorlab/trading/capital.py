@@ -373,6 +373,13 @@ class CapitalPolicy:
                          strategy_id=strategy_id, limits=list(map(str, value)), ceilings=ceilings)
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
+    def equity_margin_policy(self, account_id, strategy_id):
+        """Return only explicitly configured instance authorization."""
+        config = self.store.portfolio_risk.config(account_id)
+        return None if config is None else (config[0].equity_margin or {}).get(strategy_id)
+
+    equity_margin_allowance = equity_margin_policy
+
     def validate_orders(self, account, strategy_id, *, include_id=None, risk_now=None,
                         risk_ids=None, official_equity=None, apply_portfolio=True,
                         _prepared_events=None):
@@ -385,6 +392,10 @@ class CapitalPolicy:
         if policy is None:
             return
         limits = self.limits(account_id, strategy_id)
+        margin_policy = (self.equity_margin_policy(account_id, strategy_id)
+                         if account.market == Market.ALPACA_US_EQUITY else None)
+        if margin_policy is not None and risk_now is None:
+            raise ValueError('equity margin validation requires an observation time')
         config = self.store.portfolio_risk.config(account_id) if risk_now is not None else None
         positions = (account.official_positions if config is not None and account.official_positions is not None
                      else account.positions)
@@ -454,14 +465,15 @@ class CapitalPolicy:
                 self._same_direction(account_id, symbol)
             if not increasing:
                 continue
-            reason = exposure_limit_reason(limits, order_notional=amount,
-                instrument_exposure=exposures[symbol], account_exposure=sum(exposures.values(), ZERO))
+            reason = ('APPROVED' if margin_policy is not None else exposure_limit_reason(
+                limits, order_notional=amount, instrument_exposure=exposures[symbol],
+                account_exposure=sum(exposures.values(), ZERO)))
             if reason == 'APPROVED':
                 if shared and foreign:
                     raise ValueError('unknown external orders prevent risk increase')
-                if symbols[symbol] > self.symbol_limit(account_id, symbol):
+                if margin_policy is None and symbols[symbol] > self.symbol_limit(account_id, symbol):
                     reason = 'SYMBOL_EXPOSURE_LIMIT'
-                elif account_exposure > Decimal(policy[0]):
+                elif margin_policy is None and account_exposure > Decimal(policy[0]):
                     reason = 'ACCOUNT_BUDGET_LIMIT'
             if reason != 'APPROVED':
                 raise RiskRejected(RiskDecision(False, reason))
@@ -472,7 +484,10 @@ class CapitalPolicy:
             snapshot, openings = self.store.portfolio_risk.observe(
                 account, currency, risk_now, config, orders=orders, equity=official_equity,
                 _prepared_events=_prepared_events)
-            selected = {include_id} if include_id is not None else risk_ids
+            selected = {include_id} if include_id is not None else (
+                risk_ids if risk_ids is not None else {
+                    order['record'].snapshot.intent.client_order_id for owner, order in orders
+                    if owner == strategy_id and not order['attempted']})
             for client_id in sorted(selected):
                 opening = openings.get(client_id)
                 if opening is not None:
@@ -790,6 +805,18 @@ class CapitalPolicy:
                               + report.realized_pnl + payment) if complete else None
                     nav = wallet + report.unrealized_pnl if complete else None
                     remaining = min(gross_room, max(ZERO, nav - occupied - capital.reserved)) if complete else None
+                equity_policy = (self.equity_margin_policy(account_id, owner)
+                                 if account.market == Market.ALPACA_US_EQUITY else None)
+                if equity_policy is not None:
+                    inventory = self.store.holdings(account_id, owner)
+                    marks = {p.instrument_id: p.mark_price for p in account.positions}
+                    occupied = sum((abs(quantity) * marks[symbol] * (
+                        equity_policy.long_initial_rate if quantity > ZERO else equity_policy.short_initial_rate)
+                        for symbol, quantity in inventory.items() if quantity), ZERO)
+                    gross = sum((abs(quantity) * marks[symbol]
+                                 for symbol, quantity in inventory.items() if quantity), ZERO)
+                    remaining = min(equity_policy.max_gross_exposure - gross - capital.reserved,
+                                    equity_policy.max_initial_margin - occupied - capital.reserved)
                 strategies.append(StrategyRiskSnapshot(capital, occupied, basis,
                     report.realized_pnl, report.unrealized_pnl, report.execution_fees,
                     payment, nav, remaining, tuple(report.positions), complete, wallet, report.corporate_cash_flow))

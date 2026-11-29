@@ -201,7 +201,8 @@ def test_demo_installer_migration_failure_restores_original_active_state(active)
 
 
 @pytest.mark.parametrize('active', [False, True])
-def test_alpaca_installer_migration_failure_restores_original_active_state(tmp_path, active):
+@pytest.mark.parametrize('migration', ['default', 'p11-review-fixes'])
+def test_alpaca_installer_migration_failure_restores_original_active_state(tmp_path, active, migration):
     import shutil
     import subprocess
     from factorlab.strategies.loader import SOURCE_ROOT
@@ -217,11 +218,12 @@ def test_alpaca_installer_migration_failure_restores_original_active_state(tmp_p
         'if [ "$1" = show ]; then printf "%s\\n" "FACTORLAB_ALPACA_STATE_ROOT=/state/r01-return"; return; fi; '
         'printf "%s\\n" "$*"; '
         'if [ "$1" = is-active ]; then return ' + ('0' if active else '3') + '; fi; }\n'
-        'runuser() { printf "%s\\n" "$*"; return 1; }\nrelease=/new\nbase=/old\nwas_active=false' + fragment)
+        'runuser() { printf "%s\\n" "$*"; return 1; }\nrelease=/new\nbase=/old\nmigration=' + migration + '\nwas_active=false' + fragment)
     result = subprocess.run([shell, '-c', script], text=True, capture_output=True)
     assert result.returncode == 1
     assert ('start factorlab-alpaca-paper.service' in result.stdout) is active
     assert '--state-root /state/r01-return' in result.stdout
+    assert ('--review-fixes' in result.stdout) is (migration == 'p11-review-fixes')
 
 
 def test_compute_closure_can_be_proved_for_installed_framework():

@@ -6,10 +6,13 @@ from .storage import decode
 from .capital_management import reduce_capital_event
 from .portfolio_risk import reduce_portfolio_risk_event
 from .portfolio_order_events import reduce_order_observation
+from .equity_financing import reduce_economic_charge
 
 
 def reduce_portfolio_event(db, event):
     """Reduce admitted original state in the caller's portfolio transaction."""
+    if event['kind'] == 'ECONOMIC_CHARGE_RECORDED':
+        return reduce_economic_charge(db, event)
     if event['kind'] == 'PORTFOLIO_PLAN_ADMITTED':
         plan = decode(json.loads(event['plan']))
         request = plan['request']

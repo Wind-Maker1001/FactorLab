@@ -1,0 +1,10 @@
+MainPID=1810457
+ExecMainStatus=0
+ExecStart={ path=/opt/factorlab-alpaca/current/venv/bin/python ; argv[]=/opt/factorlab-alpaca/current/venv/bin/python -m factorlab.integrations.alpaca.cloud_runtime run --revision 97d029a419105203141c6b3a385ff03f28ae52ff --instances /var/lib/factorlab-alpaca-paper/r01-return/p11-01/instances.json ; ignore_errors=no ; start_time=[Sun 2026-11-29 09:40:20 UTC] ; stop_time=[n/a] ; pid=1810457 ; code=(null) ; status=0/0 }
+ActiveState=active
+SubState=running
+Nov 29 09:38:32 factorlab-demo-01 systemd[1]: Stopping factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime...
+Nov 29 09:39:00 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Deactivated successfully.
+Nov 29 09:39:00 factorlab-demo-01 systemd[1]: Stopped factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 29 09:39:00 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Consumed 1min 17.073s CPU time, 187.8M memory peak, 63.3M memory swap peak.
+Nov 29 09:40:20 factorlab-demo-01 systemd[1]: Started factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.

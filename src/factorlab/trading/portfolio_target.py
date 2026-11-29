@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from decimal import Decimal as D
 
-from .contracts import TERMINAL, decimal_value
+from .contracts import TERMINAL, decimal_value, signed_decimal_value
 from .target import target_quantity
 
 
@@ -17,7 +17,8 @@ class TargetLeg:
 
 
 def plan_targets(*, account, equity, weights, prices, steps, owned_symbols,
-                 fee_rate=D('0'), economic_multipliers=None, quote_currency='USDT'):
+                 fee_rate=D('0'), economic_multipliers=None, quote_currency='USDT',
+                 margin=False):
     """Plan one phase against one reconciled account, never anticipated proceeds.
 
     Missing instruments retain cash. Call again after confirmed reductions and
@@ -27,8 +28,8 @@ def plan_targets(*, account, equity, weights, prices, steps, owned_symbols,
     decimal_value(equity, 'equity')
     decimal_value(fee_rate, 'fee_rate')
     for weight in weights.values():
-        decimal_value(weight, 'weight')
-    if sum(weights.values(), D(0)) > 1:
+        (signed_decimal_value if margin else decimal_value)(weight, 'weight')
+    if not margin and sum(weights.values(), D(0)) > 1:
         raise ValueError('long-only account weights exceed one')
     if not account.reconciled:
         raise ValueError('account recovery required')
@@ -38,7 +39,7 @@ def plan_targets(*, account, equity, weights, prices, steps, owned_symbols,
     symbols = set(weights) | {s for s in owned_symbols if positions.get(s, D(0))}
     if symbols - set(owned_symbols):
         raise ValueError('explicit position ownership required')
-    if any(positions.get(s, D(0)) < 0 for s in symbols):
+    if not margin and any(positions.get(s, D(0)) < 0 for s in symbols):
         raise ValueError('long-only positions required')
     if any(p.quote_currency != quote_currency for p in account.positions
            if p.instrument_id in symbols):
@@ -56,14 +57,17 @@ def plan_targets(*, account, equity, weights, prices, steps, owned_symbols,
         weight = weights.get(symbol, D(0))
         target = target_quantity(equity=equity, weight=weight, price=price,
             budget_price=price, fee_rate=fee_rate, current=current,
-            available=equity, step=step)
+            available=equity, step=step) if not margin else (
+                equity * weight / (price * (1 + fee_rate)) // step) * step
         desired.append((symbol, weight, current, target, price, step))
-    reductions = any(target < current for _, _, current, target, _, _ in desired)
+    reductions = any((current != 0 and (current * target <= 0 or abs(target) < abs(current)))
+                     if margin else target < current for _, _, current, target, _, _ in desired)
     legs = []
     for symbol, weight, current, target, price, step in desired:
-        if reductions and target >= current:
+        reducing = (current != 0 and (current * target <= 0 or abs(target) < abs(current))) if margin else target < current
+        if reductions and not reducing:
             continue
-        if not reductions:
+        if not reductions and not margin:
             target = target_quantity(equity=equity, weight=weight, price=price,
                 budget_price=price, fee_rate=fee_rate, current=current,
                 available=available, step=step)

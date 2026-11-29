@@ -1,0 +1,34 @@
+{
+  "qualification": {
+    "previous_revision": "a90e00dec582966804c53104694b744008850c59",
+    "policy": "Preserve all four package, allocation, ledger and order identities; retain original cash-only authorization and existing signed-instance ceilings.",
+    "semantics": {
+      "factorlab.trading.capital": "Ignore zero inventory before official mark lookup; nonzero marks remain required.",
+      "factorlab.trading.portfolio_execution": "Use signed reduction eligibility for both valid and invalid quotes, defer only that plan, and persist official direct-order maintenance.",
+      "factorlab.trading.portfolio_risk": "Reuse official per-symbol maintenance floors and distinguish deferred plan increases from executable pending risk.",
+      "factorlab.integrations.alpaca.strategy_instances": "Keep capital reservations for blocked plans while retaining unmaterialized receipt checks in risk admission."
+    },
+    "evidence": [
+      "review-fix-affected-regression.txt",
+      "review-fix-runtime-admission.txt"
+    ]
+  },
+  "source_pairs": {
+    "factorlab.integrations.alpaca.strategy_instances": {
+      "previous": "13b506b31bf91274c0828aa45a4917ba46701487e0e00706d4b92fdf0da18859",
+      "replacement": "a3b3ca36af029017355eeae79c59725f62f4d89d2cfd6807ee52ae1e52d184a1"
+    },
+    "factorlab.trading.capital": {
+      "previous": "86699309e907638351bbafa135ee53f0e7e3c43d8f0e6e7710f30cce8217bed5",
+      "replacement": "4d36e1e3e553859200658e4e56ab8a92800ed1bf0fabaf09d31c756c98a7cebf"
+    },
+    "factorlab.trading.portfolio_execution": {
+      "previous": "2f0d86fdf5032a190b5698edca236bc69a34da5a931abbb9754ceff637e25bda",
+      "replacement": "f52340d82331bfa3b36e4f21804786d31831a68f6ce36530edf29889bf0038ab"
+    },
+    "factorlab.trading.portfolio_risk": {
+      "previous": "0de4fc3e34783b0405361718a69e3096fb2feb974c4a5655b930603aef1d75ca",
+      "replacement": "c941e061be0e7af6ddeb9488058d39170d4039ec672541406891f0f846546016"
+    }
+  }
+}

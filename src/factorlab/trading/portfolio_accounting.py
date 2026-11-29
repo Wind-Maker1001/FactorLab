@@ -1,4 +1,4 @@
-"""Decimal, long-only USD accounting independent of planning and execution."""
+"""Decimal, signed equity accounting independent of planning and execution."""
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -57,14 +57,14 @@ def corporate_action_timeline(events, corporate_actions):
 
 @dataclass(frozen=True)
 class OwnedPosition:
-    """Explicit strategy-owned inventory; total cost basis includes buy fees."""
+    """Signed strategy inventory and basis; opening fees enter basis by default."""
 
     quantity: Decimal
     cost_basis: Decimal
 
     def __post_init__(self):
-        decimal_value(self.quantity, "owned quantity")
-        decimal_value(self.cost_basis, "cost basis")
+        signed_decimal_value(self.quantity, "owned quantity")
+        signed_decimal_value(self.cost_basis, "cost basis")
         if self.quantity == ZERO and self.cost_basis != ZERO:
             raise ValueError("zero inventory requires zero basis")
 
@@ -163,8 +163,10 @@ def build_portfolio_report(
     supplied intent; fill_price prices only its new quantity, per OrderEvent.
     Exact event replays and unchanged cumulative observations do not add fills.
     Conflicting identities, regressing cumulative values, fee-only observations,
-    oversells, and overfills are rejected. Sell fees reduce realized PnL; buy
-    fees enter weighted-average basis. Slippage is positive when adverse and is
+    and overfills are rejected. Opening fees enter signed weighted-average basis;
+    closing fees reduce realized PnL. Crossing fills allocate fees pro rata.
+    With fees_in_basis=False all fees are immediately realized. Short basis is
+    negative entry proceeds, net of opening fees. Slippage is positive when adverse and is
     measured against each intent's supplied reference, not charged twice to PnL.
 
     Actual quantities are exclusively account.positions, including external
@@ -245,18 +247,21 @@ def build_portfolio_report(
             raise ValueError('positive incremental fill notional required')
         notionals[intent.client_order_id] = previous_notional + amount
         owned = inventory.get(intent.instrument_id, OwnedPosition(ZERO, ZERO))
-        pnl = ZERO
-        if intent.side == Side.BUY:
-            updated = OwnedPosition(owned.quantity + quantity,
-                                    owned.cost_basis + amount + (fee if fees_in_basis else ZERO))
-            if not fees_in_basis:
-                pnl = -fee
-        else:
-            if quantity > owned.quantity:
-                raise ValueError("sell exceeds explicitly owned inventory")
-            removed_basis = owned.cost_basis if quantity == owned.quantity else owned.cost_basis * quantity / owned.quantity
-            pnl = amount - fee - removed_basis
-            updated = OwnedPosition(owned.quantity - quantity, owned.cost_basis - removed_basis)
+        direction = Decimal(1) if intent.side == Side.BUY else Decimal(-1)
+        closing = min(abs(owned.quantity), quantity) if owned.quantity * direction < ZERO else ZERO
+        opening = quantity - closing
+        closing_amount = amount if closing == quantity else amount * closing / quantity
+        closing_fee = fee if closing == quantity else fee * closing / quantity
+        removed_basis = (owned.cost_basis if closing == abs(owned.quantity) else
+                         owned.cost_basis * closing / abs(owned.quantity)) if closing else ZERO
+        pnl = -direction * closing_amount - removed_basis - closing_fee
+        opening_fee = fee - closing_fee
+        if not fees_in_basis:
+            pnl -= opening_fee
+        basis = owned.cost_basis - removed_basis + direction * (amount - closing_amount)
+        if fees_in_basis:
+            basis += opening_fee
+        updated = OwnedPosition(owned.quantity + direction * quantity, basis)
         inventory[intent.instrument_id] = updated
         realized[intent.instrument_id] = realized.get(intent.instrument_id, ZERO) + pnl
         slippage = (amount - quantity * reference) * (Decimal(1) if intent.side == Side.BUY else Decimal(-1))
@@ -268,12 +273,12 @@ def build_portfolio_report(
     for position in account.positions:
         if position.quote_currency != quote_currency:
             raise ValueError('positions must use the report settlement currency')
-        decimal_value(position.quantity, "actual quantity")
+        signed_decimal_value(position.quantity, "actual quantity")
         if position.instrument_id in actual:
             raise ValueError("duplicate official position")
         actual[position.instrument_id] = position.quantity
     for weight in target_weights.values():
-        decimal_value(weight, "target weight")
+        signed_decimal_value(weight, "target weight")
     multipliers = economic_multipliers or {}
     rows = []
     for symbol in sorted(actual.keys() | inventory.keys() | target_weights.keys()):
@@ -282,7 +287,8 @@ def build_portfolio_report(
         mark = prices[symbol] if quantity or owned.quantity else ZERO
         if quantity or owned.quantity:
             decimal_value(mark, "raw mark", positive=True)
-        if owned.quantity > quantity:
+        if owned.quantity and (owned.quantity * quantity <= ZERO
+                               or abs(owned.quantity) > abs(quantity)):
             raise ValueError("owned inventory exceeds official holdings")
         multiplier = multipliers.get(symbol, Decimal(1))
         decimal_value(multiplier, "economic multiplier", positive=True)

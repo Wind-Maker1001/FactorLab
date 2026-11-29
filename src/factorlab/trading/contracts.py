@@ -219,6 +219,13 @@ class AccountSnapshot:
     official_order_ids: tuple[str, ...] | None = None
     official_observed_at: datetime | None = None
     official_positions: tuple[Position, ...] | None = None
+    buying_power: Decimal | None = None
+    regt_buying_power: Decimal | None = None
+    non_marginable_buying_power: Decimal | None = None
+    maintenance_margin: Decimal | None = None
+    margin_multiplier: Decimal | None = None
+    shorting_enabled: bool | None = None
+    maintenance_requirements: dict[str, Decimal] | None = None
 
     def __post_init__(self):
         utc(self.observed_at)

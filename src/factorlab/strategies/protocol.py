@@ -219,8 +219,6 @@ class DecisionV2:
                 raise ValueError('targets must be finite Decimals')
             if value < 0 and not spec.execution['shorting'] and self.kind != 'quantity_deltas':
                 raise ValueError('negative position requires shorting capability')
-            if self.kind == 'target_weight' and not 0 <= value <= 1:
-                raise ValueError('single target weight outside [0,1]')
             if (self.kind in {'target_quantities', 'quantity_deltas'}
                     and not spec.execution['fractional_quantities'] and value != value.to_integral_value()):
                 raise ValueError('fractional quantity not declared')
