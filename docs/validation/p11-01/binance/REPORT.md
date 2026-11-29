@@ -50,9 +50,13 @@ systemd异常段精确边界：12:04:44启动→12:05:10退出；自动重启12:
 
 本进程systemd active/running、NRestarts=0、MemoryCurrent71860224字节（68.5MiB）、MemoryPeak85778432字节（81.8MiB）、swap18038784字节（17.2MiB）。这是启动运行段采样，不是长期容量或收益结论。部署源码799fa48、原固定依赖解释器及Reset根保留；单元enabled，未修改其他市场服务。脱敏现场输出见deployment-evidence.json。
 
-后续核实原 controller.sqlite3 已保存4条研究观测。资金费结算表为空并非官方缺少历史：官方接口返回500条有效递增记录；在主机上以原 FuturesClient 复现，_read_funding 将校准时钟浮点 upper_ms 直接传入要求整数毫秒的 timestamp，触发 INVALID_TIMESTAMP 后被采集暂停路径捕获。修复为整数毫秒转换，使用浮点校准读数的采集回归15项通过（1.61秒）；正在通过原精确运行时准入部署。
+后续核实原 controller.sqlite3 已保存4条研究观测。资金费结算表为空并非官方缺少历史：官方接口返回500条有效递增记录；在主机上以原 FuturesClient 复现，_read_funding 将校准时钟浮点 upper_ms 直接传入要求整数毫秒的 timestamp，触发 INVALID_TIMESTAMP 后被采集暂停路径捕获。修复为整数毫秒转换，使用浮点校准读数的采集回归15项通过（1.61秒）。源码4280116ae7fabfa4db28d515a5c19afddfe4cb1e经原锁、排空检查及EXACT_FUNDING_CLOCK_INTEGER_MILLISECONDS准入，12:32:20 UTC停止旧段，12:32:22 UTC启动PID1859921，12:32:34.234118 UTC恢复；使用p11-01-binance-funding-clock/source/src，固定解释器、Reset根和两个活动包不变。
 
-TODO: 自然行情异步到来后继续采集官方研究订单/成交及实际费用/资金费；完成资金费时钟修复现场验证，等待下一根自然小时线，不强制发单。P9-UCR-02/P9-UCR-06材料仍待补齐。
+12:33:21 UTC现场健康RUNNING、两实例RUNNING、account_recovered=true、UNKNOWN=0、last_exception=null、POST=0、DELETE=0，官方零持仓/挂单。原控制器结算观测已入库DOGEUSDT 500条，覆盖2026-06-14 16:00至2026-11-29 08:00 UTC，采集阻断解除。财务研究基线跨重启保留在12:20:55，最新观测12:33:19、经济投影完整、两类残差0；策略检查点仍是上一自然小时线状态，等待下一根闭合小时线消费新入库历史，不重放旧bar。该恢复边界已同步共享主机稳定性验收，先前各切换段不拼为连续72小时；暂无进一步主机维护计划。最终修复段脱敏输出见funding-clock-evidence.json；deployment-evidence.json保留此前799fa48段。
+
+TODO: P11-04前置只读核查发现持久health.service仍使用80d22fa旧release，存在失败及与执行器恢复投影不一致，另有backup.service失败待核；由P11-04继续核清。这里的执行器健康证据来自Reset根cloud-health.json及原控制器，不代表持久监控或72小时验收通过。
+
+TODO: 自然行情异步到来后继续采集官方研究订单/成交及实际费用/资金费；等待下一根自然小时线，不强制发单。P9-UCR-02/P9-UCR-06材料仍待补齐。
 
 ## 当前结论
 
