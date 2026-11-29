@@ -46,6 +46,8 @@ def grid_context(host, runtime):
             tick_size=D(filters['PRICE_FILTER']['tickSize']),
             min_quantity=D(filters['LOT_SIZE']['minQty']), min_notional=D(filters['MIN_NOTIONAL']['notional']))
         if runtime.strategy.binding['configuration'].get('lifecycle') == 'F11_F08':
+            if host.owner.market_sources is not None:
+                host.owner.market_sources.require({symbol})
             payload = None if host.owner.market_sources is None else host.owner.market_sources.book(symbol)
             book = host.session._fresh_book(payload, symbol=symbol)
             exits[symbol] = dict(book=book, filters=filters,

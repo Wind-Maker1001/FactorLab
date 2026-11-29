@@ -34,7 +34,11 @@ Campaign 当前有效至 2026-11-29 11:17:58 UTC，显示 NVDAUSDT、最大名�
 
 2026-11-29 11:57:37 UTC 停止旧 PID 1556517，11:57:38 UTC 启动候选 d6671e5、PID 1849112。原 DeploymentController 完成两个研究包激活，旧包保留 previous；替换工具没有授资或提交订单。11:58:09 UTC 进程以 78/CONFIG 退出：首次实际采集 `/fapi/v1/fundingRate` 被传输层 READ_PATHS 拒绝，触发 POLL_OR_CONSUMER_FAILED/SAFETY_BLOCKED。该路径是资金费策略所需官方只读历史接口，候选补入原只读白名单，不改变写接口、环境或账户限制。服务当前 failed；尚未形成持续研究运行。退出前零持仓、零挂单，POST=0、DELETE=0。该进程内存峰值115716096字节、Swap=0。
 
-TODO: 验证资金费只读路径修复并部署；确认原实例自然运行与观测输出。
+只读接口修复后定向回归30项通过（2.47秒），源码提交1f84663。12:00:17 UTC 启动 PID1849956，12:00:26 UTC 因运行时身份变更拒绝启动。随后在原 owner 锁内核对两版全部 Python 源文件，唯一差异为官方 fundingRate 只读接口；核对包绑定及原待处理输入后，使用原 admit_runtime_upgrade 为两个已激活研究包记录 EXACT_OFFICIAL_FUNDING_HISTORY_READ 准入，不改原绑定、不授资。12:04:44 UTC 启动 PID1851019；初始快照为 STARTING、两个实例READY、NRestarts=0，MemoryCurrent100605952字节、MemoryPeak115712000字节、Swap=0。
+
+12:04:44 UTC 启动段在首次自然 bar 构造 F11 上下文时触发 DOGEUSDT collection 缺失；退出报价读取没有像原提交路径一样先调用 market_sources.require。该段发生3次自动重启，12:06:53 UTC 主动停止完成，inactive/dead。修复复用原标的注册入口，不另建采集器；新增首次 bar 报价注册测试，与原网格、生命周期及 host 组合24项通过（36.07秒）。
+
+TODO: 部署报价注册修复，确认恢复、原实例自然运行及研究观测输出。
 
 ## 当前结论
 
