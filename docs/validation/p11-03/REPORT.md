@@ -24,7 +24,7 @@ PaperBroker supplies the shared collateral, fill and funding accounting. Ranking
 
 ## Financial conclusion
 
-**INCONCLUSIVE; no deployment candidate.** The frozen selection policies do not establish a net advantage over cash. The highest validation-ranked policy loses 4.45% across 600 historical test days; only rank 3 earns a positive compounded return, and its paired, family-adjusted uncertainty interval includes zero. Selecting rank 3 after seeing that outcome would be another search, not an independent confirmation. Post-freeze independent OOS is `INSUFFICIENT_FRESH_OOS`.
+**INCONCLUSIVE; no deployment candidate.** The frozen selection policies do not establish a net advantage over cash. The highest validation-ranked policy loses 4.45% across 600 historical test days; only rank 3 earns a positive compounded return, and its paired, family-adjusted uncertainty interval includes zero. Selecting rank 3 after seeing that outcome would be another search, not an independent confirmation. The original campaign recorded `INSUFFICIENT_FRESH_OOS`; the operational confirmation state is [NO_FROZEN_CANDIDATE](independent-oos.json), because no candidate qualified for a new independent confirmation freeze. This is not a candidate merely waiting for 120 days.
 
 The registered CPU batch used source commit `047c60eb2c5d397a86d7b5618308cce4e00f13ef`. It completed in 148.46 seconds including batch overhead, with 10 folds, 165 successful test cells and 15 retained failures. All 24 candidates received validation evaluation in each fold; only four validation-locked finalists plus CASH/BH received each fold's three test cases. These are not 24 complete mechanism-specific test histories. The scored test calendar is 2025-03-08 through 2026-10-28 UTC; the last half-open boundary is 2026-10-29. The panel begins 2023-11-30 UTC.
 
@@ -56,7 +56,17 @@ Single-instrument transfer of rank-1 definitions averages −0.175%, +0.018% and
 
 Training-threshold state diagnostics for rank 1 have 212 bull, 137 bear, 110 high-volatility and 141 range test days. Mean net daily returns are +0.0808%, −0.0566%, −0.0803% and −0.0285%, respectively. State priority is high volatility, bull, bear, range. The bull gain is not a state-selection trading rule: these are frozen diagnostics, and choosing only favorable states after this run would invalidate the test.
 
-Risk-overlay candidates are risk controls, not established new alpha sources. All active families share a volatility ceiling. The implemented `vol_target` allocation is broad-market rather than a same-base paired trend overlay, so its result cannot establish the incremental value of that overlay. TODO: A future separately frozen experiment must supply same-base paired overlay controls before making incremental overlay claims; do not revise this campaign after inspecting its tests.
+Risk-overlay candidates are risk controls, not established new alpha sources. All active families share a volatility ceiling. The original `vol_target` allocation is broad-market rather than a same-base paired trend overlay, so its result cannot establish incremental overlay value. The separately [frozen F01 supplement](overlay-ablation/frozen-definition.json) supplies six original bases with four dynamic overlays and four training-calibrated static controls; its formal historical execution completed all 1,620 cells without failures. The original campaign and rankings remain unchanged.
+
+## F01: same-base overlay ablation
+
+The [supplement report](overlay-ablation/report.json) records 1,620 completed cells, zero failures and 48 primary contrasts: six original bases, nine arms, ten folds and three cost cases. All static controls were calibrated from training decision schedules before supplemental test replay. This is observed-history mechanism validation, not fresh independent OOS. [Full metrics](overlay-ablation/metrics.csv), [600-day aggregates](overlay-ablation/aggregate-metrics.csv), [calibrations](overlay-ablation/calibrations.json), [cost contrasts](overlay-ablation/descriptive-comparisons.csv) and [state diagnostics](overlay-ablation/states.csv) retain the complete comparison.
+
+**No overlay establishes independent incremental value after the frozen family correction.** None of the 48 contrasts has a strictly positive adjusted lower bound for both HAC/block-bootstrap mean evidence or for the risk-adjusted score. The [paired evidence](overlay-ablation/paired-comparisons.json) preserves all intervals, including degenerate zero differences rather than inventing statistical evidence.
+
+The added 10% volatility overlay B is identical to its corresponding training-calibrated static control in these six realized books: the public 15% ceiling already determines the active base risk, so attenuation reproduces static scaling. Its lower drawdowns are exposure reduction, not evidence of dynamic timing alpha. Market-state overlay C improves baseline net return over both A and its static control for all six bases descriptively, but not with family-adjusted confirmation. For example, long-neighborhood trend returns 21.06% under C versus 17.22% under A and 15.19% under static_C; maximum drawdowns are 9.01%, 10.32% and 9.39%. Funding overlay D is mixed relative to static_D, while composed E often lowers absolute risk primarily through much smaller exposure. A smaller drawdown alone does not establish incremental financial value.
+
+[Paired equity/drawdown panels](overlay-ablation/figures/dual_ma_72_504-paired.png) display A, each overlay and its own static control with separate styles and source tables. [Independent financial audit](overlay-ablation/independent-audit.json) reconciles 14 random/extreme/stress cells using FIFO plus separately reconstructed derivative cash and event-time funding; all pass the 0.000001 USDT tolerance, with maximum observed absolute error 0.00000000000364 USDT. These are bookkeeping checks, not proof of profitability.
 
 ## Dependence, statistical uncertainty and conditional risk
 
@@ -70,11 +80,23 @@ These are one-day conditional net-return distribution simulations, not a rerun o
 
 ## Execution failures and independent financial audit
 
-All 15 failed cells are BH in folds 02, 03, 05, 09 and 10, in all three cost cases. The fully invested fixed-quantity perpetual control can exhaust PaperBroker's entry-notional collateral after losses/funding; the broker then rejects a fill with `InsufficientCollateral`. These paths remain failed, not deleted, zero-filled or treated as completed profitable controls. BH's five successful base folds average −10.43%, but that surviving subset is not a valid full-calendar benchmark. TODO: A future frozen BH contract needs an explicit collateral-management/default lifecycle; changing it now would create a different control. Neither matched BH superiority nor matched incumbent superiority is established here.
+All 15 failed cells are BH in folds 02, 03, 05, 09 and 10, in all three cost cases. [Deterministic event diagnostics](bh-lifecycle/original-bh-diagnostics.json) reproduce all 15 failures: opening orders complete, subsequent funding exhausts the remaining cash-minus-entry-collateral buffer, and the terminal reduce-only submission is rejected with `InsufficientCollateral`. Unrealized gains do not replenish this broker's available collateral; several failing paths have substantial positive unrealized P&L. No pending opening reservation remains at rejection. This is an entry-notional collateral contract, not exchange maintenance-margin liquidation. The original failures remain unchanged, not deleted, zero-filled or treated as completed profitable controls. BH's five successful base folds average −10.43%, but that surviving subset is not a valid full-calendar benchmark. The separately [frozen F02 supplement](bh-lifecycle/frozen-definition.json) defines strict fixed holdings with explicit termination and an 80%-gross reserve-managed holding control. Its formal execution completed all 60 cells and 3,600 daily marks. Neither matched BH superiority nor matched incumbent superiority is established by the original campaign.
 
 The existing independent FIFO helper plus separately reconstructed funding settlements reconciles 13 saved test cells: seeded random samples, best/worst terminal returns and execution-stress cases. Every sampled terminal NAV and funding balance agrees within 0.000001 USDT; [audit records](results/independent-audit.json) retain each difference. This confirms sampled bookkeeping, not population profitability or every unsampled execution. Purposeful tail samples are not used to estimate event probabilities.
 
 The first registered launch failed before simulation because the isolated environment lacked declared `psutil` metadata. Its failed directory remains retained; installing the declared research extras allowed the same frozen inputs to run in a new directory. No financial thresholds or candidate definitions changed.
+
+## F02: complete benchmark lifecycle
+
+The [lifecycle report](bh-lifecycle/report.json) retains all 60 cells: two contracts × ten folds × three costs, with no unexplained failed cells. BH-A fixes opening quantities and never actively rebalances; BH-B starts at 80% target gross, reduces causally when available cash falls to 10% of initial capital or marked gross exceeds equity, and targets a 20% reserve without rebuying. Funding precedes exact-time fills; terminal fills use the true final-close time, normal friction and shared volume limits. No collateral check is weakened and no capital is injected.
+
+BH-A terminates into unresolved-obligation valuation in 5/10 base folds and 6/10 in each stressed case. From default, no trades occur; subsequent prices and funding value residual liabilities only. The complete calendars and actual equity remain in [daily records](bh-lifecycle/daily-returns.csv), [terminal states](bh-lifecycle/terminal-states.json) and [lifecycle panels](bh-lifecycle/figures/base-lifecycle.png). Its full-calendar investable return is undefined, not zero. Across the ten separately funded 10,000-USDT accounts, base terminal valuations sum to 101,878.91 USDT; that includes unresolved contracts and is **not** a realizable 1.88% investment return or a continuously executable BH index.
+
+BH-B completes all 30 cost/fold paths with paid exits. Its 600-day compounded index returns −3.22% at base costs, −4.46% at doubled costs and −5.63% under execution stress; maximum drawdowns are 55.45%, 55.70% and 55.58%. The base annual arithmetic mean is +8.15% despite the negative compounded result: high volatility and geometric drag matter. Base aggregate fees are 80.56 USDT and funding −380.20 USDT across the ten fixed-capital fold accounts. A 20% collateral buffer prevents observed admission defaults but does not make the holding policy meet the original 20% drawdown gate.
+
+The [same-calendar comparison](bh-lifecycle/comparison/summary.csv) reuses all four original rank streams and CASH. The declared family remains 30; 15 BH-A contrasts are explicitly `NONINVESTABLE_TERMINATED_BENCHMARK`, while 15 BH-B comparisons use 20,000 paired block resamples and HAC with family correction. Every BH-B paired mean interval spans zero. Rank 3's +2.63% base compounded return exceeds BH-B descriptively, but its original cash-relative and stability gates remain failed; no promotion follows from a weaker benchmark. The [complete evidence](bh-lifecycle/comparison/paired-comparisons.json) and [per-fold obligation valuations](bh-lifecycle/comparison/benchmark-valuation.csv) preserve these distinctions.
+
+All 60 terminal reconciliations and all [3,600 daily reconciliations](bh-lifecycle/daily-audit-summary.json) pass independent FIFO, derivative-cash and funding reconstruction at 0.000001-USDT tolerance. [Per-cell metrics](bh-lifecycle/metrics.csv) retain tails, turnover, holding duration, actual friction, hourly exposure, collateral utilization and triggers. Investment-return metrics are deliberately undefined after default rather than computed from noninvestable liability valuations.
 
 ## Fixed-grid incumbent
 
@@ -94,6 +116,28 @@ The machine-readable [campaign report](results/report.json), [manifest](results/
 
 Local artifact paths identify retained storage, not a publicly hosted download. Historical data consumption is explicitly reused/pseudo-OOS. At least 120 complete days after a genuinely frozen final candidate, with sufficient independent tails and all unchanged promotion gates, must be observed before reconsidering deployment. No strategy package is produced from this campaign.
 
+## Supplemental delivery and confirmation state
+
+[Delivery status](delivery-status.json): `HISTORICAL_STUDY_ACCEPTED=true`, `OVERLAY_ABLATION_ACCEPTED=true`, `BENCHMARK_LIFECYCLE_ACCEPTED=true`, `HISTORICAL_RESEARCH_DELIVERY_COMPLETE=true`. `FINANCIAL_CONCLUSION=INCONCLUSIVE_NO_DEPLOYMENT_CANDIDATE`; `CHAMPION_PROMOTED=false`; independent confirmation is `NO_FROZEN_CANDIDATE`, not a frozen candidate waiting 120 days. Original 24 definitions, rankings, ten folds, 600 days, 165 successful cells, 15 failed cells and 13 audit samples remain intact.
+
+The supplements answer the missing economic questions: no overlay has confirmed independent incremental value; volatility-control risk improvement is static exposure reduction in this panel; original BH failures arise from funding-depleted entry-collateral buffers and terminal order admission; reserve-managed BH is executable here but still has roughly 55% drawdown. Neither revised benchmarks nor favorable descriptive overlay results overturn the original selection decision. Historical engineering/research is complete; independent confirmation requires a newly justified candidate and an actual prospective freeze, rather than merely passage of time after this research freeze.
+
+Execution source is `79c26dbdb424efc1e8a3f5926e90f26d1cf7ee55`, with [freeze timestamp](supplement-freeze-record.json), [registered manifest](supplement-manifest.json) and [source review fixes](supplement-source-review.json). F01 took 472.95 seconds including task overhead; F02 took approximately 534 seconds internally. The targeted core/registered regressions passed 136 tests; final overlay/lifecycle metric tests passed 24, and two comparison tests cover origin-inclusive drawdown and full-calendar default handling. Supplemental artifacts, per-cell fills, snapshots and daily audits remain at `D:/Code/FactorLab-local/evidence/p11-03-supplement-20261129/`. All compute was local CPU, with 0 Colab CU.
+
+Research boundaries:
+- 不操作 Azure 正在运行的交易实例。
+- 不运行真实资金交易。
+- 不重复创建研究框架。
+- 不使用未来数据。
+- 不伪造独立 OOS。
+- 不静默删除亏损路径或异常样本。
+- 不将模拟路径统计显著性等同于金融有效性。
+- Colab 使用既有额度控制和释放流程，不擅自购买计算资源。
+- 不得降低原定标准以制造优胜策略。
+- 不得在 Azure 生产执行节点运行历史回测、蒙特卡洛或模型训练。
+- 不自动合并。
+- 不得仅将剩余任务记录为 TODO 后结束。
+
 ## Reproduction
 
 Acquire public GET-only inputs with `tools/research/acquire_multi_mechanism_data.py`. Prepare explicit inputs using:
@@ -103,3 +147,15 @@ python -I tools/research/run_multi_mechanism_study.py --stage freeze --config co
 ```
 
 Frozen inputs use `definition.json` plus `data.npz`. Build the commit-pinned research wheel with `tools/research/build_research_wheel.py`, install it in an isolated research environment, and submit an allowlisted `multi_mechanism` task with `parameters={"stage":"history"}`, `device="cpu"` and those two named inputs. Existing registered Monte Carlo tasks and numerical engines handle supported accelerator work; historical Paper execution is CPU-only.
+
+For the supplements, build/install the wheel at the pinned execution commit, use the saved supplemental definitions and original `data.npz`, then run:
+
+```sh
+python -I -m factorlab.experiments.research_batch local --manifest <frozen-inputs>/manifest.json --output <new-output> --commit 79c26dbdb424efc1e8a3f5926e90f26d1cf7ee55
+python tools/research/audit_p11_03_overlays.py --source <new-output>/overlay-ablation --definition <frozen-inputs>/overlay.json --data <frozen-inputs>/data.npz --output <new-audit.json>
+python tools/research/compare_p11_03_benchmarks.py --original <original-campaign> --supplement <new-output>/bh-lifecycle --output <new-comparison> --contract configs/research/p11_03_f02_comparison_frozen.json
+python tools/research/plot_multi_mechanism_study.py --source <new-output>/overlay-ablation --output <figures> --supplement overlay
+python tools/research/plot_multi_mechanism_study.py --source <new-output>/bh-lifecycle --output <figures> --supplement bh
+```
+
+F02's runner writes independent audits for every daily mark and terminal state automatically. New output directories preserve failed or terminated paths from prior runs.

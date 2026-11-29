@@ -82,6 +82,17 @@ def compare(original, supplement, output, contract):
                     max_drawdown_difference=lm['max_drawdown']-rm['max_drawdown'],
                     objective_difference=objective(left.strategy_return, policy)-objective(right.strategy_return, policy),
                     evidence=evidence))
+    valuation_rows = []
+    for (name, case, fold), rows in benchmark.groupby(['benchmark', 'case', 'fold']):
+        rows = rows.sort_values('date')
+        valuation_rows.append(dict(benchmark=name, case=case, fold=fold,
+            terminal_equity_usdt=float(rows.equity.iloc[-1]),
+            terminal_pnl_usdt=float(rows.equity.iloc[-1]-frozen['capital_usdt_per_fold']),
+            minimum_equity_usdt=float(rows.equity.min()),
+            valuation_only_days=int(rows.valuation_only.sum()),
+            interpretation='Unresolved obligation valuation, not investment performance'
+                if rows.valuation_only.any() else 'Executable account marks'))
+    pd.DataFrame(valuation_rows).to_csv(output/'benchmark-valuation.csv', index=False)
     pd.DataFrame(summaries).to_csv(output/'summary.csv', index=False)
     pd.concat(streams, ignore_index=True).to_csv(output/'daily-returns.csv', index=False)
     write_json(output/'paired-comparisons.json', dict(

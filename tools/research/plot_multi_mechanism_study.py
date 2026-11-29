@@ -113,9 +113,71 @@ def render(source, output):
         fig.savefig(output/'conditional-risk.png',dpi=160);plt.close(fig)
 
 
+def render_supplement(source, output, kind):
+    source, output = Path(source), Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({'font.size': 9, 'axes.spines.top': False,
+        'axes.spines.right': False, 'text.color': '#191919', 'figure.facecolor': 'white'})
+    if kind == 'overlay':
+        returns = pd.read_csv(source/'returns.csv', parse_dates=['date'])
+        returns = returns.loc[returns['case'].eq('base')]
+        for base, rows in returns.groupby('base_id'):
+            table = rows.pivot(index='date', columns='arm', values='strategy_return').sort_index()
+            table.to_csv(output/f'{base}-plot-source.csv')
+            fig, axes = plt.subplots(4, 2, figsize=(13, 12), layout='constrained', sharex=True)
+            for pair, dynamic in zip(axes, 'BCDE'):
+                for i, arm in enumerate(['A', dynamic, f'static_{dynamic}']):
+                    nav = (1+table[arm]).cumprod()
+                    dd = nav / np.maximum.accumulate(np.r_[1., nav])[1:] - 1
+                    for ax, values in zip(pair, [nav, dd*100]):
+                        ax.plot(table.index, values, color=COLORS[i], ls=['-', '--', ':'][i], lw=2, label=arm)
+                    pair[0].annotate(arm, (table.index[-1], nav.iloc[-1]),
+                        xytext=(1.01, .8-.14*i), textcoords='axes fraction', color='#191919',
+                        arrowprops=dict(arrowstyle='-', color='#666666', lw=.7))
+                pair[0].set(ylabel=f'{dynamic}: equity index')
+                pair[1].set(ylabel='Drawdown (%)')
+                for ax in pair:
+                    ax.grid(axis='y', alpha=.18)
+                    ax.legend(frameon=False, ncol=3)
+                    ax.margins(x=.12)
+            fig.suptitle(f'{base}: same-base overlay versus static scaling — historical reuse')
+            fig.savefig(output/f'{base}-paired.png', dpi=150)
+            plt.close(fig)
+    else:
+        daily = pd.read_csv(source/'daily-returns.csv', parse_dates=['date'])
+        daily.to_csv(output/'lifecycle-plot-source.csv', index=False)
+        for case, rows in daily.groupby('case'):
+            folds = sorted(rows.fold.unique())
+            fig, axes = plt.subplots(5, 2, figsize=(13, 13), layout='constrained')
+            for ax, fold in zip(axes.flat, folds):
+                subset = rows.loc[rows.fold.eq(fold)]
+                for i, name in enumerate(['BH-A', 'BH-B']):
+                    book = subset.loc[subset.benchmark.eq(name)].sort_values('date')
+                    ax.plot(book.date, book.equity/10000, color=COLORS[i],
+                        ls=['-', '--'][i], lw=2, label=name)
+                    valuation = book.loc[book.valuation_only]
+                    if len(valuation):
+                        ax.axvline(valuation.date.iloc[0], color='#666666', ls=':', lw=1)
+                    ax.annotate(name, (book.date.iloc[-1], book.equity.iloc[-1]/10000),
+                        xytext=(1.01, .65-.15*i), textcoords='axes fraction', color='#191919',
+                        arrowprops=dict(arrowstyle='-', color='#666666', lw=.7))
+                ax.set(title=fold, ylabel='Equity / 10,000 USDT')
+                ax.grid(axis='y', alpha=.18)
+                ax.legend(frameon=False)
+                ax.margins(x=.15)
+                ax.tick_params(axis='x', rotation=25)
+            fig.suptitle(f'{case}: BH lifecycle equity; dotted date = valuation-only termination')
+            fig.savefig(output/f'{case}-lifecycle.png', dpi=150)
+            plt.close(fig)
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source',required=True,type=Path)
     parser.add_argument('--output',required=True,type=Path)
+    parser.add_argument('--supplement', choices=['overlay', 'bh'])
     args=parser.parse_args()
-    render(args.source,args.output)
+    if args.supplement:
+        render_supplement(args.source, args.output, args.supplement)
+    else:
+        render(args.source,args.output)
