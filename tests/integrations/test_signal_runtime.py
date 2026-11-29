@@ -54,6 +54,25 @@ def test_original_order_amounts_are_not_recomputed_from_weights(monkeypatch, adj
     assert set(runtime.describe().data['references']) == {'REF'}
 
 
+@pytest.mark.parametrize('direction,expected', [('BUY', Decimal(1)), ('SELL', Decimal(-1))])
+def test_deployment_raw_step_truncates_after_adjustment_without_changing_signal(monkeypatch, direction, expected):
+    runtime, event = fixture()
+    runtime.configuration['raw_quantity_step'] = '1'
+    runtime.configuration['execution']['fractional_quantities'] = False
+
+    def signal(*args):
+        return dict(target_weights={'OLD': -0.8},
+            orders=[dict(ticker='OLD', amount=3.75, direction=direction)], state=args[8],
+            market_state={}, signal_time=args[9].isoformat(), execution_time=args[10].isoformat())
+
+    monkeypatch.setattr(runtime, '_signal', lambda: signal)
+    decision = runtime.decide(event, {})
+    assert decision.targets == {'NEW': expected}
+    assert decision.state['last_signal']['orders'] == [dict(ticker='OLD', amount=3.75, direction=direction)]
+    assert decision.state['last_signal']['target_weights'] == {'OLD': -0.8}
+    decision.validate(runtime.describe())
+
+
 def test_nondecision_and_checkpoint_resume(monkeypatch):
     runtime, event = fixture()
     checkpoint = dict(week=[2025, 2], peak=65, budget=0.4)

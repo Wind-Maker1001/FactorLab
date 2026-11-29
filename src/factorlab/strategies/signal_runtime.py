@@ -146,6 +146,14 @@ class ResearchSignalStrategy:
             official = mapping[symbol]
             signed = quantity * factors[symbol] * (1 if order['direction'] == 'BUY' else -1)
             deltas[official] = deltas.get(official, Decimal(0)) + signed
+        if 'raw_quantity_step' in cfg:
+            from decimal import ROUND_DOWN
+
+            step = Decimal(cfg['raw_quantity_step'])
+            if not step.is_finite() or step <= 0:
+                raise ValueError('finite positive deployment quantity step required')
+            deltas = {symbol: (quantity / step).to_integral_value(rounding=ROUND_DOWN) * step
+                      for symbol, quantity in deltas.items()}
         if result['target_weights'] is None and deltas:
             raise ValueError('nondecision signal cannot contain orders')
         return DecisionV2('quantity_deltas', targets=deltas, state=dict(

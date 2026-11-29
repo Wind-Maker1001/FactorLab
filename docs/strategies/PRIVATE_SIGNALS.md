@@ -76,6 +76,9 @@ or the existing `benchmark_source` configuration. Supply the original total-retu
 series with its exact identity and provenance; an ETF or price index is not a
 replacement. Deployment requires historical-feed authorization, official asset
 mapping, and a configured benchmark source covering the requested sessions.
+For the independent Yahoo provider, set host `benchmark_source` to
+`{"provider": "yahoo", "series_id": "^SP500TR"}`; local snapshot configurations
+continue to use their existing path/source fields.
 
 ## Callable and event contract
 
@@ -91,8 +94,13 @@ It returns `target_weights` (mapping or `None`), `orders` (ordered records conta
 `signal_time`, and `execution_time`. Orders are in adjusted share units. `None`
 means no rebalance; a zero target is distinct from an omitted target. The adapter
 preserves the order records in private checkpoint diagnostics and converts the
-orders, not the targets, to signed raw-share deltas. Broker rounding belongs to
-the common execution layer and must be reported separately from signal parity.
+orders, not the targets, to signed raw-share deltas. A deployment may explicitly
+set `raw_quantity_step` (a positive decimal string) to truncate aggregate raw-share
+deltas toward zero before V2 capability validation. This is required when a
+whole-share declaration would otherwise reject fractional raw deltas before the
+executor sees them. Original weights, ordered signal records and signal state
+remain unchanged. Report this deployment conversion separately from signal parity;
+the common executor still enforces its instrument rules and risk limits.
 
 The event uses existing V2 trading-symbol and reference envelopes. Bar payloads
 supply `session`, `adjusted_close`, `adjusted_volume`, and `adjusted_open`; `None`

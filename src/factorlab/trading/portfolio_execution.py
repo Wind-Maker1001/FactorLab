@@ -793,7 +793,8 @@ class PortfolioExecutor:
                         raise ValueError('strategy order exceeds owned inventory')
                     targets[symbol] = target
             plan = dict(id=identity, request=request, created_at=now, phase='REDUCE',
-                        targets=targets, reasons={}, equity=None)
+                        targets=targets, reasons={}, equity=None,
+                        reduction_inventory=self.store.holdings(account_id, strategy_id))
             self.store.db.execute('INSERT INTO portfolio_plans VALUES (?,?,?,?,?)',
                 (identity, account_id, strategy_id, trading_session, dumps(plan)))
             if multipliers:

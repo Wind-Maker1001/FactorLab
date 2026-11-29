@@ -211,11 +211,27 @@ class FinancingLifecycle:
         utc(result)
         return result
 
+    def _record_snapshot(self, snapshot):
+        """Journal structured historical state, not size-limited strategy metadata."""
+        identity, payload = snapshot['snapshot_id'], dumps(snapshot)
+        previous = self.store.event_payload(identity)
+        if previous is not None:
+            if previous != payload:
+                raise ValueError('event identity reused with a different payload')
+            return False
+        if (self.store.max_events is not None
+                and self.store.db.execute('SELECT count(*) FROM events').fetchone()[0]
+                >= self.store.max_events):
+            raise ValueError('paper event storage budget exhausted')
+        # TODO: Compact repeated historical execution evidence when scaling snapshot retention.
+        self.store.db.execute('INSERT INTO events VALUES (?,?)', (identity, payload))
+        return True
+
     def _snapshots(self):
         return [decode(json.loads(payload)) for payload, in self.store.db.execute(
             'SELECT payload FROM events WHERE id GLOB ? ORDER BY rowid', (self.prefix + '*',))]
 
-    def _capture(self, account, observed_at):
+    def _capture(self, account, observed_at, *, before_official_since=None):
         owners = [owner for owner, in self.store.db.execute(
             'SELECT strategy FROM portfolio_allocations WHERE account=? ORDER BY strategy',
             (self.account_id,))]
@@ -233,6 +249,35 @@ class FinancingLifecycle:
         corporate = list(self.store.db.execute(
             'SELECT strategy,event,payload FROM portfolio_corporate_actions WHERE account=? ORDER BY rowid',
             (self.account_id,)))
+        if before_official_since is not None:
+            cutoff = self.store.db.execute('SELECT rowid FROM events WHERE id=?',
+                                           (before_official_since,)).fetchone()[0]
+            own_settlements = set()
+            for identity, payload in self.store.db.execute(
+                    "SELECT id,payload FROM events WHERE rowid>? AND id GLOB 'economic-charge:*'",
+                    (cutoff,)):
+                charge = decode(json.loads(payload))
+                receipt_id = charge['charge_id'].removeprefix('alpaca-activity:')
+                receipt = self.store.db.execute(
+                    'SELECT payload FROM financing_receipts WHERE account=? AND id=?',
+                    (self.account_id, receipt_id)).fetchone()
+                if (charge['account_id'] == self.account_id and charge['source'] == 'BROKER'
+                        and charge['charge_id'] == 'alpaca-activity:' + receipt_id
+                        and receipt is not None
+                        and decode(json.loads(receipt[0])) == charge['evidence']['source']):
+                    own_settlements.add(identity)
+            retained = []
+            for owner, identity, payload in corporate:
+                if identity in own_settlements:
+                    action = decode(json.loads(payload))
+                    sleeves[owner]['cash'] -= action['cash_flow']
+                else:
+                    retained.append((owner, identity, payload))
+            corporate = retained
+            original = decode(json.loads(self.store.event_payload(before_official_since)))
+            for owner, sleeve in sleeves.items():
+                if owner in original['sleeves'] and sleeve['cash'] == original['sleeves'][owner]['cash']:
+                    sleeve['cash'] = original['sleeves'][owner]['cash']
         economic_basis = {'sleeves': sleeves, 'executions': executions, 'corporate': corporate}
         marks = {position.instrument_id: position.mark_price for position in account.positions}
         snapshot = {'account_id': self.account_id, 'at': observed_at, 'sleeves': sleeves,
@@ -344,7 +389,7 @@ class FinancingLifecycle:
         with self.store.transaction():
             for first, _ in segments:
                 if first['snapshot_id'].startswith('financing-replay:'):
-                    self.store.record_metadata(first['snapshot_id'], first)
+                    self._record_snapshot(first)
         return segments
 
     def tick(self, account, observed_at):
@@ -361,8 +406,14 @@ class FinancingLifecycle:
         current['previous_snapshot_id'] = (previous_snapshot['previous_snapshot_id']
             if previous_snapshot and previous_snapshot['at'] == observed_at
             else previous_snapshot['snapshot_id'] if previous_snapshot else None)
+        if previous_snapshot and previous_snapshot['at'] == observed_at:
+            restored = self._capture(account, observed_at,
+                                     before_official_since=previous_snapshot['snapshot_id'])
+            restored['previous_snapshot_id'] = current['previous_snapshot_id']
+            if dumps(restored) == dumps(previous_snapshot):
+                current = previous_snapshot
         with self.store.transaction():
-            self.store.record_metadata(current['snapshot_id'], current)
+            self._record_snapshot(current)
             self.store.db.execute('INSERT OR IGNORE INTO financing_observations(account,id,previous,done) '
                 'VALUES (?,?,?,?)', (self.account_id, current['snapshot_id'],
                                     current['previous_snapshot_id'], int(current['previous_snapshot_id'] is None)))

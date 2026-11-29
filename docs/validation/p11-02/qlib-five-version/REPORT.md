@@ -1,5 +1,159 @@
 # Private signal integration validation
 
+## Final acceptance work in progress
+
+| Acceptance | Current result |
+| --- | --- |
+| ENGINEERING_ACCEPTED | Pending final economic regression and review closure. |
+| SIGNAL_EQUIVALENCE_ACCEPTED | Accepted: retain the completed 2,355 installed-package historical cases, 252-session equivalence and 55 current-data cases. |
+| PORTFOLIO_EXECUTION_ACCEPTED | Accepted for the documented independent same-date execution, partial-fill and restart scenarios; scope below remains unchanged. |
+| CAPITAL_ACCOUNTING_ACCEPTED | Accepted for signed occupied transfers, partial fills, uncertainty/restart, unrelated-owner progress and unsettled-fee reserves; 33 targeted tests passed. |
+| FINANCING_ATTRIBUTION_ACCEPTED | Incomplete: nonzero executed eight-owner funding/borrow, partial closes, partition settlement and restart pass; intervening capital/corporate effective-time replay remains pending. |
+| DATA_CONFIGURATION_ACCEPTED | Pending full provider preparation and eligibility qualification; five separate private SIP-bound deployment candidates have been built. |
+| RESOURCE_ACCEPTED | Accepted for the local bounded sequential candidate and memory-pressure surrogate; actual production coexistence remains a deployment check, not an automatic merge gate. |
+| MERGE_READY | Pending latest integration-head CI/trusted gate and review closure; Codex's previous request failed on account review quota, not a completed finding review. |
+| DEPLOYMENT_READY | Not ready: economic, configuration and production-capacity prerequisites remain. |
+
+A read-only production snapshot at 2026-11-29 15:41:35 UTC recorded
+908,368 KiB visible memory, 460,220 KiB MemAvailable and 473,404 KiB used
+swap. The cumulative OOM counter was zero. Active Alpaca, Binance execution
+and observer services respectively used 40,181,760, 94,953,472 and 27,136,000
+bytes of cgroup memory, with zero recorded restarts. Existing health and backup
+units included failed states; no service was restarted or altered for this task.
+Candidate resource execution therefore remains local rather than adding load to
+the ongoing production observation window.
+
+Local 2-vCPU, 1-GiB bounded scheduling completed all eight distinct decisions
+without duplicate dispatch at each tested width. Sequential execution used
+231.5M peak memory, 74.829 seconds orchestration and 14.444 seconds service CPU;
+two workers used 364.6M, 25.368 seconds and 12.875 seconds CPU; four workers used
+398.8M, 26.468 seconds and 20.064 seconds CPU. All three cgroups reported zero
+swap. These measurements include package installation and process startup, and
+are not controlled warm-cache latency comparisons or live-service coexistence
+measurements. Sequential scheduling is the current low-memory candidate.
+
+A further local run capped total cgroup memory at the production-visible
+930,168,832 bytes, disabled cgroup swap and retained a touched 438-MiB memory
+floor approximating the snapshot's nonavailable host memory. All eight distinct
+decisions completed once; service runtime was 69.766 seconds, CPU 15.520 seconds,
+peak memory 670.3M and swap zero. The floor is a synthetic memory-pressure
+surrogate, not a replica of service CPU, I/O or market-event behavior. Production
+service coexistence and event-latency verification remain deployment checks.
+
+Five new private deployment candidates declare `feed=sip` and
+`reference_source=ALPACA:sip`, retain the independent `^SP500TR` benchmark and
+`nav_adjustment` input, and use the latest retained candidate frozen models.
+The initial SIP-bound fractional candidates preserved the complete serialized
+decision on one retained verified input each after declaration/account binding.
+The later whole-share candidates instead preserve original signal diagnostics
+and apply the separately measured raw-step conversion described below. Neither
+comparison alone establishes full provider preparation.
+An official GET-only asset refresh at 2026-11-29 15:46:39 UTC returned all 39
+assets active, tradable and shortable. None of the asset responses supplied an
+explicit quantity increment; quantity-step qualification must use the existing
+broker rule contract rather than infer a step from the shortable flag.
+
+The occupied-capital regression identified and repaired SELL-only reduction
+validation: short-cover BUY plans now qualify using persisted admission-time
+inventory, while increasing, cross-zero and unowned-symbol plans are rejected.
+The initial targeted capital and execution regression run passed 86 tests in
+71.48 seconds. Legacy quantity-delta plans retain reconstructible original
+inventory; legacy direct/weight-only plans without this provenance cannot qualify
+as an explicit reduction-plan receipt.
+
+Applying the financing lifecycle to a private copy of retained eight-strategy
+execution state exposed a genuine scale failure before any charge was posted:
+its full historical snapshot exceeded the 8-KiB strategy-metadata admission
+limit. Structured financing snapshots now enter the existing event journal with
+immutable identity and storage-budget enforcement, without changing the global
+metadata limit. A separate same-observation restart defect after official fee
+posting was repaired by recognizing only exactly journaled receipt-backed cash
+projections; unexplained mutations still fail identity validation. The financing
+regression run passed 37 tests in 45.08 seconds, including oversized capture and
+historical replay, official replacement and restart.
+
+The copied real eight-strategy state subsequently completed lifecycle capture and
+restart. Its eight sleeves all had nonnegative cash, so it generated zero funding
+charges. This proves the scale failure is repaired, not nonzero financing
+attribution on those actual decisions. Separate synthetic eight-owner tests cover
+unequal weights, simultaneous funding and shared-short borrowing, original marks,
+partitioned obligations, late/pending and duplicate receipts, restart and
+unclassified fees. A further explicitly synthetic boundary scenario uses real
+executor fills for eight independently allocated owners: unequal financed SPY
+longs and shared IWM shorts produce nonzero funding and borrowing; a half-day
+partial short cover creates two historical intervals for each cost. Exact
+cash-deficit and short-notional owner weights are asserted, followed by one
+partition's official settlement, residual simulated obligations, an unattributed
+receipt and restart without duplicate charges. The integrated financing run
+passed 38 tests in 50.92 seconds.
+
+That scenario transfers capital before its first capture. Effective-time replay
+across an intervening capital transfer or corporate action remains the existing
+explicit TODO: affected intervals remain pending rather than inventing historical
+weights. Consequently FINANCING_ATTRIBUTION_ACCEPTED remains incomplete for that
+requested boundary; neither these synthetic orders nor the zero-charge retained
+state are presented as original-signal fee chronology.
+
+Outstanding simulated charges now reduce the capital-management economic NAV and
+reserve their exact amount from transferable cash without altering official cash,
+equity or buying power. Official settlement removes the adjustment/reserve and
+posts actual cash once. Flat retirement cannot sweep these reserved obligations.
+The capital, existing dynamic-capital integration and benchmark-configuration run
+passed 34 tests in 47.02 seconds. The subsequent signed occupied-capital scenarios
+use the real offline margin adapter/executor for long, short and mixed positions,
+excess rejection, staged transfer, partial reductions, reopen/idempotent advance
+and completion. Unpriced pending decisions block only their owner, while another
+owner withdraws; capital observation reconciles an uncertain order after broker
+acknowledgement loss. The integrated capital suites passed 33 tests in 37.91
+seconds. Independent review of liability projection and signed reduction
+provenance found no confirmed P1/P2 defect.
+
+The final whole-share deployment candidates retain the original signal records
+but explicitly truncate aggregate raw-share deltas toward zero at step one before
+V2 validation. Historical packages retain their original fractional declaration.
+Five installed candidate samples passed the original signal/state comparison and
+separate expected raw-step conversion. On the retained 2026-09-14 sample at the
+configured approximately USD 1,000 sleeve size, truncation omitted previous-close
+trade notional of USD 404.23 / 444.65 / 744.65 / 151.39 / 275.86 for
+v234 / v235 / v242 / d32 / z36 respectively. Every delta in the first three
+versions became zero; d32 and z36 retained some whole-share deltas. These are
+absolute omitted-order notionals, not realized losses or a performance estimate.
+Whole-share capability qualification therefore does not establish execution
+equivalence or economic suitability at that capital size. Their retained official assets passed the
+existing asset qualifier with a synthetic authorized margin policy/account;
+quantity rules were step one and the IEX service was rejected. Live account
+capital authorization and full provider-prepared activation remain separate.
+The signal/package/data/asset and Yahoo-host-configuration regressions passed
+56 tests in 17.64 seconds. The Yahoo provider is now selectable through the
+existing host benchmark configuration, without replacing the local provider.
+
+The frozen candidate artifact's latest monthly model is November 2026, effective
+from signal date 2026-11-02 with label maturity 2026-11-02 and training cutoff
+2026-10-26 (504 training days, 3,851 rows beginning 2024-10-22). Its provenance
+records authorized SIP/all acquisition at 2026-11-29 14:34:48.724568 UTC and
+original Yahoo total-return acquisition at 14:39:24.591166 UTC. These are
+current-vintage snapshots, not historical point-in-time acquisitions. The frozen
+artifact does not establish December 2026 model coverage; workers must not train
+or silently extend it. Native instances retaining an IEX declaration must keep
+their existing service/feed path rather than inherit a global SIP switch.
+
+A retained-input run through production `MarketCache`, `MarketDataService` and
+`prepare_history` prepared all 39 assets over 252 sessions using SIP raw/adjusted
+pairs. An official read-only calendar extension supplies the November 30 opening
+session and November 27 signal cutoff. Complete installed-candidate event
+acceptance still needs execution quotes: the declaration requires quotes, while
+these retained inputs contain only history, calendar, assets and benchmark. No
+older quote is relabeled as a contemporaneous observation. Historical Yahoo
+snapshot replay is also distinct from a live independent Yahoo host acquisition.
+
+The prior pushed head passed all reported CI checks and both merge gates. Its
+Codex request did not complete: the connector reported account code-review usage
+limits. There is no completed Codex verdict to substitute for that failure.
+The integration merges main through `7b4b4bdfddb5c019bd8f53441ade97572aea5fda`;
+those concurrent changes are in Binance/research paths, not the capital/financing
+implementation. New integration-head checks remain separate from prior-head CI.
+
+
 ## Source-level signal reproduction
 
 The supplied research validator was run against lightweight private source copies,
