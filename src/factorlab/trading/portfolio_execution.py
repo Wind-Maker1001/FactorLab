@@ -276,7 +276,7 @@ class PortfolioStore(PaperStore):
             cash += decode(json.loads(payload))['cash_flow']
         return cash
 
-    def unprepared_buy_owners(self, account_id):
+    def unprepared_buy_owners(self, account_id, *, include_blocked_reductions=True):
         """Owners with unfinished buy legs that have no order reservation yet."""
         owners = set()
         rows = self.db.execute('SELECT strategy,payload FROM portfolio_plans WHERE account=?', (account_id,))
@@ -285,6 +285,8 @@ class PortfolioStore(PaperStore):
                 continue
             plan = decode(json.loads(payload))
             if plan['phase'] in {'COMPLETE', 'ABANDONED'} or plan.get('stop_reason'):
+                continue
+            if not include_blocked_reductions and plan.get('blocked_reductions'):
                 continue
             request = plan['request']
             if 'direct_orders' in request:
@@ -812,6 +814,13 @@ class PortfolioExecutor:
                     order = dict(record=OrderRecord(OrderSnapshot(intent), now, price),
                                  reference_price=price, reservation_price=price,
                                  attempted=False, uncertain=False)
+                    if margin_policy is not None:
+                        from factorlab.integrations.alpaca.models import maintenance_rate
+                        asset = self.adapter.read_asset(intent.instrument_id)
+                        requirement = asset.get('maintenance_margin_requirement')
+                        if requirement is not None:
+                            order['maintenance_margin_rate'] = maintenance_rate(price,
+                                short=intent.side is Side.SELL, asset_requirement=D(str(requirement)))
                     self.store.db.execute('INSERT INTO portfolio_orders (id,plan,payload) VALUES (?,?,?)',
                                           (intent.client_order_id, identity, dumps(order)))
                 if (account.account_id != account_id or not account.reconciled
@@ -1559,13 +1568,18 @@ class PortfolioExecutor:
             if not (margin and order.get('closing_leg') and owned[symbol] == ZERO
                     and order['record'].snapshot.status == OrderStatus.FILLED and not order['uncertain']):
                 attempted[symbol] = order
+        def reducing(symbol):
+            current = owned[symbol]
+            if symbol not in plan['targets']:
+                return current != ZERO if margin else current > ZERO
+            target = plan['targets'][symbol]
+            return (current != ZERO and (current * target <= ZERO or abs(target) < abs(current))
+                    if margin else current > target)
+
         blocked_reductions = [s for s in request['owned']
-            if s not in attempted and s not in eligible and owned[s] > ZERO
-            and (s not in plan['targets'] or owned[s] > plan['targets'][s])]
-        reductions = [s for s in sorted(eligible) if (
-            owned[s] != ZERO and (owned[s] * plan['targets'][s] <= ZERO
-                                 or abs(plan['targets'][s]) < abs(owned[s]))
-            if margin else owned[s] > plan['targets'][s]) and s not in attempted]
+            if s not in attempted and s not in eligible and reducing(s)]
+        reductions = [s for s in sorted(eligible) if s not in attempted and reducing(s)]
+        plan['blocked_reductions'] = blocked_reductions
         if blocked_reductions and not reductions:
             plan['phase'] = 'BLOCKED'
             return []
@@ -1648,11 +1662,9 @@ class PortfolioExecutor:
                 short = target < ZERO
                 rate = rules[symbol].maintenance_margin_requirement
                 if rate is not None:
-                    rate /= D(100)
-                    if short:
-                        rate = max(rate, max(D(1), D('2.5') / price) if price < D(5)
-                                   else max(D('.3'), D(5) / price))
-                    order['maintenance_margin_rate'] = rate
+                    from factorlab.integrations.alpaca.models import maintenance_rate
+                    order['maintenance_margin_rate'] = maintenance_rate(
+                        price, short=short, asset_requirement=rate)
                 order['initial_margin_rate'] = D('1.5') if short else D('.5')
             self.store.db.execute('INSERT INTO portfolio_orders (id,plan,payload) VALUES (?,?,?)',
                                   (client_id, plan['id'], dumps(order)))

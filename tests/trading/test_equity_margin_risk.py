@@ -27,7 +27,8 @@ def test_initial_reservation_rates_cannot_be_configured_below_floor(changes):
 def observation():
     original = replace(Broker().read_account(), official_equity=D(1000),
                        initial_margin=D(0), cumulative_external_cash_flow=D(0))
-    return SimpleNamespace(**(vars(original) | dict(buying_power=D(2000), maintenance_margin=D(0))))
+    return SimpleNamespace(**(vars(original) | dict(buying_power=D(2000), maintenance_margin=D(0),
+                                                  maintenance_requirements={'AAPL': D('.3')})))
 
 
 def test_margin_authorization_is_instance_specific_and_persisted(tmp_path):

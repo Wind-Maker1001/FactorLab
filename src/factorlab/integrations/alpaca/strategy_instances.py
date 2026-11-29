@@ -52,6 +52,8 @@ class StrategyInstances:
         self.instances, self.views, self.controllers = {}, {}, {}
         self.native = {}
         self.capital.pending_commitments = self.pending_commitments
+        self.store.portfolio_risk.pending_commitments = lambda account_id: self.pending_commitments(
+            account_id, include_blocked_reductions=False)
         self.loaded = {}
         self.identity = None
         self.state = {'state': 'RECOVERING', 'instances': {}}
@@ -169,10 +171,11 @@ class StrategyInstances:
     def capital(self):
         return self.runner.executor.capital
 
-    def pending_commitments(self, account_id):
-        # The capital command holds the portfolio writer lock. Orders already
-        # materialized by a plan reserve their exact residual through store.cash.
-        pending = self.store.unprepared_buy_owners(account_id)
+    def pending_commitments(self, account_id, *, include_blocked_reductions=True):
+        # Capital transfers retain blocked commitments; risk admission defers their
+        # increases until the reduction phase can run and admission is repeated.
+        pending = self.store.unprepared_buy_owners(
+            account_id, include_blocked_reductions=include_blocked_reductions)
         for owner, view in self.views.items():
             if owner in pending or view.binding()['account_id'] != account_id:
                 continue

@@ -504,6 +504,13 @@ class PortfolioRisk:
         margin_usage = {owner: dict(gross=ZERO, effective=ZERO, initial=ZERO,
                                    maintenance=ZERO, buying_power=ZERO, longs={})
                         for owner in margin_policies}
+        def required_maintenance(price, short, official_rate):
+            from factorlab.integrations.alpaca.models import maintenance_rate
+            if official_rate is None:
+                missing.add('maintenance_requirement')
+                return ZERO
+            return maintenance_rate(price, short=short, asset_requirement=official_rate * 100)
+
         for owner, usage in margin_usage.items():
             policy = margin_policies[owner]
             from .equity_financing import EconomicCharges
@@ -520,7 +527,8 @@ class PortfolioRisk:
                 usage['gross'] += nominal
                 usage['effective'] += nominal * multipliers.get(symbol, ONE)
                 usage['initial'] += nominal * (policy.long_initial_rate if quantity > ZERO else policy.short_initial_rate)
-                official_rate = (getattr(account, 'maintenance_requirements', None) or {}).get(symbol, ZERO)
+                official_rate = required_maintenance(positions[symbol].mark_price, quantity < ZERO,
+                    (account.maintenance_requirements or {}).get(symbol))
                 usage['maintenance'] += nominal * max(official_rate,
                     policy.long_maintenance_rate if quantity > ZERO else policy.short_maintenance_rate)
                 if quantity > ZERO:
@@ -558,9 +566,12 @@ class PortfolioRisk:
                 reducing = effect in ('REDUCE', 'CLOSE')
                 initial_rate = max(policy.long_initial_rate if intent.side is Side.BUY else policy.short_initial_rate,
                                    ZERO if order is None else order.get('initial_margin_rate', ZERO))
-                maintenance_rate = max(policy.long_maintenance_rate if intent.side is Side.BUY else policy.short_maintenance_rate,
-                    (getattr(account, 'maintenance_requirements', None) or {}).get(symbol, ZERO),
-                    ZERO if order is None else order.get('maintenance_margin_rate', ZERO))
+                official_rate = None if order is None else order.get('maintenance_margin_rate')
+                if official_rate is None:
+                    official_rate = (account.maintenance_requirements or {}).get(symbol)
+                maintenance_rate = ZERO if reducing else max(
+                    policy.long_maintenance_rate if intent.side is Side.BUY else policy.short_maintenance_rate,
+                    required_maintenance(price, intent.side is Side.SELL, official_rate))
                 initial = ZERO if reducing else nominal * initial_rate
                 maintenance = ZERO if reducing else nominal * maintenance_rate
                 buying = nominal if intent.side is Side.BUY else initial
@@ -632,7 +643,8 @@ class PortfolioRisk:
                     priced_owners.add(owner)
                     if intent.client_order_id not in seen_local and intent.client_order_id not in broker:
                         add(OrderSnapshot(intent), owner, price)
-            pending_owners = self.store.unprepared_buy_owners(account_id)
+            pending_owners = self.store.unprepared_buy_owners(
+                account_id, include_blocked_reductions=False)
             if self.pending_commitments is not None:
                 pending_owners.update(owner for owner, amount in self.pending_commitments(account_id).items()
                                       if amount is None or (amount > ZERO and owner not in priced_owners))
@@ -737,7 +749,8 @@ class PortfolioRisk:
         if opening.symbol in limits.paused_symbols:
             return 'PORTFOLIO_SYMBOL_PAUSED'
         for name in ('account_age', 'reconciliation', 'positions', 'ownership', 'orders',
-                     'order_ownership', 'order_price', 'economic_multiplier', 'pending_capital'):
+                     'order_ownership', 'order_price', 'economic_multiplier', 'pending_capital',
+                     'maintenance_requirement'):
             if name in snapshot.missing:
                 return 'PORTFOLIO_RISK_' + name.upper()
         policy = (limits.equity_margin or {}).get(opening.owner)

@@ -812,9 +812,9 @@ class CapitalPolicy:
                     marks = {p.instrument_id: p.mark_price for p in account.positions}
                     occupied = sum((abs(quantity) * marks[symbol] * (
                         equity_policy.long_initial_rate if quantity > ZERO else equity_policy.short_initial_rate)
-                        for symbol, quantity in inventory.items()), ZERO)
+                        for symbol, quantity in inventory.items() if quantity), ZERO)
                     gross = sum((abs(quantity) * marks[symbol]
-                                 for symbol, quantity in inventory.items()), ZERO)
+                                 for symbol, quantity in inventory.items() if quantity), ZERO)
                     remaining = min(equity_policy.max_gross_exposure - gross - capital.reserved,
                                     equity_policy.max_initial_margin - occupied - capital.reserved)
                 strategies.append(StrategyRiskSnapshot(capital, occupied, basis,

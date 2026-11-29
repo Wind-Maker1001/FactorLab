@@ -25,9 +25,10 @@ def deploy(args):
             subprocess.run(['scp', '-q', '-i', args.key, str(bundle),
                             f'{args.user}@{args.host}:{remote}/'], check=True)
         python_arg = getattr(args, 'python', None) or 'auto'
+        migration = 'p11-review-fixes' if getattr(args, 'p11_review_fixes', False) else 'default'
         subprocess.run(ssh + [f'tar -xf {remote}/release.tar -C {remote} tools/install_alpaca_paper_runtime.sh && '
                               f'sudo sh {remote}/tools/install_alpaca_paper_runtime.sh {remote}/release.tar '
-                              f'{revision} {shlex.quote(python_arg)}'], check=True)
+                              f'{revision} {shlex.quote(python_arg)} {migration}'], check=True)
     finally:
         subprocess.run(ssh + [f'rm -rf -- {shlex.quote(remote)}'], check=False)
     if args.credential_file:
@@ -59,6 +60,7 @@ def main():
     parser.add_argument('--key', required=True)
     parser.add_argument('--credential-file')
     parser.add_argument('--python', default='auto')
+    parser.add_argument('--p11-review-fixes', action='store_true')
     deploy(parser.parse_args())
 
 

@@ -24,6 +24,9 @@ class OfflineMarginBroker:
         self.posts, self.mode = [], 'fill'
         self.power = D(20000)
 
+    def read_asset(self, symbol):
+        return {'maintenance_margin_requirement': '30'}
+
     def read_account(self):
         return AccountSnapshot(Market.ALPACA_US_EQUITY, 'paper',
             (AssetBalance('USD', self.cash),),
@@ -33,7 +36,9 @@ class OfflineMarginBroker:
             NOW, True, official_equity=D(10000), official_cash=self.cash,
             official_available=min(self.cash, self.power), initial_margin=D(0),
             cumulative_external_cash_flow=D(0), buying_power=self.power, regt_buying_power=self.power,
-            maintenance_margin=D(0), margin_multiplier=D(2), shorting_enabled=True)
+            maintenance_margin=D(0), margin_multiplier=D(2), shorting_enabled=True,
+            maintenance_requirements={s: D('.5') if q < 0 else D('.3')
+                                      for s, q in self.positions.items() if q})
 
     def query_order(self, identity):
         if identity not in self.events:
