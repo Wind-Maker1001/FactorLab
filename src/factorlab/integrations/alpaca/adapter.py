@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from urllib.parse import quote
+from time import monotonic
 
 from factorlab.trading.contracts import (
     AccountSnapshot, AssetBalance, Market, OrderEvent, OrderIntent, OrderSnapshot,
@@ -13,7 +14,7 @@ from factorlab.trading.control import RiskLimits, RiskRejected
 from factorlab.trading.contracts import RiskDecision
 
 from .http import AlpacaError, OutcomeUnknown
-from .models import AlpacaAccount, instant, order_parameters
+from .models import AlpacaAccount, instant, order_parameters, maintenance_rate
 from .storage import AlpacaStore
 
 D = Decimal
@@ -57,6 +58,7 @@ class AlpacaAdapter:
         self.store = store if isinstance(store, AlpacaStore) else AlpacaStore(store)
         self.limits = limits
         self.reconciled = False
+        self._asset_cache = {}
 
     def read_account_details(self):
         account = AlpacaAccount.from_payload(self.http.request("GET", "/v2/account"))
@@ -67,8 +69,16 @@ class AlpacaAdapter:
             self.store.put("account_id", account.account_id)
         return account
 
-    def read_asset(self, symbol):
-        return self.http.request("GET", "/v2/assets/" + quote(symbol, safe=""))
+    def read_asset(self, symbol, *, refresh=False):
+        now = monotonic()
+        cached = self._asset_cache.get(symbol)
+        if not refresh and cached is not None and now - cached[0] < 60:
+            return dict(cached[1])
+        asset = self.http.request("GET", "/v2/assets/" + quote(symbol, safe=""))
+        if symbol not in self._asset_cache and len(self._asset_cache) >= 1024:
+            del self._asset_cache[next(iter(self._asset_cache))]
+        self._asset_cache[symbol] = (now, dict(asset))
+        return asset
 
     def _lookup(self, client_id):
         try:
@@ -241,6 +251,14 @@ class AlpacaAdapter:
 
     def _snapshot(self, facts, *, recovered_orders=None):
         rows = self._positions()
+        requirements = {}
+        if facts.multiplier is not None and facts.multiplier >= D(2):
+            for row in rows:
+                asset = self.read_asset(row['symbol'])
+                if asset.get('maintenance_margin_requirement') is not None:
+                    requirements[row['symbol']] = maintenance_rate(D(row['current_price']),
+                        short=D(row['qty']) < Z,
+                        asset_requirement=D(str(asset['maintenance_margin_requirement'])))
         orders, reserved = [], Z
         official_ids = set()
         if recovered_orders is None:
@@ -267,17 +285,45 @@ class AlpacaAdapter:
                                official_equity=facts.equity, official_cash=facts.cash,
                                official_available=min(facts.cash, facts.buying_power),
                                initial_margin=facts.initial_margin,
-                               official_order_ids=tuple(sorted(official_ids)))
+                               official_order_ids=tuple(sorted(official_ids)),
+                               buying_power=facts.buying_power,
+                               regt_buying_power=facts.regt_buying_power,
+                               non_marginable_buying_power=facts.non_marginable_buying_power,
+                               maintenance_margin=facts.maintenance_margin,
+                               margin_multiplier=facts.multiplier,
+                               shorting_enabled=facts.shorting_enabled,
+                               maintenance_requirements=requirements)
 
-    def _admission(self, intent, price, account, facts, *, enforce_sellable=False):
-        if facts.status != "ACTIVE" or facts.account_blocked or facts.trading_blocked:
+    def _admission(self, intent, price, account, facts, *, enforce_sellable=False, margin_policy=None):
+        if (facts.status != "ACTIVE" or facts.account_blocked or facts.trading_blocked
+                or facts.trade_suspended_by_user):
             self._reject("ACCOUNT_BLOCKED")
         unresolved = any(uncertain and self.store.get("rejection:" + key) is None
                          for key, (_, _, uncertain, _) in self.store.orders())
         if not self.reconciled or unresolved or any(o.reconcile_required for o in account.open_orders):
             self._reject("RECONCILE_REQUIRED")
-        if any(p.quantity < 0 for p in account.positions):
-            self._reject("LONG_ONLY_ACCOUNT_REQUIRED")
+        current = sum((p.quantity for p in account.positions if p.instrument_id == intent.instrument_id), Z)
+        delta = intent.quantity if intent.side == Side.BUY else -intent.quantity
+        reducing = current * delta < 0 and abs(delta) <= abs(current)
+        if margin_policy is not None or reducing and current < Z:
+            if not reducing:
+                if facts.multiplier is None or facts.multiplier < D(2) or facts.equity < D(2000):
+                    self._reject('MARGIN_ACCOUNT_REQUIRED')
+                asset = self.read_asset(intent.instrument_id, refresh=True)
+                if not asset.get('marginable', False):
+                    self._reject('ASSET_NOT_MARGINABLE')
+                if current + delta < Z:
+                    if not margin_policy.allow_short or not facts.shorting_enabled:
+                        self._reject('SHORTING_NOT_AUTHORIZED')
+                    if not (asset.get('shortable', False) and asset.get('easy_to_borrow', False)):
+                        self._reject('ASSET_NOT_BORROWABLE')
+                    if intent.quantity != intent.quantity.to_integral_value():
+                        self._reject('FRACTIONAL_SHORT_UNSUPPORTED')
+                if intent.quantity * price > facts.buying_power:
+                    self._reject('INSUFFICIENT_BUYING_POWER')
+            if intent.quantity * price > self.limits.max_order_notional:
+                self._reject('ORDER_NOTIONAL_LIMIT')
+            return
         if intent.side == Side.SELL:
             owned = sum((p.quantity for p in account.positions if p.instrument_id == intent.instrument_id), Z)
             reserved = sum((o.intent.quantity - o.cumulative_filled_quantity for o in account.open_orders
@@ -331,10 +377,10 @@ class AlpacaAdapter:
         account, facts = self.recover(with_details=True)
         if self.store.order(intent.client_order_id) is not None:
             raise ValueError('original adapter identity discovered during recovery; GET recovery required')
-        if risk_admission is not None:
-            risk_admission(account)
+        margin_policy = None if risk_admission is None else risk_admission(account)
         with self.store.transaction():
-            self._admission(intent, price, account, facts, enforce_sellable=risk_admission is not None)
+            self._admission(intent, price, account, facts, enforce_sellable=risk_admission is not None,
+                            margin_policy=margin_policy)
             at = datetime.now(timezone.utc).timestamp()
             recent = [t for t in self.store.get('submissions') or [] if at - t < 60]
             if len(recent) >= self.limits.orders_per_minute:
@@ -357,10 +403,10 @@ class AlpacaAdapter:
             raise ValueError("market orders require an explicit positive reservation_price")
         # REST refresh before admission includes orders placed outside this process.
         account, facts = self.recover(with_details=True)
-        if risk_admission is not None:
-            risk_admission(account)
+        margin_policy = None if risk_admission is None else risk_admission(account)
         with self.store.transaction():
-            self._admission(intent, price, account, facts, enforce_sellable=risk_admission is not None)
+            self._admission(intent, price, account, facts, enforce_sellable=risk_admission is not None,
+                            margin_policy=margin_policy)
             now = datetime.now(timezone.utc).timestamp()
             recent = [t for t in self.store.get("submissions") or [] if now - t < 60]
             if len(recent) >= self.limits.orders_per_minute:

@@ -1,0 +1,241 @@
+"""Offline broker double exercising the production V2 decision/outbox/recovery path."""
+from dataclasses import replace
+from datetime import datetime, timezone
+from decimal import Decimal as D
+from types import SimpleNamespace
+
+import pytest
+
+from factorlab.integrations.alpaca.strategy_execution import AlpacaDecisionExecution
+from factorlab.strategies.protocol import DecisionV2, decision_payload
+from factorlab.strategies.v69_runtime import V69AlpacaStrategy
+from factorlab.trading.contracts import (AccountSnapshot, AssetBalance, Market, OrderEvent,
+    OrderSnapshot, OrderStatus as S, Position, Side)
+from factorlab.trading.portfolio_execution import (ExecutionQuote, InstrumentRules, OrderAbsent,
+    PortfolioExecutor, PortfolioStore)
+from factorlab.trading.portfolio_risk import EquityMarginPolicy, PortfolioRiskLimits
+
+NOW = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
+
+
+class OfflineMarginBroker:
+    def __init__(self):
+        self.cash, self.positions, self.orders, self.events = D(10000), {}, {}, {}
+        self.posts, self.mode = [], 'fill'
+        self.power = D(20000)
+
+    def read_asset(self, symbol):
+        return {'maintenance_margin_requirement': '30'}
+
+    def read_account(self):
+        return AccountSnapshot(Market.ALPACA_US_EQUITY, 'paper',
+            (AssetBalance('USD', self.cash),),
+            tuple(Position(s, q, D(10), D(10), 'USD') for s, q in self.positions.items() if q),
+            tuple(OrderSnapshot(i, self.events[k].status, self.events[k].cumulative_filled_quantity)
+                  for k, i in self.orders.items() if self.events[k].status not in {S.FILLED, S.CANCELED}),
+            NOW, True, official_equity=D(10000), official_cash=self.cash,
+            official_available=min(self.cash, self.power), initial_margin=D(0),
+            cumulative_external_cash_flow=D(0), buying_power=self.power, regt_buying_power=self.power,
+            maintenance_margin=D(0), margin_multiplier=D(2), shorting_enabled=True,
+            maintenance_requirements={s: D('.5') if q < 0 else D('.3')
+                                      for s, q in self.positions.items() if q})
+
+    def query_order(self, identity):
+        if identity not in self.events:
+            raise OrderAbsent(identity)
+        return self.events[identity]
+
+    def confirm(self, identity, quantity, status):
+        intent = self.orders[identity]
+        previous = self.events.get(identity)
+        delta = quantity - (previous.cumulative_filled_quantity if previous else D(0))
+        signed = delta if intent.side == Side.BUY else -delta
+        self.positions[intent.instrument_id] = self.positions.get(intent.instrument_id, D(0)) + signed
+        self.cash -= signed * intent.limit_price
+        event = OrderEvent(identity, 'offline-' + identity, status, quantity,
+            intent.limit_price if delta else None, NOW, 'offline-test-double',
+            f'{identity}:{status.value}:{quantity}')
+        self.events[identity] = event
+        return event
+
+    def submit_order(self, intent):
+        self.posts.append(intent)
+        self.orders[intent.client_order_id] = intent
+        quantity = intent.quantity / 2 if self.mode == 'partial' else intent.quantity
+        event = self.confirm(intent.client_order_id, quantity,
+            S.PARTIALLY_FILLED if self.mode == 'partial' else S.FILLED)
+        if self.mode == 'timeout':
+            raise TimeoutError('offline lost acknowledgement')
+        return event
+
+    def cancel_order(self, identity):
+        return self.confirm(identity, self.events[identity].cumulative_filled_quantity, S.CANCELED)
+
+
+def setup_engine(tmp_path, *, margin=True, policy_changes=None):
+    broker = OfflineMarginBroker()
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+    executor = PortfolioExecutor(broker, store, quote_currency='USD', clock=lambda: NOW)
+    store.capital_policy.configure(account_id='paper', currency='USD', budget=D(10000), fee_rate=D(0))
+    executor.allocate(account_id='paper', strategy_id='alpha', allocation_id='alpha-usd',
+                      capital=D(1000), initial_cash=D(1000), official_equity=D(10000))
+    store.capital_policy.bind(account_id='paper', strategy_id='alpha', instance_id='alpha',
+                             allocation_id='alpha-usd')
+    if margin:
+        policy = replace(EquityMarginPolicy(D(2000), D(1500), D(1500), D('.5'), D('1.5'),
+            D('.25'), D('.3'), allow_short=True, max_buying_power=D(2000)), **(policy_changes or {}))
+        executor.configure_portfolio_risk('paper', PortfolioRiskLimits(equity_margin={'alpha': policy}))
+    return broker, store, executor
+
+
+def decision(executor, targets, event='one', kind='target_weights'):
+    spec = replace(V69AlpacaStrategy('paper').describe(), strategy_id='signed-test',
+        symbols=['SPY', 'IWM'], decision_kind=kind,
+        execution=dict(V69AlpacaStrategy('paper').describe().execution,
+                       shorting=True, fractional_quantities=False))
+    binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,
+                   instance_id='alpha', allocation_id='alpha-usd')
+    adapter = AlpacaDecisionExecution(executor, SimpleNamespace(), spec, binding, {}, clock=lambda: NOW)
+    receipt = dict(binding=binding, package_id='offline', event_id=event, input_identity='offline-inputs',
+        event=dict(binding=binding, allocation={'positions': executor.store.holdings('paper', 'alpha')},
+                   context={'execution_session': '2026-11-24'}),
+        decision=decision_payload(DecisionV2(kind, targets)))
+    adapter.execute(receipt)
+    return adapter.plan_id(receipt)
+
+
+def test_short_buying_power_rejection_stays_in_plan(tmp_path):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        broker.power = D(10)
+        identity = decision(executor, {'SPY': D('-.5')})
+        result = run(executor, identity)
+        assert not broker.posts
+        assert any('BUYING_POWER' in reason for reason in result.reasons.values())
+    finally:
+        store.close()
+
+
+def test_same_direction_short_owners_keep_separate_inventory_and_nav(tmp_path):
+    from factorlab.trading.capital import CapitalPolicyMode
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        store.capital_policy.configure(account_id='paper', currency='USD', budget=D(10000),
+            fee_rate=D(0), mode=CapitalPolicyMode.SHARED_SAME_DIRECTION)
+        executor.allocate(account_id='paper', strategy_id='beta', allocation_id='beta-usd',
+            capital=D(1000), initial_cash=D(1000), official_equity=D(10000))
+        store.capital_policy.bind(account_id='paper', strategy_id='beta', instance_id='beta',
+            allocation_id='beta-usd')
+        limits, _ = store.portfolio_risk.config('paper')
+        executor.configure_portfolio_risk('paper', replace(limits,
+            equity_margin=dict(limits.equity_margin, beta=limits.equity_margin['alpha'])))
+        for owner in ('alpha', 'beta'):
+            identity = executor.create(account_id='paper', strategy_id=owner,
+                strategy_version='1', trading_session='2026-11-24', weights={'SPY': D('-.5')},
+                owned_symbols=['SPY'], now=NOW)
+            run(executor, identity)
+            assert run(executor, identity).phase == 'COMPLETE'
+            assert store.holdings('paper', owner) == {'SPY': D(-50)}
+            assert executor.report(identity, official_equity=D(10000)).economic_nav == D(1000)
+        assert broker.positions['SPY'] == D(-100)
+        assert store.holdings('paper')['SPY'] == D(-100)
+        assert len(broker.posts) == 2
+    finally:
+        store.close()
+
+
+def run(executor, identity, *, borrow=True):
+    quotes = {s: ExecutionQuote(s, D(10), D(10), NOW, NOW, '2026-11-24', 'offline-test')
+              for s in ('SPY', 'IWM')}
+    rules = {s: InstrumentRules(D(1), D(1), time_in_force='DAY', marginable=True,
+        shortable=borrow, easy_to_borrow=borrow, maintenance_margin_requirement=D(30))
+        for s in quotes}
+    return executor.run_once(identity, equity=D(10000), quotes=quotes, rules=rules, now=NOW)
+
+
+@pytest.mark.parametrize('kind,targets,expected', [
+    ('target_weights', {'SPY': D('.8')}, {'SPY': D(80)}),
+    ('target_weights', {'SPY': D('1.5')}, {'SPY': D(150)}),
+    ('target_weights', {'SPY': D('-.5')}, {'SPY': D(-50)}),
+    ('target_weights', {'SPY': D('.8'), 'IWM': D('-.5')}, {'SPY': D(80), 'IWM': D(-50)}),
+    ('target_quantities', {'SPY': D(-30)}, {'SPY': D(-30)}),
+    ('quantity_deltas', {'SPY': D(-20)}, {'SPY': D(-20)}),
+])
+def test_v2_signed_decision_execution_and_nav(tmp_path, kind, targets, expected):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        identity = decision(executor, targets, kind=kind)
+        run(executor, identity)
+        assert run(executor, identity).phase == 'COMPLETE'
+        assert store.holdings('paper', 'alpha') == expected
+        report = executor.report(identity, official_equity=D(10000))
+        assert report.economic_nav == D(1000)
+        count = len(broker.posts)
+        run(executor, identity)
+        assert len(broker.posts) == count
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize('first,second', [(D('.5'), D('-.5')), (D('-.5'), D('.5'))])
+def test_reverse_closes_before_open_and_survives_restart(tmp_path, first, second):
+    broker, store, executor = setup_engine(tmp_path)
+    initial = decision(executor, {'SPY': first})
+    run(executor, initial)
+    run(executor, initial)
+    reverse = decision(executor, {'SPY': second}, event='reverse')
+    run(executor, reverse)
+    assert store.holdings('paper', 'alpha')['SPY'] == 0
+    assert len(broker.posts) == 2
+    store.close()
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+    try:
+        executor = PortfolioExecutor(broker, store, quote_currency='USD', clock=lambda: NOW)
+        run(executor, reverse)
+        assert run(executor, reverse).phase == 'COMPLETE'
+        assert store.holdings('paper', 'alpha')['SPY'] == second * 100
+        assert len(broker.posts) == 3
+    finally:
+        store.close()
+
+
+def test_unborrowable_target_has_no_order(tmp_path):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        identity = decision(executor, {'SPY': D('-.5')})
+        result = run(executor, identity, borrow=False)
+        assert result.reasons['SPY'] == 'ASSET_NOT_BORROWABLE'
+        assert not broker.posts
+    finally:
+        store.close()
+
+
+def test_partial_short_then_cancel_never_reissues_residual(tmp_path):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        broker.mode = 'partial'
+        identity = decision(executor, {'SPY': D('-.4')})
+        assert run(executor, identity).phase == 'WAITING'
+        assert store.holdings('paper', 'alpha')['SPY'] == D(-20)
+        executor.cancel(identity, broker.posts[0].client_order_id)
+        run(executor, identity)
+        assert len(broker.posts) == 1
+        assert store.holdings('paper', 'alpha')['SPY'] == D(-20)
+    finally:
+        store.close()
+
+
+def test_unknown_ack_recovery_does_not_duplicate_short(tmp_path):
+    broker, store, executor = setup_engine(tmp_path)
+    broker.mode = 'timeout'
+    identity = decision(executor, {'SPY': D('-.4')})
+    assert run(executor, identity).phase == 'WAITING'
+    store.close()
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+    try:
+        executor = PortfolioExecutor(broker, store, quote_currency='USD', clock=lambda: NOW)
+        run(executor, identity)
+        assert len(broker.posts) == 1
+        assert store.holdings('paper', 'alpha')['SPY'] == D(-40)
+    finally:
+        store.close()

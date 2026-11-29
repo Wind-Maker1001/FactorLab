@@ -1,3 +1,5 @@
+"""Offline reducer tests using only explicit synthetic account and fill facts."""
+
 from datetime import datetime, timezone
 from decimal import Decimal as D
 
@@ -25,7 +27,7 @@ def event(key, identity, quantity, price, fee="0"):
 
 
 def report(*, orders=(), events=(), owned=None, quantity="10", adjustments=(), targets=None,
-           corporate_actions=()):
+           corporate_actions=(), fees_in_basis=True):
     return build_portfolio_report(
         starting_inventory=owned or {}, intents=orders, events=events,
         reference_prices={order.client_order_id: D("100") for order in orders},
@@ -35,6 +37,7 @@ def report(*, orders=(), events=(), owned=None, quantity="10", adjustments=(), t
         prices={"TQQQ": D("120"), "OTHER": D("1")}, official_equity=D("2000"),
         target_weights=targets or {"TQQQ": D("0.7")}, adjustments=adjustments,
         economic_multipliers={"TQQQ": D("3")}, corporate_actions=corporate_actions,
+        fees_in_basis=fees_in_basis,
     )
 
 
@@ -167,9 +170,85 @@ def test_invalid_confirmations_rejected(events, message):
         report(orders=(intent("buy", Side.BUY),), events=events)
 
 
-def test_external_inventory_cannot_be_sold_as_owned():
-    with pytest.raises(ValueError, match="explicitly owned"):
+def test_external_long_inventory_cannot_mask_owned_short():
+    with pytest.raises(ValueError, match="exceeds official"):
         report(orders=(intent("sell", Side.SELL),), events=(event("sell", "one", "1", "100"),))
+
+
+@pytest.mark.parametrize('start_qty,start_basis,side,fill_qty,end_qty,basis,pnl', [
+    ('0', '0', Side.SELL, '2', '-2', '-218', '0'),
+    ('-2', '-200', Side.SELL, '2', '-4', '-418', '0'),
+    ('-4', '-400', Side.BUY, '2', '-2', '-200', '-22'),
+    ('-2', '-200', Side.BUY, '2', '0', '0', '-22'),
+    ('-2', '-200', Side.BUY, '4', '2', '221', '-21'),
+    ('2', '200', Side.SELL, '4', '-2', '-219', '19'),
+])
+def test_signed_open_increase_close_and_cross(start_qty, start_basis, side, fill_qty,
+                                               end_qty, basis, pnl):
+    result = report(owned={'TQQQ': OwnedPosition(D(start_qty), D(start_basis))},
+        orders=(intent('fill', side, fill_qty),),
+        events=(event('fill', 'filled', fill_qty, '110', '2'),), quantity=end_qty)
+    row = result.positions[0]
+    assert row.owned_quantity == D(end_qty)
+    assert row.owned_cost_basis == D(basis)
+    assert result.realized_pnl == D(pnl)
+    assert result.unrealized_pnl == D(end_qty) * D(120) - D(basis)
+    assert result.execution_fees == D(2)
+    assert result.traded_notional == D(fill_qty) * D(110)
+
+
+@pytest.mark.parametrize('side,start_qty,start_basis,end_qty,basis,pnl', [
+    (Side.BUY, '-2', '-200', '2', '220', '-22'),
+    (Side.SELL, '2', '200', '-2', '-220', '18'),
+])
+def test_crossing_with_immediately_expensed_fees(side, start_qty, start_basis, end_qty, basis, pnl):
+    result = report(owned={'TQQQ': OwnedPosition(D(start_qty), D(start_basis))},
+        orders=(intent('fill', side, '4'),),
+        events=(event('fill', 'filled', '4', '110', '2'),), quantity=end_qty,
+        fees_in_basis=False)
+    assert result.positions[0].owned_cost_basis == D(basis)
+    assert result.realized_pnl == D(pnl)
+
+
+@pytest.mark.parametrize('owned,official', [('-11', '-10'), ('-1', '10'), ('1', '-10'), ('-1', '0')])
+def test_signed_owned_inventory_requires_same_direction_and_official_capacity(owned, official):
+    with pytest.raises(ValueError, match='exceeds official'):
+        report(owned={'TQQQ': OwnedPosition(D(owned), D(owned) * D(100))}, quantity=official)
+
+
+def test_short_external_holdings_and_signed_targets():
+    result = report(owned={'TQQQ': OwnedPosition(D(-2), D(-200))}, quantity='-3',
+                    targets={'TQQQ': D('-.3'), 'OTHER': D('.8')})
+    row = next(row for row in result.positions if row.instrument_id == 'TQQQ')
+    assert row.external_quantity == D(-1)
+    assert row.market_value == D(-360)
+    assert row.actual_weight == D('-.18')
+    assert row.economic_exposure_weight == D('-.54')
+    assert row.target_weight == D('-.3')
+    assert result.target_cash_weight == D('.5')
+    assert result.unrealized_pnl == D(-40)
+
+
+def test_cumulative_short_fills_replays_and_cover_use_average_basis():
+    first = event('sell', 'first', '2', '100', '1')
+    result = report(orders=(intent('sell', Side.SELL, '4'), intent('buy', Side.BUY, '2')),
+        events=(first, first, event('sell', 'second', '4', '110', '2'),
+                event('buy', 'cover', '2', '90', '1')), quantity='-2')
+    assert result.positions[0].owned_cost_basis == D(-209)
+    assert result.realized_pnl == D(28)
+    assert result.unrealized_pnl == D(-31)
+    assert len(result.fills) == 3
+
+
+def test_split_preserves_short_basis_before_cover():
+    action = dict(id='short-split', after_event_id=None, symbol='TQQQ',
+                  quantity_ratio=D(2), basis_ratio=D(1), cash_flow=D(0))
+    result = report(owned={'TQQQ': OwnedPosition(D(-2), D(-200))},
+        orders=(intent('cover', Side.BUY, '1'),),
+        events=(event('cover', 'covered', '1', '40', '1'),), quantity='-3',
+        corporate_actions=(action,))
+    assert result.positions[0].owned_cost_basis == D(-150)
+    assert result.realized_pnl == D(9)
 
 
 def test_owned_holdings_must_reconcile_with_official_inventory():

@@ -1,0 +1,63 @@
+Collecting numpy==2.3.5 (from -r /opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/source/requirements/alpaca-paper-linux-py313.lock.txt (line 3))
+  Using cached numpy-2.3.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+Collecting pandas==2.3.3 (from -r /opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/source/requirements/alpaca-paper-linux-py313.lock.txt (line 4))
+  Using cached pandas-2.3.3-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (91 kB)
+Collecting pyarrow==22.0.0 (from -r /opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/source/requirements/alpaca-paper-linux-py313.lock.txt (line 5))
+  Using cached pyarrow-22.0.0-cp313-cp313-manylinux_2_28_x86_64.whl.metadata (3.2 kB)
+Collecting python-dateutil==4.0.0 (from -r /opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/source/requirements/alpaca-paper-linux-py313.lock.txt (line 6))
+  Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting pytz==2026.6 (from -r /opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/source/requirements/alpaca-paper-linux-py313.lock.txt (line 7))
+  Using cached pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+Collecting tzdata==2026.6 (from -r /opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/source/requirements/alpaca-paper-linux-py313.lock.txt (line 8))
+  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Collecting websockets==16.1.1 (from -r /opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/source/requirements/alpaca-paper-linux-py313.lock.txt (line 9))
+  Using cached websockets-16.1.1-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.8 kB)
+Using cached numpy-2.3.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.6 MB)
+Using cached pandas-2.3.3-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.3 MB)
+Using cached pyarrow-22.0.0-cp313-cp313-manylinux_2_28_x86_64.whl (47.7 MB)
+Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Using cached pytz-2026.6-py2.py3-none-any.whl (506 kB)
+Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Using cached websockets-16.1.1-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (187 kB)
+No entry for terminal type "unknown";
+using dumb terminal settings.
+Installing collected packages: pytz, websockets, tzdata, pyarrow, numpy, python-dateutil, pandas
+
+Successfully installed numpy-2.3.5 pandas-2.3.3 pyarrow-22.0.0 python-dateutil-4.0.0 pytz-2026.6 tzdata-2026.6 websockets-16.1.1
+Processing /opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/source
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: factorlab
+  Building wheel for factorlab (pyproject.toml): started
+  Building wheel for factorlab (pyproject.toml): finished with status 'done'
+  Created wheel for factorlab: filename=factorlab-0.1.0.dev0-py3-none-any.whl size=2184432 sha256=3a2474599ce2f3c0cabfad2dba103923301a38b00e8bde7ccd6794d334607cf4
+  Stored in directory: /tmp/pip-ephem-wheel-cache-k73zd7k6/wheels/02/51/29/6da473ebad618d48e5ec4034a6e5104190c2f19eefc2a57444
+Successfully built factorlab
+No entry for terminal type "unknown";
+using dumb terminal settings.
+Installing collected packages: factorlab
+Successfully installed factorlab-0.1.0.dev0
+No broken requirements found.
+Warning: The unit file, source configuration file or drop-ins of factorlab-alpaca-paper.service changed on disk. Run 'systemctl daemon-reload' to reload units.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/venv/lib/python3.13/site-packages/factorlab/strategies/runtime_migration.py", line 327, in <module>
+    main()
+    ~~~~^^
+  File "/opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/venv/lib/python3.13/site-packages/factorlab/strategies/runtime_migration.py", line 322, in main
+    print(json.dumps(migrate(args.state_root, args.previous_python,
+                     ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        market=args.market, releases=args.releases), sort_keys=True))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/venv/lib/python3.13/site-packages/factorlab/strategies/runtime_migration.py", line 302, in migrate
+    require_compatible(previous, replacement, manifest)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea/venv/lib/python3.13/site-packages/factorlab/strategies/runtime_migration.py", line 230, in require_compatible
+    raise ValueError('unproved runtime compatibility: ' + key)
+ValueError: unproved runtime compatibility: sources
+Warning: The unit file, source configuration file or drop-ins of factorlab-alpaca-paper.service changed on disk. Run 'systemctl daemon-reload' to reload units.

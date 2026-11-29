@@ -1,0 +1,58 @@
+/opt/factorlab-alpaca/releases/a90e00dec582966804c53104694b744008850c59
+MemoryCurrent=147091456
+MemoryPeak=205250560
+CPUUsageNSec=2526923000
+Id=factorlab-alpaca-paper.service
+ActiveState=active
+SubState=running
+
+MemoryCurrent=39866368
+MemoryPeak=83542016
+CPUUsageNSec=375118692000
+Id=factorlab-demo-execute.service
+ActiveState=active
+SubState=running
+
+MemoryCurrent=32624640
+MemoryPeak=114028544
+CPUUsageNSec=3814446000
+Id=factorlab-demo-tradfi-observer.service
+ActiveState=active
+SubState=running
+{"account_recovered": false, "error": "InterruptedError", "execution": {"blocked_instances": [], "enabled": true, "state": "RUNNING"}, "healthy": false, "heartbeat": "2026-11-28T21:40:55.092118+00:00", "last_recovery_at": "2026-11-28T21:40:07.134439+00:00", "market": {"error": "StreamDisconnected", "last_event_at": null, "last_rest_at": "2026-11-28T21:39:53.676791+00:00", "recoveries": 44, "state": "RECONNECTING"}, "market_available": true, "market_rest": {"clock_open": false, "feed": "iex", "fresh_quotes": false, "missing_symbols": [], "received_at": "2026-11-28T21:40:14.358995+00:00"}, "mode": "EXECUTE", "pid": 1613280, "revision": "e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14", "schedule": {"due": false, "execution_session": "2026-11-23", "market_open": false, "next_open": "2026-11-30T14:30:00+00:00", "signal_cutoff": "2026-11-20", "week": "2026-11-23"}, "started_at": "2026-11-28T21:10:30.800649+00:00", "starts": 42, "strategy": {"instances": {"P10-12-V179": {"instance_id": "P10-12-V179", "state": "WAITING_SESSION"}, "P10-12-V182": {"instance_id": "P10-12-V182", "state": "WAITING_SESSION"}, "V69_CAUSAL": {"frequency": "natural-week", "name": "v69-original", "reason": null, "state": "WAITING_NEXT_WEEK"}}, "state": "RUNNING"}, "trade_stream": "STOPPED"}
+
+Nov 28 11:57:37 factorlab-demo-01 systemd[1]: Stopping factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime...
+Nov 28 11:58:03 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Deactivated successfully.
+Nov 28 11:58:03 factorlab-demo-01 systemd[1]: Stopped factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 11:58:03 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Consumed 5.356s CPU time, 290.1M memory peak, 53.2M memory swap peak.
+Nov 28 11:58:23 factorlab-demo-01 systemd[1]: Started factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 11:59:19 factorlab-demo-01 systemd[1]: Stopping factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime...
+Nov 28 11:59:54 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Deactivated successfully.
+Nov 28 11:59:54 factorlab-demo-01 systemd[1]: Stopped factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 11:59:54 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Consumed 2.405s CPU time, 192.6M memory peak, 0B memory swap peak.
+Nov 28 11:59:55 factorlab-demo-01 systemd[1]: Started factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 12:18:41 factorlab-demo-01 systemd[1]: Stopping factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime...
+Nov 28 12:19:14 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Deactivated successfully.
+Nov 28 12:19:14 factorlab-demo-01 systemd[1]: Stopped factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 12:19:14 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Consumed 5.782s CPU time, 245.8M memory peak, 56.2M memory swap peak.
+Nov 28 12:19:48 factorlab-demo-01 systemd[1]: Started factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 12:25:27 factorlab-demo-01 systemd[1]: Stopping factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime...
+Nov 28 12:25:46 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Deactivated successfully.
+Nov 28 12:25:46 factorlab-demo-01 systemd[1]: Stopped factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 12:25:46 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Consumed 3.095s CPU time, 140.7M memory peak, 46.5M memory swap peak.
+Nov 28 12:26:01 factorlab-demo-01 systemd[1]: Started factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 12:29:43 factorlab-demo-01 systemd[1]: Stopping factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime...
+Nov 28 12:30:05 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Deactivated successfully.
+Nov 28 12:30:05 factorlab-demo-01 systemd[1]: Stopped factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 12:30:05 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Consumed 4.172s CPU time, 217.3M memory peak, 24.6M memory swap peak.
+Nov 28 12:30:05 factorlab-demo-01 systemd[1]: Started factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 21:09:06 factorlab-demo-01 systemd[1]: Stopping factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime...
+Nov 28 21:09:31 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Deactivated successfully.
+Nov 28 21:09:31 factorlab-demo-01 systemd[1]: Stopped factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 21:09:31 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Consumed 1min 39.344s CPU time, 177.7M memory peak, 67.0M memory swap peak.
+Nov 28 21:09:56 factorlab-demo-01 systemd[1]: Started factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 21:40:25 factorlab-demo-01 systemd[1]: Stopping factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime...
+Nov 28 21:40:57 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Deactivated successfully.
+Nov 28 21:40:57 factorlab-demo-01 systemd[1]: Stopped factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.
+Nov 28 21:40:57 factorlab-demo-01 systemd[1]: factorlab-alpaca-paper.service: Consumed 9.665s CPU time, 241.2M memory peak, 67.5M memory swap peak.
+Nov 28 21:41:55 factorlab-demo-01 systemd[1]: Started factorlab-alpaca-paper.service - FactorLab Alpaca Paper runtime.

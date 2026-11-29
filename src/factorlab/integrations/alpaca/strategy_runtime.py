@@ -48,6 +48,17 @@ class AlpacaInstance:
         orders = self.orders() if 'order_event' in self.spec.data['data_types'] else ()
         event = self.data.event(service, self.spec, self.binding, self.allocation(account), window,
                                owned_orders=orders)
+        if self.runner.store.capital_policy.equity_margin_policy(
+                self.binding['account_id'], self.binding['instance_id']) is not None:
+            fields = ('buying_power', 'regt_buying_power', 'non_marginable_buying_power',
+                      'initial_margin', 'maintenance_margin', 'shorting_enabled', 'observed_at')
+            event['account'].update({name: getattr(account, name) for name in fields
+                                     if getattr(account, name, None) is not None})
+            for source, target in (('equity', 'equity'), ('official_equity', 'equity'),
+                                   ('cash', 'cash'), ('official_cash', 'cash'),
+                                   ('multiplier', 'multiplier'), ('margin_multiplier', 'multiplier')):
+                if getattr(account, source, None) is not None:
+                    event['account'][target] = getattr(account, source)
         try:
             validate_event(event, self.spec)
         except ValueError as error:

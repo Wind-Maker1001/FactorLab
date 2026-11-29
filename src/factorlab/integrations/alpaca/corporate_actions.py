@@ -174,7 +174,7 @@ class CorporateReceiptJournal:
             entitlement = sum(holdings.values(), D(0))
             if len(by_owner) == 1:
                 continue
-            if entitlement <= 0:
+            if entitlement == 0 or any(quantity * entitlement <= 0 for quantity in holdings.values()):
                 blocked[symbol] = 'CORPORATE_ENTITLEMENT_OWNERSHIP_REQUIRED'
                 continue
             assigned = {}

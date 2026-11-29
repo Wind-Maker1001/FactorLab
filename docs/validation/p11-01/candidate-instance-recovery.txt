@@ -1,0 +1,82 @@
+{
+  "allocations": [
+    [
+      "ec3132ce-9768-4c6f-a640-050119d464c4",
+      "V69_CAUSAL",
+      "v69-original",
+      "99900",
+      "99900"
+    ],
+    [
+      "ec3132ce-9768-4c6f-a640-050119d464c4",
+      "P10-12-V179",
+      "p10-12-v179",
+      "50",
+      "50"
+    ],
+    [
+      "ec3132ce-9768-4c6f-a640-050119d464c4",
+      "P10-12-V182",
+      "p10-12-v182",
+      "50",
+      "50"
+    ],
+    [
+      "ec3132ce-9768-4c6f-a640-050119d464c4",
+      "P11-01-LONG-SHORT",
+      "p11-01-test-usd",
+      "20",
+      "20"
+    ]
+  ],
+  "capital_balances": [
+    [
+      "ec3132ce-9768-4c6f-a640-050119d464c4",
+      "P10-12-V179",
+      "0",
+      "2",
+      "2",
+      0
+    ],
+    [
+      "ec3132ce-9768-4c6f-a640-050119d464c4",
+      "P10-12-V182",
+      "0",
+      "1",
+      "1",
+      0
+    ],
+    [
+      "ec3132ce-9768-4c6f-a640-050119d464c4",
+      "V69_CAUSAL",
+      "-20",
+      "80",
+      "100",
+      0
+    ]
+  ],
+  "deployments": [
+    [
+      "V69_CAUSAL",
+      "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+      "0"
+    ],
+    [
+      "P10-12-V179",
+      "a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d",
+      "0"
+    ],
+    [
+      "P10-12-V182",
+      "125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1",
+      "0"
+    ],
+    [
+      "P11-01-LONG-SHORT",
+      "0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782",
+      "0"
+    ]
+  ]
+}
+{"account_recovered": true, "error": null, "execution": {"blocked_instances": [], "enabled": true, "state": "RUNNING"}, "healthy": false, "heartbeat": "2026-11-28T21:43:16.385441+00:00", "last_recovery_at": "2026-11-28T21:42:36.793256+00:00", "market": {"error": null, "last_event_at": null, "last_rest_at": "2026-11-28T21:43:11.434025+00:00", "recoveries": 2, "state": "CONNECTED"}, "market_available": true, "market_rest": {"clock_open": false, "feed": "iex", "fresh_quotes": false, "missing_symbols": [], "received_at": "2026-11-28T21:42:43.993885+00:00"}, "mode": "EXECUTE", "pid": 1623950, "revision": "a90e00dec582966804c53104694b744008850c59", "schedule": {"due": false, "execution_session": "2026-11-23", "market_open": false, "next_open": "2026-11-30T14:30:00+00:00", "signal_cutoff": "2026-11-20", "week": "2026-11-23"}, "started_at": "2026-11-28T21:42:36.661884+00:00", "starts": 43, "strategy": {"financing": {"actual": [], "pending": [], "pending_intervals": [], "simulated": [], "snapshot_id": "financing-basis:f71c8781251cd602f9cd11ae0f088493ed6840003ebe0197d194f0a37c9c633c:2026-11-28T21:42:48.419175+00:00", "unclassified": []}, "instances": {"P10-12-V179": {"instance_id": "P10-12-V179", "state": "WAITING_SESSION"}, "P10-12-V182": {"instance_id": "P10-12-V182", "state": "WAITING_SESSION"}, "P11-01-LONG-SHORT": {"instance_id": "P11-01-LONG-SHORT", "state": "WAITING_SESSION"}, "V69_CAUSAL": {"frequency": "natural-week", "name": "v69-original", "reason": null, "state": "WAITING_NEXT_WEEK"}}, "state": "RUNNING"}, "trade_stream": "STARTING"}
+

@@ -1,0 +1,37 @@
+{
+  "strategy": {
+    "entrypoint": "strategy:LongShortPortfolio",
+    "configuration": {
+      "account_id": "PAPER_ACCOUNT_ID",
+      "capital": "10000",
+      "targets": {"SPY": "0.30", "IWM": "-0.20"},
+      "economic_multipliers": {"SPY": "1", "IWM": "1"}
+    }
+  },
+  "host_configuration_fragment": {
+    "portfolio_risk": {
+      "max_gross_exposure": "19000",
+      "max_margin": "10000",
+      "max_order_notional": "3500",
+      "equity_margin": {
+        "long-short-example": {
+          "allow_short": true,
+          "max_gross_exposure": "16500",
+          "max_effective_gross_exposure": "19000",
+          "max_long_symbol_weight": "0.35",
+          "max_buying_power": "16500",
+          "max_initial_margin": "10000",
+          "max_maintenance_margin": "10000",
+          "long_initial_rate": "0.50",
+          "short_initial_rate": "1.50",
+          "long_maintenance_rate": "0.30",
+          "short_maintenance_rate": "0.30"
+        }
+      }
+    }
+  },
+  "simulated_cost_models": {
+    "financing_interest": {"annual_rate": null, "day_count": "ACT/365F"},
+    "borrow_fee": {"annual_rate_by_symbol": {}, "day_count": "ACT/365F"}
+  }
+}
