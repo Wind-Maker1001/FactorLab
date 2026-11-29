@@ -150,6 +150,10 @@ def calculate_signal(version, branch, close, volume, opening, benchmark, holding
         entry.write_text('from root_helper import AMOUNT\n' + code, encoding='utf-8')
         (source / '__init__.py').write_text('import root_helper\n', encoding='utf-8')
         sources = ['__init__.py', 'root_helper.py', entry.relative_to(source).as_posix()]
+        if layout != 'top_level':
+            (entry.parent / 'helper.py').write_text(f'AMOUNT = {amount}\n', encoding='utf-8')
+            entry.write_text('import root_helper\nfrom helper import AMOUNT\n' + code, encoding='utf-8')
+            sources.append('nested/helper.py')
         if layout == 'nested_regular':
             (entry.parent / '__init__.py').write_text('import root_helper\n', encoding='utf-8')
             sources.append('nested/__init__.py')

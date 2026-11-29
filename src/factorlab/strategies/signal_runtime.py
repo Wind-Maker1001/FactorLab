@@ -61,7 +61,9 @@ class ResearchSignalStrategy:
         root, separator, _ = self.signal_module.partition('.private_signal.')
         if separator:
             package = sys.modules[root]
-            sys.path.insert(0, str(Path(next(iter(package.__path__))) / 'private_signal'))
+            private_root = Path(next(iter(package.__path__))) / 'private_signal'
+            module_parent = private_root.joinpath(*self.signal_module.split('.private_signal.', 1)[1].split('.')[:-1])
+            sys.path[:0] = [str(private_root), str(module_parent)]
         return getattr(import_module(self.signal_module), self.signal_function)
 
     def decide(self, event, state):

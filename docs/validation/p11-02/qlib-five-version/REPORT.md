@@ -42,6 +42,14 @@ pool acquisition. The 4-MiB response bound and 16,384-reference-history ceiling
 remain unchanged, with an additional 20,000-observation aggregate declaration
 budget including trading/reference histories and latest observations.
 
+Independent review of `adf874c11e7317b538b643444d36e4372f8e6bd7` confirmed
+one B2 compatibility regression: root-only setup removed nested sibling absolute
+imports. Both the private root and nested module directory are now installed
+before private initializers/imports; ordinary and namespace nested packages cover
+both approved root and sibling helpers with fresh-worker isolation. The focused
+runtime/package rerun passes 45 tests in 34.96 seconds. Final correction review
+and latest-head trusted CI remain pending.
+
 Private-source root setup precedes private initializers and nested imports.
 Full-close restoration requires an explicit zero target and grouped adjusted
 orders exactly opposing the supplied adjusted holding; ordinary reductions keep
