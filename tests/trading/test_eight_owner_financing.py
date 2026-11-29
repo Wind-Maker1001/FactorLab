@@ -100,6 +100,20 @@ def test_eight_owner_partitioned_settlement_historical_weights_and_restart(store
             kind=original['charge_kind']) == original
         assert exact_sum(a.amount for owner in OWNERS
                          for a in remaining.adjustments('account', owner)) == D('-7.20')
+        for identity, weights in (('portion-2', WEIGHTS), ('later', changed)):
+            bases[identity] = dict(obligation_id=identity, currency='USD', instrument_id='ACCOUNT',
+                effective_at=START if identity == 'portion-2' else START + timedelta(days=1),
+                owner_weights=weights, ownership_evidence='synthetic original interval',
+                confirmation_evidence='synthetic posted statement')
+        adapter.receipts = [dict(id=identity, activity_type='INT', net_amount='-3.60')
+                            for identity in ('portion-2', 'later')]
+        complete = receipts.tick(through=START + timedelta(days=4))
+        assert len(complete['actual']) == 2
+        assert all(exact_sum(amount for _, amount in event['allocations']) == event['amount']
+                   for event in complete['actual'])
+        assert not any(remaining.adjustments('account', owner) for owner in OWNERS)
+        assert exact_sum(restored.cash('account', owner) for owner in OWNERS) == D('7988.84')
+        assert not receipts.tick(through=START + timedelta(days=4))['actual']
     finally:
         restored.close()
 
@@ -135,7 +149,9 @@ def test_eight_owner_funding_and_shared_short_borrow_use_historical_basis(store)
                      for a in lifecycle.charges.adjustments('account', owner)) == D('-7.20')
 
 
-def test_executed_eight_owner_history_financing_and_partial_settlement(tmp_path, monkeypatch):
+@pytest.mark.parametrize('capital_injection', [D(0), D(100)])
+@pytest.mark.parametrize('split', [0, 1, 2])
+def test_executed_eight_owner_history_financing_and_partial_settlement(tmp_path, monkeypatch, capital_injection, split):
     """Imposed synthetic orders, not strategy signals, through the real executor."""
     import importlib.util
     from pathlib import Path
@@ -151,6 +167,9 @@ def test_executed_eight_owner_history_financing_and_partial_settlement(tmp_path,
     spec.loader.exec_module(harness)
     now = harness.NOW
     broker = harness.OfflineMarginBroker()
+    if capital_injection:
+        # Unallocated broker liquidity is not additional strategy risk budget.
+        broker.cash += D(5000)
     path = tmp_path / 'executed-eight.db'
     store = PortfolioStore(path)
     adapter = Adapter()
@@ -165,6 +184,11 @@ def test_executed_eight_owner_history_financing_and_partial_settlement(tmp_path,
                 capital=D(1000), initial_cash=D(1000), official_equity=D(10000))
             store.capital_policy.bind(account_id='paper', strategy_id=owner,
                                      instance_id=owner, allocation_id=owner)
+        if capital_injection:
+            executor.allocate(account_id='paper', strategy_id='cash-donor', allocation_id='cash-donor',
+                capital=D(1000), initial_cash=D(1000), official_equity=D(10000))
+            store.capital_policy.bind(account_id='paper', strategy_id='cash-donor',
+                instance_id='cash-donor', allocation_id='cash-donor')
         executor.configure_portfolio_risk('paper', PortfolioRiskLimits(
             equity_margin=dict.fromkeys(OWNERS, policy)))
         transfer = CapitalManagement(executor).change(account_id='paper', event_id='synthetic-transfer',
@@ -194,14 +218,33 @@ def test_executed_eight_owner_history_financing_and_partial_settlement(tmp_path,
         monkeypatch.setattr(harness, 'NOW', now + timedelta(hours=12))
         execute(OWNERS[-1], 'partial-short-close', {'IWM': D(4)})
         assert store.holdings('paper', OWNERS[-1])['IWM'] == D(-4)
+        if capital_injection:
+            injected = CapitalManagement(executor).change(account_id='paper', event_id='midday-injection',
+                source='cash-donor', destination=OWNERS[-1], amount=capital_injection)
+            assert injected.applied == capital_injection
+        if split:
+            for index in range(split):
+                for owner in OWNERS:
+                    broker.positions['IWM'] += store.holdings('paper', owner)['IWM']
+                    executor.record_corporate_action(account_id='paper', strategy_id=owner,
+                        event_id=f'official-split-{index}', symbol='IWM', quantity_ratio=D(2), basis_ratio=D(1),
+                        cash_flow=D(0), effective_at=harness.NOW + timedelta(hours=1),
+                        evidence={'announcement': f'synthetic-two-for-one-{index}', 'activity': 'synthetic-SSP'})
+            from dataclasses import replace
+            read_account = broker.read_account
+            broker.read_account = lambda: replace(read_account(), positions=tuple(
+                replace(position, mark_price=D(10) / (D(2) ** split)) if position.instrument_id == 'IWM' else position
+                for position in read_account().positions))
         monkeypatch.setattr(harness, 'NOW', now + timedelta(days=1))
         result = lifecycle.tick(broker.read_account(), harness.NOW)
         assert not result['pending_intervals']
         funding = [e for e in result['simulated'] if e['charge_kind'] == 'FINANCING_INTEREST']
         borrow = [e for e in result['simulated'] if e['charge_kind'] == 'BORROW_FEE']
-        assert len(funding) == len(borrow) == 2
+        assert len(funding) == len(borrow) == (3 if split else 2)
+        if split:
+            assert borrow[-1]['owner_weights'] == borrow[-2]['owner_weights']
         assert funding[0]['owner_weights'] == {o: -v for o, v in original_cash.items()}
-        assert funding[1]['owner_weights'][OWNERS[-1]] == -original_cash[OWNERS[-1]] + D(40)
+        assert funding[1]['owner_weights'][OWNERS[-1]] == -original_cash[OWNERS[-1]] + D(40) - capital_injection
         assert borrow[0]['owner_weights'] == {o: D(10 * (i + 1)) for i, o in enumerate(OWNERS)}
         assert borrow[1]['owner_weights'][OWNERS[-1]] == D(40)
         assert all(e['amount'] > 0 for e in funding + borrow)
@@ -217,7 +260,7 @@ def test_executed_eight_owner_history_financing_and_partial_settlement(tmp_path,
         assert actual['pending'] == ('unattributed',)
         assert exact_sum(store.cash('paper', o) - before_cash[o] for o in OWNERS) == D('-0.19')
         outstanding = lifecycle.charges.adjustments('paper', OWNERS[0])
-        assert len(outstanding) == 3
+        assert len(outstanding) == (5 if split else 3)
         store.close()
         store = PortfolioStore(path)
         lifecycle = FinancingLifecycle(store, adapter, 'paper', configuration)

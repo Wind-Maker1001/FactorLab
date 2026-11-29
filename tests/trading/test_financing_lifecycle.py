@@ -66,6 +66,51 @@ def test_automatic_simulation_restart_and_actual_replacement(store):
     assert not lifecycle.charges.adjustments('account', 'A')
 
 
+def test_untimed_corporate_cash_keeps_history_pending(store):
+    from factorlab.trading.storage import dumps
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    lifecycle.tick(account(), START)
+    action = dict(id='undated', symbol='AAPL', quantity_ratio=D(1), basis_ratio=D(1),
+                  cash_flow=D(10), after_event_id=None, evidence={'activity': 'synthetic'})
+    store.db.execute('INSERT INTO portfolio_corporate_actions VALUES (?,?,?,?)',
+                     ('account', 'A', action['id'], dumps(action)))
+    result = lifecycle.tick(account(), START + timedelta(days=1))
+    assert not result['simulated']
+    assert result['pending_intervals'][0]['reason'] == 'HISTORICAL_EXECUTION_OR_CAPITAL_BOUNDARY_REQUIRED'
+
+
+def test_preupgrade_snapshot_retry_preserves_original_payload(store):
+    import json
+    from factorlab.trading.storage import decode, dumps
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    first = lifecycle.tick(account(), START)
+    identity = first['snapshot_id']
+    original = decode(json.loads(store.event_payload(identity)))
+    original.pop('capital_cut')
+    original.pop('corporate_ids')
+    store.db.execute('UPDATE events SET payload=? WHERE id=?', (dumps(original), identity))
+    assert not lifecycle.tick(account(), START)['simulated']
+    assert store.event_payload(identity) == dumps(original)
+
+
+def test_late_settlement_cash_boundary_does_not_backdate_obligation(store):
+    adapter, configuration = Adapter(), config()
+    lifecycle = FinancingLifecycle(store, adapter, 'account', configuration)
+    lifecycle.tick(account(), START)
+    day1, day2, day3 = (START + timedelta(days=i) for i in (1, 2, 3))
+    charge = lifecycle.tick(account(), day1)['simulated'][0]
+    configuration['receipt_mappings'] = {'late': dict(charge_id=charge['charge_id'],
+        effective_at=day1.isoformat())}
+    adapter.receipts = [dict(id='late', activity_type='INT', net_amount='-1.2', status='executed')]
+    settled = lifecycle.tick(account(), day2)
+    assert settled['actual'][0]['effective_at'] == day1
+    assert settled['actual'][0]['evidence']['cash_posted_at'] == day2
+    result = FinancingLifecycle(store, adapter, 'account', configuration).tick(account(), day3)
+    assert not result['pending_intervals']
+    assert result['simulated'][0]['owner_weights'] == {'A': D('1001.2')}
+    assert store.cash('account', 'A') == D('-1001.2')
+
+
 def test_changed_principal_keeps_interval_pending_and_raw_fees_unclassified(store):
     adapter = Adapter()
     lifecycle = FinancingLifecycle(store, adapter, 'account', config())

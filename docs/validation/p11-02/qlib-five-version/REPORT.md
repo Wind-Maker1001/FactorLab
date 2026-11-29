@@ -2,17 +2,50 @@
 
 ## Final acceptance work in progress
 
+Historical-boundary reconstruction now uses existing evidence: capital postings supply
+actual applied amounts and economic observation times; timestamped corporate
+transformations enter the existing reconstruction sequence. Official receipt cash
+posting is being separated from the original obligation attribution time. These
+changes pass the targeted economic scenarios: the initial extended financing
+selection passed 42 tests in 52.10 seconds, including a partial close plus capital
+transfer, shared-short splits, late official settlement and restart. Focused
+review identified distinct same-time actions requiring separate mark conversions
+and legacy same-time snapshot retry compatibility; both are repaired.
+The expanded economic/native selection passed 96 tests and failed one runtime
+identity check in 315.17 seconds while source changes overlapped execution.
+With source held stable, that native isolation test and all eight-owner cases
+passed together: 9 tests in 85.79 seconds, including full partition settlement,
+allocation conservation and duplicate-receipt checks. The lifecycle selection
+separately passed 12 tests in 21.47 seconds, including untimed corporate cash
+remaining pending. Complete-diff independent review did not execute because its
+isolated checkout could not access the target; it supplies no review verdict.
+
+Actual Azure-host Yahoo provider acquisition passed at
+2026-11-29 16:43:23.099016 UTC: 252 original `^SP500TR` records, covering
+2025-11-26 through 2026-11-27, with independent source/provenance and the
+November 27 18:00 UTC signal cutoff. This was a read-only provider call using the
+existing host environment, not a strategy run or a production capacity test.
+
+The unchanged monthly Ridge trainer selects months present in authorized input
+sessions and uses the original forward-label maturity and training cutoff rules.
+Retained inputs currently end November 27: they cannot generate a December
+artifact by inventing a December first-session observation. The next update must
+acquire the real December first signal-session input and all required matured
+labels, run the existing trainer locally into a new frozen artifact directory,
+then rebuild/qualify candidates without replacing the historical packages. No
+cloud training, worker fitting or fabricated future row is permitted.
+
 | Acceptance | Current result |
 | --- | --- |
-| ENGINEERING_ACCEPTED | Pending final economic regression and review closure. |
+| ENGINEERING_ACCEPTED | Targeted economic/native regressions pass; complete-diff independent review remains blocked and latest-head CI must qualify. |
 | SIGNAL_EQUIVALENCE_ACCEPTED | Accepted: retain the completed 2,355 installed-package historical cases, 252-session equivalence and 55 current-data cases. |
 | PORTFOLIO_EXECUTION_ACCEPTED | Accepted for the documented independent same-date execution, partial-fill and restart scenarios; scope below remains unchanged. |
 | CAPITAL_ACCOUNTING_ACCEPTED | Accepted for signed occupied transfers, partial fills, uncertainty/restart, unrelated-owner progress and unsettled-fee reserves; 33 targeted tests passed. |
-| FINANCING_ATTRIBUTION_ACCEPTED | Incomplete: nonzero executed eight-owner funding/borrow, partial closes, partition settlement and restart pass; intervening capital/corporate effective-time replay remains pending. |
-| DATA_CONFIGURATION_ACCEPTED | Pending full provider preparation and eligibility qualification; five separate private SIP-bound deployment candidates have been built. |
+| FINANCING_ATTRIBUTION_ACCEPTED | Accepted for evidenced capital-transfer and corporate boundaries, executed eight-owner funding/borrow, partial closes, partial/full partition settlement, late fees and restart. Missing effective-time/economic provenance stays pending. |
+| DATA_CONFIGURATION_ACCEPTED | Historical preparation and five candidate eligibility checks passed: 39×252 SIP inputs per candidate and independent 252-record Yahoo benchmark; actual Azure-host Yahoo acquisition also passed. Current execution quotes remain a deployment condition. |
 | RESOURCE_ACCEPTED | Accepted for the local bounded sequential candidate and memory-pressure surrogate; actual production coexistence remains a deployment check, not an automatic merge gate. |
 | MERGE_READY | Pending latest integration-head CI/trusted gate and review closure; Codex's previous request failed on account review quota, not a completed finding review. |
-| DEPLOYMENT_READY | Not ready: economic, configuration and production-capacity prerequisites remain. |
+| DEPLOYMENT_READY | Not ready: contemporaneous execution quotes, live account authorization, frozen-model coverage at deployment time and actual production coexistence remain required. |
 
 A read-only production snapshot at 2026-11-29 15:41:35 UTC recorded
 908,368 KiB visible memory, 460,220 KiB MemAvailable and 473,404 KiB used
@@ -21,7 +54,9 @@ and observer services respectively used 40,181,760, 94,953,472 and 27,136,000
 bytes of cgroup memory, with zero recorded restarts. Existing health and backup
 units included failed states; no service was restarted or altered for this task.
 Candidate resource execution therefore remains local rather than adding load to
-the ongoing production observation window.
+the ongoing production observation window. Capacity follow-up reuses the existing
+runtime capacity/observation tools and bounded samples; no second collector is
+introduced, and minute-level sampling is not evidence of short worker peaks.
 
 Local 2-vCPU, 1-GiB bounded scheduling completed all eight distinct decisions
 without duplicate dispatch at each tested width. Sequential execution used
@@ -87,12 +122,15 @@ partition's official settlement, residual simulated obligations, an unattributed
 receipt and restart without duplicate charges. The integrated financing run
 passed 38 tests in 50.92 seconds.
 
-That scenario transfers capital before its first capture. Effective-time replay
-across an intervening capital transfer or corporate action remains the existing
-explicit TODO: affected intervals remain pending rather than inventing historical
-weights. Consequently FINANCING_ATTRIBUTION_ACCEPTED remains incomplete for that
-requested boundary; neither these synthetic orders nor the zero-charge retained
-state are presented as original-signal fee chronology.
+The extended scenarios additionally transfer actual capital during the partial
+close interval and apply one or two independently identified same-time shared
+short splits. Reconstruction uses durable capital posting cuts, actual applied
+amounts and evidenced corporate effective times, then requires exact final sleeve
+economics before admitting reconstructed accrual segments. Official fees retain
+obligation-period owners while their actual cash posting uses its separate
+observed boundary. Untimed corporate changes remain pending. Neither these
+synthetic orders nor the zero-charge retained state are original-signal fee
+chronology.
 
 Outstanding simulated charges now reduce the capital-management economic NAV and
 reserve their exact amount from transferable cash without altering official cash,
