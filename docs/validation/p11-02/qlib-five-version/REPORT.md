@@ -91,7 +91,10 @@ results do not establish successful completion of every intended order. Reopened
 execution in the partial/lost-ack samples did not duplicate submissions or change
 recorded owner holdings. No opposing-direction exception occurred in these
 samples; rejected short orders must not be counted as evidence that opposite
-positions can coexist.
+positions can coexist. Across the unmodified source intents, nine owner pairs had
+opposing directions, totaling 18 owner-pair/symbol overlaps. These are cross-date
+sample overlaps, not a historical same-date conflict frequency; the short-order
+capability blocks prevented those opposing positions from opening.
 
 ## Archived target-direction conflicts
 
