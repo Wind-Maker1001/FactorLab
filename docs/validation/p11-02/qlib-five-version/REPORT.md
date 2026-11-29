@@ -2,6 +2,11 @@
 
 ## Final acceptance work in progress
 
+Five private deployment candidates were rebuilt against runtime commit
+`b13145f0ffa66855c9191032770c2b025260a1da`; all five installed samples and all
+five retained-asset qualifications passed. This targeted identity refresh does
+not repeat the retained historical replay or confer live deployment authority.
+
 Historical-boundary reconstruction now uses existing evidence: capital postings supply
 actual applied amounts and economic observation times; timestamped corporate
 transformations enter the existing reconstruction sequence. Official receipt cash
