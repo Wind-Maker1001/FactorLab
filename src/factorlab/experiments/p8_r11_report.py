@@ -710,6 +710,8 @@ def render_p8_r11_report(study: dict[str, Any]) -> str:
             "并同步校验 `summary.json[\"s02_handoff\"] == docs/validation/p8-r11/s02_handoff.json` 严格一致。"
         )
         lines.append("")
+        lines.append("历史定向重算仅在源码提交 `433cd82900689424b43b44fca2cd8dc4dcdc123a` 的独立 checkout 中执行；使用原 receipt 记录的依赖环境和输入，输出到新目录，不覆盖原证据。")
+        lines.append("")
         lines.append("```powershell")
         lines.append(
             'python tools/research/recompute_p8_r11_review_fixes.py --r04b-snapshot "D:\\Code\\p7-r04b-official-payloads\\certified\\runs\\bde00b2f948842e2b8c2a00465a9f8c6" '

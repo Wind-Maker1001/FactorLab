@@ -124,3 +124,21 @@ def test_seed_dispersion_is_descriptive():
     assert metric['maximum'] == pytest.approx(.1)
     assert 'unconditional.distributions.terminal_exposure.quantiles.0.95' in summary['metrics']
     assert 'unconditional.capital_return.terminal_exposure.ratio_mean_return_to_mean_exposure' in summary['metrics']
+
+
+def test_population_tail_is_not_an_average_of_batch_tails():
+    losses = np.concatenate([np.zeros(100), np.linspace(.01, .9, 100)])
+    terminal, auxiliary = sample(-losses, fills=(losses > 0).astype(int))
+    groups = summarize(terminal, auxiliary)['groups']
+    population = groups['unconditional']
+    assert population['n'] == population['population_n'] == 200
+    assert groups['traded']['n'] == 100
+    zero_fill = population['events']['zero_fill']
+    assert zero_fill['events'] == 100
+    assert zero_fill['joint']['estimate'] == .5
+    for confidence in (.95, .99):
+        cvar = population['tails'][str(confidence)]['cvar']
+        assert cvar == pytest.approx(_loss_tail(losses, confidence)[1])
+        batch_average = np.mean([
+            _loss_tail(batch, confidence)[1] for batch in np.split(losses, 2)])
+        assert cvar != pytest.approx(batch_average)
