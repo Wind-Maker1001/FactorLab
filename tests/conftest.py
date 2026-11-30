@@ -4,9 +4,6 @@ Only marked legacy CLI orchestration suites replace the new external financial
 boundary. Their numerical, provenance, temporal and failure assertions remain
 unchanged. Admission tests are unmarked and always execute the real gate.
 """
-import factorlab.application.forward_workflow as service_application_forward_workflow
-import factorlab.data.admission as service_data_admission
-
 import socket
 
 import pytest
@@ -20,7 +17,8 @@ def synthetic_cli_admission(request):
     ):
         yield
         return
-    from factorlab import cli
+    import factorlab.application.forward_workflow as service_application_forward_workflow
+    import factorlab.data.admission as service_data_admission
 
     def offline(*args, **kwargs):
         raise AssertionError("synthetic orchestration must remain offline")
