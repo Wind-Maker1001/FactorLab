@@ -5,7 +5,7 @@ import pandas as pd
 from factorlab.compute.operators import beta as market_beta, residual_returns, returns as price_returns
 from factorlab.research.cross_sectional_data import settled_funding, PreparedMarketPanel
 from factorlab.research.cross_sectional_factors import definitions, factors
-from factorlab.research.cross_sectional_portfolios import construct_targets
+from factorlab.portfolio.construction import construct_targets
 
 
 def mechanism_scores(panel, eligible):

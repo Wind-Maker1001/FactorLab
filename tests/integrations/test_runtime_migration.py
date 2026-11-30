@@ -518,9 +518,20 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
         assert receipt['kind'] == 'P11_04_RUNTIME_STABILITY_TRANSITION'
         with pytest.raises(ValueError, match='sources'):
             require_compatible(baseline, qualified, manifest)
-        with pytest.raises(ValueError, match='unsupported exact source pair'):
+        current_closure = probes[-1][1]
+        if variant in ('v69', 'v179', 'v182'):
+            shared_math = 'factorlab.strategies.target_math'
+            assert current_closure - qualified_closure == {shared_math}
+            assert qualified_closure - current_closure == set()
+            assert shared_math not in qualified['sources']
+            assert replacement['sources'][shared_math]
+            rejection = '^unsupported compute closure transition$'
+        else:
+            assert current_closure == qualified_closure
+            rejection = '^unsupported exact source pair:'
+        with pytest.raises(ValueError, match=rejection):
             stability.qualify(baseline, replacement, manifest, baseline_closure,
-                              probes[-1][1], transition, runtime_stability=True)
+                              current_closure, transition, runtime_stability=True)
         with pytest.raises(ValueError, match='sources'):
             require_compatible(baseline, replacement, manifest)
     for baseline in (previous, production):

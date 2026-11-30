@@ -7,15 +7,17 @@ import math
 import numpy as np
 import pandas as pd
 
+from factorlab.metrics.risk import compound_nav, downside_rms
+
 
 def return_metrics(returns):
     """Daily simple net returns, zero cash hurdle, 365-day annualization."""
     r = np.asarray(returns, dtype=float)
-    nav = np.r_[1., np.cumprod(1 + r)]
+    nav = compound_nav(r)
     drawdown = 1 - nav / np.maximum.accumulate(nav)
     annual_mean = float(r.mean() * 365)
     vol = float(r.std(ddof=1) * math.sqrt(365)) if len(r) > 1 else 0.
-    downside = float(np.sqrt(np.mean(np.minimum(r, 0.) ** 2)) * math.sqrt(365))
+    downside = float(downside_rms(r) * math.sqrt(365))
     cagr = float(nav[-1] ** (365 / len(r)) - 1)
     maximum = float(drawdown.max())
     metrics = dict(days=len(r), net_return=float(nav[-1] - 1), annual_mean_net_return=annual_mean,
