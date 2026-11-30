@@ -1,0 +1,148 @@
+# Private research signal packages
+
+`ResearchSignalStrategy` adapts an externally supplied signal callable to the existing
+`FACTORLAB_DECISION_V2` boundary. It returns `quantity_deltas`: the callable's actual
+orders determine the intents, not a second sizing calculation from target weights.
+The normal execution owner still applies account risk, instrument quantity steps,
+quotes, financing eligibility and durable order handling.
+
+## Source and release boundary
+
+Keep proprietary source, configuration, model artifacts, research data and finished
+ZIPs outside the public checkout. Public tests use independently written synthetic
+signals. A source allowlist selects the executable closure explicitly; it is not a
+recursive archive of the research directory. UTF-8 Python, JSON configuration, and
+LICENSE/NOTICE resources retain their relative paths inside the private package.
+Include applicable original copyright notices without assigning a new license to
+source whose redistribution rights have not been established.
+
+The builder calls the existing `build_package`; installation uses `install_package`
+and `LoadedStrategy.from_strategy_package` with the same trust and deployment requirements
+as other V2 packages. It does not register an account, allocate capital, approve
+shorting, submit orders or replace a running instance.
+
+## Build
+
+Run in an environment with FactorLab installed:
+
+```sh
+python tools/build_signal_package.py \
+  --source /private/runtime-source \
+  --allowlist /private/runtime-files.json \
+  --configuration /private/deployment.json \
+  --signal-module signal_entry \
+  --account-id offline-validation --capital 1000 \
+  --code-commit FULL_40_CHARACTER_COMMIT \
+  --evidence /private/evidence.json \
+  --destination /private/releases/strategy.zip
+```
+
+`runtime-files.json` is an array of relative paths. Select every imported private
+module, required package initializer, file-relative JSON configuration and license.
+Exclude research data, ledgers, validation scripts, training and matching engines.
+The destination must not already exist.
+
+Configuration requires:
+
+- `strategy_id`, `version`, `branch`, `state_version`;
+- `input_columns`, `trade_symbols`, and a bijective `symbol_mapping` from research
+  identifiers to official asset symbols;
+- an explicitly validated `history_limit` (1–1000), `benchmark_series`, and
+  `reference_source` for nontradable input columns;
+- `execution`, supplied from deployment-approved capabilities, not inferred from
+  research leverage settings;
+- optional `partial_history_symbols` and `feed`.
+
+Trade symbols become `spec.symbols`. Other input columns become read-only reference
+streams with adjusted daily bars; they cannot create execution intents. Aggregate
+reference history is bounded at 16,384 observations. The benchmark is supplied under
+its declared identity, independently of executable assets. A declared warmup is not
+proof of equivalence to the complete historical prefix.
+
+## Production data providers
+
+For Alpaca read-only references, declare `reference_source=ALPACA:<history feed>`
+with the exact configured historical feed. Daily references support
+`price_basis=yahoo_ratio` through the existing `prepare_history` raw/all acquisition
+path; intraday references require raw prices. Reference payloads preserve raw
+OHLCV, `adjusted_*`, `adjust_ratio`, `adjustment_basis`, `adjusted_source`,
+`adjusted_feed`, and `adjustment`. Observation time is the later raw/adjusted arrival
+time, and both bars must be complete and end at the required official session.
+Reference assets remain outside the tradable symbol declaration.
+
+Other reference sources continue through an injected `reference_provider`, including
+`DataHubReferences`. The benchmark remains independent through `benchmark_provider`
+or the existing `benchmark_source` configuration. Supply the original total-return
+series with its exact identity and provenance; an ETF or price index is not a
+replacement. Deployment requires historical-feed authorization, official asset
+mapping, and a configured benchmark source covering the requested sessions.
+For the independent Yahoo provider, set host `benchmark_source` to
+`{"provider": "yahoo", "series_id": "^SP500TR"}`; local snapshot configurations
+continue to use their existing path/source fields.
+
+## Callable and event contract
+
+The private callable has the following interface:
+
+```python
+calculate_signal(version, branch, close, volume, opening, benchmark,
+                 holdings, nav, state, signal_date, execution_date)
+```
+
+It returns `target_weights` (mapping or `None`), `orders` (ordered records containing
+`ticker`, positive `amount`, and `BUY`/`SELL` direction), `state`, `market_state`,
+`signal_time`, and `execution_time`. Orders are in adjusted share units. `None`
+means no rebalance; a zero target is distinct from an omitted target. The adapter
+preserves the order records in private checkpoint diagnostics and converts the
+orders, not the targets, to signed raw-share deltas. A deployment may explicitly
+set `raw_quantity_step` (a positive decimal string) to truncate aggregate raw-share
+deltas toward zero before V2 capability validation. This is required when a
+whole-share declaration would otherwise reject fractional raw deltas before the
+executor sees them. Original weights, ordered signal records and signal state
+remain unchanged. Report this deployment conversion separately from signal parity;
+the common executor still enforces its instrument rules and risk limits.
+
+The event uses existing V2 trading-symbol and reference envelopes. Bar payloads
+supply `session`, `adjusted_close`, `adjusted_volume`, and `adjusted_open`; `None`
+retains missing values. Observation knowledge times must be causal. Context contains:
+
+- the exchange calendar, coverage bounds, and `execution_session`;
+- `factors` keyed by official trading symbol, using adjusted/raw price ratios;
+- `benchmark[benchmark_series]` with exact `series_id` and dated observation history.
+
+Allocation projections supply `cash`, signed instance-owned `positions`,
+`margin_call`, and `nav_adjustment`. Cash retains settled instance economics; it is
+not account buying power or another instance's capital. `nav_adjustment` is the
+signed value of outstanding simulated financing obligations at the account
+observation time, using the existing economic-charge journal. It affects research
+NAV but never increases spendable cash. A matching broker settlement replaces the
+simulated obligation and flows through cash, rather than being charged twice.
+The adapter derives previous-close NAV from cash, this adjustment and adjusted
+position values. It initializes peak from actual NAV, then carries forward the
+high-water mark and callable state. `margin_call` is true when official account
+equity is below official maintenance margin; missing required broker facts block
+the event.
+
+The host schedules every session open so a margin-call signal is not suppressed by
+a weekly-only host schedule. The callable retains responsibility for its original
+weekly decision gate. The previous exchange session determines the signal cutoff.
+
+Private imports occur only during a decision inside the existing fresh worker;
+discovery does not install private import hooks. Legacy absolute private imports
+are resolved inside that worker, not in the host process. Credentials are not
+passed to the strategy.
+
+## Frozen models and validation
+
+Train models only offline. Where compatible, reuse the existing causal monthly
+Ridge artifact trainer and inference machinery. Freeze the original algorithm and
+parameters, retain model knowledge cutoffs, and fail when required coverage is
+missing; never silently fit a replacement model in the execution worker.
+
+Validate the original research entry independently before testing the lightweight
+entry. Replay identical holdings, NAV, peak, dates and market data through the
+installed ZIP and `LoadedStrategy`, comparing signed targets, ordered research
+orders and state with original tolerances. Also test nondecision days, forced
+margin decisions, restart checkpoints, adjustment conversions and different capital
+sizes. Historical snapshot reproduction does not establish point-in-time data
+validity, unbiased universe selection, or production promotion eligibility.

@@ -256,7 +256,7 @@ def main():
         from factorlab.trading.storage import decode, dumps
         from factorlab.strategies.protocol import (
             Decision, StrategySpec, DecisionV2, StrategySpecV2,
-            decision_payload, spec_payload, json_value,
+            decision_payload, spec_payload, json_value, MAX_REQUEST_BYTES,
         )
         from factorlab.strategies.events import strategy_event, validate_event
         from factorlab.strategies.model import LinearModel
@@ -267,8 +267,8 @@ def main():
 
     try:
         with receipt.stage('request_decode'):
-            raw_request = sys.stdin.read(_MAX_MESSAGE_BYTES + 1)
-            if len(raw_request) > _MAX_MESSAGE_BYTES:
+            raw_request = sys.stdin.buffer.read(MAX_REQUEST_BYTES + 1)
+            if len(raw_request) > MAX_REQUEST_BYTES:
                 raise ValueError('strategy request exceeds size limit')
             request = decode(json.loads(raw_request))
             manifest = request['manifest']

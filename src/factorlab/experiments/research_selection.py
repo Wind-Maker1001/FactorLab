@@ -82,8 +82,9 @@ def _memory(task):
     if task['entry'] == 'multi_mechanism':
         rows = p.get('history_rows', 26304)
         assets = p.get('assets', 4)
-        host = 512 * _MIB + rows * assets * 8 * 128
-        return host, 0, {'memory_basis': 'hourly panel, targets and Paper audit',
+        workers = p.get('workers', 1) if p.get('stage') == 'cross_sectional_replay' else 0
+        host = (512 + 256*workers) * _MIB + rows * assets * 8 * 128
+        return host, 0, {'memory_basis': 'hourly panel, targets, Paper audit and worker reserves',
                          'history_rows': rows, 'assets': assets}
     if task['entry'] == 'benchmark' and 'cells' in p:
         workers = _positive(p['workers'], 'workers', integer=True)

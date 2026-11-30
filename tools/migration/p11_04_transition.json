@@ -1,6 +1,6 @@
 {
   "qualification": {
-    "previous_revision": "7b4b4bdfddb5c019bd8f53441ade97572aea5fda",
+    "previous_revision": "89f2f67756cf02f0f5ed36242ced820d4ff9eac3",
     "policy": "Exact calendar/input, worker lifecycle/resource receipts, bounded filesystem writer and V2 health endpoints; unchanged packages, dependencies and interpreter. The only permitted compute-closure addition is factorlab._filesystem; removed or other new imports are rejected. Freshness, recovery and dispatch gates remain enforced.",
     "evidence": [
       "docs/validation/p11-04/REPORT.md"
@@ -16,12 +16,12 @@
       "replacement": "e7e86b9973cac7b6a2285c36b93aad59201bb0a721f0fe4b0e498b4c0d85d6af"
     },
     "factorlab.strategies.loader": {
-      "previous": "20926475190833ad76969336aa95bf9c9afdc44fb1d6463b20b623dac25fa33f",
-      "replacement": "dac55ea7d42cd33fb09f1fa1e685ee6e2afc7ae0101f99ff118acd0f8b6c6bb2"
+      "previous": "2ab06664bb6c518cdd6ab076edba0f7164b1f6adb82cdad53bdfc4a3e7885cd2",
+      "replacement": "fec6386a500498d691acb548a01204aa42b9adc9f13e001be3a8c34cb3d19df8"
     },
     "factorlab.strategies.worker": {
-      "previous": "587dab79855045745cd9f25921ba5f11caaef6823301fbf3357f60b1ff842099",
-      "replacement": "0be627f103e0c6ce1ed07ad8c047afdf1f0af8b19dd9565c08438d1c75c2f18f"
+      "previous": "cec2024580f36db97c8fc729a288ade71d88f19f453ad8d19079c390cdc64b2d",
+      "replacement": "bf4186b2e76aec5b9dfd5d0fb10e283f05e10642eb2f68843d043a2c6f781b62"
     },
     "factorlab._filesystem": {
       "previous": "9e8bb5f1b3c7f70ad750ecb419476d3333630b1886a7811c6c3e22d6bb5f7895",

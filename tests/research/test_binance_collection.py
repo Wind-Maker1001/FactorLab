@@ -77,6 +77,18 @@ def collect(instance, root, **kwargs):
                             output=root, **kwargs)
 
 
+def test_historical_funding_empty_mark_is_missing_not_zero_or_lost_rate():
+    row = funding_row(BASE)
+    row['markPrice'] = ''
+    result = funding([row], 'NVDAUSDT', BASE, BASE+DAY)
+    assert len(result) == 1
+    assert result.funding_rate.iloc[0] == '0.0001'
+    assert pd.isna(result.mark_price.iloc[0])
+    row['markPrice'] = 'not-a-price'
+    with pytest.raises(DataQualityError, match='invalid exchange decimal'):
+        funding([row], 'NVDAUSDT', BASE, BASE+DAY)
+
+
 def test_discovery_uses_class_status_and_equity_not_symbol():
     other = [dict(CONTRACT, symbol='BTCUSDT', contractType='PERPETUAL'),
              dict(CONTRACT, symbol='TSLAUSDT', status='PENDING_TRADING'),
