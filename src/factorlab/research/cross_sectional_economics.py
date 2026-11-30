@@ -1,4 +1,5 @@
 """Validation-selected economic replay using the existing shared paper account."""
+from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -20,7 +21,8 @@ from factorlab.research.cross_sectional_portfolios_frozen import construct_targe
 from factorlab.research.multi_mechanism_execution import replay
 
 
-def replay_window(bars, funding, rules, targets, window, definition, case, *, capture_details=True):
+def replay_window(bars, funding, rules, targets, window, definition, case, *, capture_details=None,
+                  output_level=None):
     start, end = map(pd.Timestamp, window)
     cost = definition['contract']['execution']
     portfolio = definition['contract']['portfolio']
@@ -32,13 +34,21 @@ def replay_window(bars, funding, rules, targets, window, definition, case, *, ca
         slippage_bps=cost['slippage_bps']*case['slippage_multiplier'],
         participation=cost['participation']*case['capacity_multiplier'],
         fill_ratio=case['fill_ratio'], delay_bars=case['delay_bars'],
-        allow_short=True, allow_missing=True, capture_details=capture_details,
+        allow_short=True, allow_missing=True, capture_details=capture_details, output_level=output_level,
         adverse_hourly_rate_shift=case.get('adverse_hourly_rate_shift', 0.),
         reserve_policy=dict(trigger=portfolio['reserve_trigger_initial_capital_fraction'],
                             restore=portfolio['reserve_restore_initial_capital_fraction']))
 
 
 def economic_summary(result):
+    if 'output_policy' in result:
+        summary = result['summary']
+        return dict(net_return=float(result['metrics']['total_return']),
+            fees=result['metrics']['fees'], funding=result['metrics']['funding'],
+            fully_liquidated=result['metrics']['fully_liquidated'],
+            default=result['terminal']['termination'] == 'default_with_liability',
+            max_gross=summary['max_gross'], mean_net=summary['mean_net'],
+            trades=summary['trades'])
     daily = result['daily']
     return dict(net_return=float(result['metrics']['total_return']),
         fees=result['metrics']['fees'], funding=result['metrics']['funding'],
@@ -49,6 +59,8 @@ def economic_summary(result):
 
 
 def save_replay(root, result):
+    if 'output_policy' in result and not result['output_policy']['complete_audit']:
+        raise ValueError('save_replay requires full output, not compact research evidence')
     root.mkdir(parents=True, exist_ok=False)
     result['daily'].to_csv(root/'daily.csv')
     result['fills'].to_csv(root/'fills.csv', index=False)
@@ -56,9 +68,26 @@ def save_replay(root, result):
     write_json(root/'terminal.json', {key: value.isoformat() if isinstance(value, datetime) else value
                                      for key, value in result['terminal'].items()})
     write_json(root/'summary.json', economic_summary(result))
+    if 'output_policy' in result:
+        write_json(root/'output-policy.json', result['output_policy'])
+        write_json(root/'research-summary.json', result['summary'])
+        write_json(root/'orders.json', json.loads(json.dumps([asdict(order) for order in result['orders']], default=str)))
     write_json(root/'attribution.json', result['attribution'])
     write_json(root/'execution-constraints.json',
                json.loads(json.dumps(result['execution_constraints'], default=str)))
+
+
+def save_standard_replay(root, result):
+    """Persist ordinary research tables without claiming a complete account audit."""
+    root.mkdir(parents=True, exist_ok=False)
+    result['daily'].to_csv(root/'daily.csv')
+    result['fills'].to_csv(root/'fills.csv', index=False)
+    write_json(root/'risk-events.json', json.loads(json.dumps(result['snapshots'], default=str)))
+    write_json(root/'terminal.json', json.loads(json.dumps(result['terminal'], default=str)))
+    write_json(root/'summary.json', result['summary'])
+    write_json(root/'orders.json', json.loads(json.dumps([asdict(order) for order in result['orders']], default=str)))
+    write_json(root/'attribution.json', result['attribution'])
+    write_json(root/'output-policy.json', result['output_policy'])
 
 
 def run_economic_validation(panel, definition, factor_root, output, *, workers=1, resume=False,
@@ -79,7 +108,7 @@ def run_economic_validation(panel, definition, factor_root, output, *, workers=1
         runner_source_identity=file_hash(Path(__file__)),
         performance_source_identity={name: file_hash(Path(__file__).with_name(name)) for name in (
             'cross_sectional_portfolios.py', 'cross_sectional_portfolios_frozen.py', 'cross_sectional_parallel.py',
-            'cross_sectional_checkpoint.py', 'multi_mechanism_execution.py')},
+            'cross_sectional_checkpoint.py', 'multi_mechanism_execution.py', 'cross_sectional_neutrality.py')},
         factor_validation_lock_identity=file_hash(factor_root/'validation-locks.json'))
     if resume:
         with (output/'resume-consumption.jsonl').open('a', encoding='utf-8') as stream:
@@ -95,10 +124,11 @@ def run_economic_validation(panel, definition, factor_root, output, *, workers=1
     binding = dict(factor_validation_lock=file_hash(factor_root/'validation-locks.json'),
         scores={path.name: file_hash(path) for path in sorted((factor_root/'scores').glob('*.parquet'))},
         rules=rules, execution={},
+        output_policy=dict(schema_version=1, validation='summary', capture='full'),
         implementations={name: file_hash(Path(__file__).with_name(name)) for name in (
             'cross_sectional_economics.py', 'cross_sectional_portfolios.py',
             'cross_sectional_portfolios_frozen.py', 'cross_sectional_combinations.py', 'cross_sectional_parallel.py',
-            'multi_mechanism_execution.py')})
+            'multi_mechanism_execution.py', 'cross_sectional_neutrality.py')})
     for symbol in symbols:
         binding['execution'][symbol] = {
             name: hashlib.sha256(pd.util.hash_pandas_object(frame, index=True).to_numpy().tobytes()).hexdigest()
@@ -189,7 +219,9 @@ def run_economic_validation(panel, definition, factor_root, output, *, workers=1
             continue
         for task, outcome in bounded_results(tasks, workers):
             for member in task['members']:
-                record = dict(**member, **outcome['summary'], timing=outcome['timing'])
+                record = dict(**member, **outcome['summary'], timing=outcome['timing'],
+                    research_summary=outcome['research_summary'], output_policy=outcome['output_policy'],
+                    input_identity=outcome['identity'])
                 if member['id'] != task['members'][0]['id']:
                     record['equivalent_to'] = task['members'][0]['id']
                 with journal.open('a', encoding='utf-8') as stream:

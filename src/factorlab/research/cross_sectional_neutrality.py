@@ -38,7 +38,7 @@ def performance(returns, market=None):
         return dict(status='NONINVESTABLE_OR_MISSING', days=len(r))
     nav = np.r_[1., np.cumprod(1+r)]
     drawdown = nav/np.maximum.accumulate(nav)-1
-    std = r.std(ddof=1)
+    std = r.std(ddof=1) if len(r) > 1 else np.nan
     downside = np.sqrt(np.mean(np.minimum(r, 0.)**2))
     annual = nav[-1]**(365/len(r))-1 if nav[-1] > 0 else -1.
     var = float(np.quantile(r, .05))

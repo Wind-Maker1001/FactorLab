@@ -11,10 +11,20 @@ PARAMETERS = {
     'gbm': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'static_grid': {'paths', 'batch_size', 'seed'},
-    'grid_scan': {'batch_size'},
+    'grid_scan': {'batch_size', 'output_level'},
     'benchmark': {'benchmark', 'first_seed_only', 'statistics', 'workers'},
-    'multi_mechanism': {'stage', 'workers'},
+    'multi_mechanism': {'stage', 'workers', 'output_level'},
 }
+
+
+def output_policy(level):
+    if not isinstance(level, str) or level not in ('summary', 'standard', 'full'):
+        raise ValueError('output_level must be summary, standard or full')
+    if level != 'summary':
+        raise ValueError('existing grid scan supports summary only; standard/full are unavailable')
+    return dict(schema_version=1, level=level, complete_audit=False,
+                retained_evidence='exact_per_path_metric_vectors_and_paired_statistics',
+                omitted_evidence=['observation_traces', 'fills', 'events'])
 
 
 def relative_path(value):
@@ -85,6 +95,12 @@ def validate_manifest(manifest, root=None):
         params = task['parameters']
         if not isinstance(params, dict) or set(params) - PARAMETERS[task['entry']]:
             raise ValueError('Unregistered research parameters')
+        if 'output_level' in params:
+            level = params['output_level']
+            if not isinstance(level, str) or level not in ('summary', 'standard', 'full'):
+                raise ValueError('output_level must be summary, standard or full')
+            if task['entry'] == 'grid_scan':
+                output_policy(level)
         for key in ('paths', 'steps', 'assets', 'batch_size', 'workers'):
             if key in params:
                 positive(params[key], key, True)
@@ -99,6 +115,8 @@ def validate_manifest(manifest, root=None):
         if task['entry'] == 'multi_mechanism' and params.get('stage') not in {
                 'history', 'overlay_ablation', 'bh_lifecycle', 'cross_sectional_replay'}:
             raise ValueError('Unregistered multi_mechanism stage; use registered MC entries for accelerator risk')
+        if task['entry'] == 'multi_mechanism' and 'output_level' in params and params['stage'] != 'cross_sectional_replay':
+            raise ValueError('output_level is supported only for cross-sectional shared-account replay')
         if task['entry'] == 'multi_mechanism' and 'workers' in params:
             if params['stage'] != 'cross_sectional_replay' or params['workers'] > 16:
                 raise ValueError('Bounded workers are only supported for cross-sectional replay (1-16)')
