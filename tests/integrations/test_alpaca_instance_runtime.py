@@ -29,6 +29,66 @@ from test_alpaca_portfolio import Adapter, Missing, NOW
 from test_alpaca_scheduling import calendar
 
 
+@pytest.mark.parametrize('equity,maintenance,expected', [('1000', '900', False), ('900', '900', False), ('899', '900', True)])
+def test_allocation_exposes_official_margin_deficiency(tmp_path, equity, maintenance, expected):
+    store = PortfolioStore(tmp_path / 'allocation.sqlite3')
+    try:
+        from factorlab.trading.portfolio_execution import PortfolioExecutor
+        from test_alpaca_signed_execution import OfflineMarginBroker
+        executor = PortfolioExecutor(OfflineMarginBroker(), store, quote_currency='USD', clock=lambda: NOW)
+        executor.allocate(account_id='paper', strategy_id='owner', allocation_id='allocation',
+                          capital=D('1000'), initial_cash=D('1000'), official_equity=D('1000'))
+        instance = AlpacaInstance(tmp_path,
+            dict(account_id='paper', instance_id='owner', allocation_id='allocation'),
+            'package', SimpleNamespace(data={'allocation_fields': ['margin_call']}),
+            None, SimpleNamespace(store=store), None, clock=lambda: NOW)
+        account = SimpleNamespace(account_id='paper', observed_at=NOW,
+                                  official_equity=D(equity), maintenance_margin=D(maintenance))
+        assert instance.allocation(account)['margin_call'] is expected
+        account.maintenance_margin = None
+        with pytest.raises(ValueError, match='official equity and maintenance margin required'):
+            instance.allocation(account)
+    finally:
+        store.close()
+
+
+def test_research_nav_adjustment_preserves_spendable_cash_and_settlement(tmp_path):
+    from factorlab.trading.equity_financing import EconomicCharges
+    from factorlab.trading.portfolio_execution import PortfolioExecutor
+    from test_alpaca_signed_execution import OfflineMarginBroker
+
+    store = PortfolioStore(tmp_path / 'financing.sqlite3')
+    try:
+        store.capital_policy.configure(account_id='paper', currency='USD', budget=D(10000), fee_rate=D(0))
+        executor = PortfolioExecutor(OfflineMarginBroker(), store, quote_currency='USD', clock=lambda: NOW)
+        executor.allocate(account_id='paper', strategy_id='owner', allocation_id='allocation',
+                          capital=D(1000), initial_cash=D(1000), official_equity=D(10000))
+        instance = AlpacaInstance(tmp_path,
+            dict(account_id='paper', instance_id='owner', allocation_id='allocation'),
+            'package', SimpleNamespace(data={'allocation_fields': ['nav_adjustment']}),
+            None, SimpleNamespace(store=store), None, clock=lambda: NOW)
+        account = SimpleNamespace(account_id='paper', observed_at=NOW)
+        charges = EconomicCharges(store)
+        receipt = dict(account_id='paper', obligation_id='interest', kind='FINANCING_INTEREST',
+            amount=D(3), currency='USD', instrument_id='USD', effective_at=NOW,
+            attribution_at=NOW, owner_weights={'owner': D(1)},
+            evidence={'source': 'synthetic financing receipt', 'ownership': 'original allocation'})
+        charges.record(**receipt, charge_id='simulation', source='SIMULATED')
+        projected = instance.allocation(account)
+        assert projected['cash'] == D(1000)
+        assert projected['nav_adjustment'] == D(-3)
+        charges.record(**dict(receipt, amount=D(4)), charge_id='settlement', source='BROKER')
+        settled = instance.allocation(account)
+        assert settled['cash'] == D(996)
+        assert settled['nav_adjustment'] == D(0)
+        charges.record(**dict(receipt, effective_at=NOW + timedelta(days=1),
+                              attribution_at=NOW + timedelta(days=1), obligation_id='future'),
+                       charge_id='future', source='SIMULATED')
+        assert instance.allocation(account) == settled
+    finally:
+        store.close()
+
+
 class Account(Adapter):
     def read_account(self):
         return replace(super().read_account(), market=Market.ALPACA_US_EQUITY)

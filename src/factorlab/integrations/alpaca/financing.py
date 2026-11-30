@@ -118,7 +118,8 @@ class OfficialCostCollector:
                 pending.append(identity)
                 continue
             posted.append(attribute_activity(self.charges, account_id=self.account_id,
-                receipt=receipt, kind=rule['kind'], semantic_evidence=rule['evidence'], **basis))
+                receipt=receipt, kind=rule['kind'], semantic_evidence=rule['evidence'],
+                cash_posted_at=through, **basis))
             with store.transaction():
                 store.db.execute('UPDATE financing_receipts SET posted=1 WHERE account=? AND id=?',
                                  (self.account_id, identity))
@@ -129,7 +130,7 @@ class OfficialCostCollector:
 def attribute_activity(charges: EconomicCharges, *, account_id, receipt,
                        obligation_id, kind, currency, instrument_id, effective_at,
                        owner_weights, ownership_evidence, semantic_evidence,
-                       confirmation_evidence):
+                       confirmation_evidence, cash_posted_at=None):
     """Post an explicitly classified, confirmed debit from an official receipt.
 
     The caller supplies evidence establishing the economic meaning and confirmed
@@ -147,13 +148,22 @@ def attribute_activity(charges: EconomicCharges, *, account_id, receipt,
         raise ValueError('official negative settlement amount required')
     if receipt.get('symbol') not in (None, '', instrument_id):
         raise ValueError('official receipt instrument conflict')
+    posting = {}
+    if cash_posted_at is not None:
+        utc(cash_posted_at)
+        prior = charges.store.event_payload(_identity(account_id, 'alpaca-activity:' + receipt['id']))
+        if prior is not None:
+            posting = {key: value for key, value in decode(json.loads(prior))['evidence'].items()
+                       if key == 'cash_posted_at'}
+        else:
+            posting = {'cash_posted_at': cash_posted_at}
     return charges.record(account_id=account_id,
         charge_id='alpaca-activity:' + receipt['id'], obligation_id=obligation_id,
         kind=kind, source='BROKER', amount=amount.copy_negate(), currency=currency,
         instrument_id=instrument_id, effective_at=effective_at,
         owner_weights=owner_weights, attribution_at=effective_at,
         evidence={'source': dict(receipt), 'ownership': ownership_evidence,
-                  'classification': semantic_evidence, 'confirmation': confirmation_evidence})
+                  'classification': semantic_evidence, 'confirmation': confirmation_evidence, **posting})
 
 
 class FinancingLifecycle:
@@ -211,11 +221,27 @@ class FinancingLifecycle:
         utc(result)
         return result
 
+    def _record_snapshot(self, snapshot):
+        """Journal structured historical state, not size-limited strategy metadata."""
+        identity, payload = snapshot['snapshot_id'], dumps(snapshot)
+        previous = self.store.event_payload(identity)
+        if previous is not None:
+            if previous != payload:
+                raise ValueError('event identity reused with a different payload')
+            return False
+        if (self.store.max_events is not None
+                and self.store.db.execute('SELECT count(*) FROM events').fetchone()[0]
+                >= self.store.max_events):
+            raise ValueError('paper event storage budget exhausted')
+        # TODO: Compact repeated historical execution evidence when scaling snapshot retention.
+        self.store.db.execute('INSERT INTO events VALUES (?,?)', (identity, payload))
+        return True
+
     def _snapshots(self):
         return [decode(json.loads(payload)) for payload, in self.store.db.execute(
             'SELECT payload FROM events WHERE id GLOB ? ORDER BY rowid', (self.prefix + '*',))]
 
-    def _capture(self, account, observed_at):
+    def _capture(self, account, observed_at, *, before_official_since=None):
         owners = [owner for owner, in self.store.db.execute(
             'SELECT strategy FROM portfolio_allocations WHERE account=? ORDER BY strategy',
             (self.account_id,))]
@@ -233,10 +259,43 @@ class FinancingLifecycle:
         corporate = list(self.store.db.execute(
             'SELECT strategy,event,payload FROM portfolio_corporate_actions WHERE account=? ORDER BY rowid',
             (self.account_id,)))
+        if before_official_since is not None:
+            cutoff = self.store.db.execute('SELECT rowid FROM events WHERE id=?',
+                                           (before_official_since,)).fetchone()[0]
+            own_settlements = set()
+            for identity, payload in self.store.db.execute(
+                    "SELECT id,payload FROM events WHERE rowid>? AND id GLOB 'economic-charge:*'",
+                    (cutoff,)):
+                charge = decode(json.loads(payload))
+                receipt_id = charge['charge_id'].removeprefix('alpaca-activity:')
+                receipt = self.store.db.execute(
+                    'SELECT payload FROM financing_receipts WHERE account=? AND id=?',
+                    (self.account_id, receipt_id)).fetchone()
+                if (charge['account_id'] == self.account_id and charge['source'] == 'BROKER'
+                        and charge['charge_id'] == 'alpaca-activity:' + receipt_id
+                        and receipt is not None
+                        and decode(json.loads(receipt[0])) == charge['evidence']['source']):
+                    own_settlements.add(identity)
+            retained = []
+            for owner, identity, payload in corporate:
+                if identity in own_settlements:
+                    action = decode(json.loads(payload))
+                    sleeves[owner]['cash'] -= action['cash_flow']
+                else:
+                    retained.append((owner, identity, payload))
+            corporate = retained
+            original = decode(json.loads(self.store.event_payload(before_official_since)))
+            for owner, sleeve in sleeves.items():
+                if owner in original['sleeves'] and sleeve['cash'] == original['sleeves'][owner]['cash']:
+                    sleeve['cash'] = original['sleeves'][owner]['cash']
         economic_basis = {'sleeves': sleeves, 'executions': executions, 'corporate': corporate}
         marks = {position.instrument_id: position.mark_price for position in account.positions}
         snapshot = {'account_id': self.account_id, 'at': observed_at, 'sleeves': sleeves,
                     'marks': marks, 'executions': executions,
+                    'capital_cut': self.store.db.execute(
+                        'SELECT coalesce(max(rowid),0) FROM capital_events WHERE account=?',
+                        (self.account_id,)).fetchone()[0],
+                    'corporate_ids': [(owner, identity) for owner, identity, _ in corporate],
                     'confirmation_cut': self.store.db.execute(
                         'SELECT coalesce(max(rowid),0) FROM portfolio_confirmations WHERE account=?',
                         (self.account_id,)).fetchone()[0],
@@ -287,15 +346,89 @@ class FinancingLifecycle:
 
     def _intervals(self, previous, following):
         """Replay proven cumulative executions, refusing unexplained cash/position changes."""
-        if previous['economic_fingerprint'] == following['economic_fingerprint']:
+        if (previous['economic_fingerprint'] == following['economic_fingerprint']
+                and previous['confirmation_cut'] == following['confirmation_cut']
+                and previous.get('capital_cut') == following.get('capital_cut')
+                and previous.get('corporate_ids') == following.get('corporate_ids')):
             return [(previous, following)]
         confirmations = [decode(json.loads(payload)) for payload, in self.store.db.execute(
             'SELECT payload FROM portfolio_confirmations WHERE account=? AND rowid>? AND rowid<=? ORDER BY rowid',
             (self.account_id, previous['confirmation_cut'], following['confirmation_cut']))]
-        if not confirmations:
+        capital = [(rowid, decode(json.loads(payload))) for rowid, payload in self.store.db.execute(
+            'SELECT rowid,payload FROM capital_events WHERE account=? AND rowid>? AND rowid<=? ORDER BY rowid',
+            (self.account_id, previous.get('capital_cut', following.get('capital_cut', 0)), following.get('capital_cut', 0)))]
+        known = {tuple(identity) for identity in previous.get('corporate_ids', following.get('corporate_ids', ()))}
+        corporate = [(rowid, owner, decode(json.loads(payload)))
+            for rowid, owner, identity, payload in self.store.db.execute(
+                'SELECT rowid,strategy,event,payload FROM portfolio_corporate_actions WHERE account=? ORDER BY rowid',
+                (self.account_id,))
+            if (owner, identity) not in known
+            and (owner, identity) in {tuple(item) for item in following.get('corporate_ids', ())}]
+        for _, _, action in corporate:
+            if 'economic_charge' in action:
+                posted = action['economic_charge']['evidence'].get('cash_posted_at')
+                if posted is None:
+                    return [(previous, following)]
+                action['effective_at'] = posted
+        if any('effective_at' not in action for _, _, action in corporate):
             return [(previous, following)]
+        # Match corporate_action_timeline: effective actions precede same-time fills.
+        # Within each journal, preserve its durable posting order.
+        timeline = [(event.event_time, 1, index, 'execution', event)
+                    for index, event in enumerate(confirmations)]
+        timeline += [(self._time(entry['result']['observed_at']), 2, rowid, 'capital', entry)
+                     for rowid, entry in capital]
+        timeline += [(self._time(action['effective_at']), 0, rowid, 'corporate', (owner, action))
+                     for rowid, owner, action in corporate]
         state, orders, segments = deepcopy(previous), deepcopy(previous['executions']), []
-        for event in sorted(confirmations, key=lambda event: event.event_time):
+        converted_marks = set()
+        for at, _, _, kind, event in sorted(timeline, key=lambda item: item[:3]):
+            if at < state['at'] or at > following['at']:
+                return [(previous, following)]
+            if kind != 'execution' and at > state['at']:
+                boundary = dict(state, at=at)
+                segments.append((deepcopy(state), boundary))
+                state = deepcopy(boundary)
+            if kind != 'execution':
+                if kind == 'capital':
+                    result = event['result']
+                    for owner, sign, column in ((result['source'], -1, 2),
+                                                (result['destination'], 1, 1)):
+                        if owner is None:
+                            continue
+                        if owner not in state['sleeves']:
+                            return [(previous, following)]
+                        sleeve = state['sleeves'][owner]
+                        balances = list(sleeve['capital'])
+                        balances[0] += sign * result['released_budget']
+                        balances[column] += result['applied']
+                        if event['operation']['kind'] == 'RELEASE':
+                            balances[3] = True
+                        sleeve['capital'] = tuple(balances)
+                        sleeve['cash'] += sign * result['applied']
+                else:
+                    owner, action = event
+                    if owner not in state['sleeves']:
+                        return [(previous, following)]
+                    sleeve, symbol = state['sleeves'][owner], action['symbol']
+                    sleeve['holdings'][symbol] = sleeve['holdings'].get(symbol, Decimal(0)) * action['quantity_ratio']
+                    sleeve['cash'] += action['cash_flow']
+                    for allocation in action.get('allocations', ()):
+                        child = allocation['symbol']
+                        sleeve['holdings'][child] = sleeve['holdings'].get(child, Decimal(0)) + allocation['quantity']
+                        state['marks'].pop(child, None)
+                    # The mark is shared across owners: convert once per action terms.
+                    converted = (at, symbol, action['id'])
+                    if converted not in converted_marks:
+                        if symbol in state['marks']:
+                            if action['basis_ratio'] == 1:
+                                state['marks'][symbol] /= action['quantity_ratio']
+                            else:
+                                del state['marks'][symbol]
+                        converted_marks.add(converted)
+                state['snapshot_id'] = 'financing-replay:' + sha256(dumps([
+                    previous['snapshot_id'], following['snapshot_id'], kind, event]).encode()).hexdigest()
+                continue
             identity = event.client_order_id
             if identity not in following['executions']:
                 return [(previous, following)]
@@ -336,15 +469,14 @@ class FinancingLifecycle:
             return {owner: dict(basis, holdings={symbol: qty for symbol, qty in basis['holdings'].items() if qty})
                     for owner, basis in sleeves.items()}
         if dumps(economic(state['sleeves'])) != dumps(economic(following['sleeves'])):
-            # TODO: Replay effective-time capital and corporate-action boundaries
-            # alongside executions before admitting their affected intervals.
+            # Missing historical economics remain pending; current balances are not evidence.
             return [(previous, following)]
         if state['at'] < following['at']:
             segments.append((state, dict(state, at=following['at'])))
         with self.store.transaction():
             for first, _ in segments:
                 if first['snapshot_id'].startswith('financing-replay:'):
-                    self.store.record_metadata(first['snapshot_id'], first)
+                    self._record_snapshot(first)
         return segments
 
     def tick(self, account, observed_at):
@@ -361,8 +493,17 @@ class FinancingLifecycle:
         current['previous_snapshot_id'] = (previous_snapshot['previous_snapshot_id']
             if previous_snapshot and previous_snapshot['at'] == observed_at
             else previous_snapshot['snapshot_id'] if previous_snapshot else None)
+        if previous_snapshot and previous_snapshot['at'] == observed_at:
+            restored = self._capture(account, observed_at,
+                                     before_official_since=previous_snapshot['snapshot_id'])
+            restored['previous_snapshot_id'] = current['previous_snapshot_id']
+            for field in ('capital_cut', 'corporate_ids'):
+                if field not in previous_snapshot:
+                    restored.pop(field)
+            if dumps(restored) == dumps(previous_snapshot):
+                current = previous_snapshot
         with self.store.transaction():
-            self.store.record_metadata(current['snapshot_id'], current)
+            self._record_snapshot(current)
             self.store.db.execute('INSERT OR IGNORE INTO financing_observations(account,id,previous,done) '
                 'VALUES (?,?,?,?)', (self.account_id, current['snapshot_id'],
                                     current['previous_snapshot_id'], int(current['previous_snapshot_id'] is None)))
