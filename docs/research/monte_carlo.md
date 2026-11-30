@@ -201,3 +201,13 @@ completed and wrote compact immutable tracker records.
 Execution labels: `ENGINEERING_ACCEPTED`, `GPU_RUNTIME_VERIFIED`,
 `NUMERICAL_VALIDATION_PASS`, `PERFORMANCE_VERIFIED`. These describe software and
 measured research execution only, not admission to financial backtesting.
+
+
+## Financial interpretation and model extensions
+
+[Consolidated financial evidence](monte-carlo-financial-evidence.md) contains MC-02 calibration/precision results, regime/jump stress interpretation, USD-M risk boundaries, MC-05-F06 tails and the parameter study's zero-qualified-candidate result. More paths narrow conditional sampling error without resolving model disagreement. Reproduce state/jump studies with `tools/research/run_mc_regime_jump.py`; the risk overlay example is `examples/research/perp_risk_demo.py`. Preserve each original frozen definition, funding/rule source and seed/batch protocol rather than merging experiments under a new identity.
+
+
+## Source and recovery
+
+Source snapshot `433cd82`; original repository paths: `docs/research/monte_carlo.md`. Original study statuses describe their frozen evidence, not blanket restrictions on later studies. Recover original Markdown and locate original study payloads through [history recovery](../validation/history/README.md) and [INDEX.csv](../validation/history/P13-04-INDEX.csv), filtering by original path; Git originals remain available with `git show 433cd82:<original-path>`. New study outputs belong under `results/`.

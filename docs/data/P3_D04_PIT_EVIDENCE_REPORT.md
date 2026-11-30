@@ -1,4 +1,4 @@
-# P3-D04：历史时点数据与可得性证据
+# 历史时点、证券身份与版本证据
 
 审查日期：2026-11-08。最新 `origin/main`：`5646890dda069c90c707d3f83265a73957b848ad`。
 
@@ -112,18 +112,5 @@ SSEDATE与CS Annodt的两组日期相符，只能支持实施公告日期标签�
 
 事件金额吻合、因子步长吻合、两源487日价格一致均不证明历史可得性、独立上游或完整复权。相对因子步长也不证明绝对锚点、历史修订、精度、税务及可执行持仓账本；保持HFQ_UNVERIFIED。
 
-## 7. 最小请求、复现与判定
 
-[最小缺口CSV](P3_D04_MINIMUM_GAPS.csv) 给出具体范围、材料与闭合标准；[研究窗口](P3_D04_RESEARCH_WINDOW.md) 区分探索输入和正式准入条件。
-
-本次只定向重读13420正文/附件及既有汇总，不重扫605,500成员日，不下载整库。Everything可执行文件在本环境不可用，改用精确已知路径及限定目录定位。若来源旧路径失效，使用既有登记的保存副本，保留原绑定，不把缺失原路径当成原件从未存在。
-
-复现13420关键条款（由操作者传入现存保存目录；不运行目录中的脚本）：
-
-```bash
-python -I -X utf8 -c 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); d=json.loads((p/"notices/13420.json").read_text(encoding="utf-8"))["data"]; print(d["publishDate"], d["content"]); import openpyxl; w=openpyxl.load_workbook(p/"attachments/13420_inline_original.xlsx",read_only=True,data_only=True); print([(i,r) for i,r in enumerate(w.active.values,1) if r[0]=="000905"])' '<保存的official_csi目录>'
-```
-
-其他统计直接读取D01/D02已合并摘要及D03指定提交；无需运行全市场或五年诊断。未来补证只对CSV精确范围追加历史版本材料，不改旧值、不用当前查询替代当年载荷。
-
-结论 **P3D04_PARTIAL**：已有事实足以选定最窄补证对象并解释身份/指数边界，但历史分发与同版修订链仍UNKNOWN，尚未达到EVIDENCE_READY。EVIDENCE_READY即使后续获得，也只表示材料可交后续准入审查，不是PIT、HFQ或正式交易资格。
+历史来源见[归档索引](../validation/history/README.md)：原 `docs/data/P3_D04_PIT_EVIDENCE_REPORT.md`，`433cd82`。

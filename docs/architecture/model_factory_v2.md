@@ -240,15 +240,6 @@ False, supervised seed42/threads1 and FactorScore seedNone/threads1. Omitting a
 tree count always retains original class default200. Runner-specific defaults,
 candidate order, parameter receipts and call counts remain caller-owned.
 
-Adapter tests use the unchanged direct classes and actual cross-market
-make_model as oracles; they compare original errors, call-time Spy/Mock methods,
-single construction, defensive snapshots, exact trained states/predictions,
-train-only preprocessing, pickle/save-load bytes, lazy dependencies and zero
-construction side effects. Actual acceptance evidence is external under
-`D:/Code/FactorLab-archives/P2-01C-LEGACY-COMPAT-20261030`.
-
-## Verification and evidence
-
 ### P2-01D: positional legacy calls
 
 The compatible request signature is now:
@@ -323,58 +314,7 @@ describe that internal forwarding. In particular, ordinary or positional-only
 stay `None`. Effective values and strict/legacy-only status continue to describe
 the actual model, without constructing or training an additional model.
 
-The strict `ModelSpec`, `validate_spec` and `create_model` API is unchanged.
-No Walk-Forward or cross-market caller is migrated by P2-01D. Passing independent
-P2-02/P2-03 call probes verifies this public interface only; both migrations
-still require separate acceptance. Baseline B is permanently retained at commit
-`ef91f3d26801dc660fbef8f3826bfa37732dff33`, tree
-`8a785e635a96488352adb1aa825d52ed2f1ed601`. B2 freezing and any versioned callsite
-comparison policy require subsequent external review and approval.
-
-P2-01D evidence is external under
-`D:/Code/FactorLab-archives/P2-01D-POSITIONAL-COMPAT-20261102`. Revert the P2-01D
-commit to restore the keyword-only adapter; dependent caller migrations must
-first be reverted or kept unmerged. Original-class artifacts need no migration.
-
-The new tests use direct constructors as independent oracles. They compare full
-initial state and pickle bytes, signature defaults, explicit parameters and
-boundaries, alias/version errors, immutable snapshots, profile isolation, seeds,
-threads, feature order, and exact rejection outcomes. Synthetic training compares
-exact predictions, train-only imputer/scaler state, coefficients/importances,
-native randomness options, serialized bytes, and trusted save/load round trips.
-Fresh-process native-import denial and patched I/O, network, persistence,
-fit/predict and RNG checks exercise the construction-only contract.
-
-The external acceptance package is
-`D:/Code/FactorLab-p2-01-evidence-20261028`. It records the final local commit,
-actual interpreter and dependency copies, commands, exits, node inventories,
-JUnit, hashes, baseline/current node preservation, independent V2 comparison,
-installation checks, and protection checks for Phase 1. Evidence is generated
-outside this checkout and does not alter old tests, validators, pins, or receipts.
-Preliminary environment failures remain separate from final acceptance.
-
-Reproduce on the committed candidate with separate output directories:
-
-```powershell
-python -B -m pytest tests/research/test_model_factory.py `
-  tests/research/test_models_phase2.py tests/research/test_tree_models_phase3.py `
-  tests/research/test_walk_forward_runner_phase2.py `
-  tests/research/test_walk_forward_stage_diagnostics.py `
-  --basetemp=D:/external-evidence/targeted-tmp
-python -B tools/ci/integration_checks.py --suite current --output D:/external-evidence/py314
-# Repeat the entire current suite with the independent Python 3.13 environment.
-python -B tools/ci/integration_checks.py --suite legacy --output D:/external-evidence/full
-python -B tools/ci/validation_v2.py --full D:/external-evidence/full/legacy `
-  --current D:/external-evidence/py314/current `
-  --additional-current D:/external-evidence/py313/current `
-  --output D:/external-evidence/v2
-```
-
-The full unpartitioned legacy job retains its real failure exit and historical
-50 FAIL / 136 ERROR observations; software V2 acceptance is a separate result.
-The final evidence and delivery report, rather than older main or Phase 1 runs,
-determine this candidate's acceptance. Build/install checks run on an external
-copy so generated packaging files never expand this change's three-file scope.
+The strict factory API remains unchanged.
 
 ## P2-01E: explicit borrowed FactorScore weights
 
@@ -448,30 +388,12 @@ caller already owns the object and can invoke Python constructors. This API is
 not isolation from malicious code in the same process and is not intended for
 untrusted serialized configuration.
 
-P2-01E changes the public factory only. P2-02 remains BLOCKED at its existing
-candidate; P2-03 requires renewed reference-identity review. Passing independent
-call probes does not accept either migration. Keep both PRs unmerged. After
-external review and merge of P2-01E, freeze B3 from the actual new main, then
-resume and independently validate both migrations plus their combination. B2 and
-all frozen comparators, Oracle inputs and historical failure receipts remain
-unchanged. Roll back by reverting the P2-01E commit; any future dependent caller
-migrations must be reverted first. No B3 freeze is performed here.
+## Current consumers
 
-## Next migration boundaries
+WalkForwardRunner routes two preflights and four training calls through the legacy adapter with `legacy_csi500_v1`, current module constructor bindings and original arguments. Ridge retains its explicit alpha conversion. FactorScore borrows the original weights positionally and retains explicit normalization. Candidate order, metric, tie-breaking and fit/predict counts remain runner-owned; no Train+Validation refit is introduced.
 
-After P2-01C is reviewed, accepted and merged, P2-02 can adapt the old
-WalkForwardRunner's six construction sites to `create_legacy_model`,
-preserving candidate order, validation metric, tie-breaking, fit/predict counts,
-and its no-Train+Validation-refit policy. P2-03 can independently adapt the
-cross-market make_model call through that same adapter, explicitly carrying its 40-tree defaults and fixed
-sign-derived weights. Neither migration is implemented here.
+Cross-market `make_model` uses `cross_market_fixed_v1`: locally built ordered FactorScore weights are borrowed positionally, normalization stays omitted, original sign rules remain unchanged. Tree construction explicitly supplies the public entry-point default40 and `n_jobs=1`; native strict factory default200 is distinct. Unknown names retain `ContractError('unknown model')`.
 
-Training services, target/input binding, V2 artifact envelopes and selection are
-later steps. A fifth-model complete research path is not available from P2-01.
-Fix a real shared baseline B only after the P2-01C merge, recording its actual
-commit/tree, interpreters/dependencies, frozen synthetic inputs, original
-comparators and hashes. P2-02 and P2-03 branch independently from B, retain their
-original reports/receipts and receive separate equivalence and combination
-acceptance. Neither migration is implemented by this adapter. Revert P2-01C to
-remove the adapter while retaining strict P2-01; once consumers exist, revert
-them first. Existing original-class model artifacts need no migration.
+## Historical sources
+
+See [history archive](../validation/history/README.md), original `docs/architecture/model_factory_v2.md`, `docs/architecture/cross_market_factory_wiring.md` and `docs/architecture/walk_forward_factory_wiring.md` at `433cd82`. Historical equivalence is not financial admission.

@@ -1,4 +1,4 @@
-﻿# Shared-account Demo execution and F04 mailbox
+# Shared-account Demo execution and F04 mailbox
 
 Current runtime: one Azure Execute process, one TradingController, one protocol
 journal, one account cash/NAV ledger. Grid owns NVDAUSDT; the acceptance
@@ -49,7 +49,7 @@ Cloud wiring:
 - The earlier private JSON inbox is retained for recovery/acceptance cancellation
   compatibility; new F04 portfolio tasks use TaskMailbox exclusively.
 
-Official acceptance is documented in [the online report](validation/v69-f03/REPORT.md).
+Official acceptance is documented in [the online report](validation/history/README.md)（原路径：`docs/validation/v69-f03/REPORT.md`）.
 The read-only export tool tools/export_demo_portfolio_owner_evidence.py reuses
 receipt_mapping to verify actual order/trade/fee associations without exchange IO.
 

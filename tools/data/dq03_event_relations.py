@@ -91,7 +91,7 @@ def finish(args):
     duplicate_codes = co.groupby('Stkcd').size()
     for code,n in duplicate_codes[duplicate_codes.gt(1)].items():
         conflicts.append(dict(source='CSMAR:TRDNEW_Co',subject=code,issue='MULTIPLE_COMPANY_ROWS',count=int(n),status='IDENTITY_UNKNOWN'))
-    january = pd.read_csv(ROOT/'docs/validation/p10-d01/duplicate-classification.csv')
+    january = pd.read_csv(ROOT/'docs/validation/dq-03/january-identity-ambiguity.csv')
     for r in january.loc[january.classification.eq('IDENTITY_AMBIGUITY')].itertuples():
         conflicts.append(dict(source='PR87:CNRDS:2021-01',subject=r.evidence_id,issue='SAME_CODE_DIFFERENT_NATIVE_NAMES',count=r.candidate_count,status='IDENTITY_UNKNOWN',evidence='INHERITED_COMPLETE_CLASSIFICATION; QUARANTINE_ALL'))
     write_csv(output/'identity-conflicts.csv',conflicts)

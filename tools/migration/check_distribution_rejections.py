@@ -45,6 +45,11 @@ def main():
         'changed_v69':('tests/fixtures/v69_original/fixture/v69_target_normal/daily.parquet',b'synthetic changed sentinel'),
         'unbound_v179_v182':('tests/fixtures/v179_v182_original/fixtures/target/unknown.parquet',b'synthetic unbound sentinel'),
         'changed_v179_v182':('tests/fixtures/v179_v182_original/fixtures/target/benchmark.parquet',b'synthetic changed sentinel'),
+        'changed_p4_data':('tests/fixtures/p4_d01/repository/docs/data/p3-d03-summary.json',b'{}\n'),
+        'unbound_p4_data':('tests/fixtures/p4_d01/repository/docs/data/unknown.json',b'{}\n'),
+        'changed_p4_tool':('tests/fixtures/p4_d01/repository/tools/data/audit_p3_d03.py',b'# changed\n'),
+        'unbound_p4_tool':('tests/fixtures/p4_d01/repository/tools/data/unknown.py',b'# unbound\n'),
+        'raw_data':('data/private.csv',b'private,payload\n'),
         'duplicate_zip':('duplicate',b''),
         'zip_link':('factorlab/link.py',b'../../outside'),
         'tar_link':('link',b''),
@@ -55,7 +60,19 @@ def main():
         directory.mkdir()
         shutil.copyfile(wheel,directory/wheel.name)
         shutil.copyfile(source,directory/source.name)
-        if label=='tar_link':
+        if label in ('changed_p4_data','unbound_p4_data','changed_p4_tool','unbound_p4_tool'):
+            target=directory/source.name
+            old=directory/'original.archive'
+            target.rename(old)
+            with tarfile.open(old) as original, tarfile.open(target,'w:gz') as mutated:
+                prefix=original.getmembers()[0].name.split('/',1)[0]+'/'
+                for entry in original:
+                    if entry.name!=prefix+name:
+                        mutated.addfile(entry,original.extractfile(entry) if entry.isfile() else None)
+                entry=tarfile.TarInfo(prefix+name)
+                entry.size=len(body)
+                mutated.addfile(entry,io.BytesIO(body))
+        elif label=='tar_link':
             target=directory/source.name
             old=directory/'original.tar.gz'
             target.rename(old)
