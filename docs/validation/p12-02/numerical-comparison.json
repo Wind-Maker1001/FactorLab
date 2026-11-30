@@ -1,0 +1,27 @@
+{
+  "baseline_commit": "89f2f67756cf02f0f5ed36242ced820d4ff9eac3",
+  "python": "3.13.9",
+  "scenario_generation": {
+    "protocols": ["R09", "R10", "R11"],
+    "seed": 912,
+    "baseline_generation_python": "3.12.7",
+    "paths_per_scenario": 67,
+    "comparison": "all paths elementwise exact against baseline implementation",
+    "regression_fixture_indices": [0, 1, 31, 32, 33, 63, 64, 65, 66],
+    "regression_cases_passed": 7
+  },
+  "parameter_scan": {
+    "paths": 5,
+    "candidates": 2,
+    "batch_size": 2,
+    "seed": 1729,
+    "metric_arrays_exact": 7,
+    "summary_exact": true
+  },
+  "funding_paired_replay": {
+    "reports_exact": 6,
+    "storage_modes": ["persisted", "memory"],
+    "overlays": ["zero", "positive"]
+  },
+  "maximum_absolute_numeric_difference": 0
+}

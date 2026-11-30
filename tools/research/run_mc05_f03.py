@@ -8,10 +8,13 @@ from pathlib import Path
 STARTED = perf_counter()
 
 from factorlab.experiments.grid_monte_carlo import historical_input
-from factorlab.experiments.grid_paper import D
 from factorlab.experiments.mc_grid_tail_convergence import run_study, write
-from factorlab.strategies.grid import GridConfig
-from factorlab.strategies.grid_execution import GridRules
+
+
+if __package__:
+    from .run_mc_grid_tail_convergence import definition_grid
+else:
+    from run_mc_grid_tail_convergence import definition_grid
 
 
 def read_json(path):
@@ -49,8 +52,7 @@ def main():
     planning = definition['resource_planning']
     planning.pop('receipt')
     definition.pop('output_directory')
-    config = GridConfig(**definition['grid'])
-    rules = GridRules(**{key: D(value) for key, value in definition['rules'].items()})
+    config, rules = definition_grid(definition)
     inputs, receipt = historical_input(args.snapshot, definition['as_of'], config.initial_price)
     if receipt != definition['dataset']:
         raise ValueError('F03 requires the complete F02 frozen data calibration identity')

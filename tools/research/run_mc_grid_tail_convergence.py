@@ -11,6 +11,19 @@ from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 
 
+def definition_grid(definition):
+    return (GridConfig(**definition['grid']),
+            GridRules(**{key: D(value) for key, value in definition['rules'].items()}))
+
+
+def frozen_inputs(snapshot, definition, config):
+    inputs, receipt = historical_input(snapshot, definition['as_of'], config.initial_price)
+    for field in ('data_version', 'bars_sha256'):
+        if receipt[field] != definition['dataset'][field]:
+            raise ValueError(f'frozen input identity differs: {field}')
+    return inputs, receipt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--snapshot', required=True)
@@ -20,12 +33,8 @@ def main():
                         help='independent offline account workers (1 to 8; default: 1)')
     args = parser.parse_args()
     definition = json.loads(Path(args.definition).read_text())
-    config = GridConfig(**definition['grid'])
-    rules = GridRules(**{k: D(v) for k, v in definition['rules'].items()})
-    inputs, receipt = historical_input(args.snapshot, definition['as_of'], config.initial_price)
-    for field in ('data_version', 'bars_sha256'):
-        if receipt[field] != definition['dataset'][field]:
-            raise ValueError(f'frozen input identity differs: {field}')
+    config, rules = definition_grid(definition)
+    inputs, receipt = frozen_inputs(args.snapshot, definition, config)
     run_study(args.output, inputs=inputs, receipt=receipt, config=config, rules=rules,
         definition=definition,
         command=[sys.executable, *sys.argv], max_workers=args.max_workers)

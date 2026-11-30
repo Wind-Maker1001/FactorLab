@@ -36,17 +36,33 @@ def benchmark_memory(cell, workers=1, device='cpu', *, free_gpu_bytes=None, gpu_
         batch_size=batch, persistent_bytes=persistent)
 
 
+def execution_parameters(task):
+    """Apply the same registered defaults at admission and execution."""
+    defaults = ({'paths': 100000, 'steps': 252, 'assets': 1, 'batch_size': 1024, 'seed': 1729}
+                if task['entry'] in {'gbm', 'bootstrap'} else
+                {'paths': 100000, 'batch_size': 4096, 'seed': 1729}
+                if task['entry'] == 'static_grid' else
+                {'batch_size': 256} if task['entry'] == 'grid_scan' else {})
+    return defaults | task['parameters']
+
+
 def admission_task(task, input_root):
-    params = task['parameters']
+    params = execution_parameters(task)
     if task['entry'] == 'multi_mechanism':
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
         panel = definition.get('original', definition)
         normalized = dict(params, history_rows=panel['data_shape']['rows'],
                           assets=panel['data_shape']['assets'])
+    elif task['entry'] == 'grid_scan':
+        from factorlab.experiments.grid_batch import scan_inputs
+        _, configs, prices = scan_inputs(input_path(input_root, task['inputs']['definition']),
+                                        input_path(input_root, task['inputs']['data']))
+        normalized = dict(params)
+        normalized.update(paths=len(prices), steps=prices.shape[1] - 1,
+                          assets=1, configurations=len(configs))
     elif task['entry'] == 'static_grid':
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
-        normalized = {'paths': 100000, 'batch_size': 4096, 'seed': 1729}
-        normalized.update(params)
+        normalized = dict(params)
         normalized.update(steps=definition['experiment']['steps'], assets=1)
     elif task['entry'] == 'benchmark':
         config = benchmark_config(params['benchmark'])
@@ -55,8 +71,7 @@ def admission_task(task, input_root):
             workers=min(params.get('workers', 1),
                 1 if params.get('first_seed_only', False) else len(config['seeds'])))
     else:
-        normalized = {'paths': 100000, 'steps': 252, 'assets': 1, 'batch_size': 1024, 'seed': 1729}
-        normalized.update(params)
+        normalized = dict(params)
         if task['entry'] == 'bootstrap':
             normalized['history_rows'] = 4096
             if 'returns' in task['inputs']:

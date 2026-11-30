@@ -4,7 +4,6 @@ Deterministic Stress, Stochastic Monte Carlo Tail Risk, and Report Rendering.
 All backtests reuse FactorLab's authoritative Paper execution engine via
 ``grid_funding_adaptive.run_paired_window``.
 """
-from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
@@ -23,43 +22,13 @@ import pandas as pd
 from scipy import stats as scipy_stats
 
 from factorlab._identity import source_context_root
-from factorlab.compute import ComputeConfig, chunksize_for_tasks, create_process_pool
-from factorlab.experiments.grid_funding_adaptive import (
-    DEMO_OBSERVED_HOURLY_FUNDING_BPS,
-    EXECUTION_MODEL_VERSION,
-    NORMAL_PERP_HOURLY_FUNDING_BPS,
-    PAPER_FEE_RATE,
-    PAPER_SLIPPAGE,
-    FundingPolicy,
-    VolatilityPolicy,
-    load_and_audit_r10_dataset,
-    parse_utc,
-    run_paired_window,
-    run_paired_window_multi_overlay,
-    validate_hourly_timeline,
-)
-from factorlab.experiments.grid_monte_carlo import (
-    SCENARIO as MC_SCENARIO,
-    close_bars,
-    historical_input,
-    stress_paths,
-)
+from factorlab.compute import chunksize_for_tasks, create_process_pool
+from factorlab.experiments.grid_funding_adaptive import DEMO_OBSERVED_HOURLY_FUNDING_BPS, EXECUTION_MODEL_VERSION, NORMAL_PERP_HOURLY_FUNDING_BPS, FundingPolicy, VolatilityPolicy, load_and_audit_r10_dataset, parse_utc, run_paired_window, run_paired_window_multi_overlay, validate_hourly_timeline
+from factorlab.experiments.grid_synthetic import generate_stochastic_grid_paths
+from factorlab.experiments.grid_monte_carlo import SCENARIO as MC_SCENARIO, close_bars, stress_paths
 from factorlab.experiments.provenance import capture_provenance
-from factorlab.research.monte_carlo import (
-    MonteCarloConfig,
-    MonteCarloInput,
-    MonteCarloRunner,
-    _loss_tail,
-)
+from factorlab.research.monte_carlo import _loss_tail
 from factorlab.research.monte_carlo.reliability import summarize_paths
-from factorlab.research.regime_jump import (
-    CalibrationError,
-    JumpConfig,
-    JumpStress,
-    PathPlan,
-    RegimeBootstrap,
-    RegimeConfig,
-)
 
 HISTORICAL_REPLAY_CAPITAL = Decimal("10.00")
 DEMO_ANCHOR_CAPITAL = Decimal("7.00")
@@ -971,91 +940,16 @@ def run_stochastic_mc_tail_risk(
     provenance: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Run paired A / B / C across the 6 R08 stochastic tail-risk generators under Normal & Switch-to-Demo funding."""
-    from factorlab.experiments.grid_empirical import load_hourly
-
-    bars_r04b, identity_r04b = load_hourly(r04b_snapshot)
-    times_utc = pd.to_datetime([b["time"] for b in bars_r04b], utc=True) + pd.Timedelta(hours=1)
-    acquired_ts = pd.Timestamp(identity_r04b["acquired_at"]).tz_convert("UTC")
-    as_of_ts = max(times_utc[-1], acquired_ts).ceil("h")
-    as_of = as_of_ts.isoformat()
-    start_iso = (as_of_ts + pd.Timedelta(days=1)).isoformat()
-    base_input, _ = historical_input(r04b_snapshot, as_of=as_of, initial_price=anchor_price)
-    base_vol = float(base_input.volatility[0])
-    base_drift = float(base_input.drift[0])
-
-    # Generate identical price paths for paired A/B/C comparison (reusing R08 generators)
-    scenario_paths: list[tuple[str, float, np.ndarray]] = []
-    for label, mult in (
-        ("gbm_low_vol_0.5x", 0.5),
-        ("gbm_base_vol_1.0x", 1.0),
-        ("gbm_high_vol_2.0x", 2.0),
-    ):
-        scaled_vol = base_vol * mult
-        scaled_input = MonteCarloInput(
-            weights=base_input.weights,
-            drift=[base_drift],
-            volatility=[scaled_vol],
-            historical_returns=base_input.historical_returns,
-            timestamps=base_input.timestamps,
-            available_at=base_input.available_at,
-            as_of=base_input.as_of,
-            assets=base_input.assets,
-            initial_prices=[anchor_price],
-        )
-        mc_cfg = MonteCarloConfig(
-            model="gbm", n_paths=n_paths, n_steps=n_steps, seed=seed + int(mult * 100),
-            dt=1.0, batch_size=min(64, n_paths), save_full_paths=True, compute=ComputeConfig(),
-        )
-        res = MonteCarloRunner(mc_cfg).run(scaled_input)
-        scenario_paths.append((label, scaled_vol, res.asset_paths[:, :, 0]))
-
-    # Moving Block Bootstrap 24h
-    mbb_cfg = MonteCarloConfig(
-        model="moving_block_bootstrap", n_paths=n_paths, n_steps=n_steps, seed=seed + 300,
-        dt=1.0, batch_size=min(64, n_paths), block_size=24, save_full_paths=True, compute=ComputeConfig(),
+    paths, _, start_iso = generate_stochastic_grid_paths(
+        r04b_snapshot, anchor_price=anchor_price,
+        n_paths_map={key: n_paths for key in ("gbm_low_vol_0.5x", "gbm_base_vol_1.0x", "gbm_high_vol_2.0x",
+            "moving_block_bootstrap_24h", "regime_bootstrap_24h", "jump_stress_downside")},
+        n_steps=n_steps, seed=seed, regime_jump_batch_size=32,
     )
-    res_mbb = MonteCarloRunner(mbb_cfg).run(base_input)
-    scenario_paths.append(("moving_block_bootstrap_24h", base_vol, res_mbb.asset_paths[:, :, 0]))
-
-    # State-conditional Regime Bootstrap 24h (matching R08)
-    px_arr = np.asarray([b["close"] for b in bars_r04b], dtype=float)
-    ret_arr = (px_arr[1:] / px_arr[:-1] - 1.0)[:, None]
-    avail_utc = [max(t, pd.Timestamp(identity_r04b["acquired_at"])) for t in times_utc[1:]]
-    threshold_as_of = times_utc[len(times_utc) // 2].isoformat()
-    rb_plan = PathPlan(n_paths=n_paths, n_steps=n_steps, batch_size=min(32, n_paths), seed=seed + 400)
-    try:
-        reg_gen = RegimeBootstrap(
-            returns=ret_arr,
-            timestamps=times_utc[1:].tolist(),
-            available_at=avail_utc,
-            as_of=as_of,
-            threshold_as_of=threshold_as_of,
-            assets=("BINANCE:USDM:NVDAUSDT",),
-            initial_prices=[anchor_price],
-            source={"source": identity_r04b["source"], "data_version": identity_r04b["data_version"]},
-            config=RegimeConfig(block_size=24, lookback=24, min_blocks_per_state=5, min_transitions_per_state=5),
-        )
-        rb_batches = [paths[:, :, 0] for _, paths in reg_gen.batches(rb_plan)]
-        scenario_paths.append(("regime_bootstrap_24h", base_vol, np.vstack(rb_batches)))
-    except CalibrationError:
-        pass
-
-    # Parameterized Jump Stress Downside (matching R08)
-    jump_gen = JumpStress(
-        assets=("BINANCE:USDM:NVDAUSDT",),
-        initial_prices=[anchor_price],
-        as_of=as_of,
-        source={"source": identity_r04b["source"], "data_version": identity_r04b["data_version"]},
-        config=JumpConfig(
-            log_drift=(base_drift - 0.5 * base_vol**2,),
-            volatility=(base_vol,),
-            jump_probability=0.015,
-            jump_log_sizes=(-0.03,),
-        ),
-    )
-    jump_plan = PathPlan(n_paths=n_paths, n_steps=n_steps, batch_size=min(32, n_paths), seed=seed + 500)
-    jump_batches = [paths[:, :, 0] for _, paths in jump_gen.batches(jump_plan)]
-    scenario_paths.append(("jump_stress_downside", base_vol * 1.5, np.vstack(jump_batches)))
+    scenario_paths = [
+        (key, volatility * (1.5 if key == "jump_stress_downside" else 1.0), values)
+        for key, (_, volatility, values) in paths.items()
+    ]
 
     funding_overlays = [
         ("normal_0.125bps_h", 1.0, NORMAL_PERP_HOURLY_FUNDING_BPS, None),
