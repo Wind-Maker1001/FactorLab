@@ -99,9 +99,14 @@ def test_execute_task_alpha_freeze_under_existing_output(tmp_path):
     assert (output/'study/contract.json').is_file()
 
 
+@pytest.mark.parametrize('remote', [False, True])
 @pytest.mark.parametrize('state', ['SUCCEEDED', 'FAILED', 'TIMED_OUT', 'NOT_STARTED'])
-def test_parent_records_start_and_every_terminal_state(tmp_path, monkeypatch, state):
-    manifest = submission('factor_research', {}, dict(stage='qualify'))
+def test_parent_records_start_and_every_terminal_state(tmp_path, monkeypatch, state, remote):
+    manifest = submission('gbm' if remote else 'factor_research', {},
+                          {} if remote else dict(stage='qualify'))
+    manifest['budget_cu'] = 1.
+    manifest['tasks'][0]['device'] = 'auto' if remote else 'cpu'
+    rate, balance = (2., 3.) if remote else (0., 0.)
     marker = tmp_path/'manifest.json'
     marker.write_text('{}')
     monkeypatch.setattr(batch, 'load_manifest', lambda path: manifest)
@@ -111,7 +116,13 @@ def test_parent_records_start_and_every_terminal_state(tmp_path, monkeypatch, st
     monkeypatch.setattr(workloads, 'admission_task', lambda task, root: task)
     events = []
     record = SimpleNamespace(experiment_id='experiment', run_id='run')
-    monkeypatch.setattr(records, 'start_task', lambda *args: events.append('start') or record)
+    def start_task(task, manifest, manifest_path, output, identities, *, remote=False,
+                   cu_rate_per_hour=0., cu_balance=0.):
+        assert (remote, cu_rate_per_hour, cu_balance) == (expected_remote, rate, balance)
+        events.append('start')
+        return record
+    expected_remote = remote
+    monkeypatch.setattr(records, 'start_task', start_task)
     monkeypatch.setattr(records, 'finish_task', lambda record, directory, outcome:
         events.append(outcome['state']))
     if state == 'NOT_STARTED':
@@ -124,7 +135,25 @@ def test_parent_records_start_and_every_terminal_state(tmp_path, monkeypatch, st
             raise subprocess.TimeoutExpired(command, 1)
         return 0 if state == 'SUCCEEDED' else 1
     monkeypatch.setattr(batch, 'run_process', run)
-    report = batch.run_batch(marker, tmp_path/'batch')
+    report = batch.run_batch(marker, tmp_path/'batch', remote=remote,
+                             cu_rate_per_hour=rate, cu_balance=balance)
     assert events == ['start', state]
     assert report['outcomes'][0]['state'] == state
     assert report['outcomes'][0]['tracker']['run_id'] == 'run'
+    assert report['remote'] is remote
+
+
+@pytest.mark.parametrize('remote', [False, True])
+def test_task_reproduction_preserves_execution_mode_and_cu(tmp_path, remote):
+    manifest = submission('factor_research', {}, dict(stage='qualify'))
+    marker = tmp_path/'manifest.json'
+    marker.write_text(json.dumps(manifest))
+    output = tmp_path/'batch'
+    record = records.start_task(manifest['tasks'][0], manifest, marker, output, {},
+                               remote=remote, cu_rate_per_hour=2., cu_balance=3.)
+    command = record.command
+    assert command[:4] == [records.sys.executable, '-I', '-m',
+                           'factorlab.experiments.research_batch']
+    assert command[4] == ('remote' if remote else 'local')
+    assert command[5:9] == ['--manifest', str(marker), '--output', str(tmp_path/'batch-replay')]
+    assert command[9:] == (['--cu-rate-per-hour', '2.0', '--cu-balance', '3.0'] if remote else [])
