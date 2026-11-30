@@ -13,6 +13,25 @@ def inputs():
     return index, bars, rules
 
 
+def test_observation_cutoff_keeps_inventory_and_extension_has_no_exit_fee():
+    index, bars, rules = inputs()
+    weights = pd.DataFrame(dict(A=[.4], B=[-.4]), index=index[:1])
+    kwargs = dict(allow_short=True, slippage_bps=3, fee_rate=.0005,
+                  participation=1, liquidate_terminal=False)
+    short = replay(bars, weights, {}, rules, index[0], index[2], **kwargs)
+    extended = replay(bars, weights, {}, rules, index[0], index[-1], **kwargs)
+    pd.testing.assert_frame_equal(short['fills'], extended['fills'])
+    assert short['residuals'] == extended['residuals']
+    assert set(short['residuals']) == {'A', 'B'}
+    assert 'final_liquidation' not in set(extended['fills'].reason)
+    assert short['terminal']['equity'] == extended['terminal']['equity']
+    assert short['metrics']['fees'] == extended['metrics']['fees']
+    terminal = replay(bars, weights, {}, rules, index[0], index[-1],
+                      allow_short=True, slippage_bps=3, fee_rate=.0005, participation=1)
+    assert terminal['metrics']['fully_liquidated']
+    assert terminal['metrics']['fees'] > extended['metrics']['fees']
+
+
 def test_missing_prelisting_and_postexit_bars_are_not_synthetic_quotes():
     index, bars, rules = inputs()
     bars['B'].loc[:, :] = float('nan')

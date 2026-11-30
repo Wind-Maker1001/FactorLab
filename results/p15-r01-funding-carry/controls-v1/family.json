@@ -1,0 +1,62 @@
+{
+  "study": "P15-R01",
+  "frozen_utc": "2026-11-30T17:07:40.598456+00:00",
+  "scope": "HISTORICAL_REUSE_NOT_FRESH_OOS",
+  "hypotheses": [
+    "mean:negative_funding_sum_168-CASH",
+    "mean:negative_funding_sum_168-DYNAMIC_EQUAL_WEIGHT",
+    "mean:negative_funding_sum_168-DYNAMIC_INVERSE_VOLATILITY",
+    "mean:beta_neutral_08-CASH",
+    "mean:beta_neutral_08-DYNAMIC_EQUAL_WEIGHT",
+    "mean:beta_neutral_08-DYNAMIC_INVERSE_VOLATILITY",
+    "mean:capacity_100000-CASH",
+    "mean:capacity_100000-DYNAMIC_EQUAL_WEIGHT",
+    "mean:capacity_100000-DYNAMIC_INVERSE_VOLATILITY",
+    "mean:capacity_1000000-CASH",
+    "mean:capacity_1000000-DYNAMIC_EQUAL_WEIGHT",
+    "mean:capacity_1000000-DYNAMIC_INVERSE_VOLATILITY",
+    "mean:beta_neutral_08-negative_funding_sum_168",
+    "mean:capacity_100000-negative_funding_sum_168",
+    "mean:capacity_1000000-negative_funding_sum_168",
+    "intercept:negative_funding_sum_168~DYNAMIC_EQUAL_WEIGHT",
+    "beta:negative_funding_sum_168~DYNAMIC_EQUAL_WEIGHT",
+    "intercept:negative_funding_sum_168~DYNAMIC_INVERSE_VOLATILITY",
+    "beta:negative_funding_sum_168~DYNAMIC_INVERSE_VOLATILITY",
+    "intercept:beta_neutral_08~DYNAMIC_EQUAL_WEIGHT",
+    "beta:beta_neutral_08~DYNAMIC_EQUAL_WEIGHT",
+    "intercept:beta_neutral_08~DYNAMIC_INVERSE_VOLATILITY",
+    "beta:beta_neutral_08~DYNAMIC_INVERSE_VOLATILITY",
+    "intercept:capacity_100000~DYNAMIC_EQUAL_WEIGHT",
+    "beta:capacity_100000~DYNAMIC_EQUAL_WEIGHT",
+    "intercept:capacity_100000~DYNAMIC_INVERSE_VOLATILITY",
+    "beta:capacity_100000~DYNAMIC_INVERSE_VOLATILITY",
+    "intercept:capacity_1000000~DYNAMIC_EQUAL_WEIGHT",
+    "beta:capacity_1000000~DYNAMIC_EQUAL_WEIGHT",
+    "intercept:capacity_1000000~DYNAMIC_INVERSE_VOLATILITY",
+    "beta:capacity_1000000~DYNAMIC_INVERSE_VOLATILITY"
+  ],
+  "family_size": 31,
+  "correction": "Holm across all paired means and regression intercept/beta tests",
+  "inference": {
+    "bootstrap_block_days": 20,
+    "bootstrap_repetitions": 2000,
+    "confidence_level": 0.95,
+    "hac_lags": 20,
+    "min_coverage": 0.8,
+    "min_valid_days": 60,
+    "random_seed": 1404
+  },
+  "capital_usdt": [
+    10000,
+    100000,
+    1000000
+  ],
+  "beta_control": {
+    "method": "beta_neutral",
+    "k": 5,
+    "gross": 0.8,
+    "rebalance_days": 3
+  },
+  "exposure_distinction": "Target estimated beta neutrality is not dollar neutrality or realized account beta neutrality",
+  "interpretation": "Historical observational controls, no causal alpha or promotion claim"
+}

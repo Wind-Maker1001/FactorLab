@@ -4,6 +4,10 @@
 
 Use `tools/research/workflow.py` for a versioned research specification, local input binding, immutable ExperimentTracker evidence, Markdown report, and explicit local replay. No service or network-backed data provider is required.
 
+## Funding-carry prospective observation
+
+[P15-R01](research/p15-r01-funding-carry.md) uses the versioned public-data collector and original shared-account engine. Its isolated daily `run_funding_carry.py tick` binds immutable input vintages, reconstructs a fixed-inception non-liquidating account and its dynamic benchmarks, and evaluates complete UTC days. Candidate consideration requires at least 120 genuinely new days; historical reuse and warmup do not contribute to that count.
+
 ## Research output retention
 
 The shared USD-M research replay and independent historical backtester accept
