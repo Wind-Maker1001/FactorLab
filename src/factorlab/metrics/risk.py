@@ -9,6 +9,34 @@ import numpy as np
 import pandas as pd
 
 
+def compound_nav(returns: np.ndarray) -> np.ndarray:
+    """Compound simple returns in observation order, including the initial 1.0.
+
+    No observations are filtered and returns at or below -1 are retained.
+    """
+    return np.r_[1.0, np.cumprod(1.0 + returns)]
+
+
+def nav_drawdowns(nav: np.ndarray) -> np.ndarray:
+    """Signed drawdowns from the supplied NAV's running peak, without validation."""
+    return nav / np.maximum.accumulate(nav) - 1.0
+
+
+def downside_rms(returns: np.ndarray) -> np.float64:
+    """Unannualized zero-hurdle downside RMS over all supplied observations."""
+    return np.sqrt(np.mean(np.square(np.minimum(returns, 0.0))))
+
+
+def sample_beta(
+    returns: np.ndarray, benchmark: np.ndarray, benchmark_variance: float,
+) -> float:
+    """Sample covariance / supplied sample variance of already paired observations.
+
+    Missingness and zero-variance eligibility belong to the calling convention.
+    """
+    return float(np.cov(returns, benchmark, ddof=1)[0, 1] / benchmark_variance)
+
+
 def _returns(values: Iterable[float]) -> pd.Series:
     series = pd.to_numeric(pd.Series(values, dtype=float), errors="coerce")
     return series.replace([np.inf, -np.inf], np.nan).dropna()
@@ -66,8 +94,7 @@ def sortino_ratio(
         return float("nan")
     daily_risk_free = (1.0 + risk_free_rate) ** (1.0 / periods_per_year) - 1.0
     excess = values - daily_risk_free
-    downside = np.minimum(excess.to_numpy(dtype=float), 0.0)
-    downside_deviation = float(np.sqrt(np.mean(np.square(downside))))
+    downside_deviation = float(downside_rms(excess.to_numpy(dtype=float)))
     if downside_deviation == 0:
         return float("nan")
     return float(excess.mean() / downside_deviation * math.sqrt(periods_per_year))
@@ -142,6 +169,10 @@ __all__ = [
     "annualized_volatility",
     "calmar_ratio",
     "cumulative_return",
+    "compound_nav",
+    "downside_rms",
+    "nav_drawdowns",
+    "sample_beta",
     "drawdown_series",
     "information_ratio",
     "maximum_drawdown",

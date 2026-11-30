@@ -3,9 +3,9 @@ No Qlib or XGBoost runtime dependency. Preserve original float arithmetic.
 """
 import numpy as np
 import pandas as pd
-TICKERS = ['AAPL', 'SNDK', 'BA', 'C', 'JPM', 'GE', 'TQQQ', 'QQQ']
-TARGET = pd.Series(0.04, index=TICKERS)
-TARGET.loc['TQQQ'] = 0.04 / 3
+from . import target_math as math
+TICKERS = list(math.TICKERS)
+TARGET = pd.Series(math.BASE_TARGET.copy(), index=TICKERS)
 
 class Band:
     def __init__(self, adjusted_close, adjusted_volume, adjusted_open=None, *, omit_sndk=False):
@@ -29,31 +29,19 @@ class Band:
         return [s for s in self.close if s != 'SNDK' or not self.omit_sndk]
 
     def targets(self, previous, prices, valid_prices, held):
-        fast = self.ma28.loc[previous].to_numpy()
-        price_values = prices.reindex(TICKERS).to_numpy()
-        qqq_on = valid_prices["QQQ"] and prices["QQQ"] > self.qqq_ma63.at[previous]
-        bandwidth = 0.5 * self.vol.loc[previous].to_numpy()
-        enter = price_values > fast * (1 + bandwidth)
-        stay = (held.reindex(TICKERS).to_numpy() > 0) & (price_values >= fast * (1 - bandwidth))
-        weights = np.where(enter | stay, TARGET.to_numpy(), 0.0)
-        if qqq_on and self.breadth.at[previous] >= 2 / 3:
-            weights *= 1.10
-        if not qqq_on:
-            weights[[TICKERS.index("QQQ"), TICKERS.index("TQQQ")]] = 0.0
-        if self.omit_sndk:
-            weights[TICKERS.index("SNDK")] = 0.0
-        weights[~valid_prices.reindex(TICKERS, fill_value=False).to_numpy(dtype=bool)] = 0.0
+        weights = math.band(prices.reindex(TICKERS).to_numpy(),
+            valid_prices.reindex(TICKERS, fill_value=False).to_numpy(dtype=bool),
+            held.reindex(TICKERS).to_numpy(), self.ma28.loc[previous].to_numpy(),
+            self.vol.loc[previous].to_numpy(), self.qqq_ma63.at[previous],
+            self.breadth.at[previous], TARGET.to_numpy(), self.omit_sndk)
         return pd.Series(weights, index=TARGET.index)
 
 class WeakExit(Band):
     def targets(self, previous, prices, valid_prices, held):
         w = super().targets(previous, prices, valid_prices, held)
         weak = self.breadth.at[previous] < .5 or prices.QQQ <= self.qqq_ma63.at[previous]
-        if weak:
-            cut = ((held.reindex(TICKERS).to_numpy() > 0)
-                   & (prices.reindex(TICKERS).to_numpy() <= self.ma28.loc[previous].to_numpy()))
-            w = pd.Series(np.where(cut, 0.0, w.to_numpy()), index=w.index)
-        return w
+        return pd.Series(math.weak_exit(w.to_numpy(), held.reindex(TICKERS).to_numpy(),
+            prices.reindex(TICKERS).to_numpy(), self.ma28.loc[previous].to_numpy(), weak), index=w.index)
 
 class Scaled(WeakExit):
     def targets(self, previous, prices, valid_prices, held):
@@ -72,9 +60,8 @@ class NativeV69(Scaled):
 
     def targets(self,previous,prices,valid_prices,held):
         w=super().targets(previous,prices,valid_prices,held)
-        cut = ((held.reindex(TICKERS).to_numpy() <= 0)
-               & self.high.loc[previous].to_numpy() & ~self.confirmed.loc[previous].to_numpy())
-        return pd.Series(np.where(cut, 0., w.to_numpy()), index=w.index)
+        return pd.Series(math.confirm_entry(w.to_numpy(), held.reindex(TICKERS).to_numpy(),
+            self.high.loc[previous].to_numpy(), self.confirmed.loc[previous].to_numpy()), index=w.index)
 
 
 # Research-unit order records, not broker requests.

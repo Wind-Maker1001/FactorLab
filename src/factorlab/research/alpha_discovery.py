@@ -4,7 +4,7 @@ import pandas as pd
 
 from factorlab.research.cross_sectional_data import settled_funding
 from factorlab.research.cross_sectional_factors import definitions, factors
-from factorlab.research.cross_sectional_portfolios import construct_targets
+from factorlab.portfolio.construction import construct_targets
 
 
 def mechanism_scores(panel, eligible):

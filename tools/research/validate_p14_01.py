@@ -26,6 +26,7 @@ def main():
     def differential(close, opening, volume, sp, **kwargs):
         nonlocal compared
         kwargs.pop('account_backend', None)
+        kwargs.pop('indicator_backend', None)
         reference, native = {}, {}
         expected = original(close, opening, volume, sp, **kwargs,
                             indicator_backend='reference', account_backend='python', trace=reference)
