@@ -24,7 +24,7 @@ def test_registered_cpu_bundle_replays_distinct_cost_paths(tmp_path, monkeypatch
             portfolio=dict(initial_capital_usdt=10000, reserve_trigger_initial_capital_fraction=.1,
                            reserve_restore_initial_capital_fraction=.2)),
         replays=[dict(id=name, target_key='a', window=[index[0].isoformat(),
-            (index[-1]+pd.Timedelta(hours=1)).isoformat()], case=case)
+            (index[-1]+pd.Timedelta(hours=1)).isoformat()], case=case, capture_details=name == 'base')
             for name, case in [('base', base), ('cost', dict(base, fee_multiplier=2))]])
     (tmp_path/'definition.json').write_text(json.dumps(definition))
     def serial(tasks, workers):
@@ -39,6 +39,11 @@ def test_registered_cpu_bundle_replays_distinct_cost_paths(tmp_path, monkeypatch
     result = json.loads((output/'cross-sectional-replays.json').read_text())
     assert [row['id'] for row in result['paths']] == ['base', 'cost']
     assert result['paths'][1]['summary']['fees'] > result['paths'][0]['summary']['fees']
+    daily = pd.read_csv(output/'captures/0/daily.csv')
+    fills = pd.read_csv(output/'captures/0/fills.csv')
+    assert daily.iloc[-1].funding < 0
+    assert len(fills) >= 2
+    assert not (output/'captures/1').exists()
     from factorlab.research.cross_sectional_registered import run_registered
     with pytest.raises(ValueError, match='CPU-only'):
         run_registered(tmp_path/'definition.json', data, output, device='gpu', commit='a'*40)
