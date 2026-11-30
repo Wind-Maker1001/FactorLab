@@ -167,3 +167,21 @@ NumPy 2.3.4, Pandas 2.3.3 and Windows 11. The baseline executed an export of
 field records the worktree HEAD (`345dde2`) for both, not the current source state.
 The optimized Tier-2 kernel is unchanged and its complete-study timing remains the
 shared-host observation reported above.
+
+## Runtime migration rejection regression
+
+Extracting `strategies.target_math` adds that module to the V69/V179/V182 compute
+closures. P11-04 qualification correctly rejects this unqualified current candidate
+at the closure gate, before checking exact historical source pairs. The installed
+runtime test now asserts the exact added module, no removed modules and its source
+identity before requiring the closure rejection. The external-package case retains
+its unchanged-closure and exact-source-pair rejection. Fixed historical endpoints
+still qualify positively with the same generated package; package identity,
+economic upgrade rejection and deployment binding checks remain exercised.
+Migration conditions, qualification hashes and allowlists are unchanged.
+
+Before repair, the five real-package scenarios reproduced three failures and two
+passes. After repair, the complete runtime migration suite plus P11-01 runtime and
+review-fix admission, P11-04 admission, deployment, package-failure and signal-package
+regressions passed **231 tests on Python 3.13** (708.07 seconds) and **231 tests on
+Python 3.14** (718.04 seconds).
