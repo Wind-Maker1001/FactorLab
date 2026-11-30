@@ -236,6 +236,39 @@ def audit_population(output, *, configs, settings, inputs, generators, backend='
             'results': reports}
 
 
+def evaluate_prices(prices, config, *, backend, batch_size):
+    """Evaluate one frozen batch with the existing grid and matched controls."""
+    result = simulate(prices, config, backend=backend, trace=True,
+                      batch_size=batch_size, collect_fills=False)
+    return (reduce_paths(result, prices, config), passive_paths(prices, config),
+            passive_paths(prices, config, endowed=True))
+
+
+def run_scan(output, *, configs, price_batches, paths, batch_size, backend='cpu'):
+    """Evaluate explicit candidates on shared frozen historical or simulated paths."""
+    output = Path(output)
+    keys = ['cash', *[name for key, _ in configs for name in (key, key + '-hold', key + '-endowed')]]
+    if 'baseline' not in dict(configs) or len(keys) != len(set(keys)):
+        raise ValueError('a baseline and non-colliding candidate/control IDs are required')
+    arrays = {key: np.lib.format.open_memmap(output / f'{key}.npy', mode='w+',
+              dtype='float64', shape=(paths, len(METRICS))) for key in keys}
+    arrays['cash'][:] = 0
+    for begin, prices in price_batches:
+        for key, config in configs:
+            values = evaluate_prices(prices, config, backend=backend, batch_size=batch_size)
+            for name, value in zip((key, key + '-hold', key + '-endowed'), values):
+                arrays[name][begin:begin + len(prices)] = value
+    for array in arrays.values():
+        array.flush()
+    baseline = arrays['baseline']
+    return dict(metrics=list(METRICS), paths=paths,
+        summaries={key: summarize(array) for key, array in arrays.items()},
+        paired_vs_baseline={key: paired(arrays[key], baseline) for key, _ in configs},
+        paired_vs_controls={key: {control: paired(arrays[key], arrays[other])
+            for control, other in (('cash', 'cash'), ('hold', key + '-hold'),
+                                   ('endowed', key + '-endowed'))} for key, _ in configs})
+
+
 def run_cell(output, *, configs, model, stage, replicate, settings, inputs, generator,
              backend='cuda'):
     """A price batch is frozen once, then evaluated by every candidate and comparator."""
@@ -243,37 +276,20 @@ def run_cell(output, *, configs, model, stage, replicate, settings, inputs, gene
     directory.mkdir(parents=True, exist_ok=False)
     n = settings[stage]['paths']
     seed = stream_seed(settings, stage, model, replicate)
-    keys = ['cash', *[name for key, _ in configs for name in (key, key + '-hold', key + '-endowed')]]
-    arrays = {key: np.lib.format.open_memmap(directory / f'{key}.npy', mode='w+',
-              dtype='float64', shape=(n, len(METRICS))) for key in keys}
-    arrays['cash'][:] = 0
     started = perf_counter()
-    try:
+    price_batches = ((begin, freeze_prices(raw))
         for begin, raw, _ in batches(model, inputs, generator, seed=seed, begin=0, end=n,
             batch_size=settings['batch_size'], steps=settings['steps'],
-            block_size=settings['bootstrap_block_size']):
-            prices = freeze_prices(raw)
-            for key, config in configs:
-                result = simulate(prices, config, backend=backend, trace=True,
-                                  batch_size=settings['batch_size'], collect_fills=False)
-                arrays[key][begin:begin + len(prices)] = reduce_paths(result, prices, config)
-                arrays[key + '-hold'][begin:begin + len(prices)] = passive_paths(prices, config)
-                arrays[key + '-endowed'][begin:begin + len(prices)] = passive_paths(prices, config, endowed=True)
+            block_size=settings['bootstrap_block_size']))
+    try:
+        summary = run_scan(directory, configs=configs, price_batches=price_batches,
+                           paths=n, batch_size=settings['batch_size'], backend=backend)
     except Exception as exc:
         write_json(directory / 'status.json', {'status': 'FAILED', 'error': str(exc),
                    'model': model, 'stage': stage, 'replicate': replicate, 'seed': seed})
         raise
-    for array in arrays.values():
-        array.flush()
-    summaries = {key: summarize(array) for key, array in arrays.items()}
-    baseline = arrays['baseline']
     result = {'status': 'COMPLETE', 'model': model, 'stage': stage, 'replicate': replicate,
-              'seed': seed, 'batch_size': settings['batch_size'], 'paths': n,
-              'seconds': perf_counter() - started, 'metrics': list(METRICS),
-              'summaries': summaries,
-              'paired_vs_baseline': {key: paired(arrays[key], baseline) for key, _ in configs},
-              'paired_vs_controls': {key: {control: paired(arrays[key], arrays[other])
-                  for control, other in (('cash', 'cash'), ('hold', key + '-hold'),
-                                         ('endowed', key + '-endowed'))} for key, _ in configs}}
+              'seed': seed, 'batch_size': settings['batch_size'],
+              'seconds': perf_counter() - started, **summary}
     write_json(directory / 'status.json', result)
     return result

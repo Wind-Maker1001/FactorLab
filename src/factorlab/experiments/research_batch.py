@@ -62,7 +62,8 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.compute import ComputeConfig
     from factorlab.experiments.mc_colab_benchmark import make_inputs, point_statistics
     from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, MonteCarloRunner
-    params = task['parameters']
+    from factorlab.experiments.research_workloads import execution_parameters
+    params = execution_parameters(task)
     started = monotonic()
     if task['entry'] == 'multi_mechanism':
         definition_path = input_path(input_root, task['inputs']['definition'])
@@ -91,7 +92,7 @@ def execute_task(task, device, output, input_root, commit):
             report = run_study(definition_path, data_path, output, commit)
     elif task['entry'] in ('gbm', 'bootstrap'):
         cell = dict(model='gbm' if task['entry'] == 'gbm' else 'moving_block_bootstrap',
-                    assets=params.get('assets', 1))
+                    assets=params['assets'])
         inputs = make_inputs(cell)
         if 'returns' in task['inputs']:
             with np.load(input_path(input_root, task['inputs']['returns']), allow_pickle=False) as data:
@@ -99,23 +100,30 @@ def execute_task(task, device, output, input_root, commit):
                 dates = data['timestamps']
                 inputs = MonteCarloInput(weights=np.full(cell['assets'], 1/cell['assets']),
                     historical_returns=history, timestamps=dates, available_at=dates, as_of=str(dates[-1]))
-        config = MonteCarloConfig(model=cell['model'], n_paths=params.get('paths', 100000),
-            n_steps=params.get('steps', 252), batch_size=params.get('batch_size', 1024),
-            seed=params.get('seed', 1729), compute=ComputeConfig(device=device,
+        config = MonteCarloConfig(model=cell['model'], n_paths=params['paths'],
+            n_steps=params['steps'], batch_size=params['batch_size'],
+            seed=params['seed'], compute=ComputeConfig(device=device,
                 gpu_memory_limit_mb=task['gpu_memory_limit_mb'] if device == 'gpu' else None))
         result = MonteCarloRunner(config).run(inputs)
         np.savez_compressed(output/'samples.npz', terminal_values=result.terminal_values,
                             maximum_drawdowns=result.maximum_drawdowns)
         report = dict(entry=task['entry'], metrics=point_statistics(result), engine=result.metadata)
+    elif task['entry'] == 'grid_scan':
+        if device != 'cpu':
+            raise ValueError('Frozen-path parameter scans are CPU-only')
+        from factorlab.experiments.grid_batch import run_scan
+        report = run_scan(input_path(input_root, task['inputs']['definition']),
+            input_path(input_root, task['inputs']['data']), output,
+            batch_size=params['batch_size'])
     elif task['entry'] == 'static_grid':
         from factorlab.experiments.grid_batch import batches, configuration
         from factorlab.research.grid_simulation import BatchGridResult, COLUMNS, simulate
         definition, config = configuration(input_path(input_root, task['inputs']['definition']))
-        size, batch_size = params.get('paths', 100000), params.get('batch_size', 4096)
+        size, batch_size = params['paths'], params['batch_size']
         terminal = np.lib.format.open_memmap(output/'terminal.npy', mode='w+', dtype=np.float64,
                                              shape=(size, len(COLUMNS)))
         parts = []
-        for begin, prices in batches(definition, size, batch_size, params.get('seed', 1729)):
+        for begin, prices in batches(definition, size, batch_size, params['seed']):
             result = simulate(prices, config, backend='cuda' if device == 'gpu' else 'cpu', batch_size=batch_size)
             terminal[begin:begin+len(prices)] = result.terminal
             terminal.flush()

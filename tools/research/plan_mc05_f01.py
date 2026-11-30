@@ -7,10 +7,13 @@ from time import perf_counter
 
 import numpy as np
 
-from factorlab.experiments.grid_paper import D
 from factorlab.experiments.mc_grid_tail_convergence import account_metrics, write
-from factorlab.strategies.grid import GridConfig
-from factorlab.strategies.grid_execution import GridRules
+
+
+if __package__:
+    from .run_mc_grid_tail_convergence import definition_grid
+else:
+    from run_mc_grid_tail_convergence import definition_grid
 
 
 def main():
@@ -19,8 +22,7 @@ def main():
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
     definition = json.loads(Path(args.definition).read_text())
-    config = GridConfig(**definition['grid'])
-    rules = GridRules(**{k: D(v) for k, v in definition['rules'].items()})
+    config, rules = definition_grid(definition)
     rows = []
     started = perf_counter()
     with tempfile.TemporaryDirectory(prefix='mc05-f01-planning-') as temporary:
