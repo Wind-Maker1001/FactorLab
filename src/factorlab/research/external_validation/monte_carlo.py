@@ -1094,6 +1094,15 @@ def _worker_simulate_chunk(task: dict[str, Any]) -> list[dict[str, dict[str, flo
     return chunk_out
 
 
+def prepare_tier2_calibration(calib: dict[str, Any], *, block_size: int = 20) -> dict[str, Any]:
+    """Fit the existing joint model and bind its historical strategy warmup."""
+    return dict(
+        params=_fit_joint_model_params(calib, block_size=block_size),
+        **{key: calib[key] for key in ("warmup_close", "warmup_open", "warmup_vol", "warmup_sp", "include_sndk")},
+        vol_medians=np.array([float(calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64),
+    )
+
+
 def run_tier2_dynamic_strategy_mc(
     config: ExternalValidationConfig,
     calib_by_window: dict[str, dict[str, Any]],
@@ -1108,14 +1117,8 @@ def run_tier2_dynamic_strategy_mc(
 
     from .tier2_parallel import Tier2StudyPool
 
-    calibrations = {
-        name: dict(
-            params=_fit_joint_model_params(calib, block_size=mc_cfg.block_size),
-            **{key: calib[key] for key in ("warmup_close", "warmup_open", "warmup_vol", "warmup_sp", "include_sndk")},
-            vol_medians=np.array([float(calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64),
-        )
-        for name, calib in calib_by_window.items()
-    }
+    calibrations = {name: prepare_tier2_calibration(calib, block_size=mc_cfg.block_size)
+                    for name, calib in calib_by_window.items()}
 
     max_workers = max(1, min(mc_cfg.max_workers, os.cpu_count() or 4))
 

@@ -2,7 +2,50 @@
 
 `NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED`
 
-Use `tools/research/workflow.py` for a versioned research specification, local input binding, immutable ExperimentTracker evidence, Markdown report, and explicit local replay. No service or network-backed data provider is required.
+Use `factorlab-research` for registered research submission, resource admission,
+isolated execution and result bundles. Its existing version-1 manifest remains the
+submission contract; financial definitions remain separate pinned inputs.
+`tools/research/workflow.py` retains the daily-research specification, local binding,
+report and explicit replay protocol. Both use the same immutable ExperimentTracker
+and shared start/terminal lifecycle implementation.
+
+## Registered research consumers
+
+| Entry | Financial implementation | Portable inputs |
+|---|---|---|
+| `factor_research` | Existing cross-sectional factor study; qualify/freeze/universe/factors stages | Definition plus collector manifest and explicitly named panel files |
+| `alpha_discovery` | Frozen Alpha freeze/screen/test/account/export stages | Config or frozen study artifacts, plus explicitly bound main/terminal data |
+| `strategy_replay` | Native V69/V179/V182 providers and independent backtester | Definition and numeric MarketPanel NPZ |
+| `tier2_mc` | Existing historical calibration and persistent Tier2StudyPool | Definition and numeric MarketPanel NPZ |
+| `multi_mechanism` / `cross_sectional_replay` | Fixed-target shared-account replay | Existing frozen definition and NPZ |
+| `grid_scan` | Existing frozen-path paired parameter scan | Existing scan definition and NPY |
+
+The original six entry names and their numerical backends remain supported. New
+historical consumers are CPU-only; placement is not permission to change a
+financial implementation. Strategy replay retains summary/standard/full. Factor,
+Alpha stage and Tier-2 adapters retain their existing compact study evidence;
+unsupported retention requests are rejected.
+
+```sh
+factorlab-research validate --manifest inputs/manifest.json
+factorlab-research plan --manifest inputs/manifest.json
+factorlab-research local --manifest inputs/manifest.json --output new-results
+```
+
+Each submitted task has start and terminal records under `new-results/tracker`,
+including not-started budget outcomes and failed/timed-out workers. The parent
+records the actual worker environment when available. A financial report remains
+in its task result directory and is hash-bound by the terminal record. Saved
+reproduction commands allocate a fresh batch result directory. Completion does
+not promote a candidate or make unrelated research protocols comparable.
+
+Collector directory bindings are marker files, not directory uploads: `data`
+points to `qualification_manifest.json`; `data_*` inputs name every consumed
+bar/funding/rules file. Alpha `study` points to the frozen `contract.json`;
+`study_*` artifacts are copied into the new task result directory. Original study
+files are not modified. Manifest containment and file-format restrictions apply
+to every declared input. Old one-off study tooling is reproducible at its frozen
+Git commit, not maintained as a second orchestration implementation.
 
 ## Research output retention
 
