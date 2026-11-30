@@ -675,27 +675,9 @@ def _row_quantile(values: np.ndarray, q: float) -> np.ndarray:
     return result
 
 
-def _simulate_paired_path_strategies(
-    close: np.ndarray,
-    opening: np.ndarray,
-    volume: np.ndarray,
-    sp: np.ndarray,
-    *,
-    warmup_days: int,
-    omit_sndk: bool,
-    fee_rate: float = 0.001,
-    slippage_bps: float = 0.0,
-    volume_cap_ratio: float = 0.001,
-    initial_capital: float = 300_000.0,
-) -> dict[str, dict[str, float]]:
-    """Run full dynamic V69, V179, and V182 on ONE shared simulated path (paired comparison)."""
+def _reference_path_indicators(close, sp, eligible, row_quantile):
     n_days, n_assets = close.shape
-    # Ticker indices: 0:AAPL, 1:SNDK, 2:BA, 3:C, 4:JPM, 5:GE, 6:TQQQ, 7:QQQ
-    idx_sndk, idx_tqqq, idx_qqq = 1, 6, 7
-    base_target = np.array([0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04 / 3.0, 0.04], dtype=np.float64)
-    eligible = [i for i in range(n_assets) if (i != idx_sndk or not omit_sndk)]
-    stock_idx = [0, 1, 2, 3, 4, 5]
-
+    idx_qqq = 7
     # Precompute all strictly causal daily indicators ONCE for the shared path
     df_c = pd.DataFrame(close)
     df_sp = pd.Series(sp)
@@ -748,11 +730,73 @@ def _simulate_paired_path_strategies(
     down_jump = (down_sq.rolling(10).mean() / down_sq.rolling(63).mean().replace(0.0, np.nan)).pow(0.5).to_numpy(dtype=np.float64)
     semidev63 = down_sq.rolling(63).mean().pow(0.5).to_numpy(dtype=np.float64)
 
+    return {'ma28': ma28, 'qqq_ma63': qqq_ma63, 'vol21': vol21, 'breadth': breadth, 'breadth_diff10': breadth_diff10, 'high': high, 'confirmed': confirmed, 'sp_fast63': sp_fast63, 'sp_slow126': sp_slow126, 'sp_long200': sp_long200, 'sp_dd': sp_dd, 'sp_trend': sp_trend, 'residual_np': residual_np, 'risk42': risk42, 'rel10': rel10, 'score42': score42, 'dd42': dd42, 'down_jump': down_jump, 'semidev63': semidev63}
+
+
+def _simulate_paired_path_strategies(
+    close: np.ndarray,
+    opening: np.ndarray,
+    volume: np.ndarray,
+    sp: np.ndarray,
+    *,
+    warmup_days: int,
+    omit_sndk: bool,
+    fee_rate: float = 0.001,
+    slippage_bps: float = 0.0,
+    volume_cap_ratio: float = 0.001,
+    initial_capital: float = 300_000.0,
+    indicator_backend: str = "array",
+    account_backend: str = "python",
+    trace: dict | None = None,
+) -> dict[str, dict[str, float]]:
+    """Run full dynamic V69, V179, and V182 on ONE shared simulated path (paired comparison)."""
+    if indicator_backend not in ("reference", "array"):
+        raise ValueError(f"Unknown Tier-2 indicator backend: {indicator_backend}")
+    if account_backend not in ("python", "native"):
+        raise ValueError(f"Unknown Tier-2 account backend: {account_backend}")
+    n_days, n_assets = close.shape
+    # Ticker indices: 0:AAPL, 1:SNDK, 2:BA, 3:C, 4:JPM, 5:GE, 6:TQQQ, 7:QQQ
+    idx_sndk, idx_tqqq, idx_qqq = 1, 6, 7
+    base_target = np.array([0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04 / 3.0, 0.04], dtype=np.float64)
+    eligible = [i for i in range(n_assets) if (i != idx_sndk or not omit_sndk)]
+    stock_idx = [0, 1, 2, 3, 4, 5]
+
+    from .tier2_indicators import prepare
+    builder = _reference_path_indicators if indicator_backend == "reference" else prepare
+    indicators = builder(close, sp, eligible, _row_quantile)
+    ma28 = indicators["ma28"]
+    qqq_ma63 = indicators["qqq_ma63"]
+    vol21 = indicators["vol21"]
+    breadth = indicators["breadth"]
+    breadth_diff10 = indicators["breadth_diff10"]
+    high = indicators["high"]
+    confirmed = indicators["confirmed"]
+    sp_fast63 = indicators["sp_fast63"]
+    sp_slow126 = indicators["sp_slow126"]
+    sp_long200 = indicators["sp_long200"]
+    sp_dd = indicators["sp_dd"]
+    sp_trend = indicators["sp_trend"]
+    residual_np = indicators["residual_np"]
+    risk42 = indicators["risk42"]
+    rel10 = indicators["rel10"]
+    score42 = indicators["score42"]
+    dd42 = indicators["dd42"]
+    down_jump = indicators["down_jump"]
+    semidev63 = indicators["semidev63"]
+
     # Weekly rebalance schedule: every 5 trading days starting at warmup_days
     rebal_days = list(range(warmup_days, n_days, 5))
     rebal_set = set(rebal_days)
     signal_days = [d - 1 for d in rebal_days]
     forecast = _fast_ridge_residual_forecast(close, residual_np, score42, risk42, breadth, sp, eligible, signal_days)
+
+    if account_backend == "native":
+        from .tier2_native import simulate
+        return simulate(close, opening, volume, sp, indicators, forecast,
+                        warmup_days=warmup_days, omit_sndk=omit_sndk,
+                        fee_rate=fee_rate, slippage_bps=slippage_bps,
+                        volume_cap_ratio=volume_cap_ratio, initial_capital=initial_capital,
+                        trace=trace)
 
     def _compute_targets(version: str, prev: int, prices: np.ndarray, valid: np.ndarray, held: np.ndarray) -> np.ndarray:
         # 1. V69 base
@@ -890,7 +934,13 @@ def _simulate_paired_path_strategies(
         total_fills = 0
         exp_sum = 0.0
         eval_days = n_days - warmup_days
+        if trace is not None:
+            trace[version] = np.empty((eval_days, 38))
         for t in range(warmup_days, n_days):
+            if trace is not None:
+                trace_weights = np.zeros(n_assets)
+                trace_qty = np.zeros(n_assets)
+                trace_fees = np.zeros(n_assets)
             if t in rebal_set:
                 prev = t - 1
                 px_prev = close[prev]
@@ -898,6 +948,8 @@ def _simulate_paired_path_strategies(
                 valid = np.isfinite(px_prev) & (px_prev > 0.0)
                 tradable = valid & np.isfinite(vol_prev) & (vol_prev >= 0.0)
                 w = _compute_targets(version, prev, px_prev, valid, held)
+                if trace is not None:
+                    trace_weights = w.copy()
                 h_val = np.where(tradable, held * px_prev, 0.0)
                 nav_prev = float(cash + h_val.sum())
                 sells, buys = [], []
@@ -927,6 +979,8 @@ def _simulate_paired_path_strategies(
                         continue
                     tv = qty * px_ex
                     fee = tv * fee_rate
+                    if trace is not None:
+                        trace_qty[s], trace_fees[s] = -qty, fee
                     held[s] -= qty
                     if abs(held[s]) < 1e-12:
                         held[s] = 0.0
@@ -943,6 +997,8 @@ def _simulate_paired_path_strategies(
                         continue
                     tv = qty * px_ex
                     fee = tv * fee_rate
+                    if trace is not None:
+                        trace_qty[s], trace_fees[s] = qty, fee
                     held[s] += qty
                     cash -= tv + fee
                     total_fees += fee
@@ -957,6 +1013,10 @@ def _simulate_paired_path_strategies(
             if dd_t > max_dd:
                 max_dd = dd_t
             exp_sum += val_t / nav_t if nav_t > 0.0 else 0.0
+            if trace is not None:
+                trace[version][t - warmup_days] = np.r_[
+                    cash, nav_t, dd_t, val_t / nav_t if nav_t > 0.0 else 0.0,
+                    total_fees, total_fills, held, trace_qty, trace_fees, trace_weights]
 
         out_metrics[version] = {
             "terminal_nav": float(nav_t),
@@ -989,6 +1049,10 @@ def _worker_simulate_chunk(task: dict[str, Any]) -> list[dict[str, dict[str, flo
     w_len = warmup_close.shape[0]
     eq_indices = [i for i in range(8) if (i != 1 or include_sndk)]
 
+    from .tier2_native import resolve_accounts
+    account_backend = task.get("account_backend")
+    if account_backend is None:
+        account_backend = "native" if resolve_accounts().backend == "tier2-zig" else "python"
     chunk_out = []
     for pid in path_ids:
         ret, gaps, vrat = generate_joint_path(model, params, n_steps=horizon, seed=seed, path_id=int(pid))
@@ -1020,6 +1084,8 @@ def _worker_simulate_chunk(task: dict[str, Any]) -> list[dict[str, dict[str, flo
             sp,
             warmup_days=w_len,
             omit_sndk=not include_sndk,
+            account_backend=account_backend,
+            indicator_backend=task.get("indicator_backend", "array"),
             fee_rate=fee_rate,
             slippage_bps=slippage_bps,
             volume_cap_ratio=volume_cap_ratio,
