@@ -17,6 +17,8 @@ def run_registered(definition_path, data_path, output, *, device, commit, worker
     NPZ uses the existing multi-mechanism panel schema plus nanosecond
     ``target_timestamps`` and ``targets_<key>`` arrays. JSON ``replays`` supplies
     unique IDs, alphanumeric target keys, half-open windows and execution cases.
+    Optional boolean ``capture_details`` retains account ledgers under the path's
+    ordinal in ``captures/``; caller-supplied IDs never determine capture paths.
     This entry executes specified paths; it does not select or promote candidates.
     """
     if output_level not in (None, 'summary', 'standard', 'full'):
@@ -49,14 +51,22 @@ def run_registered(definition_path, data_path, output, *, device, commit, worker
             if values.shape != (len(index), len(definition['symbols'])):
                 raise ValueError('Target shape differs from registered input axes')
             np.save(target_root/(key+'.npy'), values, allow_pickle=False)
-    tasks = [dict(input_root=str((output/'replay-inputs').resolve()),
-                  target_root=str(target_root.resolve()), target_key=row['target_key'],
-                  window=row['window'], case=row['case'], id=row['id']) for row in paths]
-    if output_level is not None:
-        for i, task in enumerate(tasks):
+    tasks = []
+    for index, row in enumerate(paths):
+        capture = row.get('capture_details', False)
+        if type(capture) is not bool:
+            raise ValueError('capture_details must be boolean')
+        task = dict(input_root=str((output/'replay-inputs').resolve()),
+                    target_root=str(target_root.resolve()), target_key=row['target_key'],
+                    window=row['window'], case=row['case'], id=row['id'])
+        if output_level is None:
+            if capture:
+                task['capture'] = str((output/'captures'/str(index)).resolve())
+        else:
             task['output_level'] = output_level
             if output_level != 'summary':
-                task['capture'] = str((output/'captures'/f'path-{i}').resolve())
+                task['capture'] = str((output/'captures'/f'path-{index}').resolve())
+        tasks.append(task)
     outcomes = {}
     for task, outcome in bounded_results(tasks, workers):
         outcomes[task['id']] = outcome
