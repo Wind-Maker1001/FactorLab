@@ -74,6 +74,8 @@ def validate_manifest(manifest, root=None):
         ids.add(name.casefold())
         if task['entry'] not in ENTRIES or task['device'] not in DEVICES:
             raise ValueError('Unregistered research entry or placement')
+        if task['entry'] == 'grid_scan' and task['device'] not in {'cpu', 'auto'}:
+            raise ValueError('Frozen-path parameter scans are CPU-only')
         if task['device'] == 'colab' and budget <= 0:
             raise ValueError('Colab requires a positive CU budget')
         positive(task['memory_budget_mb'], 'host memory budget', True)

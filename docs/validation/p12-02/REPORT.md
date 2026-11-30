@@ -28,7 +28,7 @@ No historical entry was deleted or moved solely to reduce a directory count. Exi
 - MC-01/03/R14 baseline input setup: three implementations → one in the existing `run_grid_monte_carlo` tool. MC05 grid/rules setup: four → one, frozen receipt verification: two → one in the existing convergence tool. The seven affected CLI files remain executable; the three input-setup families shrink from nine independent implementations to three.
 - `grid_scan` joins the existing manifest whitelist, workload admission and isolated worker. It does not add a scheduler or an alternate execution engine. Configuration/API usage: [frozen-path parameter scans](../../research/frozen-path-parameter-scans.md).
 
-Production Python change: `src/` **+323 / -562 = -239 lines**; `tools/` **+78 / -62 = +16 lines**; combined **223 lines removed net**. Tests, synthetic golden data, example configurations and this evidence are separate additions, not counted as production-code reduction.
+Production Python change: `src/` **+325 / -562 = -237 lines**; `tools/` **+78 / -62 = +16 lines**; combined **221 lines removed net**. Tests, synthetic golden data, example configurations and this evidence are separate additions, not counted as production-code reduction.
 
 Physical Python files remain **61 experiments / 132 tools/research**. The reference file-count goals (<30 experiments, half as many tool scripts) are not reached. Preserving effective old paths and distinct financial protocols takes precedence over renaming/moving files or hiding thin wrappers from the count. The 9→3 figure describes only the three consolidated input-setup families, not the entire tools directory.
 

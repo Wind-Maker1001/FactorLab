@@ -67,6 +67,9 @@ def test_scan_refuses_accelerators_and_insufficient_memory(tmp_path):
     admitted = admission_task(task, tmp_path)
     for device in ('local_gpu', 'colab'):
         with pytest.raises(ValueError, match='CPU-only'):
+            validate_manifest(dict(schema_version=1, commit='0' * 40,
+                timeout_seconds=120, budget_cu=1, tasks=[dict(task, device=device)]), tmp_path)
+        with pytest.raises(ValueError, match='CPU-only'):
             select_task(dict(admitted, device=device), {'host_available_bytes': 2**32, 'gpus': []})
     with pytest.raises(RuntimeError, match='memory'):
         select_task(dict(admitted, memory_budget_mb=1), {'host_available_bytes': 2**32, 'gpus': []})
