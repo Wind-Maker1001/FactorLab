@@ -9,7 +9,8 @@ from factorlab.experiments.research_batch import execute_task
 from factorlab.research.cross_sectional_parallel import replay_task
 
 
-def test_registered_cpu_bundle_replays_distinct_cost_paths(tmp_path, monkeypatch):
+@pytest.mark.parametrize('level', [None, 'summary', 'standard', 'full'])
+def test_registered_cpu_bundle_replays_distinct_cost_paths(tmp_path, monkeypatch, level):
     index = pd.date_range('2024-01-01', periods=6, freq='h', tz='UTC')
     data = tmp_path/'panel.npz'
     bars = np.column_stack([np.full(6, 100.)]*4+[np.full(6, 10000.)])
@@ -33,12 +34,26 @@ def test_registered_cpu_bundle_replays_distinct_cost_paths(tmp_path, monkeypatch
     monkeypatch.setattr('factorlab.research.cross_sectional_registered.bounded_results', serial)
     task = dict(entry='multi_mechanism', parameters=dict(stage='cross_sectional_replay', workers=1),
                 inputs=dict(definition='definition.json', data='panel.npz'))
+    if level is not None:
+        task['parameters']['output_level'] = level
     output = tmp_path/'output'
     output.mkdir()
     execute_task(task, 'cpu', output, tmp_path, 'a'*40)
     result = json.loads((output/'cross-sectional-replays.json').read_text())
     assert [row['id'] for row in result['paths']] == ['base', 'cost']
     assert result['paths'][1]['summary']['fees'] > result['paths'][0]['summary']['fees']
+    effective = level or 'summary'
+    assert all(row['output_policy']['level'] == effective for row in result['paths'])
+    assert all(row['research_summary']['trades'] > 0 for row in result['paths'])
+    if effective == 'summary':
+        assert not (output/'captures').exists()
+    else:
+        capture = output/'captures'/'path-0'
+        assert (capture/'daily.csv').exists()
+        assert (capture/'fills.csv').exists()
+        assert (capture/'audit.json').exists() == (effective == 'full')
+        assert (capture/'targets.parquet').exists() == (effective == 'full')
+        assert json.loads((capture/'output-policy.json').read_text())['complete_audit'] == (effective == 'full')
     from factorlab.research.cross_sectional_registered import run_registered
     with pytest.raises(ValueError, match='CPU-only'):
         run_registered(tmp_path/'definition.json', data, output, device='gpu', commit='a'*40)

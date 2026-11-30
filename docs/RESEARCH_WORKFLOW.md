@@ -4,6 +4,53 @@
 
 Use `tools/research/workflow.py` for a versioned research specification, local input binding, immutable ExperimentTracker evidence, Markdown report, and explicit local replay. No service or network-backed data provider is required.
 
+## Research output retention
+
+The shared USD-M research replay and independent historical backtester accept
+`output_level="summary"`, `"standard"`, or `"full"`. Omitting it retains the existing
+public output. In particular, legacy `capture_details=False` still retains fills,
+audit events, and daily accounting; it is not the new summary mode. Choose either
+that flag or an explicit output level, not both.
+
+| Consumer | Required retention | Evidence |
+|---|---|---|
+| Cross-sectional validation ranking and parameter screening | Summary | Terminal account, exact risk statistics, costs, counts, exposure, turnover, attribution and failure state |
+| NAV analysis and ordinary execution research | Standard | Daily NAV and order/fill history, plus key account risk events where applicable |
+| Financial replay acceptance, target-weight reports and execution audit | Full | Existing complete decision, execution and account evidence |
+| Registered frozen-path `grid_scan` | Existing compact per-path metrics | Exact metric vectors and paired statistics; not an execution audit |
+
+Summary removes reporting histories, not financial calculations. Execution still
+uses current cash/positions, policy account views, pending orders and confirmed
+broker events. Observers continue to receive their account views even when those
+views are not retained. Counts and execution identities do not depend on retained
+list lengths. Exact quantiles/CVaR and calendar-sensitive inference retain the
+necessary numerical observations; they are not approximated.
+
+Explicit results carry an `output_policy` descriptor. Summary is research evidence,
+not a substitute for a full replay or a complete audit. `save_replay` rejects
+compact account results. Existing full-evidence workflow commands below do not
+change their acceptance contract. Cross-sectional screening preserves the existing
+input bindings and candidate identities and records its summary policy in the
+checkpoint contract.
+
+In a `factorlab-research` manifest, the registered shared-account consumer uses
+`entry="multi_mechanism"` with
+`parameters={"stage":"cross_sectional_replay","workers":1,"output_level":"summary"}`.
+Standard/full additionally persist their captured tables under numbered `captures`
+paths; the per-path report binds each capture to its registered replay identity.
+Other multi-mechanism stages retain their existing full contracts. Registered
+`grid_scan` accepts explicit summary only; it rejects standard/full because its
+existing compact vectors cannot provide those histories.
+
+For account summaries, turnover is executed notional divided by initial capital;
+maximum drawdown includes initial capital as the initial NAV peak. Risk statistics
+use the existing crypto daily 365-day convention over eligible investable returns,
+with the default/valuation boundary retained separately. Historical replay keeps
+its existing benchmark and annualization conventions.
+
+See [the retention measurements](validation/p14-02/REPORT.md) for workload-specific
+memory, allocation, time, disk and financial-equivalence results.
+
 ## Run a complete local example
 
 From the checkout, with the existing research dependencies installed:
