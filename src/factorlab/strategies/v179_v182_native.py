@@ -137,8 +137,8 @@ class NativeV100(NativeV69):
         rising = market > self.market_slow.at[t]
         weak = breadth < 0.5 and market <= self.market_fast.at[t]
         score = self.score.loc[t]
-        active_score = score.where(w.gt(0)).dropna()
         if rule == 'residual_bonus':
+            active_score = score.where(w.gt(0)).dropna()
             leaders = active_score.loc[active_score.gt(0)].nlargest(2).index
             w = w.mask(score.lt(0), 0.92 * w)
             w.loc[leaders] *= 1.10
@@ -190,6 +190,7 @@ class NativeV100(NativeV69):
             w = w.mask(cut, 0.88 * w)
         elif rule == 'dual_strength':
             if rising and breadth >= 2 / 3:
+                active_score = score.where(w.gt(0)).dropna()
                 leaders = active_score.loc[active_score.gt(0.15)].drop('TQQQ', errors='ignore').nlargest(2).index
                 w.loc[leaders] += 0.006
             elif weak:
@@ -333,7 +334,9 @@ class NativeV150(NativeV125):
         self.weak5 = self.close.pct_change(5, fill_method=None).lt(0)
 
     def targets(self, t, prices, valid_prices, held):
-        target = super().targets(t, prices, valid_prices, held)
+        return self.apply_entry(super().targets(t, prices, valid_prices, held), held)
+
+    def apply_entry(self, target, held):
         new = held.le(0) & target.gt(0)
         if self.entry_rule == 'half':
             return target.mask(new, 0.5 * target)
@@ -351,7 +354,10 @@ class NativeV161(NativeV150):
         self.semideviation = self.risk_returns.clip(upper=0).pow(2).rolling(63).mean().pow(0.5)
 
     def targets(self, t, prices, valid_prices, held):
-        w = super().targets(t, prices, valid_prices, held).copy()
+        return self.apply_risk(t, super().targets(t, prices, valid_prices, held))
+
+    def apply_risk(self, t, weights):
+        w = weights.copy()
         before = w.copy()
         active = w[w.gt(0)].index
         if len(active) < 2:
@@ -390,7 +396,9 @@ class NativeV165(NativeV161):
         self.dispersion_mid = self.dispersion.rolling(126).median()
 
     def targets(self, t, prices, valid_prices, held):
-        w = super().targets(t, prices, valid_prices, held)
+        return self.apply_reserve(super().targets(t, prices, valid_prices, held))
+
+    def apply_reserve(self, w):
         total = w.sum()
         if total <= 0 or total >= self.limit - 1e-10:
             return w
@@ -428,9 +436,14 @@ class NativeBlend(NativeV165):
             return 0.75 if self.breadth_change.at[t] > 0.10 and self.index.at[t] > self.market_fast.at[t] else 0.40
         raise ValueError(rule)
 
-    def targets(self, t, prices, valid_prices, held):
+    def sleeves(self, t, prices, valid_prices, held):
+        """Compute both sleeves from one current-state growth allocation."""
         growth = NativeV125.targets(self, t, prices, valid_prices, held)
-        defensive = super().targets(t, prices, valid_prices, held)
+        defensive = self.apply_reserve(self.apply_risk(t, self.apply_entry(growth, held)))
+        return growth, defensive
+
+    def targets(self, t, prices, valid_prices, held):
+        growth, defensive = self.sleeves(t, prices, valid_prices, held)
         share = self.blend_share(t, growth)
         allocation = growth * share + defensive * (1 - share)
         if not np.isfinite(allocation).all() or allocation.lt(0).any() or allocation.sum() > 0.90000001:
@@ -611,8 +624,7 @@ class NativeBlendSignalAdapter:
     ) -> pd.Series:
         if self._blend_override is not None:
             high_share, low_share = self._blend_override
-            growth = NativeV125.targets(self._strategy, previous, prices, valid_prices, held)
-            defensive = NativeV165.targets(self._strategy, previous, prices, valid_prices, held)
+            growth, defensive = self._strategy.sleeves(previous, prices, valid_prices, held)
             if self._strategy.blend_rule == 'trend':
                 cond = (
                     self._strategy.index.at[previous] > self._strategy.index_long.at[previous]
