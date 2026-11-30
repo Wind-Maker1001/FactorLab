@@ -4,7 +4,11 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
 from time import perf_counter
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from benchmark_p13_01 import calibration, mc, np
 
@@ -26,6 +30,7 @@ def main():
     def differential(close, opening, volume, sp, **kwargs):
         nonlocal compared
         kwargs.pop('account_backend', None)
+        kwargs.pop('indicator_backend', None)
         reference, native = {}, {}
         expected = original(close, opening, volume, sp, **kwargs,
                             indicator_backend='reference', account_backend='python', trace=reference)
