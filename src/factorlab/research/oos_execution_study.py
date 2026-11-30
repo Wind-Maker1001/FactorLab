@@ -5,7 +5,7 @@ import hashlib
 import numpy as np
 import pandas as pd
 
-from factorlab.dataset.identity import file_hash, frame_hash
+from factorlab.dataset.identity import file_hash, frame_hash, json_hash
 from factorlab.exploratory.factor_discovery.contracts import FIELDS
 from factorlab.research.real_model_study import KEYS, PRICES, TARGET, raw_registry
 from factorlab.factors.registry_v2 import FactorDataContext
@@ -27,6 +27,25 @@ def verify_predictions(path, config):
         if len(part) != 48998 or part.signal_date.nunique() != 726 or set(part.fold) != {0, 1, 2}:
             raise ValueError('ORIGINAL_FOLD_IDENTITY_MISMATCH')
     return predictions
+
+
+def verify_execution_evidence(config, identity, reconstruction, prediction_path, *, status=None, accounts=()):
+    """Verify saved inference receipts and full-account completion claims."""
+    if json_hash(config) != identity['config_hash']:
+        raise ValueError('execution configuration identity drift')
+    if file_hash(prediction_path) != identity['candidate_prediction_sha256']:
+        raise ValueError('candidate prediction identity drift')
+    expected = {(model, fold) for model in config['models'] for fold in range(3)}
+    if ({(row['model_id'], row['fold']) for row in reconstruction} != expected
+            or not all(row['matched'] for row in reconstruction)):
+        raise ValueError('incomplete model reconstruction evidence')
+    if status == 'P9_01_REAL_OOS_EXECUTION_COMPLETED':
+        stock_accounts = {(model, fold) for model in config['models'] + config['benchmarks']
+                          if model != 'cash' for fold in range(3)}
+        if ({(row['model_id'], row['fold']) for row in accounts
+                if row['model_id'] != 'cash' and row['metrics']['status'] == 'COMPLETED'} != stock_accounts
+                or any(row['metrics']['status'] != 'COMPLETED' for row in accounts if row['model_id'] != 'cash')):
+            raise ValueError('completed status requires all predeclared stock accounts')
 
 
 def signal_candidates(bars, members, calendar):

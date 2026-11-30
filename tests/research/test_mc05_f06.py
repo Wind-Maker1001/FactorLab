@@ -89,3 +89,39 @@ def test_auxiliary_zero_inventory_and_terminal_exposure():
     assert aux['ever_inventory'].tolist() == [False, True]
     assert aux['terminal_exposure'].tolist() == [0., 20.]
     assert aux['efficiency_ratio'][0] == 0
+
+
+@pytest.mark.parametrize('audit_fails', [False, True])
+def test_cell_evidence_is_complete_only_after_audit(tmp_path, monkeypatch, audit_fails):
+    import json
+    from types import SimpleNamespace
+    from factorlab.experiments import mc05_f06_audit as audit
+
+    output = tmp_path / 'cell'
+    prices = np.full((2, 3), 100.)
+    terminal = np.zeros((2, len(COLUMNS)))
+    terminal[:, COLUMNS.index('equity')] = 1000
+    monkeypatch.setattr(study, 'generate_chunk', lambda *args, **kwargs: (prices, {}))
+    monkeypatch.setattr(study, 'execute', lambda *args, **kwargs: (terminal, []))
+
+    def selected(*args, **kwargs):
+        manifest = json.loads((output / 'manifest.json').read_text())
+        assert manifest['status'] == 'RUNNING'
+        np.testing.assert_array_equal(np.load(output / 'terminal.npy'), terminal)
+        assert (output / 'statistics.json').exists()
+        if audit_fails:
+            raise ValueError('audit rejected evidence')
+        return {'status': 'PASSED'}
+
+    monkeypatch.setattr(audit, 'audit_selected', selected)
+    arguments = dict(definition={'generation_chunk_size': 2, 'execution_batch_size': 2},
+        inputs=None, generators={}, config=SimpleNamespace(capital=1000),
+        model='gbm', seed=1729, steps=2, sizes=[2], backend='cpu')
+    if audit_fails:
+        with pytest.raises(ValueError, match='audit rejected evidence'):
+            study.study_cell(output, **arguments)
+    else:
+        study.study_cell(output, **arguments)
+    manifest = json.loads((output / 'manifest.json').read_text())
+    assert manifest['status'] == ('FAILED' if audit_fails else 'COMPLETE')
+    assert ('audit' in manifest) == (not audit_fails)
