@@ -100,7 +100,7 @@ G3 在 72 根完成 Bar 热身后形成网格，8 月 18 日 02:59:59.999999Z �
 
 ## NAV 比较
 
-完整小时 NAV 见 [nav.parquet](../validation/p7-r02/nav.parquet)，保留 43,200 行、30 组全部小时状态；`date` 是 Bar 开盘标识，`valuation_time` 才是完成后账户估值时点。以下为基础情景四个检查点（NAV = equity / 1000）：
+完整小时 NAV 见 [nav.parquet](../validation/history/README.md)（原路径：`docs/validation/p7-r02/nav.parquet`），保留 43,200 行、30 组全部小时状态；`date` 是 Bar 开盘标识，`valuation_time` 才是完成后账户估值时点。以下为基础情景四个检查点（NAV = equity / 1000）：
 
 | UTC 估值日期（日末，首行除外） | B0 | B1 | G1 | G2 | G3 |
 |---|---:|---:|---:|---:|---:|
@@ -182,7 +182,7 @@ ATR 低摩擦买入 5 次、期末 0.5、毛/净损益均 -20.822；基础只买
 | B1 | 08-12 01:59:59.999999 | buy-hold / paper:2 | 4.57 | 218.200842 | 0.398871139176 | 0.59794794 |
 | G3 | 08-18 02:59:59.999999 | research-00000004 / paper:5 | 0.10 | 223.504022 | 0.00894016088 | 0.01340220 |
 
-[完整成交 CSV](../validation/p7-r02/fills.csv)、[订单及累计费用](../validation/p7-r02/orders.json)、[风险事件](../validation/p7-r02/risk-events.json)、[版本化执行配置与运行来源](../validation/p7-r02/configurations.json)。不同模拟账户的 order/event ID 可相同，关联键为 window + scenario + arm + ID，不能跨账户去重。
+[完整成交 CSV](../validation/p7-r02/fills.csv)、[订单及累计费用](../validation/history/README.md)（原路径：`docs/validation/p7-r02/orders.json`）、[风险事件](../validation/history/README.md)（原路径：`docs/validation/p7-r02/risk-events.json`）、[版本化执行配置与运行来源](../validation/history/README.md)（原路径：`docs/validation/p7-r02/configurations.json`）。不同模拟账户的 order/event ID 可相同，关联键为 window + scenario + arm + ID，不能跨账户去重。
 
 每组生成独立 PaperStore 供运行时审计，不为行情建立 SQLite 索引；提交的紧凑证据约 0.97 MB，不提交重复行情载荷或模拟数据库。完整 30 组实测墙钟 **676.878 秒**，不是估算吞吐或进程 RSS；没有做参数搜索或创建 Python 环境。
 
@@ -195,3 +195,13 @@ ATR 低摩擦买入 5 次、期末 0.5、毛/净损益均 -20.822；基础只买
 - **尚无真实条件证据**：小时内盘口路径/排队/深度、匹配小时粒度历史 mark、实际逐时保证金档位/强平、历史 maker/taker 费用/特殊结算适用规则与资金事件发布完整性、各交易时段和规则变更的全历史版本。当前规则快照不能替代历史规则；本研究不证明底层股票的 PIT/HFQ，也不构成正式交易准入。
 
 验收：**P7_R02_EMPIRICAL_BASELINE_COMPLETED**。负收益和无成交结果均保留；完成研究不等于策略获利或允许真实/官方 Demo 下单。
+
+
+## Subsequent evidence
+
+The original R02 result is a consumed historical window, not a current prospective result. [Funding, lifecycle, temporal and later Demo evidence](grid-funding-execution-evidence.md) preserves the separate R03/R04B/R05/R07/R08 and P8-R08–R11 conclusions; completed cycles and total account profitability must not be conflated.
+
+
+## Source and recovery
+
+Source snapshot `433cd82`; original repository paths: `docs/research/p7-r02-grid-empirical.md`. Original study statuses describe their frozen evidence, not blanket restrictions on later studies. Recover original Markdown and locate original study payloads through [history recovery](../validation/history/README.md) and [INDEX.csv](../validation/history/P13-04-INDEX.csv), filtering by original path; Git originals remain available with `git show 433cd82:<original-path>`. New study outputs belong under `results/`.

@@ -148,12 +148,13 @@ def validate_rows(rows, index):
             raise ValueError('unknown conditions require a scoped next action')
 
 
-def verify_bundle(directory):
+def verify_bundle(directory, *, repository_root=ROOT / 'tests/fixtures/p4_d01/repository'):
+    """Verify the published receipt against its frozen repository inputs, not current specifications."""
     receipt = read_json(directory / 'receipt.json')
     for name, expected in receipt['artifacts'].items():
         if digest((directory / name).read_bytes()) != expected:
             raise ValueError('artifact hash mismatch: ' + name)
-    validate_observations(read_json(directory / 'local-observations.json'), read_json(ROOT / UPSTREAM[1]))
+    validate_observations(read_json(directory / 'local-observations.json'), read_json(repository_root / UPSTREAM[1]))
     index = read_json(directory / 'evidence-index.json')
     for item in index:
         if item['location_kind'] == 'BUNDLE_FILE':
@@ -162,7 +163,7 @@ def verify_bundle(directory):
         if item['location_kind'] == 'REPOSITORY_FILE':
             if item['repository_revision'] != BASE:
                 raise ValueError('repository evidence revision changed')
-            checked_out = (ROOT / item['original_path_or_url']).read_bytes().replace(b'\r\n', b'\n')
+            checked_out = (repository_root / item['original_path_or_url']).read_bytes().replace(b'\r\n', b'\n')
             if digest(checked_out) != item['content_sha256']:
                 raise ValueError('repository evidence changed: ' + item['evidence_id'])
     with (directory / 'EVIDENCE_MATRIX.csv').open(encoding='utf-8', newline='') as stream:
@@ -366,7 +367,7 @@ def run(args):
         repository_evidence_binding='Pinned base Git blob bytes; private originals retain exact raw byte hashes',
         raw_shard_binding='local-observations.json sources.bigquant.source.provenance.selected_archive_binding',
         original_replay='CSMAR prepared/native and selected BQ receipts; original XLSX/large ZIP historical references not rescanned'))
-    return verify_bundle(out)
+    return verify_bundle(out, repository_root=ROOT)
 
 
 def main():

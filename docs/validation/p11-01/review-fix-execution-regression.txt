@@ -1,9 +1,0 @@
-Post-fix execution regressions on source committed as 97d029a:
-
-python -m pytest -q tests/integrations/test_alpaca_signed_execution.py tests/trading/test_portfolio_execution.py tests/trading/test_capital_funding.py
-74 passed in 400.31s
-
-python -m pytest -q tests/integrations/test_alpaca_blocked_short_reduction.py
-4 passed in 8.02s
-
-The four cases cover weight/quantity targets, invalid SPY cover quotes, independent beta/gamma plans, preserved capital commitments, and successful or buying-power-rejected re-admission after quote recovery.

@@ -118,21 +118,9 @@ and native execution are separate timings; native API transfer/synchronization
 costs remain included in native calls, not independently measured. GPU memory
 budget enforcement is **false** on every path.
 
-## Acceptance evidence
 
-`ENGINEERING_ACCEPTED / GPU_RUNTIME_VERIFIED / PERFORMANCE_VERIFIED` describes
-implemented optional execution and completed measurements, not positive speedup.
-XGBoost CUDA and LightGBM OpenCL passed native GPU train/predict-policy,
-trusted save/load and explicit CPU-inference tests. XGBoost also loaded a GPU
-artifact and performed CPU inference in a subprocess with
-`CUDA_VISIBLE_DEVICES=-1`; an explicit GPU request then failed as required.
-CUDA visibility masking is a CPU-only compatibility simulation, separate from
-native GPU acceptance.
+## Measured interpretation
 
-Targeted suites passed 647 distinct tests. The final GPU/model/factory/plumbing
-batch passed 476 tests; the partitioned research/tracker/CLI/reference-identity
-batch passed 177 tests with eight overlapping model tests; two additional
-missing-runtime regression cases passed in the final focused run. No financial
-admission or historical certification state changes accompany these results.
-The native LightGBM CUDA adapter remains unverified on a CUDA-enabled Linux build;
-the tested Windows build reports its missing CUDA learner explicitly.
+Synthetic small/medium cases had CPU/GPU ratios0.555–0.971: functioning GPU paths did not show an end-to-end speedup. Predictions differed; LightGBM GPU training used CPU inference. The tested Windows build lacked CUDA while OpenCL worked. This does not qualify another workload or build.
+
+Historical source: [archive index](../validation/history/README.md), original `docs/architecture/gpu_model_acceleration.md` at `433cd82`.

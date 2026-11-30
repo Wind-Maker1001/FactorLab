@@ -1,7 +1,0 @@
-{
-  "comparisons": 96,
-  "family_size": 96,
-  "outcome_selection": false,
-  "inference": "PAIRED_HAC_AND_MOVING_BLOCKS",
-  "adverse_funding_included": false
-}

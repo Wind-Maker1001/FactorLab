@@ -49,5 +49,5 @@ TODO：在完整事件覆盖及受控执行计划就绪后，经既有typed divi
 私有输出含保存配置、实际消费的raw信号输入、日历、信号、两腿成交/拒单和逐日股份、可卖股份、现金、市值、权益、净值；`metrics.json`使用原双均线统计口径，`*_evaluation.json`复用ResearchEvaluation。
 原始输入及事件来源、源manifest、代码提交/tree、包内Python内容身份、运行环境、费率与各产物身份写入manifest；ExperimentTracker以`REAL_CANDIDATE`保存比较，不能升级为正式资格。
 
-原价、事件原文、完整账本与输入快照应保留在私有目录。公共[实验报告](../validation/p5-r01/REPORT.md)只发布范围、派生指标、交易摘要和来源内容身份。
+原价、事件原文、完整账本与输入快照应保留在私有目录。公共[实验报告](../validation/history/README.md)（原路径：`docs/validation/p5-r01/REPORT.md`）只发布范围、派生指标、交易摘要和来源内容身份。
 年化使用252会话，无风险年利率0；最大回撤包含初始净值1。期末未平仓保留估值，未完成回合不计胜率。

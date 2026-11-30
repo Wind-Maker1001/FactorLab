@@ -107,6 +107,16 @@ def test_artifact_tampering_is_detected(tmp_path):
         audit.verify_bundle(target)
 
 
+@pytest.mark.parametrize('original', ['docs/data/P3_D02_IDENTITY_BOUNDARIES.md', 'src/factorlab/data/admission.py'])
+def test_frozen_repository_input_tampering_is_detected(tmp_path, original):
+    repository = tmp_path / 'repository'
+    shutil.copytree(ROOT / 'tests/fixtures/p4_d01/repository', repository)
+    with (repository / original).open('ab') as stream:
+        stream.write(b'changed')
+    with pytest.raises(ValueError, match='repository evidence changed'):
+        audit.verify_bundle(BUNDLE, repository_root=repository)
+
+
 @pytest.mark.parametrize('complete,conflict,applicable,expected', [
     (True, False, True, 'PASS'), (False, False, True, 'UNKNOWN'),
     (True, True, True, 'FAIL'), (False, False, False, 'NOT_APPLICABLE'),

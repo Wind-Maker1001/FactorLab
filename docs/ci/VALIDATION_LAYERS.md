@@ -21,12 +21,9 @@ identities independently of the selection algorithm. This detects missing
 software tests, historical status drift, source changes and divergent outcomes.
 This is an independently implemented comparison, not an external human review.
 
-The current layer is a new software check. This change does not change GitHub
-branch protection, remove the failing full check from required contexts, or
-grant approval to accept historical failures. Software merge readiness remains
-blocked until outstanding locking and historical-check risk decisions are
-resolved. Replaying genuine archives or an approved append-only migration is
-required for historical certification; creating replacement pins is forbidden.
+Current-software validation and historical certification are separate contracts.
+Replaying genuine archives or an approved append-only migration is required for
+historical certification; creating replacement pins is forbidden.
 
 ## Trusted targeted subsets
 
@@ -45,9 +42,8 @@ selection can have pytest's original no-tests exit code 5; the receipt retains
 that code and accepts only the exact, exhaustive historical partition with no
 current nodes or execution errors. Legacy execution and its failures are unchanged.
 
-TODO: Deploy the independent targeted controller through `ci-control-review`
-and the trusted merge gate before treating dependent PR runs as validation of
-this path. Candidate controller results do not approve their own deployment.
+Deployment of controller changes requires `ci-control-review` and the trusted
+merge gate. Candidate controller results do not approve their own deployment.
 
 ## Configuration path contract
 
@@ -70,3 +66,19 @@ The module identifies its source root only at the canonical
 inside a checkout does not inherit that checkout as its own source root.
 
 PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED / NO LIVE MONEY
+
+## Historical verifier prerequisites
+
+TODO: reconcile the historical verifier loader's required `.github/workflows/market-admission.yml` with its retirement from the current checkout. At `433cd82`, this missing trusted workflow blocks the verifier setup; document archival does not restore or re-sign that trust root. Do not convert those setup errors to skips or successful certification.
+
+The actual-7z evidence test requires `py7zr` in the test environment; absence is a failed dependency prerequisite, not a passing archive audit.
+
+## Trusted CI boundary
+
+The PR controller comes from the trusted base. Isolated `merge-tree --write-tree` and deterministic two-parent `commit-tree` bind event Base/Head; jobs independently reconstruct the subject. Dynamic merge refs do not select validation objects. Receipts bind subject,HEAD,base,event SHA,run ID and attempt; new PR aggregation requires all six shards from the same attempt. Actual started/completed/JUnit sets must be disjoint and exactly cover the current-node set. Missing, cancelled, failed or drifting evidence blocks acceptance.
+
+Control changes require `ci-control-review` and designated GitHub App `FactorLab trusted merge gate` (integration5670895). Candidate workflows cannot approve their own deployment. PR execution has no write credentials; `ci-merge-publisher` publishes only the exact PR head without executing PR code. Trusted Full may save dependency-download cache; PR Fast restores only. Never cache research execution state, results or credentials. Public artifacts use reviewed diagnostic receipts rather than raw supplier/account/environment logs.
+
+Current software PASS does not turn historical failures into PASS. Preserve frozen historical nonzero outcomes; genuine archive replay or separately authorized versioned migration is needed for historical acceptance. Synthetic controller receipts, real shard execution, trusted integration, release checks and financial admission are distinct observations.
+
+Historical sources: [archive index](../validation/history/README.md), original `docs/ci/CI_BASELINE_AUDIT.md`, `docs/ci/CI_OPTIMIZATION_ACCEPTANCE_ZH.md`, `docs/ci/SOURCE_SCOPE_SECURITY_REVIEW.md` and `docs/migration/INDEPENDENT_CI_REPORT.md` at `433cd82`.

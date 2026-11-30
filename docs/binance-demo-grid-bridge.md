@@ -67,7 +67,7 @@ quantity/notional bounds but violates the recorded 3% price band; it is not a
 legal network pair. No limit is automatically increased to make a layer fit.
 
 The prior recorded Demo buy at 162.94 for 0.04 had notional 6.5176 USDT
-([execution evidence](validation/binance-demo-persistent-execution.md)); that
+([execution evidence](validation/history/README.md)（原路径：`docs/validation/binance-demo-persistent-execution.md`）); that
 historical execution is not an admission decision for a new grid configuration.
 
 Two simultaneously executable minimum-size BUY layers at fixture prices 140 and

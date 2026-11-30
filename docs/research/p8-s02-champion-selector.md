@@ -140,3 +140,13 @@ powershell -NoProfile -File tools/research/schedule_champion.ps1 -Python D:/env/
 每个周期之前由现有数据/研究流程更新已固定校验和的数据、唯一 study_id 和
 新窗口配置；配置没有更新时任务会拒绝重复研究，并返回退出码 2。
 这里没有引入常驻服务或新的调度系统。本交付没有在机器上注册实际系统任务。
+
+
+## Research outcomes are not promotion
+
+[Cross-asset empirical evidence](empirical-data-qualification.md) preserves P11-03/P11-05 failed candidate gates and completed neutrality repair; [Grid evidence](grid-funding-execution-evidence.md) preserves R11 defensive-risk findings without positive-alpha promotion. Historical diagnostic winners are not frozen prospective challengers.
+
+
+## Source and recovery
+
+Source snapshot `433cd82`; original repository paths: `docs/research/p8-s02-champion-selector.md`. Original study statuses describe their frozen evidence, not blanket restrictions on later studies. Recover original Markdown and locate original study payloads through [history recovery](../validation/history/README.md) and [INDEX.csv](../validation/history/P13-04-INDEX.csv), filtering by original path; Git originals remain available with `git show 433cd82:<original-path>`. New study outputs belong under `results/`.

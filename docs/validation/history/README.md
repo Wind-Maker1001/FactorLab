@@ -1,6 +1,39 @@
 # Historical validation evidence
 
-历史研究结论、复现配置及仍被代码或测试使用的证据留在仓库。下表的原始载荷保存于现有本地归档，不是远端归档。
+当前研究结论见 [research](../../research/empirical-data-qualification.md) 及其主题入口；历史报告不是当前工程规范。原始正文和载荷保存在本地归档，未建立独立远端备份。
+
+## P13-04：完整原稿与证据
+
+- 来源提交：`433cd82900689424b43b44fca2cd8dc4dcdc123a`。这是迁移前完整源码和文档的定位点，不表示各历史实验运行于该提交。
+- 包：`T:/FactorLab-archives/P13-04-20261130/history.zip`。
+- [逐文件索引](P13-04-INDEX.csv) 保留全部 2,051 个原始路径、工作树字节数和 SHA-256，覆盖迁移前全部已跟踪 docs 文件及其他 Markdown；精简后仍留在仓库的正文也保存了原稿。[分类与当前去向](P13-04-MAP.csv) 区分当前领域文档、冻结证据和已归档原稿，并记录替代入口及保留用途。
+- 原始工作树共 176,232,168 字节，ZIP 为 35,426,106 字节。归档工具创建时已完整恢复全部成员并校验字节摘要，结果 PASS。
+- 当前正文、真实回归夹具和完整历史重放用途不同。小夹具不代表重新完成金融实证；完整重放应恢复原始目录并使用相应冻结配置、原始数据和来源收据。
+
+```sh
+python tools/evidence/history_archive.py restore \
+  --bundle T:/FactorLab-archives/P13-04-20261130/history.zip \
+  --index docs/validation/history/P13-04-INDEX.csv \
+  --destination local-restored-history
+```
+
+可追加 `--path` 选择成员。恢复到新的空目录，不覆盖当前规范。归档不可访问时，可从上述来源提交使用 `git archive` 导出原路径。Git 历史未改写。
+
+研究综述中记录的历史工具名和命令是原实验的复现身份，不保证仍是当前执行入口。已退出的报告发布器及来源调查工具使用 `433cd82` 的完整源码快照与原始配置重放；当前实现继续使用现有研究 runner/batch 入口，不为旧报告恢复兼容包装。包中保存文档及公开证据，源码从 Git 来源提交取得；私有输入须另行提供原身份绑定的数据，不能用合成数据补足金融证据。
+
+## 当前保留与最小夹具
+
+- `p7-r09/R04B-base-baseline-{hourly,funding-settlements}.csv` 与 `p7-r09/R07-base-baseline-{hourly,funding-settlements}.csv` 是当前资金费自适应研究、R09 研究及性能入口实际读取的四个真实输入；保留这些文件，不整体保留 R09 输出目录。
+- P8-R11 的发布一致性回归使用 [`tests/fixtures/p8_r11`](../../../tests/fixtures/p8_r11/README.md)：全部原始 CSV 行的断言列、完整 S02 双份契约及全部扩展场景，保留缺失配对结果和未舍入数值。完整研究发布目录从本包恢复；可用 `FACTORLAB_P8_R11_EVIDENCE` 运行同一组断言。
+- P4-D01 的历史字节绑定使用 [`tests/fixtures/p4_d01`](../../../tests/fixtures/p4_d01/README.md) 中完整的 20 个冻结输入，避免当前规范更新破坏历史收据。新建收据仍绑定当时的工作树，不将快照当成当前实现。
+- P11-03、P11-05 和 P10-D02 的完整报告、中间表及轨迹在本包保留；主题金融结论见研究入口。冻结研究配置仍在 `configs/research/`，原始私有数据及其收据要求不因公开输出归档而改变。
+- `dq-03/january-identity-ambiguity.csv` 是原 `p10-d01/duplicate-classification.csv` 的真实输入投影：84,514 行中全部 5,300 行 `IDENTITY_AMBIGUITY`，保留 `evidence_id`、`classification`、`candidate_count`。DQ03 只消费这些行列；79,214 行值冲突及完整原始分类仍在归档，不被投影解释为已解决。
+- DQ02B 保留 `partition-quality.csv` 与 `verification.json` 供当前 P10-G04 输入资格检查。其字段级统计是报告输出，不是报告生成器的输入；DQ01/DQ02 和其余 DQ02B 输出归档。DQC01 通过显式指定的历史 Git 提交读取冻结证据，不依赖当前工作树副本。
+- `tri-source/assets/` 保留完整公开目录，真实来源身份验证及私有路径检查覆盖整套公开成员；`p6-b01` 保留真实 Binance 快照及原始收据，供当前重放与跨平台校验。MC05 原始冻结文件集合、P4-D02 原始响应及 CI 权重生产清单仍按完整字节合同保留。
+
+## P12-01：先前载荷归档
+
+下文记录先前归档包及其原始统计，不能与 P13-04 统计相加作为独立去重后的文件量。
 
 - 基线：`89f2f67756cf02f0f5ed36242ced820d4ff9eac3`（2026-11-30 更新的 `origin/main`）。
 - 本地归档：`T:/FactorLab-archives/P12-01-20261130/history.zip`；同一设施也可从 `D:/Code/FactorLab-archives` 访问。

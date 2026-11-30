@@ -64,7 +64,7 @@ evidence = factors.attrs["factor_registry_v2"]
 原有公式、缺失值、零分母及未来数据变更测试均通过。
 V2 对 3 只合成证券、85 个完整交易日的 14 因子输出，与原公开入口逐值精确一致，
 包括输入乱序及原输入重复索引的情况。详细结果见
-[验证记录](../validation/p2-05/validation.json)。
+[验证记录](../validation/history/README.md)（原路径：`docs/validation/p2-05/validation.json`）。
 
 旧入口仍按调用方传入的观测行计算。V2 强制显式完整交易日历，在共享面板中
 保留缺失交易日为 NaN 后计算，不填充、不压缩缺失日；仅返回原输入的键。
@@ -111,31 +111,7 @@ FORMAL_ADMISSION_BLOCKED。注册状态仅为 SOFTWARE_VALIDATED_ONLY。
 保存此记录作为 sidecar，不能假定所有 DataFrame 导出方式都保存 attrs。
 实际数据修订、供应商 PIT 和后复权质量仍须独立验证；注册成功不提供认证。
 
-## 性能与验证
-
-复现命令（已有 Python 3.13.9，无新环境）：
-
-```powershell
-$env:PYTHONPATH = 'src'
-& 'D:/Environments/factorlab-py313/Scripts/python.exe' -B -m examples.research.factor_registry_v2_demo --output docs/validation/p2-05/performance.json
-& 'D:/Environments/factorlab-py313/Scripts/python.exe' -B -m pytest tests/research/test_factor_registry_v2.py tests/research/test_factors_phase1.py tests/research/test_dataset_phase1.py -q -p no:cacheprovider --basetemp=local-validation/pytest-v2-final
-```
-
-首次在新 checkout 运行测试前先创建 `local-validation` 目录。
-100 个不同 canonical AST 由有限网格生成，全部经过原白名单与维度校验并原子注册。
-它们不代表 100 个独立经济因子。默认演示 20 只证券、160 个交易日、3,197 行，
-随机打乱输入后完整输出逐值精确一致，每列均有有限值。
-耗时及内存的实际测量、输入/输出哈希、规范化源码哈希见
-[性能记录](../validation/p2-05/performance.json)。
-tracemalloc 峰值覆盖定义创建、注册、冻结及批量计算；不含输入生成，耗时包含追踪开销。
-OS 进程峰值 RSS 另行记录，包含导入和输入生成，与 tracemalloc 不是同一口径。
-仅保留小型 JSON 记录，不保存可重建的大型输入/输出或新冻结归档。
-
-额外自动发现回归有 3 项失败，分别缺历史 Git 对象、synthetic receipt、private receipt；
-对应引用在当前 main 也缺失，且测试和原 discovery 源码未改。实际失败计入记录，
-不纳入本任务通过数，不恢复历史归档，不重复 Legacy 矩阵。
-
-## 尚未实现与 P2-06 最小建议
+## 支持范围
 
 当前只支持原 14 内置定义、受控 AST 表达式和单依赖别名；通用多依赖自定义算子、
 跨截面表达式、其他频率、并行/流式/增量计算、持久化目录加载与结果缓存均未实现。
@@ -145,7 +121,5 @@ OS 进程峰值 RSS 另行记录，包含导入和输入生成，与 tracemalloc
 实现协议版本须随未来公式语义变化显式升级；定义哈希不是源码签名，
 实际计算代码的源码哈希在性能记录中另行保留。
 
-P2-06 建议仅为 DatasetBuilder 增加可选 snapshot/FactorRef 接入，默认保持旧入口；
-在 dataset sidecar 绑定有序因子引用、快照哈希、数据版本与时间可得性证据。
-增加同一完整网格下新旧数据集一致性及缺失 sidecar 拒绝测试即可，
-不改四模型、不扩建引擎、不把此绑定当作金融门禁放行。
+
+历史来源：[归档索引](../validation/history/README.md)，原 `docs/architecture/factor_registry_v2.md`，`433cd82`。当前分块接入见[分块计算](scalable_factor_computation.md)。
