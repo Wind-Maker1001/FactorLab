@@ -6,6 +6,44 @@
 
 可访问资产已经足够开展限定范围的回顾性数据诊断与信号探索；不等于具备正式历史收益回测资格。PARTIAL 指未逐行诊断所有可访问表、未完成全市场跨源复权对照，并非已发现的数据全部不可用。
 
+## P14-03：版本化公开小时研究数据
+
+2026-11-30 实际采集 Binance USD-M mainnet 的 BTCUSDT、ETHUSDT，覆盖
+**2025-01-01 00:00 UTC—2025-02-02 00:00 UTC（右开）**，每币768条小时行情、96条实际 funding settlement，
+小时收盘缺失0。本地资产别名 `P14-03/binance-hourly` 下保存原始响应、请求收据、标准化输入、不可变月度 Parquet 和版本清单。
+初始版本 `1e75fb5084b8ace9c3e162793c553a4fd630ad5fda954c8a4761011c2a3224fd` 保留1月；
+追加版本 `de0ec757eea4e4a9b087738af23dd491848f47f1dbec3da6bd3e7a79855357f6` 增加2月1日。
+选定快照的对象、输入和原始收据摘要检查通过；`load_public_panel(root, version=None)` 可直接加载历史版本。
+
+`tools/research/update_research_data.py update --root ROOT --input NORMALIZED_ROOT` 导入既有采集器输出；
+`update --root ROOT --collect --symbols BTCUSDT ETHUSDT --start START --end END` 只采集未覆盖的小时区间，
+相同历史请求优先回放已有成功收据；`--replay-only` 禁止 HTTP。
+成功请求覆盖与实际观察缺口分别记录，空响应和 funding 尾部不会在相同窗口重复下载；
+`--revise` 对指定窗口重新取数以 upsert 修订，源文件中省略行不表示删除。
+无原始收据的导入明确标为 `NORMALIZED_ONLY_RAW_UNVERIFIED`，不推定真实来源。
+版本化读取只校验实际消费分片的摘要，源输入另存不可变副本，原路径迁移不破坏新版本。
+`check --root ROOT --version VERSION` 检查指定快照而非全仓库。
+DataHub 入口为 `DataHub({'research': ResearchDataAdapter(ROOT, VERSION)})`，其中适配器来自
+`factorlab.data.hub.research`；`hub.read('research', 'hourly_bars', symbol='BTCUSDT', start='2025-01-01', end='2025-01-02')`
+按 UTC 自然日闭区间返回实际观察小时，`funding_rates` 返回实际结算事件。
+适配器固定版本，只读取并校验所选证券/月，不补缺口、不推断历史 knowledge time，并拒绝 `knowledge_as_of`。
+失败请求的实际 descriptor/status/error 与可用原始响应一并保留；transport 未产生请求收据时，
+错误只保留在原 qualification evidence，不合成请求记录。
+新输入按时间键合并，旧月对象不覆盖；相同时间的新值及内部缺口回补均标为 revision，而非 append。
+清单绑定父版本、最早改变时刻、月分片摘要、观察范围和缺口；funding 保留实际事件，不假设固定结算周期。
+
+后续30币新采集已导入版本 `8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3`：请求2022-11-01至2026-11-01右开，共997,839条小时行情、127,591条资金结算、2,766个月分片。918次请求中917次HTTP 200，FTM行情一次传输失败，保留1,500条部分行情；观察首尾之间无缺口不表示完整覆盖请求窗口。较晚上市及较早退出资产保留不同观察范围。
+终端日增量版本 `be05950d3c545b451d421ef536074dd787ffea4278248d63b875542b335dde62` 以该版本为父，追加2026-11-01至2026-11-02右开的新观测；148次请求均HTTP 200，FTM/WAVES资金响应为空，不能合成结算。
+
+此资产支持条件历史研究，不是P11-05冻结输入恢复：本次有界目录及既有归档 ZIP 目录检查未恢复原冻结输入，新采集版本不能替代其字节身份。
+当前 exchangeInfo 仅为当前规则快照；历史 listing/delisting、PIT 成员、历史规则和 fresh independent OOS 均未认证。
+Alpaca 更新继续使用既有 `MarketCache.update` / history/query，不由此工具另建采集路径。
+复用入口是 `MarketDataService.connect(client, cache, start=START, end=END)` 后调用
+`service.query(instrument, START, END, timeframe='1Day', adjustment='raw')`；内部 history 调用既有缓存增量更新，
+返回 `QueryResult.metadata` 绑定 feed、generation、官方 session calendar 和请求覆盖。
+本次检查既有本地 private/scratch 与主证据归档的两层目录，未定位到可报告的 Alpaca 缓存资产；
+没有用凭据文件或远程设置推断数据可用性。
+
 ## 1. 来源定位与检查边界
 
 为避免公开私人绝对路径，以下使用目录别名。别名对应本地目录的原有名称；复现时由操作者显式传入路径，不复制供应商原件。

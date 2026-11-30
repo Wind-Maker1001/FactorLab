@@ -13,23 +13,41 @@ class ResearchPanel:
     funding: dict[str, pd.DataFrame]
     metadata: dict[str, dict]
     qualification: list[dict]
+    data_version: dict | None = None
+    source_identity: dict | None = None
 
     def field(self, name):
         """Align observed bars only; absent hours remain missing."""
         return pd.concat({symbol: frame[name] for symbol, frame in self.bars.items()}, axis=1)
 
 
-def load_public_panel(root):
-    """Read the existing public collector's normalized, receipt-backed output."""
+def load_public_panel(root, version=None):
+    """Read normalized collector output or an immutable research data version."""
     root = Path(root)
-    manifest = json.loads((root / 'qualification_manifest.json').read_text(encoding='utf-8'))
+    data_version = None
+    if (root / 'versions').is_dir():
+        from .data_versions import DataVersionStore, read_partition
+        data_version = DataVersionStore(root).manifest(version)
+        manifest = {'symbols': {s: v['qualification'] for s, v in data_version['symbols'].items()}}
+    else:
+        manifest = json.loads((root / 'qualification_manifest.json').read_text(encoding='utf-8'))
     bars, funding, metadata, qualification = {}, {}, {}, []
     for symbol, recorded in manifest['symbols'].items():
         directory = root / symbol
-        frame = pd.read_parquet(directory / 'bars_1h.parquet')
-        events = pd.read_parquet(directory / 'funding.parquet')
-        rules_path = directory / 'current_rules.json'
-        contract = json.loads(rules_path.read_text(encoding='utf-8')) if rules_path.exists() else None
+        if data_version is None:
+            frame = pd.read_parquet(directory / 'bars_1h.parquet')
+            events = pd.read_parquet(directory / 'funding.parquet')
+            rules_path = directory / 'current_rules.json'
+            contract = json.loads(rules_path.read_text(encoding='utf-8')) if rules_path.exists() else None
+        else:
+            def read_parts(dataset, columns):
+                parts = [read_partition(root, p) for key, p in sorted(data_version['partitions'].items())
+                         if key.startswith(f'{symbol}/{dataset}/')]
+                return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=columns)
+            frame = read_parts('bars_1h', ['open_time', 'open', 'high', 'low', 'close', 'volume',
+                                         'quote_volume', 'taker_buy_volume', 'taker_buy_quote_volume'])
+            events = read_parts('funding', ['funding_time', 'funding_rate', 'mark_price'])
+            contract = data_version['symbols'][symbol]['contract']
         frame = frame.set_index('open_time').sort_index()
         frame.index = pd.to_datetime(frame.index, utc=True)
         for name in ['open', 'high', 'low', 'close', 'volume', 'quote_volume',
@@ -54,7 +72,8 @@ def load_public_panel(root):
             funding[symbol] = events
             metadata[symbol] = dict(contract=contract, first_observed_open=first,
                                     onboard=onboard, current_rules_only=True)
-    return ResearchPanel(bars, funding, metadata, qualification)
+    return ResearchPanel(bars, funding, metadata, qualification, data_version,
+                         data_version['source_identity'] if data_version else None)
 
 
 def eligibility(panel, *, min_history_hours, liquidity_hours, min_quote_volume,

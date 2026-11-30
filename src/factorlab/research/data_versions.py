@@ -1,0 +1,212 @@
+"""Immutable monthly research partitions and explicit normalized-source lineage."""
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+from uuid import uuid4
+
+import pandas as pd
+
+
+def _json(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), default=str)
+
+
+def _digest(path):
+    return sha256(Path(path).read_bytes()).hexdigest()
+
+
+def read_partition(root, partition):
+    """Verify only consumed immutable bytes before decoding their table."""
+    content = (Path(root) / partition['path']).read_bytes()
+    if sha256(content).hexdigest() != partition['sha256']:
+        raise ValueError('partition digest mismatch')
+    return pd.read_parquet(BytesIO(content))
+
+
+class DataVersionStore:
+    """Publish copy-on-write snapshots; only incoming source files are hashed."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+
+    def _archive(self, path, digest, content=None):
+        destination = self.root / 'sources' / digest
+        if not destination.exists():
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(Path(path).read_bytes() if content is None else content)
+        return str(destination.resolve())
+
+    def manifest(self, version=None):
+        if version is None:
+            version = (self.root / 'LATEST').read_text().strip()
+        if Path(version).name != version:
+            raise ValueError('invalid version identifier')
+        manifest = json.loads((self.root / 'versions' / (version + '.json')).read_text())
+        payload = dict(manifest)
+        identity = payload.pop('version_id')
+        if sha256(_json(payload).encode()).hexdigest() != identity:
+            raise ValueError('version manifest identity mismatch')
+        return manifest
+
+    def update(self, normalized_root, parent=None):
+        """Upsert observed timestamps; omission is not a deletion request."""
+        from factorlab.data.publication import publication_lock
+        self.root.mkdir(parents=True, exist_ok=True)
+        with publication_lock(self.root.resolve(), 'research-data'):
+            return self._update(normalized_root, parent)
+
+    def _update(self, normalized_root, parent):
+        source = Path(normalized_root)
+        qualification = json.loads((source / 'qualification_manifest.json').read_text())
+        previous = self.manifest(parent) if parent or (self.root / 'LATEST').exists() else None
+        request_coverage = dict(previous.get('request_coverage', {})) if previous else {}
+        incoming_coverage = dict(qualification.get('request_coverage', {}))
+        for symbol, info in qualification['symbols'].items():
+            for dataset in ['bars_1h', 'funding']:
+                if (info.get(dataset, {}).get('pagination_finished')
+                        and qualification.get('requested_start_utc') and info.get('end_exclusive_utc')):
+                    incoming_coverage[f'{symbol}/{dataset}'] = [[
+                        int(pd.Timestamp(qualification['requested_start_utc']).value // 1_000_000),
+                        int(pd.Timestamp(info['end_exclusive_utc']).value // 1_000_000)]]
+        for key, ranges in incoming_coverage.items():
+            merged = []
+            for left, right in sorted(request_coverage.get(key, []) + ranges):
+                if merged and left <= merged[-1][1]:
+                    merged[-1][1] = max(merged[-1][1], right)
+                else:
+                    merged.append([left, right])
+            request_coverage[key] = merged
+        partitions = dict(previous['partitions']) if previous else {}
+        bindings = dict(previous['raw_bindings']) if previous else {}
+        symbols = dict(previous['symbols']) if previous else {}
+        changed, revision = [], False
+        for symbol, info in qualification['symbols'].items():
+            if Path(symbol).name != symbol:
+                raise ValueError('invalid symbol')
+            rules = source / symbol / 'current_rules.json'
+            symbols[symbol] = {'qualification': info, 'contract': json.loads(rules.read_text()) if rules.exists() else None}
+            for dataset, time_column in [('bars_1h', 'open_time'), ('funding', 'funding_time')]:
+                path = source / symbol / (dataset + '.parquet')
+                content = path.read_bytes()
+                incoming = pd.read_parquet(BytesIO(content))
+                incoming[time_column] = pd.to_datetime(incoming[time_column], utc=True)
+                if incoming[time_column].duplicated().any():
+                    raise ValueError('duplicate source timestamps')
+                binding_key = str(path.resolve())
+                digest = sha256(content).hexdigest()
+                binding = {'sha256': digest, 'kind': 'normalized', 'source': str(source.resolve()),
+                           'archived_path': self._archive(path, digest, content)}
+                if bindings.get(binding_key) == binding:
+                    continue
+                bindings[binding_key] = binding
+                for month, frame in incoming.groupby(incoming[time_column].dt.strftime('%Y-%m')):
+                    key = f'{symbol}/{dataset}/{month}'
+                    old = partitions.get(key)
+                    frame = frame.set_index(time_column).sort_index()
+                    if old:
+                        prior = read_partition(self.root, old).set_index(time_column)
+                        overlap = frame.index.intersection(prior.index)
+                        equal = frame.loc[overlap].eq(prior.loc[overlap]) | (frame.loc[overlap].isna() & prior.loc[overlap].isna())
+                        unequal = overlap[~equal.all(axis=1)]
+                        added = frame.index.difference(prior.index)
+                        if not len(unequal) and not len(added):
+                            continue
+                        prior_last = max(pd.Timestamp(p['last']) for k, p in partitions.items() if k.startswith(f'{symbol}/{dataset}/'))
+                        revision |= bool(len(unequal) or (len(added) and added.min() <= prior_last))
+                        changed.extend(unequal.tolist() + added.tolist())
+                        frame = pd.concat([prior.loc[~prior.index.isin(frame.index)], frame]).sort_index()
+                    else:
+                        prior_parts = [p for k, p in partitions.items() if k.startswith(f'{symbol}/{dataset}/')]
+                        revision |= bool(prior_parts and frame.index.min() <= max(pd.Timestamp(p['last']) for p in prior_parts))
+                        changed.extend(frame.index.tolist())
+                    directory = self.root / 'objects'
+                    directory.mkdir(parents=True, exist_ok=True)
+                    temporary = directory / (uuid4().hex + '.parquet')
+                    frame.reset_index().to_parquet(temporary, index=False)
+                    digest = _digest(temporary)
+                    destination = directory / (digest + '.parquet')
+                    if destination.exists():
+                        temporary.unlink()
+                    else:
+                        temporary.rename(destination)
+                    gaps = []
+                    if dataset == 'bars_1h':
+                        expected = pd.date_range(frame.index.min(), frame.index.max(), freq='h')
+                        gaps = [t.isoformat() for t in expected.difference(frame.index)]
+                    partitions[key] = dict(path='objects/' + destination.name, sha256=digest,
+                        rows=len(frame), first=frame.index.min().isoformat(), last=frame.index.max().isoformat(),
+                        gaps=gaps, coverage='OBSERVED_HOURLY_NO_FILL' if dataset == 'bars_1h' else 'OBSERVED_SETTLEMENTS_NO_ASSUMED_SCHEDULE')
+        receipts = Path(qualification.get('receipt_root', source / 'receipts'))
+        for receipt_path in (receipts / 'requests').glob('*.json'):
+            receipt = json.loads(receipt_path.read_text())
+            receipt_key = str(receipt_path.resolve())
+            digest = _digest(receipt_path)
+            if receipt_key in bindings and bindings[receipt_key]['sha256'] == digest:
+                continue
+            binding = dict(kind='receipt', sha256=digest,
+                archived_path=self._archive(receipt_path, digest), status=receipt['status'],
+                error=receipt.get('error'), endpoint=receipt['endpoint'], params=receipt['params'])
+            if receipt.get('raw_path') is not None:
+                raw = receipts / receipt['raw_path']
+                if _digest(raw) != receipt['sha256']:
+                    raise ValueError('raw receipt digest mismatch')
+                binding.update(raw_path=self._archive(raw, receipt['sha256']), raw_sha256=receipt['sha256'])
+            bindings[receipt_key] = binding
+        coverage = {}
+        for symbol in symbols:
+            pieces = sorted((p for k, p in partitions.items() if k.startswith(f'{symbol}/bars_1h/')), key=lambda p: p['first'])
+            if not pieces:
+                continue
+            missing = [pd.Timestamp(t) for p in pieces for t in p['gaps']]
+            for left, right in zip(pieces, pieces[1:]):
+                missing.extend(pd.date_range(pd.Timestamp(left['last']) + pd.Timedelta(hours=1),
+                                             pd.Timestamp(right['first']) - pd.Timedelta(hours=1), freq='h'))
+            ranges = []
+            for timestamp in sorted(missing):
+                end = timestamp + pd.Timedelta(hours=1)
+                if ranges and ranges[-1][1] == timestamp.isoformat():
+                    ranges[-1][1] = end.isoformat()
+                else:
+                    ranges.append([timestamp.isoformat(), end.isoformat()])
+            coverage[symbol] = dict(first=pieces[0]['first'], last=pieces[-1]['last'],
+                observed_hours=sum(p['rows'] for p in pieces), missing_hours=len(missing), gap_ranges=ranges,
+                scope='FIRST_THROUGH_LAST_OBSERVED;NOT_LISTING_HISTORY', funding='OBSERVED_EVENTS_ONLY')
+        payload = dict(schema_version=1, parent_version=previous['version_id'] if previous else None,
+            change_kind=('revision' if revision else 'append') if previous else 'initial',
+            changed_from=min(changed).isoformat() if changed else None,
+            source_identity=dict(provider='BINANCE_USDM_PUBLIC_MAINNET', frequency='1h', calendar='UTC_CONTINUOUS',
+                availability='CLOSED_BARS;SETTLEMENT_STRICTLY_BEFORE_DECISION', pit_status='CONDITIONAL_UNIVERSE',
+                price_basis='RAW_USDT', volume_unit='BASE_ASSET', quote_volume_unit='USDT',
+                knowledge_time='ACQUISITION_RECEIPT_ONLY;NO_HISTORICAL_KNOWLEDGE_TIME_INFERENCE'),
+            partitions=partitions, coverage=coverage, raw_bindings=bindings, symbols=symbols,
+            provenance_status='RECEIPTS_PRESENT_NOT_ROW_LEVEL_BINDING' if any(b['kind'] == 'receipt' for b in bindings.values()) else 'NORMALIZED_ONLY_RAW_UNVERIFIED',
+            request_coverage=request_coverage)
+        if previous and not changed and bindings == previous['raw_bindings'] and symbols == previous['symbols'] and coverage == previous.get('coverage') and payload['request_coverage'] == previous.get('request_coverage'):
+            return previous
+        identity = sha256(_json(payload).encode()).hexdigest()
+        manifest = dict(payload, version_id=identity)
+        versions = self.root / 'versions'
+        versions.mkdir(parents=True, exist_ok=True)
+        manifest_path = versions / (identity + '.json')
+        if not manifest_path.exists():
+            temporary = versions / (uuid4().hex + '.tmp')
+            temporary.write_text(_json(manifest), encoding='utf-8')
+            temporary.replace(manifest_path)
+        latest = self.root / ('LATEST.' + uuid4().hex)
+        latest.write_text(identity, encoding='utf-8')
+        latest.replace(self.root / 'LATEST')
+        return manifest
+
+    def check(self, version=None):
+        """Verify the selected snapshot's partitions and bound receipts, not the warehouse."""
+        manifest = self.manifest(version)
+        for part in manifest['partitions'].values():
+            if _digest(self.root / part['path']) != part['sha256']:
+                raise ValueError('partition digest mismatch')
+        for path, binding in manifest['raw_bindings'].items():
+            if _digest(binding.get('archived_path', path)) != binding['sha256']:
+                raise ValueError('source binding digest mismatch')
+            if binding['kind'] == 'receipt' and 'raw_path' in binding and _digest(binding['raw_path']) != binding['raw_sha256']:
+                raise ValueError('raw receipt digest mismatch')
+        return manifest

@@ -30,7 +30,7 @@ def window_labels(labels, window, horizon):
     return result.where(pd.Series(mature, index=result.index), axis=0)
 
 
-def run_factor_study(panel, contract, output):
+def run_factor_study(panel, contract, output, *, feature_cache=None):
     """Lock validation choices before each test; retain all tested definitions."""
     if contract['contract_state'] != 'FROZEN_PRE_TEST':
         raise ValueError('formal factor research requires a frozen pre-test contract')
@@ -47,7 +47,11 @@ def run_factor_study(panel, contract, output):
     decision_index = allowed.index[allowed.index.hour == processing['decision_hour_utc']]
     start, end = contract['historical_scope'].split('/')
     decision_index = decision_index[(decision_index >= pd.Timestamp(start)) & (decision_index < pd.Timestamp(end))]
-    raw = factors(panel, allowed, contract['factor_definitions'])
+    raw = factors(panel, allowed, contract['factor_definitions'], cache=feature_cache)
+    if feature_cache is not None:
+        write_json(output/'feature-cache.json', dict(
+            dataset_version=feature_cache.dataset_version, context=feature_cache.context,
+            statistics=dict(feature_cache.stats), events=feature_cache.events))
     scores = {}
     for name, values in raw.items():
         daily = values.reindex(decision_index)
