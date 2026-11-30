@@ -134,3 +134,30 @@ python -I -X utf8 tools/data/audit_p3_d01.py --stock-zip <BQ/stock.zip> --member
 输出必须是新文件。脚本不解压到磁盘、不调用收益执行器、不修改来源、不做去重/填补/跨代码映射。首轮读取因误认成员列名失败，实际表头为stock_code；修正后完成，失败运行未生成统计文件。后续只增加两源和事件表诊断，没有重扫已完成的五年行情。
 
 优先补证与研究方案分别见 [FINANCIAL_EVIDENCE_GAPS.csv](FINANCIAL_EVIDENCE_GAPS.csv)、[RESEARCH_WINDOW_PLAN.md](RESEARCH_WINDOW_PLAN.md)。
+
+## 后续全字段覆盖与不可合并的差异
+
+后续DQ-C01登记146资产、156来源隔离逻辑表、3,550分片：CSMAR55资产/28表/155分片，CNRDS81/67/194，BigQuant10/61/3,201。这些是具名审查范围，不是实时或绝对库存；早期仅目录/schema描述由这些实际读取结果补充。
+
+新全字段扫描：CSMAR140分片105,936,113行，CNRDS166分片43,523,306行，BigQuant3,201分片450,958,087行；另15个CSMAR/28个CNRDS行情成员只继承原限定窗口与字段。不能把继承选择行算作新全量扫描。65个CNRDS `.7z` 魔数实际为ZIP，非损坏7z。FULL_CONTENT_SCANNED只证明访问全部物理行列，不认证金融语义。BigQuant精确候选键20表完成、16资源受限、25无显式键合同；期货基本信息638重复组/674额外行不自动是错误。
+
+605,500成员日中BigQuant604,644完整OHLC、292缺键、564缺价；CSMAR605,481匹配/19缺键；CNRDS578,859匹配/26,641缺键。稳定身份与成员历史可知性仍对全605,500项UNKNOWN。行业连接必须保留体系维度，代表月漏此维度曾三倍扩增；财报保留报表类型与修订维度。六位前缀不单独决定交易所。
+
+564个OHLC空值证券日有供应商停牌原因及零成交记录；不是四列合计，字段空值共2,256。CSMAR554个对应行Filling=1（非节假日填充），不是交易；其余10键000959.SZ在2026-03-27—04-10缺席原因UNKNOWN。Filling=0正常/2节假日填充，Trdsta的ST分类不独立证明停牌。601868.SH上市首日2021-09-28的pre_close另有单点缺失，不用招股价或旧证券填补。保留原分母，不删缺失成员。
+
+CNRDS2021-01的84,514歧义键/169,028重复组原生行已在原始工作簿出现，非提取器重拼。79,214组字段冲突、5,300组身份歧义；完全重复0、安全归一0，全部隔离。19,687键非空数值冲突含1,387身份歧义键，不能与分类相加。82,717组原始六字段相同也不授权合并其他字段；Adclsprc非空不是优先规则。供应商构建根因UNKNOWN。
+
+三源5,521,484差异字段中成交额4,972,487；其中4,935,142（99.249%）与测试精度签名相容，37,345未解释且有巨额尾部。签名不是供应商算法合同，不统一舍入消除差异。135,074证券日四价共异；另688189的6日仅开高低不同，Filling=1/零成交，仍非真实交易。600565的80项、600578的92项精确符合下一现金事件条件变换；300682的80项仍6项残差。未来事件变换不是历史原价。CNRDS提取原生OHLC而非误取Adclsprc；成交额/量落在自身OHLC外的CNRDS60,376项、CSMAR203项需交易时段合同，不能径判错误。601857控制487日CSMAR/CNRDS六字段2,922值精确一致；BigQuant四个微小成交额差异保留。无新增数值归一、HFQ或供应商全批次资格。
+
+## Historical sources
+
+See [history archive](../validation/history/README.md), literal original paths at `433cd82`:
+
+- `docs/data/P3_D02_MISSINGNESS_REPORT.md`
+- `docs/validation/dq-01/REPORT.md`
+- `docs/validation/dq-02/REPORT.md`
+- `docs/validation/dq-02b/REPORT.md`
+- `docs/validation/dq-03/REPORT.md`
+- `docs/validation/dq-c01/REPORT.md`
+- `docs/validation/p10-d01/REPORT.md`
+- `docs/validation/p10-d02/REPORT.md`

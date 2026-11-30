@@ -91,3 +91,13 @@ races; no financial or release authorization depends on a successful scan.
    platform, Python environment and genuine financial evidence vintages.
 5. Keep actual financial admission, tradability and live-money authority
    blocked. No new live-trading functionality exists in this change.
+
+## Runtime admission boundary
+
+`assert_migration_admitted()` delegates to V1 unconditional refusal after existing exact-table/date/PIT/status/listing/manifest/source checks and RAW/ADJUSTMENT/STATUS/PIT/SOURCE_BINDING/FORMAL stages. Forged all-PASS observations cannot authorize migration. There is no approval issuer/importer, environment override, local reanchor or positive V1 authorization branch. Integrity PASS still means authorization BLOCKED (exit2); integrity FAIL exits1. External retained verifier and anchor, not candidate code, control review.
+
+`FACTORLAB_NAMESPACE_MIGRATION_V1` software identity binds package bytes/resources/version separately from user-project Git. Installed-wheel Git=null is not invented history; source-checkout-only readiness reports SOURCE_CHECKOUT_REQUIRED when identity is unavailable. Forward source roots must match the executing package. Historical qbot labels are serialized compatibility contracts, not active imports or authorization.
+
+Git blob identity and physical archive bytes differ under EOL conversion. A historical495-file closure is a pinned observation, not an automatically current scope. Do not synthesize genuine history from current files, reseal changed inputs into approved scope or rewrite old receipts. Future financial approval needs a separately reviewed protocol, reviewer identity/pins, exact scope and revocation policy.
+
+Historical sources: [archive index](../validation/history/README.md), original `docs/security/MIGRATION_REPORT.md`, `docs/migration/SECURITY_ADMISSION_MIGRATION.md` and `docs/migration/GIT_OBJECT_VS_ARCHIVE_BYTE_IDENTITY.md` at `433cd82`.

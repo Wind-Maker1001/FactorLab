@@ -301,7 +301,7 @@ USER_DATA access. Account `canTrade` and the key's TRADE permission are separate
 The latter is UNKNOWN through these reads. Omitted quantitative indicators in a
 valid response are NOT_REPORTED. The report distinguishes an applicable lock from
 an unknown or conflicting response. See the
-[P7-M02B observation and plan worksheet](validation/p7-m02b/README.md).
+[P7-M02B observation and plan worksheet](validation/history/README.md)（原路径：`docs/validation/p7-m02b/README.md`）.
 
 For a complete proposal, construct the existing `DemoExecutionPlan` with the
 reviewed limits and pass it to `inspect_demo(credential, plan=plan, limit_price=...)`.

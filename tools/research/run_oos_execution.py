@@ -23,7 +23,7 @@ from factorlab.errors import SchemaError
 from factorlab.research.real_model_study import KEYS, TARGET, build_panel, make_runner
 from factorlab.research.oos_execution_study import (
     verify_predictions, signal_candidates, FittedFoldCapture, compare_reconstruction,
-    make_targets, execution_bars, valuation_gaps,
+    make_targets, execution_bars, valuation_gaps, verify_execution_evidence,
 )
 from factorlab.strategies.real_shared_portfolio import audit_ledger
 from factorlab.evaluation.research import EvaluationContext, ResearchEvaluation
@@ -188,6 +188,7 @@ def run(args):
     predicted.to_parquet(output / 'candidate-predictions.parquet', index=False)
     dump(output / 'reconstruction.json', comparisons)
     identity['candidate_prediction_sha256'] = file_hash(output / 'candidate-predictions.parquet')
+    verify_execution_evidence(config, identity, comparisons, output / 'candidate-predictions.parquet')
     dump(output / 'inference-identity.json', identity)
     bars = execution_bars(bars)
     first = folds[0]
@@ -245,7 +246,10 @@ def run(args):
     if nav_parts:
         pd.concat(nav_parts, ignore_index=True).to_csv(output / 'daily-nav.csv', index=False)
     artifacts = {p.relative_to(output).as_posix():file_hash(p) for p in output.rglob('*') if p.is_file() and 'tracker' not in p.parts}
-    dump(output / 'result.json', dict(status='P9_01_PARTIAL' if failures else 'P9_01_REAL_OOS_EXECUTION_COMPLETED',
+    status = 'P9_01_PARTIAL' if failures else 'P9_01_REAL_OOS_EXECUTION_COMPLETED'
+    verify_execution_evidence(config, identity, comparisons, output / 'candidate-predictions.parquet',
+        status=status, accounts=metrics_rows)
+    dump(output / 'result.json', dict(status=status,
         failed_accounts=failures, artifacts=artifacts, safety=config['safety']))
 
 

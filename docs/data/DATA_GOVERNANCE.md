@@ -94,3 +94,33 @@ All paths remain **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED /
 FORMAL_ADMISSION_BLOCKED**. Historical event filtering is engineering behavior,
 not PIT certification. In particular, storing a proposed dividend, bonus issue
 or capitalization event does not promote it to an approved or implemented fact.
+
+## Price consumption and evidence-qualified use
+
+`PRICE_CONSUMPTION_V1` separates `OBSERVED_RAW`, `ADJUSTED_CANDIDATE`, `SUPPLIER_FILLED`, `MODEL_VALUATION_ASSUMPTION`, `UNKNOWN`, `CONFLICT`; quantity/amount use `NOT_PRICE` and independent units. `require_fields` binds source/version, exact field/security/date coverage, units, evidence and permitted purpose. Research qualification is not formal financial admission or PIT/HFQ certification. Acquisition time never fills historical `available_at`.
+
+BigQuant002408.SZ has exactly four retrospective `EXECUTION / CNY/share / OBSERVED_RAW` OHLC sessions:2023-04-24,04-25,05-05,05-08 (16 objects). Exchange decimals, issuer identity and source bytes bind this qualification. Volume,amount,limits,other dates/securities and BOOK_VALUATION remain outside it. `available_at=null`: historical cutoffs reject even those four. A current dictionary does not prove historical batch applicability. G04 remains blocked; no whole-fold extension.243 sessions×128 identities=31,104 is maximum key space, not required trade count;30,486 source rows,30,394 complete candidates,92 missing suspension prices and6,272 frozen targets have distinct denominators. TODO: obtain exact batch semantics, revision/availability evidence and replacement-source intersection before extending consumption.
+
+`LAST_OBSERVED_RAW_CLOSE_CARRY_ON_CONFIRMED_SUSPENSION` v1 marks only explicitly covered dates with existing positive holdings, never trades. For002408.SZ on2023-04-26/27/28 and05-04 the prior observed close is7.12; raw_close stays null, valuation is a separate MODEL_VALUATION_ASSUMPTION/nontradable object. Tender7.14 and later6.76 are not suspension raw prices. Four dates/two accounts yield8 assumption account-days;212 extension sessions per account are not212 suspension days. The saved243-session account paths retained numeric NAV because old marks already used7.12; this is semantic qualification, not three-fold model recovery.
+
+000540.SZ's native status2 must not be dropped or globally unknown→false. Official *ST timing does not alone establish opening trade permission or a particular fill; positive limit-down volume does not guarantee queue execution. Other missing-price intervals require their own evidence, not an extrapolation of002408.
+
+## Dividends, receivables and settlement
+
+Later P9-C03 obtained nine implementation announcements and reconstructed14 frozen account-event registration-close quantities. Scoped gross entitlements are FactorScore12,754.22CNY and Ridge14,052.50CNY, independent accounts rather than one combined portfolio. Scheduled-date gross transfer is a labelled cash-only, non-reinvestment scenario, not actual settlement. Actual-payment subledger0 means no verified posting, not no dividends; tax/net cash remain null. Nine events do not close all-category completeness for513 positive-holding intervals/89 securities.300482's0.50CNY/share entitlement differs from0.4963373 reference-price adjustment after repurchase exclusion.
+
+Ex-date accrual and payment receivable transfer cannot recognize income twice. Cash is not added again to adjusted-price returns. Date labels do not establish exact public-before-open timing, and new cash does not rerun frozen trades. TODO: obtain actual settlement/tax and complete holding-interval event/revision evidence before investor total-return claims. TOTAL_RETURN_UNAVAILABLE/null is neither zero nor an engineering execution failure.
+
+## Historical sources
+
+See [history archive](../validation/history/README.md), literal original paths at `433cd82`:
+
+- `docs/validation/p10-g01/REPORT.md`
+- `docs/validation/p10-g02/REPORT.md`
+- `docs/validation/p10-g03/REPORT.md`
+- `docs/validation/p10-g04/REPORT.md`
+- `docs/validation/p10-e01/REPORT.md`
+- `docs/validation/p9-d01/REPORT.md`
+- `docs/validation/p9-d02/REPORT.md`
+- `docs/validation/p9-c02/REPORT.md`
+- `docs/validation/p9-c03/REPORT.md`

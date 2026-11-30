@@ -46,4 +46,6 @@ python -m pytest tests/integrations/test_binance_equity.py -q
 
 离线测试不请求币安。真实 smoke 必须显式传入 `--allow-network`，能力状态 `DOCUMENTED_NOT_OBSERVED`、`MESSAGE_WITHOUT_TARGET`、`OBSERVED` 分别表示文档存在但尚未收到、收到消息但没有目标证券、实际收到目标事件；REST `NO_QUOTE` 不算成功读取 bid/ask。能力记录中的 `messages` 为去重后成功解析的推送计数，原始到达数应从原始帧统计。市场关闭或观察窗口不足时，不能将未收到 K 线写成已验证。
 
-验收实测见 [BINANCE_EQUITY_ACCEPTANCE.md](BINANCE_EQUITY_ACCEPTANCE.md)。
+验收实测见 [history archive](../validation/history/README.md)（原 `docs/data/BINANCE_EQUITY_ACCEPTANCE.md`，`433cd82`）。
+
+2026-11-10的30秒观察只有NVDA未闭合5m蜡烛1条、闭合bars=0、calendar阶段转换0条；不证明闭合K线、其他周期或历史能力。REST无事件时间仍为空，历史行情/规则UNVERIFIED及正式准入阻断不变。

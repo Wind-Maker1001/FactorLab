@@ -1,8 +1,0 @@
-{
-  "instance_id": "P11-01-LONG-SHORT",
-  "test_capital": "20",
-  "gross_limit": "40",
-  "package_id": "0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782",
-  "configuration": "/var/lib/factorlab-alpaca-paper/r01-return/p11-01/instances.json",
-  "account_budget": "100000"
-}

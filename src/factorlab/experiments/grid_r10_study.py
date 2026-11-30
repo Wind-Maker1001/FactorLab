@@ -1435,6 +1435,7 @@ def render_report_md(summary: dict[str, Any]) -> str:
         lines.extend(["", review["interpretation"], "",
                       "重算复用未受影响的历史资金费 B 结果和六档历史敏感性，以及无成交的合成 B（重算其 B&H）；A/C 每本权威成交账本只回放一次并叠加多档资金费，重新选择各折参数并计算统计。9 组确定性压力、全部 6×64 条 MC 路径及两种资金费体制均重算；MC seed=810，路径长度 168h，Bootstrap/显著性标准均未修改。计算来源及输入哈希见 `review_recompute.json`。", "",
                       "定向与关联回归在 Python 3.13 下通过；包括同刻 BUY/SELL、部分成交、不规则时刻、跳变精确金额、资金费退出的 FIFO/权益/回撤、零费率，以及缺口/重复/乱序拒绝和 6 折边界验证。", "",
+                      "历史定向重算仅在源码提交 `433cd82900689424b43b44fca2cd8dc4dcdc123a` 的独立 checkout 中执行；使用原 receipt 记录的依赖环境和输入，输出到新目录，不覆盖原证据。", "",
                       "```powershell",
                       'python tools/research/recompute_p8_r10_review.py --r04b-snapshot "D:\\Code\\p7-r04b-official-payloads\\certified\\runs\\bde00b2f948842e2b8c2a00465a9f8c6" --cache-dir "D:\\Code\\p8-r10-data-cache" --output-dir "docs/validation/p8-r10" --stage-dir "D:\\Code\\p8-r10-review-stages" --workers 12',
                       "```", ""])
