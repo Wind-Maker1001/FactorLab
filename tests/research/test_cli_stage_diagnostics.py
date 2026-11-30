@@ -3,6 +3,10 @@
 These fixtures prove software invariants, not actual CSI500 membership,
 factor efficacy, or model superiority.
 """
+import factorlab.application.artifacts as service_application_artifacts
+import factorlab.application.model_comparison as service_application_model_comparison
+import factorlab.application.model_training as service_application_model_training
+import factorlab.dataset.identity as service_dataset_identity
 
 from dataclasses import replace
 from datetime import date
@@ -75,7 +79,7 @@ def source(tmp_path_factory):
         ridge_alphas=(0.1, 1.0), model_directory=output / "fold_models",
     )
     result = runner.run(frame, calendar=days)
-    cli._bind_diagnostic_sources(config, runner, result, frame, days)
+    service_application_model_training._bind_diagnostic_sources(config, runner, result, frame, days)
     prediction = evaluate_predictions(result.predictions, top_k=2, minimum_cross_section=4)
     empty = FastBacktestResult(
         nav=pd.DataFrame(), trades=pd.DataFrame(), positions=pd.DataFrame(),
@@ -115,29 +119,29 @@ def bundle(source, tmp_path):
     ):
         table.to_parquet(output / (name + ".parquet"), index=False)
         table.to_csv(output / (name + ".csv"), index=False)
-    inventory = cli._artifact_sha256(output)
+    inventory = service_application_artifacts._artifact_sha256(output)
     manifest = {
         "config": config.to_dict(), "dataset_sha256": "d" * 64,
         "universe_version": "e" * 64, "stage_diagnostics_version": 1,
         "model_artifact_sha256": inventory,
         "predictions_sha256": inventory["predictions.parquet"],
     }
-    manifest["stage_diagnostic_provenance"] = cli._stage_manifest_binding(
+    manifest["stage_diagnostic_provenance"] = service_application_artifacts._stage_manifest_binding(
         result, output, inventory, manifest["dataset_sha256"], manifest["universe_version"],
     )
     return config, runner, result, frame, days, output, manifest
 
 
 def _snapshots(bundle):
-    return cli._verify_model_artifacts("ridge", bundle[-2], bundle[-1])
+    return service_application_model_comparison._verify_model_artifacts("ridge", bundle[-2], bundle[-1])
 
 
 def test_complete_stage_evidence_binds_same_input_models_and_verified_tables(bundle):
     config, runner, result, frame, days, output, manifest = bundle
-    cli._bind_diagnostic_sources(config, runner, result, frame, days)
+    service_application_model_training._bind_diagnostic_sources(config, runner, result, frame, days)
     before = frame.copy(deep=True)
     snapshots = _snapshots(bundle)
-    cohort = cli._verified_stage_cohort("ridge", output, manifest, snapshots)
+    cohort = service_application_model_comparison._verified_stage_cohort("ridge", output, manifest, snapshots)
     assert len(cohort) == len(result.fold_summary) * 3
     assert set(cohort["stage"]) == {"TRAIN_IN_SAMPLE", "VALIDATION_SELECTION", "HISTORICAL_TEST"}
     assert "stage_predictions.csv" not in snapshots  # Streamed, not duplicated in RAM.
@@ -157,7 +161,7 @@ def test_source_binding_rejects_changed_features_labels_or_members(source, colum
     else:
         altered.loc[6, column] += 0.123
     with pytest.raises(FactorLabError, match="source/config differs"):
-        cli._bind_diagnostic_sources(config, runner, result, altered, days)
+        service_application_model_training._bind_diagnostic_sources(config, runner, result, altered, days)
 
 
 @pytest.mark.parametrize("field", ["seed", "factors", "top_k", "minimum_cross_section"])
@@ -172,7 +176,7 @@ def test_source_binding_rejects_protocol_changes(source, field):
     else:
         changed = replace(config, evaluation=replace(config.evaluation, min_cross_section=5))
     with pytest.raises(FactorLabError, match="differ"):
-        cli._bind_diagnostic_sources(changed, runner, result, frame, days)
+        service_application_model_training._bind_diagnostic_sources(changed, runner, result, frame, days)
 
 
 def test_source_reverification_does_not_fit_predict_or_change_data(source, monkeypatch):
@@ -183,15 +187,15 @@ def test_source_reverification_does_not_fit_predict_or_change_data(source, monke
     monkeypatch.setattr(RidgeResearchModel, "fit", forbidden)
     monkeypatch.setattr(RidgeResearchModel, "predict", forbidden)
     before = frame.copy(deep=True)
-    cli._bind_diagnostic_sources(config, runner, result, frame, days)
+    service_application_model_training._bind_diagnostic_sources(config, runner, result, frame, days)
     pd.testing.assert_frame_equal(before, frame)
 
 
-@pytest.mark.parametrize("filename", sorted(cli._STAGE_ARTIFACTS))
+@pytest.mark.parametrize("filename", sorted(service_application_artifacts._STAGE_ARTIFACTS))
 def test_declared_stage_report_cannot_drop_required_artifacts_and_reseal(bundle, filename):
     output, manifest = bundle[-2:]
     (output / filename).unlink()
-    manifest["model_artifact_sha256"] = cli._artifact_sha256(output)
+    manifest["model_artifact_sha256"] = service_application_artifacts._artifact_sha256(output)
     with pytest.raises(FactorLabError, match="inventory is missing"):
         _snapshots(bundle)
 
@@ -213,7 +217,7 @@ def test_stage_artifacts_cannot_be_relabelled_as_legacy(bundle):
 def test_producer_binding_requires_verified_input_identities(bundle, dataset_id, universe_id):
     result, output, manifest = bundle[2], bundle[-2], bundle[-1]
     with pytest.raises(FactorLabError, match="verified dataset/universe identities"):
-        cli._stage_manifest_binding(result, output, manifest["model_artifact_sha256"], dataset_id, universe_id)
+        service_application_artifacts._stage_manifest_binding(result, output, manifest["model_artifact_sha256"], dataset_id, universe_id)
 
 
 def test_saved_model_hash_must_match_hashed_inventory(bundle):
@@ -222,7 +226,7 @@ def test_saved_model_hash_must_match_hashed_inventory(bundle):
     model_name = next(name for name in inventory if name.startswith("fold_models/"))
     inventory[model_name] = "f" * 64
     with pytest.raises(FactorLabError, match="saved model SHA-256 differs"):
-        cli._stage_manifest_binding(result, output, inventory, "d" * 64, "e" * 64)
+        service_application_artifacts._stage_manifest_binding(result, output, inventory, "d" * 64, "e" * 64)
 
 
 def test_saved_model_path_cannot_escape_report_root(bundle):
@@ -233,7 +237,7 @@ def test_saved_model_path_cannot_escape_report_root(bundle):
     folds["model_path"] = escaped
     altered = replace(result, diagnostic_audit=audit, fold_summary=folds)
     with pytest.raises(FactorLabError, match="path escapes"):
-        cli._stage_manifest_binding(altered, output, manifest["model_artifact_sha256"], "d" * 64, "e" * 64)
+        service_application_artifacts._stage_manifest_binding(altered, output, manifest["model_artifact_sha256"], "d" * 64, "e" * 64)
 
 
 def test_changed_source_digest_resealed_bytes_do_not_replace_producer_evidence(bundle):
@@ -243,10 +247,10 @@ def test_changed_source_digest_resealed_bytes_do_not_replace_producer_evidence(b
     audit["source_sha256"] = "f" * 64  # Valid syntax is not the original input identity.
     audit.to_parquet(path, index=False)
     audit.to_csv(output / "stage_prediction_audit.csv", index=False)
-    manifest["model_artifact_sha256"] = cli._artifact_sha256(output)
+    manifest["model_artifact_sha256"] = service_application_artifacts._artifact_sha256(output)
     snapshots = _snapshots(bundle)
     with pytest.raises(FactorLabError, match="differ from producer provenance"):
-        cli._verified_stage_cohort("ridge", output, manifest, snapshots)
+        service_application_model_comparison._verified_stage_cohort("ridge", output, manifest, snapshots)
 
 
 @pytest.mark.parametrize("field,bad", [("seed", 43), ("factors", ["MOM20", "REV1"])])
@@ -255,14 +259,14 @@ def test_pinned_stage_protocol_must_match_producer_config(bundle, field, bad):
     manifest["config"][field] = bad
     snapshots = _snapshots(bundle)
     with pytest.raises(FactorLabError, match="differ.*from producer config"):
-        cli._verified_stage_cohort("ridge", output, manifest, snapshots)
+        service_application_model_comparison._verified_stage_cohort("ridge", output, manifest, snapshots)
 
 
 def test_stage_reader_uses_same_verified_bytes_after_paths_change(bundle, monkeypatch):
     output, manifest = bundle[-2:]
     snapshots = _snapshots(bundle)
-    expected = cli._verified_stage_cohort("ridge", output, manifest, snapshots)
-    for name in list(cli._STAGE_TABLE_ATTRIBUTES) + ["predictions", "walk_forward_results"]:
+    expected = service_application_model_comparison._verified_stage_cohort("ridge", output, manifest, snapshots)
+    for name in list(service_application_artifacts._STAGE_TABLE_ATTRIBUTES) + ["predictions", "walk_forward_results"]:
         (output / (name + ".parquet")).write_bytes(b"replaced after verified snapshot")
         (output / (name + ".csv")).write_bytes(b"changed human-readable view after snapshot")
     original_reader = pd.read_parquet
@@ -278,8 +282,8 @@ def test_stage_reader_uses_same_verified_bytes_after_paths_change(bundle, monkey
     monkeypatch.setattr(pd, "read_parquet", pinned_reader)
     monkeypatch.setattr(pd, "read_csv", pinned_csv_reader)
     monkeypatch.setattr(Path, "read_bytes", forbidden)
-    monkeypatch.setattr(cli, "_file_sha256", forbidden)
-    actual = cli._verified_stage_cohort("ridge", output, manifest, snapshots)
+    monkeypatch.setattr(service_dataset_identity, 'file_hash', forbidden)
+    actual = service_application_model_comparison._verified_stage_cohort("ridge", output, manifest, snapshots)
     pd.testing.assert_frame_equal(actual, expected)
 
 
@@ -294,10 +298,10 @@ def test_resealed_csv_cannot_contradict_verified_parquet_values(bundle, name, co
     changed = pd.read_csv(path, dtype=str, keep_default_na=False)
     changed.loc[0, column] = "f" * 64 if column.endswith("sha256") else "-0.98765"
     changed.to_csv(path, index=False)
-    manifest["model_artifact_sha256"] = cli._artifact_sha256(output)
+    manifest["model_artifact_sha256"] = service_application_artifacts._artifact_sha256(output)
     snapshots = _snapshots(bundle)
     with pytest.raises(FactorLabError, match="CSV/Parquet values differ"):
-        cli._verified_stage_cohort("ridge", output, manifest, snapshots)
+        service_application_model_comparison._verified_stage_cohort("ridge", output, manifest, snapshots)
 
 
 @pytest.mark.parametrize("name,date_column", [
@@ -307,14 +311,14 @@ def test_resealed_csv_cannot_contradict_verified_parquet_values(bundle, name, co
 def test_stage_comparison_uses_lossless_typed_verified_parquet(bundle, monkeypatch, name, date_column):
     output, manifest = bundle[-2:]
     snapshots = _snapshots(bundle)
-    cli._verified_stage_cohort("ridge", output, manifest, snapshots)
+    service_application_model_comparison._verified_stage_cohort("ridge", output, manifest, snapshots)
     expected = pd.read_parquet(io.BytesIO(snapshots[name + ".parquet"]))
     (output / (name + ".parquet")).write_bytes(b"invalid replacement")
     def forbidden(*args, **kwargs):
         raise AssertionError("stage comparison parsed CSV or reopened a mutable path")
     monkeypatch.setattr(pd, "read_csv", forbidden)
     monkeypatch.setattr(Path, "read_bytes", forbidden)
-    actual = cli._combine_model_tables(
+    actual = service_application_model_comparison._combine_model_tables(
         {"ridge": output}, name + ".parquet", required=True,
         artifact_snapshots={"ridge": snapshots},
     )
@@ -334,7 +338,7 @@ def test_optional_stage_alpha_has_explicit_type_without_dropping_missing_evidenc
         snapshots[model_name] = {"stage_prediction_audit.parquet": buffer.getvalue()}
     with warnings.catch_warnings(record=True) as recorded:
         warnings.simplefilter("always", FutureWarning)
-        actual = cli._combine_model_tables(
+        actual = service_application_model_comparison._combine_model_tables(
             {name: tmp_path / name for name in snapshots},
             "stage_prediction_audit.parquet", required=True, artifact_snapshots=snapshots,
         )
@@ -346,10 +350,10 @@ def test_optional_stage_alpha_has_explicit_type_without_dropping_missing_evidenc
 
 def test_formal_source_binding_rejects_empty_legacy_diagnostics(source):
     config, runner, result, frame, days, _ = source
-    legacy = replace(result, **{name: pd.DataFrame() for name in cli._STAGE_TABLE_ATTRIBUTES.values()})
+    legacy = replace(result, **{name: pd.DataFrame() for name in service_application_artifacts._STAGE_TABLE_ATTRIBUTES.values()})
     with pytest.raises(FactorLabError, match="requires complete stage diagnostics"):
-        cli._bind_diagnostic_sources(config, runner, legacy, frame, days)
-    assert cli._verified_stage_cohort("ridge", Path("unused"), {}, {}) is None
+        service_application_model_training._bind_diagnostic_sources(config, runner, legacy, frame, days)
+    assert service_application_model_comparison._verified_stage_cohort("ridge", Path("unused"), {}, {}) is None
 
 
 def test_manifest_policy_does_not_claim_train_validation_are_independent_holdouts(bundle):

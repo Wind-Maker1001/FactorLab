@@ -4,6 +4,8 @@ Each race is injected after an actual forced fetch and production Parquet
 publication but immediately before the production ledger's repair operation.
 No timing assumptions, sleeps, thread scheduling or network access are needed.
 """
+import factorlab.application.market_inputs as service_application_market_inputs
+import factorlab.data.download_status as service_data_download_status
 
 import json
 
@@ -26,7 +28,7 @@ from tests.research.test_cli_download_contract import (
 
 def _repair(context, run):
     dates = context["benchmark"]["date"]
-    return cli._update_guarded_bars(
+    return service_application_market_inputs._update_guarded_bars(
         context["config"], run, context["provider"], context["cache"],
         SYMBOLS[0], dates.min(), dates.max(),
     )
@@ -47,7 +49,7 @@ def test_new_same_symbol_fatal_after_refetch_cannot_be_swept_into_old_repair(
     before = context["cache"].load_snapshot(SYMBOLS[0])
     old = _seed_fatal(context)
     run = RunManifest(context["config"], "synthetic-repair-race")
-    real_resolve = cli.resolve_fatal
+    real_resolve = service_data_download_status.resolve_fatal
     inserted = []
 
     def record_new_fatal_before_resolve(root, **kwargs):
@@ -60,7 +62,7 @@ def test_new_same_symbol_fatal_after_refetch_cannot_be_swept_into_old_repair(
         inserted.append(_seed_fatal(context))
         return real_resolve(root, **kwargs)
 
-    monkeypatch.setattr(cli, "resolve_fatal", record_new_fatal_before_resolve)
+    monkeypatch.setattr(service_data_download_status, 'resolve_fatal', record_new_fatal_before_resolve)
 
     with pytest.raises(DataQualityError, match="UNRESOLVED DOWNLOAD CONTRACT"):
         _repair(context, run)
@@ -73,7 +75,7 @@ def test_new_same_symbol_fatal_after_refetch_cannot_be_swept_into_old_repair(
     with pytest.raises(DataQualityError, match="UNRESOLVED DOWNLOAD CONTRACT"):
         assert_no_unresolved(context["receipt_root"])
     with pytest.raises(DataQualityError, match="UNRESOLVED DOWNLOAD CONTRACT"):
-        cli._load_bar_inputs(context["config"], context["membership"])
+        service_application_market_inputs._load_bar_inputs(context["config"], context["membership"])
 
 
 def test_new_other_symbol_fatal_does_not_invalidate_current_symbol_repair(
@@ -83,7 +85,7 @@ def test_new_other_symbol_fatal_does_not_invalidate_current_symbol_repair(
     _seed_complete_cache(context)
     old = _seed_fatal(context)
     run = RunManifest(context["config"], "synthetic-independent-repair")
-    real_resolve = cli.resolve_fatal
+    real_resolve = service_data_download_status.resolve_fatal
     inserted = []
 
     def record_other_symbol_before_resolve(root, **kwargs):
@@ -91,7 +93,7 @@ def test_new_other_symbol_fatal_does_not_invalidate_current_symbol_repair(
         inserted.append(_seed_fatal(context, symbol=SYMBOLS[1]))
         return real_resolve(root, **kwargs)
 
-    monkeypatch.setattr(cli, "resolve_fatal", record_other_symbol_before_resolve)
+    monkeypatch.setattr(service_data_download_status, 'resolve_fatal', record_other_symbol_before_resolve)
     repaired = _repair(context, run)
 
     assert not repaired.empty
@@ -101,7 +103,7 @@ def test_new_other_symbol_fatal_does_not_invalidate_current_symbol_repair(
     assert len(resolutions) == 1
     assert resolutions[0]["resolution"]["fatal_receipt_ids"] == [old["receipt_id"]]
     with pytest.raises(DataQualityError, match=SYMBOLS[1].replace(".", r"\.")):
-        cli._load_bar_inputs(context["config"], context["membership"])
+        service_application_market_inputs._load_bar_inputs(context["config"], context["membership"])
 
 
 def test_later_repair_does_not_publish_fake_resolution_after_competitor_cleared_old(
@@ -111,7 +113,7 @@ def test_later_repair_does_not_publish_fake_resolution_after_competitor_cleared_
     _seed_complete_cache(context)
     old = _seed_fatal(context)
     run = RunManifest(context["config"], "synthetic-later-repair")
-    real_resolve = cli.resolve_fatal
+    real_resolve = service_data_download_status.resolve_fatal
 
     def competing_repair_before_resolve(root, **kwargs):
         # Both callers have actually fetched and verified the same clean
@@ -136,7 +138,7 @@ def test_later_repair_does_not_publish_fake_resolution_after_competitor_cleared_
         assert set(context["receipt_root"].glob("receipt.*.json")) == paths_before
         return resolved
 
-    monkeypatch.setattr(cli, "resolve_fatal", competing_repair_before_resolve)
+    monkeypatch.setattr(service_data_download_status, 'resolve_fatal', competing_repair_before_resolve)
     repaired = _repair(context, run)
 
     assert not repaired.empty

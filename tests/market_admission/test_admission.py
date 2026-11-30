@@ -1,4 +1,12 @@
 """Actual financial gate counterexamples; all inputs remain synthetic only."""
+import factorlab.application.dataset_workflow as service_application_dataset_workflow
+import factorlab.application.forward_workflow as service_application_forward_workflow
+import factorlab.application.market_inputs as service_application_market_inputs
+import factorlab.application.model_training as service_application_model_training
+import factorlab.config as service_config
+import factorlab.data as service_data
+import factorlab.data.admission as service_data_admission
+import factorlab.forward as service_forward
 
 from dataclasses import replace
 import hashlib
@@ -188,7 +196,7 @@ def cached(tmp_path_factory):
     config = _config(root)
     _, dataset, bars, benchmark = _inputs()
     # Prepare the original unqualified cache, not a financial certificate.
-    with patch.object(cli, "assert_formal_market_admission", return_value={"formal_admission": False}):
+    with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
         _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
     return config, membership
 
@@ -196,24 +204,24 @@ def cached(tmp_path_factory):
 def test_original_3900_row_probe_is_available_for_research(cached):
     config, membership = cached
     assert len(pd.read_parquet(config.paths.processed_dir / "dataset.parquet")) == 3900
-    inputs = cli._load_bar_inputs(config, membership)
+    inputs = service_application_market_inputs._load_bar_inputs(config, membership)
     assert not inputs[1].empty
     with pytest.raises(ProviderError, match="no qualification package"):
-        cli._admit_bar_inputs(config, inputs, membership,
-            cli.TradingCalendar.from_benchmark_bars(inputs[0]).dates)
+        service_application_market_inputs._admit_bar_inputs(config, inputs, membership,
+            service_data.TradingCalendar.from_benchmark_bars(inputs[0]).dates)
 
 
 @pytest.mark.parametrize("pinned", [False, True])
 def test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs(cached, pinned):
     config, membership = cached
-    benchmark = cli._load_benchmark_with_warmup(config)
-    calendar = cli.TradingCalendar.from_benchmark_bars(benchmark).dates
+    benchmark = service_application_market_inputs._load_benchmark_with_warmup(config)
+    calendar = service_data.TradingCalendar.from_benchmark_bars(benchmark).dates
     supplied = None
     if pinned:
-        with patch.object(cli, "assert_formal_market_admission", return_value={"formal_admission": False}):
-            supplied = cli._load_bar_inputs(config, membership)
-    dataset, _, _ = cli._load_verified_dataset(
-        config, cli._research_calendar(config, calendar),
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+            supplied = service_application_market_inputs._load_bar_inputs(config, membership)
+    dataset, _, _ = service_application_dataset_workflow._load_verified_dataset(
+        config, service_application_market_inputs._research_calendar(config, calendar),
         full_calendar=calendar, bar_inputs=supplied)
     assert len(dataset) == 3900
 
@@ -227,8 +235,8 @@ def test_offline_commands_compute_without_formal_qualification(cached, tmp_path,
     config = replace(config, paths=replace(config.paths, data_root=data_root,
                                           results_root=tmp_path / "results"))
     run = _Run("exploratory-" + command)
-    operation = {"build": cli.command_build_dataset, "evaluate": cli.command_evaluate}.get(command)
-    operation(config, run) if operation else cli.command_walk_forward(config, run, command)
+    operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+    operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
     assert run.outputs
     assert run.payload["market_admission"]["formal_admission"] is False
     assert run.payload["market_admission"]["execution_admission"] is False
@@ -237,7 +245,7 @@ def test_offline_commands_compute_without_formal_qualification(cached, tmp_path,
 def test_cli_offline_model_run_publishes_uncertified_results(cached, tmp_path, monkeypatch):
     config, _ = cached
     config = replace(config, paths=replace(config.paths, results_root=tmp_path / "results"))
-    monkeypatch.setattr(cli, "load_config", lambda path: config)
+    monkeypatch.setattr(service_config, 'load_config', lambda path: config)
     assert cli.main(["walk-forward", "--config", "synthetic.yaml", "--model", "ridge"]) == 0
     manifests = list(config.paths.runs_dir.glob("*/manifest.json"))
     assert len(manifests) == 1
@@ -258,17 +266,17 @@ def test_forward_consumers_reject_before_fitting_or_predicting(cached, tmp_path,
     def forbidden(*args, **kwargs):
         pytest.fail("Unqualified inputs reached fitting, prediction or publication")
     activation = SimpleNamespace(activation_date=config.data.start)
-    monkeypatch.setattr(cli, "_registered_forward_context", lambda *a: ({}, "a" * 64, activation, "b" * 64))
-    monkeypatch.setattr(cli, "_forward_now", lambda: datetime(2021, 6, 30, 8, tzinfo=timezone.utc))
-    monkeypatch.setattr(cli, "fit_final_model", forbidden)
-    monkeypatch.setattr(cli, "save_model_bundle", forbidden)
-    monkeypatch.setattr(cli, "_load_registered_forward_bundle", lambda *a: SimpleNamespace(predict=forbidden))
+    monkeypatch.setattr(service_application_forward_workflow, '_registered_forward_context', lambda *a: ({}, "a" * 64, activation, "b" * 64))
+    monkeypatch.setattr(service_application_forward_workflow, '_forward_now', lambda: datetime(2021, 6, 30, 8, tzinfo=timezone.utc))
+    monkeypatch.setattr(service_forward, 'fit_final_model', forbidden)
+    monkeypatch.setattr(service_forward, 'save_model_bundle', forbidden)
+    monkeypatch.setattr(service_application_forward_workflow, '_load_registered_forward_bundle', lambda *a: SimpleNamespace(predict=forbidden))
     run = _Run("unqualified-forward-" + operation)
     with pytest.raises(ProviderError, match="no qualification package"):
         if operation == "freeze":
-            cli.command_freeze_forward_model(config, run)
+            service_application_forward_workflow.command_freeze_forward_model(config, run)
         else:
-            cli.command_forward_signal(config, run, config.data.end, refresh_data=False,
+            service_application_forward_workflow.command_forward_signal(config, run, config.data.end, refresh_data=False,
                                        generated_at=datetime(2021, 6, 30, 8, tzinfo=timezone.utc))
     assert run.outputs == {}
     assert not config.paths.forward_models_dir.exists()
@@ -277,11 +285,11 @@ def test_forward_consumers_reject_before_fitting_or_predicting(cached, tmp_path,
 
 def test_forward_realised_price_evaluation_cannot_skip_qualification(cached):
     config, membership = cached
-    with patch.object(cli, "assert_formal_market_admission", return_value={"formal_admission": False}):
-        inputs = cli._load_bar_inputs(config, membership)
-    calendar = cli.TradingCalendar.from_benchmark_bars(inputs[0]).dates
+    with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+        inputs = service_application_market_inputs._load_bar_inputs(config, membership)
+    calendar = service_data.TradingCalendar.from_benchmark_bars(inputs[0]).dates
     with pytest.raises(ProviderError, match="no qualification package"):
-        cli._admit_forward_evaluation(config, inputs.provider, inputs[0], inputs[1], calendar,
+        service_application_forward_workflow._admit_forward_evaluation(config, inputs.provider, inputs[0], inputs[1], calendar,
                                       config.data.start, config.data.end, sorted(membership.symbol.unique()))
 
 
@@ -290,4 +298,4 @@ def test_default_five_year_protocol_keeps_pit_blocked():
     config = load_config(Path(__file__).resolve().parents[2] / "configs/research/csi500_5y.yaml")
     dates = pd.bdate_range(config.data.start, periods=3)
     with pytest.raises(FactorLabError, match="POINT-IN-TIME UNIVERSE REQUIRED"):
-        cli._load_verified_membership(config, dates)
+        service_application_market_inputs._load_verified_membership(config, dates)

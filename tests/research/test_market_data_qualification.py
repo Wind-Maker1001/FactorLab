@@ -1,4 +1,5 @@
 """Replay, source binding, formal rejection, and v1 compatibility scenarios."""
+import factorlab.application.market_inputs as service_application_market_inputs
 
 from dataclasses import replace
 import hashlib
@@ -212,11 +213,11 @@ def test_synthetic_v2_supports_offline_inputs_but_not_formal_admission(tmp_path)
     cfg = tmp_path / "synthetic.yaml"
     cfg.write_text(yaml.safe_dump(document))
     config = load_config(cfg)
-    for symbol, frame, cache, is_index in [("000905.SH", b, cli._benchmark_cache(config), True), ("600000.SH", s, cli._stock_cache(config), False)]:
-        provider = cli._provider(config)
+    for symbol, frame, cache, is_index in [("000905.SH", b, service_application_market_inputs._benchmark_cache(config), True), ("600000.SH", s, service_application_market_inputs._stock_cache(config), False)]:
+        provider = service_application_market_inputs._provider(config)
         cache.update(symbol, frame, c.min(), c.max(), source=provider.__class__.__name__, source_version=provider.cache_source_version(symbol, is_index))
     membership = i.membership.loc[i.membership.date.isin(c[-20:])]
-    loaded = cli._load_bar_inputs(config, membership)
+    loaded = service_application_market_inputs._load_bar_inputs(config, membership)
     pd.testing.assert_frame_equal(loaded[0], b)
     pd.testing.assert_frame_equal(loaded[1], s)
     report = loaded.provider.qualification_report
@@ -224,7 +225,7 @@ def test_synthetic_v2_supports_offline_inputs_but_not_formal_admission(tmp_path)
     assert not report["execution_admission"]
     assert report["stages"]["FORMAL"] == "SOFTWARE_ONLY"
     with pytest.raises(ProviderError, match="SOFTWARE_ONLY"):
-        cli._admit_bar_inputs(config, loaded, membership, c)
+        service_application_market_inputs._admit_bar_inputs(config, loaded, membership, c)
 
 
 def test_identity_change_is_explicit_and_different_entity_not_concatenated(tmp_path):

@@ -1,4 +1,8 @@
 """Pinned calendar/score consumers; all market sessions and scores are artificial."""
+import factorlab.application.market_inputs as service_application_market_inputs
+import factorlab.application.model_comparison as service_application_model_comparison
+import factorlab.dataset.identity as service_dataset_identity
+import factorlab.validation.walk_forward as service_validation_walk_forward
 
 from dataclasses import replace
 from datetime import date
@@ -8,7 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab import cli
+from pathlib import Path
 from factorlab.config import (
     DataConfig, EvaluationConfig, MarketRegimeConfig, PortfolioConfig,
     ProjectConfig, ResearchConfig, UniverseConfig,
@@ -50,7 +54,7 @@ def bundle(tmp_path):
     artifacts["evaluation_calendar.csv"] = pd.DataFrame({"date": days}).to_csv(index=False).encode("utf-8")
     manifest = {
         "config": config.to_dict(), "inference_input_version": 1,
-        "inference_calendar_sha256": cli.diagnostic_frame_sha256(pd.DataFrame({"date": days})),
+        "inference_calendar_sha256": service_validation_walk_forward.diagnostic_frame_sha256(pd.DataFrame({"date": days})),
     }
     return config, days, frame, daily, artifacts, manifest
 
@@ -65,13 +69,13 @@ def test_consumers_use_only_verified_bytes_and_recompute_fixed_test_metrics(bund
     config, days, predictions, original_daily, artifacts, manifest = bundle
     def forbidden(*args, **kwargs):
         raise AssertionError("inference reopened a path or called a model")
-    monkeypatch.setattr(cli.Path, "read_bytes", forbidden)
-    monkeypatch.setattr(cli.Path, "read_text", forbidden)
-    monkeypatch.setattr(cli, "_file_sha256", forbidden)
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", forbidden)
-    calendar = cli._verified_inference_calendar("ridge", manifest, artifacts)
+    monkeypatch.setattr(Path, "read_bytes", forbidden)
+    monkeypatch.setattr(Path, "read_text", forbidden)
+    monkeypatch.setattr(service_dataset_identity, 'file_hash', forbidden)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', forbidden)
+    calendar = service_application_model_comparison._verified_inference_calendar("ridge", manifest, artifacts)
     assert calendar.equals(days)
-    result = cli._verified_inference_daily(config, "ridge", artifacts)
+    result = service_application_model_comparison._verified_inference_daily(config, "ridge", artifacts)
     assert result.stage.eq("HISTORICAL_TEST").all()
     assert result.model_name.eq("ridge").all()
     assert "regime" not in result
@@ -81,7 +85,7 @@ def test_consumers_use_only_verified_bytes_and_recompute_fixed_test_metrics(bund
 def test_unavailable_legacy_calendar_is_explicit(bundle):
     _, _, _, _, artifacts, manifest = bundle
     manifest.pop("inference_input_version")
-    assert cli._verified_inference_calendar("ridge", manifest, artifacts) is None
+    assert service_application_model_comparison._verified_inference_calendar("ridge", manifest, artifacts) is None
 
 
 @pytest.mark.parametrize("version", [True, False, 0, 2, "1", 1.0])
@@ -89,7 +93,7 @@ def test_unknown_calendar_version_rejected(bundle, version):
     _, _, _, _, artifacts, manifest = bundle
     manifest["inference_input_version"] = version
     with pytest.raises(FactorLabError, match="calendar evidence"):
-        cli._verified_inference_calendar("ridge", manifest, artifacts)
+        service_application_model_comparison._verified_inference_calendar("ridge", manifest, artifacts)
 
 
 @pytest.mark.parametrize("mutation", [
@@ -104,16 +108,16 @@ def test_bad_calendar_layout_dates_or_resealed_semantics_rejected(bundle, mutati
     table = mutation(pd.DataFrame({"date": days}))
     _replace_parquet(artifacts, "evaluation_calendar.parquet", table)
     artifacts["evaluation_calendar.csv"] = table.to_csv(index=False).encode("utf-8")
-    manifest["inference_calendar_sha256"] = cli.diagnostic_frame_sha256(table)
+    manifest["inference_calendar_sha256"] = service_validation_walk_forward.diagnostic_frame_sha256(table)
     with pytest.raises(FactorLabError, match="calendar evidence"):
-        cli._verified_inference_calendar("ridge", manifest, artifacts)
+        service_application_model_comparison._verified_inference_calendar("ridge", manifest, artifacts)
 
 
 def test_csv_parquet_disagreement_rejected_even_when_byte_inventory_resealed(bundle):
     _, days, _, _, artifacts, manifest = bundle
     artifacts["evaluation_calendar.csv"] = pd.DataFrame({"date": days[:-1]}).to_csv(index=False).encode("utf-8")
     with pytest.raises(FactorLabError, match="calendar evidence"):
-        cli._verified_inference_calendar("ridge", manifest, artifacts)
+        service_application_model_comparison._verified_inference_calendar("ridge", manifest, artifacts)
 
 
 def test_calendar_content_hash_rejects_missing_session(bundle):
@@ -122,7 +126,7 @@ def test_calendar_content_hash_rejects_missing_session(bundle):
     _replace_parquet(artifacts, "evaluation_calendar.parquet", table)
     artifacts["evaluation_calendar.csv"] = table.to_csv(index=False).encode("utf-8")
     with pytest.raises(FactorLabError, match="semantic SHA"):
-        cli._verified_inference_calendar("ridge", manifest, artifacts)
+        service_application_model_comparison._verified_inference_calendar("ridge", manifest, artifacts)
 
 
 @pytest.mark.parametrize("mutation", [
@@ -136,7 +140,7 @@ def test_changed_daily_values_cannot_diverge_from_verified_test_scores(bundle, m
     config, _, _, daily, artifacts, _ = bundle
     _replace_parquet(artifacts, "stage_prediction_daily.parquet", mutation(daily))
     with pytest.raises(FactorLabError, match="Test metrics differ"):
-        cli._verified_inference_daily(config, "ridge", artifacts)
+        service_application_model_comparison._verified_inference_daily(config, "ridge", artifacts)
 
 
 def test_consumer_honors_explicit_market_regime_and_checks_exact_metric_values(bundle):
@@ -146,13 +150,13 @@ def test_consumer_honors_explicit_market_regime_and_checks_exact_metric_values(b
     daily = evaluate_predictions(frame, top_k=2, minimum_cross_section=4, regime_col="MARKET_REGIME").daily
     _replace_parquet(artifacts, "predictions.parquet", frame)
     _replace_parquet(artifacts, "stage_prediction_daily.parquet", daily.assign(stage="HISTORICAL_TEST"))
-    result = cli._verified_inference_daily(config, "ridge", artifacts)
+    result = service_application_model_comparison._verified_inference_daily(config, "ridge", artifacts)
     assert result.regime.eq("BULL").all()
 
 
 def test_config_options_preserve_seed_and_label_horizon(bundle):
     config = bundle[0]
-    options = cli._inference_options(config)
+    options = service_application_model_comparison._inference_options(config)
     assert options.holding_days == config.label.holding_days
     assert options.random_seed == config.seed
     assert options.bootstrap_repetitions == config.inference.bootstrap_repetitions

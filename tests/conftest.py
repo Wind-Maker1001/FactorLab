@@ -4,7 +4,6 @@ Only marked legacy CLI orchestration suites replace the new external financial
 boundary. Their numerical, provenance, temporal and failure assertions remain
 unchanged. Admission tests are unmarked and always execute the real gate.
 """
-
 import socket
 
 import pytest
@@ -18,7 +17,8 @@ def synthetic_cli_admission(request):
     ):
         yield
         return
-    from factorlab import cli
+    import factorlab.application.forward_workflow as service_application_forward_workflow
+    import factorlab.data.admission as service_data_admission
 
     def offline(*args, **kwargs):
         raise AssertionError("synthetic orchestration must remain offline")
@@ -34,6 +34,6 @@ def synthetic_cli_admission(request):
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(socket.socket, "connect", offline)
         patch.setattr(socket, "create_connection", offline)
-        patch.setattr(cli, "assert_formal_market_admission", software_boundary)
-        patch.setattr(cli, "_admit_forward_evaluation", software_boundary)
+        patch.setattr(service_data_admission, 'assert_formal_market_admission', software_boundary)
+        patch.setattr(service_application_forward_workflow, '_admit_forward_evaluation', software_boundary)
         yield

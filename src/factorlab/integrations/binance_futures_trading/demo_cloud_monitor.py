@@ -717,12 +717,12 @@ def _percentile(values: list[float], pct: float) -> float | None:
     return ordered[index]
 
 
-def _segment_counter_delta(samples: list[dict], extractor) -> tuple[int, int]:
+def _segment_counter_delta(samples: list[dict], extractor) -> tuple[int | float, int]:
     """Sum monotonic counter deltas segmented by (pid, started_at) so process restarts never go negative.
 
     Returns (total_delta, segment_count).
     """
-    segments: list[tuple[tuple, list[int]]] = []
+    segments: list[tuple[tuple, list[int | float]]] = []
     current_key = None
     for row in samples:
         pid = row.get('pid')
@@ -752,32 +752,7 @@ def _segment_counter_delta(samples: list[dict], extractor) -> tuple[int, int]:
 
 
 def _segment_float_delta(samples: list[dict], extractor) -> float:
-    segments: list[tuple[tuple, list[float]]] = []
-    current_key = None
-    for row in samples:
-        pid = row.get('pid')
-        started_at = row.get('started_at')
-        if pid is None and started_at is None:
-            continue
-        seg_key = (pid, round(float(started_at), 2) if started_at is not None else None)
-        val = extractor(row)
-        if val is None:
-            continue
-        if seg_key != current_key:
-            segments.append((seg_key, [val]))
-            current_key = seg_key
-        else:
-            segments[-1][1].append(val)
-
-    total = 0.0
-    for idx, (_, values) in enumerate(segments):
-        if not values:
-            continue
-        if idx == 0:
-            total += max(0.0, values[-1] - values[0])
-        else:
-            total += max(0.0, values[-1])
-    return total
+    return float(_segment_counter_delta(samples, extractor)[0])
 
 
 def summarize_window(

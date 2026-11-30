@@ -1,4 +1,5 @@
 """New migration counterexamples. No data qualification is issued by these tests."""
+import factorlab.application.forward_workflow as service_application_forward_workflow
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -37,9 +38,9 @@ def test_forward_cannot_hash_a_different_tree_as_the_executing_package(tmp_path,
     config = _config(tmp_path)
     object.__setattr__(config, 'repo_root', tmp_path/'impostor-source')
     # Isolate the additional physical source binding from Git's own refusal.
-    monkeypatch.setattr(cli, '_assert_current_forward_worktree', lambda *a: None)
+    monkeypatch.setattr(service_application_forward_workflow, '_assert_current_forward_worktree', lambda *a: None)
     with pytest.raises(FactorLabError, match='does not match the executing'):
-        cli._forward_identity(config, _Run())
+        service_application_forward_workflow._forward_identity(config, _Run())
 
 
 def test_supplied_real_or_changed_files_cannot_be_stamped_synthetic(tmp_path):
