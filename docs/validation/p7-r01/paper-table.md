@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-r01](../history/README.md#p7-r01)。
+
 | Strategy | Orders/fills | Fees USDT | Return % | Max DD % | Hourly vol % | Descriptive Sharpe | Turnover | Time invested % |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | ridge | 55/55 | 2.584384 | -0.837702 | -1.014725 | 0.023964 | -8.04170739576313 | 2.584384 | 77.94 |

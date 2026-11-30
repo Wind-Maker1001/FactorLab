@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p8-s03](../history/README.md#p8-s03)。
+
 # P8-S03 — Azure 版本化策略部署与切换
 
 ## 验收结论
@@ -22,9 +24,9 @@
 
 ## 实际发布
 
-首个验证版本 `42daa9aa5329f224550dbf7c518515024154d10f`：PID 107003 → 113459，约 9.805 秒恢复，SQLite inode 全部保留，前后均为 39 / 100 POST、243.2948000 / 700 USDT。见 [首次发布](runtime-deployment.json)。
+首个验证版本 `42daa9aa5329f224550dbf7c518515024154d10f`：PID 107003 → 113459，约 9.805 秒恢复，SQLite inode 全部保留，前后均为 39 / 100 POST、243.2948000 / 700 USDT。见 [首次发布](../history/README.md#p8-s03)。
 
-最终运行代码 `362660ebf27ba0f90ce1794411ffedb8c1a3a3eb`：PID 113963 → 117136，约 12.130 秒恢复，原 SQLite inode 全部保留，前后均为 40 / 100 POST、249.9664000 / 700 USDT，最大损失仍为 1 USDT，UNKNOWN=0。见 [最终发布](runtime-deployment-final.json)。两次发布之间原 Grid 自然交易消耗 1 POST；不是预算重置。
+最终运行代码 `362660ebf27ba0f90ce1794411ffedb8c1a3a3eb`：PID 113963 → 117136，约 12.130 秒恢复，原 SQLite inode 全部保留，前后均为 40 / 100 POST、249.9664000 / 700 USDT，最大损失仍为 1 USDT，UNKNOWN=0。见 [最终发布](../history/README.md#p8-s03)。两次发布之间原 Grid 自然交易消耗 1 POST；不是预算重置。
 
 沿用 `/opt/factorlab/releases/<SHA>/source` 和独立 venv，保留原 state-root、LoadCredential、session.lock、服务用户及重启配置。一次后续上传曾发生 SSH 中断，尚未进入安装阶段，运行服务不受影响；之后有限重试成功。
 
@@ -38,7 +40,7 @@ StrategyPackage schema v1 包含 Git 代码身份、逐文件 SHA256、精确依
 
 S02 适配器消费 `FACTORLAB_CHAMPION_SELECTION_V1`，检查 OOS 资格、执行口径、代码/参数及 tracker 证据。原研究标签保留，不产生真实资金权限。当前 A 股结果不能成为 NVDA Demo 优势证据；无晋升无需构建包。完整 S01 接口仍须后续对接，不将独立函数适配器称作所有 S01 策略兼容。
 
-主机已消费 S02 实际 `synthetic-paired-v1` 的不晋升输出，返回 `RETAIN_CHAMPION`；见 [原生结果消费记录](native-selector-consumption.json)，未改变当前策略。
+主机已消费 S02 实际 `synthetic-paired-v1` 的不晋升输出，返回 `RETAIN_CHAMPION`；见 [原生结果消费记录](../history/README.md#p8-s03)，未改变当前策略。
 
 ## 切换和恢复
 
@@ -52,7 +54,7 @@ REQUESTED → 停止旧策略新开仓并撤回未提交意图 → DRAINING → 
 
 ## 官方 Demo 证据
 
-[完整记录](official-demo-conformance.json) 的包明确标记 `SOFTWARE_CONFORMANCE_ONLY` 和 `research_qualification=false`。资格字段仅是部署协议测试输入，不是 S02 收益资格认证。
+[完整记录](../history/README.md#p8-s03) 的包明确标记 `SOFTWARE_CONFORMANCE_ONLY` 和 `research_qualification=false`。资格字段仅是部署协议测试输入，不是 S02 收益资格认证。
 
 | 顺序 | 模式 | 包 ID 前缀 | PID | 结果 |
 | --- | --- | --- | --- | --- |
@@ -62,7 +64,7 @@ REQUESTED → 停止旧策略新开仓并撤回未提交意图 → DRAINING → 
 | 包 3 收盘故障 → 2 | 自动回退 | 90b06a6ef958 | 113963 | ROLLED_BACK |
 | 稳定历史 → Grid | 恢复 | legacy-grid | 113963 | ROLLED_BACK |
 
-验收切换段预算维持 39 POST、243.2948000 USDT；原单 `fl-d7345f8795464a65-g-00019-00000001` 按原 client ID 撤销。验收后服务 RUNNING、UNKNOWN=0、零持仓。当前快照见 [health](post-validation-health.json)。
+验收切换段预算维持 39 POST、243.2948000 USDT；原单 `fl-d7345f8795464a65-g-00019-00000001` 按原 client ID 撤销。验收后服务 RUNNING、UNKNOWN=0、零持仓。当前快照见 [health](../history/README.md#p8-s03)。
 
 ## C06 / C07 和测试
 
@@ -70,11 +72,11 @@ C06 health、日报改用版本解释器，保留原目录、异常分类、采�
 
 | 检查 | 结果 |
 | --- | --- |
-| 最终 core + C06 + 轮换场景 | [offline-final.xml](offline-final.xml)：41 passed |
-| 显式减仓和原预算、GET 空仓后激活 | [reduction-regression.xml](reduction-regression.xml)：1 passed |
+| 最终 core + C06 + 轮换场景 | [offline-final.xml](../history/README.md#p8-s03)：41 passed |
+| 显式减仓和原预算、GET 空仓后激活 | [reduction-regression.xml](../history/README.md#p8-s03)：1 passed |
 | Grid Supervisor 回归 | 45 passed |
-| Execute / continuous / backup / core 扩展检查 | [offline-regression.xml](offline-regression.xml)：133 passed，1 项受 5 秒墙钟场景截止影响 |
-| 上述轮换复验 | [rotation-regression.xml](rotation-regression.xml)：1 passed；保留四轮断言、放宽夹具上限至 20 秒，最终 41 项也覆盖通过 |
+| Execute / continuous / backup / core 扩展检查 | [offline-regression.xml](../history/README.md#p8-s03)：133 passed，1 项受 5 秒墙钟场景截止影响 |
+| 上述轮换复验 | [rotation-regression.xml](../history/README.md#p8-s03)：1 passed；保留四轮断言、放宽夹具上限至 20 秒，最终 41 项也覆盖通过 |
 
 覆盖 worker 崩溃/超时、重启恢复、网络、部分成交、UNKNOWN、原身份撤单、显式减仓、策略异常、回退失败、旧基准结果及坏 inbox。官方在线未注入网络故障、部分成交或 Execute SIGKILL，相关结论限离线。
 

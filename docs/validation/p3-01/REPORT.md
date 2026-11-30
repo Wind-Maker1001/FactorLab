@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p3-01](../history/README.md#p3-01)。
+
 # P3-01 DataHub engineering acceptance
 
 Base: `fe2b250e03b7004fe795efd12e6d0076d7bc8f19` (origin/main at startup).

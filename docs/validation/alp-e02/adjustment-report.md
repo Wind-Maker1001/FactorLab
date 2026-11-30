@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[alp-e02](../history/README.md#alp-e02)。
+
 # Alpaca adjustment reconciliation — 2026-11-24
 
 ## Observed window and source basis

@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m11](../history/README.md#p7-m11)。
+
 # P7-M11: continuous Binance Demo Grid online execution
 
 Supervisor submitted a real NVDAUSDT BUY LIMIT GTC from a newly closed 1m bar, not from the manual submit CLI. This validates execution behavior, not profitability.

@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[mc-grid-gpu-02](../history/README.md#mc-grid-gpu-02)。
+
 # MC-GRID-GPU-02 evidence
 
 `scale-report.json` contains frozen configuration, synthetic market definition, per-scale timing/resource receipts, financial summaries and selected Paper audit results. Selected audit archives remain local and are excluded from version control. Bulk terminal arrays were removed after aggregation and acceptance to release storage; frozen generation parameters and reproduction commands are retained.

@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-03](../history/README.md#p7-03)。
+
 # P7-03：本地研究控制台与结果可视化
 
 2026-11-10 · **P7_03_LOCAL_CONSOLE_ENGINEERING_ACCEPTED**
@@ -54,18 +56,18 @@ python -m pytest tests/research/test_console.py tests/research/test_experiment_t
 ```
 
 其中控制台定向测试 15 项，原 Tracker 测试 16 项，0 失败、0 跳过。
-[JUnit 收据](tests.xml)覆盖发现/筛选/分页、状态、缺失、null/0、SHA、策略数值、身份比较、报告和 HTTP 只读约束。
+[JUnit 收据](../history/README.md#p7-03)覆盖发现/筛选/分页、状态、缺失、null/0、SHA、策略数值、身份比较、报告和 HTTP 只读约束。
 路径穿越、编码路径、绝对路径、文件与 Tracker 符号链接逃逸、越界分页、重复参数、Host/Origin/跨站请求拒绝均通过。
 读取前后合成研究存储的文件内容和修改时间一致，持久化 SQLite 未创建。
 
 Microsoft Edge `158.0.4370.7` 本机 headless 浏览器，桌面视口 1440 × 1080：
-[浏览器收据](browser-check.json)记录 17 项通过检查、0 个 JavaScript 异常。
+[浏览器收据](../history/README.md#p7-03)记录 17 项通过检查、0 个 JavaScript 异常。
 除六个主视图外，实际执行指标切换并比对 SVG 中的原始来源值、2018 年筛选、601857.SH 筛选、身份展开、
 项目筛选、null/0 展示和报告导航。单独配置的合成 Tracker 还完成详情、凭证遮蔽、相容比较、成本身份不相容拒绝及模型筛选。
 
 wheel 与 sdist 构建成功；检查了 wheel 中 HTML/CSS/JS 和 sdist 中配置样例。
 将 wheel 独立安装到临时目录后，从安装位置导入并通过实际 HTTP 读取首页、JS、CSS 和 D01 证据 API；
-[安装包运行收据](package-check.json)为 PASS。
+[安装包运行收据](../history/README.md#p7-03)为 PASS。
 
 ## 数据访问说明
 
@@ -79,14 +81,14 @@ wheel 与 sdist 构建成功；检查了 wheel 中 HTML/CSS/JS 和 sdist 中配�
 
 ## 页面截图
 
-[总览](overview.png) · [实验空态](experiments.png) · [合成实验详情与比较](experiments-synthetic.png) ·
-[策略](strategies.png) · [年度筛选](strategy-annual-filter.png) · [数据质量](quality.png) ·
-[公司行为](evidence.png) · [报告与里程碑](reports.png)
+[总览](../history/README.md#p7-03) · [实验空态](../history/README.md#p7-03) · [合成实验详情与比较](../history/README.md#p7-03) ·
+[策略](../history/README.md#p7-03) · [年度筛选](../history/README.md#p7-03) · [数据质量](../history/README.md#p7-03) ·
+[公司行为](../history/README.md#p7-03) · [报告与里程碑](../history/README.md#p7-03)
 
 合成实验截图仅用于工程交互验证，不是真实研究收益证据。
 
-![研究总览](overview.png)
+![研究总览](../history/README.md#p7-03)
 
-![策略结果](strategies.png)
+![策略结果](../history/README.md#p7-03)
 
-![公司行为证据](evidence.png)
+![公司行为证据](../history/README.md#p7-03)

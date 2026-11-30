@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[ci-perf-07](../history/README.md#ci-perf-07)。
+
 # CI-PERF-07 — Python 3.14 hotspot diagnosis
 
 **Decision: NOT_WORTH_OPTIMIZING for a shard-2-specific implementation change.**

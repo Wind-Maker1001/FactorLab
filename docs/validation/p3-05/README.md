@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p3-05](../history/README.md#p3-05)。
+
 # P3-05 numerical acceptance
 
 Baseline: `d165c65a17c1ff4b7d174a063a6607589cd38522` (latest origin/main at start;

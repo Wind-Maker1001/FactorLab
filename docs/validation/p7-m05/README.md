@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m05](../history/README.md#p7-m05)。
+
 # P7-M05 E02 Demo time semantics and approval preparation
 
 Current follow-up: [F02 rejection recovery](f02-rejection-recovery.md), **P7_M05_BLOCKED**. The F01 POST was rejected; its original error code/message were not retained. F02 exact-ID GET returned −2013. The E02 readiness observations below are historical, not current write authorization.
@@ -53,7 +55,7 @@ History inspection was limited to the known local Demo root, predecessor M05 evi
 
 ## New independent approval candidate
 
-[Complete sanitized display](candidate-summary.json). It is not an executable policy: the full account binding is private, and redaction changes canonical hashes. The executable private Policy is exactly the Policy nested in the Plan; display derives from their canonical serialization. The immutable preparation receipt still contains generic manual-evidence blockers because the tool does not load external declarations. The summary separately binds the declarations above without modifying that receipt or claiming an API-observed permission.
+[Complete sanitized display](../history/README.md#p7-m05). It is not an executable policy: the full account binding is private, and redaction changes canonical hashes. The executable private Policy is exactly the Policy nested in the Plan; display derives from their canonical serialization. The immutable preparation receipt still contains generic manual-evidence blockers because the tool does not load external declarations. The summary separately binds the declarations above without modifying that receipt or claiming an API-observed permission.
 
 | Boundary | Value |
 | --- | --- |

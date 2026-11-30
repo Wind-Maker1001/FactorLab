@@ -1,9 +1,11 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p8-perf01](../history/README.md#p8-perf01)。
+
 # FactorLab P8-PERF-01：Monte Carlo、多账户及完整交易生命周期性能优化验证报告
 
 > **分支**：`perf/p8-perf01-research-throughput`（初始基线 `5e9f29a`；已合并最新 `origin/main` `2529fa6` 含 PR #246 S04；F1–F7 独立审查修复固定源码提交 `78ec8db`）
 > **范围**：仅本地离线性能审计、Benchmark、工程优化、独立审查修复与金融语义回归，不涉及 Azure 与云端变更。
 > **版本与证据说明**：第 1–7 节保留首次审计在 `5e9f29a` dirty 工作区采集的历史原始证据（不改写历史；其中初版实验性的 S01 `persistent_worker` 优化与 `forward/integrity.py` 快捷路径已于第 8 节撤回，**最终版本不再声称 S01 5.78x/15.40x 加速**）。**第 8 节**给出基于干净固定提交 `78ec8db`（`git_dirty=false`）对比 `origin/main` `2529fa6`（`git_dirty=false`）的权威配对复测、F1–F7 逐项闭环证据与 S04 合并集成验收。
-> **机器可读数据**：[`summary.json`](summary.json)、[`data/fixed_head_paired_rebenchmark.json`](data/fixed_head_paired_rebenchmark.json) 及 [`data/`](data/)（共 14 份 JSON）。
+> **机器可读数据**：[`summary.json`](../history/README.md#p8-perf01)、[`data/fixed_head_paired_rebenchmark.json`](../history/README.md#p8-perf01) 及 [`data/`](../history/README.md#p8-perf01)（共 14 份 JSON）。
 > **复现脚本**：[`tools/research/benchmark_p8_perf01.py`](../../../tools/research/benchmark_p8_perf01.py)
 
 ---
@@ -20,13 +22,13 @@
 | **CUDA / CuPy 探测** | `factorlab-py313`、`factorlab-py314` 与 `anaconda3` 均未安装 `cupy` / CUDA Toolkit（`nvcc`）；`ComputeConfig(device="gpu")` 正确触发 fail-closed 报错 `runtime cupy unavailable: No module named 'cupy'` |
 | **BLAS 线程控制** | 默认子进程通过 `factorlab.compute.parallel` 强制固定 `OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=MKL_NUM_THREADS=NUMEXPR_NUM_THREADS=1` |
 
-> **测试环境载荷说明**：首次 `after_bench_*` 运行期间宿主后台 CPU 占用较高（约 48%，影响 Windows `spawn` 进程启动和单核标量耗时）。为此额外执行了与基线 `5e9f29a` 交替执行的 **ABABAB 配对对比实验**（[`data/paired_ab_and_scaling.json`](data/paired_ab_and_scaling.json)，宿主起始 CPU 9.6%）及最优 worker 数下 1024 路径实测（[`data/after_scale_1024_w12.json`](data/after_scale_1024_w12.json)），所有性能结论均同时给出原始基准与同载荷配对结果。
+> **测试环境载荷说明**：首次 `after_bench_*` 运行期间宿主后台 CPU 占用较高（约 48%，影响 Windows `spawn` 进程启动和单核标量耗时）。为此额外执行了与基线 `5e9f29a` 交替执行的 **ABABAB 配对对比实验**（[`data/paired_ab_and_scaling.json`](../history/README.md#p8-perf01)，宿主起始 CPU 9.6%）及最优 worker 数下 1024 路径实测（[`data/after_scale_1024_w12.json`](../history/README.md#p8-perf01)），所有性能结论均同时给出原始基准与同载荷配对结果。
 
 ---
 
 ## 2. 基线性能审计与真实热点证据
 
-通过对基线提交 `5e9f29a` 执行 `cProfile`、`PaperStore` 事务/加载/保存插桩计数与 IPC `pickle` 字节统计（[`data/baseline_profile.json`](data/baseline_profile.json)），定位到五大真实热点：
+通过对基线提交 `5e9f29a` 执行 `cProfile`、`PaperStore` 事务/加载/保存插桩计数与 IPC `pickle` 字节统计（[`data/baseline_profile.json`](../history/README.md#p8-perf01)），定位到五大真实热点：
 
 ### 2.1 R09 完整生命周期（`:memory:` SQLite，4 paths × 168h，基线 16.95s = 4.24s/path）
 
@@ -122,7 +124,7 @@ SQLite `COMMIT` 本身仅占 **0.008s（0.05%）**，**91.3%** 的耗时集中�
 | **R10 大规模** (72 accts, 8w, `cleanup_dir=True`) | 临时即焚→内存权威 | 80.02s [74.54, 83.29] | **13.82s** [13.57, 17.84] | 0.90 → **5.21** | **5.79x** | 完全一致 (`final_pnl=-1.77056723`, `fills=36`, `orders=97`) |
 | **R10 落盘对照组** (12 accts, 1w, `cleanup_dir=False`) | 磁盘 WAL `FULL` | 27.69s | 27.37s [24.95, 28.35] | 0.43 → 0.44 | 1.01x | **证伪与证据**：只读事务削减不减少 WAL 写刷盘，证实 NTFS `synchronous=FULL` fsync 是落盘模式绝对瓶颈 |
 
-> **Profile 内部耗时佐证**（[`data/after_profile.json`](data/after_profile.json)）：
+> **Profile 内部耗时佐证**（[`data/after_profile.json`](../history/README.md#p8-perf01)）：
 > - R09 4 路径：`PaperStore.load` 从 `2.124s` 降至 **`0.310s`（-85.4%）**，`PaperStore.save` 从 `3.059s` 降至 **`1.417s`（-53.7%）**，`deepcopy` 从 `4.758s` 降至 **`0.000s`（-100%）**，总墙钟从 `16.95s` 降至 **`4.86s`（3.49x，含 cProfile 探测开销）**。
 > - R10 6 账户：SQLite 打开次数从 `18` 降至 **`6`**，事务数从 `2,034` 降至 **`1,026`（-49.6%）**，`order_events` 扫描从 `1,026` 降至 **`12`（-98.8%）**，`commit_seconds` 从 `8.138s` 降至 **`0.011s`（-99.9%）**。
 
@@ -261,7 +263,7 @@ SQLite `COMMIT` 本身仅占 **0.008s（0.05%）**，**91.3%** 的耗时集中�
 
 ### 8.3 最终固定提交配对复测结果（`git_dirty=false`）
 
-为消除初版数据来自 dirty 工作区的审计疑虑，在干净固定源码提交 **`78ec8db032ecbe768ac3486057e37d93eb09208c`**（`git_dirty=false`）与最新 **`origin/main` `2529fa61f5f8b862970ea430f797effe1c2f7bc6`**（`git_dirty=false`）之间执行 ABABAB 交替配对复测（宿主 CPU 负载 `11.8% → 11.2%`，完整数据见 [`data/fixed_head_paired_rebenchmark.json`](data/fixed_head_paired_rebenchmark.json)）：
+为消除初版数据来自 dirty 工作区的审计疑虑，在干净固定源码提交 **`78ec8db032ecbe768ac3486057e37d93eb09208c`**（`git_dirty=false`）与最新 **`origin/main` `2529fa61f5f8b862970ea430f797effe1c2f7bc6`**（`git_dirty=false`）之间执行 ABABAB 交替配对复测（宿主 CPU 负载 `11.8% → 11.2%`，完整数据见 [`data/fixed_head_paired_rebenchmark.json`](../history/README.md#p8-perf01)）：
 
 | 复测工作负载 | 配置与范围 | `origin/main` (`2529fa6`) 中位数 [min, max] | 修复后 (`78ec8db`) 中位数 [min, max] | 实测加速比 | 完整语义与逐行哈希验证 |
 | :--- | :--- | ---: | ---: | ---: | :---: |

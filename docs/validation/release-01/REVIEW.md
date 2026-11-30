@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[release-01](../history/README.md#release-01)。
+
 # Release patch review
 
 Scope: baseline `bbda212299ccb1b6c2b4dcb021662397d19923d0` to deployed patch `ea9cbbdd7519e5400df097e5661b0d6c47b6c4da`, followed by the PR-only upgrade-boundary protection.

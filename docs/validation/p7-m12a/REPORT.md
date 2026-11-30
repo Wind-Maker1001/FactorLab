@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m12a](../history/README.md#p7-m12a)。
+
 # P7-M12A: Binance Demo continuous Grid soak
 
 **NO LIVE MONEY.** The repaired supervisor completed its 300-second and 5100-second observation bounds, retained one real unfilled order across restart, and recovered from transient feed/account failures without a reporting crash. No natural fill occurred. Sanitized process observations are retained in `observations.json`.

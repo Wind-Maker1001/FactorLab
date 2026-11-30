@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m03](../history/README.md#p7-m03)。
+
 # P7-M03 official Demo opening-order review
 
 **P7_M03_REAPPROVAL_REQUIRED**
@@ -10,7 +12,7 @@ GET-only pre-write verification stopped at `APPROVED_PRICE_BOUNDARY`: the fixed
 exceeded 170.41. The combined check did not retain the rejected quote values;
 the receipt does not establish which comparison failed.
 
-The [online receipt](online-receipt.json) records **14 GET, 0 POST, 0 DELETE**.
+The [online receipt](../history/README.md#p7-m03) records **14 GET, 0 POST, 0 DELETE**.
 The complete historical account binding matched, the new server-time midpoint
 offset was **−1,282 ms**, and the exact client ID again returned `-2013`.
 No write authorization or execution journal was created. No price, quantity,
@@ -34,7 +36,7 @@ approval. No automatic retry, renewal, market order or position close is enabled
 
 Baseline: `9cbf6bb44b778bf87e1d8042fe298cfb340ad2da`.
 The final GET-only observation completed at **2026-11-13 10:41:27.737728 UTC**.
-The [opening review](opening-review.json) and [initial preflight](readonly-preflight.json)
+The [opening review](../history/README.md#p7-m03) and [initial preflight](../history/README.md#p7-m03)
 contain sanitized facts and endpoint receipts. No network-write capability was created.
 
 ## Account and market evidence

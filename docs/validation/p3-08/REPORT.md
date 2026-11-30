@@ -1,12 +1,14 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p3-08](../history/README.md#p3-08)。
+
 # P3-08：真实候选受限诊断
 
 基线：`e1ebe0dec9eb0b585972565167eff0c29a7f1d62`。
 
 **P308_ENGINEERING_ACCEPTED — NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
 
-工程验收表示受限诊断入口正确，不代表金融数据获得正式研究准入。真实窗口已实际运行，结果见 [real.json](real.json)；#29固定提交的ResearchPipeline拒绝路径已实际执行，见 [pipeline-refusal.json](pipeline-refusal.json)。
+工程验收表示受限诊断入口正确，不代表金融数据获得正式研究准入。真实窗口已实际运行，结果见 [real.json](../history/README.md#p3-08)；#29固定提交的ResearchPipeline拒绝路径已实际执行，见 [pipeline-refusal.json](../history/README.md#p3-08)。
 
-定向回归首轮115 passed、1 failed，失败为Python 3.14环境缺少可选psutil（[原始结果](targeted-tests.xml)）；该唯一失败项在已有、带psutil的Python 3.13环境补跑1 passed（[结果](partitioned-smoke.xml)），没有改依赖或跳过测试。新增入口最终16项测试全部通过（[结果](preflight-final.xml)），包括RAW通道不受无效调整价字段污染及非有限open不计为成熟观察。小型独立合成示例实际结果见 [fixture.json](fixture.json)，不冒充供应商数据。
+定向回归首轮115 passed、1 failed，失败为Python 3.14环境缺少可选psutil（[原始结果](../history/README.md#p3-08)）；该唯一失败项在已有、带psutil的Python 3.13环境补跑1 passed（[结果](../history/README.md#p3-08)），没有改依赖或跳过测试。新增入口最终16项测试全部通过（[结果](../history/README.md#p3-08)），包括RAW通道不受无效调整价字段污染及非有限open不计为成熟观察。小型独立合成示例实际结果见 [fixture.json](../history/README.md#p3-08)，不冒充供应商数据。
 
 ## 本轮真实窗口观察
 

@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m17](../history/README.md#p7-m17)。
+
 # P7-M17 — Binance Demo real-fill acceptance
 
 **NO LIVE MONEY.** Baseline: `7e49d41` from `origin/main`. M16 PR #184 was merged at `291370ce3b23d23111e316e17888e9628d7941e7` on 2026-11-16.

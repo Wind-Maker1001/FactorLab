@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m09d03](../history/README.md#p7-m09d03)。
+
 # Bounded official Binance Demo observation — 2026-11-14
 
 NO LIVE MONEY.

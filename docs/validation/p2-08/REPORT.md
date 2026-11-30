@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p2-08](../history/README.md#p2-08)。
+
 # P2-08 动态选择与 Train 定向消融验收
 
 `P208_ENGINEERING_ACCEPTED`，仅软件工程。
@@ -61,7 +63,7 @@ D−C−B+A 为交互。逐折完整六组配对、交互及 IC/ICIR 差异见 c
 标准差 ≤1e−12 时 ICIR 为无定义，避免机器精度波动形成巨大比率。
 RankICIR 亦按此规则保存于 metrics.csv。
 
-逐模型、逐组、逐折 RankIC、IC、ICIR 与有效日期数完整见 [metrics.csv](metrics.csv)。
+逐模型、逐组、逐折 RankIC、IC、ICIR 与有效日期数完整见 [metrics.csv](../history/README.md#p2-08)。
 差异逐日核对证券键、标签与有限成对观测身份，要求整折全部计划日期可比；
 日期/证券/标签不一致或任一组日度相关无定义时，差异留空并写出状态和有效/总日期数。
 不以共同子集悄悄剔除某组表现。ICIR 分母无定义另标 `UNDEFINED_ICIR`。

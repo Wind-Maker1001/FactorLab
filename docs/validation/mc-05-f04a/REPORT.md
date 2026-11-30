@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[mc-05-f04a](../history/README.md#mc-05-f04a)。
+
 # MC-05-F04A 执行与验收
 
 **ENGINEERING_ACCEPTED · PAIRED_SAMPLE_VALID · TTL_SENSITIVITY_ESTABLISHED**
@@ -20,7 +22,7 @@
 - 432 个账户的 FIFO 对账、导出 NAV 和库存残差的最大绝对值均为 0。预校准的 9 个串行对照与正式并行结果逐项一致。
 - 定向回归覆盖到期前、到期小时、取消确认后、滑点下限价不达标、拒绝提交和风险退出、资源拒绝、worker 失败与错配、尾部路径计数、配对判据及冻结证据，共 33 项通过。F01、F02、F03 冻结证据保留原样。
 
-[AUDIT.json](AUDIT.json)记录实际执行源提交、冻结快照、执行参数、资源、判据和账户表摘要。正式执行源提交为 [38df28a](https://github.com/Wind-Maker1001/FactorLab/commit/38df28a447567f7383574500c672aaf5f0b0cee6)。Windows 检出时，研究 worktree 的合成示例文件 src/factorlab/demo.py 仅有换行符差异，审计因此记录工作树为 dirty。该文件不在本研究提交中。报告发布时用相同的账户表重新渲染，将方向判据导出为原生 JSON 布尔值，并纠正尾部质量恰为整数时的加权路径计数显示。
+[AUDIT.json](../history/README.md#mc-05-f04a)记录实际执行源提交、冻结快照、执行参数、资源、判据和账户表摘要。正式执行源提交为 [38df28a](https://github.com/Wind-Maker1001/FactorLab/commit/38df28a447567f7383574500c672aaf5f0b0cee6)。Windows 检出时，研究 worktree 的合成示例文件 src/factorlab/demo.py 仅有换行符差异，审计因此记录工作树为 dirty。该文件不在本研究提交中。报告发布时用相同的账户表重新渲染，将方向判据导出为原生 JSON 布尔值，并纠正尾部质量恰为整数时的加权路径计数显示。
 
 ## 结果解释
 
@@ -41,4 +43,4 @@ python tools/research/run_mc05_f04a.py pilot --snapshot $snapshot --output local
 python tools/research/run_mc05_f04a.py formal --snapshot $snapshot --output local-mc05-f04a/formal --calibration local-mc05-f04a/pilot/calibration.json
 ~~~
 
-[预校准收据](pilot/calibration.json)和[正式账户表](paths.csv)对应上述入口。
+[预校准收据](../history/README.md#mc-05-f04a)和[正式账户表](../history/README.md#mc-05-f04a)对应上述入口。

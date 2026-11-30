@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[mc-colab-03](../history/README.md#mc-colab-03)。
+
 # MC-COLAB-03 — research dispatch and batch evidence
 
 Protocol: [MC-COLAB-03](../../research/mc-colab-03.md).
@@ -63,7 +65,7 @@ task failed while preserving numerical samples, and its successor succeeded.
 Eight distinct worker PIDs established fresh-process isolation. Aggregate state
 is intentionally PARTIAL and the normal batch CLI returns 1; the acceptance
 driver returns 0 after verifying those expected outcomes. Whole batch work was
-63.944 s, excluding final bundling. [Compact evidence](local-acceptance.json).
+63.944 s, excluding final bundling. [Compact evidence](../history/README.md#mc-colab-03).
 
 | Workload | CPU fresh worker s | RTX 2070 fresh worker s | CPU research s | GPU research s |
 |---|---:|---:|---:|---:|
@@ -88,7 +90,7 @@ used 100k paths × 168 steps. Fresh-worker times were respectively 7.436,
 NumPy 2.3.5, SciPy 1.16.3 and CuPy 14.0.1 from the installed wheel environment.
 All outputs were retrieved and unpacked. The official server listing confirmed
 no active sessions after release, with zero assignments and 0 CU/h.
-[Compact cloud evidence](cloud-acceptance.json).
+[Compact cloud evidence](../history/README.md#mc-colab-03).
 
 Controller lifecycle was 263.067 s: deployment 85.845 s, remote execution and
 bundling 37.072 s, download 7.604 s and release 11.885 s; the remaining

@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p10-e01](../history/README.md#p10-e01)。
+
 # BigQuant 导出批次语义询证 / Export-batch semantic attestation request
 
 **REQUEST_PREPARED_NOT_SENT**

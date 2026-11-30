@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-r01](../history/README.md#p7-r01)。
+
 # P7-R01：NVDAUSDT 模型与交易策略有效性
 
 **P7_R01_RESEARCH_REPRODUCIBLE / P7_R01_EVIDENCE_LIMITED / P7_R01_NEGATIVE_RESULT**
@@ -50,7 +52,7 @@ skill = 1 − 模型 MSE / 零预测 MSE。没有稳定改善。未运行原横�
 
 方向采用 sign 的负/零/正三态；零预测准确率仅表示真实零收益占比，不是可交易方向判断。动量方向超过 50% 但误差明显较差，不能据此声称 Alpha。
 
-FactorScore 合同为每日横截面 z-score；单品种不能得到有意义的横截面。标记 NOT_APPLICABLE，不添加未经验证的时间序列标准化替代品。Train、Validation、Test 全指标、Test 固定二等分摘要、分数 min/p01/p25/median/p75/p99/max 均见 [evidence.json](evidence.json)。Test 分数范围：Ridge `[-0.000544,0.001644]`，LightGBM `[-0.001442,0.002122]`，XGBoost `[-0.004396,0.005294]`。树模型极端分数没有转化为误差优势。
+FactorScore 合同为每日横截面 z-score；单品种不能得到有意义的横截面。标记 NOT_APPLICABLE，不添加未经验证的时间序列标准化替代品。Train、Validation、Test 全指标、Test 固定二等分摘要、分数 min/p01/p25/median/p75/p99/max 均见 [evidence.json](../history/README.md#p7-r01)。Test 分数范围：Ridge `[-0.000544,0.001644]`，LightGBM `[-0.001442,0.002122]`，XGBoost `[-0.004396,0.005294]`。树模型极端分数没有转化为误差优势。
 
 ## Paper 收益与交易成本
 

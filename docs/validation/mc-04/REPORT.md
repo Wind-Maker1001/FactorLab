@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[mc-04](../history/README.md#mc-04)。
+
 # MC-04 验证报告
 
 **NO LIVE MONEY — 独立风险覆盖层估计，不是完整 Paper 回放或交易所强平成交。**
@@ -22,13 +24,13 @@ mark_crash 在 85 时权益 207.5、维持保证金 212.5，已经触发情景�
 
 同预算不同敞口：1000 预算的 10 base 初始名义 1000（1×），50 base 初始名义 5000（5×）。同敞口不同预算：10 base 对预算 1000/200 分别为 1×/5×，价格盈亏相同但缓冲不同。unlevered 与其余场景的初始保证金规则不同，不能把差异全归因于资金费。
 
-逐期权益、资金费、占用、比例及风险事件见 [frozen/results.json](frozen/results.json) 和同目录逐场景 CSV；规则与原始帧见 [frozen/inputs.json](frozen/inputs.json)。金额使用 Decimal，JSON 序列化为字符串。
+逐期权益、资金费、占用、比例及风险事件见 [frozen/results.json](../history/README.md#mc-04) 和同目录逐场景 CSV；规则与原始帧见 [frozen/inputs.json](frozen/inputs.json)。金额使用 Decimal，JSON 序列化为字符串。
 
 ## 权益来源与证据
 
 合成结果为预算 + 未实现盈亏 + 累计结算资金费，既无原 Paper NAV，也不虚构成交费用。单独的 Paper bridge 定向测试使用已含 2 USDT 成本的原权益 1018、数量 10、参考 close 100、风险 mark 90，只加 -100 的估值调整，得到 918；不再扣 2，也不再加全部未实现盈亏。读取前后原 daily.csv 内容相同。
 
-[证据矩阵](rule-evidence.json) 将现有当前档位/账户字段能力与历史强平所缺证据分开。所有合成模型为 SCENARIO_ASSUMPTION_ONLY，权威强平判断为 BLOCKED_RULE_EVIDENCE。当前接口不接受将其升级为已验证引擎的开关。公开资金费事件标签也不代表真实账户确认到账。
+[证据矩阵](../history/README.md#mc-04) 将现有当前档位/账户字段能力与历史强平所缺证据分开。所有合成模型为 SCENARIO_ASSUMPTION_ONLY，权威强平判断为 BLOCKED_RULE_EVIDENCE。当前接口不接受将其升级为已验证引擎的开关。公开资金费事件标签也不代表真实账户确认到账。
 
 ## 定向验证与复现
 

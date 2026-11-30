@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p10-e01](../history/README.md#p10-e01)。
+
 # P10-E01：历史原价批次取证与替代来源可行性
 
 **P10_E01_EXTERNAL_CONFIRMATION_PENDING — EXTERNAL_EVIDENCE_PENDING**
@@ -16,7 +18,7 @@
 
 ## BigQuant：当前定义充足，批次适用仍未闭合
 
-取得以下完整 HTTP 响应原件，阅读正文而非搜索摘要；保留必要原文摘录于 [official-source-excerpts.txt](official-source-excerpts.txt)，完整响应的获取哈希、大小、方法和 UTC 完成时间见 [证据矩阵](supplier-evidence-matrix.json)。原件完整响应位于本次临时获取目录，不作为商业行情附件。
+取得以下完整 HTTP 响应原件，阅读正文而非搜索摘要；保留必要原文摘录于 [official-source-excerpts.txt](../history/README.md#p10-e01)，完整响应的获取哈希、大小、方法和 UTC 完成时间见 [证据矩阵](../history/README.md#p10-e01)。原件完整响应位于本次临时获取目录，不作为商业行情附件。
 
 - [官方未复权字典](https://v6.bigquant.com/data/datasources/cn_stock_real_bar1d)：HTTP 200。明确“未复权价格是交易所公布的原始成交价格”；OHLC 是未复权日线；`volume` 为股、`amount` 为元，均为当日累计值。停牌/无成交保留行，OHLC/amount 空、量等为零，前收和限价保留；无涨跌幅限制限价是占位值，不是真实价格。
 - [官方后复权字典](https://bigquant.com/data/datasources/cn_stock_bar1d)：HTTP 200。明确后复权价 = 原价 × 累计后复权因子，量额不复权。这支持区分两张表，不支持给调整链发证。
@@ -35,7 +37,7 @@
 
 ## 替代来源：可调查，不等于可立即接管
 
-[比较表](alternative-source-comparison.csv)将覆盖、语义、许可证、状态、修订和适配成本分列；以下成本是依赖及改造量判断，没有虚构供应商报价或完成时限。
+[比较表](../history/README.md#p10-e01)将覆盖、语义、许可证、状态、修订和适配成本分列；以下成本是依赖及改造量判断，没有虚构供应商报价或完成时限。
 
 **CSMAR 是第一备选，但尚未 ALTERNATIVE_SOURCE_READY。** 已持有 `TRDNEW_Dalyr` 原生工作簿及正式本地字段字典，字典/成员哈希在[三源 Manifest](../tri-source/market/input-manifest.json)；字典 SHA256 为 `12b4277c15ae5fa2f6b329480ff9e5df5cfe4903208bc84871751e5c29ad6a98`。原生日期范围覆盖研究期，OHLC 元、量股、额元；已有 `Filling=1` 的重复价不能当真实成交 OHLC。[G01](../p10-g01/REPORT.md)的 601857 控制对象限定资格也不能外推至这 128 个身份。
 

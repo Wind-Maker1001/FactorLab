@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[mc-02](../history/README.md#mc-02)。
+
 # MC-02: tail reliability evidence
 
 NO LIVE MONEY. Financial admission remains blocked.
@@ -130,7 +132,7 @@ D:/Environments/factorlab-py314/Scripts/python.exe tools/research/run_mc_tail_re
 The snapshot argument may point to another location containing the same certified manifest and bars. Market-data bodies are not redistributed in Git. Use a fresh output directory. Timing-dependent admission of cells can differ on slower hosts; all admitted cells use frozen seeds/configurations. Replay estimates require the same backend, software versions and actual batch plan; elapsed times and Git provenance naturally differ.
 
 - [run/definition.json](run/definition.json): frozen design, input identity, code-state fingerprint and command.
-- [run/results.json](run/results.json): all 70 cells, intervals, metadata, complete seed ranges/SDs, Grid metrics and OOS status (about 710 KB).
-- [run/statistics.csv](run/statistics.csv): 140 compact tail-level rows (about 33 KB).
+- [run/results.json](../history/README.md#mc-02): all 70 cells, intervals, metadata, complete seed ranges/SDs, Grid metrics and OOS status (about 710 KB).
+- [run/statistics.csv](../history/README.md#mc-02): 140 compact tail-level rows (about 33 KB).
 
 No full simulated asset histories are retained. The independent module leaves R10 evidence, GBM/MBB mathematics, RNG contracts and financial admission unchanged.

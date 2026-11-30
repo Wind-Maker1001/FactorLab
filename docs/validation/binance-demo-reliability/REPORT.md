@@ -1,12 +1,14 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-r13-f03](../history/README.md#p7-r13-f03)。
+
 # Binance USDⓈ-M Demo 时间同步与实时行情可靠性
 
 基线为 `90f24841381d96b7aa0dd7f52fd8a6fd72715bf9`（[PR #210](https://github.com/Wind-Maker1001/FactorLab/pull/210)）。本次变更使用现有 Preview、账户对账、只读请求预算及中断路径。
 
 ## 原因与时间误差
 
-F03 签名窗口的首个 `/fapi/v1/time` RTT 为 4.706 秒。按原中点估计，仅网络方向未知带来的不确定性就约 ±2.353 秒。`account` 返回 200，随后 `positionRisk` 返回 HTTP 400 / `CLOCK_SKEW`。协议将 Binance `-1021` 归为该类别。旧事件保留了类别，缺失原始错误消息、实际签名时间戳、校准 `serverTime` 和签名时的估计偏差。Binance 同时检查时间戳的超前容忍和到达时的有效窗口，因此历史证据无法确定拒绝的方向。默认 `recvWindow` 为 5000 毫秒。[F03 签名事件](../p7-r13-f03/demo-events.csv) · [Binance 时间校验](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/general-info)
+F03 签名窗口的首个 `/fapi/v1/time` RTT 为 4.706 秒。按原中点估计，仅网络方向未知带来的不确定性就约 ±2.353 秒。`account` 返回 200，随后 `positionRisk` 返回 HTTP 400 / `CLOCK_SKEW`。协议将 Binance `-1021` 归为该类别。旧事件保留了类别，缺失原始错误消息、实际签名时间戳、校准 `serverTime` 和签名时的估计偏差。Binance 同时检查时间戳的超前容忍和到达时的有效窗口，因此历史证据无法确定拒绝的方向。默认 `recvWindow` 为 5000 毫秒。[F03 签名事件](../history/README.md#p7-r13-f03) · [Binance 时间校验](https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/general-info)
 
-F03 公开窗口第一轮 RTT 为 0.880 秒，接收时本机墙钟减 `serverTime` 为 2.424 秒。若服务端时间戳在请求期间生成且墙钟在该次调用中稳定，交易所相对本机的偏移在约 −2.424 至 −1.544 秒之间，中点为 −1.984 秒。第三轮的 `/time` RTT 为 8.207 秒，收到锚点时墙钟年龄已达 2.433 秒。顺序执行的 klines 和 book 又花了 2.658 秒，整批以 5.118 秒年龄触发 `STALE_POLL`。这是早期时钟锚点与后续串行请求共同消耗预算的结果。Windows 在本次实验前报告时间服务未同步，源为 Local CMOS Clock。相对偏移和服务状态仍无法给出历史签名打点时的独立 UTC 误差或任一方向的单程延迟。[F03 公开逐轮摘要](../p7-r13-f03/public-summary.json)
+F03 公开窗口第一轮 RTT 为 0.880 秒，接收时本机墙钟减 `serverTime` 为 2.424 秒。若服务端时间戳在请求期间生成且墙钟在该次调用中稳定，交易所相对本机的偏移在约 −2.424 至 −1.544 秒之间，中点为 −1.984 秒。第三轮的 `/time` RTT 为 8.207 秒，收到锚点时墙钟年龄已达 2.433 秒。顺序执行的 klines 和 book 又花了 2.658 秒，整批以 5.118 秒年龄触发 `STALE_POLL`。这是早期时钟锚点与后续串行请求共同消耗预算的结果。Windows 在本次实验前报告时间服务未同步，源为 Local CMOS Clock。相对偏移和服务状态仍无法给出历史签名打点时的独立 UTC 误差或任一方向的单程延迟。[F03 公开逐轮摘要](../history/README.md#p7-r13-f03)
 
 ## 实现
 

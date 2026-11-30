@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[ci-perf-03](../history/README.md#ci-perf-03)。
+
 # CI-PERF-03：真实 CI 时间证据与模块分片研究
 
 NO LIVE MONEY。

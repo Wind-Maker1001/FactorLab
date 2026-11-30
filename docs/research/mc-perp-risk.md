@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[mc-04](../validation/history/README.md#mc-04)。
+
 # MC-04：USD-M 永续风险情景覆盖层
 
 **NO LIVE MONEY。结果为 INDEPENDENT_RISK_OVERLAY，不是完整 Paper 账户回放，也不是交易所强平成交。**
@@ -32,7 +34,7 @@
 
 `ASSUMED_SETTLEMENT` 表示情景中已经结算的假设费用；`OBSERVED_PUBLIC_SETTLEMENT` 表示公开历史事件，不等于已确认到账的账户 FUNDING_FEE。本接口不把预测费率当真实结算，也不生成未来真实费率。
 
-所有场景规则为 SCENARIO_ASSUMPTION_ONLY；权威强平结论固定 BLOCKED_RULE_EVIDENCE。没有通过简单布尔开关升级为交易所认证的入口。矩阵见 [rule-evidence.json](../validation/mc-04/rule-evidence.json)。TODO：只有具备适用历史档位、账户系数、完整结算语义、标记价格及经独立验证的交易所强平规则后，才能增加真实规则认证模式。
+所有场景规则为 SCENARIO_ASSUMPTION_ONLY；权威强平结论固定 BLOCKED_RULE_EVIDENCE。没有通过简单布尔开关升级为交易所认证的入口。矩阵见 [rule-evidence.json](../validation/history/README.md#mc-04)。TODO：只有具备适用历史档位、账户系数、完整结算语义、标记价格及经独立验证的交易所强平规则后，才能增加真实规则认证模式。
 
 `risk_equity <= maintenance_margin` 只产生 SCENARIO_LIQUIDATION_THRESHOLD。之后继续给定敞口的反事实轨迹，不平仓、不重设权益、不钳制负数、不制造已成交状态。Paper 覆盖不会重新执行资金约束、策略或退出。
 

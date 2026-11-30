@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m16](../history/README.md#p7-m16)。
+
 # P7-M16 — Binance Demo Grid offline fill acceptance
 
 **NO LIVE MONEY.** Baseline: `d9b608d01bd307b95e07030104a7620aa36b8d84`.

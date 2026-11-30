@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p10-01](../history/README.md#p10-01)。
+
 # P10-01：FactorLab 双市场执行端正式部署与持续模拟交易验收报告
 
 > **NO LIVE MONEY**：本报告全部操作仅针对持续授权的官方模拟账户（Binance USD-M Demo `https://demo-fapi.binance.com` 与 Alpaca Paper `https://paper-api.alpaca.markets`），未触及任何真实资金账户，未调增风险预算，未暴露任何 API Key/Secret。
@@ -279,9 +281,9 @@ ssh -i <SSH_KEY_PATH> <USER>@<VM_HOST> \
 
 ## 9. 附：本目录证据文件清单
 
-- [pre-upgrade-snapshot.json](pre-upgrade-snapshot.json)：升级前脱敏双市场账户、账本、服务与主机资源快照
-- [post-upgrade-snapshot.json](post-upgrade-snapshot.json)：升级后脱敏双市场账户、账本、服务、资源快照与 `T0` 观测窗口基线
-- [source-consistency.json](source-consistency.json)：双市场源码树、安装包与实际运行进程逐文件 SHA-256 校验记录
-- [binance-online-acceptance.json](binance-online-acceptance.json)：Binance Demo 动态多标的、自适应网格 V2 与公共资金政策在线验收记录
-- [alpaca-online-acceptance.json](alpaca-online-acceptance.json)：Alpaca Paper 官方日历调度、多实例、共享证券与公司行为在线验收记录
-- [unattended-ops-acceptance.json](unattended-ops-acceptance.json)：systemd 开机自启、C07 备份与隔离恢复演练、每日报告、网络中断与进程重启恢复记录
+- [pre-upgrade-snapshot.json](../history/README.md#p10-01)：升级前脱敏双市场账户、账本、服务与主机资源快照
+- [post-upgrade-snapshot.json](../history/README.md#p10-01)：升级后脱敏双市场账户、账本、服务、资源快照与 `T0` 观测窗口基线
+- [source-consistency.json](../history/README.md#p10-01)：双市场源码树、安装包与实际运行进程逐文件 SHA-256 校验记录
+- [binance-online-acceptance.json](../history/README.md#p10-01)：Binance Demo 动态多标的、自适应网格 V2 与公共资金政策在线验收记录
+- [alpaca-online-acceptance.json](../history/README.md#p10-01)：Alpaca Paper 官方日历调度、多实例、共享证券与公司行为在线验收记录
+- [unattended-ops-acceptance.json](../history/README.md#p10-01)：systemd 开机自启、C07 备份与隔离恢复演练、每日报告、网络中断与进程重启恢复记录

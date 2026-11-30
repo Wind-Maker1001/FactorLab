@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-r13-f02](../history/README.md#p7-r13-f02)。
+
 # P7-R13-F02：前瞻盘口采集调度、GET 开销与真实窗口
 
 **GET_ONLY · NO LIVE MONEY · FINANCIAL_ADVANTAGE_NOT_ESTABLISHED**

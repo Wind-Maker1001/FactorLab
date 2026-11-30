@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-r04b-e04](../history/README.md#p7-r04b-e04)。
+
 # P7-R04B-E04：四进程历史验收
 
 **PARALLEL_HISTORY_ACCEPTED / NO LIVE MONEY**
@@ -22,7 +24,7 @@ D:/Environments/anaconda3/python.exe examples/research/grid_independent_demo.py 
 
 未验证：[]。
 
-逐账户比较及完整资源数值见 [assessment.json](assessment.json)，新账户耗时见 [summary.csv](summary.csv)。原串行证据未覆盖。
+逐账户比较及完整资源数值见 [assessment.json](../history/README.md#p7-r04b-e04)，新账户耗时见 [summary.csv](../history/README.md#p7-r04b-e04)。原串行证据未覆盖。
 
 ## 实测性能
 

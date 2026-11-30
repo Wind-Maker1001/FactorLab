@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[mc-05-f04a](../history/README.md#mc-05-f04a)。
+
 # MC-05-F04A 账户收益、敞口与库存
 
 STATISTICAL_CONVERGENCE_NOT_ESTABLISHED。FINANCIAL_NOT_ESTABLISHED。NO LIVE MONEY。

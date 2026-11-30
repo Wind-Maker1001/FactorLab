@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p2-data-02](../history/README.md#p2-data-02)。
+
 # P2-DATA-02：公司行为与目标仓位执行集成
 
 `NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED`

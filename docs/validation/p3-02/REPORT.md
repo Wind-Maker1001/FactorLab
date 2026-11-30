@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p3-02](../history/README.md#p3-02)。
+
 # P3-02 historical data governance
 
 Base: `d165c65a17c1ff4b7d174a063a6607589cd38522`, fetched from origin/main.
