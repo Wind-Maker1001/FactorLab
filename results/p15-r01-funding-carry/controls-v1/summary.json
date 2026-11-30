@@ -1,0 +1,54 @@
+{
+  "scope": "HISTORICAL_REUSE_NOT_FRESH_OOS",
+  "accounts": [
+    {
+      "control": "negative_funding_sum_168",
+      "total_return": 0.39787227421944316,
+      "mean_daily_return": 0.0006540489379132033,
+      "annualized_volatility": 0.16377504349620167,
+      "maximum_daily_drawdown": -0.059624775270920916,
+      "mean_realized_gross": 0.7841791085164483
+    },
+    {
+      "control": "DYNAMIC_EQUAL_WEIGHT",
+      "total_return": -0.40810976429639256,
+      "mean_daily_return": -0.0006780828646269218,
+      "annualized_volatility": 0.4574500132329621,
+      "maximum_daily_drawdown": -0.5718642591524921,
+      "mean_realized_gross": 0.6941247426621405
+    },
+    {
+      "control": "DYNAMIC_INVERSE_VOLATILITY",
+      "total_return": -0.33421665138943,
+      "mean_daily_return": -0.0005062068832679049,
+      "annualized_volatility": 0.42036080087772926,
+      "maximum_daily_drawdown": -0.533412859741367,
+      "mean_realized_gross": 0.716438644651898
+    },
+    {
+      "control": "beta_neutral_08",
+      "total_return": 0.4532425820664703,
+      "mean_daily_return": 0.0007177451902850919,
+      "annualized_volatility": 0.14370927428288105,
+      "maximum_daily_drawdown": -0.05612564283163157,
+      "mean_realized_gross": 0.783987592560872
+    },
+    {
+      "control": "capacity_100000",
+      "total_return": 0.4313047376675172,
+      "mean_daily_return": 0.0006977947913044732,
+      "annualized_volatility": 0.16402251161737644,
+      "maximum_daily_drawdown": -0.05981730454183487,
+      "mean_realized_gross": 0.7842343097358744
+    },
+    {
+      "control": "capacity_1000000",
+      "total_return": 0.20322339887218432,
+      "mean_daily_return": 0.0003698234303395208,
+      "annualized_volatility": 0.14499710345215877,
+      "maximum_daily_drawdown": -0.0759258710629993,
+      "mean_realized_gross": 0.7498756598817129
+    }
+  ],
+  "interpretation": "Capacity scales initial capital on identical original target weights, not target gross; observed current rules remain conditional. Benchmarks are long-only, carry controls signed; exposure differences are not causal alpha."
+}
