@@ -29,28 +29,30 @@ class Band:
         return [s for s in self.close if s != 'SNDK' or not self.omit_sndk]
 
     def targets(self, previous, prices, valid_prices, held):
-        fast = self.ma28.loc[previous]
-        slow = self.ma63.loc[previous]
-        above = prices.gt(fast)
+        fast = self.ma28.loc[previous].to_numpy()
+        price_values = prices.reindex(TICKERS).to_numpy()
         qqq_on = valid_prices["QQQ"] and prices["QQQ"] > self.qqq_ma63.at[previous]
-        bandwidth = 0.5 * self.vol.loc[previous]
-        enter = prices.gt(fast * (1 + bandwidth))
-        stay = held.gt(0) & prices.ge(fast * (1 - bandwidth))
-        weights = TARGET.where(enter | stay, 0.0)
+        bandwidth = 0.5 * self.vol.loc[previous].to_numpy()
+        enter = price_values > fast * (1 + bandwidth)
+        stay = (held.reindex(TICKERS).to_numpy() > 0) & (price_values >= fast * (1 - bandwidth))
+        weights = np.where(enter | stay, TARGET.to_numpy(), 0.0)
         if qqq_on and self.breadth.at[previous] >= 2 / 3:
             weights *= 1.10
         if not qqq_on:
-            weights.loc[["QQQ", "TQQQ"]] = 0.0
+            weights[[TICKERS.index("QQQ"), TICKERS.index("TQQQ")]] = 0.0
         if self.omit_sndk:
-            weights["SNDK"] = 0.0
-        return weights.where(valid_prices, 0.0)
+            weights[TICKERS.index("SNDK")] = 0.0
+        weights[~valid_prices.reindex(TICKERS, fill_value=False).to_numpy(dtype=bool)] = 0.0
+        return pd.Series(weights, index=TARGET.index)
 
 class WeakExit(Band):
     def targets(self, previous, prices, valid_prices, held):
         w = super().targets(previous, prices, valid_prices, held)
         weak = self.breadth.at[previous] < .5 or prices.QQQ <= self.qqq_ma63.at[previous]
         if weak:
-            w = w.mask(held.gt(0) & prices.le(self.ma28.loc[previous]), 0.0)
+            cut = ((held.reindex(TICKERS).to_numpy() > 0)
+                   & (prices.reindex(TICKERS).to_numpy() <= self.ma28.loc[previous].to_numpy()))
+            w = pd.Series(np.where(cut, 0.0, w.to_numpy()), index=w.index)
         return w
 
 class Scaled(WeakExit):
@@ -70,7 +72,9 @@ class NativeV69(Scaled):
 
     def targets(self,previous,prices,valid_prices,held):
         w=super().targets(previous,prices,valid_prices,held)
-        return w.mask(held.le(0)&self.high.loc[previous]&~self.confirmed.loc[previous],0.)
+        cut = ((held.reindex(TICKERS).to_numpy() <= 0)
+               & self.high.loc[previous].to_numpy() & ~self.confirmed.loc[previous].to_numpy())
+        return pd.Series(np.where(cut, 0., w.to_numpy()), index=w.index)
 
 
 # Research-unit order records, not broker requests.

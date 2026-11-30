@@ -42,6 +42,7 @@ from factorlab.strategies.v179_v182_native import (
     NativeV165,
     NativeV179,
     NativeV182,
+    NativeBlendSignalAdapter,
     Order,
     TICKERS,
     TradeDecisionWO,
@@ -112,6 +113,27 @@ def test_all_v179_v182_fixture_hashes():
         raw = (ROOT / rel).read_bytes()
         assert len(raw) == meta['bytes'], rel
         assert hashlib.sha256(raw).hexdigest() == meta['sha256'], rel
+
+
+@pytest.mark.parametrize('variant', ['v179', 'v182'])
+def test_shared_sleeves_and_sensitivity_match_frozen_components(
+    original_classes, frozen_target_market, frozen_artifacts, variant
+):
+    close, volume, opening, index = frozen_target_market
+    adapter = NativeBlendSignalAdapter(variant, close, volume, opening,
+        market_index=index, ridge_artifact=frozen_artifacts[False], blend_override=(.63, .63))
+    original = original_classes[variant](close, volume, opening, market_index=index)
+    for day in pd.to_datetime(['2023-03-17', '2025-04-04', '2026-11-20']):
+        prices = close.loc[day]
+        valid = np.isfinite(prices) & prices.gt(0)
+        for held in (pd.Series(0., index=TICKERS), pd.Series(10., index=TICKERS)):
+            growth = original_classes['v125'].targets(original, day, prices, valid, held)
+            defensive = original_classes['v165'].targets(original, day, prices, valid, held)
+            shared_growth, shared_defensive = adapter._strategy.sleeves(day, prices, valid, held)
+            pd.testing.assert_series_equal(growth, shared_growth, rtol=1e-12, atol=1e-12)
+            pd.testing.assert_series_equal(defensive, shared_defensive, rtol=1e-12, atol=1e-12)
+            pd.testing.assert_series_equal(adapter.targets(day, prices, valid, held),
+                growth * .63 + defensive * (1. - .63), rtol=1e-12, atol=1e-12)
 
 
 @pytest.mark.parametrize('omit_sndk', [False, True])

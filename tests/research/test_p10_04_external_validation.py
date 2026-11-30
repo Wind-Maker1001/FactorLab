@@ -126,6 +126,39 @@ def test_backtester_stress_slippage_and_partial_fill_degrade_return() -> None:
     assert stressed.sp500_metrics["fees"] > base.sp500_metrics["fees"]
 
 
+@pytest.mark.parametrize('price_mode', ['float64', 'qlib_float32', 'open_high_mid'])
+@pytest.mark.parametrize('tickers', [DEFAULT_TICKERS, tuple(reversed(DEFAULT_TICKERS))])
+def test_replay_array_marks_match_fill_inventory(price_mode, tickers):
+    market = _synthetic_market_panel(n_days=160, seed=131)
+    market.close.loc[:, 'AAPL'] = np.nan
+
+    class FixedTargets:
+        strategy_name = 'fixed'
+        signal_source = 'test'
+
+        def targets(self, previous, prices, valid_prices, held):
+            weights = pd.Series(0., index=prices.index)
+            weights['QQQ'] = .2 if previous.day % 2 else .1
+            return weights
+
+    result = FactorLabIndependentBacktester(open_price_mode=price_mode, tickers=tickers,
+        fill_ratio=.7, execution_delay_days=1, slippage_bps=4).run(
+        FixedTargets(), market, window_name='marks',
+        start=str(market.close.index[40].date()), end=str(market.close.index[-1].date()))
+    held = pd.Series(0., index=tickers)
+    cash = 300000.
+    for day, row in result.daily.iterrows():
+        for fill in result.fills.loc[result.fills.date.eq(day)].itertuples():
+            signed = fill.quantity if fill.side == 'buy' else -fill.quantity
+            held[fill.ticker] += signed
+            cash -= signed * fill.price + fill.fee
+        close = market.close.loc[day, list(DEFAULT_TICKERS)]
+        marks = close.astype(np.float32).astype(np.float64) if price_mode == 'qlib_float32' else close
+        assert row['value'] == float((held * close).fillna(0.).sum())
+        assert row['nav'] == cash + float((held * marks).fillna(0.).sum())
+    assert result.accounting_audit['max_pnl_nav_residual_usd'] < 1e-8
+
+
 def test_fast_ridge_matches_sklearn_pipeline() -> None:
     rng = np.random.default_rng(123)
     n_days = 320
