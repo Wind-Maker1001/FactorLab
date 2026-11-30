@@ -1,0 +1,1846 @@
+{
+  "scope": "Windows offline actual Alpaca balanced and V179/V182 package tests; instrumented cumulative times, not production capacity",
+  "profile_total_seconds": 213.58172550000057,
+  "functions": [
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 245,
+      "function": "tick",
+      "calls": 45,
+      "self_seconds": 0.0098221,
+      "cumulative_seconds": 135.69537250000002
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_runtime.py",
+      "line": 118,
+      "function": "tick",
+      "calls": 109,
+      "self_seconds": 0.0542576,
+      "cumulative_seconds": 109.9573155
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 211,
+      "function": "_tick_instance",
+      "calls": 62,
+      "self_seconds": 0.056375,
+      "cumulative_seconds": 107.85136390000001
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 172,
+      "function": "event",
+      "calls": 36,
+      "self_seconds": 0.0632615,
+      "cumulative_seconds": 82.8823734
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 60,
+      "function": "_adjusted_daily_frames",
+      "calls": 27,
+      "self_seconds": 0.044211200000000006,
+      "cumulative_seconds": 78.0405077
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_runtime.py",
+      "line": 40,
+      "function": "event",
+      "calls": 101,
+      "self_seconds": 0.0850665,
+      "cumulative_seconds": 77.27885880000001
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 676,
+      "function": "_call",
+      "calls": 73,
+      "self_seconds": 0.0087018,
+      "cumulative_seconds": 67.7800953
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 437,
+      "function": "_communicate_bounded",
+      "calls": 73,
+      "self_seconds": 0.0015341,
+      "cumulative_seconds": 65.882042
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 441,
+      "function": "_read_stdout",
+      "calls": 73,
+      "self_seconds": 0.0006277,
+      "cumulative_seconds": 65.81412660000001
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 461,
+      "function": "_drain_stderr",
+      "calls": 73,
+      "self_seconds": 0.00044730000000000003,
+      "cumulative_seconds": 65.8030744
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 569,
+      "function": "from_strategy_package",
+      "calls": 52,
+      "self_seconds": 0.0028439000000000003,
+      "cumulative_seconds": 47.486852600000006
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 581,
+      "function": "_from_strategy_package",
+      "calls": 52,
+      "self_seconds": 0.0075941,
+      "cumulative_seconds": 47.484008700000004
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 25,
+      "function": "__init__",
+      "calls": 17,
+      "self_seconds": 0.0025552,
+      "cumulative_seconds": 35.6516806
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 138,
+      "function": "load",
+      "calls": 33,
+      "self_seconds": 0.00019170000000000002,
+      "cumulative_seconds": 25.872489400000003
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 757,
+      "function": "decide",
+      "calls": 22,
+      "self_seconds": 0.0019883,
+      "cumulative_seconds": 25.1241366
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 144,
+      "function": "_bind",
+      "calls": 23,
+      "self_seconds": 0.0008766000000000001,
+      "cumulative_seconds": 23.952809900000002
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 125,
+      "function": "attach",
+      "calls": 22,
+      "self_seconds": 0.00023930000000000002,
+      "cumulative_seconds": 23.9102789
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_runtime.py",
+      "line": 86,
+      "function": "recover",
+      "calls": 198,
+      "self_seconds": 0.003957700000000001,
+      "cumulative_seconds": 7.763192
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1708,
+      "function": "run_once",
+      "calls": 52,
+      "self_seconds": 0.0174104,
+      "cumulative_seconds": 5.349186400000001
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 111,
+      "function": "runtime_identity",
+      "calls": 74,
+      "self_seconds": 0.0078295,
+      "cumulative_seconds": 4.260452900000001
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 94,
+      "function": "_stat_matches",
+      "calls": 73,
+      "self_seconds": 0.0400388,
+      "cumulative_seconds": 3.5940091
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 475,
+      "function": "_write_stdin",
+      "calls": 73,
+      "self_seconds": 0.00041240000000000005,
+      "cumulative_seconds": 2.8847493
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 2063,
+      "function": "report",
+      "calls": 211,
+      "self_seconds": 0.0239952,
+      "cumulative_seconds": 2.3384348
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 301,
+      "function": "report",
+      "calls": 12,
+      "self_seconds": 0.0008828000000000001,
+      "cumulative_seconds": 1.6214154
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 118,
+      "function": "_bars",
+      "calls": 18,
+      "self_seconds": 0.0020668,
+      "cumulative_seconds": 1.3350216000000001
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 50,
+      "function": "_calendar_rows",
+      "calls": 11,
+      "self_seconds": 0.1445989,
+      "cumulative_seconds": 0.9619437000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 124,
+      "function": "__init__",
+      "calls": 37,
+      "self_seconds": 0.0016673,
+      "cumulative_seconds": 0.8947839000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 408,
+      "function": "observe",
+      "calls": 83,
+      "self_seconds": 0.0022948,
+      "cumulative_seconds": 0.712118
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 405,
+      "function": "enforce_portfolio_risk",
+      "calls": 97,
+      "self_seconds": 0.0011911,
+      "cumulative_seconds": 0.6931926
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 308,
+      "function": "quotes",
+      "calls": 115,
+      "self_seconds": 0.0020523,
+      "cumulative_seconds": 0.5975419000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1349,
+      "function": "reconcile",
+      "calls": 30,
+      "self_seconds": 0.000557,
+      "cumulative_seconds": 0.5960389
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1342,
+      "function": "_recover_account",
+      "calls": 323,
+      "self_seconds": 0.004909200000000001,
+      "cumulative_seconds": 0.5180836
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 311,
+      "function": "plan",
+      "calls": 2071,
+      "self_seconds": 0.023663200000000002,
+      "cumulative_seconds": 0.44471720000000003
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_runtime.py",
+      "line": 111,
+      "function": "<lambda>",
+      "calls": 76,
+      "self_seconds": 0.0004687,
+      "cumulative_seconds": 0.39546790000000004
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 13,
+      "function": "_observation",
+      "calls": 22194,
+      "self_seconds": 0.22713060000000002,
+      "cumulative_seconds": 0.35943980000000003
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 391,
+      "function": "verify_artifact_refresh_packages",
+      "calls": 6,
+      "self_seconds": 0.00013440000000000001,
+      "cumulative_seconds": 0.3570258
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 304,
+      "function": "verify_packaged_model_artifact",
+      "calls": 30,
+      "self_seconds": 0.0010589,
+      "cumulative_seconds": 0.3533491
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 321,
+      "function": "save_plan",
+      "calls": 1046,
+      "self_seconds": 0.0023739,
+      "cumulative_seconds": 0.3457251
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 258,
+      "function": "_read_members",
+      "calls": 91,
+      "self_seconds": 0.0022746000000000003,
+      "cumulative_seconds": 0.34076720000000005
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 445,
+      "function": "_observe",
+      "calls": 83,
+      "self_seconds": 0.0155563,
+      "cumulative_seconds": 0.3273321
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 275,
+      "function": "read_package",
+      "calls": 66,
+      "self_seconds": 0.0015608,
+      "cumulative_seconds": 0.2901493
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 621,
+      "function": "create",
+      "calls": 27,
+      "self_seconds": 0.00036100000000000005,
+      "cumulative_seconds": 0.262423
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 658,
+      "function": "_create",
+      "calls": 27,
+      "self_seconds": 0.0027032000000000002,
+      "cumulative_seconds": 0.262062
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 324,
+      "function": "orders",
+      "calls": 1238,
+      "self_seconds": 0.018998400000000002,
+      "cumulative_seconds": 0.2410171
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1934,
+      "function": "admit",
+      "calls": 24,
+      "self_seconds": 0.0006556,
+      "cumulative_seconds": 0.22115500000000002
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 248,
+      "function": "cash",
+      "calls": 979,
+      "self_seconds": 0.0037124000000000002,
+      "cumulative_seconds": 0.22112910000000002
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1313,
+      "function": "_recover",
+      "calls": 645,
+      "self_seconds": 0.0039614,
+      "cumulative_seconds": 0.2143576
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 199,
+      "function": "account_orders",
+      "calls": 589,
+      "self_seconds": 0.0167056,
+      "cumulative_seconds": 0.2058155
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 255,
+      "function": "cash_flow",
+      "calls": 997,
+      "self_seconds": 0.018774000000000002,
+      "cumulative_seconds": 0.19107860000000002
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1470,
+      "function": "_prepare",
+      "calls": 52,
+      "self_seconds": 0.0061238,
+      "cumulative_seconds": 0.1881336
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 193,
+      "function": "build_package",
+      "calls": 25,
+      "self_seconds": 0.0014083000000000001,
+      "cumulative_seconds": 0.18683290000000002
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 214,
+      "function": "install_package",
+      "calls": 27,
+      "self_seconds": 0.0016337,
+      "cumulative_seconds": 0.1679777
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 540,
+      "function": "allocate",
+      "calls": 38,
+      "self_seconds": 0.0010357,
+      "cumulative_seconds": 0.1657153
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 279,
+      "function": "unprepared_buy_owners",
+      "calls": 172,
+      "self_seconds": 0.015376,
+      "cumulative_seconds": 0.16050250000000002
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_runtime.py",
+      "line": 25,
+      "function": "plans",
+      "calls": 413,
+      "self_seconds": 0.0018571000000000002,
+      "cumulative_seconds": 0.1323294
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 316,
+      "function": "close",
+      "calls": 17,
+      "self_seconds": 0.0002311,
+      "cumulative_seconds": 0.1268038
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1385,
+      "function": "_order_conflict",
+      "calls": 351,
+      "self_seconds": 0.0013880000000000001,
+      "cumulative_seconds": 0.12301970000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 363,
+      "function": "portfolio_risk_snapshot",
+      "calls": 3,
+      "self_seconds": 0.0001483,
+      "cumulative_seconds": 0.11135170000000001
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 174,
+      "function": "pending_commitments",
+      "calls": 89,
+      "self_seconds": 0.0021490000000000003,
+      "cumulative_seconds": 0.1078732
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 610,
+      "function": "projection",
+      "calls": 241,
+      "self_seconds": 0.002115,
+      "cumulative_seconds": 0.1077951
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 328,
+      "function": "save_order",
+      "calls": 236,
+      "self_seconds": 0.0008244000000000001,
+      "cumulative_seconds": 0.10768440000000001
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 55,
+      "function": "<lambda>",
+      "calls": 83,
+      "self_seconds": 0.0002212,
+      "cumulative_seconds": 0.1023053
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 300,
+      "function": "_nav_history",
+      "calls": 83,
+      "self_seconds": 0.0005429,
+      "cumulative_seconds": 0.09362630000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1378,
+      "function": "_account_uncertain",
+      "calls": 230,
+      "self_seconds": 0.0007283000000000001,
+      "cumulative_seconds": 0.0882806
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 206,
+      "function": "reduce_portfolio_risk_event",
+      "calls": 94,
+      "self_seconds": 0.00033600000000000004,
+      "cumulative_seconds": 0.08279170000000001
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 202,
+      "function": "corporate_actions",
+      "calls": 45,
+      "self_seconds": 0.0006770000000000001,
+      "cumulative_seconds": 0.0695521
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1405,
+      "function": "_available_cash",
+      "calls": 99,
+      "self_seconds": 0.0047066,
+      "cumulative_seconds": 0.057360900000000006
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 135,
+      "function": "load_sources",
+      "calls": 10,
+      "self_seconds": 0.000745,
+      "cumulative_seconds": 0.0562087
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 292,
+      "function": "load_package_sources",
+      "calls": 10,
+      "self_seconds": 0.0004137,
+      "cumulative_seconds": 0.055339400000000004
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 774,
+      "function": "migrate_state",
+      "calls": 1,
+      "self_seconds": 1.6800000000000002e-05,
+      "cumulative_seconds": 0.055111200000000006
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1166,
+      "function": "_accept",
+      "calls": 49,
+      "self_seconds": 0.0005355000000000001,
+      "cumulative_seconds": 0.053575000000000005
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 188,
+      "function": "holdings",
+      "calls": 1139,
+      "self_seconds": 0.021662200000000003,
+      "cumulative_seconds": 0.0527648
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 1,
+      "function": "<module>",
+      "calls": 1,
+      "self_seconds": 1.83e-05,
+      "cumulative_seconds": 0.049799800000000005
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_runtime.py",
+      "line": 31,
+      "function": "allocation",
+      "calls": 77,
+      "self_seconds": 0.0006969000000000001,
+      "cumulative_seconds": 0.049292800000000005
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 243,
+      "function": "allocation_basis",
+      "calls": 3552,
+      "self_seconds": 0.0095917,
+      "cumulative_seconds": 0.049235600000000004
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 27,
+      "function": "_bar_window",
+      "calls": 36,
+      "self_seconds": 0.0008160000000000001,
+      "cumulative_seconds": 0.047831500000000006
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 95,
+      "function": "validate_manifest",
+      "calls": 214,
+      "self_seconds": 0.0055582,
+      "cumulative_seconds": 0.046925100000000004
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 286,
+      "function": "config",
+      "calls": 633,
+      "self_seconds": 0.0057691,
+      "cumulative_seconds": 0.0455629
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 236,
+      "function": "allocation",
+      "calls": 1672,
+      "self_seconds": 0.0034055,
+      "cumulative_seconds": 0.043810600000000005
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 75,
+      "function": "_scan_runtime_tree",
+      "calls": 2,
+      "self_seconds": 0.0011349,
+      "cumulative_seconds": 0.0410524
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 224,
+      "function": "capital_balance",
+      "calls": 2832,
+      "self_seconds": 0.0039120000000000005,
+      "cumulative_seconds": 0.0365662
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 1,
+      "function": "<module>",
+      "calls": 1,
+      "self_seconds": 3.2000000000000005e-05,
+      "cumulative_seconds": 0.025752200000000003
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 33,
+      "function": "manifest_spec",
+      "calls": 399,
+      "self_seconds": 0.0036841,
+      "cumulative_seconds": 0.0255614
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 205,
+      "function": "active_orders",
+      "calls": 384,
+      "self_seconds": 0.0017088000000000001,
+      "cumulative_seconds": 0.0213792
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 288,
+      "function": "load_package",
+      "calls": 4,
+      "self_seconds": 0.0002298,
+      "cumulative_seconds": 0.019261900000000002
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 20,
+      "function": "encoded",
+      "calls": 573,
+      "self_seconds": 0.0016212000000000002,
+      "cumulative_seconds": 0.018751900000000002
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 2017,
+      "function": "abandon",
+      "calls": 1,
+      "self_seconds": 3.16e-05,
+      "cumulative_seconds": 0.015364500000000001
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 24,
+      "function": "digest",
+      "calls": 309,
+      "self_seconds": 0.0006946000000000001,
+      "cumulative_seconds": 0.0152282
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 76,
+      "function": "_member_path",
+      "calls": 482,
+      "self_seconds": 0.0025722,
+      "cumulative_seconds": 0.014483300000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1,
+      "function": "<module>",
+      "calls": 1,
+      "self_seconds": 4.75e-05,
+      "cumulative_seconds": 0.012979300000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 314,
+      "function": "_prepare_nav_history",
+      "calls": 83,
+      "self_seconds": 0.0024214,
+      "cumulative_seconds": 0.011525800000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1988,
+      "function": "expire",
+      "calls": 1,
+      "self_seconds": 7.42e-05,
+      "cumulative_seconds": 0.0113328
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1255,
+      "function": "_prepare_order_observation",
+      "calls": 49,
+      "self_seconds": 0.0008744,
+      "cumulative_seconds": 0.0111385
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1449,
+      "function": "_quote_reason",
+      "calls": 249,
+      "self_seconds": 0.006890500000000001,
+      "cumulative_seconds": 0.0099144
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 66,
+      "function": "__post_init__",
+      "calls": 764,
+      "self_seconds": 0.0018323,
+      "cumulative_seconds": 0.0092382
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1701,
+      "function": "_require_unreplicated_order_execution",
+      "calls": 79,
+      "self_seconds": 0.00019830000000000002,
+      "cumulative_seconds": 0.009153000000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 489,
+      "function": "_shared_policy",
+      "calls": 360,
+      "self_seconds": 0.0026062000000000004,
+      "cumulative_seconds": 0.0088296
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 357,
+      "function": "configure_portfolio_risk",
+      "calls": 2,
+      "self_seconds": 1.77e-05,
+      "cumulative_seconds": 0.008576700000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 249,
+      "function": "configure",
+      "calls": 2,
+      "self_seconds": 6.96e-05,
+      "cumulative_seconds": 0.008559
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 335,
+      "function": "verify_artifact_refresh_manifests",
+      "calls": 18,
+      "self_seconds": 0.0002814,
+      "cumulative_seconds": 0.0079509
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 1,
+      "function": "<module>",
+      "calls": 1,
+      "self_seconds": 4.13e-05,
+      "cumulative_seconds": 0.0068788
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 395,
+      "function": "_multipliers",
+      "calls": 83,
+      "self_seconds": 0.0017043000000000002,
+      "cumulative_seconds": 0.0064697
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 98,
+      "function": "__post_init__",
+      "calls": 434,
+      "self_seconds": 0.0032882000000000002,
+      "cumulative_seconds": 0.0062805000000000005
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 614,
+      "function": "<genexpr>",
+      "calls": 803,
+      "self_seconds": 0.0007397,
+      "cumulative_seconds": 0.0051903
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 494,
+      "function": "_capital_admission",
+      "calls": 281,
+      "self_seconds": 0.0007206000000000001,
+      "cumulative_seconds": 0.004877
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1262,
+      "function": "prepared",
+      "calls": 49,
+      "self_seconds": 0.0002954,
+      "cumulative_seconds": 0.0046933
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 252,
+      "function": "_verify_members",
+      "calls": 93,
+      "self_seconds": 0.00037630000000000004,
+      "cumulative_seconds": 0.0045989
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 253,
+      "function": "<genexpr>",
+      "calls": 225,
+      "self_seconds": 0.0002907,
+      "cumulative_seconds": 0.0039395
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_runtime.py",
+      "line": 1,
+      "function": "<module>",
+      "calls": 1,
+      "self_seconds": 2.57e-05,
+      "cumulative_seconds": 0.0034604
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 97,
+      "function": "__post_init__",
+      "calls": 414,
+      "self_seconds": 0.0012928,
+      "cumulative_seconds": 0.0031404000000000002
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 131,
+      "function": "_binding_spec",
+      "calls": 51,
+      "self_seconds": 0.0001011,
+      "cumulative_seconds": 0.0030527
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 542,
+      "function": "add",
+      "calls": 195,
+      "self_seconds": 0.0018779,
+      "cumulative_seconds": 0.0028772000000000003
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 230,
+      "function": "allocated_capital",
+      "calls": 39,
+      "self_seconds": 0.0003529,
+      "cumulative_seconds": 0.0027135
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1460,
+      "function": "<genexpr>",
+      "calls": 996,
+      "self_seconds": 0.0025878000000000003,
+      "cumulative_seconds": 0.0025878000000000003
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 703,
+      "function": "sum_contributions",
+      "calls": 1015,
+      "self_seconds": 0.0009557000000000001,
+      "cumulative_seconds": 0.0022682
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 617,
+      "function": "<genexpr>",
+      "calls": 482,
+      "self_seconds": 0.0002973,
+      "cumulative_seconds": 0.0020895
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 148,
+      "function": "_close_proc_streams",
+      "calls": 146,
+      "self_seconds": 0.000355,
+      "cumulative_seconds": 0.0019074
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 358,
+      "function": "record_multipliers",
+      "calls": 13,
+      "self_seconds": 0.000192,
+      "cumulative_seconds": 0.0018223000000000002
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 411,
+      "function": "model_refresh_candidate",
+      "calls": 5,
+      "self_seconds": 3.44e-05,
+      "cumulative_seconds": 0.0016431000000000002
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 59,
+      "function": "worker_pool_limit",
+      "calls": 73,
+      "self_seconds": 0.00032450000000000003,
+      "cumulative_seconds": 0.0014149000000000002
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 439,
+      "function": "candidate_package",
+      "calls": 22,
+      "self_seconds": 0.000114,
+      "cumulative_seconds": 0.0014092
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 23,
+      "function": "plan_identity",
+      "calls": 35,
+      "self_seconds": 0.0001453,
+      "cumulative_seconds": 0.0012263
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 1,
+      "function": "<module>",
+      "calls": 1,
+      "self_seconds": 2.3800000000000003e-05,
+      "cumulative_seconds": 0.00118
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 329,
+      "function": "acquire",
+      "calls": 73,
+      "self_seconds": 0.0006452000000000001,
+      "cumulative_seconds": 0.0010530000000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 212,
+      "function": "available_inventory",
+      "calls": 3,
+      "self_seconds": 2.3100000000000002e-05,
+      "cumulative_seconds": 0.0010109000000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1381,
+      "function": "<genexpr>",
+      "calls": 1590,
+      "self_seconds": 0.0009134000000000001,
+      "cumulative_seconds": 0.0009134000000000001
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 28,
+      "function": "package_entrypoint_file",
+      "calls": 402,
+      "self_seconds": 0.000522,
+      "cumulative_seconds": 0.0008846
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 345,
+      "function": "release",
+      "calls": 73,
+      "self_seconds": 0.00038060000000000004,
+      "cumulative_seconds": 0.0008461
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 33,
+      "function": "worker_vm_limit",
+      "calls": 146,
+      "self_seconds": 0.0001242,
+      "cumulative_seconds": 0.0008176
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1544,
+      "function": "<genexpr>",
+      "calls": 104,
+      "self_seconds": 0.00010980000000000001,
+      "cumulative_seconds": 0.0007126000000000001
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 192,
+      "function": "symbols",
+      "calls": 9,
+      "self_seconds": 5.61e-05,
+      "cumulative_seconds": 0.0006976
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 510,
+      "function": "_funding_adjustment",
+      "calls": 99,
+      "self_seconds": 0.0004974000000000001,
+      "cumulative_seconds": 0.0006602
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 750,
+      "function": "close",
+      "calls": 31,
+      "self_seconds": 0.0001275,
+      "cumulative_seconds": 0.0005971
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_runtime.py",
+      "line": 19,
+      "function": "__init__",
+      "calls": 45,
+      "self_seconds": 0.00021620000000000002,
+      "cumulative_seconds": 0.0005831
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 470,
+      "function": "<genexpr>",
+      "calls": 585,
+      "self_seconds": 0.00042040000000000003,
+      "cumulative_seconds": 0.0005622
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 1,
+      "function": "<module>",
+      "calls": 1,
+      "self_seconds": 5.380000000000001e-05,
+      "cumulative_seconds": 0.0005309000000000001
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 159,
+      "function": "_terminate_and_reap",
+      "calls": 146,
+      "self_seconds": 0.00022830000000000002,
+      "cumulative_seconds": 0.00048600000000000005
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 695,
+      "function": "<genexpr>",
+      "calls": 705,
+      "self_seconds": 0.0002765,
+      "cumulative_seconds": 0.00043430000000000004
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 343,
+      "function": "__init__",
+      "calls": 35,
+      "self_seconds": 0.0003569,
+      "cumulative_seconds": 0.0004289
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 2102,
+      "function": "<genexpr>",
+      "calls": 793,
+      "self_seconds": 0.0003309,
+      "cumulative_seconds": 0.00042330000000000004
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 351,
+      "function": "close_strategy",
+      "calls": 31,
+      "self_seconds": 0.00017380000000000002,
+      "cumulative_seconds": 0.0003735
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 383,
+      "function": "can_artifact_refresh_manifests",
+      "calls": 1,
+      "self_seconds": 2.0000000000000003e-06,
+      "cumulative_seconds": 0.00034720000000000004
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1547,
+      "function": "<genexpr>",
+      "calls": 94,
+      "self_seconds": 5.05e-05,
+      "cumulative_seconds": 0.0003282
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 696,
+      "function": "<genexpr>",
+      "calls": 705,
+      "self_seconds": 0.00024190000000000003,
+      "cumulative_seconds": 0.0003239
+    },
+    {
+      "file": "D:/Code/FactorLab-independent-candidate/local-runtimes/cpython-3.13.9-windows-x86_64-none/Lib/unittest/loader.py",
+      "line": 1,
+      "function": "<module>",
+      "calls": 1,
+      "self_seconds": 1.36e-05,
+      "cumulative_seconds": 0.0003174
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 742,
+      "function": "reason",
+      "calls": 23,
+      "self_seconds": 0.00022260000000000002,
+      "cumulative_seconds": 0.0002617
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 581,
+      "function": "<genexpr>",
+      "calls": 25,
+      "self_seconds": 2.7700000000000002e-05,
+      "cumulative_seconds": 0.0002478
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 232,
+      "function": "<genexpr>",
+      "calls": 87,
+      "self_seconds": 0.00024150000000000002,
+      "cumulative_seconds": 0.00024150000000000002
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 705,
+      "function": "<genexpr>",
+      "calls": 2030,
+      "self_seconds": 0.0002346,
+      "cumulative_seconds": 0.0002346
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 2106,
+      "function": "<genexpr>",
+      "calls": 749,
+      "self_seconds": 0.00023030000000000001,
+      "cumulative_seconds": 0.00023030000000000001
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 102,
+      "function": "qualify",
+      "calls": 46,
+      "self_seconds": 0.0001273,
+      "cumulative_seconds": 0.0001707
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 731,
+      "function": "<genexpr>",
+      "calls": 349,
+      "self_seconds": 0.0001504,
+      "cumulative_seconds": 0.0001504
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 326,
+      "function": "is_shutting_down",
+      "calls": 73,
+      "self_seconds": 0.0001309,
+      "cumulative_seconds": 0.000141
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 697,
+      "function": "<genexpr>",
+      "calls": 705,
+      "self_seconds": 0.0001362,
+      "cumulative_seconds": 0.0001362
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 135,
+      "function": "_references",
+      "calls": 36,
+      "self_seconds": 0.0001006,
+      "cumulative_seconds": 0.000135
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 85,
+      "function": "_model_file",
+      "calls": 315,
+      "self_seconds": 0.00011910000000000001,
+      "cumulative_seconds": 0.00011910000000000001
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 294,
+      "function": "__init__",
+      "calls": 73,
+      "self_seconds": 0.00011650000000000001,
+      "cumulative_seconds": 0.00011650000000000001
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1791,
+      "function": "<genexpr>",
+      "calls": 157,
+      "self_seconds": 0.0001016,
+      "cumulative_seconds": 0.0001016
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 110,
+      "function": "<genexpr>",
+      "calls": 434,
+      "self_seconds": 9.470000000000001e-05,
+      "cumulative_seconds": 9.470000000000001e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1571,
+      "function": "reducing",
+      "calls": 193,
+      "self_seconds": 9.38e-05,
+      "cumulative_seconds": 9.38e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1675,
+      "function": "<genexpr>",
+      "calls": 218,
+      "self_seconds": 8.740000000000001e-05,
+      "cumulative_seconds": 8.740000000000001e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1966,
+      "function": "<genexpr>",
+      "calls": 161,
+      "self_seconds": 7.960000000000001e-05,
+      "cumulative_seconds": 7.960000000000001e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1971,
+      "function": "<genexpr>",
+      "calls": 209,
+      "self_seconds": 7.21e-05,
+      "cumulative_seconds": 7.21e-05
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 296,
+      "function": "<genexpr>",
+      "calls": 76,
+      "self_seconds": 6.440000000000001e-05,
+      "cumulative_seconds": 6.440000000000001e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 174,
+      "function": "<genexpr>",
+      "calls": 296,
+      "self_seconds": 6.13e-05,
+      "cumulative_seconds": 6.13e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1586,
+      "function": "<genexpr>",
+      "calls": 151,
+      "self_seconds": 5.1800000000000005e-05,
+      "cumulative_seconds": 5.1800000000000005e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 462,
+      "function": "<lambda>",
+      "calls": 266,
+      "self_seconds": 4.6800000000000006e-05,
+      "cumulative_seconds": 4.6800000000000006e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 733,
+      "function": "<genexpr>",
+      "calls": 83,
+      "self_seconds": 4.6200000000000005e-05,
+      "cumulative_seconds": 4.6200000000000005e-05
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 246,
+      "function": "_validate_model",
+      "calls": 118,
+      "self_seconds": 4.55e-05,
+      "cumulative_seconds": 4.55e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 658,
+      "function": "<genexpr>",
+      "calls": 83,
+      "self_seconds": 4.47e-05,
+      "cumulative_seconds": 4.47e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 480,
+      "function": "<lambda>",
+      "calls": 324,
+      "self_seconds": 4.4000000000000006e-05,
+      "cumulative_seconds": 4.4000000000000006e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 387,
+      "function": "total",
+      "calls": 9,
+      "self_seconds": 2.09e-05,
+      "cumulative_seconds": 4.39e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 174,
+      "function": "<lambda>",
+      "calls": 370,
+      "self_seconds": 4.3700000000000005e-05,
+      "cumulative_seconds": 4.3700000000000005e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 779,
+      "function": "<genexpr>",
+      "calls": 171,
+      "self_seconds": 4.1500000000000006e-05,
+      "cumulative_seconds": 4.1500000000000006e-05
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 80,
+      "function": "<genexpr>",
+      "calls": 210,
+      "self_seconds": 3.77e-05,
+      "cumulative_seconds": 3.77e-05
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 36,
+      "function": "<genexpr>",
+      "calls": 12,
+      "self_seconds": 3.71e-05,
+      "cumulative_seconds": 3.71e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1851,
+      "function": "<genexpr>",
+      "calls": 49,
+      "self_seconds": 3.1700000000000005e-05,
+      "cumulative_seconds": 3.1700000000000005e-05
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 197,
+      "function": "<genexpr>",
+      "calls": 27,
+      "self_seconds": 3.16e-05,
+      "cumulative_seconds": 3.16e-05
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 170,
+      "function": "capital",
+      "calls": 70,
+      "self_seconds": 3.04e-05,
+      "cumulative_seconds": 3.04e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 649,
+      "function": "<genexpr>",
+      "calls": 86,
+      "self_seconds": 3.03e-05,
+      "cumulative_seconds": 3.03e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1557,
+      "function": "<genexpr>",
+      "calls": 131,
+      "self_seconds": 3e-05,
+      "cumulative_seconds": 3e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 538,
+      "function": "<lambda>",
+      "calls": 204,
+      "self_seconds": 2.9800000000000003e-05,
+      "cumulative_seconds": 2.9800000000000003e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 539,
+      "function": "<lambda>",
+      "calls": 204,
+      "self_seconds": 2.96e-05,
+      "cumulative_seconds": 2.96e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1879,
+      "function": "<genexpr>",
+      "calls": 49,
+      "self_seconds": 2.3100000000000002e-05,
+      "cumulative_seconds": 2.3100000000000002e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 131,
+      "function": "projected_gross_exposure",
+      "calls": 23,
+      "self_seconds": 1.93e-05,
+      "cumulative_seconds": 1.93e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1831,
+      "function": "<genexpr>",
+      "calls": 48,
+      "self_seconds": 1.9200000000000003e-05,
+      "cumulative_seconds": 1.9200000000000003e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1811,
+      "function": "<genexpr>",
+      "calls": 49,
+      "self_seconds": 1.8900000000000002e-05,
+      "cumulative_seconds": 1.8900000000000002e-05
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 796,
+      "function": "_cleanup_slots",
+      "calls": 21,
+      "self_seconds": 1.86e-05,
+      "cumulative_seconds": 1.86e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 180,
+      "function": "valid",
+      "calls": 3,
+      "self_seconds": 1.52e-05,
+      "cumulative_seconds": 1.8e-05
+    },
+    {
+      "file": "src/factorlab/strategies/package.py",
+      "line": 218,
+      "function": "<genexpr>",
+      "calls": 92,
+      "self_seconds": 1.7800000000000002e-05,
+      "cumulative_seconds": 1.7800000000000002e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 335,
+      "function": "PortfolioExecutor",
+      "calls": 1,
+      "self_seconds": 1.77e-05,
+      "cumulative_seconds": 1.77e-05
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 321,
+      "function": "__init__",
+      "calls": 1,
+      "self_seconds": 7.7e-06,
+      "cumulative_seconds": 1.74e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 241,
+      "function": "__init__",
+      "calls": 37,
+      "self_seconds": 1.6000000000000003e-05,
+      "cumulative_seconds": 1.6000000000000003e-05
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 45,
+      "function": "__init__",
+      "calls": 43,
+      "self_seconds": 1.58e-05,
+      "cumulative_seconds": 1.58e-05
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 1482,
+      "function": "<genexpr>",
+      "calls": 38,
+      "self_seconds": 1.1700000000000001e-05,
+      "cumulative_seconds": 1.1700000000000001e-05
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 770,
+      "function": "require_event_time",
+      "calls": 22,
+      "self_seconds": 7.6e-06,
+      "cumulative_seconds": 7.6e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 238,
+      "function": "PortfolioRisk",
+      "calls": 1,
+      "self_seconds": 6.900000000000001e-06,
+      "cumulative_seconds": 6.900000000000001e-06
+    },
+    {
+      "file": "D:/Code/FactorLab-independent-candidate/local-runtimes/cpython-3.13.9-windows-x86_64-none/Lib/unittest/loader.py",
+      "line": 63,
+      "function": "TestLoader",
+      "calls": 1,
+      "self_seconds": 6e-06,
+      "cumulative_seconds": 6e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 583,
+      "function": "<genexpr>",
+      "calls": 18,
+      "self_seconds": 5.8e-06,
+      "cumulative_seconds": 5.8e-06
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 516,
+      "function": "LoadedStrategy",
+      "calls": 1,
+      "self_seconds": 5.500000000000001e-06,
+      "cumulative_seconds": 5.500000000000001e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 775,
+      "function": "<genexpr>",
+      "calls": 26,
+      "self_seconds": 5.3e-06,
+      "cumulative_seconds": 5.3e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 116,
+      "function": "PortfolioStore",
+      "calls": 1,
+      "self_seconds": 5.1e-06,
+      "cumulative_seconds": 5.1e-06
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 24,
+      "function": "StrategyInstances",
+      "calls": 1,
+      "self_seconds": 4.9000000000000005e-06,
+      "cumulative_seconds": 4.9000000000000005e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 59,
+      "function": "PortfolioRiskLimits",
+      "calls": 1,
+      "self_seconds": 4.1000000000000006e-06,
+      "cumulative_seconds": 4.1000000000000006e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 391,
+      "function": "<genexpr>",
+      "calls": 30,
+      "self_seconds": 4.1000000000000006e-06,
+      "cumulative_seconds": 4.1000000000000006e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 138,
+      "function": "PortfolioRiskSnapshot",
+      "calls": 1,
+      "self_seconds": 4.000000000000001e-06,
+      "cumulative_seconds": 4.000000000000001e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 578,
+      "function": "<genexpr>",
+      "calls": 18,
+      "self_seconds": 3.6000000000000003e-06,
+      "cumulative_seconds": 3.6000000000000003e-06
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_data.py",
+      "line": 44,
+      "function": "StrategyData",
+      "calls": 1,
+      "self_seconds": 3.5000000000000004e-06,
+      "cumulative_seconds": 3.5000000000000004e-06
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_runtime.py",
+      "line": 18,
+      "function": "AlpacaInstance",
+      "calls": 1,
+      "self_seconds": 3.4e-06,
+      "cumulative_seconds": 3.4e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 84,
+      "function": "InstrumentRules",
+      "calls": 1,
+      "self_seconds": 2.6e-06,
+      "cumulative_seconds": 2.6e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 187,
+      "function": "OrderRisk",
+      "calls": 1,
+      "self_seconds": 2.4000000000000003e-06,
+      "cumulative_seconds": 2.4000000000000003e-06
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 314,
+      "function": "_WorkerCapacityPool",
+      "calls": 1,
+      "self_seconds": 2.4000000000000003e-06,
+      "cumulative_seconds": 2.4000000000000003e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 31,
+      "function": "EquityMarginPolicy",
+      "calls": 1,
+      "self_seconds": 2.3e-06,
+      "cumulative_seconds": 2.3e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 53,
+      "function": "ExecutionQuote",
+      "calls": 1,
+      "self_seconds": 1.8000000000000001e-06,
+      "cumulative_seconds": 1.8000000000000001e-06
+    },
+    {
+      "file": "D:/Code/FactorLab-independent-candidate/local-runtimes/cpython-3.13.9-windows-x86_64-none/Lib/unittest/loader.py",
+      "line": 74,
+      "function": "__init__",
+      "calls": 1,
+      "self_seconds": 1.6000000000000001e-06,
+      "cumulative_seconds": 1.6000000000000001e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 123,
+      "function": "RiskContribution",
+      "calls": 1,
+      "self_seconds": 1.6000000000000001e-06,
+      "cumulative_seconds": 1.6000000000000001e-06
+    },
+    {
+      "file": "src/factorlab/integrations/alpaca/strategy_instances.py",
+      "line": 196,
+      "function": "<genexpr>",
+      "calls": 9,
+      "self_seconds": 1.5e-06,
+      "cumulative_seconds": 1.5e-06
+    },
+    {
+      "file": "D:/Code/FactorLab-independent-candidate/local-runtimes/cpython-3.13.9-windows-x86_64-none/Lib/unittest/loader.py",
+      "line": 22,
+      "function": "_FailedTest",
+      "calls": 1,
+      "self_seconds": 1.3e-06,
+      "cumulative_seconds": 1.3e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 44,
+      "function": "PortfolioAdapter",
+      "calls": 1,
+      "self_seconds": 1.1e-06,
+      "cumulative_seconds": 1.1e-06
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 291,
+      "function": "_ExecutionSlot",
+      "calls": 1,
+      "self_seconds": 1.1e-06,
+      "cumulative_seconds": 1.1e-06
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 107,
+      "function": "RebalanceResult",
+      "calls": 1,
+      "self_seconds": 9.000000000000001e-07,
+      "cumulative_seconds": 9.000000000000001e-07
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 199,
+      "function": "_VmSlotLease",
+      "calls": 1,
+      "self_seconds": 7.000000000000001e-07,
+      "cumulative_seconds": 7.000000000000001e-07
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 28,
+      "function": "OrderAbsent",
+      "calls": 1,
+      "self_seconds": 6.000000000000001e-07,
+      "cumulative_seconds": 6.000000000000001e-07
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 2008,
+      "function": "<genexpr>",
+      "calls": 1,
+      "self_seconds": 5.000000000000001e-07,
+      "cumulative_seconds": 5.000000000000001e-07
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 144,
+      "function": "StrategyPackageError",
+      "calls": 1,
+      "self_seconds": 5.000000000000001e-07,
+      "cumulative_seconds": 5.000000000000001e-07
+    },
+    {
+      "file": "src/factorlab/strategies/loader.py",
+      "line": 140,
+      "function": "StrategyWorkerError",
+      "calls": 1,
+      "self_seconds": 5.000000000000001e-07,
+      "cumulative_seconds": 5.000000000000001e-07
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 32,
+      "function": "SubmissionNotAttempted",
+      "calls": 1,
+      "self_seconds": 4.0000000000000003e-07,
+      "cumulative_seconds": 4.0000000000000003e-07
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_risk.py",
+      "line": 202,
+      "function": "PortfolioRiskRejected",
+      "calls": 1,
+      "self_seconds": 4.0000000000000003e-07,
+      "cumulative_seconds": 4.0000000000000003e-07
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 2014,
+      "function": "<genexpr>",
+      "calls": 1,
+      "self_seconds": 2.0000000000000002e-07,
+      "cumulative_seconds": 2.0000000000000002e-07
+    },
+    {
+      "file": "src/factorlab/trading/portfolio_execution.py",
+      "line": 40,
+      "function": "DirectOrderCapitalRejected",
+      "calls": 1,
+      "self_seconds": 2.0000000000000002e-07,
+      "cumulative_seconds": 2.0000000000000002e-07
+    }
+  ]
+}

@@ -8,6 +8,78 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
+from datetime import datetime, timezone
+
+_ENTRY_MONOTONIC_NS = time.monotonic_ns()
+_ENTRY_UTC = datetime.now(timezone.utc).isoformat()
+try:
+    import resource
+except ModuleNotFoundError:
+    resource = None
+_ENTRY_USAGE = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
+
+
+class _ResourceReceipt:
+    def __init__(self):
+        self.stages = []
+
+    @contextlib.contextmanager
+    def stage(self, name):
+        start_ns = time.monotonic_ns()
+        start_utc = datetime.now(timezone.utc).isoformat()
+        try:
+            yield
+        finally:
+            end_ns = time.monotonic_ns()
+            self.stages.append(dict(
+                name=name, start_utc=start_utc,
+                end_utc=datetime.now(timezone.utc).isoformat(),
+                start_monotonic_ns=start_ns, end_monotonic_ns=end_ns,
+                duration_ns=end_ns - start_ns,
+            ))
+
+    def payload(self):
+        usage = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
+        return dict(
+            schema_version=1,
+            entry=dict(label='python_worker_after_stdlib_imports', timestamp_utc=_ENTRY_UTC,
+                       monotonic_ns=_ENTRY_MONOTONIC_NS,
+                       cpu_user_seconds=_ENTRY_USAGE.ru_utime if _ENTRY_USAGE is not None else None,
+                       cpu_system_seconds=_ENTRY_USAGE.ru_stime if _ENTRY_USAGE is not None else None),
+            stages=self.stages,
+            resources=dict(
+                scope='child_process_self_since_process_start',
+                cpu_total_seconds=time.process_time(),
+                resource_available=usage is not None,
+                cpu_user_seconds=usage.ru_utime if usage is not None else None,
+                cpu_system_seconds=usage.ru_stime if usage is not None else None,
+                minor_faults=usage.ru_minflt if usage is not None else None,
+                major_faults=usage.ru_majflt if usage is not None else None,
+                max_rss=usage.ru_maxrss if usage is not None else None,
+                max_rss_unit=('bytes' if sys.platform == 'darwin' else 'KiB'
+                              if sys.platform.startswith(('linux', 'freebsd')) else 'platform_native')
+                if usage is not None else None,
+            ),
+        )
+
+
+def _write_response(response, dumps, receipt):
+    # This stage measures payload serialization, not the self-containing envelope.
+    with receipt.stage('response_payload_serialization'):
+        encoded = dumps(response)
+        if len(encoded) > _MAX_MESSAGE_BYTES:
+            response = dict(error='ValueError: strategy response exceeds size limit')
+            encoded = dumps(response)
+    telemetry = dumps(dict(telemetry=receipt.payload()))
+    # storage.dumps encodes dictionaries as {"map": [[key, value], ...]}.
+    # Splice the independent map entries without encoding the payload again.
+    encoded = encoded[:-2] + ',' + telemetry[len('{"map":['):]
+    if len(encoded) > _MAX_MESSAGE_BYTES:
+        error = dumps(dict(error='ValueError: strategy response exceeds size limit'))
+        encoded = error[:-2] + ',' + telemetry[len('{"map":['):]
+    sys.stdout.write(encoded)
+
 
 _MAX_MESSAGE_BYTES = 4 * 1024 * 1024
 _NUMERIC_TRIGGER_PREFIXES = (
@@ -177,47 +249,48 @@ def _execute_request(
 
 
 def main():
+    receipt = _ResourceReceipt()
     source_root, package = (Path(p).resolve() for p in sys.argv[1:3])
     sys.path.insert(0, str(source_root))
-    from factorlab.trading.storage import decode, dumps
-    from factorlab.strategies.protocol import (
-        Decision, StrategySpec, DecisionV2, StrategySpecV2,
-        decision_payload, spec_payload, json_value, MAX_REQUEST_BYTES,
-    )
-    from factorlab.strategies.events import strategy_event, validate_event
-    from factorlab.strategies.model import LinearModel
+    with receipt.stage('framework_imports'):
+        from factorlab.trading.storage import decode, dumps
+        from factorlab.strategies.protocol import (
+            Decision, StrategySpec, DecisionV2, StrategySpecV2,
+            decision_payload, spec_payload, json_value, MAX_REQUEST_BYTES,
+        )
+        from factorlab.strategies.events import strategy_event, validate_event
+        from factorlab.strategies.model import LinearModel
     protocol_types = (
         Decision, StrategySpec, DecisionV2, StrategySpecV2,
         decision_payload, spec_payload, json_value,
     )
 
-    raw_request = sys.stdin.buffer.read(MAX_REQUEST_BYTES + 1)
-    if len(raw_request) > MAX_REQUEST_BYTES:
-        sys.stdout.write(dumps(dict(error='ValueError: strategy request exceeds size limit')))
-        return
     try:
-        request = decode(json.loads(raw_request))
-        manifest = request['manifest']
-        _prepare_runtime(source_root, package, manifest)
+        with receipt.stage('request_decode'):
+            raw_request = sys.stdin.buffer.read(MAX_REQUEST_BYTES + 1)
+            if len(raw_request) > MAX_REQUEST_BYTES:
+                raise ValueError('strategy request exceeds size limit')
+            request = decode(json.loads(raw_request))
+            manifest = request['manifest']
+        with receipt.stage('prepare_runtime_dependencies'):
+            _prepare_runtime(source_root, package, manifest)
     except Exception as error:
-        sys.stdout.write(dumps(dict(error=type(error).__name__ + ': ' + str(error))))
+        _write_response(dict(error=type(error).__name__ + ': ' + str(error)), dumps, receipt)
         return
     try:
-        module = _load_strategy_module(package, manifest)
-        response = _execute_request(
-            module, package, manifest, request,
-            protocol_types=protocol_types,
-            validate_event=validate_event,
-            strategy_event=strategy_event,
-            LinearModel=LinearModel,
-        )
+        with receipt.stage('package_module_load'):
+            module = _load_strategy_module(package, manifest)
+        with receipt.stage('execute_decision'):
+            response = _execute_request(
+                module, package, manifest, request,
+                protocol_types=protocol_types,
+                validate_event=validate_event,
+                strategy_event=strategy_event,
+                LinearModel=LinearModel,
+            )
     except Exception as error:
         response = dict(error=type(error).__name__ + ': ' + str(error))
-    encoded = dumps(response)
-    if len(encoded) > _MAX_MESSAGE_BYTES:
-        sys.stdout.write(dumps(dict(error='ValueError: strategy response exceeds size limit')))
-        return
-    sys.stdout.write(encoded)
+    _write_response(response, dumps, receipt)
 
 
 if __name__ == '__main__':

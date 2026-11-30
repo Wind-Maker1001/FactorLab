@@ -13,6 +13,7 @@ on:
       - 'tests/integrations/test_runtime_migration.py'
       - 'tests/integrations/test_p10_13_capacity.py'
       - 'tests/test_runtime_capacity.py'
+      - 'tests/integrations/acceptance_runtime_capacity_linux.py'
       - 'requirements/execution-dual-linux-py313.lock.txt'
       - 'tests/integrations/test_demo_cloud*'
       - 'tools/evidence/backup_runtime.py'
@@ -203,6 +204,11 @@ jobs:
           tests/integrations/test_runtime_migration.py
           tests/integrations/test_disaster_recovery.py
           --junitxml=runtime-reliability.xml
+      - name: Native Linux threaded-worker and cgroup collection
+        run: >-
+          python -m pytest -q
+          tests/integrations/acceptance_runtime_capacity_linux.py
+          --junitxml=runtime-capacity-linux.xml
       - name: Representative-size paired snapshot measurement
         run: python -m tools.evidence.backup_runtime --output backup-runtime.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -211,6 +217,7 @@ jobs:
           name: runtime-reliability-${{ matrix.runner }}
           path: |
             runtime-reliability.xml
+            runtime-capacity-linux.xml
             backup-runtime.json
           if-no-files-found: error
 

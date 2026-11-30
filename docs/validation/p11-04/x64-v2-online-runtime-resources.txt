@@ -1,0 +1,3 @@
+..................                                                       [100%]
+18 passed, 1 deselected in 184.69s (0:03:04)
+{"scope": "18 isolated native Linux online-runtime tests; offline model-training test excluded; maxrss is maximum individual process high-water mark, not simultaneous aggregate or production capacity", "exit_code": 0, "wall_seconds": 185.17767599599938, "maxrss_kib": 196516, "user_seconds": 51.961037, "system_seconds": 7.604806, "major_faults": 0, "minor_faults": 738624, "swaps": 0}

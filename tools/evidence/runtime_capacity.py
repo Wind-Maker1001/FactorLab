@@ -23,7 +23,28 @@ def counters(path):
             if len(parts := line.split()) >= 2 and parts[1].isdigit()}
 
 
-def snapshot(proc=Path('/proc'), *, pids=(), worker_pids=(), databases=(), cache_roots=()):
+def pressure_metrics(path):
+    return {parts[0]: {key: float(value) if key != 'total' else int(value)
+                       for key, value in (field.split('=') for field in parts[1:])}
+            for line in path.read_text().splitlines() if (parts := line.split())}
+
+
+def cgroup_metrics(proc, pid, root):
+    membership = (proc / str(pid) / 'cgroup').read_text().splitlines()
+    unified = next(line.removeprefix('0::') for line in membership if line.startswith('0::'))
+    group = root / unified.lstrip('/')
+    values = {}
+    for name in ('memory.current', 'memory.peak', 'memory.swap.current'):
+        values[name] = int((group / name).read_text())
+    values['memory.events'] = counters(group / 'memory.events')
+    for name in ('memory.stat', 'cpu.stat'):
+        if (group / name).exists():
+            values[name] = counters(group / name)
+    return dict(path=unified, **values)
+
+
+def snapshot(proc=Path('/proc'), *, pids=(), worker_pids=(), databases=(), cache_roots=(),
+             cgroup_root=Path('/sys/fs/cgroup')):
     mem = counters(proc / 'meminfo')
     vm = counters(proc / 'vmstat')
     processes = []
@@ -33,28 +54,51 @@ def snapshot(proc=Path('/proc'), *, pids=(), worker_pids=(), databases=(), cache
     while pending:
         pid = pending.pop()
         try:
-            children = (proc / str(pid) / 'task' / str(pid) / 'children').read_text().split()
+            tasks = list((proc / str(pid) / 'task').iterdir())
         except FileNotFoundError:  # A worker can finish between proc reads.
             continue
-        for child in map(int, children):
-            if child not in workers:
-                workers.add(child)
-                pending.append(child)
+        for task in tasks:
+            try:
+                children = (task / 'children').read_text().split()
+            except FileNotFoundError:  # A spawning thread can exit during the sample.
+                continue
+            for child in map(int, children):
+                if child not in workers:
+                    workers.add(child)
+                    pending.append(child)
     for pid in sorted(parents | workers):
         root = proc / str(pid)
         try:
             status = counters(root / 'status')
             rollup = counters(root / 'smaps_rollup')
+            group = cgroup_metrics(proc, pid, cgroup_root) if cgroup_root is not None else None
         except (FileNotFoundError, ProcessLookupError):
             continue
-        processes.append(dict(pid=pid, role='parent' if pid in parents else 'worker',
-                              rss_kib=status.get('VmRSS'),
-                              peak_rss_kib=status.get('VmHWM'), pss_kib=rollup.get('Pss')))
+        process = dict(pid=pid, role='parent' if pid in parents else 'worker',
+                       rss_kib=status.get('VmRSS'), peak_rss_kib=status.get('VmHWM'),
+                       pss_kib=rollup.get('Pss'), swap_kib=status.get('VmSwap'))
+        schedstat = root / 'schedstat'
+        try:
+            process['scheduler'] = (dict(zip(('runtime_ns', 'runqueue_wait_ns', 'timeslices'),
+                                            map(int, schedstat.read_text().split())))
+                                    if schedstat.exists() else None)
+        except (FileNotFoundError, ProcessLookupError):
+            process['scheduler'] = None
+        if group is not None:
+            process['cgroup'] = group
+        processes.append(process)
     cpu = next(line for line in (proc / 'stat').read_text().splitlines() if line.startswith('cpu '))
     return dict(observed_at=time.time(),
                 observed_at_utc=datetime.now(timezone.utc).isoformat(),
                 boot_id=(proc / 'sys/kernel/random/boot_id').read_text().strip(),
+                load_average=([float(value) for value in (proc / 'loadavg').read_text().split()[:3]]
+                              if (proc / 'loadavg').exists() else None),
+                scheduler_scope='Per-process main-thread schedstat; not all-thread or market-processing latency',
+                mem_total_kib=mem['MemTotal'],
                 mem_available_kib=mem['MemAvailable'],
+                page_size_bytes=os.sysconf('SC_PAGE_SIZE') if hasattr(os, 'sysconf') else None,
+                pressure={name: pressure_metrics(proc / 'pressure' / name)
+                          for name in ('memory', 'io', 'cpu') if (proc / 'pressure' / name).exists()},
                 swap_used_kib=mem['SwapTotal'] - mem['SwapFree'],
                 swap_in_pages=vm['pswpin'], swap_out_pages=vm['pswpout'],
                 oom_kill=vm['oom_kill'], cpu_ticks=list(map(int, cpu.split()[1:])),
@@ -118,6 +162,9 @@ def interval_metrics(previous, current):
         return dict(status='BASELINE')
     before, after = previous['cpu_ticks'][:8], current['cpu_ticks'][:8]
     ticks = [b - a for a, b in zip(before, after)]
+    if (current['observed_at'] <= previous['observed_at'] or any(value < 0 for value in ticks)
+            or any(current[key] < previous[key] for key in ('swap_in_pages', 'swap_out_pages', 'oom_kill'))):
+        return dict(status='COUNTER_DISCONTINUITY')
     total = sum(ticks)
     old_databases = {row['path']: row for row in previous['databases']}
     databases = []

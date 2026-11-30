@@ -29,7 +29,7 @@ def test_retention_reuses_freelist_without_vacuum():
 
 
 def test_linux_snapshot_units_and_counters(tmp_path):
-    (tmp_path / 'meminfo').write_text('MemAvailable: 1024 kB\nSwapTotal: 512 kB\nSwapFree: 128 kB\n')
+    (tmp_path / 'meminfo').write_text('MemTotal: 2048 kB\nMemAvailable: 1024 kB\nSwapTotal: 512 kB\nSwapFree: 128 kB\n')
     (tmp_path / 'vmstat').write_text('pswpin 3\npswpout 7\noom_kill 2\n')
     (tmp_path / 'stat').write_text('cpu  1 2 3 4 5 6 7 8 0 0\n')
     boot = tmp_path / 'sys/kernel/random'
@@ -41,11 +41,11 @@ def test_linux_snapshot_units_and_counters(tmp_path):
     (task / 'children').write_text('')
     (process / 'status').write_text('VmRSS: 80 kB\nVmHWM: 90 kB\n')
     (process / 'smaps_rollup').write_text('Pss: 60 kB\n')
-    result = snapshot(tmp_path, pids=[123])
+    result = snapshot(tmp_path, pids=[123], cgroup_root=None)
     assert result['mem_available_kib'] == 1024
     assert result['swap_used_kib'] == 384
     assert result['swap_in_pages'] == 3
     assert result['swap_out_pages'] == 7
     assert result['oom_kill'] == 2
-    assert result['processes'] == [dict(pid=123, role='parent', rss_kib=80, peak_rss_kib=90, pss_kib=60)]
+    assert result['processes'] == [dict(pid=123, role='parent', rss_kib=80, peak_rss_kib=90, pss_kib=60, swap_kib=None, scheduler=None)]
     assert result['azure_cpu_credits']['status'] == 'UNKNOWN'

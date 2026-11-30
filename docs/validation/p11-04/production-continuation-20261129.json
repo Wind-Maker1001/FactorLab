@@ -1,0 +1,42 @@
+{
+  "kind": "read_only_existing_service_inspection",
+  "host_observation_utc": "2026-11-29T16:36:25Z",
+  "services": {
+    "alpaca": {"pid": 1810457, "systemd_start_utc": "2026-11-29T09:40:20Z", "automatic_restarts": 0, "memory_current_bytes": 40914944, "memory_peak_bytes": 213372928, "memory_swap_current_bytes": 73359360},
+    "binance": {"pid": 1891407, "systemd_start_utc": "2026-11-29T14:01:42Z", "automatic_restarts": 0, "memory_current_bytes": 94347264, "memory_peak_bytes": 119779328, "memory_swap_current_bytes": 38187008},
+    "public_observer": {"pid": 1606527, "systemd_start_utc": "2026-11-28T20:47:25Z", "automatic_restarts": 0, "memory_current_bytes": 24588288, "memory_peak_bytes": 114028544, "memory_swap_current_bytes": 55017472}
+  },
+  "resource_scope": "Sequential systemd property reads, not simultaneous aggregate peaks or interval paging attribution",
+  "health": {
+    "alpaca": {"heartbeat_utc": "2026-11-29T16:38:28.370630Z", "healthy": false, "account_recovered": true, "trade_stream": "CONNECTED", "market_state": "RECONNECTING", "market_error": "StreamDisconnected", "market_recoveries": 520, "market_available": true, "market_open": false, "existing_instance_count": 4},
+    "binance": {"pid": 1891407, "ready": false, "account_recovered": true, "market_fresh": true, "legacy_grid_state": "DISABLED", "active_protocol": "V2_INSTANCES_ONLY", "existing_instance_count": 2, "instance_states": ["RUNNING", "RUNNING"], "recovery_state": "RECOVERED", "historical_last_exception": "QUOTE_TIME_REGRESSION", "last_recovered_utc": "2026-11-29T15:06:29.119640Z"}
+  },
+  "bindings": {
+    "binance_executor_source": "p11-01-binance-c5a54b2-rotation",
+    "binance_backup_source": "p11-01-binance-funding-clock",
+    "binance_backup_revision": "4280116ae7fabfa4db28d515a5c19afddfe4cb1e",
+    "binance_backup_and_health_state_root": "execute-state-reset-20261128",
+    "public_observer_execute_health_state_root": "execute-state-r01-return",
+    "public_observer_task_mailbox_state_root": "execute-state-r01-return"
+  },
+  "backup": {
+    "binance_failed_utc": "2026-11-29T03:15:00Z",
+    "binance_failure": "CONTROL_STATE_BLOCKED in old return state",
+    "alpaca_failed_utc": "2026-11-29T03:30:12Z",
+    "alpaca_failure": "snapshot subprocess exit 1; CalledProcessError omits captured child stderr",
+    "alpaca_snapshot_child_stderr": "NOT_RECOVERED",
+    "alpaca_20261129_destination_present": false,
+    "current_readonly_inventory_blockers": ["empty root-owned 0700 p10-12-acceptance directory", "three service-owned 0664 p11-01 configuration/package files"],
+    "approved_metadata_repair_utc": "2026-11-29T16:50:20.109371Z",
+    "metadata_repair": "chown empty p10-12-acceptance to factorlab-alpaca; chmod 0600 instances.json and both lifecycle ZIPs; no content changes",
+    "post_repair_service_identity_inventory": {"status": "PASS", "databases": 6, "files": 61},
+    "post_repair_executor": {"pid": 1810457, "automatic_restarts": 0, "active": true, "systemd_start_utc": "2026-11-29T09:40:20Z"},
+    "alpaca_backup_root_mode": "0700",
+    "alpaca_backup_root_uid": 997,
+    "alpaca_backup_root_gid": 987,
+    "both_timers_active": true,
+    "next_binance_schedule_utc": "2026-11-30T03:15:00Z",
+    "next_alpaca_schedule_utc": "2026-11-30T03:30:00Z"
+  },
+  "acceptance": {"eight_instance_production_coexistence": "PENDING", "continuous_72h": "PENDING", "backup_interruption_target": "PENDING", "worker_simultaneous_peaks": "PENDING", "azure_cpu_credits": "UNKNOWN: existing managed identity received HTTP 403 AuthorizationFailed for Microsoft.Insights/metrics/read", "market_processing_latency": "UNKNOWN"}
+}

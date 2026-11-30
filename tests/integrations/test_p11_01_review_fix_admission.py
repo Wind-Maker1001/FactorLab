@@ -52,12 +52,17 @@ def test_bugfix_transition_rejects_unqualified_identity(transition, defect):
                           review_fixes=True)
 
 
-@pytest.mark.parametrize('failure', ['last_probe', 'cash_policy', 'population', 'frozen_input'])
-def test_all_four_instances_are_checked_before_any_admission(tmp_path, monkeypatch, transition, failure):
+@pytest.mark.parametrize('failure', ['last_probe', 'cash_policy', 'population', 'frozen_input', 'success'])
+@pytest.mark.parametrize('mode,population_size', [('review_fixes', 4), ('runtime_stability', 3),
+                                              ('runtime_stability', 4)])
+def test_all_instances_are_checked_before_any_admission(tmp_path, monkeypatch, transition,
+                                                       failure, mode, population_size):
+    if mode == 'runtime_stability':
+        transition = json.loads(migration.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
     admissions, closed = [], []
-    population = dict(migration.REVIEW_FIX_PACKAGES)
+    population = dict(migration.PACKAGES if population_size == 3 else migration.REVIEW_FIX_PACKAGES)
     if failure == 'population':
-        population.pop('P11-01-LONG-SHORT')
+        population.pop('V69_CAUSAL')
     with sqlite3.connect(tmp_path / 'portfolio.sqlite3') as db:
         db.execute('CREATE TABLE portfolio_risk_config(payload TEXT)')
         policy = {'P11-01-LONG-SHORT': {}}
@@ -76,7 +81,9 @@ def test_all_four_instances_are_checked_before_any_admission(tmp_path, monkeypat
         def manifest(self, package):
             return {'package_id': package}
         def admit_runtime_upgrade(self, *args):
+            assert calls == 2 * population_size
             admissions.append(self.instance_id)
+            return True
         def close(self):
             closed.append(self.instance_id)
 
@@ -91,7 +98,7 @@ def test_all_four_instances_are_checked_before_any_admission(tmp_path, monkeypat
     def probe(python, package):
         nonlocal calls
         calls += 1
-        if failure == 'last_probe' and calls == 8:
+        if failure == 'last_probe' and calls == 2 * population_size:
             raise ValueError('unqualified final instance')
         return probes(transition, package.name)[(calls - 1) % 2], set()
 
@@ -105,8 +112,14 @@ def test_all_four_instances_are_checked_before_any_admission(tmp_path, monkeypat
     monkeypatch.setattr(migration, 'probe', probe)
     monkeypatch.setattr(migration, '_events', lambda *args: ())
     monkeypatch.setattr(migration, 'require_drained', drained)
-    with pytest.raises(ValueError):
-        migration.migrate(tmp_path, 'previous-python', review_fixes=True)
-    assert admissions == []
-    if failure == 'last_probe':
-        assert len(closed) == 4
+    if failure == 'success':
+        results = migration.migrate(tmp_path, 'previous-python', **{mode: True})
+        assert len(results) == population_size
+        assert set(admissions) == set(population)
+        assert len(closed) == population_size
+    else:
+        with pytest.raises(ValueError):
+            migration.migrate(tmp_path, 'previous-python', **{mode: True})
+        assert admissions == []
+        if failure == 'last_probe':
+            assert len(closed) == population_size

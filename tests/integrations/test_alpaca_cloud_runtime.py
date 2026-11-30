@@ -158,6 +158,79 @@ def test_subscription_change_restarts_stream_and_recovers_new_symbols(tmp_path, 
     ]
 
 
+def test_idle_trade_receive_checks_stop_without_waiting_for_poll_interval(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    import websockets.sync.client
+
+    runtime = Supervisor(tmp_path, AlpacaConfig('key', 'secret'))
+    received, polls = [], []
+    runtime.poll = lambda: polls.append(True)
+
+    class Socket:
+        def recv(self, timeout):
+            received.append(timeout)
+            if len(received) <= 2:
+                return 'handshake'
+            runtime.stop.set()
+            raise TimeoutError
+
+    @contextmanager
+    def connect(*args, **kwargs):
+        yield Socket()
+
+    monkeypatch.setattr(websockets.sync.client, 'connect', connect)
+    try:
+        with runtime.connection('offline://no-network') as socket:
+            assert socket.recv(20) == 'handshake'
+            assert socket.recv(20) == 'handshake'
+            with pytest.raises(InterruptedError, match='service stopping'):
+                socket.recv(60)
+        assert received == [20, 20, 1]
+        assert len(polls) == 1
+    finally:
+        runtime.adapter.store.db.close()
+        runtime.store.db.close()
+
+
+def test_short_receive_wait_preserves_account_poll_interval(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    import websockets.sync.client
+    import factorlab.integrations.alpaca.cloud_runtime as module
+
+    runtime = Supervisor(tmp_path, AlpacaConfig('key', 'secret'))
+    runtime.last_poll = at('2026-11-24T15:00:00')
+    monkeypatch.setattr(module, 'now', lambda: runtime.last_poll)
+    recoveries = []
+    runtime.adapter.recover = lambda: recoveries.append(True)
+    calls = []
+
+    class Socket:
+        def recv(self, timeout):
+            calls.append(timeout)
+            if len(calls) <= 2:
+                return 'handshake'
+            if len(calls) == 5:
+                runtime.stop.set()
+            raise TimeoutError
+
+    @contextmanager
+    def connect(*args, **kwargs):
+        yield Socket()
+
+    monkeypatch.setattr(websockets.sync.client, 'connect', connect)
+    try:
+        with runtime.connection('offline://no-network') as socket:
+            socket.recv(20)
+            socket.recv(20)
+            with pytest.raises(InterruptedError):
+                socket.recv(60)
+        assert calls == [20, 20, 1, 1, 1]
+        assert recoveries == []
+    finally:
+        runtime.adapter.store.db.close()
+        runtime.store.db.close()
+
+
 def test_incompatible_schema_refused(tmp_path):
     import sqlite3
     with sqlite3.connect(tmp_path / 'runtime.sqlite3') as db:
