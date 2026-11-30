@@ -52,8 +52,12 @@ def scan_inputs(definition_path, prices_path):
     return definition, configs, prices
 
 
-def run_scan(definition_path, prices_path, output, *, batch_size):
-    """Run the existing parameter reductions without regenerating the supplied paths."""
+def run_scan(definition_path, prices_path, output, *, batch_size, output_level=None):
+    """Reduce supplied frozen paths for exact metric and paired-statistic consumers.
+
+    Explicit output_level supports summary only; omission preserves legacy output.
+    Retained NPY matrices contain twelve metrics per path, not execution audits.
+    """
     from factorlab.experiments.grid_parameter_study import run_scan as evaluate
     definition, configs, prices = scan_inputs(definition_path, prices_path)
     def price_batches():
@@ -64,4 +68,4 @@ def run_scan(definition_path, prices_path, output, *, batch_size):
             yield begin, batch
     return dict(entry='grid_scan', definition=definition, backend='cpu',
         **evaluate(output, configs=configs, price_batches=price_batches(), paths=len(prices),
-                   batch_size=batch_size, backend='cpu'))
+                   batch_size=batch_size, backend='cpu', output_level=output_level))

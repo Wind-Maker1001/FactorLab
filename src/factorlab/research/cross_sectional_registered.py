@@ -10,7 +10,8 @@ from factorlab.research.cross_sectional_parallel import bounded_results, stage_i
 from factorlab.research.multi_mechanism import load_panel
 
 
-def run_registered(definition_path, data_path, output, *, device, commit, workers=1):
+def run_registered(definition_path, data_path, output, *, device, commit, workers=1,
+                   output_level=None):
     """Execute a frozen JSON definition and hash-pinned NPZ panel.
 
     NPZ uses the existing multi-mechanism panel schema plus nanosecond
@@ -20,6 +21,8 @@ def run_registered(definition_path, data_path, output, *, device, commit, worker
     ordinal in ``captures/``; caller-supplied IDs never determine capture paths.
     This entry executes specified paths; it does not select or promote candidates.
     """
+    if output_level not in (None, 'summary', 'standard', 'full'):
+        raise ValueError('output_level must be summary, standard or full')
     definition = json.loads(Path(definition_path).read_text(encoding='utf-8'))
     if device != 'cpu':
         raise ValueError('Cross-sectional shared-account replay is CPU-only')
@@ -56,8 +59,13 @@ def run_registered(definition_path, data_path, output, *, device, commit, worker
         task = dict(input_root=str((output/'replay-inputs').resolve()),
                     target_root=str(target_root.resolve()), target_key=row['target_key'],
                     window=row['window'], case=row['case'], id=row['id'])
-        if capture:
-            task['capture'] = str((output/'captures'/str(index)).resolve())
+        if output_level is None:
+            if capture:
+                task['capture'] = str((output/'captures'/str(index)).resolve())
+        else:
+            task['output_level'] = output_level
+            if output_level != 'summary':
+                task['capture'] = str((output/'captures'/f'path-{index}').resolve())
         tasks.append(task)
     outcomes = {}
     for task, outcome in bounded_results(tasks, workers):

@@ -9,7 +9,8 @@ from factorlab.experiments.research_batch import execute_task
 from factorlab.research.cross_sectional_parallel import replay_task
 
 
-def test_registered_cpu_bundle_replays_distinct_cost_paths(tmp_path, monkeypatch):
+@pytest.mark.parametrize('level', [None, 'summary', 'standard', 'full'])
+def test_registered_cpu_bundle_replays_distinct_cost_paths(tmp_path, monkeypatch, level):
     index = pd.date_range('2024-01-01', periods=6, freq='h', tz='UTC')
     data = tmp_path/'panel.npz'
     bars = np.column_stack([np.full(6, 100.)]*4+[np.full(6, 10000.)])
@@ -33,17 +34,33 @@ def test_registered_cpu_bundle_replays_distinct_cost_paths(tmp_path, monkeypatch
     monkeypatch.setattr('factorlab.research.cross_sectional_registered.bounded_results', serial)
     task = dict(entry='multi_mechanism', parameters=dict(stage='cross_sectional_replay', workers=1),
                 inputs=dict(definition='definition.json', data='panel.npz'))
+    if level is not None:
+        task['parameters']['output_level'] = level
     output = tmp_path/'output'
     output.mkdir()
     execute_task(task, 'cpu', output, tmp_path, 'a'*40)
     result = json.loads((output/'cross-sectional-replays.json').read_text())
     assert [row['id'] for row in result['paths']] == ['base', 'cost']
     assert result['paths'][1]['summary']['fees'] > result['paths'][0]['summary']['fees']
-    daily = pd.read_csv(output/'captures/0/daily.csv')
-    fills = pd.read_csv(output/'captures/0/fills.csv')
-    assert daily.iloc[-1].funding < 0
-    assert len(fills) >= 2
-    assert not (output/'captures/1').exists()
+    expected_levels = ['full', 'summary'] if level is None else [level, level]
+    assert [row['output_policy']['level'] for row in result['paths']] == expected_levels
+    assert all(row['research_summary']['trades'] > 0 for row in result['paths'])
+    if level == 'summary':
+        assert not (output/'captures').exists()
+    else:
+        capture = output/'captures'/('0' if level is None else 'path-0')
+        daily = pd.read_csv(capture/'daily.csv')
+        fills = pd.read_csv(capture/'fills.csv')
+        assert daily.iloc[-1].funding < 0
+        assert len(fills) >= 2
+        complete = level in (None, 'full')
+        assert (capture/'audit.json').exists() == complete
+        assert (capture/'targets.parquet').exists() == complete
+        assert json.loads((capture/'output-policy.json').read_text())['complete_audit'] == complete
+        if level is None:
+            assert not (output/'captures/1').exists()
+        else:
+            assert (output/'captures/path-1/daily.csv').exists()
     from factorlab.research.cross_sectional_registered import run_registered
     with pytest.raises(ValueError, match='CPU-only'):
         run_registered(tmp_path/'definition.json', data, output, device='gpu', commit='a'*40)

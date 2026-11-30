@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.portfolio.weights import equal_weights
+from factorlab.research.feature_cache import FeatureSession
 
 HOURS_PER_YEAR = 365 * 24
 
@@ -46,7 +47,8 @@ def _budget(scores: pd.DataFrame) -> pd.DataFrame:
 
 
 def target_weights(close: pd.DataFrame, candidate: dict,
-                   funding: pd.DataFrame | None = None) -> pd.DataFrame:
+                   funding: pd.DataFrame | None = None, *, cache=None,
+                   _features=None) -> pd.DataFrame:
     """Same-shape long-only targets with one shared gross budget <= 1.
 
     Inputs require consecutive hourly timestamps and positive finite prices.
@@ -71,22 +73,37 @@ def target_weights(close: pd.DataFrame, candidate: dict,
     if candidate not in candidates():
         raise ValueError('unknown active candidate definition')
     short, long = candidate['short_hours'], candidate['long_hours']
-    returns = close.pct_change(fill_method=None)
-    mean = close.rolling(long).mean()
-    fast = close.rolling(short).mean()
-    momentum = close.pct_change(long, fill_method=None)
-    recent = close.pct_change(short, fill_method=None)
-    volatility = returns.rolling(long).std()
+    session = _features if _features is not None else (
+        cache.session({'close': close}) if cache else FeatureSession({'close': close}))
+
+    def feature(kind, hours):
+        def compute(data):
+            prices = data['close']
+            if kind == 'momentum':
+                return prices.pct_change(hours, fill_method=None)
+            if kind == 'volatility':
+                return prices.pct_change(fill_method=None).rolling(hours).std()
+            if kind == 'breakout':
+                return prices.shift(1).rolling(hours).max()
+            return getattr(prices.rolling(hours), kind)()
+        return session.get('market_v1:' + kind, dict(hours=hours), compute,
+                           lookback=hours + 1)
+
+    mean = feature('mean', long)
+    fast = feature('mean', short)
+    momentum = feature('momentum', long)
+    recent = feature('momentum', short)
+    volatility = feature('volatility', long)
     if mechanism == 'dual_ma':
         scores = (fast > mean).astype(float)
     elif mechanism == 'time_momentum':
         scores = (momentum > 0).astype(float)
     elif mechanism == 'breakout':
-        scores = (close > close.shift(1).rolling(long).max()).astype(float)
+        scores = (close > feature('breakout', long)).astype(float)
     elif mechanism == 'vol_deviation':
         scores = ((mean - close) / close / volatility).clip(0, 3)
     elif mechanism == 'range_reversion':
-        low, high = close.rolling(long).min(), close.rolling(long).max()
+        low, high = feature('min', long), feature('max', long)
         location = (close - low) / (high - low).replace(0, np.nan)
         scores = (0.5 - location).clip(lower=0)
     elif mechanism == 'regime_contrarian':
@@ -114,7 +131,12 @@ def target_weights(close: pd.DataFrame, candidate: dict,
     for i, asset in enumerate(close.columns):
         for j in range(i, len(close.columns)):
             other = close.columns[j]
-            covariance = returns[asset].rolling(long).cov(returns[other])
+            def covariance_kernel(data, asset=asset, other=other):
+                returns = data['close'].pct_change(fill_method=None)
+                return returns[asset].rolling(long).cov(returns[other]).to_frame('covariance')
+            covariance = session.get(
+                'market_v1:covariance', dict(hours=long, asset=asset, other=other),
+                covariance_kernel, lookback=long + 1).iloc[:, 0]
             variance += (1 if i == j else 2) * weights[asset] * weights[other] * covariance
     annual_vol = np.sqrt(variance.clip(lower=0) * HOURS_PER_YEAR)
     scale = (candidate['vol_target'] / annual_vol).clip(upper=1).fillna(0.0)
@@ -122,4 +144,11 @@ def target_weights(close: pd.DataFrame, candidate: dict,
     return weights.mul(scale, axis=0)
 
 
-__all__ = ['candidates', 'controls', 'target_weights']
+def target_weights_batch(close, definitions, funding=None, *, cache=None):
+    """Share market primitives, never candidate allocations or risk decisions."""
+    session = cache.session({'close': close}) if cache else FeatureSession({'close': close})
+    return {candidate['id']: target_weights(close, candidate, funding, _features=session)
+            for candidate in definitions}
+
+
+__all__ = ['candidates', 'controls', 'target_weights', 'target_weights_batch']

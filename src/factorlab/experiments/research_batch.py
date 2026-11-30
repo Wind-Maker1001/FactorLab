@@ -75,7 +75,8 @@ def execute_task(task, device, output, input_root, commit):
         elif params['stage'] == 'cross_sectional_replay':
             from factorlab.research.cross_sectional_registered import run_registered
             report = run_registered(definition_path, data_path, output,
-                device=device, commit=commit, workers=params.get('workers', 1))
+                device=device, commit=commit, workers=params.get('workers', 1),
+                output_level=params.get('output_level'))
         elif params['stage'] == 'overlay_ablation':
             if device != 'cpu':
                 raise ValueError('Overlay Paper execution is CPU-only')
@@ -114,7 +115,7 @@ def execute_task(task, device, output, input_root, commit):
         from factorlab.experiments.grid_batch import run_scan
         report = run_scan(input_path(input_root, task['inputs']['definition']),
             input_path(input_root, task['inputs']['data']), output,
-            batch_size=params['batch_size'])
+            batch_size=params['batch_size'], output_level=params.get('output_level'))
     elif task['entry'] == 'static_grid':
         from factorlab.experiments.grid_batch import batches, configuration
         from factorlab.research.grid_simulation import BatchGridResult, COLUMNS, simulate

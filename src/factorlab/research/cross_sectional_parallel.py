@@ -59,19 +59,25 @@ def replay_task(task):
     target = pd.DataFrame(np.load(target_root/(task['target_key']+'.npy'), mmap_mode='r'),
                           index=index, columns=symbols, copy=False)
     started = time.perf_counter()
+    level = task.get('output_level', 'full' if task.get('capture') else 'summary')
     result = replay_window(bars, funding, rules, target, task['window'], definition, task['case'],
-                           capture_details=bool(task.get('capture')))
+                           output_level=level)
     replay_seconds = time.perf_counter()-started
     if task.get('capture'):
         from dataclasses import asdict, is_dataclass
-        from factorlab.research.cross_sectional_economics import save_replay
+        from factorlab.research.cross_sectional_economics import save_replay, save_standard_replay
         capture = Path(task['capture'])
-        save_replay(capture, result)
-        (capture/'audit.json').write_text(json.dumps(result['audit'],
-            default=lambda value: asdict(value) if is_dataclass(value) else str(value)), encoding='utf-8')
-        target.to_parquet(capture/'targets.parquet')
-    return dict(summary=economic_summary(result), timing=dict(load_seconds=loading,
-        replay_seconds=replay_seconds, pid=os.getpid()))
+        if level == 'standard':
+            save_standard_replay(capture, result)
+        else:
+            save_replay(capture, result)
+            (capture/'audit.json').write_text(json.dumps(result['audit'],
+                default=lambda value: asdict(value) if is_dataclass(value) else str(value)), encoding='utf-8')
+            target.to_parquet(capture/'targets.parquet')
+    return dict(summary=economic_summary(result), research_summary=result['summary'],
+        output_policy=result['output_policy'],
+        identity=dict(target_key=task['target_key'], window=task['window'], case=task['case']),
+        timing=dict(load_seconds=loading, replay_seconds=replay_seconds, pid=os.getpid()))
 
 
 def bounded_results(tasks, workers):

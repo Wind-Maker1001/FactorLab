@@ -240,12 +240,17 @@ def evaluate_prices(prices, config, *, backend, batch_size):
     """Evaluate one frozen batch with the existing grid and matched controls."""
     result = simulate(prices, config, backend=backend, trace=True,
                       batch_size=batch_size, collect_fills=False)
-    return (reduce_paths(result, prices, config), passive_paths(prices, config),
+    metrics = reduce_paths(result, prices, config)
+    del result
+    return (metrics, passive_paths(prices, config),
             passive_paths(prices, config, endowed=True))
 
 
-def run_scan(output, *, configs, price_batches, paths, batch_size, backend='cpu'):
-    """Evaluate explicit candidates on shared frozen historical or simulated paths."""
+def run_scan(output, *, configs, price_batches, paths, batch_size, backend='cpu',
+             output_level=None):
+    """Evaluate candidates with exact compact metrics; only summary is available."""
+    from factorlab.experiments.research_tasks import output_policy
+    policy = output_policy(output_level) if output_level is not None else None
     output = Path(output)
     keys = ['cash', *[name for key, _ in configs for name in (key, key + '-hold', key + '-endowed')]]
     if 'baseline' not in dict(configs) or len(keys) != len(set(keys)):
@@ -261,7 +266,8 @@ def run_scan(output, *, configs, price_batches, paths, batch_size, backend='cpu'
     for array in arrays.values():
         array.flush()
     baseline = arrays['baseline']
-    return dict(metrics=list(METRICS), paths=paths,
+    return dict(**({'output_policy': policy} if policy is not None else {}),
+        metrics=list(METRICS), paths=paths,
         summaries={key: summarize(array) for key, array in arrays.items()},
         paired_vs_baseline={key: paired(arrays[key], baseline) for key, _ in configs},
         paired_vs_controls={key: {control: paired(arrays[key], arrays[other])
@@ -283,7 +289,8 @@ def run_cell(output, *, configs, model, stage, replicate, settings, inputs, gene
             block_size=settings['bootstrap_block_size']))
     try:
         summary = run_scan(directory, configs=configs, price_batches=price_batches,
-                           paths=n, batch_size=settings['batch_size'], backend=backend)
+                           paths=n, batch_size=settings['batch_size'], backend=backend,
+                           output_level=settings.get('output_level'))
     except Exception as exc:
         write_json(directory / 'status.json', {'status': 'FAILED', 'error': str(exc),
                    'model': model, 'stage': stage, 'replicate': replicate, 'seed': seed})
