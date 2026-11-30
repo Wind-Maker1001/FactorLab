@@ -47,6 +47,39 @@ files are not modified. Manifest containment and file-format restrictions apply
 to every declared input. Old one-off study tooling is reproducible at its frozen
 Git commit, not maintained as a second orchestration implementation.
 
+## Installed-worker regression evidence
+
+The commit-pinned wheel at `be13702` completed a 15-task real-data batch through
+`validate`, `plan` and `local` on Python 3.14:
+
+- An eight-symbol historical factor panel covering 2023–2025, with ten folds,
+  `momentum_168` and `funding_level`, rank transformation and one-day labels.
+- Native V69/V179/V182 history over 2006-11-20–2026-11-20. Financial summaries,
+  accounting audits and benchmark metrics were identical under summary,
+  standard and full retention.
+- Dynamic Tier-2 `sync_mbb`: 1,024 declared and 1,024 successful paired paths,
+  252 steps, seed 1729, four workers and block size 20. The effective calibration
+  contained 4,220 observations from 2010-02-12 through 2026-11-20. This is a
+  bounded regression study, not the full default Monte Carlo campaign.
+- Nine P14-04 compatibility account replays: `crowding_failed_trend`, matched
+  control `negative_funding_sum_168` and benchmark `DYNAMIC_EQUAL_WEIGHT`, each
+  under base, double-cost and execution-stress conditions. All nine account
+  summaries exactly matched original issued evidence. A further three-task batch
+  reproduced the candidate's base account summary under summary/standard/full
+  retention and worker counts one and two.
+- A frozen historical-price parameter scan through the existing `grid_scan` entry.
+
+The generated archive was unpacked into a new directory; all 15 terminal records
+and 60 report/status/log/environment hash receipts verified against the unpacked
+files. Absolute paths in immutable receipts retain their original execution
+location; relocated files are found using the batch outcome task ID and artifact
+name, without rewriting issued records.
+
+P14-04 compatibility definitions reference the original freeze at
+`0244403a50f26094f0ab150659f265832b06c85d`; only the derived replay definitions
+bind the new implementation. The original selection remains
+`NO_QUALIFIED_CANDIDATE`; the matched control is not a selectable candidate.
+
 ## Research output retention
 
 The shared USD-M research replay and independent historical backtester accept
