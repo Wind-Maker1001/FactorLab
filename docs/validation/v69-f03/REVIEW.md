@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[v69-f03](../history/README.md#v69-f03)。
+
 ﻿# Validation and review status
 
 Regression: 237 passed in 139.20 seconds on the main-synchronized delivery branch.

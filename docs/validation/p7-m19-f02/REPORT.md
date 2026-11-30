@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m19-f02](../history/README.md#p7-m19-f02)。
+
 # P7-M19-F02：Grid 执行输入时钟接线
 
 基线：`203d35dfc592c299455f7a253f04037effdf3cd3`（PR #211）。
@@ -31,7 +33,7 @@ python -m pytest tests/integrations/test_demo_grid_supervisor.py \
 
 ## 一次官方 GET-only Preview
 
-官方主机 `demo-fapi.binance.com`，仅 NVDAUSDT，独立 Preview 状态。沿用既有 600 请求及 5 MiB 观测预算；Worker 窗口 155 秒、轮后等待 5 秒，初始化至退出实耗 187.757 秒，低于 600 秒上限。121 次 GET，0 POST，0 DELETE。原始事件保存在独立本地观测目录，公开摘要见 [preview-evidence.json](preview-evidence.json)。
+官方主机 `demo-fapi.binance.com`，仅 NVDAUSDT，独立 Preview 状态。沿用既有 600 请求及 5 MiB 观测预算；Worker 窗口 155 秒、轮后等待 5 秒，初始化至退出实耗 187.757 秒，低于 600 秒上限。121 次 GET，0 POST，0 DELETE。原始事件保存在独立本地观测目录，公开摘要见 [preview-evidence.json](../history/README.md#p7-m19-f02)。
 
 以下均为 2026-11-20 UTC：
 

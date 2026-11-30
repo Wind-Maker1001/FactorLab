@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[v69-f04](../history/README.md#v69-f04)。
+
 # V69-F04 review
 
 Codex CLI 0.165.0, model `gpt-6.1-sol`, read-only, xhigh, reviewed against `origin/main`. The initial review completed with six findings:

@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[ci-perf-09](../history/README.md#ci-perf-09)。
+
 # CI-PERF-09: trusted dual-Python V2 weight activation
 
 NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED.

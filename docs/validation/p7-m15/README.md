@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m15](../history/README.md#p7-m15)。
+
 # P7-M15 evidence
 
 NO LIVE MONEY. `real/events.csv` retains raw market bookTicker objects and normalized events in the same bounded stream. `request` records are pre-dispatch reservations (including initialization and recovery), not successful HTTP responses or valid samples. `request_result` retains endpoint latency and error category without query parameters or private payloads. `experiment` fixes UTC start/deadline, source version and resource bounds before network access. Capture events retain complete deployment/configuration identity.

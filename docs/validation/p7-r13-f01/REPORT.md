@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-r13-f01](../history/README.md#p7-r13-f01)。
+
 # P7-R13-F01：真实前瞻窗口与 R12 准入复验
 
 **NO LIVE MONEY · UNVERIFIED_RECEIPT · ECONOMIC_ADVANTAGE_NOT_ESTABLISHED**

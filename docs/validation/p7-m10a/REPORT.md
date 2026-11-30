@@ -1,8 +1,10 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m10a](../history/README.md#p7-m10a)。
+
 # P7-M10-A: official Binance Demo Grid order acceptance
 
 The existing `tools/demo_grid_acceptance.py` completed a real Demo order lifecycle against `https://demo-fapi.binance.com`. These are exchange responses, not offline HTTP Stub results. This validates execution capability, not profitability.
 
-[Structured lifecycle evidence](accepted-order.json) records the original configuration, per-process account observations and request counts, persistent POST usage, and write receipts. [Earlier blocked attempt and read-only diagnosis](online-acceptance.json) remain separate from the successful campaign.
+[Structured lifecycle evidence](../history/README.md#p7-m10a) records the original configuration, per-process account observations and request counts, persistent POST usage, and write receipts. [Earlier blocked attempt and read-only diagnosis](../history/README.md#p7-m10a) remain separate from the successful campaign.
 
 ## Accepted order
 

@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[v69-f03](../history/README.md#v69-f03)。
+
 ﻿# V69-F03 official Demo acceptance and engineering delivery
 
 Two QQQ/SPY round trips completed through the existing Azure Execute owner.
@@ -9,7 +11,7 @@ signal or original asset-pool substitution was used.
 
 Source: official Binance USD-M Demo POST acknowledgements, subsequent GET order
 and user-trade receipts, and the original account owner's persistent journals.
-[Owner journals](owner-journals.json) reuses the existing receipt_mapping
+[Owner journals](../history/README.md#v69-f03) reuses the existing receipt_mapping
 validator to match order IDs, quantities, cumulative quote and actual commissions.
 No API keys, signatures, secrets or credential-bound account IDs are included.
 Exchange order/trade/client IDs are retained for correlation.
@@ -47,10 +49,10 @@ unrealized P&L is zero. NAV = wallet + unrealized P&L = 4999.32325687, equal to
 both the official margin balance and the Execute health NAV (difference zero).
 The active NVDA BUY reservation remains visible in account available margin.
 
-[Open account](open-account.json), [first close](closed-account.json),
-[mailbox open](mailbox-open-account.json), [mailbox held restart](mailbox-restart-held.jsonl),
-and [F04 observer](f04-observer-health.json) preserve intermediate facts.
-The early [restart snapshot](restart-held.json) intentionally retains the PAUSED
+[Open account](../history/README.md#v69-f03), [first close](../history/README.md#v69-f03),
+[mailbox open](../history/README.md#v69-f03), [mailbox held restart](../history/README.md#v69-f03),
+and [F04 observer](../history/README.md#v69-f03) preserve intermediate facts.
+The early [restart snapshot](../history/README.md#v69-f03) intentionally retains the PAUSED
 regression instead of disguising it as a successful recovery.
 
 ## NVDA protection and service recovery

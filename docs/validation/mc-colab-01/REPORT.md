@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[mc-colab-01](../history/README.md#mc-colab-01)。
+
 # MC-COLAB-01 execution evidence
 
 ## Azure CLI verification — 2026-11-27
@@ -82,7 +84,7 @@ Actual hardware was Tesla T4, 15360 MiB, driver 580.82.07, 2 vCPU and approximat
 12.7 GiB RAM. The complete lifecycle took 220.96 seconds. Both result files were
 downloaded from Colab to Azure and then to Windows over SCP. Both arrays in
 `samples.npz` have shape `(1000000,)` and contain only finite values. The original
-report is retained as [cloud-results/report.json](cloud-results/report.json).
+report is retained as [cloud-results/report.json](../history/README.md#mc-colab-01).
 The 15 MiB sample archive is retained in the private run artifacts rather than
 committed to the source repository.
 
@@ -123,10 +125,10 @@ rejects remote Python errors when the CLI itself returns zero.
 The same native source, GBM parameters, seed and 1,000,000 × 252 workload ran on
 Tesla T4 with `cupy-cuda`, no fallback. Native elapsed time was 3.3518 seconds;
 the child measured 3.4711 seconds including input preparation. The
-[actual process report](r01-evidence/results/report.json) contains loaded
+[actual process report](../history/README.md#mc-colab-01) contains loaded
 versions and package inventory. Both million-element arrays were downloaded
 Colab → Azure → Windows. Full sample files remain private run artifacts.
-The [economic check](r01-evidence/economic-check.json) found finite values,
+The [economic check](../history/README.md#mc-colab-01) found finite values,
 terminal mean 1.0833940 versus theoretical exp(0.08)=1.0832871, a 0.489-standard-
 error difference. Drawdowns ranged from 0.04156 to 0.61565; probability above
 20% was 0.373209.
@@ -146,8 +148,8 @@ IMDS identified Standard B2ats v2, 2 vCPU, Ubuntu 24.04 x64. Linux exposed
 controller used MemoryMax=256 MiB, MemorySwapMax=0, CPUQuota=25%, CPUWeight=10;
 no trading service was stopped, restarted or reconfigured.
 
-[Resource summary](r01-evidence/resources.json) and
-[one-second samples](r01-evidence/resources.jsonl) cover the complete controller
+[Resource summary](../history/README.md#mc-colab-01) and
+[one-second samples](../history/README.md#mc-colab-01) cover the complete controller
 lifecycle, including allocation, installation, research, downloads and release:
 
 | Measurement | Observed |
@@ -181,7 +183,7 @@ Binance Execute PID 959008, start 03:15:19 UTC; Alpaca paper PID 767635, start
 retained NRestarts=0. The earlier inactive `factorlab-demo-observer.service`
 was not the running TradFi observer.
 
-[Existing Binance telemetry](r01-evidence/trading-window.json) spans two samples
+[Existing Binance telemetry](../history/README.md#mc-colab-01) spans two samples
 before, two during and two after the task. Execute stayed healthy; cumulative
 API errors stayed at 7 and safety counters did not increase. During-run market
 age was 3.12–4.43 seconds, account age 0.73–0.98 seconds, and latest recovery
@@ -191,7 +193,7 @@ STALE_OR_FUTURE_QUOTE marker remained unchanged. Alpaca's before/after health
 was healthy, error=null, market CONNECTED; the market clock was closed.
 
 Historical journald records subsequently supplied the missing task-window
-Alpaca/management observations; see [sanitized service window](r01-evidence/service-window.json).
+Alpaca/management observations; see [sanitized service window](../history/README.md#mc-colab-01).
 Alpaca was healthy immediately before and during the task, but had
 StreamDisconnected/RECONNECTING health failures at 10:52:14 (before allocation)
 and 10:55:14 (13 seconds after completion), recovering by 10:56:14. These failures

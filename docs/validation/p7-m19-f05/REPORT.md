@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m19-f05](../history/README.md#p7-m19-f05)。
+
 # P7-M19-F05 — official Demo new-order and economic evidence
 
 NO LIVE MONEY.

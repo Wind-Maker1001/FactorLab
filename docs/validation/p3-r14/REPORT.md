@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p3-r14](../history/README.md#p3-r14)。
+
 # P3-R14：预测信号到实际执行收益的传导与归因
 
 **SYNTHETIC / SOFTWARE_ONLY / NOT FINANCIAL EVIDENCE**

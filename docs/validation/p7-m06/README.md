@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m06](../history/README.md#p7-m06)。
+
 # P7-M06: Demo rejection diagnostics and read-only order preparation
 
 **DEMO_READ_ONLY_DIAGNOSTICS_ACCEPTED** — **NO LIVE MONEY**.
@@ -23,9 +25,9 @@ Source inspection and validation used `f51d6de`, containing the #144 diagnostic 
 
 ## Current exchange observations
 
-[Read-only observation](readonly-observation.json) completed at **2026-11-14T09:32:21.728081Z**. Twelve GET requests all returned HTTP 200: time, exchangeInfo, leverageBracket, account v3, positionRisk, position mode, openOrders, symbolConfig, account v2 (canTrade absent from v3), apiTradingStatus, premiumIndex and bookTicker. Balance was already available from account; a separate balance request was unnecessary. No order/history query was needed.
+[Read-only observation](../history/README.md#p7-m06) completed at **2026-11-14T09:32:21.728081Z**. Twelve GET requests all returned HTTP 200: time, exchangeInfo, leverageBracket, account v3, positionRisk, position mode, openOrders, symbolConfig, account v2 (canTrade absent from v3), apiTradingStatus, premiumIndex and bookTicker. Balance was already available from account; a separate balance request was unnecessary. No order/history query was needed.
 
-An earlier public-only pass made four successful GETs before credentials were available. One additional exchangeInfo GET at **09:34:09.194520Z** supplied the GTC and protection fields omitted from the preflight display: [symbol details](symbol-detail.json). **Total: GET=17, POST=0, DELETE=0, account-configuration writes=0**. No retry, polling or new execution authorization was used. Saved evidence contains selected facts, not raw private responses or full account identities.
+An earlier public-only pass made four successful GETs before credentials were available. One additional exchangeInfo GET at **09:34:09.194520Z** supplied the GTC and protection fields omitted from the preflight display: [symbol details](../history/README.md#p7-m06). **Total: GET=17, POST=0, DELETE=0, account-configuration writes=0**. No retry, polling or new execution authorization was used. Saved evidence contains selected facts, not raw private responses or full account identities.
 
 | Condition | Actual reported value |
 | --- | --- |
@@ -62,7 +64,7 @@ No demonstrated current signing, parameter mapping, environment, error-persisten
 
 ## New unauthorized LIMIT candidate
 
-[Candidate boundaries](candidate-summary.json) are newly calculated from this observation, not copied from an expired approval. This is a human-review candidate, not a serialized executable approval object. Exact credential-derived account binding must be frozen privately before independent approval; no full identity is published here.
+[Candidate boundaries](../history/README.md#p7-m06) are newly calculated from this observation, not copied from an expired approval. This is a human-review candidate, not a serialized executable approval object. Exact credential-derived account binding must be frozen privately before independent approval; no full identity is published here.
 
 | Boundary | Candidate |
 | --- | --- |
@@ -86,7 +88,7 @@ No demonstrated current signing, parameter mapping, environment, error-persisten
 
 A DELETE is permitted only if separately approved, the order is known and still active, and authorization has not expired. Any fill leaves inventory unless separately authorized handling is approved; no closing order is included. A GTC order may outlive the write capability.
 
-[Offline candidate rule review](candidate-rule-review.json) replays selected actual GET facts at their observation time through existing `RuleObservation.validate` and `order_parameters`, for the reference, lower and upper prices. All three passed quantity/price/minimum-notional/bracket/margin validation. Worst frozen quote notional is 6.5744 USDT, fee budget at 0.001 is 0.0065744, and full reservation is 6.5809744, below the respective caps. This is not current-freshness, full controller admission or online order acceptance.
+[Offline candidate rule review](../history/README.md#p7-m06) replays selected actual GET facts at their observation time through existing `RuleObservation.validate` and `order_parameters`, for the reference, lower and upper prices. All three passed quantity/price/minimum-notional/bracket/margin validation. Worst frozen quote notional is 6.5744 USDT, fee budget at 0.001 is 0.0065744, and full reservation is 6.5809744, below the respective caps. This is not current-freshness, full controller admission or online order acceptance.
 
 ## Targeted validation
 

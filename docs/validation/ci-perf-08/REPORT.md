@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[ci-perf-03](../history/README.md#ci-perf-03)、[ci-perf-08](../history/README.md#ci-perf-08)。
+
 # CI-PERF-08 — controlled four-shard acceptance
 
 **Decision: NOT_YET_ACCEPTED. Recommendation: retain the default three shards pending reviewed CI-PERF-06 migration and controlled real evidence. NO LIVE MONEY.**

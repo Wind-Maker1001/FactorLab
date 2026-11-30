@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m02a](../history/README.md#p7-m02a)。
+
 # P7-M02A offline Demo execution
 
 P7_M02A_DEMO_OFFLINE_INTEGRATED

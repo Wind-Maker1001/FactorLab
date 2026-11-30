@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p5-r01](../history/README.md#p5-r01)。
+
 # P5-R01：真实历史探索性价格收益比较
 
 2026-11-10。`EXPLORATORY_REAL_DATA / NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED`
@@ -82,11 +84,11 @@ python -I -B -X utf8 tools/research/run_exploratory_real.py --config '<PREVIOUS_
 python -I -B -X utf8 -c "import sys; sys.path.insert(0,'src'); import pytest; sys.exit(pytest.main(['-q','-p','no:cacheprovider','tests/research/test_exploratory_real.py','tests/research/test_dual_ma.py','tests/research/test_candidate_preflight.py']))"
 ```
 
-[最终定向测试](final-targeted-tests.xml)：**75 passed / 4.27秒**。包括合成手算、逐日现金/股份/权益对账、
+[最终定向测试](../history/README.md#p5-r01)：**75 passed / 4.27秒**。包括合成手算、逐日现金/股份/权益对账、
 真实入口配置重放、事件和manifest漂移拒绝、未来价格扰动、非有限值与缺日历行拒绝、平仓/未平仓、
 停牌/涨跌停/T+1/整手/费用、原双均线Golden、旧CLI拒绝及探索结果不能通过正式门禁。
-[另一次定向集合](targeted-tests.xml)：93 passed / 32.58秒，含qualification admission boundaries；两集合重叠，不相加。
+[另一次定向集合](../history/README.md#p5-r01)：93 passed / 32.58秒，含qualification admission boundaries；两集合重叠，不相加。
 
-实际样本两次保存配置执行的内容比较、账本核对和派生交易收据见[real-summary.json](real-summary.json)。
+实际样本两次保存配置执行的内容比较、账本核对和派生交易收据见[real-summary.json](../history/README.md#p5-r01)。
 私有输出有完整配置、信号、成交、拒单、逐日现金/持仓/净值、成本、ResearchEvaluation与ExperimentTracker；
 代码提交及源码哈希、Python/依赖环境与文件身份可追溯。PR #57尚未合并，本轮不接入其他技术策略。

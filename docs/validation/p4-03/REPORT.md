@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p4-03](../history/README.md#p4-03)。
+
 # P4-03：受控真实输入组装与预检
 
 2026-11-09；主线基线 `4b1baad1f661be5728cfb79ee9a4db5bc1b9f32f`。
@@ -10,7 +12,7 @@ P4-01 原报告是2017—2018年双证券范围、9项问题、原件消费 NOT_
 
 ## 来源选择与冻结
 
-先检查 D06/D07 已有观察、归档 schema、分区收据及成员归档清单，再固定 [selection.json](selection.json)：
+先检查 D06/D07 已有观察、归档 schema、分区收据及成员归档清单，再固定 [selection.json](../history/README.md#p4-03)：
 
 - 证券：`600363.SH`、`601868.SH`，复用 D07 2021年秋季实际观察对象；不预设两者都是中证500成员。
 - 输入：2021-09-13—2021-11-22，含端点。
@@ -24,7 +26,7 @@ BigQuant 原价、调整价、状态的2021年9—11月分区，与 JoinQuant �
 
 ## 六类来源、能力与覆盖
 
-实际能力矩阵和字段/类型/单位/空值/唯一键/覆盖边界在 [INPUT_MATRIX.csv](INPUT_MATRIX.csv)；逐查询原生元数据、版本、哈希和逐证券日缺失分类在 [receipt.json](receipt.json)。所有查询均无重复主键；六类最低字段均存在，但以下单位和补充身份缺口仍阻断。
+实际能力矩阵和字段/类型/单位/空值/唯一键/覆盖边界在 [INPUT_MATRIX.csv](INPUT_MATRIX.csv)；逐查询原生元数据、版本、哈希和逐证券日缺失分类在 [receipt.json](../history/README.md#p4-03)。所有查询均无重复主键；六类最低字段均存在，但以下单位和补充身份缺口仍阻断。
 
 |输入|真实来源及原生表|DataHub capability|本窗口实际观察|合同缺口|
 |---|---|---|---|---|
@@ -92,6 +94,6 @@ python -I -B -X utf8 tools/data/audit_p4_03_controlled_inputs.py --manifest docs
 python -I -B -X utf8 -c "import sys; sys.path.insert(0, 'src'); import pytest; sys.exit(pytest.main(['-q', '-p', 'no:cacheprovider', 'tests/research/test_p4_03_controlled_inputs.py', 'tests/research/test_p4_01_pipeline_inputs.py', 'tests/research/test_d06_readiness_integration.py', 'tests/research/test_real_data_readiness.py', 'tests/research/test_qualification_admission_boundaries.py', 'tests/research/test_datahub.py']))"
 ```
 
-首轮五模块 **112 passed / 50.73秒**，见 [targeted-tests.xml](targeted-tests.xml)。最终工具的新增模块与DataHub组合 **39 passed / 14.06秒**，见 [cli-hub-tests.xml](cli-hub-tests.xml)；两个集合重叠，不相加。真实预检最终按预期退出1，输出26项问题而不是工程PASS。
+首轮五模块 **112 passed / 50.73秒**，见 [targeted-tests.xml](../history/README.md#p4-03)。最终工具的新增模块与DataHub组合 **39 passed / 14.06秒**，见 [cli-hub-tests.xml](../history/README.md#p4-03)；两个集合重叠，不相加。真实预检最终按预期退出1，输出26项问题而不是工程PASS。
 
 正向夹具验证六类直接可消费、两来源明确隔离及日历/预热/尾部；负向验证来源/kind/窗口错路由、重复注册、版本与范围哈希漂移、原始成员/收据/schema/manifest身份漂移、缺turnover字段、无成员观察、上市前、停牌与缺状态、未来区间价格扰动不改历史身份/可得时间、PIT cutoff拒绝、无原件NOT_RUN。正式边界测试直接调用未修改的 ResearchPipeline REAL_CANDIDATE 路径，拒绝缺少独立可重放资格包的请求。

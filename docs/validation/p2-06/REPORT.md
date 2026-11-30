@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p2-06](../history/README.md#p2-06)。
+
 # P2-06 实施与验收
 
 `P206_ENGINEERING_ACCEPTED` / `FINANCIAL_ADMISSION_BLOCKED`
@@ -91,7 +93,7 @@ $py = 'D:/Environments/factorlab-py313/Scripts/python.exe'
 
 第一条在最终源码上将收集 207 项；实际验收运行的 206 项发生在最后新增 raw_collision
 参数用例之前，随后 66 项边界复验和最终独立演示验证最终源码。
-实际计数、各轮退出码、JUnit/日志哈希及四个相关源码哈希见 [validation.json](validation.json)。
+实际计数、各轮退出码、JUnit/日志哈希及四个相关源码哈希见 [validation.json](../history/README.md#p2-06)。
 
 ## 因子实际进入模型的证据
 
@@ -110,10 +112,10 @@ $py = 'D:/Environments/factorlab-py313/Scripts/python.exe'
 演示加载本轮保存的模型，对 64 行真实生成的特征将 FD_001 加 5，四模型预测均发生变化。
 这是接线验证，不是金融有效性或样本外显著性结论；发现模板选取不读取 Test 标签。
 [demo-manifest.json](demo-manifest.json) 保存模型/预测/训练源哈希及 IC；
-[predictions.sample.csv](predictions.sample.csv) 保存每模型 8 行预测样本。
+[predictions.sample.csv](../history/README.md#p2-06) 保存每模型 8 行预测样本。
 复现命令输出完整预测、日度与汇总指标、折分、训练审计、系数/重要性及模型文件。
 
-[sidecar.example.json](sidecar.example.json) 为实际运行的完整 sidecar，读回核对通过，身份哈希：
+[sidecar.example.json](../history/README.md#p2-06) 为实际运行的完整 sidecar，读回核对通过，身份哈希：
 `2c1b18260659a90dbdb428386b71eb26a6f25efb987e247ef8b6ea784d296168`。
 sidecar 的模型输入文件哈希与 manifest 的模型/预测哈希共同绑定本次研究链路。
 

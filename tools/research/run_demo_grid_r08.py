@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=REPO_ROOT / "docs" / "validation" / "p8-r08",
+        default=REPO_ROOT / "results" / "p8-r08",
         help="Output directory for compact sanitized JSON, CSV, and REPORT.md artifacts.",
     )
     parser.add_argument("--mc-paths", type=int, default=64, help="Stochastic paths per tail-risk scenario.")

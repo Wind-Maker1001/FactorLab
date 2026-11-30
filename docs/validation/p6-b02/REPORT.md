@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p6-b02](../history/README.md#p6-b02)。
+
 # P6-B02 Binance TradFi 研究数据集成
 
 **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
@@ -23,7 +25,7 @@
 
 状态：**P6_B02_ENGINEERING_ACCEPTED / P6_B02_REAL_DATA_PARTIAL**。前者指离线工程合同可用；后者指缺少可用于闭合现货 K 线研究的真实历史，不是金融正式准入。
 
-两套真实产物均可访问，无需联网采集。运行中禁止 `socket.connect` 与 `socket.create_connection`。机器可读结果见 [real-evidence.json](real-evidence.json)，其中记录数据版本、所读时间覆盖、原始回执数量与各表 SHA256；不提交新增原始行情、私有目录或凭证。
+两套真实产物均可访问，无需联网采集。运行中禁止 `socket.connect` 与 `socket.create_connection`。机器可读结果见 [real-evidence.json](../history/README.md#p6-b02)，其中记录数据版本、所读时间覆盖、原始回执数量与各表 SHA256；不提交新增原始行情、私有目录或凭证。
 
 | 数据 | 真实结果（UTC） |
 | --- | --- |
@@ -68,7 +70,7 @@ result = source.read(
 )
 ```
 
-首轮新增桥接、原生 Reader、DataHub 与跨市场相关测试：99 passed；跨市场因环境缺少 `exchange_calendars` 产生 3 failed、27 errors。随后在专用测试环境安装仓库固定的 `requirements/cross-market.txt`，补验并增加 A 股合同回归：**165 passed，10.90 秒**，结果见 [targeted-tests.xml](targeted-tests.xml)。最后在区分 Equity K 线开盘事件与服务器推送时间后，重验桥接层 **20 passed，3.00 秒**，见 [bridge-final-tests.xml](bridge-final-tests.xml)。这些数字有覆盖重叠，不能相加为独立用例数。
+首轮新增桥接、原生 Reader、DataHub 与跨市场相关测试：99 passed；跨市场因环境缺少 `exchange_calendars` 产生 3 failed、27 errors。随后在专用测试环境安装仓库固定的 `requirements/cross-market.txt`，补验并增加 A 股合同回归：**165 passed，10.90 秒**，结果见 [targeted-tests.xml](../history/README.md#p6-b02)。最后在区分 Equity K 线开盘事件与服务器推送时间后，重验桥接层 **20 passed，3.00 秒**，见 [bridge-final-tests.xml](../history/README.md#p6-b02)。这些数字有覆盖重叠，不能相加为独立用例数。
 
 直接运行的模块包括 `test_binance_research.py`、`test_binance_equity.py`、`test_binance_collection.py`、`test_datahub.py`、跨市场 `test_contracts.py`，以及 A 股 `test_schema_phase1.py`、`test_schema_numeric_integrity.py`、`test_schema_ohlc_relationship.py`。未扩张 A 股证券格式、跨市场市场集合或正式准入语义。
 

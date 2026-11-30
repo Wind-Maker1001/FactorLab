@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p9-c03](../history/README.md#p9-c03)。
+
 # W01 / P9-C03：九个持仓公司行为最小补证
 
 **W01_PARTIAL** · 2026-11-12
@@ -24,7 +26,7 @@
 
 九事件均 `ACTUAL_ACCOUNT_PAYMENT_VERIFIED=false`、`TAX_UNVERIFIED`、`EVENT_COMPLETENESS_UNKNOWN`。正式原件的代码与法定名称、巨潮披露机构ID支持本事件时点身份绑定，不把机构ID声称为已认证的全历史证券生命周期主键。
 
-原件、URL、SHA-256、取得时间、字段所在章节和限定公告索引见 [event-evidence.json](event-evidence.json)，平面矩阵见 [event-evidence-matrix.csv](event-evidence-matrix.csv)。九份PDF在 [originals/](originals/)。公告方案均为现金分配，未把分配办法中通用的“派送红股或转增股本的”操作条款误读为本次实际送转。
+原件、URL、SHA-256、取得时间、字段所在章节和限定公告索引见 [event-evidence.json](../history/README.md#p9-c03)，平面矩阵见 [event-evidence-matrix.csv](../history/README.md#p9-c03)。九份PDF在 [originals/](../history/README.md#p9-c03)。公告方案均为现金分配，未把分配办法中通用的“派送红股或转增股本的”操作条款误读为本次实际送转。
 
 万孚生物每股权益是0.50元；0.4963373元是剔除回购股后按总股本折算的除息参考价调整额，不是合格股东每股现金。大北农公告说明已回购注销2,835,000股及实施基数变化，不改变每股0.05元。其他主体回购、限售解禁、激励或融资事项不能仅凭现金实施公告认定对持仓没有影响。
 
@@ -37,17 +39,17 @@
 |FactorScore 第0折|7|12,754.22|12,754.22|UNKNOWN／UNKNOWN／UNKNOWN|
 |Ridge 第0折|7|14,052.50|14,052.50|UNKNOWN／UNKNOWN／UNKNOWN|
 
-两账户是独立研究路径，不相加当成一个组合。逐交集核验状态见 [account-entitlement-verification.csv](account-entitlement-verification.csv)，账户金额见 [account-summary.csv](account-summary.csv)。沿用 P9-C02 私有数量边界，合格股数、登记日净成交数及逐事件金额保存在私有 `entitlement-detail.csv`；公开不反向释放完整账户持仓。
+两账户是独立研究路径，不相加当成一个组合。逐交集核验状态见 [account-entitlement-verification.csv](../history/README.md#p9-c03)，账户金额见 [account-summary.csv](../history/README.md#p9-c03)。沿用 P9-C02 私有数量边界，合格股数、登记日净成交数及逐事件金额保存在私有 `entitlement-detail.csv`；公开不反向释放完整账户持仓。
 
 同一适配层分别生成：仅应收账本，以及明确标注的规则模拟账本。前者期末保持上述应收，不以没有实际到账凭证阻断已核实应收；后者在公告支付日把应收转入模拟税前现金，不再确认收入。详细资格和假设见 [settlement-qualification.md](settlement-qualification.md)。
 
 ## 守恒与收益边界
 
-[accounting-conservation.csv](accounting-conservation.csv) 把适配层以外用 Decimal 逐事件乘算的权益金额，与适配层的累计收入、应收和模拟转账比较；登记日数量独立从原成交重建。现金最大残差约5.82e-10元，权益约8.83e-11元，收入转账恒等式残差为0，登记日数量残差为0，独立金额比较仅有约1.82e-12元浮点表示差。原674／698笔成交、交易成本55,830.560886／61,813.165422元保持原值。
+[accounting-conservation.csv](../history/README.md#p9-c03) 把适配层以外用 Decimal 逐事件乘算的权益金额，与适配层的累计收入、应收和模拟转账比较；登记日数量独立从原成交重建。现金最大残差约5.82e-10元，权益约8.83e-11元，收入转账恒等式残差为0，登记日数量残差为0，独立金额比较仅有约1.82e-12元浮点表示差。原674／698笔成交、交易成本55,830.560886／61,813.165422元保持原值。
 
 实际支付子账0笔只表示未取得账户凭据，绝不表示实际股息为0。税额字段和税后现金保持null，不能以未知税额生成可支配资金。现金分红不修改原始收盘价，不叠加HFQ/QFQ；新现金不参与冻结交易计划。
 
-**已具备仅针对这九事件、同冻结路径、税前且不再投资的限定情景资格。尚不具备完整组合总收益资格**：保存的513个连续正持仓区间覆盖89只证券，而九发行人的短窗口公告索引无法覆盖全部权益事件。税后与投资者总收益继续UNKNOWN；本轮不发布收益率。完整性与更正链缺口见 [gaps.md](gaps.md) 和 [event-completeness.json](event-completeness.json)。
+**已具备仅针对这九事件、同冻结路径、税前且不再投资的限定情景资格。尚不具备完整组合总收益资格**：保存的513个连续正持仓区间覆盖89只证券，而九发行人的短窗口公告索引无法覆盖全部权益事件。税后与投资者总收益继续UNKNOWN；本轮不发布收益率。完整性与更正链缺口见 [gaps.md](gaps.md) 和 [event-completeness.json](../history/README.md#p9-c03)。
 
 ## 定向复现
 
@@ -60,4 +62,4 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -I -B -X utf8 \
   --output docs/validation/p9-c03
 ```
 
-84项定向公司行为、共享持仓和费用回归通过（3.67秒）。新增覆盖模拟支付不冒充实际到账、两类结算证据均必需、日期精度不能制造登记日盘前可知性。测试命令和实际结果记录于 [verification.json](verification.json)。单Python进程，Arrow/BLAS/OMP线程1，未训练或重跑交易模拟；9份PDF共4,498,006字节，新增公私产物约10MiB，低于512MiB预算。4GiB为软预算，峰值内存未单独计量。
+84项定向公司行为、共享持仓和费用回归通过（3.67秒）。新增覆盖模拟支付不冒充实际到账、两类结算证据均必需、日期精度不能制造登记日盘前可知性。测试命令和实际结果记录于 [verification.json](../history/README.md#p9-c03)。单Python进程，Arrow/BLAS/OMP线程1，未训练或重跑交易模拟；9份PDF共4,498,006字节，新增公私产物约10MiB，低于512MiB预算。4GiB为软预算，峰值内存未单独计量。

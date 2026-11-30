@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p9-s01b](../history/README.md#p9-s01b)、[p9-s02](../history/README.md#p9-s02)。
+
 # P9-S02：条件情景风险与交易路径归因
 
 **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
@@ -12,7 +14,7 @@ B1与B2最后的000540账面值相同，最终B2仍比B1少 **3925.841128元**�
 
 ## 日度风险、收益与现金
 
-[逐日明细](daily-risk-attribution.csv)覆盖共同起点及四情景全部收盘，包括绝对NAV、条件NAV、日收益、回撤、现金变化、成交、拒单、费用、资金使用与集中度。
+[逐日明细](../history/README.md#p9-s02)覆盖共同起点及四情景全部收盘，包括绝对NAV、条件NAV、日收益、回撤、现金变化、成交、拒单、费用、资金使用与集中度。
 
 |指标|A|B1|B2|C|
 |---|---:|---:|---:|---:|
@@ -55,7 +57,7 @@ B1与B2最后的000540账面值相同，最终B2仍比B1少 **3925.841128元**�
 |滑点差的NAV贡献|−22.219920|2.475000|−6.898970|
 |实际NAV差|−36020.598972|−39946.440100|−50542.332752|
 
-[逐证券毛盈亏](security-pnl.csv)与[逐日配对归因](paired-attribution.csv)支持从个券汇总到每日、再到最终NAV差。相对A三组以及B2−B1均逐日核验累计加总。最大单日闭合误差为 **2.4011×10⁻¹⁰元**，最大累计配对误差 **3.3197×10⁻¹⁰元**，低于1e−7元阈值。这里的精确加总指账本浮点精度内闭合，未把残差强行塞入某项。
+[逐证券毛盈亏](../history/README.md#p9-s02)与[逐日配对归因](../history/README.md#p9-s02)支持从个券汇总到每日、再到最终NAV差。相对A三组以及B2−B1均逐日核验累计加总。最大单日闭合误差为 **2.4011×10⁻¹⁰元**，最大累计配对误差 **3.3197×10⁻¹⁰元**，低于1e−7元阈值。这里的精确加总指账本浮点精度内闭合，未把残差强行塞入某项。
 
 “路径差”是不同实际持仓与成交的描述性毛盈亏差，已包含数量、品种与成交路径的共同作用；不是控制其他因素后估计的独立因果收益。无需另造“纯路径收益”再与其他持仓盈亏相加，否则会重复计算。
 
@@ -80,7 +82,7 @@ B2在05-22收盘补记与B1相同的000540估值后，当日NAV反而比B1高 **
 
 ## 四情景订单和仓位比较
 
-[trades.csv](trades.csv)、[rejections.csv](rejections.csv)、[target_comparison.csv](target_comparison.csv)、[positions.csv](positions.csv)保留窗口内原账本字段及情景身份。`orders-A/B1/B2/C.csv`按signal_date、execution_date、symbol、side合并成交和拒单记录，还原执行尝试；部分成交及其未成交拒绝部分属于同一订单，不按两笔统计。未发生交易请求的零差额目标仅保留在目标对照表。每日明细对无订单日明确记零。
+[trades.csv](../history/README.md#p9-s02)、[rejections.csv](../history/README.md#p9-s02)、[target_comparison.csv](../history/README.md#p9-s02)、[positions.csv](../history/README.md#p9-s02)保留窗口内原账本字段及情景身份。`orders-A/B1/B2/C.csv`按signal_date、execution_date、symbol、side合并成交和拒单记录，还原执行尝试；部分成交及其未成交拒绝部分属于同一订单，不按两笔统计。未发生交易请求的零差额目标仅保留在目标对照表。每日明细对无订单日明确记零。
 
 A/B1/B2均有4笔000540停牌拒单和4笔现金约束记录；C有4笔停牌拒单，无现金约束拒单。窗口实际成交数分别68/67/66/68。低估值不必然降低所有交易量或所有成本，现金约束、目标取整、旧持仓退出与rank共同决定路径。仓位明细保留零价000540股份，零价不代表注销、卖出或资金回收。
 
@@ -94,6 +96,6 @@ PYTHONPATH=src python tools/research/run_p9_s02.py \
   --output docs/validation/p9-s02
 ```
 
-脚本只读既有Parquet；复用`factorlab.evaluation.return_attribution.attribute_execution`对完整64会话账本执行现金流、股份、成本、目标身份、NAV审计，再截取19会话研究窗口。原实验身份由输入目录及[原账户结果](../p9-s01b/scenario-results.json)关联，不创建新的模型或账户回放实验。最小验证记录见[verification.json](verification.json)，机器可读口径与结果见[summary.json](summary.json)。没有生产代码变更；复现脚本位于`tools/research/run_p9_s02.py`。
+脚本只读既有Parquet；复用`factorlab.evaluation.return_attribution.attribute_execution`对完整64会话账本执行现金流、股份、成本、目标身份、NAV审计，再截取19会话研究窗口。原实验身份由输入目录及[原账户结果](../history/README.md#p9-s01b)关联，不创建新的模型或账户回放实验。最小验证记录见[verification.json](../history/README.md#p9-s02)，机器可读口径与结果见[summary.json](../history/README.md#p9-s02)。没有生产代码变更；复现脚本位于`tools/research/run_p9_s02.py`。
 
 结果属于 **SCENARIO_ONLY / SCENARIO_CONDITIONAL_NOT_CERTIFIED / NOT_HISTORICAL_VALUATION_CERTIFIED / NOT_EXECUTION_PRICE / RIGHTS_UNSETTLED**。账本中的benchmark_nav=1和benchmark_return=0只是常数参照，不是市场指数；本研究不据此计算市场Alpha、Beta、信息比率或现金机会成本。该窗口的收益排序只能说明条件估值与路径敏感性，不能升级为认证收益。原06-15重新评估边界及权益未结算状态保持不变。

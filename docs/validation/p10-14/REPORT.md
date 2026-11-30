@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p10-14](../history/README.md#p10-14)。
+
 # P10-14 — Internal incremental recovery foundation
 
 ## Delivery boundary

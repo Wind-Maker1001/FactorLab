@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-d03a](../history/README.md#p7-d03a)。
+
 # Demo eligibility and quantitative risk observation
 
 Formal financial admission and Production writes remain **BLOCKED**. Bounded manual official Demo integration uses the existing execution plan, account isolation and risk gates; quantitative reporting is not a universal unlocked certificate.
@@ -27,7 +29,7 @@ Strict `canTrade=true` is still required; Demo account refresh reads V2 when V3 
 
 ## Actual read-only evidence
 
-The [historical sanitized observation](demo-eligibility.json), at `2026-11-12T10:36:22.714272+00:00`, used three GETs: time, V2 account and apiTradingStatus without symbol; network writes: **0**.
+The [historical sanitized observation](../history/README.md#p7-d03a), at `2026-11-12T10:36:22.714272+00:00`, used three GETs: time, V2 account and apiTradingStatus without symbol; network writes: **0**.
 
 - `account_can_trade`: **VERIFIED_TRUE**, from actual V2 boolean `canTrade=true`.
 - NVDAUSDT and ACCOUNT lists were not returned. Under the corrected policy these scopes are **NOT_REPORTED**, not an unlocked assertion and not a standalone Demo blocker. The historical JSON retains its original interpretation rather than being rewritten as a new observation.

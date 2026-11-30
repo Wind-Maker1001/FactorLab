@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p10-02](../history/README.md#p10-02)。
+
 # P10-02：FactorLab 执行端轻量化及 ARM64 跨架构适配验证报告
 
 > **状态**：已同步 `origin/main` `afbc80f` 并完成最终联合回归。网格时间戳复制、pickle、哈希和预算观察回滚通过。最小 Execute 邮箱、自适应网格、V179/V182 工件、动态资本、组合风控、灾备及 CPU/CUDA/Colab 研究路径已完成本地验收。
@@ -66,7 +68,7 @@
    - `uname -m` = `aarch64`（2 vCPU `Neoverse-N1`），`/proc/sys/fs/binfmt_misc` 无任何 `qemu-x86_64` 注册项。
    - `uv 0.13.10` 与 `/opt/factorlab/python/cpython-3.13-linux-aarch64-gnu/bin/python3`（`Python 3.13.18`）经 `file -L` 实证均为 `ELF 64-bit LSB pie executable, ARM aarch64, interpreter /lib/ld-linux-aarch64.so.1`。
    - 全部 4 个分层最小 venv 均通过 `--only-binary=:all:` 安装原生 `manylinux_*_aarch64` wheel，`pip check` 均输出 `No broken requirements found.`，真实模块 import 全部通过。
-2. **系统原语逐项验证**（证据见 [parity_arm64_optimized.json](evidence/parity_arm64_optimized.json) 与 [lock_arm64.json](evidence/lock_arm64.json)）：
+2. **系统原语逐项验证**（证据见 [parity_arm64_optimized.json](../history/README.md#p10-02) 与 [lock_arm64.json](evidence/lock_arm64.json)）：
    - **SQLite**：`3.54.1`，`PRAGMA journal_mode=WAL` 与 `PRAGMA integrity_check = ok` 均通过。
    - **systemd**：`systemd 255 (255.4-1ubuntu8.18)`，对 `deploy/systemd/*.service` 与 `*.timer` 全量执行 `systemd-analyze verify`，全部沙箱指令（`LoadCredential`, `ProtectSystem=strict`, `LockPersonality`, `RestrictAddressFamilies` 等）语法与兼容性通过。
    - **文件锁**（证据见 [lock_arm64.json](evidence/lock_arm64.json)）：`owner_lock` 与 `controller_lock` 非阻塞单写入者保护均已跨进程实测通过（持锁期间第二进程分别严格触发 `BlockingIOError` / 返回 `False` 拒绝，释放后可重新获取）；阻塞 `fcntl.flock(LOCK_EX)` 8 独立 `spawn` 进程 × 25 轮（共 200 次并发临界区增量）实测计数精确等于 `200/200`（含 8 进程启动总耗时 `2836.08 ms`）。
@@ -163,9 +165,9 @@
 ## 五、优化前后与审查修复前后配对实测基准（日本 ARM64 `Standard_B2pts_v2`，2 vCPU / 944 MiB RAM）
 
 > **证据分层说明**：
-> - **基线（优化前）**：[bench_arm64_baseline.json](evidence/bench_arm64_baseline.json)
-> - **初版常驻池（PR #268 审查前，存在 P1 跨请求模块状态泄漏风险，已撤回，仅保留作对照）**：[bench_arm64_optimized.json](evidence/bench_arm64_optimized.json)、[soak_arm64.json](evidence/soak_arm64.json)
-> - **最终修复版（轻量化 one-shot 严格隔离 + 宿主/VM 双层有界并发池，当前 HEAD 实测）**：[bench_arm64_post_review.json](evidence/bench_arm64_post_review.json)
+> - **基线（优化前）**：[bench_arm64_baseline.json](../history/README.md#p10-02)
+> - **初版常驻池（PR #268 审查前，存在 P1 跨请求模块状态泄漏风险，已撤回，仅保留作对照）**：[bench_arm64_optimized.json](../history/README.md#p10-02)、[soak_arm64.json](../history/README.md#p10-02)
+> - **最终修复版（轻量化 one-shot 严格隔离 + 宿主/VM 双层有界并发池，当前 HEAD 实测）**：[bench_arm64_post_review.json](../history/README.md#p10-02)
 
 ### 5.1 冷启动及依赖导入峰值（基线 vs 最终修复版）
 
@@ -185,7 +187,7 @@
 
 ### 5.3 多策略隔离工作进程扩容阶梯（3 / 6 / 12 / 24 实例，1 分钟周期 — 三阶段对照）
 
-> 注：最终修复版采用**轻量化 one-shot 隔离 Worker + 有界并发池**（`POOL_MAX=1` 与 `POOL_MAX=2` 均完整实测，数据一致；表中列 `POOL_MAX=1` 最终实测，详见 [bench_arm64_post_review.json](evidence/bench_arm64_post_review.json)）。与已撤回的初版常驻池相比，最终版**牺牲了约 168 ms 单决策延迟以换取 100% OS 级逐请求状态隔离**，同时将 12–24 实例峰值内存再砍掉 **~163 MiB PSS**（空载 Worker 内存归零）！
+> 注：最终修复版采用**轻量化 one-shot 隔离 Worker + 有界并发池**（`POOL_MAX=1` 与 `POOL_MAX=2` 均完整实测，数据一致；表中列 `POOL_MAX=1` 最终实测，详见 [bench_arm64_post_review.json](../history/README.md#p10-02)）。与已撤回的初版常驻池相比，最终版**牺牲了约 168 ms 单决策延迟以换取 100% OS 级逐请求状态隔离**，同时将 12–24 实例峰值内存再砍掉 **~163 MiB PSS**（空载 Worker 内存归零）！
 
 | 实例规模 | 版本阶段 | 初始化 (ms) | 单决策 p50 / p95 / p99 (ms) | 单 Tick 汇总 p50 (ms) | 每分钟总 CPU (s) | B2pts 持续基线占比（24s/m） | 峰值合计 PSS (MiB) | 系统最低可用 RAM (MiB) | 峰值实时 Worker 数 / Swap / OOM |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -206,7 +208,7 @@
 
 ### 5.4 双市场同机 + TradFi Observer + 轻量与数值策略混合负载实测（最终修复版）
 
-在 `factorlab-arm-01` 上同机并发启动 **3 个真实宿主 OS 进程**（Binance Execute + Alpaca Runtime + TradFi Observer），共运行 **12 个隔离策略**（Binance 6 个纯 Decimal 轻量策略 + Alpaca 4 个纯 Decimal 轻量策略 + Alpaca 2 个 `numpy/pandas` 数值策略：`DualMAAdapter` + `NumericMomentumStrategy` 含 `America/New_York` 时区转换），配置每宿主 `FACTORLAB_STRATEGY_WORKER_POOL_MAX=2` 且共享 `FACTORLAB_STRATEGY_WORKER_LOCK_DIR` + **`FACTORLAB_STRATEGY_WORKER_VM_MAX=2`**，连续运行 4 轮并发周期（证据见 [bench_arm64_post_review.json](evidence/bench_arm64_post_review.json)）：
+在 `factorlab-arm-01` 上同机并发启动 **3 个真实宿主 OS 进程**（Binance Execute + Alpaca Runtime + TradFi Observer），共运行 **12 个隔离策略**（Binance 6 个纯 Decimal 轻量策略 + Alpaca 4 个纯 Decimal 轻量策略 + Alpaca 2 个 `numpy/pandas` 数值策略：`DualMAAdapter` + `NumericMomentumStrategy` 含 `America/New_York` 时区转换），配置每宿主 `FACTORLAB_STRATEGY_WORKER_POOL_MAX=2` 且共享 `FACTORLAB_STRATEGY_WORKER_LOCK_DIR` + **`FACTORLAB_STRATEGY_WORKER_VM_MAX=2`**，连续运行 4 轮并发周期（证据见 [bench_arm64_post_review.json](../history/README.md#p10-02)）：
 
 | 观测指标 | 最终修复版 ARM64 实测值 | 结论 |
 | --- | --- | --- |
@@ -261,6 +263,6 @@
 - [x] PR #268 Codex Review P1 修复（恢复轻量化逐请求 one-shot 隔离 Worker，`test_s01_one_shot_worker_isolates_module_globals_and_blocks_escape` 原封不动通过）
 - [x] PR #268 Codex Review P2 修复（原子容量预留、先终止/升级 `kill` 确认退出后再 join IO 线程并幂等关闭管道、单宿主 `POOL_MAX` 与跨进程 `VM_MAX` 双层上限；覆盖 384 KiB 超大输入阻塞 + 忽略 `SIGTERM` + 主动 `close()` 真实子进程回归，Windows x64 / Linux x64 / ARM64 三平台全绿）
 - [x] ARM64 原生安装与功能运行证据（4 个分层 venv `pip check` 全绿，[lock_arm64.json](evidence/lock_arm64.json) 跨进程文件锁验证全绿，ARM64 修复后执行回归 51 passed / 本地 x64 含 S01 原隔离测试 52 passed）
-- [x] 优化前基线、初版常驻池（已撤回对照）与最终修复版 3/6/12/24 实例及双市场轻/数值混合负载实测证据：[bench_arm64_baseline.json](evidence/bench_arm64_baseline.json)、[bench_arm64_optimized.json](evidence/bench_arm64_optimized.json)、[bench_arm64_post_review.json](evidence/bench_arm64_post_review.json)
-- [x] 四向（AMD x64 / ARM64 × 优化前基线 / 最终修复版）金融结果一致性证据：[parity_x64_baseline.json](evidence/parity_x64_baseline.json)、[parity_x64_optimized.json](evidence/parity_x64_optimized.json)、[parity_arm64_baseline.json](evidence/parity_arm64_baseline.json)、[parity_arm64_optimized.json](evidence/parity_arm64_optimized.json)
+- [x] 优化前基线、初版常驻池（已撤回对照）与最终修复版 3/6/12/24 实例及双市场轻/数值混合负载实测证据：[bench_arm64_baseline.json](../history/README.md#p10-02)、[bench_arm64_optimized.json](../history/README.md#p10-02)、[bench_arm64_post_review.json](../history/README.md#p10-02)
+- [x] 四向（AMD x64 / ARM64 × 优化前基线 / 最终修复版）金融结果一致性证据：[parity_x64_baseline.json](../history/README.md#p10-02)、[parity_x64_optimized.json](../history/README.md#p10-02)、[parity_arm64_baseline.json](../history/README.md#p10-02)、[parity_arm64_optimized.json](../history/README.md#p10-02)
 - [x] 回归单测：[tests/integrations/test_p10_02_lightweight_arm64.py](../../../tests/integrations/test_p10_02_lightweight_arm64.py)（覆盖导入链、锁文件、P1 全维度状态隔离、P10-11 `lightweight` 兼容、P2 真实存活子进程观测、`POOL_MAX=1/2`、登记后执行前关闭竞争、超时/异常/退出清理、跨进程 `VM_MAX` 上限与缓存防篡改）

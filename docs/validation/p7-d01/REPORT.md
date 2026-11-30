@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-d01](../history/README.md#p7-d01)。
+
 # P7-D01 — isolated Binance production and official Demo reads
 
 **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
@@ -40,7 +42,7 @@ The public Demo exchangeInfo response returned **743** symbols:
 `contractType=TRADIFI_PERPETUAL`. Among the other returned TRADING instruments
 are BTCUSDT, ETHUSDT, TSLAUSDT, AMZNUSDT, METAUSDT, GOOGLUSDT, SPYUSDT and QQQUSDT.
 The full public symbol/status/contract-type inventory and endpoint outcomes are
-in [readonly-capabilities.json](readonly-capabilities.json). TRADING describes
+in [readonly-capabilities.json](../history/README.md#p7-d01). TRADING describes
 exchangeInfo status; it is not proof of this account's eligibility to place an
 order in that symbol.
 

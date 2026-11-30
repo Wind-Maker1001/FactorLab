@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-d03a](../history/README.md#p7-d03a)。
+
 # P7-D03A Demo network admission engineering evidence
 
 **P7_D03A_DEMO_NETWORK_ADMISSION_ENGINEERING_ACCEPTED**
@@ -30,7 +32,7 @@ Observed at `2026-11-12T08:04:01.772159+00:00`; all nine requests used GET and r
 - `/fapi/v1/openOrders`
 - `/fapi/v1/apiTradingStatus` for NVDAUSDT
 
-The sanitized observation is in [demo-readonly-preflight.json](demo-readonly-preflight.json). Private account bodies, balances, positions, order bodies, credentials, signatures and signed URLs are not retained.
+The sanitized observation is in [demo-readonly-preflight.json](../history/README.md#p7-d03a). Private account bodies, balances, positions, order bodies, credentials, signatures and signed URLs are not retained.
 
 NVDAUSDT was returned as TRADING / TRADIFI_PERPETUAL. Demo evidence confirmed one-way mode, known leverage and margin mode, known brackets and available margin, positive available margin, and no existing positions or orders. Production leverage, margin and risk tiers were not reused.
 

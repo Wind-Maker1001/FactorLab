@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-d03a](validation/history/README.md#p7-d03a)。
+
 # Binance Demo serial Grid bridge
 
 `DemoGridBridge` composes confirmation-driven `GridExecution` with
@@ -41,7 +43,7 @@ fees and existing reservations also consume Grid available/committed capacity.
 Rules must come from the bound Demo rule observation; constructor rejects
 stepSize, tickSize, minimum quantity or minimum notional mismatches.
 
-The recorded Demo [rule observation](validation/p7-d03a/demo-readonly-preflight.json)
+The recorded Demo [rule observation](validation/history/README.md#p7-d03a)
 at 2026-11-12T08:04:01.772159Z has N=5 USDT, s=m=0.01 NVDA,
 tick=0.01 USDT, price range 0.01–20000 and mark multipliers 0.97–1.03.
 Public Demo GETs attempted on 2026-11-14 failed to connect; these recorded rules

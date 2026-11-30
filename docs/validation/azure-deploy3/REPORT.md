@@ -1,12 +1,14 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[azure-deploy3](../history/README.md#azure-deploy3)。
+
 # Azure deploy3: reproducible account recovery and shared-mailbox backup
 
 Baseline: `a74fec9404e4c4ff0f699595d7ad5a6b03d1ec45`. Formal release: `/opt/factorlab/releases/a74fec9404e4c4ff0f699595d7ad5a6b03d1ec45-deploy3`.
 
-[Deployment capture](deployment.json) records the installed service commands, backup drop-in and read-only Execute projection. The five changed production modules were read from the formal release's installed package and compared as UTF-8 source against this revision; all match. Execute and Observer both use deploy3, remain active and report zero automatic restarts. Execute is PAUSED with `AUTHORIZATION_REQUIRED`, account recovered, UNKNOWN=0, no positions or open orders. Its captured process counters are GET=1782, POST=0 and DELETE=0. The cumulative 100/100 POST budget and submitted notional `635.9740000` remain unchanged.
+[Deployment capture](../history/README.md#azure-deploy3) records the installed service commands, backup drop-in and read-only Execute projection. The five changed production modules were read from the formal release's installed package and compared as UTF-8 source against this revision; all match. Execute and Observer both use deploy3, remain active and report zero automatic restarts. Execute is PAUSED with `AUTHORIZATION_REQUIRED`, account recovered, UNKNOWN=0, no positions or open orders. Its captured process counters are GET=1782, POST=0 and DELETE=0. The cumulative 100/100 POST budget and submitted notional `635.9740000` remain unchanged.
 
 ## Existing 14-database isolated recovery
 
-[Backup and restore result](backup-restore.json) is the existing C07 result, started 2026-11-24 18:58:59 UTC and completed 18:59:48 UTC. Backup `backup-20261124T185859Z` succeeded and verified all 14 SQLite databases, including `external/task-mailbox/tasks.sqlite3`. The recorded isolated restore completed at 18:59:38 UTC under `/var/backups/factorlab-demo/.restore-drill-6um2lw92/restored-state`; the temporary restored directory was subsequently removed by the drill.
+[Backup and restore result](../history/README.md#azure-deploy3) is the existing C07 result, started 2026-11-24 18:58:59 UTC and completed 18:59:48 UTC. Backup `backup-20261124T185859Z` succeeded and verified all 14 SQLite databases, including `external/task-mailbox/tasks.sqlite3`. The recorded isolated restore completed at 18:59:38 UTC under `/var/backups/factorlab-demo/.restore-drill-6um2lw92/restored-state`; the temporary restored directory was subsequently removed by the drill.
 
 All recorded comparisons passed: database inventory and integrity, binding, budgets, durable control, controller, orders, funding continuity, shared TaskMailbox contents and secret exclusion. The mailbox contains two tasks and six receipts; its content digest matches the isolated restored snapshot. The restore is quarantined for GET-only recovery: Execute lock and C05 handoff are blocked, while the GET-only lock is allowed. Restoring the snapshot does not write to the live external mailbox.
 

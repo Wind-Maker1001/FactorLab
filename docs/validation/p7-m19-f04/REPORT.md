@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m19-f04](../history/README.md#p7-m19-f04)。
+
 # P7-M19-F04 — Demo signed GET recovery and market continuity
 
 NO LIVE MONEY.
@@ -6,7 +8,7 @@ NO LIVE MONEY.
 
 The official observation uses isolated Preview state, a 155-second worker window, at most 600 GET requests, a 5 MiB evidence budget and a 600-second absolute admission deadline. POST and DELETE are rejected before dispatch. The observation is run once, including failed startup or interrupted recovery.
 
-The single window started at **2026-11-20 12:29:11.711740 UTC** and ended after **16.625486 seconds** with `STALE_ACCOUNT` during Preview initialization. It admitted and completed **16 GET, 0 POST, 0 DELETE**. All HTTP responses were 200; there were no exchange rejections, transport failures or CLOCK_SKEW events. Raw sanitized endpoint and local-stage evidence is in [get-only-evidence.json](get-only-evidence.json).
+The single window started at **2026-11-20 12:29:11.711740 UTC** and ended after **16.625486 seconds** with `STALE_ACCOUNT` during Preview initialization. It admitted and completed **16 GET, 0 POST, 0 DELETE**. All HTTP responses were 200; there were no exchange rejections, transport failures or CLOCK_SKEW events. Raw sanitized endpoint and local-stage evidence is in [get-only-evidence.json](../history/README.md#p7-m19-f04).
 
 The initial account read set completed within five seconds. Rules initialization then required exchangeInfo and leverageBracket. The subsequent account read set began at elapsed 9.054824 seconds and returned its v2 account compatibility response at 16.624425 seconds: approximately **7.570 seconds** for the set. That response alone took **4.251803 seconds**. The read-set expiry correctly prevented the following apiTradingStatus request and prevented the Grid factory from establishing a fresh reconciled deployment. The collector and Bar consumer were never started.
 

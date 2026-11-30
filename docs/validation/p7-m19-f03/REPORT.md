@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m19-f01](../history/README.md#p7-m19-f01)、[p7-m19-f03](../history/README.md#p7-m19-f03)。
+
 # P7-M19-F03 — new-order lifecycle and economic evidence
 
 NO LIVE MONEY.
@@ -6,7 +8,7 @@ Development baseline: `203d35dfc592c299455f7a253f04037effdf3cd3`.
 
 ## Evidence boundary
 
-The historical BUY/SELL of 0.04 NVDAUSDT, actual fees of 0.00325240 USDT, net P/L of -0.02885240 USDT and wallet of 4999.97114760 USDT remain **HISTORICAL_ACTUAL_VERIFIED**, as recorded in [M19](../p7-m19/REPORT.md) and [F01](../p7-m19-f01/actual-evidence.json). F01 submitted no new order. These are not F03 results.
+The historical BUY/SELL of 0.04 NVDAUSDT, actual fees of 0.00325240 USDT, net P/L of -0.02885240 USDT and wallet of 4999.97114760 USDT remain **HISTORICAL_ACTUAL_VERIFIED**, as recorded in [M19](../p7-m19/REPORT.md) and [F01](../history/README.md#p7-m19-f01). F01 submitted no new order. These are not F03 results.
 
 F03 is currently an offline engineering acceptance. Official Demo observation is **BLOCKED** pending M19-F02 integration, engineering acceptance, serial account ownership handoff and current risk/budget inspection. No F03 account process or exchange observation window has been started. Absence of a window is not NO_NEW_ORDER and is not RIGHT_CENSORED.
 
@@ -56,7 +58,7 @@ Existing boolean status names retain their meanings. `experiment_evidence` adds 
 | RIGHT_CENSORED | An actual observation deadline is reached with a resting/partially filled order; not inferred merely from taking a snapshot. |
 | BLOCKED | An execution or verification prerequisite has not been established. |
 
-NO_NEW_ORDER is only an observation outcome when an actual strategy window produces no new POST. The machine-readable [acceptance summary](acceptance.json) separates unexecuted F03 observation from historical outcomes.
+NO_NEW_ORDER is only an observation outcome when an actual strategy window produces no new POST. The machine-readable [acceptance summary](../history/README.md#p7-m19-f03) separates unexecuted F03 observation from historical outcomes.
 
 ## Official Demo and restart procedure
 

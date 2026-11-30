@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[release-01](../history/README.md#release-01)。
+
 # RELEASE-01 — dual simulated-account release
 
 ## Deployment identity

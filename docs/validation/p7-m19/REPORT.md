@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m19](../history/README.md#p7-m19)。
+
 # P7-M19 — Binance Demo actual fills and authoritative account reconciliation
 
 NO LIVE MONEY. Evidence separates historical exchange executions, this acceptance run, and offline fault scenarios.
@@ -41,7 +43,7 @@ An earlier GET-only capture stopped on Binance **HTTP 400 / -1021 CLOCK_SKEW** d
 | DEMO_RESTART_RECOVERY_VERIFIED | Verified separate-process historical recovery: same account/intents/economic events/fees/wallet, unchanged dispatch count, GET only; pending-order/new-fill restart pending |
 | DEMO_LIFECYCLE_VERIFIED | Historical FILLED/CANCELED retained; full required lifecycle not established by this run |
 
-The machine-readable business evidence is [`historical-reconciliation.json`](historical-reconciliation.json): actual order/trade payloads, persisted historical POST/ACK records, journal-based FIFO and the separate-process recovery comparison. The recovery used 38 GET and no POST/DELETE. All eight recovery comparisons were true; no new dispatch or economic posting occurred.
+The machine-readable business evidence is [`historical-reconciliation.json`](../history/README.md#p7-m19): actual order/trade payloads, persisted historical POST/ACK records, journal-based FIFO and the separate-process recovery comparison. The recovery used 38 GET and no POST/DELETE. All eight recovery comparisons were true; no new dispatch or economic posting occurred.
 
 ## Frozen strategy and directed verification
 
@@ -69,7 +71,7 @@ The continuous authorization was RUNNING with no STOP latch, 4 historical ordina
 
 The final separate-process recovery at **2026-11-16 15:16:44 UTC** succeeded. All eight before/after comparisons passed: same account, same historical intents, unchanged economic events, unchanged dispatch count, unchanged wallet and fees, reconciled account and GET-only operation. Wallet/equity remain **4999.97114760 USDT**, with no inventory, open orders or UNKNOWN requests. The experiment added **0 POST, 0 DELETE, 0 trades**. Account execution ownership was handed back after all M19 account processes ended; subsequent continuous-window/STOP observations are outside this experiment's snapshot.
 
-[`integrated-observation.json`](integrated-observation.json) retains the frozen definition/current rules, measured clock diagnostic, startup failure, final actual trade mappings/FIFO, recovery comparison, and **separate historical versus new-experiment acceptance states**. Observed real lifecycle states are NEW, FILLED and CANCELED; actual PARTIALLY_FILLED, UNKNOWN-ACK resolution and cancellation/fill race are not established. Completed-order repeat GET is established.
+[`integrated-observation.json`](../history/README.md#p7-m19) retains the frozen definition/current rules, measured clock diagnostic, startup failure, final actual trade mappings/FIFO, recovery comparison, and **separate historical versus new-experiment acceptance states**. Observed real lifecycle states are NEW, FILLED and CANCELED; actual PARTIALLY_FILLED, UNKNOWN-ACK resolution and cancellation/fill race are not established. Completed-order repeat GET is established.
 
 The independent Draft PR is [#196](https://github.com/Wind-Maker1001/FactorLab/pull/196). The historical actual-fill/fee/position/account/restart reconciliation is verified; **the complete new M19 real-order lifecycle acceptance is not complete**.
 

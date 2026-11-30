@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p2-07](../history/README.md#p2-07)。
+
 # P2-07 Walk-Forward 动态因子选择
 
 `P207_ENGINEERING_ACCEPTED`，仅软件工程验收。
@@ -121,11 +123,11 @@ Python 跟踪峰值最高 47.39 MiB，OS 进程生命周期峰值 RSS 402.41 MiB
 OS 峰值含导入和原生库分配；逐模型时间不含共同的数据集构建，含审计、模型保存与跟踪开销。
 部分测试并行运行，A/B 先后执行，因此这些数值是成本观察，不是受控的生产性能基准。
 
-完整入选顺序和符号见 [selections.json](selections.json)，全部因子的入选频次见
-[selection-frequency.csv](selection-frequency.csv)，质量与淘汰原因见
-[factor-quality.csv](factor-quality.csv)，相关性摘要见 [factor-redundancy.csv](factor-redundancy.csv)。
-[model-proof.json](model-proof.json) 保存 24 个已训练模型的实际特征、模型哈希、训练输入身份和
-重载预测精确一致证据；[predictions.sample.csv](predictions.sample.csv) 仅保留小型预测样本。
+完整入选顺序和符号见 [selections.json](../history/README.md#p2-07)，全部因子的入选频次见
+[selection-frequency.csv](../history/README.md#p2-07)，质量与淘汰原因见
+[factor-quality.csv](../history/README.md#p2-07)，相关性摘要见 [factor-redundancy.csv](../history/README.md#p2-07)。
+[model-proof.json](../history/README.md#p2-07) 保存 24 个已训练模型的实际特征、模型哈希、训练输入身份和
+重载预测精确一致证据；[predictions.sample.csv](../history/README.md#p2-07) 仅保留小型预测样本。
 
 以上只证明软件流程与分析方法。合成收益、构造的数据机制、单一种子和短样本不能说明真实市场优劣，
 不构成金融研究认证或可交易性证据。
@@ -136,7 +138,7 @@ OS 峰值含导入和原生库分配；逐模型时间不含共同的数据集�
 最终新增测试 27 PASS，退出码 0；直接相关回归 523 PASS / 2 FAIL，退出码 1；
 补充 Splitter/因子发现测试 40 PASS / 1 FAIL，退出码 1。
 最终三个验证范围共 590 PASS / 3 既有历史依赖失败，没有新增回归失败。
-详细次数、耗时、退出码、命令及日志校验和见 [validation.json](validation.json)。
+详细次数、耗时、退出码、命令及日志校验和见 [validation.json](../history/README.md#p2-07)。
 
 三个失败的范围与依据：
 

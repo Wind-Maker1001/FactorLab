@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[ci-risk-selection](../history/README.md#ci-risk-selection)。
+
 # Trusted risk selection performance
 
 Actions [43728021733](https://github.com/Wind-Maker1001/FactorLab/actions/runs/43728021733) selected risk from 15:06:51.949 to 15:08:41.182 UTC. Sealing succeeded; artifact upload was cancelled at the two-minute job boundary. This is distinct from a classification or identity failure.

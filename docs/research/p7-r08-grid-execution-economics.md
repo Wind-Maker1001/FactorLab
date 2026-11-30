@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[p7-m10a](../validation/history/README.md#p7-m10a)、[p7-r08](../validation/history/README.md#p7-r08)。
+
 # P7-R08：Grid 真实可成交性与库存经济性
 
 **NO LIVE MONEY · EXPLORATORY_RESEARCH · EXECUTION_EDGE_NOT_ESTABLISHED**
@@ -12,7 +14,7 @@
 
 订单初始时点取 journal 的首个订单事件；终态时点取最终快照的 observed_at。小时 CSV 的 date 是小时起点，映射到该小时结束前一微秒，与订单事件时间对齐。未终态订单的持续时间截至窗口末，属于右删失。挂单距离使用限价相对提交小时 close 的有符号/绝对 bps，**不是相对当时买一/卖一**；后者只能由同时盘口证据计算。存续期最小距离只取提交后的已完成小时 close，不使用小时 high/low 宣称成交。
 
-新增逐订单与库存证据见 [summary.json](../validation/p7-r08/summary.json)、[R04B orders](../validation/p7-r08/R04B-orders.csv)、[R07 orders](../validation/p7-r08/R07-orders.csv) 及对应 residual-lots.csv。原始账户仍保留在既有本地证据目录，不复制账本。
+新增逐订单与库存证据见 [summary.json](../validation/history/README.md#p7-r08)、[R04B orders](../validation/history/README.md#p7-r08)、[R07 orders](../validation/history/README.md#p7-r08) 及对应 residual-lots.csv。原始账户仍保留在既有本地证据目录，不复制账本。
 
 ## 2. 挂单距离、等待与撤销
 
@@ -94,7 +96,7 @@ R07 末尾6单挂了4小时：BUY 163.47/171.97，SELL 180.92/190.32/200.22/210.
 | 已有证据（UTC） | 记录的买一 / 卖一 | 原始 Grid BUY / 上边界 | 可识别的距离与结果 |
 |---|---|---|---|
 | [M09D03](../validation/p7-m09d03/README.md)，11月14日15:40:55.567 | 160.41 / 161.37 | 159.75 / 162.99 | BUY比bid低0.66（41.14 bps）、比ask低1.62（100.39 bps）；提交前时间校验阻断，非接受订单 |
-| [M10A](../validation/p7-m10a/accepted-order.json)，11月14日17:21:12.007配置盘口 | 160.07 / 160.24 | 158.63 / 161.85 | BUY比bid低1.44（89.96 bps）、比ask低1.61（100.47 bps）；交易所按158.63000接受0.04 |
+| [M10A](../validation/history/README.md#p7-m10a)，11月14日17:21:12.007配置盘口 | 160.07 / 160.24 | 158.63 / 161.85 | BUY比bid低1.44（89.96 bps）、比ask低1.61（100.47 bps）；交易所按158.63000接受0.04 |
 | [M11](../validation/p7-m11/REPORT.md)，11月14日18:52:20.815接受 | 紧凑证据未保留价格对 | 158.83 / 162.05 | 原价158.83000、数量0.04均保留；不能由quote watermark时间反推盘口距离 |
 
 距离分别用相应bid/ask作分母。M10A保存的配置盘口比NEW时间早 **50.308秒**，所以89.96/100.47 bps是相对该已记录盘口，不是确认瞬间的精确距离。较早另一次受阻诊断盘口不与成功订单拼接。M10A已记录价差为0.17，约中价的10.61 bps，BUY到bid的距离为8.47个该样本价差；M09D03样本价差为0.96，约59.67 bps。样本时间不同、不是连续盘口分布，不据此推断典型价差或日内流动性。
