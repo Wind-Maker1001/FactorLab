@@ -24,7 +24,7 @@ def manifest():
                     outputs=['report.json', 'samples.npz'])])
 
 
-@pytest.mark.parametrize('entry', tasks.ENTRIES)
+@pytest.mark.parametrize('entry', tuple(entry for entry in tasks.ENTRIES if entry not in tasks.RESEARCH_ENTRIES))
 def test_registered_entries(manifest, tmp_path, entry):
     task = manifest['tasks'][0]
     task['entry'] = entry

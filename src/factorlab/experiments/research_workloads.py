@@ -42,13 +42,38 @@ def execution_parameters(task):
                 if task['entry'] in {'gbm', 'bootstrap'} else
                 {'paths': 100000, 'batch_size': 4096, 'seed': 1729}
                 if task['entry'] == 'static_grid' else
-                {'batch_size': 256} if task['entry'] == 'grid_scan' else {})
+                {'batch_size': 256} if task['entry'] == 'grid_scan' else
+                {'stage': 'factors'} if task['entry'] == 'factor_research' else
+                {'output_level': 'full'} if task['entry'] == 'strategy_replay' else
+                {'paths': 256, 'steps': 252, 'seed': 1729, 'workers': 1,
+                 'model': 'sync_mbb', 'block_size': 20, 'output_level': 'summary'}
+                if task['entry'] == 'tier2_mc' else {})
     return defaults | task['parameters']
 
 
 def admission_task(task, input_root):
     params = execution_parameters(task)
-    if task['entry'] == 'multi_mechanism':
+    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
+        from zipfile import ZipFile
+        total = 0
+        for value in task['inputs'].values():
+            path = input_path(input_root, value)
+            if path.suffix == '.parquet':
+                from pyarrow.parquet import ParquetFile
+                metadata = ParquetFile(path).metadata
+                total += metadata.num_rows * max(8, metadata.num_columns) * 8
+            elif path.suffix == '.npz':
+                with ZipFile(path) as archive:
+                    total += sum(row.file_size for row in archive.infolist())
+            else:
+                total += path.stat().st_size
+        workers = params.get('workers', 1)
+        # Retain panel, transformed scores/labels and bounded per-worker state.
+        workspace = total * (16 if task['entry'] in {'factor_research', 'alpha_discovery'} else 8)
+        if task['entry'] == 'tier2_mc':
+            workspace += workers * (params['steps'] + 252) * 8 * 128 * 32
+        normalized = dict(params, estimated_host_bytes=workspace + (workers + 1) * 256 * 1024**2)
+    elif task['entry'] == 'multi_mechanism':
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
         panel = definition.get('original', definition)
         normalized = dict(params, history_rows=panel['data_shape']['rows'],
