@@ -82,7 +82,7 @@ def test_fixed_window_pipeline_produces_net_cost_and_corrected_inference(tmp_pat
     import importlib.util
     import json
     from pathlib import Path
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     spec = importlib.util.spec_from_file_location('p14_runner', root/'tools/research/run_alpha_discovery.py')
     runner = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(runner)
