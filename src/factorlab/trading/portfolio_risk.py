@@ -30,7 +30,11 @@ EMERGENCY_LIMITS = {
 
 @dataclass(frozen=True)
 class EquityMarginPolicy:
-    """Explicit instance ceilings and conservative reservation rates, not broker facts."""
+    """Instance ceilings with opt-in broker-equity rather than legacy reservation basis.
+
+    Short initial rates describe total collateral, including sale proceeds.
+    Independent reserve rates lock additional FactorLab equity without changing NAV.
+    """
 
     max_gross_exposure: Decimal
     max_initial_margin: Decimal
@@ -43,12 +47,37 @@ class EquityMarginPolicy:
     max_effective_gross_exposure: Decimal | None = None
     max_long_symbol_weight: Decimal | None = None
     max_buying_power: Decimal | None = None
+    initial_margin_basis: str = 'legacy_reservation'
+    long_reserve_rate: Decimal = ZERO
+    short_reserve_rate: Decimal = ZERO
+
+    def equity_initial_rate(self, short):
+        """Short collateral includes sale proceeds; equity does not."""
+        rate = self.short_initial_rate if short else self.long_initial_rate
+        return rate - ONE if short and self.initial_margin_basis == 'broker_equity' else rate
+
+    def reservation_rate(self, short):
+        return self.equity_initial_rate(short) + (self.short_reserve_rate if short else self.long_reserve_rate)
+
+    def order_initial_rate(self, short, order):
+        rate = order.get('initial_margin_rate', ZERO)
+        basis = order.get('initial_margin_basis', 'total_collateral')
+        if basis not in {'total_collateral', 'broker_equity'}:
+            raise ValueError('unknown order initial margin basis')
+        if short and rate:
+            if self.initial_margin_basis == 'broker_equity' and basis == 'total_collateral':
+                rate -= ONE
+            elif self.initial_margin_basis == 'legacy_reservation' and basis == 'broker_equity':
+                rate += ONE
+        return max(self.equity_initial_rate(short), rate)
 
     def __post_init__(self):
         if type(self.allow_short) is not bool:
             raise ValueError('allow_short must be boolean')
+        if self.initial_margin_basis not in {'legacy_reservation', 'broker_equity'}:
+            raise ValueError('unknown initial margin basis')
         for name, value in vars(self).items():
-            if name != 'allow_short' and value is not None:
+            if name not in {'allow_short', 'initial_margin_basis'} and value is not None:
                 decimal_value(value, name)
         if self.long_initial_rate < Decimal('.5') or self.short_initial_rate < Decimal('1.5'):
             raise ValueError('equity initial margin rates cannot undercut reservation floors')
@@ -88,7 +117,7 @@ class PortfolioRiskLimits:
                 values[name] = Decimal(str(value))
         if values.get('equity_margin') is not None:
             values['equity_margin'] = {owner: EquityMarginPolicy(**{
-                key: (value if key == 'allow_short' or value is None else Decimal(str(value)))
+                key: (value if key in {'allow_short', 'initial_margin_basis'} or value is None else Decimal(str(value)))
                 for key, value in policy.items()}) for owner, policy in values['equity_margin'].items()}
         for name in ('paused_strategies', 'paused_symbols', 'emergency_reduction_reasons'):
             if name in values:
@@ -502,7 +531,7 @@ class PortfolioRisk:
         order_risk, opening = {}, {}
         margin_policies = limits.equity_margin or {}
         margin_usage = {owner: dict(gross=ZERO, effective=ZERO, initial=ZERO,
-                                   maintenance=ZERO, buying_power=ZERO, longs={})
+                                   maintenance=ZERO, reserve=ZERO, buying_power=ZERO, longs={})
                         for owner in margin_policies}
         def required_maintenance(price, short, official_rate):
             from factorlab.integrations.alpaca.models import maintenance_rate
@@ -526,7 +555,8 @@ class PortfolioRisk:
                 nominal = abs(quantity) * positions[symbol].mark_price
                 usage['gross'] += nominal
                 usage['effective'] += nominal * multipliers.get(symbol, ONE)
-                usage['initial'] += nominal * (policy.long_initial_rate if quantity > ZERO else policy.short_initial_rate)
+                usage['initial'] += nominal * policy.equity_initial_rate(quantity < ZERO)
+                usage['reserve'] += nominal * (policy.short_reserve_rate if quantity < ZERO else policy.long_reserve_rate)
                 official_rate = required_maintenance(positions[symbol].mark_price, quantity < ZERO,
                     (account.maintenance_requirements or {}).get(symbol))
                 usage['maintenance'] += nominal * max(official_rate,
@@ -564,8 +594,7 @@ class PortfolioRisk:
                 usage = margin_usage[owner]
                 nominal = quantity * price
                 reducing = effect in ('REDUCE', 'CLOSE')
-                initial_rate = max(policy.long_initial_rate if intent.side is Side.BUY else policy.short_initial_rate,
-                                   ZERO if order is None else order.get('initial_margin_rate', ZERO))
+                initial_rate = policy.order_initial_rate(intent.side is Side.SELL, order or {})
                 official_rate = None if order is None else order.get('maintenance_margin_rate')
                 if official_rate is None:
                     official_rate = (account.maintenance_requirements or {}).get(symbol)
@@ -577,6 +606,8 @@ class PortfolioRisk:
                 buying = nominal if intent.side is Side.BUY else initial
                 usage['buying_power'] += buying
                 usage['initial'] += initial
+                if not reducing:
+                    usage['reserve'] += nominal * (policy.short_reserve_rate if intent.side is Side.SELL else policy.long_reserve_rate)
                 usage['maintenance'] += maintenance
                 if not reducing:
                     usage['gross'] += nominal
@@ -758,6 +789,11 @@ class PortfolioRisk:
             return 'PORTFOLIO_SHORT_NOT_AUTHORIZED'
         if policy is not None:
             usage = snapshot.equity_margin_usage[opening.owner]
+            if policy.initial_margin_basis == 'broker_equity':
+                if snapshot.official_equity < Decimal(2000) and (opening.side is Side.SELL or usage['gross'] > usage['nav']):
+                    return 'PORTFOLIO_MINIMUM_MARGIN_EQUITY'
+                if max(usage['initial'], usage['maintenance']) + usage['reserve'] > usage['nav']:
+                    return 'PORTFOLIO_INSTANCE_EQUITY_LIMIT'
             for name, ceiling, actual in (
                     ('INSTANCE_GROSS', policy.max_gross_exposure, usage['gross']),
                     ('INSTANCE_EFFECTIVE_GROSS', policy.max_effective_gross_exposure, usage['effective']),
