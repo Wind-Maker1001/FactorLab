@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.research.cross_sectional_data import settled_funding
-from factorlab.research.cross_sectional_factors import definitions, factors
+from factorlab.research.cross_sectional_factors import definitions, factors, funding_sum
 from factorlab.research.cross_sectional_portfolios import construct_targets
 
 
@@ -44,20 +44,39 @@ def mechanism_scores(panel, eligible):
     }
     controls = {'skip_momentum_168', 'funding_sum_168', 'funding_momentum_168', 'residual_reversal_24'}
     output.update(factors(panel, eligible, [spec for spec in definitions() if spec['id'] in controls]))
-    output['negative_funding_sum_168'] = -output.pop('funding_sum_168')
+    output.pop('funding_sum_168')
+    output['negative_funding_sum_168'] = funding_carry_scores(panel, eligible)
     return ({key: value.replace([np.inf, -np.inf], np.nan).where(eligible)
              for key, value in output.items()}, returns.rolling(720).std(), beta, breadth)
 
 
-def signed_targets(scores, volatility, beta, settings):
+def funding_carry_scores(panel, eligible):
+    """The fixed negative funding control, shared with incremental execution."""
+    _, cumulative = settled_funding(panel, eligible.index)
+    return -funding_sum(cumulative.reindex_like(eligible), 168).where(eligible)
+
+
+def signed_targets(scores, volatility, beta, settings, *, initial_state=None, return_state=False):
     """Zero-information dates liquidate rather than rank arbitrary tied assets."""
     informative = scores.nunique(axis=1).ge(settings['minimum_distinct_scores'])
     rank = scores.rank(axis=1, pct=True).where(informative, axis=0)
     target = construct_targets(rank, volatility, beta, method=settings['method'],
-        k=settings['k'], gross=settings['gross'], rebalance_days=settings['rebalance_days'])
-    scheduled = np.arange(len(target)) % settings['rebalance_days'] == 0
-    changed = target.ne(target.shift()).any(axis=1)
-    return target.loc[scheduled | changed]
+        k=settings['k'], gross=settings['gross'], rebalance_days=settings['rebalance_days'],
+        initial_state=initial_state, return_state=return_state)
+    continuation = None
+    if return_state:
+        target, continuation = target
+    ordinal = (initial_state or {}).get('ordinal', 0)
+    scheduled = (np.arange(len(target)) + ordinal) % settings['rebalance_days'] == 0
+    preceding = target.shift()
+    if initial_state and len(target):
+        preceding.iloc[0] = pd.Series(initial_state['previous']).reindex(target.columns).to_numpy()
+    changed = target.ne(preceding).any(axis=1)
+    result = target.loc[scheduled | changed]
+    if return_state:
+        continuation['ordinal'] = ordinal + len(target)
+        return result, continuation
+    return result
 
 
 def frictional_screen(targets, panel, start, end, *, fee_rate, slippage_bps):

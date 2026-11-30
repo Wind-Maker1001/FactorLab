@@ -1,0 +1,75 @@
+# Research-to-execution integration
+
+Baseline: `345dde2014e595e13bfc0ad2071e3e61253c1846`.
+
+The supported research adapter is the frozen P14-04
+`negative_funding_sum_168` control. Its financial parameters and historical
+qualification remain unchanged. The independent financial study and forward
+observation are tracked in [PR #302](https://github.com/Wind-Maker1001/FactorLab/pull/302);
+its financial series is separate from the local full-fill software experiment.
+The public build command and dependency
+requirements are documented in [the research workflow](../../RESEARCH_WORKFLOW.md#frozen-research-to-a-v2-strategy-package).
+
+## Execution evidence boundaries
+
+The local V2 Paper adapter exercises signed targets, durable receipts, explicit
+zero targets, confirmed funding accounting and restart recovery. Its model is
+`injected_quote_full_fill`, not the historical engine's adverse slippage,
+participation, reserve and terminal-liquidation model. These are separate
+execution comparisons, not a reproduced financial return.
+
+The official adapter capability and host checks below prevent an experimental
+Funding Carry order run at this baseline. The strategy remains signed; neither
+negative weights nor the existing capability guards are removed.
+
+## Official host observations
+
+Read-only checks on 2026-11-30, using the existing owners and state roots:
+
+| Owner | Observed state | Effect on this experiment |
+|---|---|---|
+| Binance Demo | `factorlab-demo-execute.service`: failed, exit status 78; health `EXITED`, `ready=false`, `dispatch_eligible=false`; last reconciled 2026-11-27T19:54:40Z | No new experimental dispatch through this owner |
+| Binance campaign | Expired 2026-11-27T19:57:11Z; scope NVDAUSDT, 0.04 quantity, 7 USDT, one open order | Does not authorize the frozen 30-asset, 10,000-USDT Carry configuration |
+| Binance V2 capability | `DemoInstanceExecutionAdapter.qualify` rejects shorting with the cash-funded PortfolioExecutor; its order capability is LIMIT/GTC, while Carry declares MARKET/GTC | Carry cannot become executable by adding a package alone |
+| Binance input payload | `ClosedBar` and `read_closed_bars` retain OHLC and base volume, but omit exchange kline quote volume | Carry requires actual quote notional for frozen liquidity eligibility; `close * volume` is not a substitute. TODO: preserve exchange quote volume through the shared feed/event contract before official Carry activation |
+| Alpaca Paper | `healthy=false`, `account_recovered=false`, `InterruptedError`, stopped trade stream; heartbeat 2026-11-27T19:56:39Z; existing strategy `v69-original` waiting for next week | Existing V69 owner is not currently ready for an independent official execution validation |
+
+The Binance cloud health command returned its JSON evidence; the separate
+legacy deployment-status module was unavailable in that installed environment.
+Alpaca health returned an unhealthy result. No service, account, journal or
+strategy was stopped, reset or replaced. These observations do not reclassify
+an expired campaign as an exhausted global budget: the health snapshot reported
+remaining global budget, but the campaign and owner readiness were still
+insufficient.
+
+## Validation in progress
+
+The fixed-event research → package → installation → isolated Worker → durable
+Paper execution → common-window comparison test passed with the full 30-symbol,
+1440-hour causal warm-up. It verifies signed targets against the shared research
+kernel, explicit zeros, restart recovery and duplicate receipt delivery. Its
+focused package/Paper/comparison batch passed 29 tests in 446.83 seconds.
+
+The subsequent focused runtime, provenance, Paper and comparison batch passed
+33 tests in 28.23 seconds, including the full-state response budget and fixed
+sizing NAV across execution phases. The CSV adapter additionally passed its
+explicit account-export timestamp/fee-column tests.
+
+The first real historical differential checked 152 daily eligibility and
+funding-score observations with zero target-weight difference on common dates,
+but failed emission-calendar equality (113 runtime emissions versus 84 batch
+emissions). Continuation compared prior weights positionally rather than by
+asset name when columns were noncanonical. The alignment is corrected and a
+reverse-column regression added. This failed run is not acceptance evidence.
+
+The corrected replay passed for 2025-06-01 through 2025-09-01, with causal
+warm-up from 2025-04-02: 152 daily eligibility comparisons, 152 funding-score
+comparisons, matching target-emission calendars, zero maximum absolute target
+weight difference, matching final portfolio continuation, and 1,880 explicit
+zero targets. State remained bounded at 1,440 bars and 23 funding records per
+asset. The frozen research universe remained 30 assets; the verified execution
+qualification selected 27, excluding FTMUSDT/WAVESUSDT for unresolved exit/funding
+identity and EOSUSDT for absent execution-rule identity. Publication at bar close
+and settlement effective time is a historical assumption, not network-receipt
+evidence. The associated runtime/research regressions passed 11 tests in 24.36
+seconds.

@@ -28,6 +28,11 @@ def definitions():
     return result
 
 
+def funding_sum(cumulative, hours):
+    """Observed cumulative settlements differenced on the hourly bar calendar."""
+    return cumulative - cumulative.shift(hours)
+
+
 def factors(panel, eligible, specs, *, cache=None):
     """Hourly features use full rolling observations, without price imputation.
 
@@ -143,7 +148,7 @@ def _calculate_factors(inputs, specs, memo):
         elif kind == 'funding_level':
             value = known
         elif kind == 'funding_sum':
-            value = cumulative - cumulative.shift(h)
+            value = funding_sum(cumulative, h)
         elif kind == 'funding_change':
             value = known - known.shift(h)
         elif kind == 'funding_extreme':
