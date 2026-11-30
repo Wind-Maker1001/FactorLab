@@ -431,21 +431,21 @@ def stability_release_interpreters(paired_release_interpreters):
     workspace, _ = paired_release_interpreters
     transition = json.loads((SOURCE_ROOT.parent / 'tools/migration/p11_04_transition.json').read_text())
     interpreters = []
-    # The exact-source receipt qualifies the integrated P11-04 release, not future HEADs.
+    # Final qualified P11-04 submission (#284), before subsequent mainline refactors.
     for label, revision in (
             ('baseline', transition['qualification']['previous_revision']),
-            ('candidate', '3d7b3ef07ad8757cc2686bb624e3a40011f9ecd2')):
-        sources = workspace / ('stability-' + label)
-        sources.mkdir()
+            ('qualified', 'da3820233d9cd9fb90f4aacdaee2a9babd2a29b7')):
+        release = workspace / ('stability-' + label)
+        release.mkdir()
         archive = subprocess.check_output(['git', 'archive', revision, 'src'], cwd=SOURCE_ROOT.parent)
         with tarfile.open(fileobj=io.BytesIO(archive)) as source:
-            source.extractall(sources, filter='data')
+            source.extractall(release, filter='data')
         environment = workspace / ('stability-interpreter-' + label)
         venv.EnvBuilder(with_pip=False).create(environment)
         python = environment / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
         site = Path(subprocess.check_output([str(python), '-I', '-c',
             'import sysconfig; print(sysconfig.get_path("purelib"))'], text=True).strip())
-        (site / 'runtime-pair.pth').write_text(str(sources / 'src') + '\n' +
+        (site / 'runtime-pair.pth').write_text(str(release / 'src') + '\n' +
                                             str(workspace / 'dependencies') + '\n')
         interpreters.append(python)
     return interpreters
@@ -507,20 +507,22 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
     previous, production, announcements, reliability, policy, capital_policy, replacement = [result for result, _ in probes]
     if variant != 'binance-frozen':
         from tools import migrate_p11_01_runtime as stability
-        baseline_python, candidate_python = stability_release_interpreters
+        baseline_python, qualified_python = stability_release_interpreters
         baseline, baseline_closure = stability.probe(baseline_python, release)
-        candidate, candidate_closure = stability.probe(candidate_python, release)
+        qualified, qualified_closure = stability.probe(qualified_python, release)
         transition = json.loads(stability.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
         # Fixture packages retain their generated identities throughout both probes.
         monkeypatch.setattr(stability, 'REVIEW_FIX_PACKAGES', {variant: manifest['package_id']})
-        receipt = stability.qualify(baseline, candidate, manifest, baseline_closure,
-                                    candidate_closure, transition, runtime_stability=True)
+        receipt = stability.qualify(baseline, qualified, manifest, baseline_closure,
+                                    qualified_closure, transition, runtime_stability=True)
         assert receipt['kind'] == 'P11_04_RUNTIME_STABILITY_TRANSITION'
         with pytest.raises(ValueError, match='sources'):
-            require_compatible(baseline, candidate, manifest)
+            require_compatible(baseline, qualified, manifest)
         with pytest.raises(ValueError, match='unsupported exact source pair'):
             stability.qualify(baseline, replacement, manifest, baseline_closure,
                               probes[-1][1], transition, runtime_stability=True)
+        with pytest.raises(ValueError, match='sources'):
+            require_compatible(baseline, replacement, manifest)
     for baseline in (previous, production):
         assert baseline['binding']['runtime_sha256'] != replacement['binding']['runtime_sha256']
         with pytest.raises(ValueError, match='sources'):

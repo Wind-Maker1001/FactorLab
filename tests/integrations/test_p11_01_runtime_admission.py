@@ -18,6 +18,7 @@ PAIRS = TRANSITION['source_pairs']
 @pytest.mark.parametrize('manifest_path,replacement_revision', [
     (migration.TRANSITION_FILE, 'a90e00dec582966804c53104694b744008850c59'),
     (migration.REVIEW_FIX_TRANSITION_FILE, '97d029a419105203141c6b3a385ff03f28ae52ff'),
+    (migration.RUNTIME_STABILITY_TRANSITION_FILE, 'da3820233d9cd9fb90f4aacdaee2a9babd2a29b7'),
 ])
 def test_p11_transitions_bind_historical_source_endpoints(manifest_path, replacement_revision):
     import ast
