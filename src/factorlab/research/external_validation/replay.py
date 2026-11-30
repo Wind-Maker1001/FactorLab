@@ -501,7 +501,7 @@ class FactorLabIndependentBacktester:
         attribution_samples = {sym: array('d') for sym in self.tickers}
         fee_samples = array('d')
         turnover_samples = array('d')
-        exposure_samples = array('d')
+        value_samples = array('d')
         etf_exposure_samples = array('d')
         prior_quantities = held.to_numpy(copy=True)
         symbol_columns = {sym: i for i, sym in enumerate(self.tickers)}
@@ -675,7 +675,7 @@ class FactorLabIndependentBacktester:
             nav_list.append(nav)
             etf_exposure = float((raw_marks[qqq_column] + 3.0 * raw_marks[tqqq_column]) / nav) if nav > 0 else 0.0
             if not retain_daily:
-                exposure_samples.append(raw_value / nav)
+                value_samples.append(raw_value)
             if output_level is not None:
                 etf_exposure_samples.append(etf_exposure)
             if retain_daily:
@@ -746,7 +746,7 @@ class FactorLabIndependentBacktester:
             fills=fill_count,
             fees=(float(fills_df["fee"].sum()) if len(fills_df) else 0.0) if retain_daily else float(pd.Series(fee_samples, dtype=np.float64).sum()),
             turnover_usd=(float(fills_df["turnover"].sum()) if len(fills_df) else 0.0) if retain_daily else float(pd.Series(turnover_samples, dtype=np.float64).sum()),
-            exposure=float(daily["weight"].mean()) if retain_daily else float(pd.Series(exposure_samples).mean()),
+            exposure=float(daily["weight"].mean()) if retain_daily else float((pd.Series(value_samples, index=sessions) / nav_series).mean()),
             net_usd=float(nav_list[-1] - self.initial_capital),
             final_nav=float(nav_list[-1]),
             benchmark_name="S&P 500 Total Return (^SP500TR)",

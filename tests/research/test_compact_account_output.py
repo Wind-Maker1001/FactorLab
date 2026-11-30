@@ -64,6 +64,18 @@ def test_output_levels_preserve_execution_and_finance(monkeypatch, rate, level):
         assert not actual.get('audit')
 
 
+@pytest.mark.parametrize('level', ['summary', 'standard', 'full'])
+def test_collateral_admission_refusal_is_counted(level):
+    index, bars, rules, _, _ = scenario()
+    bars['A'].loc[index[2]:, ['open', 'high', 'low', 'close']] = 300.
+    weights = pd.DataFrame(dict(A=[-.4, 0.], B=[.4, 0.]), index=index[:2])
+    result = replay(bars, weights, {}, rules, index[0], index[-1], allow_short=True,
+        fee_rate=0, slippage_bps=0, participation=1, output_level=level)
+    assert result['terminal']['termination'] == 'default_with_liability'
+    assert result['summary']['rejected_orders'] == 1
+    assert result['summary']['trades'] == 2
+
+
 def test_compact_risk_and_observer_equivalence():
     index, bars, rules, weights, funding = scenario()
     args = bars, weights, funding, rules, index[0], index[-1]

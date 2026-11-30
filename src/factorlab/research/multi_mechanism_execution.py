@@ -241,6 +241,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             available = broker.read_account().assets[0].available
             released = actual * old_position.entry_price if reduction else -actual * price
             if available < 0 or available + released + realized - actual*price*_d(fee_rate) < 0:
+                rejected_count += 1
                 termination = "default_with_liability"
                 snapshot("default", symbol=s, reason="signed_collateral_admission")
                 return Decimal(0)
@@ -251,6 +252,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             # Reduction releases entry collateral and realizes PnL: net release=q*price-fee.
             post_available = available + actual*price*(1-_d(fee_rate))
             if available < 0 or post_available < 0:
+                rejected_count += 1
                 termination = "default_with_liability"
                 snapshot("default", symbol=s, reason="reduce_only_admission")
                 return Decimal(0)

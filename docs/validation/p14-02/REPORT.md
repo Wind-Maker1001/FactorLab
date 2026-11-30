@@ -39,7 +39,11 @@ using approximate streaming estimators.
 
 ## Reproduction
 
-Base: `3b4472a5e4e9c3985dcadaa0f035521d44c4b7ac`. Windows 11 build 26340,
+Base: `3b4472a5e4e9c3985dcadaa0f035521d44c4b7ac`. Final timing samples used
+implementation commit `9bfe0d3e8c5067f81a577f0d8816edcafbde00d0` plus the
+exposure-vectorization and end-to-end measurement-boundary edits included in this
+change. The recorded commit field identifies HEAD, not a clean-tree measurement.
+Windows 11 build 26340,
 Python 3.13.9, NumPy 2.3.4, Pandas 2.3.3. Numerical library threads are fixed to one.
 
 Input: retained `Qlib_v182_v179` equities package, including the explicit S&P 500
@@ -64,17 +68,41 @@ before the next account; it does not artificially accumulate full traces.
 
 ## Measurements
 
-The first account pair has exact financial summary equality, including terminal
-cash/collateral, residual positions, fees, funding, counts, risk, attribution,
-exposure and capacity. Repeated measurements and allocation results are pending.
+Three interleaved full/summary pairs and one standard sample per workload were
+measured after coordinating with the concurrent Tier-2 benchmark. Host CPU still
+averaged 49.5–57.6%; these are shared-host measurements. Raw samples are in
+[`measurements.json`](measurements.json). Every measured financial summary matches
+its workload's full reference exactly, including terminal cash/collateral,
+positions, costs, counts, risk, attribution, exposure and accounting residuals.
 
-| First account pair | Full | Summary |
-|---|---:|---:|
-| End-to-end seconds | 28.129 | 13.640 |
-| Computation seconds | 27.386 | 13.463 |
-| Peak private bytes | 159,977,472 | 125,128,704 |
-| Serialized result bytes | 32,802,061 | 19,296 |
-| Financial report bytes | 28,573 | 28,573 |
+| Twelve-account scan | Full median (range) | Summary median (range) | Reduction |
+|---|---:|---:|---:|
+| End-to-end seconds | 21.428 (18.957–22.003) | 10.690 (9.996–10.709) | 50.1% |
+| Computation seconds | 20.903 (18.484–21.467) | 10.532 (9.856–10.577) | 49.6% |
+| Peak private bytes | 160,600,064 | 125,034,496 | 22.1% |
+| OS write bytes | 35,209,381 | 48,129 | 99.86% |
+| Serialized result bytes | 35,180,548 | 19,296 | 99.95% |
+| Financial report bytes | 28,573 | 28,573 | 0% |
+
+Standard takes 11.031 seconds, peaks at 132,222,976 private bytes, and retains
+5,147,273 result bytes. Summary reduces memory below full, but does not reach the
+30–50% private-memory reference target on this serial batch; broker state and
+input/import footprint remain necessary.
+
+| Twenty-year V69/V179/V182 replay | Full median (range) | Summary median (range) | Reduction |
+|---|---:|---:|---:|
+| End-to-end seconds | 17.407 (16.917–18.154) | 16.893 (16.249–17.313) | 3.0% |
+| Computation seconds | 17.293 (16.801–18.043) | 16.776 (16.140–17.212) | 3.0% |
+| Peak private bytes | 235,933,696 | 231,923,712 | 1.7% |
+| OS write bytes | 2,420,462 | 18,959 | 99.2% |
+| Serialized result bytes | 2,410,991 | 9,488 | 99.6% |
+| Financial report bytes | 9,211 | 9,211 | 0% |
+
+Standard takes 17.266 seconds, peaks at 234,823,680 private bytes, and retains
+2,159,489 result bytes. Historical runtime differences are within observed spread:
+there is no demonstrated material speed or memory improvement for this workload.
+Provider/model preparation dominates; compact retention primarily saves output.
+Financial report size deliberately does not shrink: all summary statistics remain.
 
 Historical compact output preserves the original reduction order using packed
 float64 samples for fees, turnover, exposure and symbol PnL. Accounting
@@ -86,10 +114,28 @@ performance samples are collected separately from correctness and allocation run
 
 ## Financial verification
 
-Initial account output-mode, legacy execution and economic-validation tests:
-33 passed. Cross-mode tests observe submitted intents and broker events without
+The integrated replay, account, registered scan, manifest, worker, dispatch and
+V179/V182 regression suite passes 236 tests with RuntimeWarning treated as an
+error. Cross-mode tests observe submitted intents and broker events without
 requiring production trace retention, and compare terminal state, execution
 identity, funding/default behavior, counts and financial summaries exactly.
+Compact historical results are explicitly rejected by full-reference acceptance.
+
+Separate allocation instrumentation on the 12-account workload measured maximum
+live traced blocks of 582,529 for full and 200,197 for summary (65.6% fewer), with
+traced peak allocation bytes of 62,938,422 and 37,729,353 (40.1% lower). These are
+live allocation snapshots and traced peak bytes, not a count of every allocation
+performed during the task; instrumented timings are excluded from speed claims.
+The account allocation samples precede final explicit-order capture additions.
+Historical allocation samples on the final implementation measure maximum live
+traced blocks of 277,527 for full and 276,799 for summary (0.26% fewer), and peak
+traced bytes of 72,333,459 and 72,308,502 (0.03% lower). Both historical allocation
+runs also match the full financial reference exactly. This corroborates the
+historical workload's model/provider-dominated memory footprint.
+
+After the integrated suite, focused compact-account and historical regressions
+pass 45 tests, including three output levels for collateral-admission refusal
+counts.
 
 ## Remaining bottlenecks
 
