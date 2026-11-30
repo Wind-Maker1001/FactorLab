@@ -42,7 +42,17 @@ an expired campaign as an exhausted global budget: the health snapshot reported
 remaining global budget, but the campaign and owner readiness were still
 insufficient.
 
-## Validation in progress
+## Local validation and package artifact
+
+A real package was built and installed from the original frozen contract,
+original configuration bytes, completed account audit/summary, verified execution
+qualification and passing historical differential. Its content identity is
+`86f212cf261b5c28268b428e99d76f30afedef6872aa0177a3eb213e05c5da0f`.
+The account binding is `p15-04-funding-carry-software`; it is package metadata,
+not a newly authorized official account. Rebuilding with changed implementation
+or evidence creates a different package identity. The installed real package
+also loaded successfully through the isolated Worker using the current numeric
+runtime.
 
 The fixed-event research → package → installation → isolated Worker → durable
 Paper execution → common-window comparison test passed with the full 30-symbol,
