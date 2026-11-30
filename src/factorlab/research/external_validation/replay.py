@@ -452,6 +452,12 @@ class FactorLabIndependentBacktester:
         full_index = market.close.index
         close_prices = market.close.loc[:, list(self.tickers)]
         volumes = market.volume.loc[:, list(self.tickers)]
+        close_array = close_prices.to_numpy()
+        volume_array = volumes.to_numpy()
+        mark_array = (close_array.astype(np.float32).astype(np.float64)
+                      if self.open_price_mode == "qlib_float32" else close_array)
+        qqq_column = self.tickers.index("QQQ")
+        tqqq_column = self.tickers.index("TQQQ")
         sessions = full_index[(full_index >= pd.Timestamp(start)) & (full_index <= pd.Timestamp(end))]
         if len(sessions) == 0:
             raise ValueError(f"Empty trading calendar for {window_name} [{start}, {end}]")
@@ -471,7 +477,7 @@ class FactorLabIndependentBacktester:
         fee_list: list[float] = []
         qqq_list: list[float] = []
         etf_equiv_list: list[float] = []
-        qty_history = pd.DataFrame(0.0, index=sessions, columns=list(self.tickers), dtype=np.float64)
+        quantity_array = np.empty((len(sessions), len(self.tickers)), dtype=np.float64)
         trade_pnl = pd.DataFrame(0.0, index=sessions, columns=list(self.tickers), dtype=np.float64)
 
         for idx_in_window, day in enumerate(sessions):
@@ -485,34 +491,38 @@ class FactorLabIndependentBacktester:
             # 1. Generate weekly decision at first session of each ISO week (strictly using previous close)
             if week != last_week:
                 prices = close_prices.iloc[i_full - 1]
-                previous_volumes = volumes.iloc[i_full - 1]
-                valid = np.isfinite(prices) & prices.gt(0.0)
-                tradable = valid & np.isfinite(previous_volumes) & previous_volumes.ge(0.0)
-                invalid_held = held.ne(0.0) & ~tradable
+                price_values = close_array[i_full - 1]
+                previous_volumes = volume_array[i_full - 1]
+                valid_values = np.isfinite(price_values) & (price_values > 0.0)
+                tradable = valid_values & np.isfinite(previous_volumes) & (previous_volumes >= 0.0)
+                quantities = held.to_numpy()
+                invalid_held = (quantities != 0.0) & ~tradable
                 if invalid_held.any():
                     raise ValueError(f"Missing valid prior quote for held symbols: {list(held.index[invalid_held])}")
 
+                valid = pd.Series(valid_values, index=prices.index)
                 weights = signal_provider.targets(previous, prices, valid, held)
                 if not np.isfinite(weights).all() or weights.lt(-1e-12).any():
                     raise ValueError("Non-finite or negative target weights")
                 if float(weights.sum()) > self.gross_cap + 1e-8:
                     raise ValueError(f"Target weight sum {weights.sum()} exceeds gross_cap {self.gross_cap}")
 
-                held_value = (held * prices.where(tradable)).fillna(0.0)
+                held_value = quantities * np.where(tradable, price_values, np.nan)
+                held_value[np.isnan(held_value)] = 0.0
                 prev_nav = float(cash + held_value.sum())
                 sells: list[dict[str, Any]] = []
                 buys: list[dict[str, Any]] = []
-                for sym in self.tickers:
-                    if not tradable[sym]:
+                for column, sym in enumerate(self.tickers):
+                    if not tradable[column]:
                         continue
-                    change = float(weights[sym] - held_value[sym] / prev_nav)
+                    change = float(weights[sym] - held_value[column] / prev_nav)
                     if weights[sym] == 0.0:
-                        amount = float(-held[sym])
+                        amount = float(-quantities[column])
                     elif abs(change) >= self.rebalance_deadband:
-                        amount = float(change * prev_nav / prices[sym])
+                        amount = float(change * prev_nav / price_values[column])
                     else:
                         continue
-                    size = min(abs(amount), self.volume_cap_ratio * float(previous_volumes[sym]))
+                    size = min(abs(amount), self.volume_cap_ratio * float(previous_volumes[column]))
                     if size <= 1e-8:
                         continue
                     side = "sell" if amount < 0 else "buy"
@@ -590,32 +600,34 @@ class FactorLabIndependentBacktester:
                     )
 
             # 3. End-of-day mark-to-market valuation
-            close_row = close_prices.iloc[i_full]
-            if (held.abs().gt(1e-8) & close_row.isna()).any():
+            close_row = close_array[i_full]
+            quantities = held.to_numpy()
+            if ((np.abs(quantities) > 1e-8) & np.isnan(close_row)).any():
                 raise ValueError(f"Held symbol lacks valid close mark on {day}")
-            mark_close = (
-                close_row.astype(np.float32).astype(np.float64)
-                if self.open_price_mode == "qlib_float32"
-                else close_row
-            )
-            raw_marks = (held * close_row).fillna(0.0)
-            marks = (held * mark_close).fillna(0.0) if self.open_price_mode == "qlib_float32" else raw_marks
+            raw_marks = quantities * close_row
+            raw_marks[np.isnan(raw_marks)] = 0.0
             raw_value = float(raw_marks.sum())
-            equity_val = float(marks.sum()) if self.open_price_mode == "qlib_float32" else raw_value
+            if self.open_price_mode == "qlib_float32":
+                marks = quantities * mark_array[i_full]
+                marks[np.isnan(marks)] = 0.0
+                equity_val = float(marks.sum())
+            else:
+                equity_val = raw_value
             nav = float(cash + equity_val)
             nav_list.append(nav)
             cash_list.append(float(cash))
             val_list.append(raw_value)
             fee_list.append(float(day_fee))
-            qqq_list.append(float(close_row["QQQ"]))
+            qqq_list.append(float(close_row[qqq_column]))
             etf_equiv_list.append(
-                float((raw_marks["QQQ"] + 3.0 * raw_marks["TQQQ"]) / nav)
+                float((raw_marks[qqq_column] + 3.0 * raw_marks[tqqq_column]) / nav)
                 if nav > 0
                 else 0.0
             )
-            qty_history.loc[day] = held
+            quantity_array[idx_in_window] = quantities
 
         # 4. Build ledgers, attribution, and dual-benchmark metrics
+        qty_history = pd.DataFrame(quantity_array, index=sessions, columns=list(self.tickers))
         daily = pd.DataFrame(
             {
                 "nav": nav_list,
