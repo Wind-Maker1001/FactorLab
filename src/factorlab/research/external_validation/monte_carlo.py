@@ -9,7 +9,6 @@ Tier 2: Full dynamic strategy lifecycle simulation over jointly generated causal
 """
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
 import json
 import math
 import os
@@ -17,17 +16,15 @@ from pathlib import Path
 import subprocess
 import tempfile
 from time import perf_counter, process_time
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 
-from factorlab.compute import ComputeConfig
-from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, MonteCarloRunner
-from factorlab.research.monte_carlo.reliability import repeat_summary, summarize_paths, wilson_interval
-
 from .config import DEFAULT_TICKERS, ExternalValidationConfig, MonteCarloValidationConfig
-from .replay import MarketPanel
+
+if TYPE_CHECKING:
+    from .replay import MarketPanel
 
 # 9 joint price dimensions: 8 universe tickers + SP500TR benchmark
 JOINT_ASSETS: tuple[str, ...] = (*DEFAULT_TICKERS, "SP500TR")
@@ -127,6 +124,9 @@ def run_tier1_fast_portfolio_mc(
     output_dir: Path,
 ) -> dict[str, Any]:
     """Tier 1: Fast fixed-weight multi-asset MC using existing FactorLab MonteCarloRunner (GPU if available)."""
+    from factorlab.compute import ComputeConfig
+    from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, MonteCarloRunner
+    from factorlab.research.monte_carlo.reliability import summarize_paths
     mc_cfg = config.monte_carlo
     assets = [c for c in calib["assets"] if c != "SP500TR"]
     ret_mat = calib["returns"][:, : len(assets)]
@@ -1035,56 +1035,41 @@ def run_tier2_dynamic_strategy_mc(
     primary_window: str = "history_20y",
 ) -> dict[str, Any]:
     """Tier 2: Full dynamic strategy lifecycle MC with progressive scaling, multi-seed convergence & paired tests."""
+    from factorlab.research.monte_carlo.reliability import repeat_summary, summarize_paths, wilson_interval
     mc_cfg = config.monte_carlo
     started = perf_counter()
     cpu_started = process_time()
 
-    primary_calib = calib_by_window[primary_window]
-    primary_params = _fit_joint_model_params(primary_calib, block_size=mc_cfg.block_size)
-    vol_medians = np.array([float(primary_calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64)
+    from .tier2_parallel import Tier2StudyPool
+
+    calibrations = {
+        name: dict(
+            params=_fit_joint_model_params(calib, block_size=mc_cfg.block_size),
+            **{key: calib[key] for key in ("warmup_close", "warmup_open", "warmup_vol", "warmup_sp", "include_sndk")},
+            vol_medians=np.array([float(calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64),
+        )
+        for name, calib in calib_by_window.items()
+    }
 
     max_workers = max(1, min(mc_cfg.max_workers, os.cpu_count() or 4))
 
     def _run_batch(
         model: str,
-        params: dict[str, Any],
-        calib: dict[str, Any],
+        window: str,
         n_paths: int,
         seed: int,
         *,
         fee_rate: float = 0.001,
         slippage_bps: float = 0.0,
         volume_cap_ratio: float = 0.001,
-        pool: ProcessPoolExecutor,
+        pool: Tier2StudyPool,
     ) -> dict[str, list[dict[str, float]]]:
-        v_meds = np.array([float(calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64)
-        chunk_size = max(8, math.ceil(n_paths / (max_workers * 2)))
-        tasks = []
-        for begin in range(0, n_paths, chunk_size):
-            end = min(n_paths, begin + chunk_size)
-            tasks.append(
-                {
-                    "model": model,
-                    "params": params,
-                    "seed": seed,
-                    "path_ids": list(range(begin, end)),
-                    "horizon": mc_cfg.horizon_days,
-                    "warmup_close": calib["warmup_close"],
-                    "warmup_open": calib["warmup_open"],
-                    "warmup_vol": calib["warmup_vol"],
-                    "warmup_sp": calib["warmup_sp"],
-                    "vol_medians": v_meds,
-                    "include_sndk": calib["include_sndk"],
-                    "fee_rate": fee_rate,
-                    "slippage_bps": slippage_bps,
-                    "volume_cap_ratio": volume_cap_ratio,
-                }
-            )
+        rows = pool.run(window, model, n_paths, seed, horizon=mc_cfg.horizon_days,
+                        fee_rate=fee_rate, slippage_bps=slippage_bps, volume_cap_ratio=volume_cap_ratio)
         by_strat: dict[str, list[dict[str, float]]] = {"v69": [], "v179": [], "v182": []}
-        for chunk_res in pool.map(_worker_simulate_chunk, tasks):
-            for row in chunk_res:
-                for s in ("v69", "v179", "v182"):
-                    by_strat[s].append(row[s])
+        for row in rows:
+            for s in ("v69", "v179", "v182"):
+                by_strat[s].append(row[s])
         return by_strat
 
     def _summarize_strat_runs(
@@ -1140,14 +1125,14 @@ def run_tier2_dynamic_strategy_mc(
     calibration_sensitivity_rows: list[dict[str, Any]] = []
     execution_stress_mc_rows: list[dict[str, Any]] = []
 
-    with ProcessPoolExecutor(max_workers=max_workers) as pool:
+    with Tier2StudyPool(max_workers, calibrations) as pool:
         # 1. Progressive statistical convergence curve on primary models (sync_mbb & corr_gbm)
         #    Scales: 256 -> 512 -> 1024 -> 2048 -> 4096 across all 5 seeds (nested prefix reuse per seed!)
         max_conv_n = max(mc_cfg.tier2_path_scales)
         for model in ("sync_mbb", "corr_gbm"):
             for seed in mc_cfg.seeds:
                 t0 = perf_counter()
-                full_runs = _run_batch(model, primary_params, primary_calib, max_conv_n, seed, pool=pool)
+                full_runs = _run_batch(model, primary_window, max_conv_n, seed, pool=pool)
                 batch_sec = perf_counter() - t0
                 for n_scale in mc_cfg.tier2_path_scales:
                     sub = {s: full_runs[s][:n_scale] for s in ("v69", "v179", "v182")}
@@ -1179,7 +1164,7 @@ def run_tier2_dynamic_strategy_mc(
         if mc_cfg.tier2_max_scale > max_conv_n:
             t10 = perf_counter()
             runs_10k = _run_batch(
-                "sync_mbb", primary_params, primary_calib, mc_cfg.tier2_max_scale, mc_cfg.seeds[0], pool=pool
+                "sync_mbb", primary_window, mc_cfg.tier2_max_scale, mc_cfg.seeds[0], pool=pool
             )
             sec_10k = perf_counter() - t10
             expanded_10k = {
@@ -1197,7 +1182,7 @@ def run_tier2_dynamic_strategy_mc(
         for model in mc_cfg.models:
             for seed in mc_cfg.seeds[:3]:
                 t0 = perf_counter()
-                runs = _run_batch(model, primary_params, primary_calib, comp_n, seed, pool=pool)
+                runs = _run_batch(model, primary_window, comp_n, seed, pool=pool)
                 summ = _summarize_strat_runs(runs, seed=seed)
                 model_comparison_rows.append(
                     {
@@ -1212,10 +1197,9 @@ def run_tier2_dynamic_strategy_mc(
 
         # 3. Calibration window sensitivity (target_4y vs history_10y vs history_20y) at 2,048 paths
         for wname, cal in calib_by_window.items():
-            w_params = _fit_joint_model_params(cal, block_size=mc_cfg.block_size)
             for model in ("sync_mbb", "student_t_garch"):
                 t0 = perf_counter()
-                runs = _run_batch(model, w_params, cal, comp_n, mc_cfg.seeds[0], pool=pool)
+                runs = _run_batch(model, wname, comp_n, mc_cfg.seeds[0], pool=pool)
                 summ = _summarize_strat_runs(runs, seed=mc_cfg.seeds[0])
                 calibration_sensitivity_rows.append(
                     {
@@ -1239,8 +1223,7 @@ def run_tier2_dynamic_strategy_mc(
                 t0 = perf_counter()
                 runs = _run_batch(
                     model,
-                    primary_params,
-                    primary_calib,
+                    primary_window,
                     comp_n,
                     mc_cfg.seeds[0],
                     fee_rate=fee,
