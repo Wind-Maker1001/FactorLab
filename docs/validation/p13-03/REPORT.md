@@ -46,4 +46,4 @@ P11 历史工具退出清单（均位于 `tools/research/`）：`analyze_cross_s
 
 Python 3.13.9：迁移等价及 R10/R11 回归74项通过；注册 grid_scan、batch/workloads/process/dispatch 共86项通过；OOS/shared 与 F06核心/统计/审计70项通过（包括原生CPU和Paper审计）。首次 OOS 测试迁移出现4项 `KeyError: metrics`，已按当前 runner 的真实嵌套账户结构修复后重跑完整文件通过。金融断言未放宽，未添加 skip 或历史降级，未改 CI 历史矩阵。
 
-安装 wheel 端到端验证进行中。`factorlab-research`、manifest 与 V1/V2 公共入口不变；当前研究不再承诺调用已退出的一次性脚本。R10/R11 报告生成的历史重算指引已注明固定源码提交。
+提交 `2a19b7ddbea009307a6f29226dd3ffef3a0fc5cc` 绑定的 wheel 安装后，经 `factorlab-research plan/local` 执行 gbm/bootstrap/static_grid/grid_scan 四类 CPU 任务全部成功（16.44秒，四个独立 Worker PID，声明产物齐全）。验收环境安装 research、monte-carlo-benchmark、monte-carlo-native extras；此前缺少隔离环境依赖导致的失败记录保留，补齐声明依赖后在新输出目录通过。`factorlab-research`、manifest 与 V1/V2 公共入口不变；当前研究不再承诺调用已退出的一次性脚本。R10/R11 报告生成的历史重算指引已注明固定源码提交。
