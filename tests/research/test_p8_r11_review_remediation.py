@@ -13,6 +13,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -50,6 +51,7 @@ from factorlab.trading.storage import PaperStore
 
 D = Decimal
 REPO_ROOT = Path(__file__).resolve().parents[2]
+EVIDENCE_ROOT = Path(os.environ["FACTORLAB_P8_R11_EVIDENCE"]) if "FACTORLAB_P8_R11_EVIDENCE" in os.environ else REPO_ROOT / "tests" / "fixtures" / "p8_r11"
 
 
 def _make_bars(closes: list[float], volumes: list[float] | None = None, start: str = "2026-11-01T00:00:00+00:00") -> list[dict[str, Any]]:
@@ -173,9 +175,7 @@ def test_p2_1_mc_paired_comparison_all_regimes_and_serialization(tmp_path: Path)
 
 
 def test_p2_1_published_artifacts_have_zero_pseudo_zeros_and_handoff_parity():
-    out_dir = REPO_ROOT / "docs" / "validation" / "p8-r11"
-    if not (out_dir / "summary.json").is_file():
-        pytest.skip("P8-R11 artifacts not present")
+    out_dir = EVIDENCE_ROOT
 
     summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
     handoff = json.loads((out_dir / "s02_handoff.json").read_text(encoding="utf-8"))
@@ -215,9 +215,7 @@ def test_p2_2_ablation_separation_and_unrounded_holm_precision():
     assert adj_raw[0] < adj_rounded_input[0]
 
     # Check published paired_ablations.csv strictly separates fixed-param vs reoptimized pipeline
-    out_dir = REPO_ROOT / "docs" / "validation" / "p8-r11"
-    if not (out_dir / "paired_ablations.csv").is_file():
-        pytest.skip("P8-R11 artifacts not present")
+    out_dir = EVIDENCE_ROOT
     df = pd.read_csv(out_dir / "paired_ablations.csv")
     types = set(df["comparison_type"].unique())
     assert {

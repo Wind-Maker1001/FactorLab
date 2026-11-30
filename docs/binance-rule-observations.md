@@ -81,7 +81,7 @@ GET paths and disabled redirects. Network POST/DELETE/PUT, order placement,
 cancellation, margin-mode changes, transfers and withdrawals are blocked before
 opening a connection.
 
-The bounded 2026-11-12 [dual-environment read-only verification](validation/p7-d01/REPORT.md)
+The bounded 2026-11-12 [dual-environment read-only verification](validation/history/README.md)（原路径：`docs/validation/p7-d01/REPORT.md`）
 confirmed production and official Demo Futures GET access and production Stocks
 rule access. Only capability outcomes and public Demo symbol metadata were retained;
 private account payloads, credentials and signatures were not retained. Successful

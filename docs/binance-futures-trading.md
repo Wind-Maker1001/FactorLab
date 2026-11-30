@@ -109,7 +109,7 @@ connector supplies the endpoint/parameter and model contracts used here.
   supplies mark/notional/liquidation fields. Leverage and margin type are read
   separately from symbolConfig, not invented from the v3 position response.
 
-The [P7-D01 read-only observation](validation/p7-d01/REPORT.md) separately records
+The [P7-D01 read-only observation](validation/history/README.md)（原路径：`docs/validation/p7-d01/REPORT.md`） separately records
 authenticated endpoint access. Reads do not establish account-specific trading
 permission, regional/TradFi eligibility or stock-contract agreement status.
 Personalized leverage brackets were not part of that observation. No agreement,

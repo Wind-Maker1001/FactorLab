@@ -40,7 +40,7 @@ manifest["commit"] = "<full research-wheel commit>"
 (root / "manifest.json").write_text(json.dumps(manifest))
 ```
 
-Use the installed, commit-pinned research wheel as described in [MC-COLAB-03](mc-colab-03.md):
+Use the installed, commit-pinned research wheel as described in [MC-COLAB-03](colab.md):
 
 ```sh
 factorlab-research validate --manifest inputs/manifest.json
@@ -51,3 +51,13 @@ factorlab-research local --manifest inputs/manifest.json --output scan-results
 `dispatch` is the same existing entry when combining supported CPU/GPU/Colab tasks. A frozen-path scan must not be explicitly placed on an accelerator. Input staging, isolated workers, resource budgets, declared outputs and result bundling retain their normal batch semantics.
 
 For historical studies, keep the original data identity, as-of/availability facts and calibration/validation boundaries in the definition. A price array alone is not proof of causal availability. For MC studies, keep model, seed, batch/chunk and path identity: changing any of these can change the random stream even with the same seed. Generate a frozen matrix once before comparing candidates.
+
+
+## Financial result
+
+The frozen MC-GRID-OPT-01 cross-model, multiplicity-corrected rule admitted zero research-profitability candidates; [financial evidence](monte-carlo-financial-evidence.md) preserves its counts, negative outcomes and reproduction configuration.
+
+
+## Source and recovery
+
+Source snapshot `433cd82`; original repository paths: `docs/research/frozen-path-parameter-scans.md`. Original study statuses describe their frozen evidence, not blanket restrictions on later studies. Recover original Markdown and locate original study payloads through [history recovery](../validation/history/README.md) and [INDEX.csv](../validation/history/P13-04-INDEX.csv), filtering by original path; Git originals remain available with `git show 433cd82:<original-path>`. New study outputs belong under `results/`.

@@ -69,3 +69,5 @@ local and outside Git; the review reports retain hashes and concise causes.
 Do not publish raw logs, private archives or the Git history based on software
 test success. Root release approval, historical authenticity review and license
 permissions remain BLOCKED.
+
+Current admission APIs and exit codes are specified in [control mapping](CONTROL_MAPPING.md); historical handoff digests are not self-authorizing pins. Historical source: [archive index](../validation/history/README.md), original `docs/security/REVIEW.md` at `433cd82`.

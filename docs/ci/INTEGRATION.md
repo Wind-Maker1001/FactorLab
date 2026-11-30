@@ -36,7 +36,7 @@ wheel/sdist. Temporary test trees and installed environments are excluded.
 Historical controls require genuine upstream roots, original Git objects and
 published artifacts absent from this independent repository. Copying a YAML
 file or manufacturing evidence cannot repair that condition. See
-`CI_BASELINE_AUDIT.md` and `CI_BASELINE_FAILURE_MATRIX.csv` in this directory.
+the [history archive](../validation/history/README.md) (original `docs/ci/CI_BASELINE_AUDIT.md`, `433cd82`) and `CI_BASELINE_FAILURE_MATRIX.csv` in this directory.
 
 The fixed V1 anchor, validator, pins and historical receipts are unchanged.
 New scope remains unauthorized by V1. Software hashes cannot issue approval.
