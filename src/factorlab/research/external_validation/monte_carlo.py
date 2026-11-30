@@ -564,28 +564,32 @@ def _fast_ridge_residual_forecast(
     mm = np.full(n_days, np.nan, dtype=np.float64)
     mm[1:] = sp[1:] / sp[:-1] - 1.0
 
-    # Rolling 63-day beta to SP500TR
+    # Preserve the centered-window reduction order rather than subtracting
+    # cumulative raw moments, which lose precision for near-constant markets.
+    windows = np.lib.stride_tricks.sliding_window_view
     beta = np.full((n_days, n_assets), np.nan, dtype=np.float64)
-    for t in range(63, n_days):
-        m_win = mm[t - 62 : t + 1]
-        m_var = np.var(m_win, ddof=1)
-        if m_var > 1e-16:
-            mc = m_win - m_win.mean()
-            r_win = rr[t - 62 : t + 1]
-            rc = r_win - r_win.mean(axis=0, keepdims=True)
-            beta[t] = (rc * mc[:, None]).sum(axis=0) / (62.0 * m_var)
+    if n_days > 63:
+        m_win = windows(mm[1:], 63)
+        m_var = np.var(m_win, axis=1, ddof=1)
+        valid = m_var > 1e-16
+        mc = m_win[valid] - m_win[valid].mean(axis=1, keepdims=True)
+        r_win = np.moveaxis(windows(rr[1:], 63, axis=0), -1, 1)[valid]
+        r_win -= r_win.mean(axis=1, keepdims=True)
+        r_win *= mc[:, :, None]
+        beta[np.flatnonzero(valid) + 63] = r_win.sum(axis=1) / (62.0 * m_var[valid, None])
+        del m_win, mc, r_win
 
     label = (fwd - beta * sp_fwd[:, None]) / (risk * math.sqrt(5.0))
 
     # Trend (close/ma28 - 1), relative5 (rolling 5 sum of residual), market21
     ma28 = np.full((n_days, n_assets), np.nan, dtype=np.float64)
-    for t in range(27, n_days):
-        ma28[t] = close[t - 27 : t + 1].mean(axis=0)
+    if n_days >= 28:
+        ma28[27:] = windows(close, 28, axis=0).mean(axis=-1)
     trend = close / ma28 - 1.0
 
     rel5 = np.full((n_days, n_assets), np.nan, dtype=np.float64)
-    for t in range(4, n_days):
-        rel5[t] = residual[t - 4 : t + 1].sum(axis=0)
+    if n_days >= 5:
+        rel5[4:] = windows(residual, 5, axis=0).sum(axis=-1)
 
     mkt21 = np.full(n_days, np.nan, dtype=np.float64)
     mkt21[21:] = sp[21:] / sp[:-21] - 1.0
@@ -653,6 +657,24 @@ def _tilt_fixed_budget_np(w: np.ndarray, score: np.ndarray, fraction: float) -> 
     return out
 
 
+def _row_quantile(values: np.ndarray, q: float) -> np.ndarray:
+    """Linear row quantiles, excluding NaNs and retaining all-missing rows."""
+    ordered = np.sort(values, axis=1)
+    count = np.sum(~np.isnan(ordered), axis=1)
+    rank = np.maximum(count - 1, 0) * q
+    lower = np.floor(rank).astype(np.intp)
+    upper = np.minimum(lower + 1, np.maximum(count - 1, 0))
+    rows = np.arange(len(values))
+    left, right = ordered[rows, lower], ordered[rows, upper]
+    fraction = rank - lower
+    difference = right - left
+    # Match NumPy's linear interpolation arithmetic on either side of 0.5.
+    result = np.where(fraction >= .5,
+                      right - difference * (1 - fraction), left + difference * fraction)
+    result[count == 0] = np.nan
+    return result
+
+
 def _simulate_paired_path_strategies(
     close: np.ndarray,
     opening: np.ndarray,
@@ -698,8 +720,9 @@ def _simulate_paired_path_strategies(
     mvar42 = qqq_r.rolling(42).var().replace(0.0, np.nan)
     cov42 = d_el.rolling(42).cov(qqq_r)
     res42 = (d_el.rolling(42).var() - cov42.pow(2).div(mvar42, axis=0)).clip(lower=0.0).pow(0.5)
-    q75 = res42.quantile(0.75, axis=1)
-    high_el = res42.gt(q75, axis=0).to_numpy(dtype=bool)
+    res42_values = res42.to_numpy(dtype=np.float64)
+    q75 = _row_quantile(res42_values, .75)
+    high_el = res42_values > q75[:, None]
     high = np.zeros((n_days, n_assets), dtype=bool)
     high[:, eligible] = high_el
     cross = close > (ma28 * (1.0 + 0.5 * vol21))

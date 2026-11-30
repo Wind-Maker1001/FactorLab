@@ -1,0 +1,302 @@
+{
+  "tier2": {
+    "before": [
+      {
+        "wall_seconds": 15.45175940000081,
+        "cpu_seconds": 10.140625,
+        "rss_bytes": 163602432,
+        "peak_process_rss_bytes": 167952384,
+        "sampled_family_peak_rss_bytes": 163627008,
+        "host_cpu_percent_range": [
+          37.8,
+          73.7
+        ]
+      },
+      {
+        "wall_seconds": 16.093916499999978,
+        "cpu_seconds": 10.171875,
+        "rss_bytes": 163557376,
+        "peak_process_rss_bytes": 167747584,
+        "sampled_family_peak_rss_bytes": 163581952,
+        "host_cpu_percent_range": [
+          0.0,
+          65.5
+        ]
+      },
+      {
+        "wall_seconds": 15.269754099999773,
+        "cpu_seconds": 10.125,
+        "rss_bytes": 164466688,
+        "peak_process_rss_bytes": 167624704,
+        "sampled_family_peak_rss_bytes": 164491264,
+        "host_cpu_percent_range": [
+          39.0,
+          85.7
+        ]
+      }
+    ],
+    "after": [
+      {
+        "wall_seconds": 10.940630299999611,
+        "cpu_seconds": 5.171875,
+        "rss_bytes": 163201024,
+        "peak_process_rss_bytes": 167006208,
+        "sampled_family_peak_rss_bytes": 165007360,
+        "host_cpu_percent_range": [
+          0.0,
+          64.2
+        ],
+        "financial_results_exact": true
+      },
+      {
+        "wall_seconds": 7.623164000000543,
+        "cpu_seconds": 4.890625,
+        "rss_bytes": 162938880,
+        "peak_process_rss_bytes": 166572032,
+        "sampled_family_peak_rss_bytes": 164745216,
+        "host_cpu_percent_range": [
+          0.0,
+          60.0
+        ],
+        "financial_results_exact": true
+      },
+      {
+        "wall_seconds": 7.4599770000004355,
+        "cpu_seconds": 5.171875,
+        "rss_bytes": 162836480,
+        "peak_process_rss_bytes": 166821888,
+        "sampled_family_peak_rss_bytes": 164642816,
+        "host_cpu_percent_range": [
+          0.0,
+          59.0
+        ],
+        "financial_results_exact": true
+      }
+    ]
+  },
+  "history": {
+    "before": [
+      {
+        "wall_seconds": 20.670558100000562,
+        "cpu_seconds": 12.265625,
+        "rss_bytes": 168132608,
+        "peak_process_rss_bytes": 172675072,
+        "sampled_family_peak_rss_bytes": 171044864,
+        "host_cpu_percent_range": [
+          0.0,
+          56.3
+        ]
+      },
+      {
+        "wall_seconds": 13.89528429999882,
+        "cpu_seconds": 9.9375,
+        "rss_bytes": 168681472,
+        "peak_process_rss_bytes": 172789760,
+        "sampled_family_peak_rss_bytes": 170020864,
+        "host_cpu_percent_range": [
+          0.0,
+          61.7
+        ]
+      },
+      {
+        "wall_seconds": 8.839023499998802,
+        "cpu_seconds": 7.765625,
+        "rss_bytes": 168845312,
+        "peak_process_rss_bytes": 172912640,
+        "sampled_family_peak_rss_bytes": 170192896,
+        "host_cpu_percent_range": [
+          0.0,
+          66.4
+        ]
+      }
+    ],
+    "after": [
+      {
+        "wall_seconds": 12.87171060000037,
+        "cpu_seconds": 8.65625,
+        "rss_bytes": 168681472,
+        "peak_process_rss_bytes": 172568576,
+        "sampled_family_peak_rss_bytes": 169721856,
+        "host_cpu_percent_range": [
+          0.0,
+          60.1
+        ],
+        "financial_results_exact": true
+      },
+      {
+        "wall_seconds": 4.564377100001366,
+        "cpu_seconds": 4.390625,
+        "rss_bytes": 168996864,
+        "peak_process_rss_bytes": 174350336,
+        "sampled_family_peak_rss_bytes": 172982272,
+        "host_cpu_percent_range": [
+          0.0,
+          71.1
+        ],
+        "financial_results_exact": true
+      },
+      {
+        "wall_seconds": 9.31469509999988,
+        "cpu_seconds": 6.8125,
+        "rss_bytes": 167915520,
+        "peak_process_rss_bytes": 172711936,
+        "sampled_family_peak_rss_bytes": 170196992,
+        "host_cpu_percent_range": [
+          0.0,
+          73.6
+        ],
+        "financial_results_exact": true
+      }
+    ]
+  },
+  "p11": {
+    "before": [
+      {
+        "wall_seconds": 0.20354670000051556,
+        "cpu_seconds": 0.203125,
+        "rss_bytes": 164323328,
+        "peak_process_rss_bytes": 165228544,
+        "sampled_family_peak_rss_bytes": 163889152,
+        "host_cpu_percent_range": [
+          0.0,
+          53.0
+        ]
+      },
+      {
+        "wall_seconds": 0.19789350000064587,
+        "cpu_seconds": 0.1875,
+        "rss_bytes": 165265408,
+        "peak_process_rss_bytes": 166035456,
+        "sampled_family_peak_rss_bytes": 164700160,
+        "host_cpu_percent_range": [
+          0.0,
+          52.1
+        ]
+      },
+      {
+        "wall_seconds": 0.21378249999906984,
+        "cpu_seconds": 0.203125,
+        "rss_bytes": 164331520,
+        "peak_process_rss_bytes": 164524032,
+        "sampled_family_peak_rss_bytes": 162856960,
+        "host_cpu_percent_range": [
+          0.0,
+          61.5
+        ]
+      }
+    ],
+    "after": [
+      {
+        "wall_seconds": 0.2097200000007433,
+        "cpu_seconds": 0.21875,
+        "rss_bytes": 163786752,
+        "peak_process_rss_bytes": 164032512,
+        "sampled_family_peak_rss_bytes": 162705408,
+        "host_cpu_percent_range": [
+          0.0,
+          55.1
+        ],
+        "financial_results_exact": true
+      },
+      {
+        "wall_seconds": 0.20774420000088867,
+        "cpu_seconds": 0.203125,
+        "rss_bytes": 164409344,
+        "peak_process_rss_bytes": 164839424,
+        "sampled_family_peak_rss_bytes": 163520512,
+        "host_cpu_percent_range": [
+          0.0,
+          62.8
+        ],
+        "financial_results_exact": true
+      },
+      {
+        "wall_seconds": 0.2281593999996403,
+        "cpu_seconds": 0.203125,
+        "rss_bytes": 163610624,
+        "peak_process_rss_bytes": 164655104,
+        "sampled_family_peak_rss_bytes": 163426304,
+        "host_cpu_percent_range": [
+          48.5,
+          100.0
+        ],
+        "financial_results_exact": true
+      }
+    ]
+  },
+  "grid": {
+    "before": [
+      {
+        "wall_seconds": 0.00202999999964959,
+        "cpu_seconds": 0.0,
+        "rss_bytes": 148406272,
+        "peak_process_rss_bytes": 149123072,
+        "sampled_family_peak_rss_bytes": 148406272,
+        "host_cpu_percent_range": [
+          0,
+          0
+        ]
+      },
+      {
+        "wall_seconds": 0.002090100000714301,
+        "cpu_seconds": 0.0,
+        "rss_bytes": 148312064,
+        "peak_process_rss_bytes": 149131264,
+        "sampled_family_peak_rss_bytes": 148312064,
+        "host_cpu_percent_range": [
+          0,
+          0
+        ]
+      },
+      {
+        "wall_seconds": 0.001972200001546298,
+        "cpu_seconds": 0.0,
+        "rss_bytes": 148291584,
+        "peak_process_rss_bytes": 148762624,
+        "sampled_family_peak_rss_bytes": 148291584,
+        "host_cpu_percent_range": [
+          0,
+          0
+        ]
+      }
+    ],
+    "after": [
+      {
+        "wall_seconds": 0.0040145999992091674,
+        "cpu_seconds": 0.0,
+        "rss_bytes": 147230720,
+        "peak_process_rss_bytes": 147750912,
+        "sampled_family_peak_rss_bytes": 147230720,
+        "host_cpu_percent_range": [
+          0,
+          0
+        ],
+        "financial_results_exact": true
+      },
+      {
+        "wall_seconds": 0.002750400000877562,
+        "cpu_seconds": 0.0,
+        "rss_bytes": 147402752,
+        "peak_process_rss_bytes": 147972096,
+        "sampled_family_peak_rss_bytes": 147402752,
+        "host_cpu_percent_range": [
+          0,
+          0
+        ],
+        "financial_results_exact": true
+      },
+      {
+        "wall_seconds": 0.0019465000004856847,
+        "cpu_seconds": 0.0,
+        "rss_bytes": 147288064,
+        "peak_process_rss_bytes": 147849216,
+        "sampled_family_peak_rss_bytes": 147288064,
+        "host_cpu_percent_range": [
+          0,
+          0
+        ],
+        "financial_results_exact": true
+      }
+    ]
+  }
+}
