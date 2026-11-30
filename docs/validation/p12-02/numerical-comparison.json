@@ -23,5 +23,20 @@
     "storage_modes": ["persisted", "memory"],
     "overlays": ["zero", "positive"]
   },
+  "installed_batch": {
+    "commit": "65ba0ecbf8d098938c99380e053ab180032fa14b",
+    "state": "SUCCEEDED",
+    "tasks": ["historical-replay", "monte-carlo", "parameter-scan"],
+    "history": {
+      "windows": 2,
+      "steps": 24,
+      "start": "2026-07-15T00:00:00+00:00",
+      "end": "2026-07-17T00:00:00+00:00",
+      "bars_sha256": "16aa66258880efdace966880f59691a29cb74f4f87428240a5ef247ad044a2ab",
+      "maximum_absolute_difference": 0
+    },
+    "monte_carlo": {"seed": 1729, "paths": 5, "steps": 12, "batch_size": 2, "arrays_exact": true, "statistics_exact": true},
+    "parameter_scan": {"candidates": 2, "paths": 5, "arrays_exact": true, "statistics_exact": true}
+  },
   "maximum_absolute_numeric_difference": 0
 }

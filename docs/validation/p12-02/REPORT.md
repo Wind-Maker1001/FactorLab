@@ -49,4 +49,7 @@ Python 3.13.9, NumPy 2.3.4, single-threaded BLAS/OMP:
 
 - Scenario golden, registered scan, batch/workload/dispatch, input CLI and MC protocol regressions: **146 passed** (timezone representation warnings from the existing MC datetime conversion).
 - Funding adaptive, R10 review regressions, R09 lifecycle, R11 lifecycle/remediation and parameter-study regressions: **66 passed**.
-- Installed commit-pinned wheel and three-task local batch: pending build/execution.
+- Final CPU-placement/registered-batch regressions: **62 passed**.
+- Installed wheel at commit `65ba0ecbf8d098938c99380e053ab180032fa14b`: all three tasks succeeded through the isolated local batch runner. The environment includes the existing `research`, `monte-carlo-benchmark` and `monte-carlo-native` extras.
+- Certified historical replay: two 24-step windows from 2026-07-15 through 2026-07-17; source bars receipt `16aa66258880efdace966880f59691a29cb74f4f87428240a5ef247ad044a2ab`. Both candidates match existing chronological replay with maximum absolute difference **0**.
+- Installed GBM: seed 1729, five paths, 12 steps, batch two; terminal values, drawdowns and statistics match direct execution exactly. Installed frozen-path scan: two candidates over five paths; candidate/passive-control arrays and summaries match direct execution exactly.
