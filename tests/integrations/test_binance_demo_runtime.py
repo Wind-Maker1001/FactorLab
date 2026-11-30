@@ -139,6 +139,11 @@ def test_demo_smoke_lifecycle_and_reopen(tmp_path, monkeypatch, wired, lose_entr
 
 
 def test_stopped_campaign_cannot_dispatch_with_a_running_capability(tmp_path, monkeypatch, wired):
+    from functools import partial
+    from factorlab.integrations.binance_futures_trading.observability import ObservedClient
+
+    monkeypatch.setattr('factorlab.integrations.binance_futures_trading.demo_session.ObservedClient',
+                        partial(ObservedClient, clock=lambda: MS / 1000, monotonic=lambda: 0.0))
     original = NetworkFixture.__call__
 
     def market(self, request, timeout):
