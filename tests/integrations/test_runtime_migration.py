@@ -518,9 +518,15 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
         assert receipt['kind'] == 'P11_04_RUNTIME_STABILITY_TRANSITION'
         with pytest.raises(ValueError, match='sources'):
             require_compatible(baseline, qualified, manifest)
-        with pytest.raises(ValueError, match='unsupported exact source pair'):
+        assert probes[-1][1] - baseline_closure - {'factorlab._filesystem'}
+        with pytest.raises(ValueError, match='^unsupported compute closure transition$'):
             stability.qualify(baseline, replacement, manifest, baseline_closure,
                               probes[-1][1], transition, runtime_stability=True)
+        # Isolate source qualification from the earlier closure rejection: the
+        # historical compute allowance must not authorize new financial semantics.
+        with pytest.raises(ValueError, match=r'^unsupported exact source pair: factorlab\.'):
+            stability.qualify(baseline, replacement, manifest, baseline_closure,
+                              qualified_closure, transition, runtime_stability=True)
         with pytest.raises(ValueError, match='sources'):
             require_compatible(baseline, replacement, manifest)
     for baseline in (previous, production):
