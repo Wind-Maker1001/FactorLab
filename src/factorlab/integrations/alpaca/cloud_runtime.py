@@ -445,7 +445,7 @@ class Supervisor:
                     while not supervisor.stop.is_set():
                         supervisor.poll()
                         try:
-                            return socket.recv(timeout=min(timeout, supervisor.interval))
+                            return socket.recv(timeout=min(timeout, supervisor.interval, 1))
                         except TimeoutError:
                             continue
                     raise InterruptedError('service stopping')

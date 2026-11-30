@@ -1,0 +1,25 @@
+{
+  "scope": "Isolated identical civil-date calendar membership workload; not production strategy latency",
+  "lookups_per_run": 6980,
+  "repetitions": 3,
+  "results": [
+    {
+      "variant": "before",
+      "seconds": [
+        2.2874122000066563,
+        2.271177400019951,
+        2.2693464000476524
+      ],
+      "median_seconds": 2.271177400019951
+    },
+    {
+      "variant": "after",
+      "seconds": [
+        0.18225559999700636,
+        0.17994429997634143,
+        0.18182629998773336
+      ],
+      "median_seconds": 0.18182629998773336
+    }
+  ]
+}

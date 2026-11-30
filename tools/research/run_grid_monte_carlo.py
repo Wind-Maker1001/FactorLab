@@ -15,22 +15,34 @@ from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 
 
+def add_input_arguments(parser):
+    for name in ('snapshot', 'as-of', 'start', 'output'):
+        parser.add_argument('--' + name, required=True)
+
+
+def add_path_arguments(parser):
+    for name, default in (('paths', 16), ('steps', 168), ('batch-size', 8), ('seed', 710)):
+        parser.add_argument('--' + name, type=int, default=default)
+
+
+def load_grid_inputs(snapshot, as_of, *, root=None,
+                     baseline_config='configs/grid_paper_nvda_hourly.json',
+                     baseline_rules='configs/grid_paper_nvda_rules.json', mode='geometric'):
+    root = Path(__file__).resolve().parents[2] if root is None else root
+    config = replace(GridConfig(**json.loads((root / baseline_config).read_text())), mode=mode)
+    rules = GridRules(**{k: D(v) for k, v in json.loads((root / baseline_rules).read_text()).items()})
+    inputs, receipt = historical_input(snapshot, as_of, config.initial_price)
+    return config, rules, inputs, receipt
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--snapshot', required=True)
-    parser.add_argument('--as-of', required=True)
-    parser.add_argument('--start', required=True)
-    parser.add_argument('--output', required=True)
-    parser.add_argument('--paths', type=int, default=16)
-    parser.add_argument('--steps', type=int, default=168)
-    parser.add_argument('--batch-size', type=int, default=8)
-    parser.add_argument('--seed', type=int, default=710)
+    add_input_arguments(parser)
+    add_path_arguments(parser)
     parser.add_argument('--device', choices=['cpu', 'gpu'], default='cpu')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    config = replace(GridConfig(**json.loads((root/'configs/grid_paper_nvda_hourly.json').read_text())), mode='geometric')
-    rules = GridRules(**{k: D(v) for k, v in json.loads((root/'configs/grid_paper_nvda_rules.json').read_text()).items()})
-    inputs, receipt = historical_input(args.snapshot, args.as_of, config.initial_price)
+    config, rules, inputs, receipt = load_grid_inputs(args.snapshot, args.as_of, root=root)
     if pd.Timestamp(args.start) <= pd.Timestamp(args.as_of):
         raise ValueError('scenario start must follow input as_of')
     code = capture_provenance(root)['code']

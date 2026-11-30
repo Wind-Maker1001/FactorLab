@@ -450,6 +450,8 @@ class FactorLabIndependentBacktester:
     ) -> IndependentReplayResult:
         """Execute a complete causal daily backtest in FactorLab's independent accounting engine."""
         full_index = market.close.index
+        close_prices = market.close.loc[:, list(self.tickers)]
+        volumes = market.volume.loc[:, list(self.tickers)]
         sessions = full_index[(full_index >= pd.Timestamp(start)) & (full_index <= pd.Timestamp(end))]
         if len(sessions) == 0:
             raise ValueError(f"Empty trading calendar for {window_name} [{start}, {end}]")
@@ -482,10 +484,10 @@ class FactorLabIndependentBacktester:
 
             # 1. Generate weekly decision at first session of each ISO week (strictly using previous close)
             if week != last_week:
-                prices = market.close.loc[previous, list(self.tickers)]
-                volumes = market.volume.loc[previous, list(self.tickers)]
+                prices = close_prices.iloc[i_full - 1]
+                previous_volumes = volumes.iloc[i_full - 1]
                 valid = np.isfinite(prices) & prices.gt(0.0)
-                tradable = valid & np.isfinite(volumes) & volumes.ge(0.0)
+                tradable = valid & np.isfinite(previous_volumes) & previous_volumes.ge(0.0)
                 invalid_held = held.ne(0.0) & ~tradable
                 if invalid_held.any():
                     raise ValueError(f"Missing valid prior quote for held symbols: {list(held.index[invalid_held])}")
@@ -510,7 +512,7 @@ class FactorLabIndependentBacktester:
                         amount = float(change * prev_nav / prices[sym])
                     else:
                         continue
-                    size = min(abs(amount), self.volume_cap_ratio * float(volumes[sym]))
+                    size = min(abs(amount), self.volume_cap_ratio * float(previous_volumes[sym]))
                     if size <= 1e-8:
                         continue
                     side = "sell" if amount < 0 else "buy"
@@ -588,7 +590,7 @@ class FactorLabIndependentBacktester:
                     )
 
             # 3. End-of-day mark-to-market valuation
-            close_row = market.close.loc[day, list(self.tickers)]
+            close_row = close_prices.iloc[i_full]
             if (held.abs().gt(1e-8) & close_row.isna()).any():
                 raise ValueError(f"Held symbol lacks valid close mark on {day}")
             mark_close = (
@@ -596,16 +598,18 @@ class FactorLabIndependentBacktester:
                 if self.open_price_mode == "qlib_float32"
                 else close_row
             )
-            marks = (held * mark_close).fillna(0.0)
-            equity_val = float(marks.sum())
+            raw_marks = (held * close_row).fillna(0.0)
+            marks = (held * mark_close).fillna(0.0) if self.open_price_mode == "qlib_float32" else raw_marks
+            raw_value = float(raw_marks.sum())
+            equity_val = float(marks.sum()) if self.open_price_mode == "qlib_float32" else raw_value
             nav = float(cash + equity_val)
             nav_list.append(nav)
             cash_list.append(float(cash))
-            val_list.append(float((held * close_row).fillna(0.0).sum()))
+            val_list.append(raw_value)
             fee_list.append(float(day_fee))
             qqq_list.append(float(close_row["QQQ"]))
             etf_equiv_list.append(
-                float(((held * close_row).fillna(0.0)["QQQ"] + 3.0 * (held * close_row).fillna(0.0)["TQQQ"]) / nav)
+                float((raw_marks["QQQ"] + 3.0 * raw_marks["TQQQ"]) / nav)
                 if nav > 0
                 else 0.0
             )

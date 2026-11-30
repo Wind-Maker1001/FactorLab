@@ -8,13 +8,16 @@ from time import perf_counter
 
 import numpy as np
 
-from factorlab.experiments.grid_monte_carlo import historical_input, _peak_rss_bytes
-from factorlab.experiments.grid_paper import D
+from factorlab.experiments.grid_monte_carlo import _peak_rss_bytes
 from factorlab.experiments.mc_grid_tail_convergence import account_metrics, batches, grouped_statistics, write
 from factorlab.experiments.mc_regime_jump import scenario_models
-from factorlab.strategies.grid import GridConfig
-from factorlab.strategies.grid_execution import GridRules
 from factorlab.trading.storage import PaperStore
+
+
+if __package__:
+    from .run_mc_grid_tail_convergence import definition_grid, frozen_inputs
+else:
+    from run_mc_grid_tail_convergence import definition_grid, frozen_inputs
 
 
 def main():
@@ -25,13 +28,9 @@ def main():
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=False)
     definition = json.loads(Path('configs/mc05_f01_grid_tail.json').read_text())
-    config = GridConfig(**definition['grid'])
-    rules = GridRules(**{k: D(v) for k, v in definition['rules'].items()})
+    config, rules = definition_grid(definition)
     started = perf_counter()
-    inputs, receipt = historical_input(args.snapshot, definition['as_of'], config.initial_price)
-    for field in ('data_version', 'bars_sha256'):
-        if receipt[field] != definition['dataset'][field]:
-            raise ValueError(f'frozen input identity differs: {field}')
+    inputs, receipt = frozen_inputs(args.snapshot, definition, config)
     models, rejection = scenario_models(inputs, receipt, threshold_as_of=definition['threshold_as_of'])
     order = ['jump_down', 'regime_historical', 'moving_block_bootstrap']
     planning, accounts, calibrations = {}, [], {}

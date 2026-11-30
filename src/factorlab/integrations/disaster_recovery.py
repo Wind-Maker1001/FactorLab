@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import subprocess
 import tempfile
 from time import monotonic, process_time
 
@@ -326,6 +327,9 @@ def main(argv=None):
         result.update(command_elapsed_seconds=monotonic() - timer, cpu_seconds=process_time() - cpu)
         print(json.dumps(result, default=str, sort_keys=True))
         return 1 if args.command == 'take-over' and not result['published_for_execution'] else 0
+    except subprocess.CalledProcessError as error:
+        diagnostic = (error.stderr or '')[-8192:]
+        parser.exit(1, f'Backup subprocess exited {error.returncode}: {diagnostic}\n')
     except (OSError, ValueError, KeyError, SafetyBlocked) as error:
         parser.exit(1, f'{type(error).__name__}: {error}\n')
 

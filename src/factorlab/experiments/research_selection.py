@@ -79,6 +79,14 @@ def _positive(value, name, *, integer=False):
 
 def _memory(task):
     p = task["parameters"]
+    if task['entry'] == 'grid_scan':
+        paths, steps = p['paths'], p['steps']
+        batch = min(paths, p['batch_size'])
+        results = paths * 12 * 8 * (3 * p['configurations'] + 1)
+        workspace = batch * (steps + 1) * 8 * 128
+        host = 256 * _MIB + results * 3 + workspace
+        return host, 0, dict(batch_size=batch, result_bytes=results,
+            workspace_bytes=workspace, memory_basis='sequential candidates; full traces, matched controls and exact summaries')
     if task['entry'] == 'multi_mechanism':
         rows = p.get('history_rows', 26304)
         assets = p.get('assets', 4)
@@ -168,11 +176,11 @@ def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -
     choice = task["device"]
     if choice not in ("cpu", "local_gpu", "colab", "auto"):
         raise ValueError("device must be cpu, local_gpu, colab or auto")
-    if task["entry"] not in ("gbm", "bootstrap", "static_grid", "benchmark", "multi_mechanism"):
+    if task["entry"] not in ("gbm", "bootstrap", "static_grid", "grid_scan", "benchmark", "multi_mechanism"):
         raise ValueError("unsupported task entry")
-    if task['entry'] == 'multi_mechanism' and choice in {'local_gpu', 'colab'}:
-        raise ValueError('PaperBroker historical execution is CPU-only; use registered MC tasks for accelerators')
-    if task['entry'] == 'multi_mechanism':
+    if task['entry'] in {'multi_mechanism', 'grid_scan'} and choice in {'local_gpu', 'colab'}:
+        raise ValueError('PaperBroker history and frozen-path parameter scans are CPU-only; use registered MC tasks for accelerators')
+    if task['entry'] in {'multi_mechanism', 'grid_scan'}:
         cloud = None
     budget = _positive(task["memory_budget_mb"], "memory_budget_mb", integer=True) * _MIB
     timeout = _positive(task["timeout_seconds"], "timeout_seconds")

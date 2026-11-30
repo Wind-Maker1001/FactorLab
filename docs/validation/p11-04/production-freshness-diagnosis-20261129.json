@@ -1,0 +1,25 @@
+{
+  "observed_at_unix": 1795972206.9620388,
+  "pid": 1891407,
+  "raw_heartbeat_at_unix": 1795972198.7208786,
+  "heartbeat_elapsed_seconds": 8.241160154342651,
+  "raw_status": "RUNNING",
+  "raw_desired": "RUNNING",
+  "raw_account_recovered": true,
+  "raw_account_age_seconds": 0.8414876109454781,
+  "raw_market_batch_age_seconds": 2.425421953201294,
+  "evaluated_account_age_seconds": 9.08264776528813,
+  "evaluated_market_age_seconds": 10.666582107543945,
+  "execute_evidence_age_limit_seconds": 5,
+  "recovery_state": "RECOVERED",
+  "consecutive_failures": 0,
+  "last_recovered_at": "2026-11-29T16:42:32.493926+00:00",
+  "health_timer": {
+    "on_boot_seconds": 120,
+    "on_unit_active_seconds": 60,
+    "accuracy_seconds": 5,
+    "last_trigger_utc": "2026-11-29T17:09:50Z"
+  },
+  "interpretation": "This sample had fresh account and market evidence at publication, but both exceeded the unchanged execution freshness gate at read time. Evaluated account_recovered=false here does not establish an active account-recovery failure. A single read does not establish publication cadence or attribute its delay.",
+  "follow_up": "Attribute elapsed publication age using existing execution-loop timing evidence; preserve the five-second freshness gate."
+}

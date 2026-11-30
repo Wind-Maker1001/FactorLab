@@ -1,0 +1,73 @@
+         340686 function calls (339213 primitive calls) in 0.335 seconds
+
+   Ordered by: cumulative time
+   List reduced from 738 to 65 due to restriction <65>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.358    0.358 benchmark_p12_03.py:118(<lambda>)
+        1    0.024    0.024    0.358    0.358 multi_mechanism_execution.py:33(replay)
+      960    0.026    0.000    0.240    0.000 multi_mechanism_execution.py:160(execute)
+     1876    0.007    0.000    0.150    0.000 paper.py:110(apply)
+     2300    0.067    0.000    0.128    0.000 paper.py:248(read_account)
+      938    0.003    0.000    0.088    0.000 paper.py:188(submit_order)
+      938    0.002    0.000    0.087    0.000 paper.py:196(fill)
+     3238    0.036    0.000    0.036    0.000 paper.py:275(<genexpr>)
+     1876    0.008    0.000    0.025    0.000 state.py:17(advance)
+     4564    0.004    0.000    0.023    0.000 dataclasses.py:1580(replace)
+     2231    0.002    0.000    0.020    0.000 base.py:5385(__getitem__)
+     4080    0.005    0.000    0.018    0.000 {built-in method builtins.sum}
+     2223    0.003    0.000    0.017    0.000 datetimelike.py:390(__getitem__)
+     4564    0.010    0.000    0.017    0.000 dataclasses.py:1599(_replace)
+     1876    0.003    0.000    0.016    0.000 paper.py:105(_event)
+     2223    0.002    0.000    0.015    0.000 _mixins.py:278(__getitem__)
+     2222    0.006    0.000    0.013    0.000 datetimes.py:547(_box_func)
+    11315    0.010    0.000    0.010    0.000 multi_mechanism_execution.py:21(_d)
+     7032    0.006    0.000    0.010    0.000 contracts.py:62(utc)
+      216    0.001    0.000    0.010    0.000 series.py:392(__init__)
+      203    0.000    0.000    0.010    0.000 frame.py:1514(iterrows)
+     1428    0.002    0.000    0.010    0.000 paper.py:91(set_quote)
+     1876    0.003    0.000    0.009    0.000 contracts.py:115(__post_init__)
+      938    0.005    0.000    0.007    0.000 paper.py:158(_account_fill)
+     8934    0.005    0.000    0.007    0.000 contracts.py:44(decimal_value)
+        8    0.000    0.000    0.007    0.001 multi_mechanism_execution.py:25(_frame)
+       10    0.000    0.000    0.006    0.001 datetimes.py:678(to_datetime)
+        8    0.000    0.000    0.005    0.001 datetimes.py:211(_maybe_cache)
+32149/32139    0.004    0.000    0.005    0.000 {built-in method builtins.isinstance}
+     2300    0.001    0.000    0.005    0.000 contracts.py:230(__post_init__)
+     5032    0.004    0.000    0.004    0.000 multi_mechanism_execution.py:399(<genexpr>)
+     2225    0.004    0.000    0.004    0.000 {method 'view' of 'numpy.generic' objects}
+    29059    0.004    0.000    0.004    0.000 {built-in method builtins.abs}
+        4    0.000    0.000    0.004    0.001 frame.py:698(__init__)
+     1428    0.001    0.000    0.004    0.000 paper.py:39(__post_init__)
+     5032    0.003    0.000    0.004    0.000 multi_mechanism_execution.py:397(<genexpr>)
+        8    0.000    0.000    0.004    0.000 datetimes.py:151(should_cache)
+      931    0.004    0.000    0.004    0.000 datetimes.py:647(__iter__)
+     4600    0.002    0.000    0.003    0.000 paper.py:273(<genexpr>)
+      938    0.002    0.000    0.003    0.000 contracts.py:80(__post_init__)
+     7032    0.003    0.000    0.003    0.000 {method 'utcoffset' of 'datetime.datetime' objects}
+17157/17149    0.003    0.000    0.003    0.000 {built-in method builtins.getattr}
+     1884    0.001    0.000    0.003    0.000 {built-in method builtins.any}
+       11    0.000    0.000    0.003    0.000 frame.py:4073(__getitem__)
+        2    0.000    0.000    0.003    0.002 construction.py:506(nested_data_to_arrays)
+        2    0.000    0.000    0.003    0.001 construction.py:793(to_arrays)
+      625    0.001    0.000    0.003    0.000 multi_mechanism_execution.py:157(equity)
+      254    0.001    0.000    0.003    0.000 construction.py:517(sanitize_array)
+     2447    0.001    0.000    0.003    0.000 datetimes.py:578(tz)
+      202    0.000    0.000    0.003    0.000 base.py:1342(searchsorted)
+     5032    0.002    0.000    0.002    0.000 multi_mechanism_execution.py:398(<genexpr>)
+      202    0.000    0.000    0.002    0.000 _mixins.py:240(searchsorted)
+     4564    0.002    0.000    0.002    0.000 dataclasses.py:1326(_is_dataclass_instance)
+    12522    0.002    0.000    0.002    0.000 {method 'values' of 'dict' objects}
+     4604    0.002    0.000    0.002    0.000 {built-in method builtins.sorted}
+     2814    0.002    0.000    0.002    0.000 <string>:2(__init__)
+     3752    0.001    0.000    0.002    0.000 paper.py:133(<genexpr>)
+     3623    0.001    0.000    0.002    0.000 enum.py:199(__get__)
+        7    0.000    0.000    0.002    0.000 base.py:6198(_get_indexer_strict)
+7798/6490    0.001    0.000    0.002    0.000 {built-in method builtins.len}
+      253    0.000    0.000    0.002    0.000 generic.py:6323(__setattr__)
+      216    0.000    0.000    0.002    0.000 managers.py:1882(from_array)
+     2880    0.002    0.000    0.002    0.000 {method 'to_integral_value' of 'decimal.Decimal' objects}
+        2    0.001    0.000    0.002    0.001 construction.py:891(_list_of_dict_to_arrays)
+      202    0.000    0.000    0.001    0.000 datetimelike.py:733(_validate_setitem_value)
+
+

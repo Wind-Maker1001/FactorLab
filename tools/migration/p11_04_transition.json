@@ -1,0 +1,39 @@
+{
+  "qualification": {
+    "previous_revision": "89f2f67756cf02f0f5ed36242ced820d4ff9eac3",
+    "policy": "Exact calendar/input, worker lifecycle/resource receipts, bounded filesystem writer and V2 health endpoints; unchanged packages, dependencies and interpreter. The only permitted compute-closure addition is factorlab._filesystem; removed or other new imports are rejected. Freshness, recovery and dispatch gates remain enforced.",
+    "evidence": [
+      "docs/validation/p11-04/REPORT.md"
+    ]
+  },
+  "source_pairs": {
+    "factorlab.cross_market.calendar": {
+      "previous": "cf297b3171e50c13b40b6adfa6b0d88116eedcc53fb6160c6f30616cc280ecf5",
+      "replacement": "055a68fb778c5bc5779ef9c6c4198b26c76a9d0e44d28ac18db1f75eec7e9e5d"
+    },
+    "factorlab.integrations.alpaca.market_data.inputs": {
+      "previous": "ce3c5b2a1fa434f2c5232e8471142d90b1d2ea0659fddad8140ac273ace0ff18",
+      "replacement": "e7e86b9973cac7b6a2285c36b93aad59201bb0a721f0fe4b0e498b4c0d85d6af"
+    },
+    "factorlab.strategies.loader": {
+      "previous": "2ab06664bb6c518cdd6ab076edba0f7164b1f6adb82cdad53bdfc4a3e7885cd2",
+      "replacement": "fec6386a500498d691acb548a01204aa42b9adc9f13e001be3a8c34cb3d19df8"
+    },
+    "factorlab.strategies.worker": {
+      "previous": "cec2024580f36db97c8fc729a288ade71d88f19f453ad8d19079c390cdc64b2d",
+      "replacement": "bf4186b2e76aec5b9dfd5d0fb10e283f05e10642eb2f68843d043a2c6f781b62"
+    },
+    "factorlab._filesystem": {
+      "previous": "9e8bb5f1b3c7f70ad750ecb419476d3333630b1886a7811c6c3e22d6bb5f7895",
+      "replacement": "8e08ef29a7a59c57968acac0fd1a397431b2ef51f9485152cf971115d05a8901"
+    },
+    "factorlab.integrations.binance_futures_trading.demo_cloud_monitor": {
+      "previous": "ca1fd6fbbc2247acff31793067afe9b78d0a50d013193eb853ad895ba6ad748f",
+      "replacement": "811e18ffa86ddb6dc637b7c74cffcbe58ca305783709eeafb2a2d045245d0d62"
+    },
+    "factorlab.integrations.binance_futures_trading.demo_cloud_runtime": {
+      "previous": "144d481e178bfaea8c6702dfd730ad3147f330be3cc400606109d3bb8459bb6b",
+      "replacement": "f3146d1f1f048b1a543a277c4b56c24ba534498c4c32c29557343dd05e466d5c"
+    }
+  }
+}

@@ -4,13 +4,14 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 
-ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'benchmark', 'multi_mechanism')
+ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism')
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
     'gbm': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'static_grid': {'paths', 'batch_size', 'seed'},
+    'grid_scan': {'batch_size'},
     'benchmark': {'benchmark', 'first_seed_only', 'statistics', 'workers'},
     'multi_mechanism': {'stage', 'workers'},
 }
@@ -73,6 +74,8 @@ def validate_manifest(manifest, root=None):
         ids.add(name.casefold())
         if task['entry'] not in ENTRIES or task['device'] not in DEVICES:
             raise ValueError('Unregistered research entry or placement')
+        if task['entry'] == 'grid_scan' and task['device'] not in {'cpu', 'auto'}:
+            raise ValueError('Frozen-path parameter scans are CPU-only')
         if task['device'] == 'colab' and budget <= 0:
             raise ValueError('Colab requires a positive CU budget')
         positive(task['memory_budget_mb'], 'host memory budget', True)
@@ -102,10 +105,10 @@ def validate_manifest(manifest, root=None):
         inputs = task['inputs']
         if not isinstance(inputs, dict):
             raise ValueError('Inputs must be a named mapping')
-        expected = ({'definition', 'data'} if task['entry'] == 'multi_mechanism'
+        expected = ({'definition', 'data'} if task['entry'] in {'multi_mechanism', 'grid_scan'}
                     else {'definition'} if task['entry'] == 'static_grid'
                     else ({'returns'} if task['entry'] == 'bootstrap' else set()))
-        if set(inputs) - expected or (task['entry'] in {'static_grid', 'multi_mechanism'} and set(inputs) != expected):
+        if set(inputs) - expected or (task['entry'] in {'static_grid', 'multi_mechanism', 'grid_scan'} and set(inputs) != expected):
             raise ValueError('Unexpected or missing registered input')
         for value in inputs.values():
             relative_path(value)

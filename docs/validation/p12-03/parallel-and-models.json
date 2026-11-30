@@ -1,0 +1,290 @@
+{
+  "spawn-1": {
+    "workload": "tier2",
+    "package": "T:\\FactorLab_Audit_Temp\\p10-04\\packages\\v179_v182\\Qlib_v182_v179",
+    "seed": 1729,
+    "baseline_ref": null,
+    "workers": 1,
+    "paths": 64,
+    "preparation_seconds": 0.45347819999915373,
+    "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "cpu_count": 28,
+    "memory": {
+      "total": 68523327488,
+      "available": 34175410176,
+      "percent": 50.1,
+      "used": 34347917312,
+      "free": 34175410176
+    },
+    "profiled": false,
+    "runs": [
+      {
+        "wall_seconds": 9.914131999999881,
+        "cpu_seconds": 2.03125,
+        "rss_bytes": 163729408,
+        "peak_process_rss_bytes": 166518784,
+        "sampled_family_peak_rss_bytes": 314281984,
+        "host_cpu_percent_range": [
+          0.0,
+          57.0
+        ]
+      },
+      {
+        "wall_seconds": 9.243654399999286,
+        "cpu_seconds": 1.796875,
+        "rss_bytes": 163745792,
+        "peak_process_rss_bytes": 166518784,
+        "sampled_family_peak_rss_bytes": 314761216,
+        "host_cpu_percent_range": [
+          0.0,
+          58.1
+        ]
+      },
+      {
+        "wall_seconds": 9.88655479999943,
+        "cpu_seconds": 1.1875,
+        "rss_bytes": 163786752,
+        "peak_process_rss_bytes": 166518784,
+        "sampled_family_peak_rss_bytes": 313331712,
+        "host_cpu_percent_range": [
+          40.9,
+          66.1
+        ]
+      }
+    ]
+  },
+  "spawn-2": {
+    "workload": "tier2",
+    "package": "T:\\FactorLab_Audit_Temp\\p10-04\\packages\\v179_v182\\Qlib_v182_v179",
+    "seed": 1729,
+    "baseline_ref": null,
+    "workers": 2,
+    "paths": 64,
+    "preparation_seconds": 0.35539109999990615,
+    "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "cpu_count": 28,
+    "memory": {
+      "total": 68523327488,
+      "available": 34082340864,
+      "percent": 50.3,
+      "used": 34440986624,
+      "free": 34082340864
+    },
+    "profiled": false,
+    "runs": [
+      {
+        "wall_seconds": 8.140717700000096,
+        "cpu_seconds": 1.640625,
+        "rss_bytes": 164147200,
+        "peak_process_rss_bytes": 166666240,
+        "sampled_family_peak_rss_bytes": 459538432,
+        "host_cpu_percent_range": [
+          41.4,
+          100.0
+        ]
+      },
+      {
+        "wall_seconds": 6.544905700000527,
+        "cpu_seconds": 1.34375,
+        "rss_bytes": 164163584,
+        "peak_process_rss_bytes": 166666240,
+        "sampled_family_peak_rss_bytes": 461500416,
+        "host_cpu_percent_range": [
+          42.6,
+          80.0
+        ]
+      },
+      {
+        "wall_seconds": 7.7377637999998115,
+        "cpu_seconds": 0.75,
+        "rss_bytes": 164167680,
+        "peak_process_rss_bytes": 166666240,
+        "sampled_family_peak_rss_bytes": 458534912,
+        "host_cpu_percent_range": [
+          41.9,
+          66.1
+        ]
+      }
+    ]
+  },
+  "spawn-4": {
+    "workload": "tier2",
+    "package": "T:\\FactorLab_Audit_Temp\\p10-04\\packages\\v179_v182\\Qlib_v182_v179",
+    "seed": 1729,
+    "baseline_ref": null,
+    "workers": 4,
+    "paths": 64,
+    "preparation_seconds": 0.4382415000000037,
+    "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "cpu_count": 28,
+    "memory": {
+      "total": 68523327488,
+      "available": 34007126016,
+      "percent": 50.4,
+      "used": 34516201472,
+      "free": 34007126016
+    },
+    "profiled": false,
+    "runs": [
+      {
+        "wall_seconds": 8.220896199998606,
+        "cpu_seconds": 0.703125,
+        "rss_bytes": 163905536,
+        "peak_process_rss_bytes": 166674432,
+        "sampled_family_peak_rss_bytes": 748630016,
+        "host_cpu_percent_range": [
+          42.2,
+          56.9
+        ]
+      },
+      {
+        "wall_seconds": 8.431957700000567,
+        "cpu_seconds": 1.734375,
+        "rss_bytes": 163921920,
+        "peak_process_rss_bytes": 166674432,
+        "sampled_family_peak_rss_bytes": 751857664,
+        "host_cpu_percent_range": [
+          25.0,
+          59.6
+        ]
+      },
+      {
+        "wall_seconds": 8.821359099998517,
+        "cpu_seconds": 1.796875,
+        "rss_bytes": 163930112,
+        "peak_process_rss_bytes": 166674432,
+        "sampled_family_peak_rss_bytes": 751915008,
+        "host_cpu_percent_range": [
+          0.0,
+          57.1
+        ]
+      }
+    ]
+  },
+  "model-corr_gbm-after": {
+    "workload": "tier2",
+    "package": "T:\\FactorLab_Audit_Temp\\p10-04\\packages\\v179_v182\\Qlib_v182_v179",
+    "seed": 1729,
+    "baseline_ref": null,
+    "workers": 0,
+    "model": "corr_gbm",
+    "include_sndk": true,
+    "sample_interval_seconds": 0.05,
+    "paths": 8,
+    "preparation_seconds": 0.12991359999978158,
+    "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "cpu_count": 28,
+    "memory": {
+      "total": 68523327488,
+      "available": 34633175040,
+      "percent": 49.5,
+      "used": 33890152448,
+      "free": 34633175040
+    },
+    "profiled": false,
+    "runs": [
+      {
+        "wall_seconds": 0.2791152999998303,
+        "cpu_seconds": 0.265625,
+        "rss_bytes": 160923648,
+        "peak_process_rss_bytes": 163704832,
+        "sampled_family_peak_rss_bytes": 160948224,
+        "host_cpu_percent_range": [
+          0.0,
+          55.7
+        ],
+        "financial_results_exact": true
+      }
+    ]
+  },
+  "model-student_t_garch-after": {
+    "workload": "tier2",
+    "package": "T:\\FactorLab_Audit_Temp\\p10-04\\packages\\v179_v182\\Qlib_v182_v179",
+    "seed": 1729,
+    "baseline_ref": null,
+    "workers": 0,
+    "model": "student_t_garch",
+    "include_sndk": true,
+    "sample_interval_seconds": 0.05,
+    "paths": 8,
+    "preparation_seconds": 0.10792880000008154,
+    "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "cpu_count": 28,
+    "memory": {
+      "total": 68523327488,
+      "available": 34630930432,
+      "percent": 49.5,
+      "used": 33892397056,
+      "free": 34630930432
+    },
+    "profiled": false,
+    "runs": [
+      {
+        "wall_seconds": 0.3265244000012899,
+        "cpu_seconds": 0.3125,
+        "rss_bytes": 161067008,
+        "peak_process_rss_bytes": 163766272,
+        "sampled_family_peak_rss_bytes": 161087488,
+        "host_cpu_percent_range": [
+          0.0,
+          62.5
+        ],
+        "financial_results_exact": true
+      }
+    ]
+  },
+  "model-regime_cond_bootstrap-after": {
+    "workload": "tier2",
+    "package": "T:\\FactorLab_Audit_Temp\\p10-04\\packages\\v179_v182\\Qlib_v182_v179",
+    "seed": 1729,
+    "baseline_ref": null,
+    "workers": 0,
+    "model": "regime_cond_bootstrap",
+    "include_sndk": true,
+    "sample_interval_seconds": 0.05,
+    "paths": 8,
+    "preparation_seconds": 0.11479210000106832,
+    "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3",
+    "cpu_count": 28,
+    "memory": {
+      "total": 68523327488,
+      "available": 34946191360,
+      "percent": 49.0,
+      "used": 33577136128,
+      "free": 34946191360
+    },
+    "profiled": false,
+    "runs": [
+      {
+        "wall_seconds": 0.2483922999999777,
+        "cpu_seconds": 0.234375,
+        "rss_bytes": 160555008,
+        "peak_process_rss_bytes": 163446784,
+        "sampled_family_peak_rss_bytes": 160579584,
+        "host_cpu_percent_range": [
+          0.0,
+          56.2
+        ],
+        "financial_results_exact": true
+      }
+    ]
+  }
+}

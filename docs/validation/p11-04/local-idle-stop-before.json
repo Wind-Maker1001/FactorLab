@@ -1,0 +1,11 @@
+{
+  "scope": "Isolated real Supervisor receive wrapper with a blocking offline transport; not production shutdown",
+  "stop_to_receive_exit_seconds": 15.000690000015311,
+  "underlying_recv_timeouts": [
+    20,
+    20,
+    15
+  ],
+  "polling_stubbed": true,
+  "account_recovery_measured": false
+}

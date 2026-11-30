@@ -452,6 +452,17 @@ def evaluate_health(root, *, max_age=90, unit=None, allow_missing=False):
     grid = payload.get('grid')
     campaign = payload.get('campaign') or {}
     unknown_count = payload.get('unknown_count')
+    release = payload.get('strategy_release') or {}
+    instances = release.get('instance_runtime')
+    if release.get('active_protocol') == 'V2_INSTANCES_ONLY':
+        strategy_healthy = (isinstance(instances, dict) and bool(instances)
+            and all(isinstance(value, dict) and value.get('state') == 'RUNNING'
+                    for value in instances.values())
+            and isinstance(grid, dict) and grid.get('state') == 'DISABLED'
+            and grid.get('effective') == 'RUNNING' and bool(grid.get('running')))
+    else:
+        strategy_healthy = (isinstance(grid, dict) and grid.get('state') == 'RUNNING'
+                            and bool(grid.get('running')))
     execute_healthy = (
         alive
         and payload['mode'] == 'EXECUTE'
@@ -463,9 +474,7 @@ def evaluate_health(root, *, max_age=90, unit=None, allow_missing=False):
         and unknown_count == 0
         and bool(campaign.get('enabled'))
         and _has_global_execute_budget(payload.get('global_budget'))
-        and isinstance(grid, dict)
-        and grid.get('state') == 'RUNNING'
-        and bool(grid.get('running'))
+        and strategy_healthy
     )
     dispatch_eligible = execute_healthy and bool(grid.get('live_bar'))
     demo_execution_ready = execute_healthy

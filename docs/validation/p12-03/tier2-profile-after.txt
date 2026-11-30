@@ -1,0 +1,73 @@
+         219053 function calls (214587 primitive calls) in 0.176 seconds
+
+   Ordered by: cumulative time
+   List reduced from 609 to 65 due to restriction <65>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.176    0.176 benchmark_p12_03.py:136(<lambda>)
+        1    0.000    0.000    0.176    0.176 monte_carlo.py:973(_worker_simulate_chunk)
+        4    0.018    0.005    0.174    0.044 monte_carlo.py:678(_simulate_paired_path_strategies)
+        8    0.000    0.000    0.038    0.005 rolling.py:2679(cov)
+        8    0.000    0.000    0.038    0.005 rolling.py:1750(cov)
+        8    0.000    0.000    0.038    0.005 rolling.py:539(_apply_pairwise)
+        8    0.000    0.000    0.038    0.005 common.py:17(flex_binary_moment)
+      612    0.023    0.000    0.035    0.000 monte_carlo.py:757(_compute_targets)
+      316    0.000    0.000    0.029    0.000 common.py:62(new_method)
+       76    0.000    0.000    0.024    0.000 rolling.py:562(_apply)
+       76    0.001    0.000    0.024    0.000 rolling.py:460(_apply_columnwise)
+        4    0.010    0.003    0.021    0.005 monte_carlo.py:537(_fast_ridge_residual_forecast)
+      256    0.000    0.000    0.020    0.000 series.py:6152(_arith_method)
+      256    0.001    0.000    0.019    0.000 base.py:1380(_arith_method)
+       60    0.000    0.000    0.019    0.000 common.py:164(prep_binary)
+      380    0.003    0.000    0.016    0.000 series.py:392(__init__)
+    10005    0.015    0.000    0.015    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      380    0.001    0.000    0.013    0.000 rolling.py:595(homogeneous_func)
+      260    0.001    0.000    0.013    0.000 series.py:6222(_construct_result)
+       12    0.000    0.000    0.012    0.001 generic.py:8947(clip)
+       60    0.003    0.000    0.012    0.000 rolling.py:1763(cov_func)
+      380    0.003    0.000    0.012    0.000 rolling.py:601(calc)
+       12    0.000    0.000    0.012    0.001 generic.py:8854(_clip_with_scalar)
+     7871    0.002    0.000    0.011    0.000 {method 'sum' of 'numpy.ndarray' objects}
+       40    0.000    0.000    0.011    0.000 rolling.py:2216(mean)
+       40    0.000    0.000    0.011    0.000 rolling.py:1605(mean)
+      120    0.000    0.000    0.010    0.000 arraylike.py:98(__add__)
+      120    0.000    0.000    0.009    0.000 arraylike.py:204(__rmul__)
+     7871    0.001    0.000    0.009    0.000 _methods.py:49(_sum)
+      440    0.002    0.000    0.008    0.000 objects.py:96(get_window_bounds)
+       44    0.000    0.000    0.008    0.000 frame.py:7925(_arith_method)
+      248    0.001    0.000    0.008    0.000 managers.py:317(apply)
+       16    0.000    0.000    0.008    0.000 generic.py:10866(where)
+       84    0.000    0.000    0.007    0.000 indexing.py:1177(__getitem__)
+       16    0.000    0.000    0.007    0.000 generic.py:10678(_where)
+30284/29728    0.004    0.000    0.007    0.000 {built-in method builtins.isinstance}
+     1190    0.001    0.000    0.007    0.000 fromnumeric.py:2241(clip)
+      408    0.003    0.000    0.006    0.000 monte_carlo.py:646(_tilt_fixed_budget_np)
+     1226    0.001    0.000    0.006    0.000 fromnumeric.py:51(_wrapfunc)
+       84    0.000    0.000    0.006    0.000 indexing.py:1690(_getitem_tuple)
+      500    0.001    0.000    0.006    0.000 rolling.py:358(_prep_values)
+     1190    0.001    0.000    0.005    0.000 {method 'clip' of 'numpy.ndarray' objects}
+       92    0.000    0.000    0.005    0.000 frame.py:7940(_dispatch_frame_op)
+     1190    0.004    0.000    0.005    0.000 _methods.py:98(_clip)
+        8    0.000    0.000    0.004    0.001 rolling.py:2307(std)
+        8    0.000    0.000    0.004    0.001 rolling.py:1648(std)
+       32    0.000    0.000    0.004    0.000 frame.py:8272(_flex_arith_method)
+     1056    0.001    0.000    0.004    0.000 generic.py:6323(__setattr__)
+        8    0.000    0.000    0.004    0.000 rolling.py:2058(sum)
+        8    0.000    0.000    0.004    0.000 rolling.py:1539(sum)
+      116    0.000    0.000    0.004    0.000 frame.py:698(__init__)
+      388    0.001    0.000    0.004    0.000 construction.py:517(sanitize_array)
+       84    0.000    0.000    0.004    0.000 indexing.py:1720(_getitem_axis)
+       20    0.000    0.000    0.004    0.000 arraylike.py:208(__truediv__)
+      316    0.000    0.000    0.003    0.000 array_ops.py:240(arithmetic_op)
+       84    0.000    0.000    0.003    0.000 indexing.py:1033(_getitem_lowerdim)
+       32    0.000    0.000    0.003    0.000 rolling.py:440(_apply_series)
+       52    0.000    0.000    0.003    0.000 construction.py:96(arrays_to_mgr)
+      108    0.000    0.000    0.003    0.000 {method 'mean' of 'numpy.ndarray' objects}
+       44    0.000    0.000    0.003    0.000 frame.py:2717(_from_arrays)
+      108    0.000    0.000    0.003    0.000 _methods.py:117(_mean)
+14020/10128    0.002    0.000    0.003    0.000 {built-in method builtins.len}
+       24    0.000    0.000    0.003    0.000 arraylike.py:192(__sub__)
+       16    0.000    0.000    0.003    0.000 base.py:196(where)
+       52    0.001    0.000    0.003    0.000 _methods.py:150(_var)
+
+
