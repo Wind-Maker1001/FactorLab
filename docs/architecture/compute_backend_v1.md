@@ -135,6 +135,19 @@ policy to XGBoost/LightGBM and Walk-Forward. Omitted policy retains legacy CPU
 behavior. Splits/selection, factor-discovery budgets, random seeds, trading and
 risk gates remain independent of device policy. Monte Carlo is not changed.
 
+## Market numerical operators
+
+`factorlab.compute.operators` supplies calendar-preserving Pandas returns, sample
+volatility, beta, explicitly lagged residuals and strategy market primitives.
+`factorlab.compute.rolling` supplies the existing Tier-2 compiled array rolling
+and pairwise covariance kernels; time is axis zero and sample variance uses
+ddof=1. `rolling(..., backend="pandas-reference")` exposes the Pandas reference.
+`resolve_rolling(config)` declares only implemented CPU capabilities; dispatch
+`rolling(..., backend=selected.backend)` when requesting compute policy. Direct
+Tier-2 calls retain their compiled CPU default and existing account fallback.
+Mathematical scope and window/missing policies belong to the factor, not to device
+selection. No GPU capability is declared for these financial operations.
+
 ## Parallel consumer contracts
 
 **XGBoost:** an adapter declares its existing CPU path and its actually implemented

@@ -1,5 +1,6 @@
 """Observed-history panels with explicit decision-time eligibility."""
 from dataclasses import dataclass
+from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -21,7 +22,59 @@ class ResearchPanel:
         return pd.concat({symbol: frame[name] for symbol, frame in self.bars.items()}, axis=1)
 
 
-def load_public_panel(root, version=None):
+class PreparedMarketPanel:
+    """Caller-owned market snapshot with fields aligned once for a research batch.
+
+    Only field-based market consumers are supported; raw bar mutation is not an
+    input to this snapshot. Returned frames remain independently mutable.
+    """
+
+    def __init__(self, panel, fields):
+        self._fields = {name: panel.field(name).copy() for name in fields}
+        self.funding = {name: frame.copy() for name, frame in panel.funding.items()}
+        self.metadata = deepcopy(panel.metadata)
+        self.qualification = deepcopy(panel.qualification)
+        self.data_version = deepcopy(panel.data_version)
+        self.source_identity = deepcopy(panel.source_identity)
+
+    def field(self, name):
+        return self._fields[name].copy()
+
+
+class ResearchPreparation:
+    """Explicit run-scoped reuse of verified immutable source partitions.
+
+    Close the scope after the research batch to release decoded source tables.
+    Public panels remain caller-owned; shared source tables are never exposed.
+    """
+
+    def __init__(self):
+        self._partitions = {}
+        self.stats = {'partition_hits': 0, 'partition_reads': 0, 'read_bytes': 0, 'decoded_rows': 0}
+
+    def read_partition(self, root, partition):
+        from .data_versions import read_partition
+        key = (str(Path(root).resolve()), partition['path'], partition['sha256'])
+        if key not in self._partitions:
+            self._partitions[key] = read_partition(root, partition)
+            self.stats['partition_reads'] += 1
+            self.stats['read_bytes'] += (Path(root) / partition['path']).stat().st_size
+            self.stats['decoded_rows'] += len(self._partitions[key])
+        else:
+            self.stats['partition_hits'] += 1
+        return self._partitions[key].copy()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self._partitions.clear()
+
+    def load(self, root, version=None):
+        return load_public_panel(root, version, preparation=self)
+
+
+def load_public_panel(root, version=None, *, preparation=None):
     """Read normalized collector output or an immutable research data version."""
     root = Path(root)
     data_version = None
@@ -41,7 +94,8 @@ def load_public_panel(root, version=None):
             contract = json.loads(rules_path.read_text(encoding='utf-8')) if rules_path.exists() else None
         else:
             def read_parts(dataset, columns):
-                parts = [read_partition(root, p) for key, p in sorted(data_version['partitions'].items())
+                reader = preparation.read_partition if preparation else read_partition
+                parts = [reader(root, p) for key, p in sorted(data_version['partitions'].items())
                          if key.startswith(f'{symbol}/{dataset}/')]
                 return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=columns)
             frame = read_parts('bars_1h', ['open_time', 'open', 'high', 'low', 'close', 'volume',
