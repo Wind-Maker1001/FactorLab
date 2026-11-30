@@ -1,4 +1,7 @@
 """Model comparison consumes the same report bytes that passed hash checks."""
+import factorlab.application.artifacts as service_application_artifacts
+import factorlab.application.model_comparison as service_application_model_comparison
+import factorlab.dataset.identity as service_dataset_identity
 
 import io
 from pathlib import Path
@@ -42,7 +45,7 @@ def report(tmp_path):
     )
     (output / "summary.md").write_text("# Verified research report\n", encoding="utf-8")
     (output / "nav_curve.png").write_bytes(b"image fixture; hashed but not parsed")
-    inventory = cli._artifact_sha256(output)
+    inventory = service_application_artifacts._artifact_sha256(output)
     manifest = {
         "model_artifact_sha256": inventory,
         "predictions_sha256": inventory["predictions.parquet"],
@@ -64,7 +67,7 @@ def _forbid_post_verification_path_reads(monkeypatch):
         raise AssertionError("post-verification filesystem read")
     monkeypatch.setattr(pd, "read_csv", csv_reader)
     monkeypatch.setattr(pd, "read_parquet", parquet_reader)
-    monkeypatch.setattr(cli, "_file_sha256", unexpected)
+    monkeypatch.setattr(service_dataset_identity, 'file_hash', unexpected)
     monkeypatch.setattr(Path, "read_bytes", unexpected)
     monkeypatch.setattr(Path, "is_file", unexpected)
 
@@ -76,7 +79,7 @@ def test_verifier_returns_tabular_bytes_only_and_checks_all_artifacts(report, mo
         for name in manifest["model_artifact_sha256"]
         if name.endswith((".csv", ".parquet"))
     }
-    read_bytes, file_sha256 = Path.read_bytes, cli._file_sha256
+    read_bytes, file_sha256 = Path.read_bytes, service_dataset_identity.file_hash
     read_counts = {}
     def capture_then_replace(path):
         content = read_bytes(path)
@@ -88,8 +91,8 @@ def test_verifier_returns_tabular_bytes_only_and_checks_all_artifacts(report, mo
         assert path.suffix not in {".csv", ".parquet"}, "tabular hashing re-opened a path"
         return file_sha256(path)
     monkeypatch.setattr(Path, "read_bytes", capture_then_replace)
-    monkeypatch.setattr(cli, "_file_sha256", streamed_hash)
-    snapshots = cli._verify_model_artifacts("ridge", output, manifest)
+    monkeypatch.setattr(service_dataset_identity, 'file_hash', streamed_hash)
+    snapshots = service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
     assert snapshots == expected
     assert all(isinstance(value, bytes) for value in snapshots.values())
     assert "summary.md" not in snapshots
@@ -102,22 +105,22 @@ def test_calendar_producer_version_is_strict_before_artifact_consumption(report,
     output, manifest, _ = report
     manifest.update(inference_input_version=version, inference_calendar_sha256="a" * 64)
     with pytest.raises(FactorLabError, match="calendar policy/version"):
-        cli._verify_model_artifacts("ridge", output, manifest)
+        service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
 
 
 def test_calendar_producer_requires_both_inventory_artifacts(report):
     output, manifest, _ = report
     manifest.update(inference_input_version=1, inference_calendar_sha256="a" * 64)
     with pytest.raises(FactorLabError, match="inventory is missing"):
-        cli._verify_model_artifacts("ridge", output, manifest)
+        service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
 
 
 def test_calendar_cannot_masquerade_as_legacy_without_producer_version(report):
     output, manifest, _ = report
     (output / "evaluation_calendar.csv").write_text("date\n2024-01-02\n", encoding="utf-8")
-    manifest["model_artifact_sha256"] = cli._artifact_sha256(output)
+    manifest["model_artifact_sha256"] = service_application_artifacts._artifact_sha256(output)
     with pytest.raises(FactorLabError, match="lack producer provenance"):
-        cli._verify_model_artifacts("ridge", output, manifest)
+        service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
 
 
 @pytest.mark.parametrize("filename", ["predictions.parquet", "portfolio_metrics.csv", "nav_curve.png"])
@@ -126,15 +129,15 @@ def test_verifier_rejects_changed_tabular_and_streamed_artifacts(report, filenam
     path = output / filename
     path.write_bytes(path.read_bytes() + b"tampered")
     with pytest.raises(FactorLabError, match="artifact SHA-256 mismatch"):
-        cli._verify_model_artifacts("ridge", output, manifest)
+        service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
 
 
 def test_prediction_keys_use_verified_bytes_after_prediction_path_changes(report, monkeypatch):
     output, manifest, predictions = report
-    snapshots = cli._verify_model_artifacts("ridge", output, manifest)
+    snapshots = service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
     (output / "predictions.parquet").write_bytes(b"invalid replacement after verification")
     _forbid_post_verification_path_reads(monkeypatch)
-    actual = cli._prediction_oos_keys(
+    actual = service_application_model_comparison._prediction_oos_keys(
         "ridge", output, manifest, "EXCESS_RET5", content=snapshots["predictions.parquet"]
     )
     columns = ["date", "symbol", "fold", "entry_date", "exit_date", "EXCESS_RET5"]
@@ -144,11 +147,11 @@ def test_prediction_keys_use_verified_bytes_after_prediction_path_changes(report
 
 def test_comparison_summary_uses_pinned_csvs_after_all_metric_paths_change(report, monkeypatch):
     output, manifest, _ = report
-    snapshots = cli._verify_model_artifacts("ridge", output, manifest)
+    snapshots = service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
     for filename in ["prediction_summary.csv", "portfolio_metrics.csv", "execution_portfolio_metrics.csv"]:
         (output / filename).write_text("invalid,replacement\n", encoding="utf-8")
     _forbid_post_verification_path_reads(monkeypatch)
-    actual = cli._comparison_record("ridge", output, artifacts=snapshots)
+    actual = service_application_model_comparison._comparison_record("ridge", output, artifacts=snapshots)
     assert actual["model_name"] == "ridge"
     assert actual["run_id"] == output.name
     assert actual["RankIC Mean"] == pytest.approx(.25)
@@ -158,10 +161,10 @@ def test_comparison_summary_uses_pinned_csvs_after_all_metric_paths_change(repor
 
 def test_combined_tables_use_pinned_csv_after_table_path_changes(report, monkeypatch):
     output, manifest, _ = report
-    snapshots = cli._verify_model_artifacts("ridge", output, manifest)
+    snapshots = service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
     (output / "walk_forward_results.csv").write_text("fold,RankIC Mean\n999,-1\n", encoding="utf-8")
     _forbid_post_verification_path_reads(monkeypatch)
-    actual = cli._combine_model_tables(
+    actual = service_application_model_comparison._combine_model_tables(
         {"ridge": output}, "walk_forward_results.csv", required=True,
         artifact_snapshots={"ridge": snapshots},
     )
@@ -173,10 +176,10 @@ def test_combined_tables_use_pinned_csv_after_table_path_changes(report, monkeyp
 
 def test_optional_csv_newly_added_after_verification_is_not_consumed(report, monkeypatch):
     output, manifest, _ = report
-    snapshots = cli._verify_model_artifacts("ridge", output, manifest)
+    snapshots = service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
     (output / "optional_late.csv").write_text("metric,value\nalpha,999\n", encoding="utf-8")
     _forbid_post_verification_path_reads(monkeypatch)
-    actual = cli._combine_model_tables(
+    actual = service_application_model_comparison._combine_model_tables(
         {"ridge": output}, "optional_late.csv", required=False,
         artifact_snapshots={"ridge": snapshots},
     )
@@ -186,11 +189,11 @@ def test_optional_csv_newly_added_after_verification_is_not_consumed(report, mon
 
 def test_required_csv_absent_from_snapshot_cannot_be_rescued_by_new_file(report, monkeypatch):
     output, manifest, _ = report
-    snapshots = cli._verify_model_artifacts("ridge", output, manifest)
+    snapshots = service_application_model_comparison._verify_model_artifacts("ridge", output, manifest)
     del snapshots["walk_forward_results.csv"]
     _forbid_post_verification_path_reads(monkeypatch)
     with pytest.raises(FactorLabError, match="missing walk_forward_results.csv"):
-        cli._combine_model_tables(
+        service_application_model_comparison._combine_model_tables(
             {"ridge": output}, "walk_forward_results.csv", required=True,
             artifact_snapshots={"ridge": snapshots},
         )

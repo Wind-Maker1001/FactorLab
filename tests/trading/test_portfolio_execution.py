@@ -5,11 +5,12 @@ from decimal import Decimal as D
 import pytest
 
 from factorlab.trading.contracts import (
-    AccountSnapshot, AssetBalance, Market, OrderEvent, OrderSnapshot, OrderStatus as S,
-    Position, Side,
+    AccountSnapshot, AssetBalance, Market, OrderEvent, OrderIntent, OrderSnapshot, OrderStatus as S,
+    OrderType, Position, Side,
 )
 from factorlab.trading.portfolio_execution import (
     ExecutionQuote, InstrumentRules, OrderAbsent, PortfolioExecutor, PortfolioStore,
+    SubmissionNotAttempted,
 )
 
 NOW = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
@@ -102,6 +103,69 @@ def run(executor, identity, prices=None, rules=None, **kwargs):
     quotes = {s: ExecutionQuote(s, p, p, NOW, NOW, '2026-11-24', 'test') for s, p in prices.items()}
     return executor.run_once(identity, equity=D(100), quotes=quotes,
         rules=rules or {s: InstrumentRules(D('.001'), D(1)) for s in SYMBOLS}, now=NOW, **kwargs)
+
+
+@pytest.mark.parametrize('writer_backed', [False, True])
+@pytest.mark.parametrize('attempted,status', [(False, S.NEW), (True, S.SUBMITTED), (True, S.CANCELED)])
+@pytest.mark.parametrize('outcome', ['not_attempted', 'absent', 'timeout', 'connection', 'filled'])
+def test_original_order_recovery_outcomes_preserve_reservations(setup, writer_backed, attempted, status, outcome):
+    from factorlab.trading.portfolio_order_events import reduce_order_observation
+
+    broker, store, executor = setup
+    intent = OrderIntent(Market.BINANCE_EQUITY, 'AAPL', Side.BUY, OrderType.LIMIT,
+                         D(1), D(10), 'original')
+    identity = executor.create(account_id='paper', strategy_id='test', strategy_version='1',
+        trading_session='day', weights={}, owned_symbols=['AAPL'], now=NOW,
+        direct_orders=[(intent, D(10))])
+    order = store.portfolio_order('original', plan_id=identity)
+    order['attempted'], order['uncertain'] = attempted, True
+    order['record'] = replace(order['record'], confirmed_status=status,
+                              snapshot=replace(order['record'].snapshot, status=status))
+    with store.transaction():
+        store.save_order(order)
+    queries, admissions = [], []
+
+    def query(client_id):
+        queries.append(client_id)
+        failure = dict(not_attempted=SubmissionNotAttempted, absent=OrderAbsent,
+                       timeout=TimeoutError, connection=ConnectionError).get(outcome)
+        if failure is not None:
+            raise failure(client_id)
+        return OrderEvent(client_id, 'venue-original', S.FILLED, D(1), D(10),
+                          NOW, 'official recovery', 'original-fill')
+
+    class Writer:
+        def resume(self):
+            pass
+
+        def submit(self, event, *, committed_at):
+            admissions.append(event)
+            with store.transaction():
+                reduce_order_observation(store.db, event)
+
+    def recover():
+        if writer_backed:
+            executor.reconcile_order(identity, 'original', event_writer=Writer(), query_order=query)
+        else:
+            with store.transaction():
+                plan = store.plan(identity)
+                executor._recover(plan, query)
+                store.save_plan(plan)
+
+    recover()
+    saved = store.portfolio_order('original')
+    assert saved['attempted'] is (False if outcome == 'not_attempted' else True if outcome == 'filled' else attempted)
+    assert saved['uncertain'] is (attempted if outcome == 'absent' else outcome in {'timeout', 'connection'})
+    reasons = store.plan(identity)['reasons']
+    assert (reasons.get('AAPL') == 'ORDER_ABSENCE_AFTER_SUBMIT') is (attempted and outcome == 'absent')
+    assert store.holdings('paper', 'test')['AAPL'] == (D(1) if outcome == 'filled' else D(0))
+    assert saved['reservation_price'] == D(10)
+    assert queries == ['original']
+    recover()
+    assert len(queries) == (1 if outcome == 'filled' else 2)
+    assert len(admissions) <= 1
+    assert broker.posts == []
+    assert store.db.execute('SELECT count(*) FROM portfolio_confirmations').fetchone()[0] == (outcome == 'filled')
 
 
 def test_corporate_split_is_atomic_replayable_and_idempotent_after_store_reopen(setup, tmp_path):

@@ -1,4 +1,10 @@
 """Offline lifecycle tests for the paper-only Phase 4 CLI orchestration."""
+import factorlab.application.forward_workflow as service_application_forward_workflow
+import factorlab.application.market_inputs as service_application_market_inputs
+import factorlab.config as service_config
+import factorlab.forward as service_forward
+import factorlab.forward.integrity as service_forward_integrity
+import factorlab.reproducibility as service_reproducibility
 
 from dataclasses import replace
 from datetime import date, datetime, timezone
@@ -35,16 +41,16 @@ SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 @pytest.fixture(autouse=True)
 def _stable_git_state(monkeypatch):
-    monkeypatch.setattr(cli, "git_commit", lambda root: "a" * 40)
+    monkeypatch.setattr(service_reproducibility, 'git_commit', lambda root: "a" * 40)
     monkeypatch.setattr(
-        cli,
-        "git_worktree_state",
+        service_reproducibility,
+        'git_worktree_state',
         lambda root: {"git_dirty": False, "git_diff_sha256": None},
     )
-    monkeypatch.setattr(cli, "research_source_sha256", lambda root: "9" * 64)
+    monkeypatch.setattr(service_forward_integrity, 'research_source_sha256', lambda root: "9" * 64)
     monkeypatch.setattr(
-        cli,
-        "_forward_now",
+        service_application_forward_workflow,
+        '_forward_now',
         lambda: datetime(2026, 9, 23, 8, 0, tzinfo=timezone.utc),
     )
     monkeypatch.setattr(
@@ -166,7 +172,7 @@ def _benchmark():
 
 def _activate(config):
     run = _Run("activate")
-    cli.command_activate_forward(
+    service_application_forward_workflow.command_activate_forward(
         config,
         run,
         date(2026, 9, 24),
@@ -176,21 +182,21 @@ def _activate(config):
 
 def test_runtime_config_pins_data_end_without_changing_forward_contract(tmp_path):
     config = _config(tmp_path)
-    original_contract = cli.forward_contract_sha256(config)
+    original_contract = service_forward.forward_contract_sha256(config)
 
-    runtime = cli._forward_runtime_config(config, date(2026, 9, 24))
+    runtime = service_application_forward_workflow._forward_runtime_config(config, date(2026, 9, 24))
 
     assert runtime.data.end == date(2026, 9, 24)
     assert config.data.end == date(2026, 9, 22)
     assert runtime.repo_root == config.repo_root
     assert runtime.config_path == config.config_path
-    assert cli.forward_contract_sha256(runtime) == original_contract
+    assert service_forward.forward_contract_sha256(runtime) == original_contract
 
 
 def test_main_serializes_forward_date_and_uses_runtime_end(tmp_path, monkeypatch):
     config = _config(tmp_path)
     seen = {}
-    monkeypatch.setattr(cli, "load_config", lambda path: config)
+    monkeypatch.setattr(service_config, 'load_config', lambda path: config)
 
     def capture(runtime, run, signal_date, **kwargs):
         seen["end"] = runtime.data.end
@@ -198,10 +204,10 @@ def test_main_serializes_forward_date_and_uses_runtime_end(tmp_path, monkeypatch
         fake = tmp_path / "signals" / "2026-09-24" / "v000001" / "signals.csv"
         run.add_output("forward_signals", fake)
 
-    monkeypatch.setattr(cli, "command_forward_signal", capture)
+    monkeypatch.setattr(service_application_forward_workflow, 'command_forward_signal', capture)
     monkeypatch.setattr(
-        cli,
-        "finalize_signal_record",
+        service_forward,
+        'finalize_signal_record',
         lambda directory, manifest: SimpleNamespace(
             completion_path=Path(directory) / "completion"
         ),
@@ -235,7 +241,7 @@ def test_activate_forward_creates_advance_only_receipt_and_requires_clean_run(tm
 
     dirty_config = _config(tmp_path / "dirty")
     with pytest.raises(FactorLabError, match="clean committed worktree"):
-        cli.command_activate_forward(
+        service_application_forward_workflow.command_activate_forward(
             dirty_config,
             _Run("dirty", dirty=True),
             date(2026, 9, 24),
@@ -247,12 +253,12 @@ def test_freeze_and_signal_lifecycle_is_explicit_and_append_only(tmp_path, monke
     _activate(training_config)
     dataset = _dataset()
     benchmark = _benchmark()
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda config: benchmark)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda config: benchmark)
     monkeypatch.setattr(
-        cli,
+        service_application_forward_workflow,
         # This lifecycle exercises fitting and publication after a compliant
         # dataset boundary; real PIT/admission rejection is tested separately.
-        "_load_formal_forward_dataset",
+        '_load_formal_forward_dataset',
         lambda config, calendar, run, *, full_calendar: (
             dataset.copy(),
             "b" * 64,
@@ -261,7 +267,7 @@ def test_freeze_and_signal_lifecycle_is_explicit_and_append_only(tmp_path, monke
     )
 
     freeze_run = _Run("freeze")
-    cli.command_freeze_forward_model(training_config, freeze_run)
+    service_application_forward_workflow.command_freeze_forward_model(training_config, freeze_run)
     bundle_path = Path(freeze_run.outputs["forward_model_bundle"])
     bundle = load_model_bundle(bundle_path)
     assert bundle.metadata["training_asof"] == "2026-09-22"
@@ -270,11 +276,11 @@ def test_freeze_and_signal_lifecycle_is_explicit_and_append_only(tmp_path, monke
     assert bundle.metadata["source_sha256"] == "9" * 64
     assert bundle.metadata["frozen_at"].endswith("Z")
 
-    signal_config = cli._forward_runtime_config(
+    signal_config = service_application_forward_workflow._forward_runtime_config(
         training_config, date(2026, 9, 24)
     )
     signal_run = _Run("signal-on-time")
-    cli.command_forward_signal(
+    service_application_forward_workflow.command_forward_signal(
         signal_config,
         signal_run,
         date(2026, 9, 24),
@@ -307,7 +313,7 @@ def test_freeze_and_signal_lifecycle_is_explicit_and_append_only(tmp_path, monke
     prediction_bytes = predictions_path.read_bytes()
 
     late_run = _Run("signal-late")
-    cli.command_forward_signal(
+    service_application_forward_workflow.command_forward_signal(
         signal_config,
         late_run,
         date(2026, 9, 24),
@@ -332,7 +338,7 @@ def test_freeze_and_signal_lifecycle_is_explicit_and_append_only(tmp_path, monke
         ].index[0]
     )
     with pytest.raises(FactorLabError, match="eligible cross-section"):
-        cli.command_forward_signal(
+        service_application_forward_workflow.command_forward_signal(
             signal_config,
             _Run("signal-undercovered"),
             date(2026, 9, 24),
@@ -349,7 +355,7 @@ def test_freeze_and_signal_lifecycle_is_explicit_and_append_only(tmp_path, monke
     monkeypatch.setattr(type(bundle), "predict", invalid_prediction)
     for invalid_score in (np.inf, -np.inf, np.nan):
         with pytest.raises(FactorLabError, match="model predictions are non-finite"):
-            cli.command_forward_signal(
+            service_application_forward_workflow.command_forward_signal(
                 signal_config,
                 _Run("signal-nonfinite-score"),
                 date(2026, 9, 24),
@@ -360,7 +366,7 @@ def test_freeze_and_signal_lifecycle_is_explicit_and_append_only(tmp_path, monke
         dataset["date"].eq(pd.Timestamp("2026-09-24")), "REV1"
     ] = np.nan
     with pytest.raises(FactorLabError, match="factors are incomplete"):
-        cli.command_forward_signal(
+        service_application_forward_workflow.command_forward_signal(
             signal_config,
             _Run("signal-incomplete"),
             date(2026, 9, 24),
@@ -375,14 +381,14 @@ def test_freeze_rejects_unverified_baostock_pit_before_publication(tmp_path, mon
     config = _config(tmp_path)
     object.__setattr__(config, "universe", replace(config.universe, provider="baostock"))
     _activate(config)
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: _benchmark())
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: _benchmark())
     run = _Run("freeze-unverified-pit")
 
     with pytest.raises(
         FactorLabError,
         match="POINT-IN-TIME UNIVERSE REQUIRED.*EFFECTIVE MEMBERSHIP SEMANTICS UNVERIFIED",
     ):
-        cli.command_freeze_forward_model(config, run)
+        service_application_forward_workflow.command_freeze_forward_model(config, run)
 
     assert run.outputs == {}
     assert not config.paths.forward_models_dir.exists()
@@ -393,19 +399,19 @@ def test_freeze_requires_dataset_end_exactly_at_training_cutoff(tmp_path):
     _activate(config)
 
     with pytest.raises(FactorLabError, match="data.end to equal"):
-        cli.command_freeze_forward_model(config, _Run("freeze-wrong-end"))
+        service_application_forward_workflow.command_freeze_forward_model(config, _Run("freeze-wrong-end"))
 
 
 def test_freeze_is_rejected_on_or_after_activation_date(tmp_path, monkeypatch):
     config = _config(tmp_path)
     _activate(config)
     monkeypatch.setattr(
-        cli,
-        "_forward_now",
+        service_application_forward_workflow,
+        '_forward_now',
         lambda: datetime(2026, 9, 24, 0, 0, tzinfo=SHANGHAI),
     )
     with pytest.raises(FactorLabError, match="strictly before"):
-        cli.command_freeze_forward_model(config, _Run("late-freeze"))
+        service_application_forward_workflow.command_freeze_forward_model(config, _Run("late-freeze"))
 
 
 def test_forward_download_child_fails_closed_on_partial_failures(tmp_path, monkeypatch):
@@ -428,9 +434,9 @@ def test_forward_download_child_fails_closed_on_partial_failures(tmp_path, monke
             "security_status": {},
         }
 
-    monkeypatch.setattr(cli, "RunManifest", ChildRun)
+    monkeypatch.setattr(service_reproducibility, 'RunManifest', ChildRun)
     with pytest.raises(FactorLabError, match=r"incomplete \(market_data\)"):
-        cli._run_forward_child(
+        service_application_forward_workflow._run_forward_child(
             _config(tmp_path),
             _Run("parent"),
             "download-data",

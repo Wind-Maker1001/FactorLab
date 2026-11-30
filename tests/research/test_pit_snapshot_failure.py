@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from factorlab.cli import _load_verified_membership
+from factorlab.application.market_inputs import _load_verified_membership
 from factorlab.errors import PointInTimeUniverseError
 import factorlab.universe.csi500 as pit
 

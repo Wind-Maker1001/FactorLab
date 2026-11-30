@@ -79,6 +79,8 @@ sudo -u factorlab-demo /new/release/venv/bin/python -I -m factorlab.strategies.r
 
 证明固定包、配置、模型、策略静态传递导入、worker/loader、经济执行入口，以及解释器、标准库和已安装依赖文件内容。宿主生命周期/备份/保留逻辑的例外仅绑定生产版本 `80d22fa23b2bedd557684dd4db9559e6180ffb9e`、基线 `47e58d9044e27dc47fc140f87b48b73531db6d3f` 与本次已审计版本的完整模块 AST 摘要（支持反向回滚），不是函数名或任意后续版本豁免；迁移模块自身也固定摘要。策略导入这些模块时仍冻结其完整内容，不使用例外。动态代码加载或不能解析的运行时导入拒绝。标准库/数值依赖变化、跨架构切换、模型/参数改变均不能通过同包 admission；使用既有新包部署流程，不删除 runtime identity 检查。`--releases` 可指定非默认策略包目录。
 
+执行核心或其静态传递依赖发生重构时，即使 SQLite schema、公开策略协议和经济结果保持兼容，也不代表旧包的 runtime identity 可以沿用。先按现有部署流程验证同包 admission；不满足时使用新包流程，保留原账本、订单/实例/allocation 身份与 checkpoint，不通过删除身份校验或覆盖数据库迁就新版本。研究端代码迁移同样会改变 source digest：旧 source 绑定的 forward activation 与 frozen bundle 继续只适用于原代码，新代码沿用既有注册、冻结和时间约束产生新证据。
+
 ## 4. 运行期并发与资源边界参数
 
 为严格保持逐请求 OS 进程隔离（防止模块全局变量、类级可变状态、包内子模块及解释器全局上下文跨请求泄漏），所有策略调用均使用**轻量化 one-shot 隔离子进程**，并通过宿主进程与整机双层有界并发控制限制峰值内存与 CPU：

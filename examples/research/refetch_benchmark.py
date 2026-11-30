@@ -23,7 +23,7 @@ from typing import Any, Dict, Optional, Sequence
 
 import pandas as pd
 
-from factorlab.cli import _benchmark_request_start, _select_benchmark_with_warmup
+from factorlab.application.market_inputs import _benchmark_request_start, _select_benchmark_with_warmup
 from factorlab.config import ResearchConfig, load_config
 from factorlab.data.cache import ParquetBarCache
 from factorlab.data.calendar import TradingCalendar

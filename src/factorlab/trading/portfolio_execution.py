@@ -325,6 +325,16 @@ class PortfolioStore(PaperStore):
         return [decode(json.loads(row[0])) for row in self.db.execute(
             'SELECT payload FROM portfolio_orders WHERE plan=? ORDER BY id', (identity,))]
 
+    def portfolio_order(self, client_order_id, *, plan_id=None):
+        """Read an existing original order, optionally scoped to its owning plan."""
+        query = 'SELECT payload FROM portfolio_orders WHERE id=?'
+        parameters = (client_order_id,)
+        if plan_id is not None:
+            query += ' AND plan=?'
+            parameters += (plan_id,)
+        payload, = self.db.execute(query, parameters).fetchone()
+        return decode(json.loads(payload))
+
     def save_order(self, order):
         snapshot = order['record'].snapshot
         active = snapshot.status not in TERMINAL or order['uncertain'] or order.get('cancel_pending', False)
@@ -1175,8 +1185,7 @@ class PortfolioExecutor:
         event_writer.resume()
         with self.store.transaction():
             plan = self.store.plan(identity)
-            order = next(order for order in self.store.orders(identity)
-                         if order['record'].snapshot.intent.client_order_id == client_order_id)
+            order = self.store.portfolio_order(client_order_id, plan_id=identity)
             prepared = self._prepare_order_observation(plan, order, event)
         if prepared is not None:
             event_writer.submit(prepared, committed_at=datetime.now(timezone.utc).isoformat())
@@ -1191,8 +1200,7 @@ class PortfolioExecutor:
         event_writer.resume()
         with self.store.transaction():
             plan = self.store.plan(identity)
-            order = next(order for order in self.store.orders(identity)
-                         if order['record'].snapshot.intent.client_order_id == client_order_id)
+            order = self.store.portfolio_order(client_order_id, plan_id=identity)
             if (order['attempted'] or order['uncertain']
                     or order['record'].snapshot.status != OrderStatus.NEW):
                 return False
@@ -1225,23 +1233,13 @@ class PortfolioExecutor:
         """
         event_writer.resume()
         plan = self.store.plan(identity)
-        order = next(order for order in self.store.orders(identity)
-                     if order['record'].snapshot.intent.client_order_id == client_order_id)
+        order = self.store.portfolio_order(client_order_id, plan_id=identity)
         if order['record'].snapshot.status in {OrderStatus.FILLED, OrderStatus.REJECTED} and not order['uncertain']:
             return
         original = dumps([plan, order])
         query_order = self.adapter.query_order if query_order is None else query_order
-        try:
-            observation = query_order(client_order_id)
-        except SubmissionNotAttempted:
-            order['attempted'], order['uncertain'] = False, False
-        except OrderAbsent:
-            order['uncertain'] = bool(order['attempted'])
-            if order['attempted']:
-                plan['reasons'][order['record'].snapshot.intent.instrument_id] = 'ORDER_ABSENCE_AFTER_SUBMIT'
-        except (TimeoutError, ConnectionError):
-            order['uncertain'] = True
-        else:
+        observation = self._lookup_order(plan, order, query_order)
+        if observation is not None:
             return self.confirm_order(identity, client_order_id, observation, event_writer=event_writer)
         materialized = dumps([plan, order])
         if materialized == original:
@@ -1311,6 +1309,19 @@ class PortfolioExecutor:
         order['record'], order['uncertain'], order['attempted'] = updated, False, True
         return prepared()
 
+    @staticmethod
+    def _lookup_order(plan, order, query_order):
+        try:
+            return query_order(order['record'].snapshot.intent.client_order_id)
+        except SubmissionNotAttempted:
+            order['attempted'], order['uncertain'] = False, False
+        except OrderAbsent:
+            order['uncertain'] = bool(order['attempted'])
+            if order['attempted']:
+                plan['reasons'][order['record'].snapshot.intent.instrument_id] = 'ORDER_ABSENCE_AFTER_SUBMIT'
+        except (TimeoutError, ConnectionError):
+            order['uncertain'] = True
+
     def _recover(self, plan, query_order=None):
         if query_order is None:
             query_order = self.adapter.query_order
@@ -1318,27 +1329,11 @@ class PortfolioExecutor:
             if (order['record'].snapshot.status in {OrderStatus.FILLED, OrderStatus.REJECTED}
                     and not order['uncertain']):
                 continue
-            identity = order['record'].snapshot.intent.client_order_id
-            try:
-                event = query_order(identity)
-            except SubmissionNotAttempted:
-                order['attempted'], order['uncertain'] = False, False
+            event = self._lookup_order(plan, order, query_order)
+            if event is None:
                 self.store.save_order(order)
-                continue
-            except OrderAbsent:
-                if order['attempted']:
-                    order['uncertain'] = True
-                    plan['reasons'][order['record'].snapshot.intent.instrument_id] = 'ORDER_ABSENCE_AFTER_SUBMIT'
-                    self.store.save_order(order)
-                else:
-                    order['uncertain'] = False
-                    self.store.save_order(order)
-                continue
-            except (TimeoutError, ConnectionError):
-                order['uncertain'] = True
-                self.store.save_order(order)
-                continue
-            self._accept(plan, order, event)
+            else:
+                self._accept(plan, order, event)
 
     def _recover_account(self, account_id, query_order=None):
         for identity, in self.store.db.execute(

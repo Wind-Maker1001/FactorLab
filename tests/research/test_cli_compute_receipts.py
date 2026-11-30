@@ -1,4 +1,8 @@
 """Completed CLI manifests retain all native tree execution receipts."""
+import factorlab.application.model_training as service_application_model_training
+import factorlab.data as service_data
+import factorlab.reproducibility as service_reproducibility
+import factorlab.validation as service_validation
 
 from dataclasses import asdict
 import json
@@ -23,7 +27,7 @@ def test_completed_cli_manifest_retains_all_compute_receipts(
     if device_request is not None:
         object.__setattr__(config, "compute", ComputeConfig(device=device_request, allow_fallback=True))
     monkeypatch.setattr(
-        cli.AKShareProvider, "cache_source_version",
+        service_data.AKShareProvider, "cache_source_version",
         lambda self, symbol, is_index: "synthetic-cli-cache-v1",
     )
     _, dataset, bars, benchmark = _inputs()
@@ -33,7 +37,7 @@ def test_completed_cli_manifest_retains_all_compute_receipts(
         return BackendStatus(False, "GPU unavailable in receipt persistence test")
 
     monkeypatch.setattr(tree_compute, "_probe", unavailable_gpu)
-    real_run = cli.WalkForwardRunner.run
+    real_run = service_validation.WalkForwardRunner.run
     observed = {}
 
     def record_result(runner, *args, **kwargs):
@@ -41,9 +45,9 @@ def test_completed_cli_manifest_retains_all_compute_receipts(
         observed["result"] = result
         return result
 
-    monkeypatch.setattr(cli.WalkForwardRunner, "run", record_result)
-    run = cli.RunManifest(config, "walk-forward", {"model": model_name})
-    cli.command_walk_forward(config, run, model_name)
+    monkeypatch.setattr(service_validation.WalkForwardRunner, "run", record_result)
+    run = service_reproducibility.RunManifest(config, "walk-forward", {"model": model_name})
+    service_application_model_training.command_walk_forward(config, run, model_name)
     run.finish()
 
     manifest = json.loads(run.path.read_text(encoding="utf-8"))
@@ -52,7 +56,7 @@ def test_completed_cli_manifest_retains_all_compute_receipts(
     assert manifest["status"] == "success"
     assert records == list(result.compute_records)
     assert manifest["config"]["compute"] == asdict(config.compute)
-    assert manifest["hyperparameters"] == cli._model_hyperparameters(config, model_name)
+    assert manifest["hyperparameters"] == service_application_model_training._model_hyperparameters(config, model_name)
     assert {record["fold"] for record in records} == set(result.fold_summary["fold"])
     for fold in result.fold_summary["fold"]:
         fold_records = [record for record in records if record["fold"] == fold]
