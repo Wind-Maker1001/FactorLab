@@ -418,7 +418,7 @@ def paired_release_interpreters(tmp_path_factory):
 
 
 @pytest.fixture(scope='module')
-def stability_baseline_python(paired_release_interpreters):
+def stability_release_interpreters(paired_release_interpreters):
     import io
     import json
     from pathlib import Path
@@ -429,26 +429,31 @@ def stability_baseline_python(paired_release_interpreters):
     from factorlab.strategies.loader import SOURCE_ROOT
 
     workspace, _ = paired_release_interpreters
-    baseline = workspace / 'stability-baseline'
-    baseline.mkdir()
     transition = json.loads((SOURCE_ROOT.parent / 'tools/migration/p11_04_transition.json').read_text())
-    archive = subprocess.check_output(['git', 'archive', transition['qualification']['previous_revision'], 'src'],
-                                      cwd=SOURCE_ROOT.parent)
-    with tarfile.open(fileobj=io.BytesIO(archive)) as source:
-        source.extractall(baseline, filter='data')
-    environment = workspace / 'stability-interpreter'
-    venv.EnvBuilder(with_pip=False).create(environment)
-    python = environment / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
-    site = Path(subprocess.check_output([str(python), '-I', '-c',
-        'import sysconfig; print(sysconfig.get_path("purelib"))'], text=True).strip())
-    (site / 'runtime-pair.pth').write_text(str(baseline / 'src') + '\n' +
-                                        str(workspace / 'dependencies') + '\n')
-    return python
+    interpreters = []
+    # Final qualified P11-04 submission (#284), before subsequent mainline refactors.
+    for label, revision in (
+            ('baseline', transition['qualification']['previous_revision']),
+            ('qualified', 'da3820233d9cd9fb90f4aacdaee2a9babd2a29b7')):
+        release = workspace / ('stability-' + label)
+        release.mkdir()
+        archive = subprocess.check_output(['git', 'archive', revision, 'src'], cwd=SOURCE_ROOT.parent)
+        with tarfile.open(fileobj=io.BytesIO(archive)) as source:
+            source.extractall(release, filter='data')
+        environment = workspace / ('stability-interpreter-' + label)
+        venv.EnvBuilder(with_pip=False).create(environment)
+        python = environment / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python')
+        site = Path(subprocess.check_output([str(python), '-I', '-c',
+            'import sysconfig; print(sysconfig.get_path("purelib"))'], text=True).strip())
+        (site / 'runtime-pair.pth').write_text(str(release / 'src') + '\n' +
+                                            str(workspace / 'dependencies') + '\n')
+        interpreters.append(python)
+    return interpreters
 
 
 @pytest.mark.parametrize('variant', ['external', 'binance-frozen', 'v69', 'v179', 'v182'])
 def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_upgrade(
-        tmp_path, paired_release_interpreters, stability_baseline_python, monkeypatch, variant):
+        tmp_path, paired_release_interpreters, stability_release_interpreters, monkeypatch, variant):
     import json
     from dataclasses import asdict
     from pathlib import Path
@@ -502,13 +507,20 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
     previous, production, announcements, reliability, policy, capital_policy, replacement = [result for result, _ in probes]
     if variant != 'binance-frozen':
         from tools import migrate_p11_01_runtime as stability
-        baseline, baseline_closure = stability.probe(stability_baseline_python, release)
+        baseline_python, qualified_python = stability_release_interpreters
+        baseline, baseline_closure = stability.probe(baseline_python, release)
+        qualified, qualified_closure = stability.probe(qualified_python, release)
         transition = json.loads(stability.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
         # Fixture packages retain their generated identities throughout both probes.
         monkeypatch.setattr(stability, 'REVIEW_FIX_PACKAGES', {variant: manifest['package_id']})
-        receipt = stability.qualify(baseline, replacement, manifest, baseline_closure,
-                                    probes[-1][1], transition, runtime_stability=True)
+        receipt = stability.qualify(baseline, qualified, manifest, baseline_closure,
+                                    qualified_closure, transition, runtime_stability=True)
         assert receipt['kind'] == 'P11_04_RUNTIME_STABILITY_TRANSITION'
+        with pytest.raises(ValueError, match='sources'):
+            require_compatible(baseline, qualified, manifest)
+        with pytest.raises(ValueError, match='unsupported exact source pair'):
+            stability.qualify(baseline, replacement, manifest, baseline_closure,
+                              probes[-1][1], transition, runtime_stability=True)
         with pytest.raises(ValueError, match='sources'):
             require_compatible(baseline, replacement, manifest)
     for baseline in (previous, production):
