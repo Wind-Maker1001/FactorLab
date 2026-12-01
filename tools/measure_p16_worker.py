@@ -41,7 +41,7 @@ class Window:
 '''
 
 
-def measure(database, output):
+def measure(database, output, *, resume_checkpoint=None):
     output.mkdir(parents=True, exist_ok=False)
     source = output / 'window.py'
     source.write_text(SOURCE, encoding='utf-8')
@@ -59,10 +59,19 @@ def measure(database, output):
     strategy = LoadedStrategy(source, trusted=True, class_name='Window', version='1',
                               parameters={'symbols': symbols}, timeout=60)
     state, events, receipts = {}, 0, []
+    if resume_checkpoint is not None:
+        previous = sqlite3.connect(f'file:{resume_checkpoint.resolve().as_posix()}?mode=ro', uri=True)
+        state = decode(json.loads(previous.execute('SELECT payload FROM state WHERE id=1').fetchone()[0]))
+        previous.close()
+        # Hold out the last captured hour; restore it as a single real-data increment.
+        state = {'bars': {symbol: state['bars'][symbol][:-1] for symbol in symbols}}
+        cursor = boundary - timedelta(hours=1)
     started, cpu = monotonic(), process_time()
     summary = dict(scope='offline 30-symbol bounded-window Worker IPC and SQLite checkpoint; '
                         'not Funding Carry computation, account execution or live incremental acquisition',
-                   symbols=symbols, network_requests=0, warmup_bars=1440, batch_bars=24)
+                   symbols=symbols, network_requests=0, warmup_bars=1440,
+                   batch_bars=1 if resume_checkpoint else 24,
+                   mode='held-out final-hour incremental replay' if resume_checkpoint else 'cold Worker warmup')
     try:
         while cursor < boundary:
             end = min(boundary, cursor + timedelta(hours=24))
@@ -79,7 +88,7 @@ def measure(database, output):
                                        observations={'closed_bar': observations[-1]})
             now = max(value['observations']['closed_bar']['observed_at'] for value in contexts.values())
             event = dict(protocol=V2, binding=binding, event_id=f'batch:{events}', event_time=now,
-                         historical=True, data_type='closed_bar', symbols=contexts,
+                         historical=resume_checkpoint is None, data_type='closed_bar', symbols=contexts,
                          account={}, allocation={'currency': 'USDT', 'amount': 1})
             result = strategy.decide(event, state)
             if result.targets or result.orders or result.cancellations:
@@ -116,5 +125,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--database', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--resume-checkpoint', type=Path)
     args = parser.parse_args()
-    measure(args.database, args.output)
+    measure(args.database, args.output, resume_checkpoint=args.resume_checkpoint)
