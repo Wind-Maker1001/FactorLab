@@ -47,6 +47,36 @@ def test_market_open_close_then_real_limit_cancel_state_machine():
     assert not s.decide(event(), done.state).orders
 
 
+def test_acceptance_archive_loads_in_actual_v2_worker(tmp_path):
+    from contextlib import closing
+    from factorlab.strategies.package import install_package
+    from factorlab.strategies.loader import LoadedStrategy
+    from tools.prepare_p16_order_acceptance import prepare
+
+    binding = dict(market='BINANCE_USDM', account_id='demo', instance_id='validation-instance',
+        allocation_id='existing-allocation', strategy_id='validation')
+    prepared = tmp_path / 'prepared'
+    prepare(prepared, binding=binding, revision='a'*40, quantity='.04', max_notional='7',
+        min_notional='5', step_size='.01', tick_size='.01')
+    release, manifest = install_package(prepared / 'acceptance.zip', tmp_path / 'releases')
+    with closing(LoadedStrategy.from_strategy_package(release, trusted=True, demo_validation=True)) as loaded:
+        assert loaded.spec.decision_kind == 'orders'
+        assert loaded.spec.execution['order_types'] == ['MARKET', 'LIMIT']
+        assert manifest['validation_scope'] == 'DEMO_ONLY'
+        from datetime import datetime, timezone
+        from factorlab.strategies.protocol import V2
+        at = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+        offered = event()
+        offered.update(protocol=V2, binding=binding, event_id='acceptance-bar', event_time=at,
+            account={}, allocation={})
+        offered['symbols']['NVDAUSDT'].update(watermark='bar-1', history={})
+        offered['symbols']['NVDAUSDT']['observations']['closed_bar'].update(
+            observed_at=at, effective_at=at, source='OFFICIAL_DEMO')
+        result = loaded.decide(offered, {})
+        assert result.orders[0].order_type is OrderType.MARKET
+        assert result.state['phase'] == 'OPEN'
+
+
 def test_limit_fill_racing_cancel_is_closed_using_actual_quantity():
     s = strategy()
     state = dict(phase='CANCEL', native='p16-limit-cancel')
