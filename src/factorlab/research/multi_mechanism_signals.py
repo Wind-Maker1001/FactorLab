@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from factorlab.compute.operators import market_feature, covariance as market_covariance
 from factorlab.portfolio.weights import equal_weights
 from factorlab.research.feature_cache import FeatureSession
 
@@ -78,14 +79,7 @@ def target_weights(close: pd.DataFrame, candidate: dict,
 
     def feature(kind, hours):
         def compute(data):
-            prices = data['close']
-            if kind == 'momentum':
-                return prices.pct_change(hours, fill_method=None)
-            if kind == 'volatility':
-                return prices.pct_change(fill_method=None).rolling(hours).std()
-            if kind == 'breakout':
-                return prices.shift(1).rolling(hours).max()
-            return getattr(prices.rolling(hours), kind)()
+            return market_feature(data['close'], kind, hours)
         return session.get('market_v1:' + kind, dict(hours=hours), compute,
                            lookback=hours + 1)
 
@@ -132,8 +126,7 @@ def target_weights(close: pd.DataFrame, candidate: dict,
         for j in range(i, len(close.columns)):
             other = close.columns[j]
             def covariance_kernel(data, asset=asset, other=other):
-                returns = data['close'].pct_change(fill_method=None)
-                return returns[asset].rolling(long).cov(returns[other]).to_frame('covariance')
+                return market_covariance(data['close'], asset, other, long)
             covariance = session.get(
                 'market_v1:covariance', dict(hours=long, asset=asset, other=other),
                 covariance_kernel, lookback=long + 1).iloc[:, 0]

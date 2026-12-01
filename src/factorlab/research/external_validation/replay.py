@@ -19,6 +19,7 @@ from typing import Any, Protocol
 import numpy as np
 import pandas as pd
 
+from factorlab.metrics.risk import compound_nav, downside_rms, nav_drawdowns, sample_beta
 from factorlab.strategies.v69_native import NativeV69
 
 from .config import DEFAULT_TICKERS, StressScenarioSpec, WindowSpec
@@ -337,8 +338,8 @@ def compute_risk_metrics(returns: pd.Series | np.ndarray, benchmark_returns: pd.
     """Compute CAGR, MaxDD, Sharpe, Sortino, Calmar, Beta, Alpha (matching exact benchmark convention)."""
     r = np.asarray(returns, dtype=np.float64)
     m = np.asarray(benchmark_returns, dtype=np.float64)
-    nav = np.r_[1.0, np.cumprod(1.0 + r)]
-    dd = float(np.min(nav / np.maximum.accumulate(nav) - 1.0))
+    nav = compound_nav(r)
+    dd = float(np.min(nav_drawdowns(nav)))
     net_ret = float(nav[-1] - 1.0)
     bench_ret = float(np.prod(1.0 + m) - 1.0) if len(m) else 0.0
     if len(r) < 30:
@@ -354,10 +355,10 @@ def compute_risk_metrics(returns: pd.Series | np.ndarray, benchmark_returns: pd.
             "benchmark_return": bench_ret,
         }
     cagr = float(nav[-1] ** (252.0 / len(r)) - 1.0)
-    down = float(np.sqrt(np.mean(np.minimum(r, 0.0) ** 2)))
+    down = float(downside_rms(r))
     sd = float(r.std(ddof=1))
     m_var = float(m.var(ddof=1))
-    beta = float(np.cov(r, m, ddof=1)[0, 1] / m_var) if m_var > 0 else float("nan")
+    beta = sample_beta(r, m, m_var) if m_var > 0 else float("nan")
     return {
         "net_return": net_ret,
         "max_dd": dd,

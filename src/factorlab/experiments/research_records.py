@@ -1,0 +1,54 @@
+"""Bind registered batch tasks to the existing immutable experiment store."""
+import json
+from pathlib import Path
+import platform
+import sys
+
+from factorlab.dataset.identity import file_hash
+from factorlab.experiments.lifecycle import start_run, artifact_receipt
+from factorlab.experiments.research_tasks import input_path
+from factorlab.experiments.research_workloads import execution_parameters
+from factorlab.experiments.tracker import ExperimentTracker
+
+
+def start_task(task, manifest, manifest_path, output, identities, *, remote=False,
+               cu_rate_per_hour=0., cu_balance=0.):
+    inputs = {}
+    for name, value in task['inputs'].items():
+        path = input_path(manifest_path.parent, value)
+        if path not in identities:
+            identities[path] = file_hash(path)
+        inputs[name] = dict(path=value, sha256=identities[path])
+    definition = dict(model=task['entry'], parameters=dict(
+        task_id=task['id'], research=execution_parameters(task),
+        resource_request={key: task[key] for key in ('device', 'memory_budget_mb', 'gpu_memory_limit_mb', 'timeout_seconds')},
+        source_commit=manifest['commit'],
+        definition_sources={name: input_path(manifest_path.parent, task['inputs'][name]).read_text(encoding='utf-8')
+                            for name in ('definition', 'config', 'study') if name in task['inputs']}),
+        factors=[], dataset=dict(inputs=inputs),
+        label=dict(protocol=task['entry']), windows=dict(train=None, validation=None, test=None),
+        walk_forward=dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION'), costs=None)
+    command = [sys.executable, '-I', '-m', 'factorlab.experiments.research_batch',
+               'remote' if remote else 'local', '--manifest', str(manifest_path), '--output', str(output.parent / (output.name + '-replay'))]
+    if remote:
+        command.extend(['--cu-rate-per-hour', str(cu_rate_per_hour), '--cu-balance', str(cu_balance)])
+    return start_run(ExperimentTracker(output/'tracker'), task['id'], task['id'], definition,
+        provenance=dict(code=dict(commit=manifest['commit'], tree=None),
+                        environment=dict(python=sys.version, platform=platform.platform(), parent_executable=sys.executable)),
+        command=command, validation=dict(research_entry=task['entry'], input_identity=inputs,
+            results_directory=str((output/task['id']).resolve()), output_level=task['parameters'].get('output_level')))
+
+
+def finish_task(record, directory, outcome):
+    status = {'SUCCEEDED': 'SUCCEEDED', 'NOT_STARTED': 'NOT_RUN'}.get(outcome['state'], 'FAILED')
+    artifacts = {'results': dict(path=str(directory.resolve()), external_directory=True)}
+    for name in ('report.json', 'status.json', 'worker.log', 'environment.json'):
+        path = directory/name
+        if path.is_file():
+            artifacts[name] = artifact_receipt(path)
+    environment_path = directory/'environment.json'
+    environment = json.loads(environment_path.read_text(encoding='utf-8')) if environment_path.is_file() else None
+    validation = record.tracker.get_run(record.run_id + '-start')['payload']['run']['validation']
+    validation.update(outcome=outcome, financial_result_reference='report.json' if (directory/'report.json').is_file() else None)
+    return record.finish(status=status, environment=environment, validation=validation,
+                         artifacts=artifacts)

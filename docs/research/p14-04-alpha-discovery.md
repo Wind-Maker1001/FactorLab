@@ -84,6 +84,10 @@ No candidate reaches the financial threshold for tail Monte Carlo or paper deplo
 
 ## Reproduction
 
+The commands below describe historical reproduction at execution commit `0244403a50f26094f0ab150659f265832b06c85d`; check out that commit, including its metadata repair utility, before running them. Current Alpha orchestration lives in `factorlab.research.alpha_workflow`, with `tools/research/run_alpha_discovery.py` retained as a compatibility CLI. Current exports include `data_shape` directly and apply the requested predeclared cost case, so they go straight to the registered batch without metadata repair. Exported definitions retain the study's original freeze commit.
+
+The registered `alpha_discovery` callable is `execute(parameters, inputs, output, *, commit)`. Parameters name one stage (`freeze`, `screen`, `test`, `account`, `export`), with `candidate` required for account and optional `case`/`window` defaulting to `base`/`test`. Named file inputs are `config` and `data` (the qualification manifest) for freeze, or `study` (the frozen contract) and `data` for later stages; `terminal_funding` names the optional terminal qualification manifest. Declare consumed sibling files as `data_*`, `terminal_*`, and `study_*`. Later stages copy declared study artifacts into their new output directory rather than modifying the input study. Source and input hash checks remain in force; migration does not reissue historical financial evidence.
+
 Definitions and thresholds: `configs/research/p14_04_alpha_discovery.json`. Public numerical records: `results/p14-04-alpha-discovery/`; the frozen contract supplies source/input hashes. Execution source commit: `0244403a50f26094f0ab150659f265832b06c85d`.
 
 Supply private runtime locations as environment variables: `MAIN_DATA` is the completed collector's `binance_public_mainnet` root; `TERMINAL_DATA` is the adjacent one-day funding root; `STUDY`, `BUNDLE` and `BATCH` are new output directories. Preserve the original normalized bytes and raw receipts.

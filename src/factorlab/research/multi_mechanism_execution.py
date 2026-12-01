@@ -34,7 +34,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
            fee_rate=.0005, slippage_bps=3, participation=.01, fill_ratio=1., delay_bars=0,
            lifecycle=None, observer=None, allow_short=False, reserve_policy=None,
            allow_missing=False, capture_details=None, adverse_hourly_rate_shift=0.,
-           output_level=None):
+           output_level=None, liquidate_terminal=True):
     """Return daily marks, fills, audit events, metrics and explicit residuals.
 
     daily columns: equity, cash, gross, fees, funding, return. Fees/funding are
@@ -43,6 +43,8 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     Gross is marked position notional/equity. Purchases are bounded by both
     marked unlevered exposure and PaperBroker's entry-notional collateral API.
     Funding uses only supplied realized events, before any same-time order.
+    liquidate_terminal=False marks open inventory at the observation cutoff;
+    extending an observation replays from the same initial account and inputs.
     """
     if output_level not in (None, 'summary', 'standard', 'full'):
         raise ValueError('output_level must be summary, standard or full')
@@ -431,11 +433,12 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             for s in symbols:
                 if available_bars[s][i]:
                     broker.set_quote(Quote(s, _d(arrays[s][i, 3]), now))
-            for s in symbols:
-                if s in broker.state.positions and termination != "default_with_liability":
-                    position = broker.state.positions[s]
-                    execute(s, abs(position.quantity), Side.SELL if position.quantity > 0 else Side.BUY,
-                            _d(arrays[s][i, 3]), allowance[s], "final_liquidation")
+            if liquidate_terminal:
+                for s in symbols:
+                    if s in broker.state.positions and termination != "default_with_liability":
+                        position = broker.state.positions[s]
+                        execute(s, abs(position.quantity), Side.SELL if position.quantity > 0 else Side.BUY,
+                                _d(arrays[s][i, 3]), allowance[s], "final_liquidation")
         if is_last or grid[i+1].date() != timestamp.date():
             cash = float(broker.state.cash["USDT"])
             gross = sum(abs(float(p.quantity)) * arrays[s][i, 3] for s, p in broker.state.positions.items())

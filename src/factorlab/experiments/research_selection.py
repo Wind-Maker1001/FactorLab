@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import subprocess
 
+from factorlab.experiments.research_tasks import CPU_ENTRIES, ENTRIES, RESEARCH_ENTRIES
+
 _MIB = 1024**2
 _REPORT = "docs/validation/mc-colab-02/REPORT.md"
 
@@ -79,6 +81,10 @@ def _positive(value, name, *, integer=False):
 
 def _memory(task):
     p = task["parameters"]
+    if task['entry'] in RESEARCH_ENTRIES:
+        return p['estimated_host_bytes'], 0, dict(
+            estimated_in_memory_bytes=p['estimated_host_bytes'],
+            memory_basis='declared panel dimensions, score/label workspace and bounded CPU workers')
     if task['entry'] == 'grid_scan':
         paths, steps = p['paths'], p['steps']
         batch = min(paths, p['batch_size'])
@@ -135,7 +141,7 @@ def _memory(task):
 
 def _report_evidence(task, resources):
     p = task["parameters"]
-    if task['entry'] == 'multi_mechanism' or (task['entry'] == 'benchmark' and 'cells' in p):
+    if task['entry'] in CPU_ENTRIES or (task['entry'] == 'benchmark' and 'cells' in p):
         return None
     model = task["entry"] if task["entry"] != "benchmark" else p.get("model")
     matched = (model in ("gbm", "bootstrap") and p["assets"] == 1
@@ -176,11 +182,11 @@ def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -
     choice = task["device"]
     if choice not in ("cpu", "local_gpu", "colab", "auto"):
         raise ValueError("device must be cpu, local_gpu, colab or auto")
-    if task["entry"] not in ("gbm", "bootstrap", "static_grid", "grid_scan", "benchmark", "multi_mechanism"):
+    if task["entry"] not in ENTRIES:
         raise ValueError("unsupported task entry")
-    if task['entry'] in {'multi_mechanism', 'grid_scan'} and choice in {'local_gpu', 'colab'}:
+    if task['entry'] in CPU_ENTRIES and choice in {'local_gpu', 'colab'}:
         raise ValueError('PaperBroker history and frozen-path parameter scans are CPU-only; use registered MC tasks for accelerators')
-    if task['entry'] in {'multi_mechanism', 'grid_scan'}:
+    if task['entry'] in CPU_ENTRIES:
         cloud = None
     budget = _positive(task["memory_budget_mb"], "memory_budget_mb", integer=True) * _MIB
     timeout = _positive(task["timeout_seconds"], "timeout_seconds")

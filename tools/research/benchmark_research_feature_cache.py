@@ -21,19 +21,23 @@ import pandas as pd
 import psutil
 
 from benchmark_p12_03 import assert_equal
-from factorlab.research.cross_sectional_data import load_public_panel, eligibility, settled_funding
+from factorlab.research.cross_sectional_data import (
+    load_public_panel, eligibility, settled_funding, ResearchPreparation, PreparedMarketPanel,
+)
 from factorlab.research.cross_sectional_factors import definitions, factors
 from factorlab.research.feature_cache import FeatureCache
 from factorlab.research.multi_mechanism_signals import candidates, target_weights, target_weights_batch
 
 
-def run(args, version, cache_root, workload):
+def run(args, version, cache_root, workload, *, preparation=None):
     wall, cpu = perf_counter(), process_time()
     stages = {}
     started = perf_counter()
-    panel = load_public_panel(args.data, version=version)
+    panel = load_public_panel(args.data, version=version, preparation=preparation)
     stages['load_seconds'] = perf_counter() - started
     started = perf_counter()
+    if preparation is not None:
+        panel = PreparedMarketPanel(panel, ('close', 'volume', 'quote_volume', 'high', 'low'))
     close = panel.field('close')
     if workload != 'factors':
         if args.signal_assets:
@@ -69,6 +73,7 @@ def run(args, version, cache_root, workload):
                first=close.index[0].isoformat(), last=close.index[-1].isoformat(),
                input_change_kind=panel.data_version['change_kind'],
                statistics=dict(cache.stats) if cache else {},
+               source_preparation=dict(preparation.stats) if preparation else {},
                events=cache.events if cache else [],
                peak_process_rss_bytes=getattr(psutil.Process().memory_info(), 'peak_wset', psutil.Process().memory_info().rss))
     return result, row
@@ -97,6 +102,7 @@ def main():
     parser.add_argument('--signal-end', help='Exclusive aware signal timestamp')
     parser.add_argument('--repeats', type=int, default=3)
     parser.add_argument('--shared-load', required=True, help='Observed competing workload during this timing window')
+    parser.add_argument('--reuse-source', action='store_true', help='Share verified source partitions within this benchmark process')
     parser.add_argument('--fresh-child', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.eligibility_config:
@@ -106,8 +112,9 @@ def main():
     else:
         args.eligibility = dict(min_history_hours=24, liquidity_hours=24, min_quote_volume=0,
                                 completeness_fraction=1, max_assets=50)
+    preparation = ResearchPreparation() if args.reuse_source else None
     if args.fresh_child:
-        result, row = run(args, args.version, args.cache, args.workloads[0])
+        result, row = run(args, args.version, args.cache, args.workloads[0], preparation=preparation)
         with (args.output / 'reference.pickle').open('rb') as stream:
             compare(result, pickle.load(stream))
         (args.output / 'fresh-process.json').write_text(json.dumps(row, indent=2))
@@ -116,16 +123,16 @@ def main():
     args.cache.mkdir(parents=True, exist_ok=False)
     report = dict(schema_version=1, python=sys.version, platform=platform.platform(),
                   pandas=pd.__version__, numpy=np.__version__, numerical_threads=1,
-                  shared_load=args.shared_load, eligibility=args.eligibility,
+                  shared_load=args.shared_load, eligibility=args.eligibility, reuse_source=args.reuse_source,
                   timing='LOAD_ALIGN_IDENTITY_COMPUTE_AND_CACHE_IO;NETWORK_EXCLUDED',
                   incremental_tolerance=dict(rtol=1e-10, atol=1e-12), runs=[])
     for workload in args.workloads:
         for repeat in range(args.repeats):
             root = args.cache / f'{workload}-{repeat}'
-            baseline, row = run(args, args.version, None, workload)
+            baseline, row = run(args, args.version, None, workload, preparation=preparation)
             report['runs'].append(dict(workload=workload, repeat=repeat, mode='uncached', **row))
             for mode in ('cold', 'hot'):
-                actual, row = run(args, args.version, root, workload)
+                actual, row = run(args, args.version, root, workload, preparation=preparation)
                 compare(actual, baseline)
                 report['runs'].append(dict(workload=workload, repeat=repeat, mode=mode, exact_equal=True, **row))
             if repeat == 0:
@@ -136,6 +143,8 @@ def main():
                 command = [sys.executable, '-I', str(Path(__file__).resolve()), '--fresh-child',
                     '--data', str(args.data), '--cache', str(root), '--output', str(child_root),
                     '--workloads', workload, '--shared-load', args.shared_load]
+                if args.reuse_source:
+                    command += ['--reuse-source']
                 if args.version:
                     command += ['--version', args.version]
                 if args.eligibility_config:
@@ -151,8 +160,8 @@ def main():
                 report['runs'].append(dict(workload=workload, repeat=repeat, mode='fresh_process_hot', exact_equal=True, **fresh))
             if args.parent_version:
                 incremental_root = args.cache / f'{workload}-incremental-{repeat}'
-                run(args, args.parent_version, incremental_root, workload)
-                actual, row = run(args, args.version, incremental_root, workload)
+                run(args, args.parent_version, incremental_root, workload, preparation=preparation)
+                actual, row = run(args, args.version, incremental_root, workload, preparation=preparation)
                 compare(actual, baseline, incremental=True)
                 report['runs'].append(dict(workload=workload, repeat=repeat, mode='incremental', tolerance_equal=True, **row))
     report['cache_disk_bytes'] = sum(p.stat().st_size for p in args.cache.rglob('*') if p.is_file())

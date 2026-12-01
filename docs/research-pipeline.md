@@ -26,10 +26,12 @@ No model is chosen from Test performance.
 Bind governed sources with `GovernedTableAdapter` in the supplied DataHub;
 archive acquisition remains separate, using the original source evidence.
 The pipeline neither creates vintages from arbitrary frames nor changes their
-historical-knowledge restrictions. `REAL_CANDIDATE` invokes the existing formal
-market admission function with execution qualification and exact input tables.
+historical-knowledge restrictions. `REAL_CANDIDATE` remains exploratory; formal
+market admission is a separate consumer and is not invoked by this pipeline.
 `SYNTHETIC` requires synthetic provenance on every provider response. Neither
-mode grants financial admission.
+mode grants financial admission. Pipeline per-model records and the local daily
+workflow now share immutable start/terminal lifecycle publication with registered
+batch tasks; their dataset, model and execution protocols remain distinct.
 
 `prediction_targets` accepts completed OOS predictions and historical returns.
 Equal, nonnegative percentile-score and minimum-variance allocations use the
