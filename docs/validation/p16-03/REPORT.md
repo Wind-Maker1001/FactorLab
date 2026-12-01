@@ -59,4 +59,6 @@ The fixed official [TradeApi contract](https://github.com/binance/binance-connec
 
 Official writes must use the existing account owner and execution path after account recovery, UNKNOWN reconciliation, budgets and campaign authorization have been established. No official order evidence has been collected for this report yet.
 
+On 2026-12-01 the account owner reported recovery of both markets at 12:01:13 after a planned VM restart, with three services active, NRestarts=0, Binance UNKNOWN=0 and POST count unchanged at seven. Recoverable RATE_LIMIT events continued after startup. The owner retained 12:01:13 as the start of the 24-hour observation and explicitly kept public HTTP batch acquisition and new capability deployment paused; P16-03 changes, including durable quota reservation, are not deployed in that observation. Existing-file/SQLite read permission does not open the cold-acquisition or order-validation window. These are owner-reported operational observations, not P16-03 exchange acceptance or resource measurements.
+
 Offline regression results, official public-market responses, and official account/order evidence will be recorded separately.
