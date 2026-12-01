@@ -37,5 +37,17 @@
     "growth_segment_rss_last_kib": 117468,
     "growth_segment_rss_max_kib": 125876,
     "stable_long_run_acceptance": false
+  },
+  "subsequent_read_only_service_observation": {
+    "binance_unit": "factorlab-demo-execute.service",
+    "binance_state": "failed",
+    "binance_state_changed_utc": "2026-12-01T11:25:02Z",
+    "alpaca_unit": "factorlab-alpaca-paper.service",
+    "alpaca_state": "active",
+    "alpaca_lifetime_started_utc": "2026-12-01T11:02:08Z",
+    "alpaca_memory_peak_bytes": 244043776,
+    "alpaca_swap_peak_bytes": 59801600,
+    "worker_journal_receipts_found": false,
+    "current_continuous_coexistence_accepted": false
   }
 }
