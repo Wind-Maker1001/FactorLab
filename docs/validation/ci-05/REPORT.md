@@ -100,4 +100,6 @@ On Windows Python 3.13, producing the corrected sufficient Locking wheelhouse fr
 
 The environment helper's dependency selection/cache invalidation tests pass locally on Python 3.13. Fresh isolated `runtime-binance`, `runtime-alpaca`, `runtime-cloud` and `runtime-dr` installations all pass `pip check` and their selected real execution/lifecycle/recovery modules: respectively 60, 101, 43 and 23 tests, with zero failures, errors or skips. Results are recorded in `runtime-validation-windows-py313.json`. Hosted installation, module-test, package-smoke and comparative performance measurements are in progress.
 
+A local Fast subprocess/security recheck with pip seeded passes 464 tests. The remaining configuration test also passes with same-drive temporary storage. Its initial local failure was caused by the checkout being on `D:` while pytest temporary files were on `T:` (`os.path.relpath` rejects cross-drive paths), not by a missing dependency. Existing execution tools still invoke `python -m pip freeze`, so uv must be used as the installer in a pip-equipped interpreter, not as an unseeded replacement venv.
+
 Draft PR: [325](https://github.com/Wind-Maker1001/FactorLab/pull/325). Initial hosted benchmark: [46706875207](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46706875207).
