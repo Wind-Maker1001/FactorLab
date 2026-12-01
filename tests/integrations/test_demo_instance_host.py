@@ -265,15 +265,21 @@ def test_host_waits_for_matching_portfolio_bars_and_preserves_history(tmp_path):
             assert all(call.args[1] == event for call in host.deliver.call_args_list)
             assert all(call.kwargs['after'] == round(NOW.timestamp()*1000)
                        for call in sources.bars.call_args_list)
-            from factorlab.trading.realtime import PersistenceConflict
-            with pytest.raises(PersistenceConflict, match='closed bar identity'):
-                host.closed_bar(replace(bar, close=D(99), low=D(99)))
+            original = host.owner.execution.store.db.execute('SELECT payload FROM demo_instance_bars '
+                'WHERE symbol=? AND closed_at=?', (bar.symbol, bar.closed_at.isoformat())).fetchone()[0]
+            host.deliver.reset_mock()
+            host.closed_bar(replace(bar, close=D(99), low=D(99)))
+            assert host.deliver.call_args.args[1] == event
+            assert host.owner.execution.store.db.execute('SELECT payload FROM demo_instance_bars '
+                'WHERE symbol=? AND closed_at=?', (bar.symbol, bar.closed_at.isoformat())).fetchone()[0] == original
+            assert host.owner.execution.store.db.execute('SELECT count(*) FROM demo_instance_bar_revisions').fetchone()[0] == 1
     finally:
         controller.store.close()
         adapter.store.close()
 
 
-def test_host_routes_original_confirmations_and_resumes_blocked_delivery(tmp_path):
+@pytest.mark.parametrize('local_rejection', [False, True])
+def test_host_routes_original_confirmations_and_resumes_blocked_delivery(tmp_path, local_rejection):
     from unittest.mock import Mock
     from test_binance_demo_execution import intent
     from factorlab.trading import OrderEvent, OrderStatus
@@ -295,8 +301,15 @@ def test_host_routes_original_confirmations_and_resumes_blocked_delivery(tmp_pat
                     store=SimpleNamespace(binding=lambda binding=binding: binding)), None)
                 order = intent('original-' + name)
                 host.owner.execution.owners.claim(order, instance_id=name, allocation_id=name)
-                controller.store.record_event(OrderEvent(order.client_order_id, None, OrderStatus.FILLED,
-                    order.quantity, D(100), NOW, 'OFFICIAL_DEMO', 'confirmation-' + name))
+                if local_rejection:
+                    report = OrderEvent(order.client_order_id, None, OrderStatus.REJECTED,
+                        D(0), None, NOW, 'STALE_QUOTE', 'portfolio-risk-rejection:' + order.client_order_id)
+                    host.owner.execution.executor.store.db.execute(
+                        'INSERT INTO portfolio_confirmations VALUES(?,?,?)',
+                        (adapter.account_id, report.event_id, dumps(report)))
+                else:
+                    controller.store.record_event(OrderEvent(order.client_order_id, None, OrderStatus.FILLED,
+                        order.quantity, D(100), NOW, 'OFFICIAL_DEMO', 'confirmation-' + name))
             host.deliver = Mock(side_effect=lambda instance, event: None if instance == 'one' else 'accepted')
             host.collect_order_events()
             assert [call.args[0] for call in host.deliver.call_args_list] == ['one', 'two']

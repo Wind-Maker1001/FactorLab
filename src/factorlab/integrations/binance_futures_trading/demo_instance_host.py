@@ -54,9 +54,15 @@ class DemoInstanceHost:
         self.owner.execution.store.db.execute('CREATE TABLE IF NOT EXISTS demo_instance_bars ('
             'symbol TEXT NOT NULL, interval_seconds INTEGER NOT NULL, closed_at TEXT NOT NULL, '
             'payload TEXT NOT NULL, PRIMARY KEY(symbol,interval_seconds,closed_at))')
+        self.owner.execution.store.db.execute('CREATE TABLE IF NOT EXISTS demo_instance_bar_revisions ('
+            'symbol TEXT NOT NULL, interval_seconds INTEGER NOT NULL, closed_at TEXT NOT NULL, '
+            'revision_id TEXT NOT NULL, payload TEXT NOT NULL, '
+            'PRIMARY KEY(symbol,interval_seconds,closed_at,revision_id))')
         self.owner.execution.store.db.execute('CREATE TABLE IF NOT EXISTS demo_instance_order_cursors ('
             'instance_id TEXT NOT NULL, package_id TEXT NOT NULL, cursor INTEGER NOT NULL, '
             'PRIMARY KEY(instance_id,package_id))')
+        self.owner.execution.store.db.execute('CREATE TABLE IF NOT EXISTS demo_instance_confirmation_cursors ('
+            'account_id TEXT PRIMARY KEY, cursor INTEGER NOT NULL)')
         from .demo_history_warmup import DemoHistoryWarmup
         self.warmup = DemoHistoryWarmup(self)
         self.refresh()
@@ -109,37 +115,51 @@ class DemoInstanceHost:
             allocation['positions'] = store.holdings(account, owner)
         return allocation
 
-    def closed_bar(self, bar, *, historical=False):
+    def freeze_bar(self, bar):
+        """Replay the first observation; retain later economic revisions separately."""
         from dataclasses import asdict
-        from datetime import timedelta
         from factorlab.trading.strategy import ClosedBar
-        from factorlab.strategies.protocol import V2
         from factorlab.trading.storage import dumps
-        from factorlab.trading.realtime import PersistenceConflict, identity
-        if self.control.desired() != 'RUNNING' or durable_control_state(self.runtime) is not None:
-            return {}
+        from factorlab.trading.realtime import identity
         if not bar.complete or bar.source != SOURCE or bar.closed_at > self.session._now():
             raise SafetyBlocked('confirmed causal Demo bar required')
         store = self.owner.execution.store
-        mark = bar.closed_at.isoformat()
-        key = (bar.symbol, bar.interval_seconds, mark)
+        key = (bar.symbol, bar.interval_seconds, bar.closed_at.isoformat())
         payload = asdict(bar)
         with store.transaction():
             row = store.db.execute('SELECT payload FROM demo_instance_bars '
                 'WHERE symbol=? AND interval_seconds=? AND closed_at=?', key).fetchone()
             if row is None:
                 store.db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)', (*key, dumps(payload)))
-            else:
-                saved = asdict(ClosedBar(**decode(json.loads(row[0]))))
-                if not bar.same_market_data(ClosedBar(**saved)):
-                    raise PersistenceConflict('closed bar identity changed')
-                enriched = dict(saved)
-                for field in ('quote_volume', 'exchange_closed_at', 'available_at', 'received_at'):
-                    if enriched[field] is None:
-                        enriched[field] = payload[field]
-                if enriched != saved:
-                    store.db.execute('UPDATE demo_instance_bars SET payload=? '
-                        'WHERE symbol=? AND interval_seconds=? AND closed_at=?', (dumps(enriched), *key))
+                return bar
+            original = ClosedBar(**decode(json.loads(row[0])))
+            saved = asdict(original)
+            if not bar.same_market_data(original):
+                economics = {name: value for name, value in payload.items()
+                             if name not in {'available_at', 'received_at', 'acquisition_channel'}}
+                evidence = dict(original=saved, revision=payload,
+                                observed_at=bar.received_at or self.session._now())
+                store.db.execute('INSERT OR IGNORE INTO demo_instance_bar_revisions VALUES(?,?,?,?,?)',
+                    (*key, identity(economics), dumps(evidence)))
+                return original
+            enriched = dict(saved)
+            for field in ('quote_volume', 'exchange_closed_at', 'available_at', 'received_at'):
+                if enriched[field] is None:
+                    enriched[field] = payload[field]
+            if enriched != saved:
+                store.db.execute('UPDATE demo_instance_bars SET payload=? '
+                    'WHERE symbol=? AND interval_seconds=? AND closed_at=?', (dumps(enriched), *key))
+            return ClosedBar(**enriched)
+
+    def closed_bar(self, bar, *, historical=False):
+        from datetime import timedelta
+        from factorlab.strategies.protocol import V2
+        from factorlab.trading.realtime import identity
+        if self.control.desired() != 'RUNNING' or durable_control_state(self.runtime) is not None:
+            return {}
+        bar = self.freeze_bar(bar)
+        store = self.owner.execution.store
+        mark = bar.closed_at.isoformat()
         results = {}
         if historical or self.session._now() - bar.closed_at >= timedelta(seconds=bar.interval_seconds):
             return results
@@ -333,6 +353,7 @@ class DemoInstanceHost:
         if self.control.desired() != 'RUNNING' or durable_control_state(self.runtime) is not None:
             return
         store = self.owner.execution.store
+        self._collect_local_rejections()
         for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
             if 'order_event' not in runtime.strategy.spec.data['data_types']:
                 continue
@@ -379,6 +400,24 @@ class DemoInstanceHost:
                 store.db.execute('INSERT INTO demo_instance_order_cursors VALUES(?,?,?) '
                     'ON CONFLICT(instance_id,package_id) DO UPDATE SET cursor=excluded.cursor',
                     (*key, position))
+
+    def _collect_local_rejections(self):
+        store = self.owner.execution.store
+        capital = self.owner.execution.executor.store
+        account = self.session.adapter.account_id
+        saved = store.db.execute('SELECT cursor FROM demo_instance_confirmation_cursors '
+                                 'WHERE account_id=?', (account,)).fetchone()
+        cursor = 0 if saved is None else saved[0]
+        rows = capital.db.execute('SELECT rowid,payload FROM portfolio_confirmations '
+                                  'WHERE account=? AND rowid>? ORDER BY rowid', (account, cursor)).fetchall()
+        with store.transaction():
+            for position, raw in rows:
+                report = decode(json.loads(raw))
+                if (report.event_id.startswith('portfolio-risk-rejection:')
+                        and self.owner.execution.owners.owner(report.client_order_id) is not None):
+                    store.record_metadata(report.event_id, report)
+                store.db.execute('INSERT INTO demo_instance_confirmation_cursors VALUES(?,?) '
+                    'ON CONFLICT(account_id) DO UPDATE SET cursor=excluded.cursor', (account, position))
 
     def collect_funding(self):
         from factorlab.errors import DataQualityError

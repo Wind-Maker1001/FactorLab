@@ -159,7 +159,16 @@ class DemoInstanceExecutionAdapter:
         from dataclasses import replace
         execution_quotes = {symbol: replace(quote, session=accepted['receipt']['event_id'])
                             for symbol, quote in quotes.items()}
-        result = self.executor.run_once(plan_id, equity=equity, quotes=execution_quotes, rules=rules, now=now)
+        def refresh_quotes():
+            refreshed = {}
+            for symbol, quote in execution_quotes.items():
+                book = self.session._fresh_book(symbol=symbol)
+                refreshed[symbol] = replace(quote, bid=book['bidPrice'], ask=book['askPrice'],
+                    event_at=book['time_utc'], received_at=self.session._now())
+            return refreshed
+
+        result = self.executor.run_once(plan_id, equity=equity, quotes=execution_quotes, rules=rules,
+                                        now=now, refresh_quotes=refresh_quotes)
         if result.phase == 'COMPLETE':
             with self.store.transaction():
                 self.store.db.execute('UPDATE demo_instance_outbox SET completed=1 WHERE id=?',

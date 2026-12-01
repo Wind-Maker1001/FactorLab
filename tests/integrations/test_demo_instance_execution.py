@@ -124,8 +124,27 @@ def test_quantity_delta_receipt_replay_keeps_original_intents():
         assert calls[0] == calls[1]
         assert calls[0]['strategy_id'] == 'one'
         assert calls[0]['direct_orders'] == [(payload['intents'][0], D(100))]
-        execution.executor.run_once = lambda *args, **kwargs: SimpleNamespace(phase='WAITING')
-        execution.advance(decision_id, equity=D(5000), quotes={}, rules={}, now=now)
+        from dataclasses import replace
+        from datetime import timedelta
+        from factorlab.trading.portfolio_execution import ExecutionQuote
+        initial = ExecutionQuote('NVDAUSDT', D(99), D(100), now, now, 'original-session', 'OFFICIAL_DEMO')
+        fresh = replace(initial, event_at=now + timedelta(seconds=6),
+                        received_at=now + timedelta(seconds=6))
+
+        def run_once(*args, **kwargs):
+            assert kwargs['quotes']['NVDAUSDT'].session == receipt['event_id']
+            refreshed = kwargs['refresh_quotes']()['NVDAUSDT']
+            assert refreshed.session == receipt['event_id']
+            assert refreshed.event_at == fresh.event_at
+            assert refreshed.received_at == fresh.received_at
+            assert refreshed.bid == fresh.bid and refreshed.ask == fresh.ask
+            return SimpleNamespace(phase='WAITING')
+
+        session._fresh_book = lambda **kwargs: dict(bidPrice=fresh.bid, askPrice=fresh.ask,
+                                                   time_utc=fresh.event_at)
+        session._now = lambda: fresh.received_at
+        execution.executor.run_once = run_once
+        execution.advance(decision_id, equity=D(5000), quotes={'NVDAUSDT': initial}, rules={}, now=now)
         assert controller.store.db.execute('SELECT completed FROM demo_instance_outbox').fetchone()[0] == 0
         execution.executor.run_once = lambda *args, **kwargs: SimpleNamespace(phase='COMPLETE')
         execution.advance(decision_id, equity=D(5000), quotes={}, rules={}, now=now)
