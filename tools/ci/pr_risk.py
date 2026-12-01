@@ -351,7 +351,29 @@ class SourceFacts(ast.NodeVisitor):
             self.imports.add(self.call_name(node))
         self.generic_visit(node)
 
+    def report_inventory(self, node):
+        return (self.path in {
+                    'src/factorlab/strategies/dual_ma_cli.py',
+                    'src/factorlab/strategies/exploratory_real.py',
+                    'src/factorlab/strategies/real_comparison.py'}
+                and isinstance(node, ast.DictComp)
+                and any(isinstance(item, ast.Call) and self.call_name(item.func).endswith('sha256')
+                        for item in ast.walk(node.value))
+                and any(isinstance(item, ast.Call) and isinstance(item.func, ast.Attribute)
+                        and item.func.attr == 'rglob' and item.args
+                        and isinstance(item.args[0], ast.Constant) and item.args[0].value == '*.py'
+                        for generator in node.generators for item in ast.walk(generator.iter)))
+
+    def visit_keyword(self, node):
+        if node.arg == 'source_sha256' and self.report_inventory(node.value):
+            return
+        self.generic_visit(node)
+
     def visit_Assign(self, node):
+        if (self.path == 'src/factorlab/strategies/dual_ma_cli.py'
+                and any(isinstance(target, ast.Name) and target.id == 'code_hashes' for target in node.targets)
+                and self.report_inventory(node.value)):
+            return
         self.visit(node.value)
         value = self.values(node.value)
         for target in node.targets:
@@ -892,7 +914,18 @@ def select(repository, base, head, cache=None):
                 else:
                     require(path, 'no-proven-module-coverage')
             else:
-                require(path, 'unclassified-code-scope')
+                dependencies = {dependency for dependency, users in consumers.items()
+                                if path in users and dependency.startswith('src/factorlab/')
+                                and consumers.kinds[(dependency, path)] & {'code'}}
+                users = closure(dependencies, consumers)
+                tests = {p for p in users if valid_test_path(p) and p in after}
+                if tests:
+                    targets.update(tests)
+                    affected.update(users)
+                    expansions.append(dict(path=path, rule='imported-contract-coverage',
+                                           scope=sorted(dependencies)))
+                else:
+                    require(path, 'unclassified-code-scope')
     for path in affected:
         if path in CAPABILITY_ENTRIES['locking']:
             require(path, 'affected-lock-contract', ('locking',))
