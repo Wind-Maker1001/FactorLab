@@ -16,7 +16,8 @@ def evaluate(protocol, observation, output):
     config = contract['config']
     start = pd.Timestamp(receipt['start_utc'])
     complete_end = pd.Timestamp(receipt['end_exclusive_utc']).normalize()
-    calendar = pd.date_range(start, complete_end, freq='D', inclusive='left')
+    complete_days = (complete_end - start) // pd.Timedelta(days=1)
+    calendar = pd.date_range(start, periods=complete_days, freq='D')
     def returns(root):
         daily = pd.read_csv(root / 'daily.csv', index_col=0)
         daily.index = pd.to_datetime(daily.index, utc=True).normalize()

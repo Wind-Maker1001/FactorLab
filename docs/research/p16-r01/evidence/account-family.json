@@ -1,0 +1,2621 @@
+{
+  "automatic_promotion": false,
+  "basis_accounts": [
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9411.755060514617,
+        "reconstructed_funding": 302.5129792959174,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 101.4348794293,
+            "funding": 0.0,
+            "realized": 1995.5130994,
+            "realized_net": 1894.0782199707
+          },
+          "short": {
+            "fees": 48.063704752,
+            "funding": 302.5129792959174,
+            "realized": -2736.772434,
+            "realized_net": -2482.3231594560825
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "research--basis--candidate--base",
+      "research_summary": {
+        "audit_events": 33219,
+        "fees": 149.4985841813,
+        "final_nav": 9411.755060514617,
+        "funding": 302.5129792959174,
+        "investable_observations": 366,
+        "max_gross": 0.8913129044747551,
+        "maximum_drawdown": 0.15989640470793276,
+        "mean_gross": 0.27712886572936496,
+        "mean_net": 0.07713351580775936,
+        "net_return": -0.05882449394853828,
+        "observations": 366,
+        "rejected_orders": 143,
+        "risk": {
+          "annual_return": -0.058668581107879536,
+          "calmar": -0.3669161993669812,
+          "cvar_95": -0.017944247547189512,
+          "days": 366,
+          "max_drawdown": 0.1598964047079332,
+          "net_return": -0.05882449394853928,
+          "sharpe": -0.44296230450596147,
+          "sortino": -0.5597457360101857,
+          "status": "OK",
+          "var_95": -0.008319634857614416
+        },
+        "slippage": 106.71171319999995,
+        "status": "COMPLETE",
+        "trades": 600,
+        "turnover": 29.89971683626
+      },
+      "summary": {
+        "default": false,
+        "fees": 149.4985841813,
+        "fully_liquidated": true,
+        "funding": 302.5129792959174,
+        "max_gross": 0.8913129044747551,
+        "mean_net": 0.07713351580775936,
+        "net_return": -0.05882449394853828,
+        "trades": 600
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 1.8189894035458565e-12,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9183.280646878495,
+        "reconstructed_funding": 297.1034686098947,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 200.3809251084,
+            "funding": 0.0,
+            "realized": 1936.698342,
+            "realized_net": 1736.3174168916
+          },
+          "short": {
+            "fees": 94.806197623,
+            "funding": 297.1034686098947,
+            "realized": -2755.334041,
+            "realized_net": -2553.036770013105
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "research--basis--candidate--double_cost",
+      "research_summary": {
+        "audit_events": 33211,
+        "fees": 295.1871227314,
+        "final_nav": 9183.280646878495,
+        "funding": 297.1034686098947,
+        "investable_observations": 366,
+        "max_gross": 0.891436888842233,
+        "maximum_drawdown": 0.16674931457646425,
+        "mean_gross": 0.27652164925856687,
+        "mean_net": 0.07790322961923384,
+        "net_return": -0.08167193531215056,
+        "observations": 366,
+        "rejected_orders": 147,
+        "risk": {
+          "annual_return": -0.0814581342346321,
+          "calmar": -0.4885065611305926,
+          "cvar_95": -0.018212626179303304,
+          "days": 366,
+          "max_drawdown": 0.16674931457646458,
+          "net_return": -0.08167193531215089,
+          "sharpe": -0.6414285422070346,
+          "sortino": -0.8057411994083281,
+          "status": "OK",
+          "var_95": -0.00861777914746581
+        },
+        "slippage": 194.93493139999995,
+        "status": "COMPLETE",
+        "trades": 594,
+        "turnover": 29.51871227314002
+      },
+      "summary": {
+        "default": false,
+        "fees": 295.1871227314,
+        "fully_liquidated": true,
+        "funding": 297.1034686098947,
+        "max_gross": 0.891436888842233,
+        "mean_net": 0.07790322961923384,
+        "net_return": -0.08167193531215056,
+        "trades": 594
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9263.599574950362,
+        "reconstructed_funding": 295.7594211123617,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 199.97910276,
+            "funding": 0.0,
+            "realized": 1960.1484868,
+            "realized_net": 1760.16938404
+          },
+          "short": {
+            "fees": 94.930746202,
+            "funding": 295.7594211123617,
+            "realized": -2697.398484,
+            "realized_net": -2496.5698090896385
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "research--basis--candidate--execution_stress",
+      "research_summary": {
+        "audit_events": 33242,
+        "fees": 294.909848962,
+        "final_nav": 9263.599574950362,
+        "funding": 295.7594211123617,
+        "investable_observations": 366,
+        "max_gross": 0.8907522022486352,
+        "maximum_drawdown": 0.16409057841763675,
+        "mean_gross": 0.27947078886879734,
+        "mean_net": 0.07949736649781314,
+        "net_return": -0.07364004250496381,
+        "observations": 366,
+        "rejected_orders": 146,
+        "risk": {
+          "annual_return": -0.0734464170986997,
+          "calmar": -0.44759679566590677,
+          "cvar_95": -0.017912600063713997,
+          "days": 366,
+          "max_drawdown": 0.1640905784176374,
+          "net_return": -0.07364004250496514,
+          "sharpe": -0.5590191186223274,
+          "sortino": -0.7160592094290983,
+          "status": "OK",
+          "var_95": -0.00807522913465053
+        },
+        "slippage": 193.80000340000026,
+        "status": "COMPLETE",
+        "trades": 603,
+        "turnover": 29.490984896199993
+      },
+      "summary": {
+        "default": false,
+        "fees": 294.909848962,
+        "fully_liquidated": true,
+        "funding": 295.7594211123617,
+        "max_gross": 0.8907522022486352,
+        "mean_net": 0.07949736649781314,
+        "net_return": -0.07364004250496381,
+        "trades": 603
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9559.380671977526,
+        "reconstructed_funding": 333.1548102467753,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 177.80726169875,
+            "funding": 0.0,
+            "realized": 2408.1524389,
+            "realized_net": 2230.34517720125
+          },
+          "short": {
+            "fees": 72.2383424705,
+            "funding": 333.1548102467753,
+            "realized": -2931.880973,
+            "realized_net": -2670.9645052237247
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "research--basis--funding_only--base",
+      "research_summary": {
+        "audit_events": 34351,
+        "fees": 250.04560416925,
+        "final_nav": 9559.380671977526,
+        "funding": 333.1548102467753,
+        "investable_observations": 366,
+        "max_gross": 0.8913129044747551,
+        "maximum_drawdown": 0.18908574447120774,
+        "mean_gross": 0.5103024327014197,
+        "mean_net": 0.18452058584169595,
+        "net_return": -0.04406193280224746,
+        "observations": 366,
+        "rejected_orders": 339,
+        "risk": {
+          "annual_return": -0.043944229857622585,
+          "calmar": -0.2324037170571272,
+          "cvar_95": -0.021383257017850113,
+          "days": 366,
+          "max_drawdown": 0.18908574447120674,
+          "net_return": -0.044061932802246795,
+          "sharpe": -0.17240624671184301,
+          "sortino": -0.23965900080128888,
+          "status": "OK",
+          "var_95": -0.013968072142997057
+        },
+        "slippage": 180.96228850000023,
+        "status": "COMPLETE",
+        "trades": 1066,
+        "turnover": 50.00912083385006
+      },
+      "summary": {
+        "default": false,
+        "fees": 250.04560416925,
+        "fully_liquidated": true,
+        "funding": 333.1548102467753,
+        "max_gross": 0.8913129044747551,
+        "mean_net": 0.18452058584169595,
+        "net_return": -0.04406193280224746,
+        "trades": 1066
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9174.910004627183,
+        "reconstructed_funding": 327.92523530908323,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 348.7174680489,
+            "funding": 0.0,
+            "realized": 2300.7959189,
+            "realized_net": 1952.0784508511
+          },
+          "short": {
+            "fees": 139.660204533,
+            "funding": 327.92523530908323,
+            "realized": -2965.433477,
+            "realized_net": -2777.168446223917
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "research--basis--funding_only--double_cost",
+      "research_summary": {
+        "audit_events": 34342,
+        "fees": 488.3776725819,
+        "final_nav": 9174.910004627183,
+        "funding": 327.92523530908323,
+        "investable_observations": 366,
+        "max_gross": 0.891436888842233,
+        "maximum_drawdown": 0.204592975010207,
+        "mean_gross": 0.5086094120867136,
+        "mean_net": 0.18650970993062913,
+        "net_return": -0.08250899953728164,
+        "observations": 366,
+        "rejected_orders": 343,
+        "risk": {
+          "annual_return": -0.082293106788214,
+          "calmar": -0.40222840879120486,
+          "cvar_95": -0.021634470369865034,
+          "days": 366,
+          "max_drawdown": 0.20459297501020623,
+          "net_return": -0.08250899953728152,
+          "sharpe": -0.40422000723142054,
+          "sortino": -0.5574398129287683,
+          "status": "OK",
+          "var_95": -0.014121466291176554
+        },
+        "slippage": 322.4339152999999,
+        "status": "COMPLETE",
+        "trades": 1060,
+        "turnover": 48.837767258190006
+      },
+      "summary": {
+        "default": false,
+        "fees": 488.3776725819,
+        "fully_liquidated": true,
+        "funding": 327.92523530908323,
+        "max_gross": 0.891436888842233,
+        "mean_net": 0.18650970993062913,
+        "net_return": -0.08250899953728164,
+        "trades": 1060
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9075.723446302853,
+        "reconstructed_funding": 316.3087672543526,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 339.9212930615,
+            "funding": 0.0,
+            "realized": 2259.2760663,
+            "realized_net": 1919.3547732385
+          },
+          "short": {
+            "fees": 132.80301019,
+            "funding": 316.3087672543526,
+            "realized": -3027.137084,
+            "realized_net": -2843.6313269356474
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "research--basis--funding_only--execution_stress",
+      "research_summary": {
+        "audit_events": 34347,
+        "fees": 472.7243032515,
+        "final_nav": 9075.723446302853,
+        "funding": 316.3087672543526,
+        "investable_observations": 366,
+        "max_gross": 0.8907290981298441,
+        "maximum_drawdown": 0.2050746235226274,
+        "mean_gross": 0.5021889877609661,
+        "mean_net": 0.19048753690294892,
+        "net_return": -0.09242765536971476,
+        "observations": 366,
+        "rejected_orders": 361,
+        "risk": {
+          "annual_return": -0.09218713667774414,
+          "calmar": -0.44952971310744455,
+          "cvar_95": -0.02149504995873896,
+          "days": 366,
+          "max_drawdown": 0.20507462352262795,
+          "net_return": -0.09242765536971564,
+          "sharpe": -0.45413362967702237,
+          "sortino": -0.6310476757262434,
+          "status": "OK",
+          "var_95": -0.01479000161182406
+        },
+        "slippage": 310.3576121000002,
+        "status": "COMPLETE",
+        "trades": 1040,
+        "turnover": 47.27243032514997
+      },
+      "summary": {
+        "default": false,
+        "fees": 472.7243032515,
+        "fully_liquidated": true,
+        "funding": 316.3087672543526,
+        "max_gross": 0.8907290981298441,
+        "mean_net": 0.19048753690294892,
+        "net_return": -0.09242765536971476,
+        "trades": 1040
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9752.051634752032,
+        "reconstructed_funding": 280.85884911983186,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 187.7297351393,
+            "funding": 0.0,
+            "realized": 1015.1631584,
+            "realized_net": 827.4334232607
+          },
+          "short": {
+            "fees": 116.8011306285,
+            "funding": 280.85884911983186,
+            "realized": -1239.439507,
+            "realized_net": -1075.3817885086683
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "research--basis--basis_only--base",
+      "research_summary": {
+        "audit_events": 33819,
+        "fees": 304.5308657678,
+        "final_nav": 9752.051634752032,
+        "funding": 280.85884911983186,
+        "investable_observations": 366,
+        "max_gross": 0.8865954120876688,
+        "maximum_drawdown": 0.10321235562130315,
+        "mean_gross": 0.32265617967399324,
+        "mean_net": 0.07650420461804561,
+        "net_return": -0.02479483652479686,
+        "observations": 366,
+        "rejected_orders": 106,
+        "risk": {
+          "annual_return": -0.024727935672723023,
+          "calmar": -0.23958309568529243,
+          "cvar_95": -0.013146906444711632,
+          "days": 366,
+          "max_drawdown": 0.10321235562130282,
+          "net_return": -0.02479483652479575,
+          "sharpe": -0.19264689801877116,
+          "sortino": -0.2863682734796151,
+          "status": "OK",
+          "var_95": -0.00816303727022652
+        },
+        "slippage": 221.7756600000002,
+        "status": "COMPLETE",
+        "trades": 917,
+        "turnover": 60.906173153559955
+      },
+      "summary": {
+        "default": false,
+        "fees": 304.5308657678,
+        "fully_liquidated": true,
+        "funding": 280.85884911983186,
+        "max_gross": 0.8865954120876688,
+        "mean_net": 0.07650420461804561,
+        "net_return": -0.02479483652479686,
+        "trades": 917
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9278.803979219168,
+        "reconstructed_funding": 271.4324090491683,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 366.750663463,
+            "funding": 0.0,
+            "realized": 938.6759646,
+            "realized_net": 571.925301137
+          },
+          "short": {
+            "fees": 225.432131967,
+            "funding": 271.4324090491683,
+            "realized": -1339.121599,
+            "realized_net": -1293.1213219178317
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "research--basis--basis_only--double_cost",
+      "research_summary": {
+        "audit_events": 33817,
+        "fees": 592.18279543,
+        "final_nav": 9278.803979219168,
+        "funding": 271.4324090491683,
+        "investable_observations": 366,
+        "max_gross": 0.8868082781911967,
+        "maximum_drawdown": 0.11985392811648155,
+        "mean_gross": 0.3214025419507672,
+        "mean_net": 0.07813551556899535,
+        "net_return": -0.0721196020780831,
+        "observations": 366,
+        "rejected_orders": 106,
+        "risk": {
+          "annual_return": -0.07192981734903503,
+          "calmar": -0.6001456813257663,
+          "cvar_95": -0.013713879687339328,
+          "days": 366,
+          "max_drawdown": 0.11985392811648121,
+          "net_return": -0.07211960207808277,
+          "sharpe": -0.6593100364881904,
+          "sortino": -0.9508645549299346,
+          "status": "OK",
+          "var_95": -0.008824537976449748
+        },
+        "slippage": 394.2478771999998,
+        "status": "COMPLETE",
+        "trades": 916,
+        "turnover": 59.218279543
+      },
+      "summary": {
+        "default": false,
+        "fees": 592.18279543,
+        "fully_liquidated": true,
+        "funding": 271.4324090491683,
+        "max_gross": 0.8868082781911967,
+        "mean_net": 0.07813551556899535,
+        "net_return": -0.0721196020780831,
+        "trades": 916
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 1.8189894035458565e-12,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9507.637915523137,
+        "reconstructed_funding": 267.7787689850365,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 372.8716826559,
+            "funding": 0.0,
+            "realized": 1317.6499517,
+            "realized_net": 944.7782690441
+          },
+          "short": {
+            "fees": 222.979692506,
+            "funding": 267.7787689850365,
+            "realized": -1481.93943,
+            "realized_net": -1437.1403535209636
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "research--basis--basis_only--execution_stress",
+      "research_summary": {
+        "audit_events": 33841,
+        "fees": 595.8513751619,
+        "final_nav": 9507.637915523137,
+        "funding": 267.7787689850365,
+        "investable_observations": 366,
+        "max_gross": 0.8784148057537888,
+        "maximum_drawdown": 0.11740997421359922,
+        "mean_gross": 0.3217929527023094,
+        "mean_net": 0.08331465365740805,
+        "net_return": -0.04923620844768628,
+        "observations": 366,
+        "rejected_orders": 115,
+        "risk": {
+          "annual_return": -0.04910504172707142,
+          "calmar": -0.41823569126875465,
+          "cvar_95": -0.01427312860649205,
+          "days": 366,
+          "max_drawdown": 0.11740997421359944,
+          "net_return": -0.0492362084476875,
+          "sharpe": -0.40481417268146,
+          "sortino": -0.6005000282065026,
+          "status": "OK",
+          "var_95": -0.00915270992792211
+        },
+        "slippage": 396.0731511999996,
+        "status": "COMPLETE",
+        "trades": 913,
+        "turnover": 59.58513751618998
+      },
+      "summary": {
+        "default": false,
+        "fees": 595.8513751619,
+        "fully_liquidated": true,
+        "funding": 267.7787689850365,
+        "max_gross": 0.8784148057537888,
+        "mean_net": 0.08331465365740805,
+        "net_return": -0.04923620844768628,
+        "trades": 913
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9999.134934959533,
+        "reconstructed_funding": 87.0161148457332,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 37.8128223757,
+            "funding": 0.0,
+            "realized": 900.1956078,
+            "realized_net": 862.3827854243
+          },
+          "short": {
+            "fees": 29.3481103105,
+            "funding": 87.0161148457332,
+            "realized": -920.915855,
+            "realized_net": -863.2478504647668
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "validation--basis--candidate--base",
+      "research_summary": {
+        "audit_events": 15638,
+        "fees": 67.1609326862,
+        "final_nav": 9999.134934959533,
+        "funding": 87.0161148457332,
+        "investable_observations": 174,
+        "max_gross": 0.9212807591095383,
+        "maximum_drawdown": 0.03168276239719581,
+        "mean_gross": 0.18877291280248337,
+        "mean_net": 0.021028890960634577,
+        "net_return": -8.650650404673499e-05,
+        "observations": 174,
+        "rejected_orders": 23,
+        "risk": {
+          "annual_return": -0.00018145617720177754,
+          "calmar": -0.0057272839699684325,
+          "cvar_95": -0.007336104864983952,
+          "days": 174,
+          "max_drawdown": 0.031682762397195696,
+          "net_return": -8.65065040462909e-05,
+          "sharpe": 0.023835361495898363,
+          "sortino": 0.030841836035296027,
+          "status": "OK",
+          "var_95": -0.0013659276749998172
+        },
+        "slippage": 44.79051759999997,
+        "status": "COMPLETE",
+        "trades": 224,
+        "turnover": 13.432186537240002
+      },
+      "summary": {
+        "default": false,
+        "fees": 67.1609326862,
+        "fully_liquidated": true,
+        "funding": 87.0161148457332,
+        "max_gross": 0.9212807591095383,
+        "mean_net": 0.021028890960634577,
+        "net_return": -8.650650404673499e-05,
+        "trades": 224
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9889.939910034487,
+        "reconstructed_funding": 86.5840045732867,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 75.2662370888,
+            "funding": 0.0,
+            "realized": 879.6187624,
+            "realized_net": 804.3525253112
+          },
+          "short": {
+            "fees": 58.25312185,
+            "funding": 86.5840045732867,
+            "realized": -942.743498,
+            "realized_net": -914.4126152767133
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "validation--basis--candidate--double_cost",
+      "research_summary": {
+        "audit_events": 15635,
+        "fees": 133.5193589388,
+        "final_nav": 9889.939910034487,
+        "funding": 86.5840045732867,
+        "investable_observations": 174,
+        "max_gross": 0.9220286605615617,
+        "maximum_drawdown": 0.03548481848471774,
+        "mean_gross": 0.18870254076292084,
+        "mean_net": 0.02121573463173617,
+        "net_return": -0.011006008996551242,
+        "observations": 174,
+        "rejected_orders": 24,
+        "risk": {
+          "annual_return": -0.022947905328743246,
+          "calmar": -0.6466964270544644,
+          "cvar_95": -0.007685234120325192,
+          "days": 174,
+          "max_drawdown": 0.03548481848471785,
+          "net_return": -0.011006008996551242,
+          "sharpe": -0.3958438273470001,
+          "sortino": -0.5020149863704096,
+          "status": "OK",
+          "var_95": -0.0015198668531248404
+        },
+        "slippage": 84.90991639999999,
+        "status": "COMPLETE",
+        "trades": 222,
+        "turnover": 13.35193589388
+      },
+      "summary": {
+        "default": false,
+        "fees": 133.5193589388,
+        "fully_liquidated": true,
+        "funding": 86.5840045732867,
+        "max_gross": 0.9220286605615617,
+        "mean_net": 0.02121573463173617,
+        "net_return": -0.011006008996551242,
+        "trades": 222
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9749.375333791198,
+        "reconstructed_funding": 84.75368294599849,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 76.6550363018,
+            "funding": 0.0,
+            "realized": 1038.3844178,
+            "realized_net": 961.7293814982
+          },
+          "short": {
+            "fees": 54.536497653,
+            "funding": 84.75368294599849,
+            "realized": -1242.571233,
+            "realized_net": -1212.3540477070014
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "validation--basis--candidate--execution_stress",
+      "research_summary": {
+        "audit_events": 15640,
+        "fees": 131.1915339548,
+        "final_nav": 9749.375333791198,
+        "funding": 84.75368294599849,
+        "investable_observations": 174,
+        "max_gross": 0.9342054953424542,
+        "maximum_drawdown": 0.049623840023273136,
+        "mean_gross": 0.19673722103041777,
+        "mean_net": 0.027682747378517628,
+        "net_return": -0.025062466620880186,
+        "observations": 174,
+        "rejected_orders": 17,
+        "risk": {
+          "annual_return": -0.051850980412117,
+          "calmar": -1.0448804523753015,
+          "cvar_95": -0.009917548269464893,
+          "days": 174,
+          "max_drawdown": 0.049623840023272914,
+          "net_return": -0.025062466620880297,
+          "sharpe": -0.7533611588621741,
+          "sortino": -0.9476628242167621,
+          "status": "OK",
+          "var_95": -0.002516260603581488
+        },
+        "slippage": 83.64681519999998,
+        "status": "COMPLETE",
+        "trades": 228,
+        "turnover": 13.119153395479993
+      },
+      "summary": {
+        "default": false,
+        "fees": 131.1915339548,
+        "fully_liquidated": true,
+        "funding": 84.75368294599849,
+        "max_gross": 0.9342054953424542,
+        "mean_net": 0.027682747378517628,
+        "net_return": -0.025062466620880186,
+        "trades": 228
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9362.983053555541,
+        "reconstructed_funding": 119.87116153304103,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 98.9271869685,
+            "funding": 0.0,
+            "realized": 1168.4627348,
+            "realized_net": 1069.5355478315
+          },
+          "short": {
+            "fees": 60.972629809,
+            "funding": 119.87116153304103,
+            "realized": -1765.451026,
+            "realized_net": -1706.552494275959
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "validation--basis--funding_only--base",
+      "research_summary": {
+        "audit_events": 16546,
+        "fees": 159.8998167775,
+        "final_nav": 9362.983053555541,
+        "funding": 119.87116153304103,
+        "investable_observations": 174,
+        "max_gross": 0.9212807591095383,
+        "maximum_drawdown": 0.17053455204457357,
+        "mean_gross": 0.5993239294096533,
+        "mean_net": 0.1456678821541984,
+        "net_return": -0.06370169464444586,
+        "observations": 174,
+        "rejected_orders": 143,
+        "risk": {
+          "annual_return": -0.12896498677733848,
+          "calmar": -0.7562396313893621,
+          "cvar_95": -0.02230289298624413,
+          "days": 174,
+          "max_drawdown": 0.1705345520445738,
+          "net_return": -0.0637016946444453,
+          "sharpe": -0.805433914964982,
+          "sortino": -1.0605548244820204,
+          "status": "OK",
+          "var_95": -0.015101020015606304
+        },
+        "slippage": 112.11285259999985,
+        "status": "COMPLETE",
+        "trades": 618,
+        "turnover": 31.97996335549998
+      },
+      "summary": {
+        "default": false,
+        "fees": 159.8998167775,
+        "fully_liquidated": true,
+        "funding": 119.87116153304103,
+        "max_gross": 0.9212807591095383,
+        "mean_net": 0.1456678821541984,
+        "net_return": -0.06370169464444586,
+        "trades": 618
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 1.8189894035458565e-12,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9122.026643443805,
+        "reconstructed_funding": 118.5354022843046,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 195.3961542275,
+            "funding": 0.0,
+            "realized": 1121.0346133,
+            "realized_net": 925.6384590725
+          },
+          "short": {
+            "fees": 119.571398913,
+            "funding": 118.5354022843046,
+            "realized": -1802.575819,
+            "realized_net": -1803.6118156286955
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "validation--basis--funding_only--double_cost",
+      "research_summary": {
+        "audit_events": 16547,
+        "fees": 314.9675531405,
+        "final_nav": 9122.026643443805,
+        "funding": 118.5354022843046,
+        "investable_observations": 174,
+        "max_gross": 0.9220286605615617,
+        "maximum_drawdown": 0.18202301630089746,
+        "mean_gross": 0.5975672179760083,
+        "mean_net": 0.14774740176101303,
+        "net_return": -0.08779733565561942,
+        "observations": 174,
+        "rejected_orders": 144,
+        "risk": {
+          "annual_return": -0.17532363028164444,
+          "calmar": -0.9631948412052578,
+          "cvar_95": -0.022618428988007772,
+          "days": 174,
+          "max_drawdown": 0.1820230163008969,
+          "net_return": -0.08779733565561831,
+          "sharpe": -1.1435117683270113,
+          "sortino": -1.4888549357731462,
+          "status": "OK",
+          "var_95": -0.01562299998879243
+        },
+        "slippage": 204.9779738999997,
+        "status": "COMPLETE",
+        "trades": 618,
+        "turnover": 31.496755314050002
+      },
+      "summary": {
+        "default": false,
+        "fees": 314.9675531405,
+        "fully_liquidated": true,
+        "funding": 118.5354022843046,
+        "max_gross": 0.9220286605615617,
+        "mean_net": 0.14774740176101303,
+        "net_return": -0.08779733565561942,
+        "trades": 618
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9028.1165500385,
+        "reconstructed_funding": 113.71360042569998,
+        "residuals": {
+          "spot:UNIUSDT": 11.19
+        },
+        "side_attribution": {
+          "long": {
+            "fees": 195.2541747242,
+            "funding": 0.0,
+            "realized": 1285.3189530924099,
+            "realized_net": 1090.0647783682098
+          },
+          "short": {
+            "fees": 110.836259463,
+            "funding": 113.71360042569998,
+            "realized": -1999.781591,
+            "realized_net": -1996.9042500373
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "validation--basis--funding_only--execution_stress",
+      "research_summary": {
+        "audit_events": 16588,
+        "fees": 306.0904341872,
+        "final_nav": 9087.0766600385,
+        "funding": 113.71360042569998,
+        "investable_observations": 174,
+        "max_gross": 0.9342054953424542,
+        "maximum_drawdown": 0.19133814714489372,
+        "mean_gross": 0.5941407488570309,
+        "mean_net": 0.16753363793966186,
+        "net_return": -0.09129233399615,
+        "observations": 174,
+        "rejected_orders": 141,
+        "risk": {
+          "annual_return": -0.18193769892093048,
+          "calmar": -0.9508699735821899,
+          "cvar_95": -0.024897133296334487,
+          "days": 174,
+          "max_drawdown": 0.19133814714489394,
+          "net_return": -0.09129233399615011,
+          "sharpe": -1.0761314383418896,
+          "sortino": -1.3946218372677344,
+          "status": "OK",
+          "var_95": -0.016494469108702215
+        },
+        "slippage": 199.94520949999992,
+        "status": "COMPLETE",
+        "trades": 630,
+        "turnover": 30.60904341871998
+      },
+      "summary": {
+        "default": false,
+        "fees": 306.0904341872,
+        "fully_liquidated": false,
+        "funding": 113.71360042569998,
+        "max_gross": 0.9342054953424542,
+        "mean_net": 0.16753363793966186,
+        "net_return": -0.09129233399615,
+        "trades": 630
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9652.201826403401,
+        "reconstructed_funding": 56.63143379280196,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 51.8668850989,
+            "funding": 0.0,
+            "realized": 1625.8893566,
+            "realized_net": 1574.0224715011
+          },
+          "short": {
+            "fees": 31.5685398905,
+            "funding": 56.63143379280196,
+            "realized": -1946.883539,
+            "realized_net": -1921.820645097698
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "validation--basis--basis_only--base",
+      "research_summary": {
+        "audit_events": 15689,
+        "fees": 83.4354249894,
+        "final_nav": 9652.201826403401,
+        "funding": 56.63143379280196,
+        "investable_observations": 174,
+        "max_gross": 0.9886730684924706,
+        "maximum_drawdown": 0.0592595928079932,
+        "mean_gross": 0.17084480103410307,
+        "mean_net": 0.0389427023190546,
+        "net_return": -0.03477981735965985,
+        "observations": 174,
+        "rejected_orders": 34,
+        "risk": {
+          "annual_return": -0.0715665696635569,
+          "calmar": -1.2076790654880112,
+          "cvar_95": -0.012546933954782347,
+          "days": 174,
+          "max_drawdown": 0.05925959280799287,
+          "net_return": -0.03477981735966007,
+          "sharpe": -0.871279753531244,
+          "sortino": -1.0419159425250248,
+          "status": "OK",
+          "var_95": -0.003975575639460621
+        },
+        "slippage": 56.982453200000045,
+        "status": "COMPLETE",
+        "trades": 244,
+        "turnover": 16.687084997879996
+      },
+      "summary": {
+        "default": false,
+        "fees": 83.4354249894,
+        "fully_liquidated": true,
+        "funding": 56.63143379280196,
+        "max_gross": 0.9886730684924706,
+        "mean_net": 0.0389427023190546,
+        "net_return": -0.03477981735965985,
+        "trades": 244
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9522.985149158023,
+        "reconstructed_funding": 56.246992112022724,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 103.083801285,
+            "funding": 0.0,
+            "realized": 1591.925885,
+            "realized_net": 1488.842083715
+          },
+          "short": {
+            "fees": 62.659225669,
+            "funding": 56.246992112022724,
+            "realized": -1959.444701,
+            "realized_net": -1965.8569345569772
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "validation--basis--basis_only--double_cost",
+      "research_summary": {
+        "audit_events": 15689,
+        "fees": 165.743026954,
+        "final_nav": 9522.985149158023,
+        "funding": 56.246992112022724,
+        "investable_observations": 174,
+        "max_gross": 0.9886877514818957,
+        "maximum_drawdown": 0.06468501897423717,
+        "mean_gross": 0.17078226890601036,
+        "mean_net": 0.039144322964166436,
+        "net_return": -0.04770148508419769,
+        "observations": 174,
+        "rejected_orders": 34,
+        "risk": {
+          "annual_return": -0.09744781428647264,
+          "calmar": -1.506497421377964,
+          "cvar_95": -0.012976492482578879,
+          "days": 174,
+          "max_drawdown": 0.06468501897423695,
+          "net_return": -0.047701485084197026,
+          "sharpe": -1.2098596189398638,
+          "sortino": -1.4309372198027166,
+          "status": "OK",
+          "var_95": -0.004320271735409198
+        },
+        "slippage": 106.82367199999999,
+        "status": "COMPLETE",
+        "trades": 244,
+        "turnover": 16.574302695399993
+      },
+      "summary": {
+        "default": false,
+        "fees": 165.743026954,
+        "fully_liquidated": true,
+        "funding": 56.246992112022724,
+        "max_gross": 0.9886877514818957,
+        "mean_net": 0.039144322964166436,
+        "net_return": -0.04770148508419769,
+        "trades": 244
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 10269.53430991907,
+        "reconstructed_funding": 55.77859074006972,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 117.098829513,
+            "funding": 0.0,
+            "realized": 2458.344203,
+            "realized_net": 2341.245373487
+          },
+          "short": {
+            "fees": 63.643516308,
+            "funding": 55.77859074006972,
+            "realized": -2063.846138,
+            "realized_net": -2071.71106356793
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "validation--basis--basis_only--execution_stress",
+      "research_summary": {
+        "audit_events": 15688,
+        "fees": 180.742345821,
+        "final_nav": 10269.53430991907,
+        "funding": 55.77859074006972,
+        "investable_observations": 174,
+        "max_gross": 0.9194929359978127,
+        "maximum_drawdown": 0.07181130065415864,
+        "mean_gross": 0.1756786753312323,
+        "mean_net": 0.04916181550289436,
+        "net_return": 0.026953430991907057,
+        "observations": 174,
+        "rejected_orders": 27,
+        "risk": {
+          "annual_return": 0.057377395738254844,
+          "calmar": 0.7990023187935757,
+          "cvar_95": -0.014567832226413717,
+          "days": 174,
+          "max_drawdown": 0.07181130065415797,
+          "net_return": 0.0269534309919075,
+          "sharpe": 0.558232032651739,
+          "sortino": 0.8051205614239644,
+          "status": "OK",
+          "var_95": -0.004887966617041105
+        },
+        "slippage": 116.660048,
+        "status": "COMPLETE",
+        "trades": 247,
+        "turnover": 18.074234582100008
+      },
+      "summary": {
+        "default": false,
+        "fees": 180.742345821,
+        "fully_liquidated": true,
+        "funding": 55.77859074006972,
+        "max_gross": 0.9194929359978127,
+        "mean_net": 0.04916181550289436,
+        "net_return": 0.026953430991907057,
+        "trades": 247
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9961.02175898893,
+        "reconstructed_funding": 12.945152970331273,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 19.0266279029,
+            "funding": 0.0,
+            "realized": -431.3919784,
+            "realized_net": -450.4186063029
+          },
+          "short": {
+            "fees": 19.3691366785,
+            "funding": 12.945152970331273,
+            "realized": 417.864349,
+            "realized_net": 411.44036529183126
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "test--basis--candidate--base",
+      "research_summary": {
+        "audit_events": 44385,
+        "fees": 38.3957645814,
+        "final_nav": 9961.02175898893,
+        "funding": 12.945152970331273,
+        "investable_observations": 542,
+        "max_gross": 0.8620008070645252,
+        "maximum_drawdown": 0.005022983313704543,
+        "mean_gross": 0.021026078151240295,
+        "mean_net": -0.00018238964293741523,
+        "net_return": -0.0038978241011069503,
+        "observations": 542,
+        "rejected_orders": 0,
+        "risk": {
+          "annual_return": -0.002626591967256231,
+          "calmar": -0.5229147307915328,
+          "cvar_95": -1.5239867231629189e-05,
+          "days": 542,
+          "max_drawdown": 0.005022983313704654,
+          "net_return": -0.0038978241011071724,
+          "sharpe": -0.9723454712166463,
+          "sortino": -1.2044613736143552,
+          "status": "OK",
+          "var_95": 0.0
+        },
+        "slippage": 25.728265100000005,
+        "status": "COMPLETE",
+        "trades": 100,
+        "turnover": 7.679152916280001
+      },
+      "summary": {
+        "default": false,
+        "fees": 38.3957645814,
+        "fully_liquidated": true,
+        "funding": 12.945152970331273,
+        "max_gross": 0.8620008070645252,
+        "mean_net": -0.00018238964293741523,
+        "net_return": -0.0038978241011069503,
+        "trades": 100
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9898.630170986986,
+        "reconstructed_funding": 12.915499380185242,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 37.9125632882,
+            "funding": 0.0,
+            "realized": -440.9805834,
+            "realized_net": -478.8931466882
+          },
+          "short": {
+            "fees": 38.645814705,
+            "funding": 12.915499380185242,
+            "realized": 403.253633,
+            "realized_net": 377.52331767518524
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "test--basis--candidate--double_cost",
+      "research_summary": {
+        "audit_events": 44385,
+        "fees": 76.5583779932,
+        "final_nav": 9898.630170986986,
+        "funding": 12.915499380185242,
+        "investable_observations": 542,
+        "max_gross": 0.8622250938705089,
+        "maximum_drawdown": 0.010136982901301383,
+        "mean_gross": 0.021029084203499953,
+        "mean_net": -0.00019755513794006877,
+        "net_return": -0.010136982901301383,
+        "observations": 542,
+        "rejected_orders": 0,
+        "risk": {
+          "annual_return": -0.006837916315541648,
+          "calmar": -0.6745514303534608,
+          "cvar_95": -2.4818774571339738e-05,
+          "days": 542,
+          "max_drawdown": 0.010136982901301717,
+          "net_return": -0.010136982901301717,
+          "sharpe": -1.8570454524351858,
+          "sortino": -1.9790764928351445,
+          "status": "OK",
+          "var_95": 0.0
+        },
+        "slippage": 48.907444799999986,
+        "status": "COMPLETE",
+        "trades": 100,
+        "turnover": 7.65583779932
+      },
+      "summary": {
+        "default": false,
+        "fees": 76.5583779932,
+        "fully_liquidated": true,
+        "funding": 12.915499380185242,
+        "max_gross": 0.8622250938705089,
+        "mean_net": -0.00019755513794006877,
+        "net_return": -0.010136982901301383,
+        "trades": 100
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9918.29180041966,
+        "reconstructed_funding": 13.089972823459666,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 37.5226639958,
+            "funding": 0.0,
+            "realized": -476.0998628,
+            "realized_net": -513.6225267958
+          },
+          "short": {
+            "fees": 38.801333608,
+            "funding": 13.089972823459666,
+            "realized": 457.625688,
+            "realized_net": 431.91432721545965
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "test--basis--candidate--execution_stress",
+      "research_summary": {
+        "audit_events": 44395,
+        "fees": 76.3239976038,
+        "final_nav": 9918.29180041966,
+        "funding": 13.089972823459666,
+        "investable_observations": 542,
+        "max_gross": 0.855514415668964,
+        "maximum_drawdown": 0.008170819958034037,
+        "mean_gross": 0.020997779097174867,
+        "mean_net": -0.00026620201740907716,
+        "net_return": -0.008170819958034037,
+        "observations": 542,
+        "rejected_orders": 0,
+        "risk": {
+          "annual_return": -0.005509857336339796,
+          "calmar": -0.6743334652628132,
+          "cvar_95": -2.3598828809799024e-05,
+          "days": 542,
+          "max_drawdown": 0.008170819958034259,
+          "net_return": -0.008170819958034259,
+          "sharpe": -1.5839859194509218,
+          "sortino": -1.7881485442556608,
+          "status": "OK",
+          "var_95": 0.0
+        },
+        "slippage": 48.668790999999985,
+        "status": "COMPLETE",
+        "trades": 103,
+        "turnover": 7.632399760380001
+      },
+      "summary": {
+        "default": false,
+        "fees": 76.3239976038,
+        "fully_liquidated": true,
+        "funding": 13.089972823459666,
+        "max_gross": 0.855514415668964,
+        "mean_net": -0.00026620201740907716,
+        "net_return": -0.008170819958034037,
+        "trades": 103
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 8526.606641613276,
+        "reconstructed_funding": 240.54668930522632,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 147.21996433995,
+            "funding": 0.0,
+            "realized": -3210.7124389,
+            "realized_net": -3357.93240323995
+          },
+          "short": {
+            "fees": 269.569986452,
+            "funding": 240.54668930522632,
+            "realized": 1913.562342,
+            "realized_net": 1884.5390448532264
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "test--basis--funding_only--base",
+      "research_summary": {
+        "audit_events": 48243,
+        "fees": 416.78995079195,
+        "final_nav": 8526.606641613276,
+        "funding": 240.54668930522632,
+        "investable_observations": 542,
+        "max_gross": 0.8619522270872202,
+        "maximum_drawdown": 0.2235961675503434,
+        "mean_gross": 0.5727370303110474,
+        "mean_net": -0.17881685247468843,
+        "net_return": -0.14733933583867243,
+        "observations": 542,
+        "rejected_orders": 613,
+        "risk": {
+          "annual_return": -0.10178042544330346,
+          "calmar": -0.45519754009373603,
+          "cvar_95": -0.021176103407363457,
+          "days": 542,
+          "max_drawdown": 0.22359616755034406,
+          "net_return": -0.14733933583867298,
+          "sharpe": -0.6237586662694364,
+          "sortino": -0.8272940186435684,
+          "status": "OK",
+          "var_95": -0.013688024562553363
+        },
+        "slippage": 307.7360511000002,
+        "status": "COMPLETE",
+        "trades": 1718,
+        "turnover": 83.3579901583901
+      },
+      "summary": {
+        "default": false,
+        "fees": 416.78995079195,
+        "fully_liquidated": true,
+        "funding": 240.54668930522632,
+        "max_gross": 0.8619522270872202,
+        "mean_net": -0.17881685247468843,
+        "net_return": -0.14733933583867243,
+        "trades": 1718
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 1.8189894035458565e-12,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 7990.321530865339,
+        "reconstructed_funding": 231.08398277423908,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 284.0325045349,
+            "funding": 0.0,
+            "realized": -3134.3564793,
+            "realized_net": -3418.3889838349
+          },
+          "short": {
+            "fees": 518.894330074,
+            "funding": 231.08398277423908,
+            "realized": 1696.520862,
+            "realized_net": 1408.7105147002392
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "test--basis--funding_only--double_cost",
+      "research_summary": {
+        "audit_events": 48235,
+        "fees": 802.9268346089,
+        "final_nav": 7990.321530865339,
+        "funding": 231.08398277423908,
+        "investable_observations": 542,
+        "max_gross": 0.862409794009977,
+        "maximum_drawdown": 0.24606310695243638,
+        "mean_gross": 0.5698593401472197,
+        "mean_net": -0.18021456205884756,
+        "net_return": -0.20096784691346614,
+        "observations": 542,
+        "rejected_orders": 614,
+        "risk": {
+          "annual_return": -0.1402272471485425,
+          "calmar": -0.569883266472974,
+          "cvar_95": -0.021436121185751705,
+          "days": 542,
+          "max_drawdown": 0.24606310695243516,
+          "net_return": -0.2009678469134648,
+          "sharpe": -0.8989963513763742,
+          "sortino": -1.1857282649517091,
+          "status": "OK",
+          "var_95": -0.014040294215782368
+        },
+        "slippage": 540.1508179999989,
+        "status": "COMPLETE",
+        "trades": 1714,
+        "turnover": 80.29268346088996
+      },
+      "summary": {
+        "default": false,
+        "fees": 802.9268346089,
+        "fully_liquidated": true,
+        "funding": 231.08398277423908,
+        "max_gross": 0.862409794009977,
+        "mean_net": -0.18021456205884756,
+        "net_return": -0.20096784691346614,
+        "trades": 1714
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 9.094947017729282e-13,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 6834.37685487531,
+        "reconstructed_funding": 194.40258383040967,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 356.6885827241,
+            "funding": 0.0,
+            "realized": -2615.3591505,
+            "realized_net": -2972.0477332241
+          },
+          "short": {
+            "fees": 444.757278731,
+            "funding": 194.40258383040967,
+            "realized": 56.779283,
+            "realized_net": -193.57541190059032
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "test--basis--funding_only--execution_stress",
+      "research_summary": {
+        "audit_events": 48593,
+        "fees": 801.4458614551,
+        "final_nav": 6834.37685487531,
+        "funding": 194.40258383040967,
+        "investable_observations": 542,
+        "max_gross": 1.0180843065950942,
+        "maximum_drawdown": 0.34688574733949795,
+        "mean_gross": 0.6206185992426572,
+        "mean_net": -0.07416070193574884,
+        "net_return": -0.3165623145124691,
+        "observations": 542,
+        "rejected_orders": 535,
+        "risk": {
+          "annual_return": -0.22610683900641237,
+          "calmar": -0.6518193403464333,
+          "cvar_95": -0.0183906662089498,
+          "days": 542,
+          "max_drawdown": 0.34688574733949995,
+          "net_return": -0.31656231451247085,
+          "sharpe": -1.9342542634237823,
+          "sortino": -2.3909355134626327,
+          "status": "OK",
+          "var_95": -0.01193549759160088
+        },
+        "slippage": 542.1663962999991,
+        "status": "COMPLETE",
+        "trades": 1908,
+        "turnover": 80.14458614550992
+      },
+      "summary": {
+        "default": false,
+        "fees": 801.4458614551,
+        "fully_liquidated": true,
+        "funding": 194.40258383040967,
+        "max_gross": 1.0180843065950942,
+        "mean_net": -0.07416070193574884,
+        "net_return": -0.3165623145124691,
+        "trades": 1908
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9994.07218770937,
+        "reconstructed_funding": 18.345922139369954,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 23.6464465015,
+            "funding": 0.0,
+            "realized": -428.718097,
+            "realized_net": -452.3645435015
+          },
+          "short": {
+            "fees": 23.9274639285,
+            "funding": 18.345922139369954,
+            "realized": 452.018273,
+            "realized_net": 446.43673121086994
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "test--basis--basis_only--base",
+      "research_summary": {
+        "audit_events": 44449,
+        "fees": 47.57391043,
+        "final_nav": 9994.07218770937,
+        "funding": 18.345922139369954,
+        "investable_observations": 542,
+        "max_gross": 0.8680358291314904,
+        "maximum_drawdown": 0.004666546881787692,
+        "mean_gross": 0.029640335581134304,
+        "mean_net": -3.940777893812839e-05,
+        "net_return": -0.000592781229063033,
+        "observations": 542,
+        "rejected_orders": 0,
+        "risk": {
+          "annual_return": -0.0003992363403407806,
+          "calmar": -0.08555284034515667,
+          "cvar_95": -1.9373171850946568e-05,
+          "days": 542,
+          "max_drawdown": 0.004666546881787803,
+          "net_return": -0.0005927812290626999,
+          "sharpe": -0.10187953392461586,
+          "sortino": -0.1507242226683766,
+          "status": "OK",
+          "var_95": 0.0
+        },
+        "slippage": 32.499911000000004,
+        "status": "COMPLETE",
+        "trades": 132,
+        "turnover": 9.514782085999995
+      },
+      "summary": {
+        "default": false,
+        "fees": 47.57391043,
+        "fully_liquidated": true,
+        "funding": 18.345922139369954,
+        "max_gross": 0.8680358291314904,
+        "mean_net": -3.940777893812839e-05,
+        "net_return": -0.000592781229063033,
+        "trades": 132
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9919.374706598117,
+        "reconstructed_funding": 18.277514007316384,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 47.0936933572,
+            "funding": 0.0,
+            "realized": -439.7444084,
+            "realized_net": -486.8381017572
+          },
+          "short": {
+            "fees": 47.667113652,
+            "funding": 18.277514007316384,
+            "realized": 435.602408,
+            "realized_net": 406.2128083553164
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "test--basis--basis_only--double_cost",
+      "research_summary": {
+        "audit_events": 44449,
+        "fees": 94.7608070092,
+        "final_nav": 9919.374706598117,
+        "funding": 18.277514007316384,
+        "investable_observations": 542,
+        "max_gross": 0.8682679566455958,
+        "maximum_drawdown": 0.008428495300556116,
+        "mean_gross": 0.029631831971958858,
+        "mean_net": -4.217748627126966e-05,
+        "net_return": -0.008062529340188251,
+        "observations": 542,
+        "rejected_orders": 0,
+        "risk": {
+          "annual_return": -0.005436736648389617,
+          "calmar": -0.6450423776152427,
+          "cvar_95": -3.028576896206932e-05,
+          "days": 542,
+          "max_drawdown": 0.008428495300556116,
+          "net_return": -0.008062529340188362,
+          "sharpe": -1.1991431141276323,
+          "sortino": -1.4652816765058347,
+          "status": "OK",
+          "var_95": 0.0
+        },
+        "slippage": 61.072468799999974,
+        "status": "COMPLETE",
+        "trades": 132,
+        "turnover": 9.476080700919997
+      },
+      "summary": {
+        "default": false,
+        "fees": 94.7608070092,
+        "fully_liquidated": true,
+        "funding": 18.277514007316384,
+        "max_gross": 0.8682679566455958,
+        "mean_net": -4.217748627126966e-05,
+        "net_return": -0.008062529340188251,
+        "trades": 132
+      }
+    },
+    {
+      "audit": {
+        "errors_usdt": {
+          "available": 0.0,
+          "cash": 0.0,
+          "entry_collateral": 0.0,
+          "fees": 0.0,
+          "fifo_nav": 0.0,
+          "funding": 0.0,
+          "perpetual_available": 0.0,
+          "perpetual_cash": 0.0,
+          "perpetual_entry_collateral": 0.0,
+          "spot_available": 0.0,
+          "spot_cash": 0.0,
+          "spot_entry_collateral": 0.0
+        },
+        "passed": true,
+        "reconstructed_cash": 9912.40359807059,
+        "reconstructed_funding": 18.265964458190474,
+        "residuals": {},
+        "side_attribution": {
+          "long": {
+            "fees": 47.0685980196,
+            "funding": 0.0,
+            "realized": -421.9164956,
+            "realized_net": -468.9850936196
+          },
+          "short": {
+            "fees": 47.915554768,
+            "funding": 18.265964458190474,
+            "realized": 411.038282,
+            "realized_net": 381.38869169019046
+          }
+        },
+        "tolerance_usdt": 1e-06
+      },
+      "id": "test--basis--basis_only--execution_stress",
+      "research_summary": {
+        "audit_events": 44459,
+        "fees": 94.9841527876,
+        "final_nav": 9912.40359807059,
+        "funding": 18.265964458190474,
+        "investable_observations": 542,
+        "max_gross": 0.8628242811056904,
+        "maximum_drawdown": 0.008759640192940954,
+        "mean_gross": 0.029886779346869834,
+        "mean_net": -6.980744880264102e-05,
+        "net_return": -0.008759640192940954,
+        "observations": 542,
+        "rejected_orders": 0,
+        "risk": {
+          "annual_return": -0.005907489964662949,
+          "calmar": -0.6743987006936751,
+          "cvar_95": -3.0045497994870518e-05,
+          "days": 542,
+          "max_drawdown": 0.008759640192940177,
+          "net_return": -0.008759640192940177,
+          "sharpe": -1.4006798559667506,
+          "sortino": -1.6778108202413735,
+          "status": "OK",
+          "var_95": 0.0
+        },
+        "slippage": 61.30356199999995,
+        "status": "COMPLETE",
+        "trades": 135,
+        "turnover": 9.49841527876
+      },
+      "summary": {
+        "default": false,
+        "fees": 94.9841527876,
+        "fully_liquidated": true,
+        "funding": 18.265964458190474,
+        "max_gross": 0.8628242811056904,
+        "mean_net": -6.980744880264102e-05,
+        "net_return": -0.008759640192940954,
+        "trades": 135
+      }
+    }
+  ],
+  "equity_coverage_status": "140_COMPLETE_BREADTH_DAYS_LESS_THAN_3_TIMES_60",
+  "historical_research_is_fresh_oos": false,
+  "primary": [
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -0.000865936585907,
+      "bootstrap_ci_upper": 0.000476105019627,
+      "bootstrap_seed": 1657325371.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 366.0,
+      "candidate": "liquidity_conditioned_carry",
+      "control": "negative_funding_sum_168",
+      "coverage": 1.0,
+      "hac_ci_lower": -0.000728111866204,
+      "hac_ci_upper": 0.000598276826118,
+      "hac_p_value": 0.847857145707069,
+      "hac_standard_error": 0.000338370679968,
+      "hac_statistic": -0.191853265918876,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "liquidity_carry",
+      "mean": -6.4917520043e-05,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.576071427146466,
+      "signal_dates": 366.0,
+      "status": "OK",
+      "valid_dates": 366.0,
+      "window": "research"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -0.001315132537396,
+      "bootstrap_ci_upper": 0.00135824879674,
+      "bootstrap_seed": 2064604620.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 366.0,
+      "candidate": "liquidity_conditioned_carry",
+      "control": "liquidity_only",
+      "coverage": 1.0,
+      "hac_ci_lower": -0.001230864750969,
+      "hac_ci_upper": 0.001520620978,
+      "hac_p_value": 0.836477018879492,
+      "hac_standard_error": 0.000701922522728,
+      "hac_statistic": 0.206401858929228,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "liquidity_carry",
+      "mean": 0.000144878113515,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.418238509439746,
+      "signal_dates": 366.0,
+      "status": "OK",
+      "valid_dates": 366.0,
+      "window": "research"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -0.002442063434878,
+      "bootstrap_ci_upper": 0.001427201220941,
+      "bootstrap_seed": 1205610292.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 174.0,
+      "candidate": "liquidity_conditioned_carry",
+      "control": "negative_funding_sum_168",
+      "coverage": 1.0,
+      "hac_ci_lower": -0.002459276961584,
+      "hac_ci_upper": 0.001659498722839,
+      "hac_p_value": 0.703512600881477,
+      "hac_standard_error": 0.001050727390123,
+      "hac_statistic": -0.380583130440142,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "liquidity_carry",
+      "mean": -0.000399889119372,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.648243699559262,
+      "signal_dates": 174.0,
+      "status": "OK",
+      "valid_dates": 174.0,
+      "window": "validation"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -0.002302373598569,
+      "bootstrap_ci_upper": 0.005063508802114,
+      "bootstrap_seed": 1610203051.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 174.0,
+      "candidate": "liquidity_conditioned_carry",
+      "control": "liquidity_only",
+      "coverage": 1.0,
+      "hac_ci_lower": -0.002309040324014,
+      "hac_ci_upper": 0.004805559679793,
+      "hac_p_value": 0.49160829130483,
+      "hac_standard_error": 0.001814982331289,
+      "hac_statistic": 0.687753074159525,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "liquidity_carry",
+      "mean": 0.00124825967789,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.245804145652415,
+      "signal_dates": 174.0,
+      "status": "OK",
+      "valid_dates": 174.0,
+      "window": "validation"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -0.000189240766497,
+      "bootstrap_ci_upper": 0.000662622917192,
+      "bootstrap_seed": 1370221171.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 542.0,
+      "candidate": "liquidity_conditioned_carry",
+      "control": "negative_funding_sum_168",
+      "coverage": 1.0,
+      "hac_ci_lower": -0.000168917193951,
+      "hac_ci_upper": 0.000681264757759,
+      "hac_p_value": 0.237547643490182,
+      "hac_standard_error": 0.000216887136299,
+      "hac_statistic": 1.181138661682756,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "liquidity_carry",
+      "mean": 0.000256173781904,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.118773821745091,
+      "signal_dates": 542.0,
+      "status": "OK",
+      "valid_dates": 542.0,
+      "window": "test"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": 0.000241738532581,
+      "bootstrap_ci_upper": 0.00168113489639,
+      "bootstrap_seed": 1017616699.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 542.0,
+      "candidate": "liquidity_conditioned_carry",
+      "control": "liquidity_only",
+      "coverage": 1.0,
+      "hac_ci_lower": 0.000258520364796,
+      "hac_ci_upper": 0.001670940525618,
+      "hac_p_value": 0.00741865711286,
+      "hac_standard_error": 0.000360317886442,
+      "hac_statistic": 2.677442562549327,
+      "holm_p_value": 0.06676791401574,
+      "holm_reject": false,
+      "line": "liquidity_carry",
+      "mean": 0.000964730445207,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.00370932855643,
+      "signal_dates": 542.0,
+      "status": "OK",
+      "valid_dates": 542.0,
+      "window": "test"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -0.0005637395719,
+      "bootstrap_ci_upper": 0.000485836269204,
+      "bootstrap_seed": 768322628.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 366.0,
+      "candidate": "spot_perpetual_basis_carry",
+      "control": "same_hedge_funding_only",
+      "coverage": 1.0,
+      "hac_ci_lower": -0.000573936411854,
+      "hac_ci_upper": 0.000446289033819,
+      "hac_p_value": 0.806282615624533,
+      "hac_standard_error": 0.00026026637574,
+      "hac_statistic": -0.245224489088248,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "basis_carry",
+      "mean": -6.3823689018e-05,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.596858692187733,
+      "signal_dates": 366.0,
+      "status": "OK",
+      "valid_dates": 366.0,
+      "window": "research"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -0.000557876924883,
+      "bootstrap_ci_upper": 0.000248862144002,
+      "bootstrap_seed": 444661356.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 366.0,
+      "candidate": "spot_perpetual_basis_carry",
+      "control": "same_hedge_basis_only",
+      "coverage": 1.0,
+      "hac_ci_lower": -0.000476743250279,
+      "hac_ci_upper": 0.000293651718068,
+      "hac_p_value": 0.641356032885073,
+      "hac_standard_error": 0.000196532939999,
+      "hac_statistic": -0.465803677013784,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "basis_carry",
+      "mean": -9.1545766106e-05,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.679321983557464,
+      "signal_dates": 366.0,
+      "status": "OK",
+      "valid_dates": 366.0,
+      "window": "research"
+    },
+    {
+      "alternative": null,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": null,
+      "bootstrap_status": null,
+      "bootstrap_valid_repetitions": null,
+      "calendar_slots": null,
+      "candidate": "equity_perpetual_funding_carry",
+      "control": "DYNAMIC_EQUAL_WEIGHT",
+      "coverage": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "hac_p_value": null,
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "holm_p_value": null,
+      "holm_reject": false,
+      "line": "equity_perpetual_carry",
+      "mean": null,
+      "metric": null,
+      "missing_metric_dates": null,
+      "primary_p_value": null,
+      "signal_dates": null,
+      "status": "INSUFFICIENT_NONOVERLAPPING_HISTORICAL_WINDOWS",
+      "valid_dates": null,
+      "window": "research"
+    },
+    {
+      "alternative": null,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": null,
+      "bootstrap_status": null,
+      "bootstrap_valid_repetitions": null,
+      "calendar_slots": null,
+      "candidate": "equity_perpetual_funding_carry",
+      "control": "DYNAMIC_INVERSE_VOLATILITY",
+      "coverage": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "hac_p_value": null,
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "holm_p_value": null,
+      "holm_reject": false,
+      "line": "equity_perpetual_carry",
+      "mean": null,
+      "metric": null,
+      "missing_metric_dates": null,
+      "primary_p_value": null,
+      "signal_dates": null,
+      "status": "INSUFFICIENT_NONOVERLAPPING_HISTORICAL_WINDOWS",
+      "valid_dates": null,
+      "window": "research"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -0.000856484951904,
+      "bootstrap_ci_upper": 0.001661302923786,
+      "bootstrap_seed": 193430524.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 174.0,
+      "candidate": "spot_perpetual_basis_carry",
+      "control": "same_hedge_funding_only",
+      "coverage": 1.0,
+      "hac_ci_lower": -0.000897873431606,
+      "hac_ci_upper": 0.001594689788464,
+      "hac_p_value": 0.583744156565798,
+      "hac_standard_error": 0.000635869648557,
+      "hac_statistic": 0.547923901100818,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "basis_carry",
+      "mean": 0.000348408178429,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.291872078282899,
+      "signal_dates": 174.0,
+      "status": "OK",
+      "valid_dates": 174.0,
+      "window": "validation"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -2.956616879e-06,
+      "bootstrap_ci_upper": 0.000504251759081,
+      "bootstrap_seed": 2346770858.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 174.0,
+      "candidate": "spot_perpetual_basis_carry",
+      "control": "same_hedge_basis_only",
+      "coverage": 1.0,
+      "hac_ci_lower": -6.1216949327e-05,
+      "hac_ci_upper": 0.000456951482496,
+      "hac_p_value": 0.134429773776321,
+      "hac_standard_error": 0.000132188253435,
+      "hac_statistic": 1.496859678852911,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "basis_carry",
+      "mean": 0.000197867266584,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.067214886888161,
+      "signal_dates": 174.0,
+      "status": "OK",
+      "valid_dates": 174.0,
+      "window": "validation"
+    },
+    {
+      "alternative": null,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": null,
+      "bootstrap_status": null,
+      "bootstrap_valid_repetitions": null,
+      "calendar_slots": null,
+      "candidate": "equity_perpetual_funding_carry",
+      "control": "DYNAMIC_EQUAL_WEIGHT",
+      "coverage": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "hac_p_value": null,
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "holm_p_value": null,
+      "holm_reject": false,
+      "line": "equity_perpetual_carry",
+      "mean": null,
+      "metric": null,
+      "missing_metric_dates": null,
+      "primary_p_value": null,
+      "signal_dates": null,
+      "status": "INSUFFICIENT_NONOVERLAPPING_HISTORICAL_WINDOWS",
+      "valid_dates": null,
+      "window": "validation"
+    },
+    {
+      "alternative": null,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": null,
+      "bootstrap_status": null,
+      "bootstrap_valid_repetitions": null,
+      "calendar_slots": null,
+      "candidate": "equity_perpetual_funding_carry",
+      "control": "DYNAMIC_INVERSE_VOLATILITY",
+      "coverage": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "hac_p_value": null,
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "holm_p_value": null,
+      "holm_reject": false,
+      "line": "equity_perpetual_carry",
+      "mean": null,
+      "metric": null,
+      "missing_metric_dates": null,
+      "primary_p_value": null,
+      "signal_dates": null,
+      "status": "INSUFFICIENT_NONOVERLAPPING_HISTORICAL_WINDOWS",
+      "valid_dates": null,
+      "window": "validation"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -0.000300194699043,
+      "bootstrap_ci_upper": 0.000860172685508,
+      "bootstrap_seed": 1962987789.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 542.0,
+      "candidate": "spot_perpetual_basis_carry",
+      "control": "same_hedge_funding_only",
+      "coverage": 1.0,
+      "hac_ci_lower": -0.000333191405685,
+      "hac_ci_upper": 0.000842513905134,
+      "hac_p_value": 0.395843455964692,
+      "hac_standard_error": 0.000299930335479,
+      "hac_statistic": 0.849067998799954,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "basis_carry",
+      "mean": 0.000254661249725,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.197921727982346,
+      "signal_dates": 542.0,
+      "status": "OK",
+      "valid_dates": 542.0,
+      "window": "test"
+    },
+    {
+      "alternative": "GREATER_THAN_ZERO",
+      "bootstrap_ci_lower": -1.5150834958e-05,
+      "bootstrap_ci_upper": -1.52226488e-07,
+      "bootstrap_seed": 1823642862.0,
+      "bootstrap_status": "OK",
+      "bootstrap_valid_repetitions": 2000.0,
+      "calendar_slots": 542.0,
+      "candidate": "spot_perpetual_basis_carry",
+      "control": "same_hedge_basis_only",
+      "coverage": 1.0,
+      "hac_ci_lower": -1.3719186152e-05,
+      "hac_ci_upper": 1.475541695e-06,
+      "hac_p_value": 0.114266228522292,
+      "hac_standard_error": 3.876277311e-06,
+      "hac_statistic": -1.579304507254122,
+      "holm_p_value": 1.0,
+      "holm_reject": false,
+      "line": "basis_carry",
+      "mean": -6.121822228e-06,
+      "metric": "base_account_daily_net_excess",
+      "missing_metric_dates": 0.0,
+      "primary_p_value": 0.942866885738854,
+      "signal_dates": 542.0,
+      "status": "OK",
+      "valid_dates": 542.0,
+      "window": "test"
+    },
+    {
+      "alternative": null,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": null,
+      "bootstrap_status": null,
+      "bootstrap_valid_repetitions": null,
+      "calendar_slots": null,
+      "candidate": "equity_perpetual_funding_carry",
+      "control": "DYNAMIC_EQUAL_WEIGHT",
+      "coverage": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "hac_p_value": null,
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "holm_p_value": null,
+      "holm_reject": false,
+      "line": "equity_perpetual_carry",
+      "mean": null,
+      "metric": null,
+      "missing_metric_dates": null,
+      "primary_p_value": null,
+      "signal_dates": null,
+      "status": "INSUFFICIENT_NONOVERLAPPING_HISTORICAL_WINDOWS",
+      "valid_dates": null,
+      "window": "test"
+    },
+    {
+      "alternative": null,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": null,
+      "bootstrap_status": null,
+      "bootstrap_valid_repetitions": null,
+      "calendar_slots": null,
+      "candidate": "equity_perpetual_funding_carry",
+      "control": "DYNAMIC_INVERSE_VOLATILITY",
+      "coverage": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "hac_p_value": null,
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "holm_p_value": null,
+      "holm_reject": false,
+      "line": "equity_perpetual_carry",
+      "mean": null,
+      "metric": null,
+      "missing_metric_dates": null,
+      "primary_p_value": null,
+      "signal_dates": null,
+      "status": "INSUFFICIENT_NONOVERLAPPING_HISTORICAL_WINDOWS",
+      "valid_dates": null,
+      "window": "test"
+    }
+  ],
+  "primary_family_size": 18
+}

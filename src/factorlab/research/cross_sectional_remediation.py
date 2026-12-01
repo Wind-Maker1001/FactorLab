@@ -246,7 +246,9 @@ def audit_capture(capture, task, funding, definition):
     audit = audit_replay(result, funding,
         capital=definition['contract']['portfolio']['initial_capital_usdt'],
         start=pd.Timestamp(task['window'][0]), end=pd.Timestamp(task['window'][1]),
-        tolerance=1e-6, adverse_hourly_rate_shift=task['case'].get('adverse_hourly_rate_shift', 0.))
+        tolerance=1e-6, adverse_hourly_rate_shift=task['case'].get('adverse_hourly_rate_shift', 0.),
+        spot_symbols=definition['contract']['portfolio'].get('spot_symbols', ()),
+        spot_capital=definition['contract']['portfolio'].get('spot_initial_capital_usdt'))
     write_json(capture/'independent-audit.json', audit)
     if not audit['passed']:
         raise ValueError(f'independent replay audit failed: {capture}')

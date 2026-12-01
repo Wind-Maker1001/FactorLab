@@ -6,6 +6,7 @@ import sys
 import types
 
 import pandas as pd
+import pytest
 
 from factorlab.dataset.identity import file_hash
 from factorlab.research.cross_sectional_data import ResearchPanel
@@ -52,3 +53,41 @@ def test_observation_entry_extends_inventory_with_bound_vintages(tmp_path, monke
     assert [v['version'] for v in receipt['input_vintages']] == ['v1', 'v2']
     assert receipt['fresh_complete_days'] == 0
     assert not json.loads((second / 'summary.json').read_text())['fully_liquidated']
+    assert json.loads((second / 'evaluation.json').read_text())['fresh_complete_days'] == 0
+
+
+@pytest.mark.parametrize(('hours', 'complete_days'), [(9, 0), (24, 1), (33, 1), (48, 2)])
+def test_evaluation_excludes_incomplete_utc_days(tmp_path, hours, complete_days):
+    script = Path(__file__).resolve().parents[2] / 'tools/research/evaluate_funding_carry.py'
+    spec = importlib.util.spec_from_file_location('funding_carry_evaluator_test', script)
+    evaluator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(evaluator)
+    protocol, observation = tmp_path / 'protocol', tmp_path / 'observation'
+    protocol.mkdir()
+    observation.mkdir()
+    config_path = script.parents[2] / 'configs/research/p15_r01_funding_carry.json'
+    (protocol / 'prospective-contract.json').write_text(json.dumps(
+        dict(config=json.loads(config_path.read_text()))))
+    start = pd.Timestamp('2026-12-01', tz='UTC')
+    (observation / 'observation.json').write_text(json.dumps(dict(
+        start_utc=start.isoformat(),
+        end_exclusive_utc=(start + pd.Timedelta(hours=hours)).isoformat())))
+    daily = pd.DataFrame({'return': [0.01, -0.02, 0.9]},
+                         index=pd.date_range(start, periods=3, freq='D'))
+    for root in (observation, *[observation / 'benchmarks' / name for name in (
+            'DYNAMIC_EQUAL_WEIGHT', 'DYNAMIC_INVERSE_VOLATILITY')]):
+        root.mkdir(parents=True, exist_ok=True)
+        daily.to_csv(root / 'daily.csv')
+    (observation / 'independent-audits.json').write_text(json.dumps(
+        {'main': {'passed': True}}))
+    output = tmp_path / 'evaluation.json'
+    evaluator.evaluate(protocol, observation, output)
+    result = json.loads(output.read_text())
+    assert result['fresh_complete_days'] == complete_days
+    assert len(result['primary_family']) == 3
+    assert all(row['valid_dates'] == complete_days for row in result['primary_family'])
+    expected_mean = None if complete_days == 0 else daily['return'].iloc[:complete_days].mean()
+    if expected_mean is None:
+        assert result['primary_family'][0]['mean'] is None
+    else:
+        assert result['primary_family'][0]['mean'] == pytest.approx(expected_mean)

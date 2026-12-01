@@ -30,11 +30,91 @@ def _frame(frame):
     return frame
 
 
+class _PrefundedWallets:
+    """Dispatch the existing replay lifecycle to independently funded paper wallets."""
+
+    def __init__(self, symbols, spot_symbols, capital, spot_capital, fee_rate):
+        self.spot_symbols = spot_symbols
+        self.spot = PaperBroker(Market.BINANCE_SPOT, 'offline-spot',
+            tuple(Instrument(s, 'USDT') for s in symbols if s in spot_symbols),
+            {'USDT': _d(spot_capital)}, fee_rate=_d(fee_rate))
+        self.perp = PaperBroker(Market.BINANCE_USDM, 'offline-perp',
+            tuple(Instrument(s, 'USDT') for s in symbols if s not in spot_symbols),
+            {'USDT': _d(capital) - _d(spot_capital)}, fee_rate=_d(fee_rate))
+        self.initial_capital = {self.spot.state.account_id: _d(spot_capital),
+                                self.perp.state.account_id: _d(capital) - _d(spot_capital)}
+        self.state = self
+        self.order_wallet = {}
+
+    @property
+    def positions(self):
+        return self.spot.state.positions | self.perp.state.positions
+
+    @property
+    def cash(self):
+        return {'USDT': self.spot.state.cash['USDT'] + self.perp.state.cash['USDT']}
+
+    @property
+    def funding(self):
+        return self.perp.state.funding
+
+    @property
+    def clock(self):
+        return self.perp.clock
+
+    @clock.setter
+    def clock(self, value):
+        self.spot.clock = self.perp.clock = value
+
+    @property
+    def record_event(self):
+        return self.perp.record_event
+
+    @record_event.setter
+    def record_event(self, value):
+        self.spot.record_event = self.perp.record_event = value
+
+    def wallet(self, symbol):
+        return self.spot if symbol in self.spot_symbols else self.perp
+
+    def set_quote(self, quote):
+        self.wallet(quote.instrument_id).set_quote(quote)
+
+    def read_account(self):
+        from dataclasses import replace
+        from factorlab.trading.contracts import AssetBalance
+
+        spot, perp = self.spot.read_account(), self.perp.read_account()
+        return replace(perp, assets=(AssetBalance('USDT', self.cash['USDT'],
+            spot.assets[0].reserved + perp.assets[0].reserved),),
+            positions=spot.positions + perp.positions)
+
+    def equity(self):
+        return self.cash['USDT'] + sum((p.quantity * p.mark_price
+            for p in self.spot.state.positions.values()), Decimal(0)) + sum(
+            (p.quantity * (p.mark_price - p.entry_price)
+             for p in self.perp.state.positions.values()), Decimal(0))
+
+    def submit_order(self, intent):
+        wallet = self.wallet(intent.instrument_id)
+        self.order_wallet[intent.client_order_id] = wallet
+        return wallet.submit_order(intent)
+
+    def fill(self, identity, quantity, price):
+        return self.order_wallet[identity].fill(identity, quantity, price)
+
+    def cancel_order(self, identity):
+        return self.order_wallet[identity].cancel_order(identity)
+
+    def apply_funding(self, event):
+        return self.perp.apply_funding(event)
+
+
 def replay(bars, weights, funding, rules, start, end, capital=10000,
            fee_rate=.0005, slippage_bps=3, participation=.01, fill_ratio=1., delay_bars=0,
            lifecycle=None, observer=None, allow_short=False, reserve_policy=None,
            allow_missing=False, capture_details=None, adverse_hourly_rate_shift=0.,
-           output_level=None, liquidate_terminal=True):
+           output_level=None, liquidate_terminal=True, spot_symbols=(), spot_capital=None):
     """Return daily marks, fills, audit events, metrics and explicit residuals.
 
     daily columns: equity, cash, gross, fees, funding, return. Fees/funding are
@@ -63,7 +143,14 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
         raise ValueError("delay_bars must be a nonnegative integer")
     if lifecycle not in (None, "BH-A", "BH-B"):
         raise ValueError("unknown lifecycle")
+    spot_symbols = frozenset(spot_symbols)
+    dual_wallet = bool(spot_symbols)
+    if dual_wallet and (not allow_short or lifecycle
+                        or spot_capital is None or not 0 < spot_capital < capital):
+        raise ValueError("spot wallets require signed execution and explicit prefunding")
     symbols = sorted(bars)
+    if not spot_symbols.issubset(symbols):
+        raise ValueError("unknown spot symbols")
     frames = {s: _frame(bars[s]) for s in symbols}
     grid = frames[symbols[0]].index
     if any(not f.index.equals(grid) for f in frames.values()):
@@ -84,6 +171,10 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     if (not np.isfinite(w.to_numpy()).all() or (not allow_short and (w < 0).any().any())
             or (w.abs().sum(axis=1) > 1 + 1e-12).any()):
         raise ValueError("weights must be finite, gross <= 1 and long-only unless allow_short")
+    if any((w[s] < 0).any() for s in spot_symbols):
+        raise ValueError("cash-funded spot cannot be short")
+    if any(not funding[s].empty for s in spot_symbols.intersection(funding)):
+        raise ValueError("spot cannot receive perpetual funding")
     if allow_short and lifecycle is not None:
         raise ValueError("BH lifecycle contracts require long-only holdings")
     if reserve_policy is not None:
@@ -109,6 +200,8 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     terminal_time = grid[indices[-1]] + bar_duration if lifecycle or allow_short else grid[indices[-1]]
     events = []
     for s, f in funding.items():
+        if s in spot_symbols:
+            continue
         previous = None
         for row in f.sort_values('timestamp').to_dict("records"):
             timestamp = pd.to_datetime(row["timestamp"], utc=True)
@@ -123,6 +216,8 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     broker = PaperBroker(Market.BINANCE_USDM, "offline-replay",
                          tuple(Instrument(s, "USDT") for s in symbols),
                          {"USDT": _d(capital)}, fee_rate=_d(fee_rate))
+    if dual_wallet:
+        broker = _PrefundedWallets(symbols, spot_symbols, capital, spot_capital, fee_rate)
     audit, fills, daily = [], [], []
     orders = [] if retain_fills and not legacy else None
     fill_count = audit_count = rejected_count = 0
@@ -171,17 +266,36 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
         if not lifecycle and not allow_short and observer is None and phase != "terminal":
             return None
         account = broker.read_account().assets[0]
-        collateral = sum((abs(p.quantity)*p.entry_price for p in broker.state.positions.values()), Decimal(0))
+        collateral = sum((abs(p.quantity)*p.entry_price for s, p in broker.state.positions.items() if s not in spot_symbols), Decimal(0))
         unrealized = sum((p.quantity*(p.mark_price-p.entry_price) for p in broker.state.positions.values()), Decimal(0))
         gross = sum((abs(p.quantity)*p.mark_price for p in broker.state.positions.values()), Decimal(0))
         row = dict(timestamp=now, phase=phase, cash=float(broker.state.cash["USDT"]),
             entry_collateral=float(collateral), available=float(account.available),
             pending=float(broker.state.cash["USDT"]-collateral-account.available),
-            unrealized=float(unrealized), equity=float(broker.state.cash["USDT"]+unrealized),
+            unrealized=float(unrealized), equity=float(broker.equity() if dual_wallet else broker.state.cash["USDT"]+unrealized),
             gross=float(gross), net_notional=float(sum((p.quantity*p.mark_price for p in broker.state.positions.values()), Decimal(0))),
             long_notional=float(sum((p.quantity*p.mark_price for p in broker.state.positions.values() if p.quantity > 0), Decimal(0))),
             short_notional=float(sum((-p.quantity*p.mark_price for p in broker.state.positions.values() if p.quantity < 0), Decimal(0))),
             marked_notional=float(gross), reserved_utilization=float((collateral+broker.state.cash["USDT"]-collateral-account.available)/broker.state.cash["USDT"]) if broker.state.cash["USDT"] else None, fees=float(fees), funding=float(broker.state.funding.get("USDT", 0)), **details)
+        if dual_wallet:
+            row['wallets'] = {}
+            for name, wallet in (('spot', broker.spot), ('perpetual', broker.perp)):
+                spot = wallet is broker.spot
+                wallet_cash = wallet.state.cash['USDT']
+                wallet_collateral = (Decimal(0) if spot else sum(
+                    (abs(p.quantity)*p.entry_price for p in wallet.state.positions.values()), Decimal(0)))
+                wallet_unrealized = sum((p.quantity*(p.mark_price-p.entry_price)
+                    for p in wallet.state.positions.values()), Decimal(0))
+                wallet_inventory = sum((p.quantity*p.mark_price
+                    for p in wallet.state.positions.values()), Decimal(0)) if spot else Decimal(0)
+                row['wallets'][name] = dict(
+                    initial_capital=float(broker.initial_capital[wallet.state.account_id]),
+                    cash=float(wallet_cash), entry_collateral=float(wallet_collateral),
+                    available=float(wallet.read_account().assets[0].available),
+                    equity=float(wallet_cash + (wallet_inventory if spot else wallet_unrealized)),
+                    unrealized=float(wallet_unrealized), inventory_value=float(wallet_inventory))
+            row['unrealized'] = row['wallets']['perpetual']['unrealized']
+            row['spot_inventory_value'] = row['wallets']['spot']['inventory_value']
         if (legacy or output_level == 'full') and (lifecycle or allow_short or observer):
             snapshots.append(row)
         elif output_level == 'standard' and phase in ('default', 'trigger', 'failed_submit_postmutation', 'failed_fill_postmutation'):
@@ -190,11 +304,14 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             observer(row)
         return row
     def equity():
+        if dual_wallet:
+            return broker.equity()
         return broker.state.cash["USDT"] + sum(
             (p.quantity * (p.mark_price - p.entry_price) for p in broker.state.positions.values()), Decimal(0))
     def execute(s, quantity, side, reference, allowance, reason):
         nonlocal fees, termination, fill_count, rejected_count, audit_count, slippage, turnover
         r = rule[s]
+        wallet = broker.wallet(s) if dual_wallet else broker
         price = reference * (1 + _d(slippage_bps) / 10000 * (1 if side == Side.BUY else -1))
         price = (price / r["tickSize"]).to_integral_value(rounding=ROUND_UP if side == Side.BUY else ROUND_DOWN) * r["tickSize"]
         requested = quantity
@@ -204,9 +321,10 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
         if reduction:
             quantity = min(quantity, abs(old_position.quantity))
         if (allow_short and not reduction) or (not allow_short and side == Side.BUY):
-            available = broker.read_account().assets[0].available
+            available = wallet.read_account().assets[0].available
             if reserve_policy is not None:
-                available -= _d(reserve_policy['restore']) * _d(capital)
+                reserve_capital = broker.initial_capital[wallet.state.account_id] if dual_wallet else _d(capital)
+                available -= _d(reserve_policy['restore']) * reserve_capital
             gross = sum((abs(p.quantity) * p.mark_price for p in broker.state.positions.values()), Decimal(0))
             quantity = min(quantity, max(Decimal(0), available) / (price * (1 + _d(fee_rate))),
                            max(Decimal(0), equity() - gross) / (price * (1 + _d(fee_rate))))
@@ -235,14 +353,15 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
                 audit.append({"timestamp": now, "symbol": s, "reason": reason, "requested": requested, "unfilled": requested})
             return Decimal(0)
         identity = f"replay-{fill_count}-{audit_count}"
-        intent = OrderIntent(Market.BINANCE_USDM, s, side, OrderType.MARKET,
+        intent = OrderIntent(wallet.state.market, s, side, OrderType.MARKET,
                              quantity, None, identity, reduce_only=reduction)
         realized = (actual * (price-old_position.entry_price)
                     * (1 if old_position.quantity > 0 else -1)) if reduction else Decimal(0)
         if allow_short:
-            available = broker.read_account().assets[0].available
-            released = actual * old_position.entry_price if reduction else -actual * price
-            if available < 0 or available + released + realized - actual*price*_d(fee_rate) < 0:
+            available = wallet.read_account().assets[0].available
+            released = (actual * price if s in spot_symbols else actual * old_position.entry_price) if reduction else -actual * price
+            cash_realized = Decimal(0) if s in spot_symbols else realized
+            if available < 0 or available + released + cash_realized - actual*price*_d(fee_rate) < 0:
                 rejected_count += 1
                 termination = "default_with_liability"
                 snapshot("default", symbol=s, reason="signed_collateral_admission")
@@ -305,10 +424,10 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             identity = str(event_index)
             symbol_pnl[s] += amount
             snapshot("before_funding", symbol=s, amount=float(amount))
-            broker.apply_funding(FundingEvent("offline-replay", identity, s, "USDT", "FUNDING_FEE",
+            broker.apply_funding(FundingEvent(broker.wallet(s).state.account_id if dual_wallet else "offline-replay", identity, s, "USDT", "FUNDING_FEE",
                                       amount, now, "offline", f"funding:{identity}"))
             snapshot("funding", symbol=s, amount=float(amount))
-            if (lifecycle or allow_short) and broker.read_account().assets[0].available < 0:
+            if (lifecycle or allow_short) and (broker.wallet(s) if dual_wallet else broker).read_account().assets[0].available < 0:
                 termination = "default_with_liability"
                 snapshot("default", reason="negative_available_after_settlement")
             event_index += 1
@@ -351,24 +470,52 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
                         # Round upward so the paid reduction reaches its declared buffer.
                         quantity = min(position.quantity, (quantity/rule[s]["stepSize"]).to_integral_value(rounding=ROUND_UP)*rule[s]["stepSize"])
                         allowance[s] -= execute(s, quantity, Side.SELL, price, allowance[s], "collateral_exit" if exiting else "buffer_reduction")
+        reserve_action = False
         if allow_short and not termination:
             if equity() <= 0:
                 termination = "default_with_liability"
                 snapshot("default", reason="nonpositive_equity")
             elif reserve_policy is not None and broker.state.positions:
                 state = snapshot("before_reserve_policy")
-                reducing = reducing or (state['available'] <= reserve_policy['trigger']*capital
-                                        or state['gross'] > state['equity'])
+                if dual_wallet:
+                    reducing = reducing or any(
+                        wallet.read_account().assets[0].available <=
+                        _d(reserve_policy['trigger']) * broker.initial_capital[wallet.state.account_id]
+                        for wallet in (broker.spot, broker.perp)) or state['gross'] > state['equity']
+                else:
+                    reducing = reducing or (state['available'] <= reserve_policy['trigger']*capital
+                                            or state['gross'] > state['equity'])
                 if reducing:
-                    desired = _d(reserve_policy['restore']) * _d(capital)
-                    release = sum((abs(p.quantity)*p.entry_price
-                        + p.quantity*(p.mark_price-p.entry_price)
-                        - abs(p.quantity)*p.mark_price*_d(fee_rate)
-                        for p in broker.state.positions.values()), Decimal(0))
-                    fraction = min(Decimal(1), max(Decimal(0),
-                        (desired-_d(state['available']))/release if release > 0 else Decimal(1),
-                        1-equity()/_d(state['gross']) if state['gross'] else Decimal(0)))
-                    snapshot("trigger", reason="signed_buffer_reduction", fraction=float(fraction))
+                    reserve_action = dual_wallet
+                    if dual_wallet:
+                        fractions = [Decimal(0)]
+                        for wallet in (broker.spot, broker.perp):
+                            desired = _d(reserve_policy['restore']) * broker.initial_capital[wallet.state.account_id]
+                            deficit = desired - wallet.read_account().assets[0].available
+                            release = Decimal(0)
+                            for s, p in wallet.state.positions.items():
+                                side = Side.SELL if p.quantity > 0 else Side.BUY
+                                price = _d(arrays[s][i, 0]) * (1 + _d(slippage_bps)/10000 *
+                                    (1 if side == Side.BUY else -1))
+                                price = (price/rule[s]['tickSize']).to_integral_value(
+                                    rounding=ROUND_UP if side == Side.BUY else ROUND_DOWN)*rule[s]['tickSize']
+                                release += (abs(p.quantity)*price*(1-_d(fee_rate))
+                                    if wallet is broker.spot else abs(p.quantity)*p.entry_price
+                                    + p.quantity*(price-p.entry_price) - abs(p.quantity)*price*_d(fee_rate))
+                            if deficit > 0:
+                                fractions.append(deficit/release if release > 0 else Decimal(1))
+                        fractions.append(1-equity()/_d(state['gross']) if state['gross'] else Decimal(0))
+                        fraction = min(Decimal(1), max(fractions))
+                    else:
+                        desired = _d(reserve_policy['restore']) * _d(capital)
+                        release = sum((abs(p.quantity)*p.entry_price
+                            + p.quantity*(p.mark_price-p.entry_price)
+                            - abs(p.quantity)*p.mark_price*_d(fee_rate)
+                            for p in broker.state.positions.values()), Decimal(0))
+                        fraction = min(Decimal(1), max(Decimal(0),
+                            (desired-_d(state['available']))/release if release > 0 else Decimal(1),
+                            1-equity()/_d(state['gross']) if state['gross'] else Decimal(0)))
+                    snapshot("trigger", reason="linked_wallet_buffer_reduction" if dual_wallet else "signed_buffer_reduction", fraction=float(fraction))
                     for s in symbols:
                         position = broker.state.positions.get(s)
                         if position is None or termination:
@@ -380,9 +527,15 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
                             allowance[s] -= execute(s, quantity,
                                 Side.SELL if position.quantity > 0 else Side.BUY,
                                 _d(arrays[s][i, 0]), allowance[s], "buffer_reduction")
-                    reducing = (broker.read_account().assets[0].available < desired
-                        or sum((abs(p.quantity)*p.mark_price for p in broker.state.positions.values()), Decimal(0)) > equity())
-        if i in schedule and not termination and not exiting:
+                    if dual_wallet:
+                        reducing = any(wallet.read_account().assets[0].available <
+                            _d(reserve_policy['restore'])*broker.initial_capital[wallet.state.account_id]
+                            for wallet in (broker.spot, broker.perp)) or sum(
+                            (abs(p.quantity)*p.mark_price for p in broker.state.positions.values()), Decimal(0)) > equity()
+                    else:
+                        reducing = (broker.read_account().assets[0].available < desired
+                            or sum((abs(p.quantity)*p.mark_price for p in broker.state.positions.values()), Decimal(0)) > equity())
+        if i in schedule and not termination and not exiting and not reserve_action and not (dual_wallet and reducing):
             budget = equity()
             targets = {}
             for s, weight in zip(symbols, schedule[i]):
@@ -443,7 +596,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             cash = float(broker.state.cash["USDT"])
             gross = sum(abs(float(p.quantity)) * arrays[s][i, 3] for s, p in broker.state.positions.items())
             net = sum(float(p.quantity) * arrays[s][i, 3] for s, p in broker.state.positions.items())
-            nav = cash + sum(float(p.quantity) * (arrays[s][i, 3] - float(p.entry_price)) for s, p in broker.state.positions.items())
+            nav = cash + sum(float(p.quantity) * (arrays[s][i, 3] - (0 if s in spot_symbols else float(p.entry_price))) for s, p in broker.state.positions.items())
             peak_nav = max(peak_nav, nav)
             maximum_drawdown = max(maximum_drawdown, 1 - nav/peak_nav)
             if retain_daily:
