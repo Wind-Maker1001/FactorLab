@@ -155,7 +155,9 @@ P16-03 后续报告第二次 Binance 维护为 14:16:39.610654→14:16:44.216526
 
 策略修复将两个现金诊断字段保存为精确十进制字符串，官方现金缺失仍为None；保留Decimal计算/目标及SHORT→COVER→LONG→FLAT→DONE。精确包资格、事务恢复及Alpaca准入针对性回归46项通过，包括实际子进程Worker读取持久JSON checkpoint后继续FLAT/DONE。部署恢复仅适用于无备用包的原失败回滚，保留其历史及checkpoint/水位，不扩展普通带仓升级政策。
 
-进一步使用线上已冻结的实际14:41闭合bar输入、原包及deployments一致性副本，通过真实Worker再次复现原异常；仅在副本接入修复包后得到events4/FLAT、leveraged_sleeve_cash='-4.37'、official_cash='95586.94'。新Worker重启后在原F2输入下仍请求零目标并保持FLAT，未把目标为零当作已经成交。此轮隔离包使用临时构建标识，仅用于复现，不是线上发布身份。尚未迁移线上包或推进原水位；原失败回滚及F2保留，恢复不得清空checkpoint或通过强制平仓绕过。
+进一步使用线上已冻结的实际14:41闭合bar输入、原包及deployments一致性副本，通过真实Worker再次复现原异常；仅在副本接入修复包后得到events4/FLAT、leveraged_sleeve_cash='-4.37'、official_cash='95586.94'。新Worker重启后在原F2输入下仍请求零目标并保持FLAT，未把目标为零当作已经成交。此轮隔离包使用临时构建标识，仅用于复现，不是线上发布身份。该隔离验证完成后，15:18:38.925940–15:19:47.092047 UTC通过原owner维护锁应用已提交ef35af3cd6bc15c9d56c253a95c24ded1a7cada7修复包5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3。官方GET预检F2、现金95586.94、无开放订单，原账本持仓/现金及终态计划符合迁移前提。switch5保留为失败历史并关联恢复switch6/SUCCEEDED；迁移提交时checkpoint仍events3/LONG、水位仍14:36、previous仍null，未把缺陷包设为新备用包。原公共运行时未替换，原服务PID73977→91671；systemd active只记录启动动作，后续自然决策和官方成交另行取证。未清空checkpoint、修改资金持仓或强制平仓。
+
+15:19:55 UTC独立容量汇总覆盖至15:18:38.559518，190样本，最大间隔仍332.930秒、available最低417652 KiB、swap最高493112 KiB，OOM累计0→1仍为已记录离线测量事件。父PID样本暂覆盖687/68388/73977，新PID91671边界刚开始，不能把旧样本归给新进程。Worker观测仍0、峰值null、Azure CPU积分UNKNOWN。窗口端点市场库增长383152128 bytes、portfolio954368、runtime12288、deployments8192、account4096；这些是实际增长，尚不构成长期有界性结论。ef35af3c对应可信CI本次均pending，gh checks退出8表示待完成而非测试失败。
 
 ## 持续观察
 
