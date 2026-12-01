@@ -155,10 +155,16 @@ def test_isolated_native_grid_uses_original_demo_orders_and_real_confirmations(t
     from factorlab.integrations.binance_futures_trading.demo_portfolio_adapter import DemoPortfolioAdapter
     from factorlab.integrations.binance_futures_trading.demo_grid_context import native_orders
     from test_binance_demo_network import NetworkFixture
+    from factorlab.trading.portfolio_execution import ExecutionQuote, InstrumentRules, PortfolioExecutor, PortfolioStore
     root, credentials, campaign, exchange = deployment
     original = NetworkFixture.__call__
     def market(self, request, timeout):
         response = original(self, request, timeout)
+        if request.path.endswith('/order') and request.method == 'POST':
+            payload = json.loads(response.body)
+            payload['updateTime'] = int(session._now().timestamp() * 1000)
+            self.orders[payload['clientOrderId']]['updateTime'] = payload['updateTime']
+            return Response(response.status, response.headers, json.dumps(payload).encode())
         if request.path.endswith(('bookTicker', 'premiumIndex')):
             payload = json.loads(response.body)
             for key in ('bidPrice', 'askPrice', 'markPrice'):
@@ -175,23 +181,45 @@ def test_isolated_native_grid_uses_original_demo_orders_and_real_confirmations(t
     event['context']['grid_accounts']['NVDAUSDT']['account_id'] = declaration['account_id']
     loaded = package_strategy(tmp_path, strategy)
     state = {}
-    with closing(DemoRuntime(root)) as runtime:
+    with closing(DemoRuntime(root)) as runtime, closing(PortfolioStore(tmp_path / 'capital.sqlite3')) as capital:
         runtime.start_continuous(credentials.read_config(), opening_equity=D(1000), stop_epoch=runtime.stop_epoch())
         with open_session(root, credentials, runtime, dict(GET=0, POST=0, DELETE=0), campaign=campaign) as (session, _):
+            started_at = session._now()
+            monkeypatch.setattr(session, '_now', lambda: max([started_at,
+                *(datetime.fromtimestamp(order['updateTime'] / 1000, timezone.utc)
+                  for order in exchange.orders.values())]))
             monkeypatch.setattr('factorlab.integrations.binance_futures_trading.network.datetime',
                 SimpleNamespace(now=lambda tz: session._now()))
             monkeypatch.setattr('factorlab.integrations.binance_futures_trading.demo_runtime.now', session._now)
-            execution = DemoInstanceExecutionAdapter(session)
+            session.gateway.recover(session.controller)
             binding = event['binding']
-            session.controller.store.record_metadata('demo:instance:instance', dict(binding=binding,
-                symbols=['NVDAUSDT'], allocation=dict(budget_usdt=D(7)), shorting=False))
             capability = DemoInstanceCapability(session, runtime, dispatch_gate=lambda binding: None)
             adapter = DemoPortfolioAdapter(session, capability=capability)
-            session.gateway.recover(session.controller)
+            executor = PortfolioExecutor(adapter, capital, quote_currency='USDT', clock=session._now)
+            executor.capital_policy.configure(account_id=binding['account_id'], currency='USDT',
+                budget=D(7), fee_rate=D('.0003'))
+            executor.allocate(account_id=binding['account_id'], strategy_id=binding['instance_id'],
+                allocation_id=binding['allocation_id'], capital=D(7), initial_cash=D(7), official_equity=D(1000))
+            executor.capital_policy.bind(account_id=binding['account_id'], strategy_id=binding['instance_id'],
+                instance_id=binding['instance_id'], allocation_id=binding['allocation_id'])
+            execution = DemoInstanceExecutionAdapter(session, executor=executor)
+            session.controller.store.record_metadata('demo:instance:instance', dict(binding=binding,
+                symbols=['NVDAUSDT'], allocation=dict(budget_usdt=D(7)), shorting=False))
             def accept(decision, key):
                 execution.execute(dict(binding=binding, package_id='package', event_id=key,
                     input_identity=key, decision=decision_payload(decision)))
                 event['context']['execution']['native_to_client'] = native_orders(execution.store, binding, 'package')
+                advance(key)
+            def advance(key):
+                decision_id = next(identity for identity, payload in execution.store.db.execute(
+                    'SELECT id,payload FROM demo_instance_outbox')
+                    if decode(json.loads(payload))['receipt']['event_id'] == key)
+                now = session._now()
+                book = session._fresh_book(symbol='NVDAUSDT')
+                execution.advance(decision_id, equity=D(1000), now=now,
+                    quotes={'NVDAUSDT': ExecutionQuote('NVDAUSDT', book['bidPrice'], book['askPrice'],
+                        book['time_utc'], now, key, 'OFFICIAL_DEMO')},
+                    rules={'NVDAUSDT': InstrumentRules(D('.01'), D(5), price_tick=D('.01'))})
             def confirm(report, previous, key, inventory):
                 event['data_type'] = 'order_event'
                 event['event_id'] = key
@@ -211,6 +239,7 @@ def test_isolated_native_grid_uses_original_demo_orders_and_real_confirmations(t
                 if value.client_order_id == client_id)
             acknowledged = confirm(adapter.submit_order(intent), proposal.state, 'submitted-entry', D(0))
             exchange.trade_update(client_id, str(intent.quantity), str(intent.limit_price))
+            advance('original-entry')
             reverse = confirm(adapter.query_order(client_id), acknowledged.state, 'filled-entry', intent.quantity)
             assert reverse.orders and all(order.reduce_only for order in reverse.orders)
             accept(reverse, 'original-exit')
@@ -218,6 +247,7 @@ def test_isolated_native_grid_uses_original_demo_orders_and_real_confirmations(t
                 'SELECT payload FROM demo_instance_outbox ORDER BY rowid DESC').fetchone()[0]))['intents'][0]
             exit_ack = confirm(adapter.submit_order(exit_intent), reverse.state, 'submitted-exit', intent.quantity)
             exchange.trade_update(exit_intent.client_order_id, str(exit_intent.quantity), str(exit_intent.limit_price))
+            advance('original-exit')
             final = confirm(adapter.query_order(exit_intent.client_order_id), exit_ack.state, 'filled-exit', D(0))
             assert decode(json.loads(final.state['grid']))['account']['inventory'] == 0
             assert exchange.quantity == 0

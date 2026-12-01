@@ -6,11 +6,12 @@ import pytest
 from test_binance_demo_execution import setup
 from factorlab.integrations.binance_futures_trading.demo_portfolio_adapter import DemoPortfolioAdapter
 from factorlab.integrations.binance_futures_trading.protocol import SafetyBlocked
-from factorlab.trading.portfolio_execution import SubmissionNotAttempted
+from factorlab.trading.portfolio_execution import PortfolioStore, SubmissionNotAttempted
 
 
 def test_only_original_owned_symbol_is_used_for_absence_recovery():
     adapter, gateway, controller, _ = setup()
+    controller.demo_portfolio_store = PortfolioStore(':memory:')
     looked_up = []
     session = SimpleNamespace(controller=controller, gateway=gateway, adapter=adapter,
         _protocol_ids=lambda: (),
@@ -26,6 +27,7 @@ def test_only_original_owned_symbol_is_used_for_absence_recovery():
             bridge.query_order('foreign')
         assert not adapter.db.execute('SELECT 1 FROM futures_orders').fetchone()
     finally:
+        controller.demo_portfolio_store.close()
         controller.store.close()
         adapter.store.close()
 
