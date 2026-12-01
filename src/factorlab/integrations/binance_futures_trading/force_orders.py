@@ -37,7 +37,7 @@ def force_order_fact(account_id, kind, row):
                    separators=(',', ':'), allow_nan=False))))
 
 
-def collect_force_orders(adapter, *, start_ms, end_ms, symbol=None, max_requests=256):
+def collect_force_orders(adapter, *, start_ms, end_ms, symbol=None, max_requests=256, refresh=False):
     """Acquire both categories; completed leaves survive failures and process restart.
 
     Coverage is only the explicit inclusive interval, not an all-history claim.
@@ -59,7 +59,7 @@ def collect_force_orders(adapter, *, start_ms, end_ms, symbol=None, max_requests
                              (kind, symbol or '')).fetchall()
         pending = []
         cursor = start_ms
-        for left, right in covered:
+        for left, right in (() if refresh else covered):
             if right < cursor or left > end_ms:
                 continue
             if left > cursor:
@@ -100,6 +100,6 @@ def collect_force_orders(adapter, *, start_ms, end_ms, symbol=None, max_requests
                         raise DataQualityError('exchange intervention identity conflict')
                     db.execute('INSERT OR IGNORE INTO futures_interventions VALUES(?,?,?)',
                                (fact.event_id, fact.event_time.isoformat(), payload))
-                db.execute('INSERT INTO futures_force_order_coverage VALUES(?,?,?,?)',
+                db.execute('INSERT OR IGNORE INTO futures_force_order_coverage VALUES(?,?,?,?)',
                            (kind, symbol or '', left, right))
     return dict(start_ms=start_ms, end_ms=end_ms, symbol=symbol, complete=True, requests=requests)
