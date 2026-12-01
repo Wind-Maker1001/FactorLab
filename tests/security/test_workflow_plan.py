@@ -165,17 +165,18 @@ def test_unknown_capability_and_unexecuted_full_inventory_are_rejected():
     ('workflow_dispatch', True, False), ('workflow_dispatch', False, True),
     ('pull_request_target', False, True), ('pull_request_target', True, True),
 ])
-def test_measurement_cannot_disable_pr_publisher(event, measurement, publishes):
+@pytest.mark.parametrize('cancelled', [False, True])
+def test_measurement_cannot_disable_pr_publisher(event, measurement, publishes, cancelled):
     workflow = yaml.load((ROOT / '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     assert set(workflow['on']) == {'pull_request_target', 'workflow_dispatch'}
     assert workflow['on']['workflow_dispatch']['inputs']['measurement_only']['default'] == 'false'
     expression = workflow['jobs']['merge-gate']['if'].removeprefix('${{ ').removesuffix(' }}')
-    expression = expression.replace('!cancelled()', 'True')
+    expression = expression.replace('!cancelled()', repr(not cancelled))
     expression = expression.replace('github.event_name', repr(event))
     expression = expression.replace('github.event.pull_request.draft', 'False')
     expression = expression.replace('inputs.measurement_only', repr(measurement))
     expression = expression.replace('&&', 'and').replace('!(', 'not (')
-    assert eval(expression, {'__builtins__': {}}) is publishes
+    assert eval(expression, {'__builtins__': {}}) is (publishes and not cancelled)
 
 
 @pytest.mark.parametrize('draft', [True, False])

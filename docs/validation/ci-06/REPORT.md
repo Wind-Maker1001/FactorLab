@@ -96,7 +96,7 @@ CI-04's classification retains related financial, conservation, checkpoint/migra
 
 TODO(CI-04): Integrate the final production optimization commit and repeated original-scale measurements when available, preserving independently valuable native/systemd/dependency-profile coverage.
 
-TODO(CI-05): Connect minimal dependency profiles and cache identities in both trusted cache producers and PR restore-only consumers.
+TODO(CI-05): Connect minimal dependency profiles and cache identities in both trusted cache producers and PR restore-only consumers after the dependency implementation merges. Its published `environment.py` provides Fast/Current/Targeted/locking/package profiles and uv 0.9.5 installation; integrate those interfaces into the reusable executor rather than replacing precise platform routing with the dependency branch's older PR workflow.
 
 TODO(CI-06): Complete same-candidate, comparable-environment A/B executions and report wallclock P50/P95, queue, first effective failure, job count, runner seconds, duplicate/unrelated test reductions, cache/install time, slowest shard/load balance, coverage and failure propagation. The initial consolidation has no measured claim of a 50% runner reduction or attainment of the target latency bands.
 
