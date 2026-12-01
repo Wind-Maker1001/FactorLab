@@ -15,7 +15,7 @@ created_at to run_started_at; runner queue is each job's created_at to started_a
 Runner totals include failed/cancelled jobs; partial sums are labeled.
 Concurrency sweeps closed, half-open job intervals only and is an observed
 lower bound when intervals are missing, not an account concurrency limit.
-Timed jobs are ranked separately; names containing 'shard' identify shard jobs.
+Timed jobs are ranked separately; names with a numbered shard identify shard jobs.
 Shard load balance is max/mean duration across those jobs. Step categories are exclusive, matched by
 name with cache before install before dependency; cache hits are not inferred.
 Failure time is failed step completion when available, otherwise failed job
@@ -185,7 +185,8 @@ def sample_metrics(sample):
                     key=lambda job: (-job['runner_seconds'], str(job['run_id']),
                                      str(job['id']), str(job['name'])))
     total = sum(job['runner_seconds'] for job in ranked)
-    shards = [job for job in ranked if 'shard' in (job['name'] or '').lower()]
+    shards = [job for job in ranked
+              if re.search(r'\bshard[\s-]+\d+\b', job['name'] or '', re.IGNORECASE)]
     shard_total = sum(job['runner_seconds'] for job in shards)
     known = sorted((failure for failure in failures if failure['at'] is not None),
                    key=lambda failure: (failure['at'], str(failure['run_id']),

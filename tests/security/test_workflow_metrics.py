@@ -51,6 +51,19 @@ def test_queue_wallclock_overlap_and_failed_cancelled_runner_cost():
     assert result['load_balance_max_to_mean'] == 1.5
 
 
+def test_shard_balance_excludes_coverage_aggregation_and_keeps_runner_cost():
+    execution = job(1, 10, 30)
+    execution['name'] = 'Required current / Extended software Python 3.13 shard 0'
+    coverage = job(2, 30, 90)
+    coverage['name'] = 'Verify actual three-shard coverage'
+    pr_coverage = job(3, 30, 80)
+    pr_coverage['name'] = 'Verify PR actual sharded coverage'
+    result = metrics.sample_metrics(sample([execution, coverage, pr_coverage], end=90))
+    assert [entry['id'] for entry in result['slowest_shards']] == [1]
+    assert result['load_balance_max_to_mean'] == 1
+    assert result['runner_seconds'] == 130
+
+
 @pytest.mark.parametrize('has_timestamps', [True, False])
 def test_skipped_scheduler_entries_are_not_runner_queue_samples(has_timestamps):
     skipped = job(2, 20, 20, 'skipped')
