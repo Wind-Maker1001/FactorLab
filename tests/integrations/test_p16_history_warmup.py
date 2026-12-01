@@ -20,7 +20,7 @@ from test_strategy_protocol_v2 import spec
 from test_strategy_management_v2 import activate, event, Execution
 
 
-def package(tmp_path, *, actions=False):
+def package(tmp_path, *, actions=False, echo_bar=False):
     declaration = spec('target_weights',
         data=dict(data_types=['closed_bar'], history_limit=1, historical_observations=True,
                   warmup_bars=1440, warmup_batch_bars=24))
@@ -31,9 +31,14 @@ def package(tmp_path, *, actions=False):
         'from factorlab.strategies.protocol import StrategySpecV2, DecisionV2\n'
         'class Portfolio:\n'
         '    def describe(self):\n        return StrategySpecV2(**' + repr(asdict(declaration)) + ')\n'
-        '    def decide(self, event, state):\n'
+        '    def decide(self, event, state):\n' +
+        ('        bar = event["symbols"]["AAPL"]["observations"]["closed_bar"]["payload"]\n'
+         '        assert isinstance(bar["quote_volume"], Decimal)\n'
+         '        assert bar["quote_volume"] != bar["close"] * bar["volume"]\n'
+         '        assert bar["received_at"].tzinfo is not None\n' if echo_bar else '') +
         '        return DecisionV2("target_weights", targets=' + ('{"AAPL": Decimal(1)}' if actions else '{}') + ', '
-        'state={"count": state.get("count", 0)+1})\n', encoding='utf-8')
+        'state=' + ('{key: str(value) for key, value in event["symbols"]["AAPL"]["observations"]["closed_bar"]["payload"].items()}'
+                    if echo_bar else '{"count": state.get("count", 0)+1}') + ')\n', encoding='utf-8')
     data = asdict(declaration)
     requirements = {key: data[key] for key in ('data', 'schedule', 'state', 'capital', 'execution')}
     requirements['capital'] = dict(requirements['capital'], requested=str(requirements['capital']['requested']))
