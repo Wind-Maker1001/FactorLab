@@ -22,7 +22,11 @@ def test_merge_gate_rejects_failures_and_missing_extensions(monkeypatch):
     document = build(dict(schema='FACTORLAB_PR_RISK_V2', current=True, locking=True,
         package=True, review=True, files=['src/factorlab/strategies/grid.py',
         'src/factorlab/integrations/alpaca/storage.py'], affected=[],
-        targeted_tests=['tests/test_example.py']))
+        targeted_tests=['tests/test_example.py'],
+        selection=dict(scope='full', targets=['tests/test_example.py'],
+            matrix=[dict(scope='targeted', python='3.13', os='ubuntu-24.04', arch='x64',
+                         targets=['tests/test_example.py'])],
+            capabilities=['cloud-software', 'arm64-recovery', 'grid-economics'])))
     outputs = {key: str(value).lower() for key, value in document.items() if type(value) is bool}
     outputs['tasks'] = json.dumps(document['tasks'])
     results = dict(risk=dict(result='success', outputs=outputs), validation=dict(result='success'))

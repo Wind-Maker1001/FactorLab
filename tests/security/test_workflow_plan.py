@@ -13,9 +13,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def plan(files=(), affected=None, targets=(), **flags):
+    scope = 'full' if flags.get('current') else 'targeted' if targets else 'none'
+    matrix = [dict(python='3.13', os='windows-latest', arch='x64', scope=scope, targets=list(targets))] if scope != 'none' else []
     return dict(schema='FACTORLAB_PR_RISK_V2', files=list(files),
                 affected=list(files if affected is None else affected),
                 targeted_tests=list(targets),
+                selection=dict(scope=scope, targets=list(targets), matrix=matrix, capabilities=[]),
                 **{key: flags.get(key, False) for key in ('current', 'locking', 'package', 'review')})
 
 
@@ -60,15 +63,11 @@ def test_empty_targeted_does_not_start_runner_for_receipt():
     assert not result['targeted']
 
 
-@pytest.mark.parametrize('path,expected', [
-    ('src/factorlab/strategies/grid.py', {'cloud', 'recovery', 'grid'} - {'recovery'}),
-    ('src/factorlab/integrations/alpaca/storage.py', {'cloud', 'recovery'}),
-    ('tests/research/test_grid_batch_funding.py', {'grid'}),
-    ('docs/user/guide.md', set()),
-])
-def test_legacy_specialty_trigger_coverage_preserved(path, expected):
-    result = build(plan([path]))
-    assert {key for key in ('cloud', 'recovery', 'grid') if result[key]} == expected
+def test_missing_precise_selection_is_not_reinterpreted_by_path_filters():
+    source = plan(['src/factorlab/strategies/grid.py'])
+    del source['selection']
+    with pytest.raises(KeyError, match='selection'):
+        build(source)
 
 
 def test_precise_capabilities_replace_legacy_directory_filters():
