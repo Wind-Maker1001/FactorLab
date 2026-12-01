@@ -72,7 +72,11 @@ def test_production_v2_matches_p05_assignments(count):
             'seconds': max(60.0, max(weights.values())), 'status': 'UNMEASURED'}
 
 
-def test_production_v2_complete_synthetic_receipts(trusted_shards, shard_count):
+def test_production_v2_complete_synthetic_receipts(trusted_shards, shard_count, monkeypatch, tmp_path):
+    from tools.ci import platform_contract
+
+    monkeypatch.setattr(platform_contract, '__file__',
+                        str(tmp_path / 'archived-base/tools/ci/platform_contract.py'))
     root, output, identity, original_spec = trusted_shards
     spec = sharding.build_spec(WEIGHTS.read_bytes(), original_spec['identity'], shard_count)
     nodes = read('target-inventory.json')['current']
@@ -82,7 +86,7 @@ def test_production_v2_complete_synthetic_receipts(trusted_shards, shard_count):
             folder = root / version / str(index) / 'current'
             bound = sharding.binding(spec, version, nodes)
             inventory = dict(current=nodes, selected=selected, shard=index, shard_count=shard_count,
-                             historical_collected=['old::test'], historical_collection_errors=['broken.py'],
+                             platform_excluded=[], historical_collected=['old::test'], historical_collection_errors=['broken.py'],
                              module_plan=sharding.module_plan(nodes, weights), sharding=bound)
             execution = dict(started=selected, completed=selected, exit_code=0, collection_errors=[],
                              reports={node: dict(setup='passed', call='passed', teardown='passed')

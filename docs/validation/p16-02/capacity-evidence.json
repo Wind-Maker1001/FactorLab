@@ -1,0 +1,463 @@
+{
+  "measured_on": "2026-12-01",
+  "corrected_same_parent_30_cycle_job": {
+    "scope": "offline Windows Job Object, not cloud coexistence",
+    "cycles": 30,
+    "parent_pid": 49656,
+    "completed_workers": 119,
+    "all_worker_returncodes": 0,
+    "maximum_worker_peak_working_set_bytes": 32088064,
+    "parent_first_rss_bytes": 46120960,
+    "parent_last_rss_bytes": 49860608,
+    "parent_maximum_sampled_rss_bytes": 50012160,
+    "parent_first_private_bytes": 31219712,
+    "parent_last_private_bytes": 36118528,
+    "cpu_affinity": [0, 1],
+    "aggregate_memory_limit_bytes": 1073741824,
+    "peak_job_commit_bytes": 70819840,
+    "peak_process_commit_bytes": 40267776,
+    "user_cpu_seconds": 1055.328125,
+    "kernel_cpu_seconds": 76.375,
+    "total_processes": 122,
+    "elapsed_seconds": 1259.8253171000106,
+    "exit_code": 0
+  },
+  "local_job": {
+    "scope": "offline Windows Job Object, including V2 strategy subprocesses",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "aggregate_memory_limit_bytes": 1073741824,
+    "passed": 30,
+    "pytest_seconds": 48.12,
+    "elapsed_seconds": 48.61537379999936,
+    "user_cpu_seconds": 32.875,
+    "kernel_cpu_seconds": 8.796875,
+    "total_processes": 6,
+    "peak_process_commit_bytes": 47296512,
+    "peak_job_commit_bytes": 78413824,
+    "coordinator_rss_before_bytes": 22188032,
+    "coordinator_rss_after_bytes": 22478848
+  },
+  "final_reconciliation_local_job": {
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "aggregate_memory_limit_bytes": 1073741824,
+    "passed": 41,
+    "pytest_seconds": 48.43,
+    "elapsed_seconds": 48.773316300008446,
+    "user_cpu_seconds": 37.515625,
+    "kernel_cpu_seconds": 3.4375,
+    "total_processes": 6,
+    "peak_process_commit_bytes": 47783936,
+    "peak_job_commit_bytes": 78852096,
+    "coordinator_rss_before_bytes": 22204416,
+    "coordinator_rss_after_bytes": 22495232
+  },
+  "azure_coexistence": {
+    "logical_cpus": 2,
+    "visible_memory_mib": 887,
+    "binance_cgroup_current_bytes": 87445504,
+    "alpaca_cgroup_current_bytes": 79855616,
+    "observer_cgroup_current_bytes": 25952256,
+    "binance_cgroup_peak_bytes": 115195904,
+    "alpaca_cgroup_peak_bytes": 244043776,
+    "observer_cgroup_peak_bytes": 114028544,
+    "retained_samples": 2890,
+    "from_utc": "2026-11-28T21:49:26.309964+00:00",
+    "through_utc": "2026-12-01T11:12:48.446967+00:00",
+    "host_cpu_busy_mean": 0.043422697264992066,
+    "host_cpu_busy_max": 0.2953636750319013,
+    "minimum_available_kib": 365556,
+    "oom_counter_delta": 0,
+    "sampled_worker_count": 0,
+    "growth_segment_seconds": 40122.38936543465,
+    "growth_segment_rss_first_kib": 75928,
+    "growth_segment_rss_last_kib": 117468,
+    "growth_segment_rss_max_kib": 125876,
+    "stable_long_run_acceptance": false
+  },
+  "subsequent_read_only_service_observation": {
+    "binance_unit": "factorlab-demo-execute.service",
+    "binance_state": "failed",
+    "binance_state_changed_utc": "2026-12-01T11:25:02Z",
+    "alpaca_unit": "factorlab-alpaca-paper.service",
+    "alpaca_state": "active",
+    "alpaca_lifetime_started_utc": "2026-12-01T11:02:08Z",
+    "alpaca_memory_peak_bytes": 244043776,
+    "alpaca_swap_peak_bytes": 59801600,
+    "worker_journal_receipts_found": false,
+    "current_continuous_coexistence_accepted": false
+  },
+  "failed_thirty_cycle_soak": {
+    "status": "FAILED_WORKER_CAPTURE",
+    "samples": [
+      {
+        "cycle": 1,
+        "elapsed_seconds": 41.10896359999606,
+        "rss_bytes": 48861184,
+        "private_bytes": 33759232,
+        "user_cpu_seconds": 34.609375,
+        "kernel_cpu_seconds": 1.71875,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 2,
+        "elapsed_seconds": 83.0883984999964,
+        "rss_bytes": 51781632,
+        "private_bytes": 37187584,
+        "user_cpu_seconds": 68.609375,
+        "kernel_cpu_seconds": 4.609375,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 3,
+        "elapsed_seconds": 124.73678989999462,
+        "rss_bytes": 55803904,
+        "private_bytes": 41144320,
+        "user_cpu_seconds": 101.953125,
+        "kernel_cpu_seconds": 7.3125,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 4,
+        "elapsed_seconds": 166.698739200001,
+        "rss_bytes": 58130432,
+        "private_bytes": 43212800,
+        "user_cpu_seconds": 135.15625,
+        "kernel_cpu_seconds": 10.4375,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 5,
+        "elapsed_seconds": 209.13228150000214,
+        "rss_bytes": 60805120,
+        "private_bytes": 47013888,
+        "user_cpu_seconds": 169.640625,
+        "kernel_cpu_seconds": 13.3125,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 6,
+        "elapsed_seconds": 251.68975629999477,
+        "rss_bytes": 63164416,
+        "private_bytes": 49225728,
+        "user_cpu_seconds": 204.75,
+        "kernel_cpu_seconds": 15.5,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 7,
+        "elapsed_seconds": 294.4061572999926,
+        "rss_bytes": 65359872,
+        "private_bytes": 51490816,
+        "user_cpu_seconds": 239.15625,
+        "kernel_cpu_seconds": 18.984375,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 8,
+        "elapsed_seconds": 337.1222606999945,
+        "rss_bytes": 67768320,
+        "private_bytes": 53059584,
+        "user_cpu_seconds": 273.484375,
+        "kernel_cpu_seconds": 22.421875,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 9,
+        "elapsed_seconds": 380.2971971999941,
+        "rss_bytes": 70733824,
+        "private_bytes": 57139200,
+        "user_cpu_seconds": 307.234375,
+        "kernel_cpu_seconds": 26.65625,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 10,
+        "elapsed_seconds": 422.9888030000002,
+        "rss_bytes": 73539584,
+        "private_bytes": 59879424,
+        "user_cpu_seconds": 343.09375,
+        "kernel_cpu_seconds": 28.734375,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 11,
+        "elapsed_seconds": 466.44455039998866,
+        "rss_bytes": 75612160,
+        "private_bytes": 61476864,
+        "user_cpu_seconds": 378.65625,
+        "kernel_cpu_seconds": 30.125,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 12,
+        "elapsed_seconds": 508.4367746999924,
+        "rss_bytes": 78487552,
+        "private_bytes": 64053248,
+        "user_cpu_seconds": 414.046875,
+        "kernel_cpu_seconds": 31.546875,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 13,
+        "elapsed_seconds": 550.731730799991,
+        "rss_bytes": 80781312,
+        "private_bytes": 67235840,
+        "user_cpu_seconds": 449.734375,
+        "kernel_cpu_seconds": 33.09375,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 14,
+        "elapsed_seconds": 594.4882441999944,
+        "rss_bytes": 84594688,
+        "private_bytes": 70852608,
+        "user_cpu_seconds": 486.21875,
+        "kernel_cpu_seconds": 34.703125,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 15,
+        "elapsed_seconds": 637.279632299993,
+        "rss_bytes": 87367680,
+        "private_bytes": 73347072,
+        "user_cpu_seconds": 521.640625,
+        "kernel_cpu_seconds": 36.3125,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 16,
+        "elapsed_seconds": 679.6701879999891,
+        "rss_bytes": 89747456,
+        "private_bytes": 75481088,
+        "user_cpu_seconds": 557.484375,
+        "kernel_cpu_seconds": 37.75,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 17,
+        "elapsed_seconds": 722.5628484999907,
+        "rss_bytes": 93368320,
+        "private_bytes": 78925824,
+        "user_cpu_seconds": 593.671875,
+        "kernel_cpu_seconds": 39.40625,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 18,
+        "elapsed_seconds": 764.9802537999931,
+        "rss_bytes": 95809536,
+        "private_bytes": 82124800,
+        "user_cpu_seconds": 630.15625,
+        "kernel_cpu_seconds": 40.59375,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 19,
+        "elapsed_seconds": 808.4976380000007,
+        "rss_bytes": 98377728,
+        "private_bytes": 84553728,
+        "user_cpu_seconds": 667.25,
+        "kernel_cpu_seconds": 41.859375,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 20,
+        "elapsed_seconds": 851.0081056999916,
+        "rss_bytes": 100749312,
+        "private_bytes": 86704128,
+        "user_cpu_seconds": 702.453125,
+        "kernel_cpu_seconds": 44.140625,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 21,
+        "elapsed_seconds": 893.6943617999932,
+        "rss_bytes": 103391232,
+        "private_bytes": 89128960,
+        "user_cpu_seconds": 737.75,
+        "kernel_cpu_seconds": 46.25,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 22,
+        "elapsed_seconds": 937.4841253999912,
+        "rss_bytes": 105787392,
+        "private_bytes": 92332032,
+        "user_cpu_seconds": 769.890625,
+        "kernel_cpu_seconds": 52.1875,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 23,
+        "elapsed_seconds": 980.6971455000021,
+        "rss_bytes": 108699648,
+        "private_bytes": 95027200,
+        "user_cpu_seconds": 801.125,
+        "kernel_cpu_seconds": 58.46875,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 24,
+        "elapsed_seconds": 1024.056105999989,
+        "rss_bytes": 110796800,
+        "private_bytes": 96907264,
+        "user_cpu_seconds": 832.140625,
+        "kernel_cpu_seconds": 64.875,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 25,
+        "elapsed_seconds": 1066.7536018999963,
+        "rss_bytes": 113197056,
+        "private_bytes": 99053568,
+        "user_cpu_seconds": 865.8125,
+        "kernel_cpu_seconds": 68.796875,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 26,
+        "elapsed_seconds": 1109.7581624000013,
+        "rss_bytes": 115818496,
+        "private_bytes": 101519360,
+        "user_cpu_seconds": 899.546875,
+        "kernel_cpu_seconds": 72.609375,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 27,
+        "elapsed_seconds": 1152.1405375999893,
+        "rss_bytes": 118304768,
+        "private_bytes": 104841216,
+        "user_cpu_seconds": 933.796875,
+        "kernel_cpu_seconds": 75.8125,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 28,
+        "elapsed_seconds": 1194.8922397999995,
+        "rss_bytes": 120885248,
+        "private_bytes": 107261952,
+        "user_cpu_seconds": 968.03125,
+        "kernel_cpu_seconds": 79.296875,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 29,
+        "elapsed_seconds": 1237.3862639,
+        "rss_bytes": 123310080,
+        "private_bytes": 109387776,
+        "user_cpu_seconds": 1002.6875,
+        "kernel_cpu_seconds": 82.359375,
+        "completed_workers": 0
+      },
+      {
+        "cycle": 30,
+        "elapsed_seconds": 1280.9238202999986,
+        "rss_bytes": 125943808,
+        "private_bytes": 111808512,
+        "user_cpu_seconds": 1037.265625,
+        "kernel_cpu_seconds": 85.828125,
+        "completed_workers": 0
+      }
+    ],
+    "job": {
+      "scope": "offline_windows_job_not_cloud_coexistence",
+      "cpus": [
+        0,
+        1
+      ],
+      "user_cpu_seconds": 1048.125,
+      "kernel_cpu_seconds": 99.046875,
+      "total_processes": 122,
+      "memory_limit_bytes": 1073741824,
+      "peak_process_commit_bytes": 116076544,
+      "peak_job_commit_bytes": 146919424,
+      "coordinator_rss_before_bytes": 22159360,
+      "coordinator_rss_after_bytes": 22450176,
+      "elapsed_seconds": 1281.6569398000138,
+      "exit_code": 1
+    }
+  },
+  "corrected_worker_capture_diagnostic": {
+    "scope": "offline_same_parent_not_cloud_long_run",
+    "cycles": 2,
+    "parent_pid": 55776,
+    "samples": [
+      {
+        "cycle": 1,
+        "elapsed_seconds": 72.01748759999464,
+        "rss_bytes": 49594368,
+        "private_bytes": 35057664,
+        "user_cpu_seconds": 62.625,
+        "kernel_cpu_seconds": 2.84375,
+        "completed_workers": 4
+      },
+      {
+        "cycle": 2,
+        "elapsed_seconds": 125.5762773000024,
+        "rss_bytes": 52641792,
+        "private_bytes": 38371328,
+        "user_cpu_seconds": 108.5625,
+        "kernel_cpu_seconds": 5.03125,
+        "completed_workers": 8
+      }
+    ],
+    "workers": [
+      {
+        "pid": 50660,
+        "returncode": 0,
+        "peak_working_set_bytes": 31821824,
+        "peak_pagefile_bytes": 23969792
+      },
+      {
+        "pid": 53000,
+        "returncode": 0,
+        "peak_working_set_bytes": 32014336,
+        "peak_pagefile_bytes": 24330240
+      },
+      {
+        "pid": 19528,
+        "returncode": 0,
+        "peak_working_set_bytes": 31850496,
+        "peak_pagefile_bytes": 24076288
+      },
+      {
+        "pid": 52168,
+        "returncode": 0,
+        "peak_working_set_bytes": 31985664,
+        "peak_pagefile_bytes": 24207360
+      },
+      {
+        "pid": 55400,
+        "returncode": 0,
+        "peak_working_set_bytes": 31891456,
+        "peak_pagefile_bytes": 24199168
+      },
+      {
+        "pid": 43060,
+        "returncode": 0,
+        "peak_working_set_bytes": 32038912,
+        "peak_pagefile_bytes": 24358912
+      },
+      {
+        "pid": 34748,
+        "returncode": 0,
+        "peak_working_set_bytes": 31866880,
+        "peak_pagefile_bytes": 24117248
+      },
+      {
+        "pid": 40120,
+        "returncode": 0,
+        "peak_working_set_bytes": 31920128,
+        "peak_pagefile_bytes": 24227840
+      }
+    ],
+    "maximum_worker_peak_working_set_bytes": 32038912
+  }
+}

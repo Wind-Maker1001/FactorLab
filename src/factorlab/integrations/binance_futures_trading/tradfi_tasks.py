@@ -42,10 +42,12 @@ class PortfolioTask:
             if not self.weights or any(symbol_name(symbol) != symbol for symbol in self.weights):
                 raise ValueError('explicit Demo USDT symbol targets required')
         values = [self.equity_usdt, *self.weights.values()]
-        if any(not isinstance(v, Decimal) or not v.is_finite() or v < 0 for v in values):
-            raise ValueError('finite nonnegative Decimal allocation values required')
-        if self.equity_usdt == 0 or sum(self.weights.values()) > 1:
-            raise ValueError('positive equity and unlevered weights required')
+        if any(not isinstance(v, Decimal) or not v.is_finite() for v in values):
+            raise ValueError('finite Decimal allocation values required')
+        if self.allocation_id == TEST_ALLOCATION and any(v < 0 for v in self.weights.values()):
+            raise ValueError('legacy allocation requires nonnegative weights')
+        if self.equity_usdt <= 0 or sum(abs(v) for v in self.weights.values()) > 1:
+            raise ValueError('positive equity and unlevered gross weights required')
         observed, expires = utc_instant(self.observed_at), utc_instant(self.valid_until)
         if observed >= expires:
             raise ValueError('task must expire after its price observation')

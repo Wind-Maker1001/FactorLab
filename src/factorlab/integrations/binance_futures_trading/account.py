@@ -124,6 +124,7 @@ class AccountFacts:
         total, available = values['walletBalance'], values['availableBalance']
         assets = () if total is None or available is None else (AssetBalance('USDT', total, total - available),)
         positions = []
+        initial_requirements, maintenance_requirements = {}, {}
         complete = self.source_complete and bool(assets) and self.hedge_mode is False
         for row in self.position_details():
             quantity = row['quantity']
@@ -136,6 +137,12 @@ class AccountFacts:
                 complete = False
                 continue
             positions.append(Position(row['symbol'], quantity, row['entry_price'], row['mark_price'], 'USDT'))
+            notional = abs(quantity) * row['mark_price']
+            if notional:
+                if row['position_initial_margin'] is not None:
+                    initial_requirements[row['symbol']] = row['position_initial_margin'] / notional
+                if row['maintenance_margin'] is not None:
+                    maintenance_requirements[row['symbol']] = row['maintenance_margin'] / notional
         equity = values['marginBalance']
         unrealized = values['unrealizedProfit']
         if equity is None and total is not None and unrealized is not None:
@@ -143,5 +150,7 @@ class AccountFacts:
         return AccountSnapshot(Market.BINANCE_USDM, self.account_id, assets, tuple(positions), tuple(orders),
             self.observed_at, reconciled and complete, official_equity=equity, official_cash=total,
             official_available=available, initial_margin=values['initialMargin'],
+            maintenance_margin=values['maintMargin'], initial_requirements=initial_requirements,
+            maintenance_requirements=maintenance_requirements,
             unrealized_pnl=unrealized, official_order_ids=tuple(
                 row['clientOrderId'] for row in self.open_orders))

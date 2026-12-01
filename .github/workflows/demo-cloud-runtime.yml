@@ -70,6 +70,7 @@ jobs:
           tests/integrations/test_demo_mailbox_locks.py
           tests/integrations/test_demo_execute_exchange_fixture.py
           tests/integrations/test_demo_bar_revisions.py
+          tests/integrations/test_demo_signed_mailbox.py
           tests/integrations/test_periodic_snapshot.py
           tests/integrations/test_alpaca_backup_evidence.py
           tests/integrations/test_runtime_migration.py

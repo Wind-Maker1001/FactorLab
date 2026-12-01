@@ -15,6 +15,18 @@ validation = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validation)
 
 
+def test_current_platform_scope_retains_trusted_file_obligation(tmp_path, monkeypatch):
+    from tools.ci import platform_contract
+    monkeypatch.setattr(platform_contract, '__file__', str(tmp_path / 'tools/ci/platform_contract.py'))
+    assert platform_contract.current_platform_scope(['tests/test_other.py::test_ok']) == set()
+    node = sorted(validation.POSIX_NODES)[0]
+    assert platform_contract.current_platform_scope([node]) == validation.POSIX_NODES
+    module = tmp_path / node.split('::')[0]
+    module.parent.mkdir(parents=True)
+    module.write_text('')
+    assert platform_contract.current_platform_scope([]) == validation.POSIX_NODES
+
+
 @pytest.fixture
 def repository(tmp_path):
     root = tmp_path / 'candidate'
@@ -27,6 +39,47 @@ def repository(tmp_path):
     subprocess.run(['git', '-C', str(root), '-c', 'user.name=Test', '-c', 'user.email=test@example.com',
                     'commit', '-qm', 'fixture'], check=True)
     return root
+
+
+@pytest.mark.parametrize('system', ['Windows', 'Linux'])
+@pytest.mark.parametrize('mutation', ['none', 'skip', 'missing', 'filtered'])
+def test_platform_scope_requires_real_applicable_execution(repository, tmp_path, monkeypatch, system, mutation):
+    target = 'tests/integrations/test_demo_signed_mailbox.py'
+    names = [node.split('::')[1] for node in sorted(validation.POSIX_NODES)]
+    source = 'import pytest\n'
+    for index, name in enumerate(names):
+        if mutation == 'missing' and index == 0:
+            continue
+        if mutation == 'skip' and index == 0:
+            source += '@pytest.mark.skip(reason="not executed")\n'
+        source += f'def {name}():\n    pass\n'
+    source += 'def test_portable():\n    pass\n'
+    path = repository / target
+    path.parent.mkdir()
+    path.write_text(source, encoding='utf-8')
+    evidence = tmp_path / 'platform.json'
+    script = (
+        'import importlib.util, platform, sys\n'
+        f'platform.system = lambda: {system!r}\n'
+        f'spec = importlib.util.spec_from_file_location("observer", {str(TRUSTED / "targeted_validation.py")!r})\n'
+        'module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)\n'
+        'raise SystemExit(module.main())\n'
+    )
+    args = ['-k', 'test_portable'] if mutation == 'filtered' else []
+    subprocess.run([sys.executable, '-I', '-c', script, '--execution-inventory', str(evidence),
+                    '--target-file', target, target, '-q', *args],
+                   cwd=repository, capture_output=True, text=True)
+    monkeypatch.setattr(validation.platform, 'system', lambda: system)
+    observed = json.loads(evidence.read_text(encoding='utf-8'))
+    passed = mutation == 'none' or mutation == 'skip' and system == 'Windows'
+    assert validation.execution_passed(observed, [target]) is passed
+    if passed:
+        expected = sorted(validation.POSIX_NODES) if system == 'Windows' else []
+        assert observed['platform_excluded'] == expected
+        assert set(observed['reports']) == set(observed['collected']) - set(expected)
+        for key, value in [('platform', 'forged'), ('platform_excluded', ['forged']),
+                           ('deselected', ['forged']), ('reports', {})]:
+            assert not validation.execution_passed(dict(observed, **{key: value}), [target])
 
 
 def plan(repository, targets=None):
@@ -115,7 +168,8 @@ def historical_controller(tmp_path):
     trusted = tmp_path / 'trusted'
     scripts = trusted / 'tools/ci'
     scripts.mkdir(parents=True)
-    for name in ('targeted_validation.py', 'validation_layers.py', 'integration_checks.py'):
+    for name in ('targeted_validation.py', 'validation_layers.py', 'integration_checks.py',
+                 'platform_contract.py'):
         shutil.copyfile(TRUSTED / name, scripts / name)
     matrix = trusted / 'docs/ci/CI_BASELINE_FAILURE_MATRIX.csv'
     matrix.parent.mkdir(parents=True)
@@ -129,6 +183,33 @@ def historical_controller(tmp_path):
         writer.writeheader()
         writer.writerows(rows)
     return scripts
+
+
+@pytest.mark.parametrize('mode', ['absent', 'pass', 'skip', 'fail'])
+def test_full_posix_workflow_executes_external_runner_script(tmp_path, historical_controller, mode):
+    import yaml
+    root = historical_controller.parents[1]
+    workflow = yaml.safe_load((TRUSTED.parents[1] / '.github/workflows/factorlab-full.yml').read_text())
+    step = next(step for step in workflow['jobs']['current-posix']['steps']
+                if step.get('name') == 'Require actual POSIX call-phase evidence')
+    script = tmp_path / 'runner-temp.py'
+    script.write_text('import platform\nplatform.system = lambda: "Linux"\n' + step['run'])
+    (root / 'pytest.ini').write_text('[pytest]\n')
+    if mode != 'absent':
+        module = root / sorted(validation.POSIX_NODES)[0].split('::')[0]
+        module.parent.mkdir(parents=True)
+        body = 'pass' if mode == 'pass' else ('__import__("pytest").skip("contract")'
+                                            if mode == 'skip' else 'assert False')
+        module.write_text('\n'.join('def ' + node.split('::')[1] + '():\n    ' + body
+                                    for node in sorted(validation.POSIX_NODES)))
+    result = subprocess.run([sys.executable, str(script)], cwd=root, capture_output=True, text=True)
+    assert (result.returncode == 0) == (mode in ('absent', 'pass')), result.stdout + result.stderr
+    evidence = json.loads((root / 'local-ci/current-posix/execution.json').read_bytes())
+    if mode == 'absent':
+        assert evidence == dict(status='NOT_APPLICABLE', targets=[])
+    elif mode == 'pass':
+        assert set(evidence['reports']) == validation.POSIX_NODES
+        assert all(report['call'] == 'passed' for report in evidence['reports'].values())
 
 
 @pytest.mark.parametrize(('source', 'extra', 'passed'), [

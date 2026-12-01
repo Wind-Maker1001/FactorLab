@@ -8,6 +8,13 @@ from .network import DemoExecutionPlan, DemoNetworkAuthorization
 from .protocol import SafetyBlocked
 
 
+def capital_reference_price(session, intent):
+    if intent.limit_price is not None:
+        return intent.limit_price
+    book = session._fresh_book(symbol=intent.instrument_id)
+    return book['askPrice']
+
+
 class DemoInstanceCapability:
     """Mint process-local authority; retain original durable dispatch identities.
 
@@ -40,7 +47,8 @@ class DemoInstanceCapability:
             raise SafetyBlocked('running cumulative Demo authorization required')
         budget = configured['allocation']['budget_usdt']
         capital = getattr(session.controller, 'demo_portfolio_store', None)
-        notional = intent.quantity * intent.limit_price
+        price = capital_reference_price(session, intent)
+        notional = intent.quantity * price
         if capital is not None:
             current = capital.allocation(binding['account_id'], owner[0])['capital']
             budget = max(budget, current)
@@ -48,7 +56,7 @@ class DemoInstanceCapability:
             raise SafetyBlocked('instance intent exceeds its funded capital')
         seconds = authorization['seconds']
         plan = DemoExecutionPlan(account_id=binding['account_id'], symbol=intent.instrument_id,
-            order_types=frozenset({'LIMIT'}), max_quantity=intent.quantity,
+            order_types=frozenset({intent.order_type.value}), max_quantity=intent.quantity,
             max_notional=Decimal(authorization['total_notional']) if intent.reduce_only else budget,
             max_orders=authorization['total_orders'],
             max_open_orders=min(authorization['total_orders'],
@@ -63,18 +71,24 @@ class DemoInstanceCapability:
             self.dispatch_gate(binding)
             from .demo_instance_exit_budget import DemoInstanceExitBudget
             reservation, consumption = None, ()
+            dispatch_price = capital_reference_price(session, intent) if method == 'POST' else price
+            dispatch_notional = intent.quantity * dispatch_price
             if method == 'POST':
                 if not intent.reduce_only and capital is not None:
                     current = capital.allocation(binding['account_id'], owner[0])['capital']
-                    if notional > current:
+                    if dispatch_notional > current:
                         raise SafetyBlocked('instance intent exceeds its current funded capital')
                 if intent.reduce_only:
                     consumption = DemoInstanceExitBudget(session, runtime).consumption(intent, owner)
                 else:
-                    reserve = self.exit_reservation or DemoInstanceExitBudget(session, runtime).opening
-                    reservation = reserve(intent, owner)
+                    if self.exit_reservation is None:
+                        reservation = DemoInstanceExitBudget(session, runtime).opening(
+                            intent, owner, reservation_price=dispatch_price)
+                    else:
+                        reservation = self.exit_reservation(intent, owner)
             runtime.reserve_instance(binding, method, params, admitted_plan, intent=intent,
                 facts=session.adapter.facts, exit_reservation=reservation, exit_consumption=consumption,
+                reservation_price=dispatch_price,
                 cancel_recovered_at=session.last_reconciled_at if method == 'DELETE' else None)
 
         def receipt_sink(receipt):

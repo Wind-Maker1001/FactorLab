@@ -49,11 +49,10 @@ class DemoPortfolioConsumer:
     def _poll(self):
         self.active_mailbox_task = None
         from .demo_fresh_capital import legacy_disabled
-        if legacy_disabled(self.session):
-            return
+        disabled = legacy_disabled(self.session)
         if durable_control_state(self.runtime) is not None:
             return
-        requests = [p for p in sorted(self.directory.glob('*.json'))
+        requests = [] if disabled else [p for p in sorted(self.directory.glob('*.json'))
             if self.session.controller.store.event_payload('portfolio-result:' + identity(
                 json.loads(p.read_text())['task_id'])) is None]
         if requests:
@@ -64,7 +63,9 @@ class DemoPortfolioConsumer:
                 return
             mailbox = TaskMailbox(self.mailbox_path)
             try:
-                outstanding = mailbox.outstanding()
+                from .tradfi_tasks import TEST_ALLOCATION
+                outstanding = [entry for entry in mailbox.outstanding()
+                    if not disabled or entry['task']['allocation_id'] != TEST_ALLOCATION]
             finally:
                 mailbox.close()
             if not outstanding:
@@ -76,7 +77,6 @@ class DemoPortfolioConsumer:
                 weights={k:D(v) for k,v in task_payload['weights'].items()},
                 task_type=task_payload['task_type']).payload()
             self.active_mailbox_task = task_payload
-            from .tradfi_tasks import TEST_ALLOCATION
             if task_payload['allocation_id'] != TEST_ALLOCATION:
                 if self.session.instance_owner is None:
                     raise SafetyBlocked('dynamic task requires the shared instance execution owner')

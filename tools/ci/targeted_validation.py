@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path, PurePosixPath
+import platform
 import re
 import stat
 import subprocess
@@ -13,6 +14,13 @@ import pytest
 
 
 SCHEMA = 'FACTORLAB_PR_RISK_V2'
+_platform_spec = importlib.util.spec_from_file_location(
+    'trusted_platform_contract', Path(__file__).with_name('platform_contract.py'))
+_platform_contract = importlib.util.module_from_spec(_platform_spec)
+_platform_spec.loader.exec_module(_platform_contract)
+POSIX_NODES = _platform_contract.POSIX_NODES
+platform_scope = _platform_contract.platform_scope
+platform_exclusions = _platform_contract.platform_exclusions
 
 
 def validate_plan(repository, plan):
@@ -67,6 +75,8 @@ def matrix_digest():
 class TargetedObserver:
     def __init__(self, destination, targets=()):
         self.destination = destination
+        self.platform_required = platform_scope(targets)
+        self.platform_excluded = platform_exclusions(targets)
         self.historical = historical_scope(targets)
         self.historical_collected = []
         self.historical_files = sorted(node for node in self.historical if '::' not in node)
@@ -82,8 +92,12 @@ class TargetedObserver:
         self.historical_collected = sorted(item.nodeid for item in items if item.nodeid in expected)
         if set(self.historical_collected) != expected:
             self.selection_errors.append('historical targeted selection drift')
-        archive = [item for item in items if item.nodeid in expected]
-        items[:] = [item for item in items if item.nodeid not in expected]
+        collected = {item.nodeid for item in items}
+        if not self.platform_required <= collected:
+            self.selection_errors.append('platform targeted selection drift')
+        excluded = expected | self.platform_excluded
+        archive = [item for item in items if item.nodeid in excluded]
+        items[:] = [item for item in items if item.nodeid not in excluded]
         config.hook.pytest_deselected(items=archive)
 
     def pytest_itemcollected(self, item):
@@ -104,7 +118,8 @@ class TargetedObserver:
 
     def pytest_sessionfinish(self, session, exitstatus):
         self.destination.write_text(json.dumps(dict(
-            schema='FACTORLAB_TARGETED_EXECUTION_V2', collected=self.collected,
+            schema='FACTORLAB_TARGETED_EXECUTION_V3', collected=self.collected,
+            platform=platform.system(), platform_excluded=sorted(self.platform_excluded),
             deselected=self.deselected, reports=self.reports,
             historical_collected=self.historical_collected,
             historical_collection_errors=self.historical_files,
@@ -126,21 +141,27 @@ def execution_passed(evidence, targets, actual_exit_code=None):
     historical = historical_scope(targets)
     blocked_files = {node for node in historical if '::' not in node}
     blocked_nodes = historical - blocked_files
-    current = set(nodes) - blocked_nodes
-    return (evidence.get('schema') == 'FACTORLAB_TARGETED_EXECUTION_V2'
+    inapplicable = platform_exclusions(targets)
+    excluded = blocked_nodes | inapplicable
+    current = set(nodes) - excluded
+    return (evidence.get('schema') == 'FACTORLAB_TARGETED_EXECUTION_V3'
+            and evidence['platform'] == platform.system()
+            and evidence['platform_excluded'] == sorted(inapplicable)
+            and platform_scope(targets) <= set(nodes)
+            and not platform_scope(targets) & historical
             and evidence['historical_matrix_sha256'] == matrix_digest()
             and (actual_exit_code is None or actual_exit_code == evidence['exit_code'])
             and (evidence['exit_code'] == 0
-                 or (evidence['exit_code'] == 5 and not current and bool(blocked_nodes)))
+                 or (evidence['exit_code'] == 5 and not current and bool(excluded)))
             and not evidence['collection_errors']
             and not evidence['selection_errors']
             and len(nodes) == len(set(nodes))
             and set(evidence['historical_collected']) == blocked_nodes
             and set(evidence['historical_collection_errors']) == blocked_files
             and evidence['historical_status'] == ('BLOCKED' if historical else 'NOT_SELECTED')
-            and len(evidence['deselected']) == len(blocked_nodes)
-            and set(evidence['deselected']) == blocked_nodes
-            and blocked_nodes <= set(nodes)
+            and len(evidence['deselected']) == len(excluded)
+            and set(evidence['deselected']) == excluded
+            and excluded <= set(nodes)
             and {node.split('::')[0] for node in nodes} | blocked_files == set(targets)
             and set(evidence['reports']) == current
             and all(evidence['reports'][node] ==

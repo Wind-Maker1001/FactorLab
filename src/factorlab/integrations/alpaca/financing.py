@@ -292,6 +292,8 @@ class FinancingLifecycle:
         marks = {position.instrument_id: position.mark_price for position in account.positions}
         snapshot = {'account_id': self.account_id, 'at': observed_at, 'sleeves': sleeves,
                     'marks': marks, 'executions': executions,
+                    'official_equity': getattr(account, 'official_equity', None),
+                    'maintenance_margin': getattr(account, 'maintenance_margin', None),
                     'capital_cut': self.store.db.execute(
                         'SELECT coalesce(max(rowid),0) FROM capital_events WHERE account=?',
                         (self.account_id,)).fetchone()[0],

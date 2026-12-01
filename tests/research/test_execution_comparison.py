@@ -109,6 +109,31 @@ def test_bad_numeric_observations(field, value):
         compare_execution(**args)
 
 
+@pytest.mark.parametrize('timestamp_position', ['start', 'end'])
+def test_daily_nav_does_not_bridge_missing_intervals(tmp_path, timestamp_position):
+    path = tmp_path / 'gapped.csv'
+    path.write_text('date,equity,return\n' +
+                    f'{TIMES[0]},100,.02\n{TIMES[2]},110,.03\n{TIMES[3]},121,.04\n',
+                    encoding='utf-8')
+    window = ['2024-12-31T00:00:00+00:00', '2025-01-05T00:00:00+00:00']
+    options = dict(identity=IDENTITY, window=window, role='execution',
+                   period_seconds=86400, initial_equity=100,
+                   timestamp_position=timestamp_position)
+    ledger = daily_csv_source(path, **options)
+    assert ledger['rows'][1]['actual_net_return'] is None
+    assert ledger['rows'][2]['actual_net_return'] == pytest.approx(.1)
+    gap = ledger['rows'][1]
+    interval = [gap['start'], gap['end']]
+    research = dict(identity=IDENTITY, window=interval,
+                    rows=[dict(start=gap['start'], end=gap['end'],
+                               signal_return=.01, target_return=.01)])
+    report = compare_execution(identity=IDENTITY, window=interval,
+                               research=research, execution=ledger)
+    assert report['portfolio_metrics']['actual_net_return'] is None
+    explicit = daily_csv_source(path, return_column='return', **options)
+    assert explicit['rows'][1]['actual_net_return'] == .03
+
+
 def test_daily_csv_and_tracker_cli(tmp_path):
     daily = tmp_path / 'daily.csv'
     daily.write_text('date,equity,fee,slippage\n' +

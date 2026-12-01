@@ -105,7 +105,8 @@ def test_historical_batches_only_update_observations(config, existing_portfolio)
         assert live.state['last_decision'] == (now-pd.Timedelta(hours=1)).isoformat()
 
 
-def test_same_open_settlement_is_excluded_and_state_is_bounded(config):
+@pytest.mark.parametrize('late_acquisition', [False, True])
+def test_same_open_settlement_is_excluded_and_state_is_bounded(config, late_acquisition):
     strategy = FundingCarryStrategy('paper', config)
     now = pd.Timestamp('2025-03-02T00:00Z')
     blank = dict(event_time=now, data_type='funding_settlement', symbols={})
@@ -116,10 +117,17 @@ def test_same_open_settlement_is_excluded_and_state_is_bounded(config):
             (time+pd.Timedelta(hours=1)).value] for time in hours}
         times = pd.date_range(now-pd.Timedelta(hours=176), now-pd.Timedelta(hours=8), freq='8h')
         state['funding'][symbol] = {str(j): dict(effective_at=time.isoformat(),
-            observed_at=time.isoformat(), rate=(i-15)*.00001, mark=100.)
+            observed_at=(now if late_acquisition else time).isoformat(), rate=(i-15)*.00001, mark=100.)
             for j, time in enumerate(times)}
     event = dict(event_time=now, data_type='closed_bar', symbols={})
     expected = strategy.decide(event, state)
+    timely = deepcopy(state)
+    for records in timely['funding'].values():
+        for record in records.values():
+            record['observed_at'] = record['effective_at']
+    reference = strategy.decide(event, timely)
+    assert expected.targets == reference.targets
+    assert expected.state['signal'] == reference.state['signal']
     injected = deepcopy(event)
     for symbol in strategy.describe().symbols:
         injected['symbols'][symbol] = dict(history={'funding_settlement': [dict(

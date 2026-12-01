@@ -177,8 +177,8 @@ class DemoInstanceOwner:
         if not eligible:
             self.execution.executor.enforce_portfolio_risk(self.session.adapter.account_id)
             return {}
-        symbols = {intent.instrument_id for decision_id in eligible
-                   for intent in accepted[decision_id]['intents']}
+        symbols = {symbol for decision_id in eligible
+                   for symbol in self._decision_symbols(accepted[decision_id])}
         if self.market_sources is not None:
             self.market_sources.require(symbols)
         quotes, rules = {}, {}
@@ -233,6 +233,11 @@ class DemoInstanceOwner:
                 self.execution.store.db.execute(
                     'UPDATE demo_instance_outbox SET completed=2 WHERE id=?', (decision_id,))
 
+    @staticmethod
+    def _decision_symbols(accepted):
+        return ({intent.instrument_id for intent in accepted['intents']}
+                | set(accepted.get('quantity_deltas', {})))
+
     def advance(self, *, equity, quotes, rules, now, decision_ids=None):
         """Healthy symbols continue while unavailable symbols retain original intents."""
         results = {}
@@ -247,7 +252,7 @@ class DemoInstanceOwner:
                 if utc_instant(task['valid_until']) <= utc_instant(now):
                     self._expire_task(decision_id, accepted)
                     continue
-            symbols = {intent.instrument_id for intent in accepted['intents']}
+            symbols = self._decision_symbols(accepted)
             if not symbols <= quotes.keys() or not symbols <= rules.keys():
                 continue
             results[decision_id] = self.execution.advance(decision_id,

@@ -229,13 +229,30 @@ class EconomicCharges:
                     self.store.db.execute('DELETE FROM economic_schedule_pending WHERE id=?', (key,))
         return tuple(result)
 
-    def adjustments(self, account_id, owner, *, currency='USD', through=None):
-        """Outstanding simulated negative assets, never spendable instance cash."""
+    def adjustments(self, account_id, owner, *, currency='USD', through=None, cash_as_of=None):
+        """Outstanding simulated negative assets, never spendable instance cash.
+
+        cash_as_of keeps liabilities outstanding until the broker settlement was
+        posted, even when the settlement's economic effective date is earlier.
+        Historical callers must supply cash reconstructed to the same timestamp.
+        """
         if through is not None:
             utc(through)
+        if cash_as_of is not None:
+            utc(cash_as_of)
         events = [event for event in self.events(account_id)
                   if through is None or event['effective_at'] <= through]
-        actual = {event['obligation_id'] for event in events if event['source'] == 'BROKER'}
+        actual = set()
+        for event in events:
+            if event['source'] != 'BROKER':
+                continue
+            if cash_as_of is not None:
+                posted = event['evidence'].get('cash_posted_at')
+                if posted is None:
+                    raise ValueError('historical economic settlement posting time required')
+                if posted > cash_as_of:
+                    continue
+            actual.add(event['obligation_id'])
         result = []
         for event in events:
             if (event['source'] != 'SIMULATED' or event['obligation_id'] in actual
