@@ -11,8 +11,9 @@ from factorlab.integrations.binance_futures_trading.demo_market_collection impor
 from factorlab.integrations.binance_futures_trading.demo_market_feed import FeedPaused
 
 
-def test_reference_funding_warmup_requests_full_time_window_not_live_history_limit():
-    now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+@pytest.mark.parametrize('minute', [0, 37])
+def test_reference_funding_warmup_requests_full_time_window_not_live_history_limit(minute):
+    now = datetime(2026, 12, 1, 0, minute, tzinfo=timezone.utc)
     with sqlite3.connect(':memory:') as db:
         db.execute('CREATE TABLE demo_strategy_observations(symbol,kind,payload)')
         sources = SimpleNamespace(funding=Mock(return_value=[]))
@@ -28,7 +29,7 @@ def test_reference_funding_warmup_requests_full_time_window_not_live_history_lim
         host.warmup = SimpleNamespace(funding_ready=set())
         host.collect_funding()
         sources.funding.assert_called_once_with('BTCUSDT',
-            after=int(now.timestamp() * 1000) - 1440 * 3600000,
+            after=int(now.replace(minute=0).timestamp() * 1000) - 1440 * 3600000,
             kinds={'funding_settlement'}, limit=1000)
         assert host.warmup.funding_ready == {'BTCUSDT'}
 
