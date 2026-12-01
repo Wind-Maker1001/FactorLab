@@ -8,6 +8,8 @@ The shared Demo acquisition path projects these fields through the persisted bar
 
 ## Implementation and evidence
 
+The complete P16 integration regression suite passed **65 tests in 25.77 seconds** after the shared admission and funding-boundary changes (`python -m pytest -q tests/integrations/test_p16*.py`).
+
 Base revision: `a230ced8`. Delivery: Draft PR [#313](https://github.com/Wind-Maker1001/FactorLab/pull/313), independent of the consumer and portfolio branches. The combined market/warmup/Worker/session/income regression run passed **140 tests in 43.12 seconds**. P16-02 reported **28 passed in 4.95 seconds** for isolated integration of the intervention interface with its signed/V2/MARKET path.
 
 - The underlying order parameter mapper already omits `timeInForce` for MARKET, includes it for LIMIT, and maps one-way reduce-only. Exchange filter validation already covers quantity grids, tick sizes and minimum notional.
