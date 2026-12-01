@@ -371,9 +371,9 @@ def test_targeted_consumes_trusted_plan_and_runner():
         '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     job = workflow['jobs']['targeted']
     assert job['needs'] == 'risk'
-    assert 'if' not in job
+    assert job['if'] == "needs.risk.outputs.targeted == 'true'"
     assert job['strategy'] == {
-        'fail-fast': 'false', 'matrix': {'os': ['windows-latest', 'ubuntu-latest']}}
+        'fail-fast': 'true', 'matrix': {'os': ['windows-latest', 'ubuntu-latest']}}
     assert job['runs-on'] == '${{ matrix.os }}'
     assert job['defaults']['run']['shell'] == 'pwsh'
     assert '${{ matrix.os }}' in job['name']
@@ -430,7 +430,7 @@ def test_pr_shards_and_coverage_use_one_trusted_subject():
         '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     jobs = workflow['jobs']
     current = jobs['current']
-    assert current['strategy'] == dict(**{'fail-fast': 'false'},
+    assert current['strategy'] == dict(**{'fail-fast': 'true'},
                                       matrix=dict(python=['3.13', '3.14'],
                                                   shard='${{ fromJSON(needs.risk.outputs.shards) }}'))
     assert current['if'] == "needs.risk.outputs.current == 'true'"
@@ -463,7 +463,8 @@ def test_pr_shards_and_coverage_use_one_trusted_subject():
     for flag in ('subject-sha', 'pr-head-sha', 'trusted-base-sha', 'event-sha', 'run-id', 'run-attempt'):
         assert '--' + flag in aggregate
     gate = jobs['merge-gate']
-    assert 'current-coverage' in gate['needs'] and gate['if'] == 'always()'
+    assert 'current-coverage' in gate['needs'] and 'always()' in gate['if']
+    assert "github.event_name == 'workflow_dispatch' && inputs.measurement_only" in gate['if']
     assert gate['environment'] == 'ci-merge-publisher'
     assert any('test "$APP_ID" = 5670895' in step.get('run', '') for step in gate['steps'])
     assert jobs['control-review']['environment'] == 'ci-control-review'

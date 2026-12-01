@@ -54,7 +54,11 @@ The timing analyzer consumes exported REST run/job/step records plus the run tim
 
 Distribution inspection executes once inside the existing self-contained `packaging_ci.py` validator; redundant outer workflow calls were removed. Archive rejection and separate wheel/sdist installation validation remain.
 
-Both `ci-control-review` and `ci-merge-publisher` environments admit only the `main` branch. A manual dispatch on the feature branch cannot establish either approval or authoritative publication. Their policies are unchanged; same-candidate branch A/B must use non-authoritative measurement without those environments or App credentials, rather than expanding protection.
+Both `ci-control-review` and `ci-merge-publisher` environments admit only the `main` branch. A manual dispatch on the feature branch cannot establish either approval or authoritative publication. Their policies are unchanged.
+
+`factorlab-pr.yml` now accepts an explicit `measurement_only` manual-dispatch input, default false. Only manual dispatch with that input skips the approval and publisher jobs; test execution, identity verification, dependency checks and receipt generation remain unchanged. PR-target events cannot disable publication through this input. Measurement produces no trusted merge status and receives no App credentials. The obsolete `ci/fast-pr-full-validation` push bootstrap was removed. This permits live feature-branch validation without expanding protected environment policies; a branch smoke run is not itself a paired same-candidate A/B result.
+
+PR test matrices now use fail-fast: a definitive matrix failure cancels remaining siblings, while required matrix/coverage failure still prevents a trusted success. Full periodic validation retains non-fail-fast diagnostics. Cross-family early status publication remains outstanding.
 
 TODO(CI-02): Consume merged precise selection matrices and capability reasons; retire transitional path filters.
 

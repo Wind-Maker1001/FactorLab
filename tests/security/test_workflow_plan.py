@@ -88,6 +88,26 @@ def test_unknown_capability_and_unexecuted_full_inventory_are_rejected():
         build(source)
 
 
+@pytest.mark.parametrize('event,measurement,publishes', [
+    ('workflow_dispatch', True, False), ('workflow_dispatch', False, True),
+    ('pull_request_target', False, True), ('pull_request_target', True, True),
+])
+def test_measurement_cannot_disable_pr_publisher(event, measurement, publishes):
+    workflow = yaml.load((ROOT / '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
+    assert set(workflow['on']) == {'pull_request_target', 'workflow_dispatch'}
+    assert workflow['on']['workflow_dispatch']['inputs']['measurement_only']['default'] == 'false'
+    for job in ('merge-gate', 'control-review'):
+        expression = workflow['jobs'][job]['if'].removeprefix('${{ ').removesuffix(' }}')
+        expression = expression.replace('always()', 'True')
+        expression = expression.replace('needs.risk.outputs.review', repr('true'))
+        expression = expression.replace('github.event_name', repr(event))
+        expression = expression.replace('inputs.measurement_only', repr(measurement))
+        expression = expression.replace('&&', 'and').replace('!(', 'not (')
+        assert eval(expression, {'__builtins__': {}}) is publishes
+    assert not any('secrets:' in str(workflow['jobs'][name])
+                   for name in ('cloud', 'recovery', 'grid'))
+
+
 def test_optional_jobs_and_specialties_are_part_of_single_publisher(monkeypatch):
     workflow = yaml.load((ROOT / '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     jobs = workflow['jobs']

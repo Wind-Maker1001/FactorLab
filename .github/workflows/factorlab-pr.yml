@@ -4,9 +4,11 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened]
   workflow_dispatch:
-  # Bootstrap measurement only; the trusted target trigger takes over after merge.
-  push:
-    branches: [ci/fast-pr-full-validation]
+    inputs:
+      measurement_only:
+        description: Execute branch validation without approval or trusted status publication
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -164,7 +166,7 @@ jobs:
     needs: risk
     if: needs.risk.outputs.targeted == 'true'
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
@@ -248,7 +250,7 @@ jobs:
   control-review:
     name: CI control review
     needs: risk
-    if: needs.risk.outputs.review == 'true'
+    if: ${{ needs.risk.outputs.review == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.measurement_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 1
     environment: ci-control-review
@@ -261,7 +263,7 @@ jobs:
       FACTORLAB_TRUSTED_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
     if: needs.risk.outputs.current == 'true'
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         python: ['3.13', '3.14']
         shard: ${{ fromJSON(needs.risk.outputs.shards) }}
@@ -396,7 +398,7 @@ jobs:
     needs: risk
     if: needs.risk.outputs.locking == 'true'
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
@@ -533,7 +535,7 @@ jobs:
     name: FactorLab merge gate
     environment: ci-merge-publisher
     needs: [risk, fast, targeted, control-review, current, current-coverage, locking, package, cloud, recovery, grid]
-    if: always()
+    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && inputs.measurement_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
