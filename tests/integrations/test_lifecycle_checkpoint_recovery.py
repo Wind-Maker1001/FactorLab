@@ -52,6 +52,22 @@ def test_exact_lifecycle_cash_source_pair(tmp_path):
         qualify_lifecycle_checkpoint_repair(new, old)
 
 
+def test_recovery_requires_configured_canonical_release(tmp_path):
+    from tools.recover_p16_01_checkpoint import require_canonical_release
+    old, new = releases(tmp_path)
+    configuration = {'releases': str(new.parent)}
+    assert require_canonical_release(configuration, new)['package_id'] == new.name
+    external = tmp_path / 'external'
+    import shutil
+    shutil.copytree(new, external)
+    with pytest.raises(ValueError, match='configured owner release'):
+        require_canonical_release(configuration, external)
+    other = tmp_path / 'other-releases'
+    other.mkdir()
+    with pytest.raises(ValueError, match='configured owner release'):
+        require_canonical_release({'releases': str(other)}, new)
+
+
 def test_lifecycle_recovery_rejects_additional_source_change(tmp_path):
     old, new = releases(tmp_path, '\n# additional source\n')
     with pytest.raises(ValueError, match='source pair'):

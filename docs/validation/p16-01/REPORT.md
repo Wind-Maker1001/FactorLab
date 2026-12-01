@@ -161,6 +161,12 @@ P16-03 后续报告第二次 Binance 维护为 14:16:39.610654→14:16:44.216526
 
 15:19:55 UTC独立容量汇总覆盖至15:18:38.559518，190样本，最大间隔仍332.930秒、available最低417652 KiB、swap最高493112 KiB，OOM累计0→1仍为已记录离线测量事件。父PID样本暂覆盖687/68388/73977，新PID91671边界刚开始，不能把旧样本归给新进程。Worker观测仍0、峰值null、Azure CPU积分UNKNOWN。窗口端点市场库增长383152128 bytes、portfolio954368、runtime12288、deployments8192、account4096；这些是实际增长，尚不构成长期有界性结论。ef35af3c对应可信CI本次均pending，gh checks退出8表示待完成而非测试失败。
 
+## 最终工程收尾
+
+功能范围冻结：不再新增功能、部署、故障注入或重复交易。99ba8677与main f33ee309的实际合并树无文本冲突，合并树定向回归234项通过。最终审查确认两项恢复工具问题：Binance准入拒绝前可能留下恢复写入，及Alpaca替换包未要求位于owner配置的规范发布路径。修复分别增加全实例持久化基线预检及单实例原子恢复/准入、在任何部署写入前确认配置发布路径；包含失败不留部分变更的迁移、部署恢复及runtime migration定向回归86项通过；包含外部包路径拒绝的包资格及恢复定向回归58项通过。两项修复复审无新增实质问题。可信CI 46678947112对应99ba8677，风险选择已通过，其余仍等待CI control review；修复提交须以其自身最新可信CI为准。尚未标记ENGINEERING_ACCEPTED / READY_TO_MERGE，等待最新可信CI通过。
+
 ## 持续观察
+
+长期可靠性状态为 **OBSERVATION_IN_PROGRESS**。24h/后续72h观察、Worker峰值及CPU积分采集由既有health timer、monitor、capacity及daily-report持续监控承接，不作为本PR工程合并门禁，不提前宣称96小时验收通过。Worker峰值未观测和CPU积分UNKNOWN保持原事实，REG/CAT仍未分类；工程会话结束不改变这些结论。
 
 恢复后首个 24 小时采集窗口定为 2026-12-01 12:01:13 UTC 至 2026-12-02 12:01:13 UTC，起点为整机重启后双市场账户、行情、原订单与预算核对完成时刻。既有 health timer、monitor、capacity 和 daily-report 继续采集；此为采集开始而非窗口通过。记录不健康样本、缺失区间、恢复事件和各 PID 的计数边界；Binance 当前 PID 688、Alpaca PID 687，累计 Binance POST 起点为 7。后续 72 小时窗口须先评估这 24 小时事件再开始，不预先宣称通过或覆盖。
