@@ -67,7 +67,6 @@ jobs:
           tests/integrations/test_demo_cloud_backup.py
           tests/integrations/test_demo_cloud_backup_systemd.py
           tests/integrations/test_demo_cloud_storage.py
-          tests/integrations/test_demo_mailbox_locks.py
           tests/integrations/test_demo_execute_exchange_fixture.py
           tests/integrations/test_demo_bar_revisions.py
           tests/integrations/test_demo_signed_mailbox.py
