@@ -161,6 +161,9 @@ class FuturesAdapter:
         )''')
         self.db.execute('CREATE TABLE IF NOT EXISTS futures_interventions ('
                         'id TEXT PRIMARY KEY, event_time TEXT NOT NULL, payload TEXT NOT NULL)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS futures_force_order_coverage ('
+                        'kind TEXT NOT NULL, symbol TEXT NOT NULL, start_ms INTEGER NOT NULL, '
+                        'end_ms INTEGER NOT NULL, PRIMARY KEY(kind,symbol,start_ms,end_ms))')
         self.db.execute('CREATE TABLE IF NOT EXISTS futures_meta (id INTEGER PRIMARY KEY CHECK(id=1), account TEXT NOT NULL, reconciled INTEGER NOT NULL)')
         init_recovery_schema(self.db)
         with store.transaction():
@@ -616,11 +619,26 @@ class FuturesAdapter:
                 self.db.execute('INSERT INTO futures_interventions VALUES(?,?,?)',
                                 (fact.event_id, fact.event_time.isoformat(), payload))
 
-    def force_orders_window(self, *, start_time, end_time, symbol=None, max_requests=256):
-        """Acquire classified official order evidence over explicit inclusive bounds."""
+    def force_orders_window(self, *, start_time, end_time, symbol=None, max_requests=256,
+                            refresh=False):
+        """Acquire order snapshots; refresh=True re-reads covered creation-time intervals.
+
+        Historical coverage does not guarantee synchronization of later order revisions.
+        """
         from .force_orders import collect_force_orders
         return collect_force_orders(self, start_ms=_to_ms(start_time), end_ms=_to_ms(end_time),
-                                    symbol=symbol, max_requests=max_requests)
+                                    symbol=symbol, max_requests=max_requests, refresh=refresh)
+
+    def force_orders_coverage(self, *, symbol=None):
+        """Return durable inclusive acquisition intervals, independently by query category.
+
+        None selects account-wide queries; symbol-specific coverage is not interchangeable.
+        """
+        scope = '' if symbol is None else symbol_name(symbol)
+        rows = self.db.execute('SELECT kind,start_ms,end_ms FROM futures_force_order_coverage '
+                               'WHERE symbol=? ORDER BY kind,start_ms,end_ms', (scope,))
+        return tuple(dict(kind=kind, symbol=symbol, start_ms=start, end_ms=end, complete=True)
+                     for kind, start, end in rows)
 
     def exchange_intervention_facts(self):
         """Return acquired exchange evidence, not inferred liquidation or synthetic fills."""

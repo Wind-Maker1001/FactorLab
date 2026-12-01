@@ -45,6 +45,14 @@ def test_classification_bisection_and_durable_restart(tmp_path):
         assert {f.kind for f in facts} == {'LIQUIDATION', 'ADL'}
         assert all(f.amount is None and f.asset is None for f in facts)
         assert all(f.exchange_order_id and f.source == '/fapi/v1/forceOrders' for f in facts)
+        coverage = a.force_orders_coverage(symbol='BTCUSDT')
+        assert {c['kind'] for c in coverage} == {'LIQUIDATION', 'ADL'}
+        assert not a.force_orders_coverage()
+        for kind in ('LIQUIDATION', 'ADL'):
+            intervals = [c for c in coverage if c['kind'] == kind]
+            assert intervals[0]['start_ms'] == 0 and intervals[-1]['end_ms'] == 200
+            assert all(left['end_ms'] + 1 == right['start_ms']
+                       for left, right in zip(intervals, intervals[1:]))
     with sqlite3.connect(path) as db:
         a = adapter(db, lambda *_: pytest.fail('covered interval fetched again'))
         assert a.force_orders_window(start_time=0, end_time=200, symbol='BTCUSDT')['requests'] == 0
@@ -81,6 +89,20 @@ def test_duplicate_conflict_and_saturated_millisecond():
         with pytest.raises(DataQualityError, match='millisecond saturated'):
             a.force_orders_window(start_time=10, end_time=10)
         assert db.execute('SELECT count(*) FROM futures_force_order_coverage').fetchone()[0] == 0
+
+
+def test_explicit_refresh_discovers_later_revision():
+    with sqlite3.connect(':memory:') as db:
+        current = dict(order(1), status='NEW', executedQty='0', cumQuote='0')
+        def request(method, path, params):
+            return [dict(current)] if params['autoCloseType'] == 'LIQUIDATION' else []
+        a = adapter(db, request)
+        a.force_orders_window(start_time=0, end_time=20)
+        current.update(status='FILLED', executedQty='1', cumQuote='100', updateTime=25)
+        assert a.force_orders_window(start_time=0, end_time=20)['requests'] == 0
+        assert len(a.exchange_intervention_facts()) == 1
+        assert a.force_orders_window(start_time=0, end_time=20, refresh=True)['requests'] == 2
+        assert len(a.exchange_intervention_facts()) == 2
 
 
 @pytest.mark.parametrize('row', [dict(order(1), symbol='ETHUSDT'), order(1, 30),
