@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+from statistics import median
 import xml.etree.ElementTree as ET
 
 from .validation_v2 import outcomes
@@ -17,7 +18,7 @@ SHARDS = 3
 VERSIONS = ('3.13', '3.14')
 WEIGHTS_PATH = 'tools/ci/current_module_timings.json'
 PLAN_SCHEMA = 'FACTORLAB_TRUSTED_SHARD_PLAN_V1'
-ALGORITHM = 'MODULE_LPT_V1'
+ALGORITHM = 'MODULE_LPT_NODE_ESTIMATE_V2'
 
 
 def unique_object(pairs):
@@ -126,12 +127,19 @@ def verify_artifacts(pages, run_id, shard_count):
 
 
 def module_plan(nodes, weights):
-    """Unknown modules reserve at least the slowest measured module's cost."""
-    modules = sorted({node.split('::')[0] for node in nodes})
-    estimate = max(60.0, max(weights.values(), default=0.0))
-    return {module: dict(seconds=weights[module] if module in weights else estimate,
-                         status='MEASURED' if module in weights else 'UNMEASURED')
-            for module in modules}
+    """Estimate unseen modules from nearby measured per-node costs, not a maximum."""
+    counts = Counter(node.split('::')[0] for node in nodes)
+    rates = {module: weights[module] / count for module, count in counts.items()
+             if module in weights}
+    global_rate = median(rates.values()) if rates else 1.0
+    plan = {}
+    for module, count in sorted(counts.items()):
+        family = Path(module).parent
+        peers = [rate for name, rate in rates.items() if Path(name).parent == family]
+        estimate = max(0.001, median(peers) if peers else global_rate) * count
+        plan[module] = dict(seconds=weights[module] if module in weights else estimate,
+                            status='MEASURED' if module in weights else 'UNMEASURED')
+    return plan
 
 
 def partition(nodes, weights, shard_count=SHARDS):
@@ -166,6 +174,18 @@ def verify_execution(inventory, execution, observed, expected):
         raise ValueError('actual JUnit coverage or outcomes differ')
     if execution['exit_code'] != 0 or execution['collection_errors']:
         raise ValueError('pytest execution or collection failed')
+    if execution.get('worker_count', 0):
+        workers = execution['workers']
+        count = execution['worker_count']
+        if (count not in (2, 4) or len(workers) != count
+                or any(worker['status'] != 'FINISHED' or worker['error'] is not None
+                       for worker in workers.values())
+                or set(execution['worker_collections']) != set(workers)
+                or any(nodes != expected for nodes in execution['worker_collections'].values())
+                or set(execution['node_workers']) != set(expected)
+                or not set(execution['node_workers'].values()) <= set(workers)
+                or execution['report_errors']):
+            raise ValueError('incomplete or inconsistent parallel worker execution')
 
 
 def aggregate_pr(root, output, identity, shard_count=SHARDS, spec=None):
@@ -247,6 +267,8 @@ def aggregate(folders, output, python_version, shard_count=SHARDS, spec=None):
                     for phases in reports.values()) or execution['report_errors']:
                 raise ValueError('actual passing test phases differ from expected execution')
         observed = outcomes(folder / 'tests.xml', inventory['current'])
+        if receipt.get('workers', 0) != execution.get('worker_count', 0):
+            raise ValueError('receipt worker count differs from execution')
         verify_execution(inventory, execution, observed, expected)
         if spec is not None or shard_count == 4:
             counts = dict(tests=len(expected), passed=len(expected), failures=0, errors=0, skipped=0)
