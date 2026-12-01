@@ -21,8 +21,8 @@ class ExchangeInterventionFact:
     income_tran_id: str | None
     income_type: str | None
     trade_id: str | None
-    asset: str
-    amount: Decimal
+    asset: str | None
+    amount: Decimal | None
     evidence: tuple[tuple[str, str], ...]
 
 
