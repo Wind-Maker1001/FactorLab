@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import csv
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -129,6 +130,29 @@ def coverage_rows(baseline, historical_rows, current):
     return rows
 
 
+def applicable_inventory(inventory, execution, receipt, current):
+    excluded = inventory.get('platform_excluded', [])
+    if excluded:
+        spec = importlib.util.spec_from_file_location(
+            'trusted_platform_contract', Path(__file__).with_name('platform_contract.py'))
+        contract = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(contract)
+        expected_excluded = sorted(contract.current_platform_scope(inventory['current']))
+        if (excluded != expected_excluded or execution.get('platform_excluded') != excluded
+                or receipt.get('platform_excluded') != excluded
+                or not receipt['platform'].startswith('Windows-')
+                or not execution.get('actual_union_equals_applicable_inventory')
+                or set(current) != set(inventory['current']) - set(excluded)):
+            raise ValueError('platform-applicable sharded coverage differs from trusted contract')
+        inventory = dict(inventory, current=sorted(set(inventory['current']) - set(excluded)))
+    elif not execution['actual_union_equals_full_inventory']:
+        raise ValueError('actual full sharded coverage was not verified')
+    if (execution['status'] != 'PASS' or not execution['actual_disjoint']
+            or execution['count'] != len(current)):
+        raise ValueError('actual sharded coverage was not verified')
+    return inventory
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--full', type=Path, required=True)
@@ -154,9 +178,8 @@ def main():
         if set(full) != set(historical):
             raise ValueError('actual isolated historical JUnit differs from original 186 records')
         execution = json.loads((a.current/'execution.json').read_bytes())
-        if (execution['status'] != 'PASS' or not execution['actual_disjoint'] or
-                not execution['actual_union_equals_full_inventory'] or execution['count'] != len(current)):
-            raise ValueError('actual sharded coverage was not verified')
+        receipt = json.loads((a.current/'receipt.json').read_bytes())
+        inventory = applicable_inventory(inventory, execution, receipt, current)
         full = dict(full, **current)
     full_receipt = json.loads((a.full/'receipt.json').read_bytes())
     current_receipt = json.loads((a.current/'receipt.json').read_bytes())
@@ -184,13 +207,16 @@ def main():
               full_receipt['exit_code']==1 and current_receipt['exit_code']==0 and additional_ok)
     report = dict(schema='CURRENT_SOFTWARE_VALIDATION_V2_INDEPENDENT_REVIEW',
                   status='PASS' if passed else 'FAIL', subject_sha=full_receipt['subject_sha'],
-                  comparison_scope=('SHARDED_CURRENT_AND_ISOLATED_HISTORY' if a.historical_only else 'FULL_AND_CURRENT'),
+                  comparison_scope=('PLATFORM_APPLICABLE_SHARDED_CURRENT_AND_ISOLATED_HISTORY'
+                                    if a.historical_only and inventory.get('platform_excluded') else
+                                    'SHARDED_CURRENT_AND_ISOLATED_HISTORY' if a.historical_only else 'FULL_AND_CURRENT'),
                   pr_head=current_receipt.get('github_pr_head_sha'),
                   full_count=len(full), current_count=len(current), historical_count=len(historical),
                   full_outcomes=dict(Counter(full.values())), current_outcomes=dict(Counter(current.values())),
                   historical_outcomes=dict(Counter(historical.values())), same_frozen_inputs=same_inputs,
                   preservation_drift=preservation_drift, executed_source_drift=source_drift,
                   checkout_eol_only=checkout_eol_only,
+                  platform_excluded=inventory.get('platform_excluded', []),
                   additional_current=additional, comparison=result,
                   full_exit_code=full_receipt['exit_code'], current_exit_code=current_receipt['exit_code'],
                   evidence_sha256={str(folder.name)+'/'+name:digest(folder/name)

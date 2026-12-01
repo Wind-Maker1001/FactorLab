@@ -329,6 +329,11 @@ def select(repository, base, head):
         # Extended already covers affected nonhistorical modules; still require
         # explicit execution evidence for every changed test file.
         targets.intersection_update(paths)
+        # Windows current shards cannot execute the POSIX mailbox contract.
+        # The required Ubuntu targeted job supplies its actual execution evidence.
+        platform_file = 'tests/integrations/test_demo_signed_mailbox.py'
+        if platform_file in before or platform_file in after:
+            targets.add(platform_file)
     rules_by_path = {}
     for reasons in result['reasons'].values():
         for reason in reasons:

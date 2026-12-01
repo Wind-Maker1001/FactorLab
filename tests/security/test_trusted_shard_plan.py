@@ -24,7 +24,8 @@ def measured(version, weights):
 def weight_bytes():
     modules = [f'tests/{letter}.py' for letter in 'abcdef']
     return json.dumps(dict(schema='FACTORLAB_MEASURED_MODULE_TIMINGS_V2', versions={
-        version: measured(version, dict(zip(modules, seconds)))
+        version: measured(version, dict(zip(modules, seconds)) |
+                          {'tests/integrations/test_demo_signed_mailbox.py': 1})
         for version, seconds in [('3.13', [90, 70, 50, 30, 20, 10]),
                                  ('3.14', [10, 20, 30, 50, 70, 90])]})).encode()
 
@@ -37,13 +38,17 @@ def trusted_shards(pr_shard_receipts, shard_count, monkeypatch):
                   subject=identity['subject_sha'], event_sha=identity['github_event_sha'],
                   run_id=identity['github_run_id'], run_attempt=identity['github_run_attempt'])
     spec = sharding.build_spec(weight_bytes(), issued, shard_count)
+    from tools.ci.targeted_validation import POSIX_NODES
     nodes = [f'tests/{letter}.py::test_{i}' for letter in 'abcdef' for i in range(2)]
+    nodes += sorted(POSIX_NODES)
     for version in sharding.VERSIONS:
         weights = spec['weights']['versions'][version]['module_seconds']
         for index, selected in enumerate(sharding.partition(nodes, weights, shard_count)):
             folder = root / version / str(index) / 'current'
             bound = sharding.binding(spec, version, nodes)
+            selected = [node for node in selected if node not in POSIX_NODES]
             inventory = dict(current=nodes, selected=selected, shard=index, shard_count=shard_count,
+                             platform_excluded=sorted(POSIX_NODES),
                              historical_collected=['old::test'], historical_collection_errors=['broken.py'],
                              module_plan=sharding.module_plan(nodes, weights), sharding=bound)
             execution = dict(started=selected, completed=selected, exit_code=0, collection_errors=[],
@@ -63,6 +68,24 @@ def trusted_shards(pr_shard_receipts, shard_count, monkeypatch):
     return root, output, identity, spec
 
 
+@pytest.mark.parametrize('attack', ['missing_node', 'extra_exclusion', 'missing_exclusion'])
+def test_platform_contract_mutations_rejected(trusted_shards, shard_count, attack):
+    from tools.ci.targeted_validation import POSIX_NODES
+    root, output, identity, spec = trusted_shards
+    path = root / '3.13/0/current/selection.json'
+    inventory = json.loads(path.read_bytes())
+    if attack == 'missing_node':
+        inventory['current'].remove(sorted(POSIX_NODES)[0])
+    elif attack == 'extra_exclusion':
+        inventory['platform_excluded'].append('tests/a.py::test_0')
+    else:
+        inventory['platform_excluded'].pop()
+    path.write_text(json.dumps(inventory))
+    with pytest.raises(ValueError, match='platform'):
+        sharding.aggregate([root / '3.13' / str(i) / 'current' for i in range(shard_count)],
+                           output, '3.13', shard_count, spec)
+
+
 def test_versions_use_distinct_base_weights(trusted_shards, shard_count):
     root, output, identity, spec = trusted_shards
     first = json.loads((root / '3.13/0/current/selection.json').read_bytes())['selected']
@@ -70,7 +93,12 @@ def test_versions_use_distinct_base_weights(trusted_shards, shard_count):
     assert first != second
     sharding.aggregate_pr(root, output, identity, shard_count, spec)
     for version in sharding.VERSIONS:
-        assert json.loads((output / version / 'receipt.json').read_bytes())['counts']['passed'] == 12
+        receipt = json.loads((output / version / 'receipt.json').read_bytes())
+        execution = json.loads((output / version / 'execution.json').read_bytes())
+        assert receipt['counts']['passed'] == 12
+        assert len(receipt['platform_excluded']) == 2
+        assert execution['actual_union_equals_applicable_inventory']
+        assert not execution['actual_union_equals_full_inventory']
 
 
 @pytest.mark.parametrize('field', ['plan_sha256', 'weights_sha256', 'weights_schema', 'python',
@@ -235,7 +263,7 @@ def test_trusted_execution_ignores_candidate_tools(weight_repository, tmp_path, 
     destination = trusted / 'tools/ci'
     destination.mkdir(parents=True)
     for name in ('current_execution', 'current_validation', 'validation_layers', 'sharding',
-                 'validation_v2', 'pr_identity', 'integration_checks'):
+                 'validation_v2', 'pr_identity', 'integration_checks', 'platform_contract'):
         shutil.copyfile(tools / (name + '.py'), destination / (name + '.py'))
     matrix = trusted / 'docs/ci/CI_BASELINE_FAILURE_MATRIX.csv'
     matrix.parent.mkdir(parents=True)

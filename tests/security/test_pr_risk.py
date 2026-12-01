@@ -71,6 +71,24 @@ def test_unproven_or_structural_changes_escalate(tmp_path, mode):
     assert result['current'] and result['locking']
 
 
+@pytest.mark.parametrize('state', ['absent', 'added', 'present', 'deleted'])
+def test_current_requires_posix_target_from_either_revision(tmp_path, state):
+    init_repo(tmp_path)
+    path = 'tests/integrations/test_demo_signed_mailbox.py'
+    if state in ('present', 'deleted'):
+        write(tmp_path, path, 'def test_mailbox(): pass\n')
+    write(tmp_path, 'tools/ci/control.py', 'VALUE = 1\n')
+    base = commit(tmp_path)
+    if state == 'added':
+        write(tmp_path, path, 'def test_mailbox(): pass\n')
+    elif state == 'deleted':
+        (tmp_path / path).unlink()
+    write(tmp_path, 'tools/ci/control.py', 'VALUE = 2\n')
+    result = select(tmp_path, base, commit(tmp_path))
+    assert result['current']
+    assert (path in result['targeted_tests']) == (state != 'absent')
+
+
 def test_removed_base_consumer_and_rename_do_not_hide_risk(tmp_path):
     init_repo(tmp_path)
     write(tmp_path, 'src/factorlab/factors/a.py', 'VALUE = 1\n')
