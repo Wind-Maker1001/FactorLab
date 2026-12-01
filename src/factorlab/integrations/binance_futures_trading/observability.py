@@ -15,6 +15,8 @@ class RequestCounts(dict):
     def __init__(self):
         super().__init__(GET=0, POST=0, DELETE=0)
         self.admission_lock = RLock()
+        from .market_admission import PublicHistoryAdmission
+        self.market_admission = PublicHistoryAdmission()
         self.phase = 'initialization'
         self.endpoints = {}
         self.weight_headers = {}
@@ -114,6 +116,9 @@ class RequestCounts(dict):
                 summary['sink_error'] = type(error).__name__
         return summary
 
+    def admit_public_history(self, method, path, params):
+        """Background collection overrides this; owner requests never wait here."""
+
     def before_request(self, source, method, path):
         """Optional admission hook, before a network request is dispatched."""
 
@@ -190,7 +195,16 @@ class ObservedClient(FuturesClient):
             self._observed_status = response.status
             self._observed_weights = {key.lower(): value for key, value in response.headers.items()
                 if key.lower().startswith('x-mbx-used-weight')}
-        return super()._parse_response(request, response, **kwargs)
+        if isinstance(self.request_counts, RequestCounts) and isinstance(response, Response):
+            self.request_counts.market_admission.observe(request.path, response.headers,
+                exchange_now=self.clock() + self.demo_clock.offset_ms / 1000)
+        payload = super()._parse_response(request, response, **kwargs)
+        if (request.path == '/fapi/v1/exchangeInfo' and isinstance(payload, dict)
+                and 'rateLimits' in payload and isinstance(self.request_counts, RequestCounts)):
+            self.request_counts.market_admission.configure(payload)
+            self.request_counts.market_admission.observe(request.path, response.headers,
+                exchange_now=self.clock() + self.demo_clock.offset_ms / 1000)
+        return payload
 
     def _request_once(self, method, path, params=None, *, signed=True):
         if isinstance(self.request_counts, RequestCounts):
@@ -205,6 +219,8 @@ class ObservedClient(FuturesClient):
         self._transport_seconds = None
         clock_rejection = None
         try:
+            if isinstance(self.request_counts, RequestCounts):
+                self.request_counts.admit_public_history(method, path, params or {})
             return super()._request_once(method, path, params, signed=signed)
         except Exception as exc:
             error = getattr(exc, 'category', type(exc).__name__)
@@ -213,6 +229,7 @@ class ObservedClient(FuturesClient):
             raise
         finally:
             if isinstance(self.request_counts, RequestCounts):
+                self.request_counts.market_admission.release(path)
                 if self._observed_signing is not None:
                     self._clock_event('signed_request_timing', method=method, endpoint=path,
                         http_status=self._observed_status, error=error, rejection=clock_rejection,

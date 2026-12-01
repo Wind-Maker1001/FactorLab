@@ -21,9 +21,12 @@ def test_funding_collection_preserves_first_availability_and_separates_forecast(
             pass
         def demo_time(self, **kwargs):
             return SimpleNamespace(lower_ms=120000, upper_ms=120001)
-        def request(self, method, path, params, *, signed):
+        def request(self, method, path, params=None, *, signed):
             assert method == 'GET' and not signed
             self.telemetry.before_request('feed', method, path)
+            if path == '/fapi/v1/exchangeInfo':
+                return {'rateLimits': [dict(rateLimitType='REQUEST_WEIGHT', interval='MINUTE',
+                                            intervalNum=1, limit=2400)]}
             if path == '/fapi/v1/fundingRate':
                 return [dict(symbol='ETHUSDT', fundingTime=60000, fundingRate='.0001', markPrice='100')]
             assert path == '/fapi/v1/premiumIndex'
@@ -62,7 +65,10 @@ def test_closed_bar_readers_are_independent_unsigned_and_owner_drained():
             pass
         def demo_time(self, **kwargs):
             return SimpleNamespace(lower_ms=120000.75, upper_ms=120001.25)
-        def request(self, method, path, params, *, signed):
+        def request(self, method, path, params=None, *, signed):
+            if path == '/fapi/v1/exchangeInfo':
+                return {'rateLimits': [dict(rateLimitType='REQUEST_WEIGHT', interval='MINUTE',
+                                            intervalNum=1, limit=2400)]}
             assert method == 'GET' and path == '/fapi/v1/klines' and not signed
             assert all(type(params[key]) is int for key in ('startTime', 'endTime', 'limit'))
             self.telemetry.before_request('feed', method, path)

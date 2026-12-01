@@ -16,13 +16,20 @@ class CollectionRequests(RequestCounts):
         super().__init__()
         self.owner = owner
         self.admission_lock = owner.admission_lock
+        self.market_admission = owner.market_admission
         self.pending = deque()
         self.books = deque()
         self.clocks = deque()
 
+    def admit_public_history(self, method, path, params):
+        from .market_admission import HISTORY_PATHS
+        if method == 'GET' and path in HISTORY_PATHS:
+            self.market_admission.wait(path, params)
+
     def before_request(self, source, method, path):
         if method != 'GET' or path not in {'/fapi/v1/ticker/bookTicker', '/fapi/v1/time', '/fapi/v1/klines',
-                                             '/fapi/v1/fundingRate', '/fapi/v1/premiumIndex'}:
+                                             '/fapi/v1/fundingRate', '/fapi/v1/premiumIndex',
+                                             '/fapi/v1/exchangeInfo'}:
             raise FeedPaused('INVALID_COLLECTION_REQUEST')
         if len(self.pending) >= 1500:
             raise FeedPaused('MARKET_TELEMETRY_OVERFLOW')
@@ -222,6 +229,7 @@ class DemoSymbolCollections:
         from concurrent.futures import ThreadPoolExecutor
         self.executor = self.stack.enter_context(ThreadPoolExecutor(
             max_workers=4, thread_name_prefix='demo-market'))
+        self.stack.callback(self.requests.market_admission.close)
 
     def require(self, symbols):
         from factorlab.integrations.binance.market import symbol_name
@@ -261,12 +269,16 @@ class DemoSymbolCollections:
         telemetry.drain()
         job = self.bar_jobs.get(key)
         if job is None:
-            self.bar_jobs[key] = executor.submit(read, reader, *args)
+            self.bar_jobs[key] = executor.submit(self._read_admitted, read, reader, *args)
             return None
         if not job.done():
             return None
         del self.bar_jobs[key]
         return job.result()
+
+    def _read_admitted(self, read, reader, *args):
+        self.requests.market_admission.ensure_configured(reader)
+        return read(reader, *args)
 
     @staticmethod
     def _read_funding(reader, symbol, after, kinds, limit):
