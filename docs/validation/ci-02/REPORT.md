@@ -19,7 +19,7 @@ The original analyzer was replayed against the original merge-parent pairs, rath
 
 The #315 replay reproduces the reported 8035/7999/872/872 amplification exactly.
 
-## Implementation and verification in progress
+## Runtime dependency selection
 
 Runtime read/execute sinks now replace arbitrary string/basename/substring references. Before/after graphs are unioned before traversal. Ordinary documentation, log text and write-only report destinations do not create input edges. Git blob reads, syntax and path-dependent facts are reused within a trusted analyzer process. Targeted selection can represent test nodes and environment-specific capability targets.
 
@@ -62,4 +62,28 @@ Four historical PRs no longer require full current execution. P16-01 retains ful
 
 The shared platform applicability mapping comes from PR #327, commit `131a2cc0`; the selector imports its stdlib-only contract rather than maintaining duplicate POSIX node constants.
 
-TODO: Establish real consumers for the remaining migration/configuration inputs and resolve executable-source provenance before claiming minimal historical coverage. Platform-evidence integration retains node-aware applicability and V3 execution evidence from the shared platform contract. The final combined targeted-runner and workflow-gate regression passed all 68 tests, including actual subprocess execution and exact platform exclusions.
+Platform-evidence integration retains node-aware applicability and V3 execution evidence from the shared platform contract. The first-round combined targeted-runner and workflow-gate regression passed all 68 tests, including actual subprocess execution and exact platform exclusions.
+
+## Executable-source and input audit
+
+The second round distinguishes executable provenance from an unresolved loader's existence. An unresolved loader no longer creates an edge from every tracked Python file. Actual imported-call arguments, parameter/default bindings, literal source, and file-source paths still create edges; unknown arguments at an actual call retain their open scope. Loader-directory location is not a plugin boundary.
+
+The audited sources fall into these contracts:
+
+- User/release code: `strategies/custom.py` reads the configured strategy file; `signal_runtime.py` loads the selected private signal package; Binance `strategy_worker.py` loads the verified release manifest entrypoint. These inputs can be outside the loader directory.
+- Current verified files: preservation/research security scripts load pinned checker bytes; fixture-equivalence checks load the specified test source; migration evidence tests load their frozen verifier; Alpaca/Binance preparation tests load their tools and generated release; current execution and lock probes load named sibling/control files.
+- Historical sources: research boundary, preflight and benchmark tools load specified Git revision/path pairs or retained external snapshots. Their unresolved historical bytes do not imply that every current repository module is executed.
+- Generated/AST sources: migration admission tests extract functions from the imported runtime probe; model equivalence uses literal frozen callers; signal/Colab tests use generated test sources; stochastic baseline extracts an inspected function; security tests execute selected workflow scalars. Imported constants and AST transformations retain their source module provenance.
+- Package-wide loading: `tools/migration/installed_smoke.py` deliberately imports the installed `factorlab` distribution. Its explicit provider scope includes `src/factorlab/`, not repository tools or tests.
+
+Transition-file constants and literal pytest parameter rows now bind real read sinks. In particular, recovery tests reading imported transition paths select those exact input files, rather than relying on a filename association. Runtime migration qualification consumes `source_pairs`, package identity and closure restrictions; these operational identity checks remain inputs. A serialized file without an executable/configuration consumer no longer independently forces current, locking, packaging or manual-review acceptance.
+
+Research specifications are not interchangeable with runtime configuration. `p16_liquidity_carry.freeze(protocol_path)` reads its supplied protocol and `original_config`; textual links in specifications do not constitute executable edges. Temporary-protocol behavioral tests do not by themselves prove that a tracked protocol is consumed.
+
+Local second-round validation: 121 selector/targeted-executor tests passed in 121.95 seconds before the final four provenance regressions; the expanded selector suite passed all 67 tests in 34.15 seconds. The dedicated Python 3.13 runtime has no pytest installation, so these local pytest runs used the existing test environment; historical analyzer timings use the dedicated Python 3.13 interpreter.
+
+TODO: Separate report-only package source-hash inventories from operational identity reads. The three strategy report writers currently retain package-wide data edges through their manifest inventories; blanket exclusion of hashes would incorrectly remove migration/admission integrity dependencies.
+
+TODO: Fast/Targeted execution de-duplication requires successful same-candidate, Python/OS/architecture, dependency and thread-condition evidence. Workflow integration has not enabled subtraction while the collection/condition receipts are incomplete. Windows Fast cannot discharge Linux-only node requirements.
+
+TODO: Replace the baseline workflow job model with the integrated dispatch model once its execution-receipt contract is available. Historical file counts and explicit node target counts are not actual parametrized pytest collection counts.

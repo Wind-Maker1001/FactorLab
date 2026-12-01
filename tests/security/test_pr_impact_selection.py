@@ -191,6 +191,36 @@ def test_full_selection_does_not_require_not_yet_introduced_posix_feature():
     assert {row['os'] for row in selection['matrix']} == {'windows-latest'}
 
 
+def test_ast_fragment_execution_keeps_imported_probe_provenance():
+    texts = {
+        'src/factorlab/strategies/runtime_migration.py': '_PROBE = "def identity(): return 1"',
+        'src/factorlab/integrations/alpaca/adapter.py': 'VALUE = 1',
+        'tests/integrations/test_probe.py': 'import ast\nfrom factorlab.strategies.runtime_migration import _PROBE\nnode = next(node for node in ast.parse(_PROBE).body)\nexec(compile(ast.Module(body=[node], type_ignores=[]), "<probe>", "exec"), {})',
+    }
+    edges, unknown = graph(texts, texts)
+    assert 'tests/integrations/test_probe.py' in edges['src/factorlab/strategies/runtime_migration.py']
+    assert 'src/factorlab/integrations/alpaca/adapter.py' not in edges
+    assert not unknown
+
+
+def test_parameterized_transition_reads_resolve_imported_path_constants():
+    transition = 'tools/migration/binance_transition.json'
+    texts = {
+        'tools/migrate.py': 'from pathlib import Path\nTRANSITION = Path(__file__).parent / "migration/binance_transition.json"',
+        'tests/integrations/test_transition.py': 'import pytest\nfrom tools import migrate\n@pytest.mark.parametrize("mode,path", [("recover", migrate.TRANSITION)])\ndef test_admission(mode, path): return path.read_text()',
+    }
+    edges, _ = graph(texts, [*texts, transition])
+    assert edges[transition] == {'tests/integrations/test_transition.py'}
+
+
+def test_unconsumed_serialized_research_record_does_not_require_software(tmp_path):
+    base = init_repo(tmp_path)
+    write(tmp_path, 'configs/research/protocol.json', '{"status": "PRE_OUTCOME_SPECIFICATION"}')
+    result = select(tmp_path, base, commit(tmp_path))
+    assert result['selection']['scope'] == 'none'
+    assert not any(result[flag] for flag in FLAGS)
+
+
 def test_import_name_adapter_preserves_parameter_and_reviewed_mapping():
     texts = {'tools/read.py': 'from importlib import import_module\nADAPTER = {"old": "factorlab.factors.a"}\ndef load(name): return import_module(ADAPTER.get(name, name))\nload("old")',
              'src/factorlab/factors/a.py': 'VALUE = 1',
@@ -404,3 +434,47 @@ def test_inert_inventory_not_parsed_but_executable_doc_consumer_is(tmp_path):
     assert evidence not in texts and consumer in texts
     edges, _ = graph(texts, entries)
     assert edges[evidence] == {consumer}
+
+
+def test_ast_fragment_execution_keeps_imported_probe_provenance():
+    texts = {
+        'src/factorlab/runtime_migration.py': '_PROBE = "def identity(): return 1"',
+        'tests/integrations/test_probe.py': '''import ast
+from factorlab.runtime_migration import _PROBE
+node = next(n for n in ast.parse(_PROBE).body if isinstance(n, ast.FunctionDef))
+exec(compile(ast.fix_missing_locations(ast.Module(body=[node], type_ignores=[])), "probe", "exec"))
+''',
+    }
+    edges, unknown = graph(texts, [*texts, 'src/factorlab/integrations/alpaca.py'])
+    assert 'tests/integrations/test_probe.py' in edges['src/factorlab/runtime_migration.py']
+    assert 'src/factorlab/integrations/alpaca.py' not in edges
+    assert unknown == {}
+
+
+def test_parameterized_transition_reads_resolve_imported_constants():
+    texts = {
+        'tools/migrate.py': 'from pathlib import Path\nTRANSITION = Path(__file__).parent / "migration/binance.json"',
+        'tests/integrations/test_migrate.py': '''import pytest
+from tools import migrate
+@pytest.mark.parametrize("mode,path", [("recovery", migrate.TRANSITION)])
+def test_transition(mode, path):
+    path.read_text()
+''',
+    }
+    edges, _ = graph(texts, [*texts, 'tools/migration/binance.json', 'tools/migration/alpaca.json'])
+    assert 'tests/integrations/test_migrate.py' in edges['tools/migration/binance.json']
+    assert 'tools/migration/alpaca.json' not in edges
+
+
+def test_comprehension_reads_keep_glob_path_provenance():
+    source = 'from pathlib import Path\ncontents = {p: p.read_bytes() for p in sorted(Path("inputs").rglob("*.json"))}'
+    edges, _ = graph({'tools/read.py': source}, ['inputs/nested/a.json', 'outputs/a.json'])
+    assert edges == {'inputs/nested/a.json': {'tools/read.py'}}
+
+
+def test_installed_smoke_imports_distribution_not_tools():
+    texts = {'tools/migration/installed_smoke.py': 'import importlib\nimportlib.import_module(module)',
+             'src/factorlab/models/a.py': 'VALUE = 1', 'tools/research/a.py': 'VALUE = 1'}
+    edges, _ = graph(texts, texts)
+    assert edges['src/factorlab/models/a.py'] == {'tools/migration/installed_smoke.py'}
+    assert 'tools/research/a.py' not in edges

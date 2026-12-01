@@ -5,7 +5,6 @@ import importlib.util
 import json
 import platform
 from pathlib import Path, PurePosixPath
-import platform
 import re
 import stat
 import subprocess

@@ -27,7 +27,8 @@ DYNAMIC_SCOPES = {'src/factorlab/demo.py': (
     'src/factorlab/factors/registry.py', 'src/factorlab/dataset/builder.py',
     'src/factorlab/universe/filters.py', 'src/factorlab/validation/',
     'src/factorlab/backtest/', 'src/factorlab/metrics/',
-    'src/factorlab/reports/', 'src/factorlab/_identity.py')}
+    'src/factorlab/reports/', 'src/factorlab/_identity.py'),
+    'tools/migration/installed_smoke.py': ('src/factorlab/',)}
 READ_CALLS = {'open', 'read_text', 'read_bytes', 'read_csv', 'read_json', 'read_parquet',
               'read_feather', 'read_pickle', 'read_excel', 'loadtxt', 'genfromtxt',
               'is_file', 'is_dir', 'exists', 'glob', 'rglob', 'iterdir'}
@@ -121,7 +122,7 @@ def classify(paths):
             require(path, 'dependencies-or-packaging', ('current', 'package'))
             if path in PACKAGE_FILES:
                 require(path, 'entry-or-build-configuration', ('review',))
-        elif (p.suffix == '.py' or path.startswith(('docs/', 'configs/', 'examples/', 'deploy/', 'results/')) or
+        elif (p.suffix in ('.py', '.json', '.csv', '.xml', '.yaml', '.yml', '.toml') or path.startswith(('docs/', 'configs/', 'examples/', 'deploy/', 'results/')) or
               p.suffix in DOC_SUFFIXES or path in ('LICENSE', 'NOTICE')):
             pass
         else:
@@ -212,15 +213,20 @@ class SourceFacts(ast.NodeVisitor):
                                          if isinstance(k, ast.Constant) and isinstance(k.value, str) and
                                          isinstance(v, ast.Constant) and isinstance(v.value, str)}
         self.visit(parsed)
-        # Module constants may be declared after a function which consumes them.
-        for node in parsed.body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                self.visit(node)
         self.reads_by_owner, self.calls_by_owner = {}, {}
         for owner, kind, value in self.parameter_reads:
             self.reads_by_owner.setdefault(owner, []).append((kind, value))
         for owner, callee, args, keywords in self.calls:
             self.calls_by_owner.setdefault(owner, []).append((callee, args, keywords))
+
+    def visit_Module(self, node):
+        declarations = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+        for statement in node.body:
+            if not isinstance(statement, declarations):
+                self.visit(statement)
+        for statement in node.body:
+            if isinstance(statement, declarations):
+                self.visit(statement)
 
     @staticmethod
     def module(path):
@@ -235,7 +241,13 @@ class SourceFacts(ast.NodeVisitor):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             return {node.value}
         if isinstance(node, ast.Name):
-            return self.env.get(node.id, set())
+            if node.id in self.env:
+                return self.env[node.id]
+            if node.id in self.aliases:
+                return {'@symbol:' + self.aliases[node.id]}
+            return set()
+        if isinstance(node, ast.Attribute) and dotted(node).partition('.')[0] in self.aliases:
+            return {'@symbol:' + self.call_name(node)}
         if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
             return set().union(*(self.values(v) for v in node.elts))
         if isinstance(node, ast.Dict):
@@ -262,8 +274,21 @@ class SourceFacts(ast.NodeVisitor):
             return self.values(node.value)
         if isinstance(node, ast.IfExp):
             return self.values(node.body) | self.values(node.orelse)
+        if isinstance(node, (ast.GeneratorExp, ast.ListComp, ast.SetComp)):
+            return set().union(*(self.values(item.iter) for item in node.generators))
+        if isinstance(node, ast.Attribute) and node.attr in ('body', 'value'):
+            return self.values(node.value)
         if isinstance(node, ast.Call):
-            name = self.call_name(node.func).split('.')[-1]
+            qualified = self.call_name(node.func)
+            name = qualified.split('.')[-1]
+            if qualified in ('ast.parse', 'ast.fix_missing_locations', 'next') and node.args:
+                return self.values(node.args[0])
+            if qualified == 'ast.Module':
+                return set().union(*(self.values(arg) for arg in node.args),
+                                   *(self.values(item.value) for item in node.keywords if item.arg == 'body'))
+            if qualified == 'inspect.getsource' and node.args:
+                symbol = self.call_name(node.args[0])
+                return {'@symbol:' + symbol} if symbol else set()
             if name in ('Path', 'PurePath', 'PurePosixPath', 'str', 'resolve', 'absolute', 'as_posix'):
                 if node.args:
                     result = self.values(node.args[0])
@@ -274,6 +299,11 @@ class SourceFacts(ast.NodeVisitor):
                     return self.values(node.func.value)
             if name == 'get' and isinstance(node.func, ast.Attribute):
                 return self.values(node.func.value) | (self.values(node.args[1]) if len(node.args) > 1 else set())
+            if name in ('glob', 'rglob') and isinstance(node.func, ast.Attribute) and node.args:
+                return {str(PurePosixPath(root) / ('**' if name == 'rglob' else '') / pattern)
+                        for root in self.values(node.func.value) for pattern in self.values(node.args[0])}
+            if name in ('sorted', 'iter', 'list', 'tuple') and node.args:
+                return self.values(node.args[0])
             if name == 'compile' and node.args:
                 return self.values(node.args[0])
             if name == 'joinpath' and isinstance(node.func, ast.Attribute):
@@ -353,6 +383,25 @@ class SourceFacts(ast.NodeVisitor):
             self.env[node.target.id] = self.values(node.iter)
         self.generic_visit(node)
 
+    def visit_DictComp(self, node):
+        saved = self.env.copy()
+        for generator in node.generators:
+            self.visit(generator.iter)
+            if isinstance(generator.target, ast.Name):
+                self.env[generator.target.id] = self.values(generator.iter)
+            for condition in generator.ifs:
+                self.visit(condition)
+        if isinstance(node, ast.DictComp):
+            self.visit(node.key)
+            self.visit(node.value)
+        else:
+            self.visit(node.elt)
+        self.env = saved
+
+    visit_ListComp = visit_DictComp
+    visit_SetComp = visit_DictComp
+    visit_GeneratorExp = visit_DictComp
+
     def visit_ClassDef(self, node):
         for expression in (*node.bases, *node.decorator_list):
             self.visit(expression)
@@ -385,6 +434,16 @@ class SourceFacts(ast.NodeVisitor):
         self.owner = node.name
         for arg in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs):
             self.env[arg.arg] = {'@parameter:' + arg.arg}
+        for decorator in node.decorator_list:
+            if (isinstance(decorator, ast.Call) and self.call_name(decorator.func) == 'pytest.mark.parametrize'
+                    and len(decorator.args) >= 2 and isinstance(decorator.args[0], ast.Constant)
+                    and isinstance(decorator.args[0].value, str)
+                    and isinstance(decorator.args[1], (ast.List, ast.Tuple))):
+                names = [name.strip() for name in decorator.args[0].value.split(',')]
+                for row in decorator.args[1].elts:
+                    values = row.elts if len(names) > 1 and isinstance(row, (ast.List, ast.Tuple)) else [row]
+                    for name, value in zip(names, values):
+                        self.env[name] |= self.values(value)
         for item in node.body:
             self.visit(item)
         self.env = saved
@@ -512,7 +571,28 @@ def graph(texts, names, cache=None, entries=None):
                 modules.setdefault(PurePosixPath(path).stem, set()).add(path)
     consumers, uncertain = DependencyGraph(), {}
     matches = {}
+    def symbol_values(value, seen=frozenset()):
+        if not value.startswith('@symbol:') or value in seen:
+            return {value}
+        token = re.match(r'@symbol:[\w.]+', value).group()
+        symbol = token.removeprefix('@symbol:')
+        module, _, member = symbol.rpartition('.')
+        resolved = set()
+        for source in modules.get(module, ()):
+            facts = cache.facts[(source, entries[source][2] if entries else texts[source])]
+            resolved.update(facts.env.get(member, ()))
+        return set().union(*(symbol_values(value.replace(token, item), seen | {value})
+                             for item in resolved)) if resolved else {value}
     def reference(value, path, kind):
+        if value.startswith('@symbol:'):
+            symbol = value.removeprefix('@symbol:')
+            for length in range(len(symbol.split('.')), 0, -1):
+                for dependency in modules.get('.'.join(symbol.split('.')[:length]), ()):
+                    consumers.edge(dependency, path, kind)
+            for resolved in symbol_values(value):
+                if resolved != value:
+                    reference(resolved, path, kind)
+            return
         key = (value, str(PurePosixPath(path).parent))
         if key not in matches:
             candidates = {value, str(PurePosixPath(path).parent / value)}
@@ -638,11 +718,9 @@ def graph(texts, names, cache=None, entries=None):
             route(callee, args, keywords, path)
         if facts.dynamic or facts.hooks:
             uncertain[path] = sorted(facts.dynamic | ({'test-control-hook'} if facts.hooks else set()))
-        if facts.dynamic:
-            # TODO: Track generated/AST-derived executable provenance to avoid unrelated provider edges.
-            scope = DYNAMIC_SCOPES.get(path)
+        if facts.dynamic and path in DYNAMIC_SCOPES:
             for provider in texts:
-                if provider.endswith('.py') and (scope is None or provider.startswith(scope)):
+                if provider.endswith('.py') and provider.startswith(DYNAMIC_SCOPES[path]):
                     consumers.edge(provider, path, 'dynamic')
     # Pytest fixture discovery and configuration are scoped by directory, not reverse imports.
     for path in names:
@@ -797,16 +875,10 @@ def select(repository, base, head, cache=None):
             tests = {p for p in users if (valid_test_path(p) or p in SPECIAL_TESTS) and p in after}
             if tests:
                 expansions.append(dict(path=loader, rule='dynamic-consumer-coverage', scope=sorted(tests)))
-            elif loader.startswith(('src/', 'tools/')):
-                require(loader, 'unbounded-runtime-consumer')
     for path in paths:
         old, new = before.get(path), after.get(path)
         if (new and new[0] not in ('100644', '100755')) or (old and old[0] not in ('100644', '100755')):
             require(path, 'nonregular-mode')
-        if (PurePosixPath(path).suffix in ('.json', '.csv', '.xml', '.yaml', '.yml', '.toml') and
-                not path.startswith(('docs/', 'results/')) and path not in PACKAGE_FILES and
-                not any((valid_test_path(p) or p in SPECIAL_TESTS) and p in after for p in impacted[path])):
-            require(path, 'unproven-input-consumers')
         if path in code_changes and not any((valid_test_path(p) or p in SPECIAL_TESTS) and p in after for p in impacted[path]):
             root = domain(path)
             if root:
