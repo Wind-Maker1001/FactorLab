@@ -8,8 +8,11 @@ from pathlib import Path
 import resource
 import sqlite3
 from time import monotonic, process_time
+import urllib.parse
+import urllib.request
 
-from capture_p11_01_binance_market import BASE, get
+from capture_p11_01_binance_market import BASE
+from factorlab.integrations.binance_futures_trading.market_admission import PublicHistoryAdmission, HISTORY_PATHS
 from factorlab.integrations.binance.market import symbol_name
 from factorlab.integrations.binance_futures_trading.demo_market_feed import read_closed_bars
 from factorlab.trading.storage import dumps
@@ -27,6 +30,7 @@ class CaptureReader:
         self.counts = Counter()
         self.started = monotonic()
         self.max_requests, self.max_seconds = max_requests, max_seconds
+        self.admission = PublicHistoryAdmission()
 
     def request(self, method, path, params=None, *, signed=False):
         if method != 'GET' or signed or path not in {
@@ -37,12 +41,24 @@ class CaptureReader:
             raise RuntimeError('request budget exhausted')
         if monotonic() - self.started >= self.max_seconds:
             raise RuntimeError('acquisition deadline reached')
+        if path in HISTORY_PATHS:
+            delay = self.admission.reserve(path, params or {})
+            if delay:
+                raise RuntimeError(f'exchange quota unavailable; retry after {delay:.3f} seconds')
         self.counts[path] += 1
         started = monotonic()
-        payload = get(path, **(params or {}))
-        self.db.execute('INSERT INTO responses VALUES(?,?,?,?,?)',
+        query = urllib.parse.urlencode(params or {})
+        url = BASE + path + ('?' + query if query else '')
+        with urllib.request.urlopen(url, timeout=15) as response:
+            headers = dict(response.headers.items())
+            payload = json.load(response)
+        if path == '/fapi/v1/exchangeInfo':
+            self.admission.configure(payload)
+        self.admission.observe(path, headers,
+            exchange_now=payload['serverTime'] / 1000 if path == '/fapi/v1/time' else None)
+        self.db.execute('INSERT INTO responses VALUES(?,?,?,?,?,?)',
             (path, json.dumps(params or {}), datetime.now(timezone.utc).isoformat(),
-             monotonic() - started, json.dumps(payload)))
+             monotonic() - started, json.dumps(payload), json.dumps(headers)))
         self.db.commit()
         return payload
 
@@ -54,7 +70,7 @@ def measure(output, symbols):
     output.mkdir(parents=True, exist_ok=False)
     db = sqlite3.connect(output / 'market.sqlite3')
     db.execute('CREATE TABLE responses(endpoint TEXT,parameters TEXT,received_at TEXT,'
-               'seconds REAL,payload TEXT)')
+               'seconds REAL,payload TEXT,headers TEXT)')
     db.execute('CREATE TABLE bars(symbol TEXT,closed_at TEXT,payload TEXT,'
                'PRIMARY KEY(symbol,closed_at))')
     reader = CaptureReader(db)
