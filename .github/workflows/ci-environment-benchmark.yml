@@ -30,10 +30,16 @@ jobs:
       - name: Measure empty and populated caches in fresh environments
         shell: bash
         run: |
-          python tools/ci/benchmark_environment.py --uv "$(command -v uv)" --output "$RUNNER_TEMP/ci05-benchmark"
+          python tools/ci/benchmark_environment.py --uv "$(command -v uv)" --measure-cache-archive --output "$RUNNER_TEMP/ci05-benchmark"
       - name: Verify environment selection contracts
+        if: ${{ !cancelled() }}
         run: python -m unittest tools.ci.test_environment -v
+      - name: Verify minimal runtime environments
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: python tools/ci/validate_environment.py --uv "$(command -v uv)" --output "$RUNNER_TEMP/ci05-runtime"
       - name: Verify minimal package build and isolated installations
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           python tools/ci/environment.py --profile package --installer uv --install
@@ -52,6 +58,9 @@ jobs:
             ${{ runner.temp }}/ci05-packaging/*.log
             ${{ runner.temp }}/ci05-build/*.json
             ${{ runner.temp }}/ci05-build/*.log
+            ${{ runner.temp }}/ci05-runtime/*.json
+            ${{ runner.temp }}/ci05-runtime/*.xml
+            ${{ runner.temp }}/ci05-runtime/*.log
             ${{ runner.temp }}/ci05-archive-attacks/**/*.json
           if-no-files-found: error
           retention-days: 14

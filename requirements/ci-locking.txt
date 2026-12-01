@@ -1,2 +1,4 @@
--r ci-numeric.txt
+# TODO: decouple forward's eager model imports so locking no longer needs scipy/sklearn.
+-r ci-statistical.txt
 -r ci-test.txt
+-r ci-config.txt
