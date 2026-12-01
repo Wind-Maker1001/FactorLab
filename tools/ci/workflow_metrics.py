@@ -133,7 +133,9 @@ def sample_metrics(sample):
                 jobs.append(dict(run_id=run.get('id'), id=job.get('id'), name=job.get('name'),
                                  conclusion='skipped', runner_seconds=None, queue_seconds=None))
                 continue
-            start = None if job.get('status') == 'queued' else timestamp(job.get('started_at'))
+            never_assigned = (job.get('conclusion') == 'cancelled' and 'runner_id' in job
+                              and not job['runner_id'] and not job.get('steps'))
+            start = None if job.get('status') == 'queued' or never_assigned else timestamp(job.get('started_at'))
             end = timestamp(job.get('completed_at'))
             elapsed = duration(start, end)
             for key in ('started_at', 'completed_at'):

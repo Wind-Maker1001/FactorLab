@@ -78,6 +78,16 @@ def test_queued_job_placeholder_start_is_not_an_observed_runner_start():
     assert not result['runner_seconds_complete']
 
 
+def test_cancelled_unassigned_job_does_not_have_runner_execution():
+    cancelled = job(2, 20, 19, 'cancelled')
+    cancelled.update(status='completed', runner_id=None)
+    result = metrics.sample_metrics(sample([job(1, 10, 30), cancelled]))
+    assert result['jobs'][1]['runner_seconds'] is None
+    assert result['jobs'][1]['queue_seconds'] is None
+    assert not result['runner_seconds_complete']
+    assert result['runner_seconds'] == 20
+
+
 def test_partial_does_not_use_updated_at_or_invent_job_finish():
     fixture = sample([job(1, 10, 20), job(2, 15, None, None)], end=None)
     fixture['run']['updated_at'] = time(59)

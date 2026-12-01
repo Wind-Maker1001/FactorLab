@@ -24,7 +24,9 @@ Removed: `.github/workflows/factorlab.yml`, a manual wrapper that only called fu
 
 Replacement run `46714587825` reached real execution. Fast failed because the fixed independent verifier and its test fixture still required the deleted `factorlab.yml` wrapper. Current's six shards and unfinished cloud/Grid work were cancelled by the shared family matrix; the coverage verifier was also cancelled. This is failure-propagation evidence, not successful full coverage or a paired performance sample.
 
-The verifier's source inventory now includes the entire workflow directory instead of the retired wrapper. Tampering contracts target the live PR workflow and reusable task executor; no historical anchor is locally reissued. Focused security validation and cancellation timing analysis are in progress.
+The verifier's source inventory now includes the entire workflow directory instead of the retired wrapper. Tampering contracts target the live PR workflow and reusable task executor; no historical anchor is locally reissued. Independent security contracts passed **49 tests**, with the additional reusable-executor tampering case passing separately. Fix `973393b9` was pushed and dispatched in [run 46718572425](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46718572425).
+
+The failed observation lasted **544 seconds**. Its first failed step completed **519 seconds** after workflow creation. All **16 cancelled entries** finished **2–17 seconds** after the failed Fast job completed. The export contained 163 scheduler entries, including 132 skipped; 30 observed queue samples had P50/P95 **43/362 seconds**, with one unassigned cancelled entry lacking an actual runner start. Observed runner execution totals **6,614 seconds**, but remains marked incomplete rather than assigning synthetic timestamps to that entry. These are single failed-run observations, not successful-regression latency or an A/B reduction.
 
 ## Observed baseline
 
