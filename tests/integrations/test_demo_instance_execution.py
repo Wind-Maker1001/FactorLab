@@ -68,6 +68,7 @@ def test_quantity_delta_receipt_replay_keeps_original_intents():
         limit_price=lambda *args:D(100))
     admissions = []
     executor = SimpleNamespace(store=capital, capital_policy=SimpleNamespace(
+        futures_margin_policy=lambda *args: None,
         qualify=lambda *args: admissions.append(args) or
             dict(allocation_id='funded-one', capital=D(7), initial_cash=D(7))))
     execution = DemoInstanceExecutionAdapter(session, executor=executor)

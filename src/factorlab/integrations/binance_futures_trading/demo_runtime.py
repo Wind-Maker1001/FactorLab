@@ -198,7 +198,8 @@ class DemoRuntime:
             params = json.loads(payload)
             count += 1
             if 'quantity' in params:
-                notional += Decimal(params['quantity']) * Decimal(params['price'])
+                notional += Decimal(params['quantity']) * Decimal(
+                    params['price'] if 'price' in params else params['capital_reference_price'])
         return dict(posts=count, submitted_notional=str(notional))
 
     def check_account_budget(self, params, facts, *, reserve_posts=0, reserve_notional=Decimal(0),
@@ -215,7 +216,8 @@ class DemoRuntime:
         held = self.db.execute('SELECT notional FROM exit_budget_reservations WHERE authorization=? '
                               'AND (? IS NULL OR exit_id<>?)',
                               (authorization['id'], consume_exit, consume_exit)).fetchall()
-        notional = Decimal(0) if 'leverage' in params else Decimal(params['quantity']) * Decimal(params['price'])
+        notional = Decimal(0) if 'leverage' in params else Decimal(params['quantity']) * Decimal(
+            params['price'] if 'price' in params else params['capital_reference_price'])
         if (consumed['posts'] + len(held) - released_exit_posts + 1 + reserve_posts > min(100000, authorization['total_orders'])
                 or Decimal(consumed['submitted_notional']) + sum((Decimal(row[0]) for row in held), Decimal(0))
                     - released_exit_notional + notional + reserve_notional
@@ -224,7 +226,7 @@ class DemoRuntime:
 
     def reserve_instance(self, binding, method, params, plan, *, intent, facts,
                          exit_reservation=None, exit_consumption=(), cancel_recovered_at=None,
-                         _prepare_only=False):
+                         _prepare_only=False, reservation_price=None):
         """Consume dispatch before IO, or roll back preparation for atomic admission."""
         if not _prepare_only and self.db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dr_replay_identity'").fetchone():
@@ -234,6 +236,12 @@ class DemoRuntime:
                 or client_id != intent.client_order_id or intent.instrument_id != plan.symbol):
             raise SafetyBlocked('instance dispatch identity mismatch')
         campaign = 'instance:' + binding['instance_id']
+        journal_params = dict(params)
+        if method == 'POST' and intent.limit_price is None:
+            if (not isinstance(reservation_price, Decimal) or not reservation_price.is_finite()
+                    or reservation_price <= 0):
+                raise SafetyBlocked('MARKET dispatch requires a positive capital reference price')
+            journal_params['capital_reference_price'] = str(reservation_price)
         with self.db:
             self.db.execute('BEGIN IMMEDIATE')
             authorization = self.continuous_authorization()
@@ -251,7 +259,8 @@ class DemoRuntime:
                 reserved = self.db.execute(
                     'SELECT entry_id,notional FROM exit_budget_reservations WHERE authorization=? AND exit_id=?',
                     (authorization['id'], client_id)).fetchone()
-                notional = Decimal(params['quantity']) * Decimal(params['price'])
+                notional = intent.quantity * (intent.limit_price if intent.limit_price is not None
+                                               else reservation_price)
                 if reserved is not None:
                     if (not intent.reduce_only or notional > Decimal(reserved[1])
                             or not self.db.execute(
@@ -288,7 +297,7 @@ class DemoRuntime:
                         consumed_reservations.append((entry_id, amount, Decimal(row[0])))
                     if len({entry_id for entry_id, _, _ in consumed_reservations}) != len(consumed_reservations):
                         raise SafetyBlocked('entry reservation cannot be consumed twice')
-                self.check_account_budget(params, facts,
+                self.check_account_budget(journal_params, facts,
                     released_exit_posts=sum(amount == held for _, amount, held in consumed_reservations),
                     released_exit_notional=sum((amount for _, amount, _ in consumed_reservations), Decimal(0)),
                     reserve_posts=int(exit_reservation is not None),
@@ -312,7 +321,7 @@ class DemoRuntime:
             if method == 'DELETE':
                 self._prepare_cancel_retry(client_id, plan, facts, cancel_recovered_at)
             inserted = self.db.execute('INSERT OR IGNORE INTO dispatches VALUES(?,?,?,?,NULL)',
-                (campaign, method, client_id, json.dumps(params))).rowcount
+                (campaign, method, client_id, json.dumps(journal_params))).rowcount
             if not inserted:
                 raise SafetyBlocked('instance dispatch already attempted; GET recovery required')
             if _prepare_only:
@@ -327,7 +336,7 @@ class DemoRuntime:
                                           (entry_id,)).fetchone()
                     reservations.append([entry_id, None if row is None else list(row)])
                 prepared = dict(domain='demo_runtime',
-                                row=[campaign, method, client_id, json.dumps(params)],
+                                row=[campaign, method, client_id, json.dumps(journal_params)],
                                 reservations=reservations)
                 self.db.rollback()
                 return prepared

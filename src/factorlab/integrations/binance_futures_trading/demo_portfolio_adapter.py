@@ -61,11 +61,31 @@ class DemoPortfolioAdapter:
         event = self.session.gateway.state.confirmations[client_id]
         return replace(event, cumulative_filled_notional=notional)
 
+    def _owner(self, client_id):
+        owner = self.owners.owner(client_id)
+        if owner is not None:
+            return owner
+        from factorlab.trading.storage import decode
+        import json
+        capital = self.session.controller.demo_portfolio_store
+        row = capital.db.execute(
+            'SELECT p.strategy,o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
+            'WHERE o.id=? AND p.account=?', (client_id, self.session.adapter.account_id)).fetchone()
+        if row is None:
+            return None
+        instance, raw = row
+        allocation = capital.allocation(self.session.adapter.account_id, instance)
+        if allocation is None:
+            raise SafetyBlocked('generated portfolio order requires funded instance ownership')
+        intent = decode(json.loads(raw))['record'].snapshot.intent
+        self.owners.claim(intent, instance_id=instance, allocation_id=allocation['allocation_id'])
+        return self.owners.owner(client_id)
+
     def submit_risk_checked(self, intent, admit):
         return self.submit_order(intent, risk_admission=admit)
 
     def submit_order(self, intent, *, risk_admission=None):
-        owner = self.owners.owner(intent.client_order_id)
+        owner = self._owner(intent.client_order_id)
         if owner is None or owner[2] != intent.instrument_id:
             raise SafetyBlocked('durable instance order ownership required')
         authorization, guard = self.capability(intent, owner)
@@ -75,7 +95,7 @@ class DemoPortfolioAdapter:
         return self._confirmed(intent.client_order_id)
 
     def query_order(self, client_order_id):
-        owner = self.owners.owner(client_order_id)
+        owner = self._owner(client_order_id)
         if owner is None:
             raise SafetyBlocked('durable instance order ownership required')
         if client_order_id not in self.session._protocol_ids():
@@ -88,7 +108,7 @@ class DemoPortfolioAdapter:
         return self._confirmed(client_order_id)
 
     def cancel_order(self, client_order_id):
-        owner = self.owners.owner(client_order_id)
+        owner = self._owner(client_order_id)
         if owner is None:
             raise SafetyBlocked('durable instance order ownership required')
         intent = self.session.adapter.order(client_order_id).intent

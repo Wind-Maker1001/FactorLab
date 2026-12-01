@@ -86,6 +86,29 @@ class EquityMarginPolicy:
 
 
 @dataclass(frozen=True)
+class FuturesMarginPolicy:
+    """Internal perpetual-futures ceilings, never exchange-reported balances."""
+
+    max_gross_exposure: Decimal
+    max_initial_margin: Decimal
+    max_maintenance_margin: Decimal
+    maintenance_rate: Decimal
+    initial_rate: Decimal = ONE
+    reserve_rate: Decimal = ZERO
+    max_leverage: Decimal = ONE
+    allow_short: bool = False
+
+    def __post_init__(self):
+        if type(self.allow_short) is not bool:
+            raise ValueError('allow_short must be boolean')
+        for name, value in vars(self).items():
+            if name != 'allow_short':
+                decimal_value(value, name, positive=name in {'initial_rate', 'max_leverage'})
+        if self.initial_rate > ONE:
+            raise ValueError('futures initial rate must not exceed one')
+
+
+@dataclass(frozen=True)
 class PortfolioRiskLimits:
     """Opt-in ceilings in settlement currency unless the field is a ratio."""
 
@@ -107,6 +130,9 @@ class PortfolioRiskLimits:
     cancel_open_on_breach: bool = False
     emergency_reduction_reasons: tuple[str, ...] = ()
     equity_margin: dict[str, EquityMarginPolicy] | None = None
+    futures_margin: dict[str, FuturesMarginPolicy] | None = None
+    max_net_exposure: Decimal | None = None
+    max_leverage: Decimal | None = None
 
     @classmethod
     def from_config(cls, payload):
@@ -119,6 +145,10 @@ class PortfolioRiskLimits:
             values['equity_margin'] = {owner: EquityMarginPolicy(**{
                 key: (value if key in {'allow_short', 'initial_margin_basis'} or value is None else Decimal(str(value)))
                 for key, value in policy.items()}) for owner, policy in values['equity_margin'].items()}
+        if values.get('futures_margin') is not None:
+            values['futures_margin'] = {owner: FuturesMarginPolicy(**{
+                key: value if key == 'allow_short' else Decimal(str(value))
+                for key, value in policy.items()}) for owner, policy in values['futures_margin'].items()}
         for name in ('paused_strategies', 'paused_symbols', 'emergency_reduction_reasons'):
             if name in values:
                 values[name] = tuple(values[name])
@@ -136,6 +166,15 @@ class PortfolioRiskLimits:
                 not owner or not isinstance(policy, EquityMarginPolicy)
                 for owner, policy in self.equity_margin.items()):
             raise ValueError('equity margin requires explicit instance policies')
+        if self.futures_margin is not None:
+            object.__setattr__(self, 'futures_margin', {
+                owner: FuturesMarginPolicy(**policy) if isinstance(policy, dict) else policy
+                for owner, policy in self.futures_margin.items()})
+            if any(not owner or not isinstance(policy, FuturesMarginPolicy)
+                   for owner, policy in self.futures_margin.items()):
+                raise ValueError('futures margin requires explicit instance policies')
+            if set(self.futures_margin) & set(self.equity_margin or {}):
+                raise ValueError('instance cannot use equity and futures margin policies together')
         if any(reason not in EMERGENCY_LIMITS for reason in self.emergency_reduction_reasons):
             raise ValueError('emergency reduction requires a known limit reason')
         for name in ('max_drawdown', 'max_symbol_concentration'):
@@ -641,7 +680,12 @@ class PortfolioRisk:
                     missing.add('economic_multiplier')
             if owner is None:
                 missing.add('order_ownership')
-            cash = (amount or ZERO) if intent.side is Side.BUY or account.market is Market.BINANCE_USDM else ZERO
+            futures_policy = (limits.futures_margin or {}).get(owner)
+            if futures_policy is not None and account.market is Market.BINANCE_USDM:
+                cash = (amount or ZERO) * max(futures_policy.initial_rate,
+                    (account.initial_requirements or {}).get(symbol, ZERO))
+            else:
+                cash = (amount or ZERO) if intent.side is Side.BUY or account.market is Market.BINANCE_USDM else ZERO
             pending += economic
             pending_net += economic if intent.side is Side.BUY else -economic
             notional += amount or ZERO
@@ -653,7 +697,7 @@ class PortfolioRisk:
                 reserved_cash += cash
             else:
                 local_cash += cash
-                local_margin += amount or ZERO
+                local_margin += cash if futures_policy is not None else amount or ZERO
                 if margin_policies and policy is None:
                     margin_local_initial += amount or ZERO
                     margin_local_maintenance += amount or ZERO
@@ -699,6 +743,9 @@ class PortfolioRisk:
                                      (account_id,)).fetchone()[0])
         projected_cash = None if cash is None or available is None or 'order_price' in missing else (
             min(available, cash - reserved_cash * (ONE + fee)) - local_cash * (ONE + fee))
+        if limits.futures_margin and account.market is Market.BINANCE_USDM:
+            projected_cash = None if available is None or 'order_price' in missing else (
+                available - local_cash - notional * fee)
         projected_margin = None if margin is None or 'order_price' in missing else margin + (
             margin_local_initial if margin_policies else local_margin)
         buying_power = getattr(account, 'buying_power', None)
@@ -821,6 +868,12 @@ class PortfolioRisk:
         owner = snapshot.logical_strategies.get(logical)
         limits_and_facts = (
             ('GROSS_EXPOSURE', limits.max_gross_exposure, snapshot.projected_gross_exposure),
+            ('NET_EXPOSURE', limits.max_net_exposure,
+             None if snapshot.projected_net_exposure is None else abs(snapshot.projected_net_exposure)),
+            ('LEVERAGE', limits.max_leverage,
+             snapshot.projected_gross_exposure / snapshot.official_equity
+             if snapshot.projected_gross_exposure is not None and snapshot.official_equity is not None
+             and snapshot.official_equity > ZERO else None),
             ('SYMBOL_EXPOSURE', limits.max_symbol_exposure, snapshot.symbol_exposure[opening.symbol]),
             ('STRATEGY_EXPOSURE', limits.max_strategy_exposure,
              owner.projected_gross_exposure if owner else None),
