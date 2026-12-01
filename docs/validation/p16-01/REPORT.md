@@ -63,6 +63,18 @@ Binance 开机后仍出现可恢复的 RATE_LIMIT（11:54:53）及 STALE_OR_FUTU
 
 11:29:26 UTC 通过 Azure IMDS 确认主机为 Standard_B2ats_v2、MalaysiaWest、Linux，未升级 VM。托管身份调用 Azure Monitor 的 CPU Credits Remaining/Consumed 返回 HTTP 403，因此本次未取得 CPU 积分；不能以本机 CPU 使用率代替。主机存在已用 swap，现有 minute 采样在 Worker 退出后显示 worker=0 不能证明 Worker 实际峰值。长期资源结论需使用恢复后窗口，不能把此前包含服务退出的历史共存采样算作新窗口通过。
 
+## 验收状态与后续兼容更新
+
+工程修复已交付于 PR #315；官方实证已覆盖账户恢复、断网、进程重启和整机重启。自然交易、Campaign 跨到期及完整长期窗口仍在验收，不将工程交付等同于全部完成。12:05:36 双市场原开机 PID 仍运行，Binance UNKNOWN=0、累计 POST=7，Alpaca healthy=true。
+
+观测期间允许必要兼容部署，并按实际 UTC、发布、PID 和准入记录分段，不将 24h/72h 变成 P16-02/03/04 的审批或合并门禁。P16-02 负责当前 Binance 唯一部署 writer 协调，候选 571dfa35 已整合恢复修复；截至通知时尚未停止服务或写入新准入。P16-03 直接与其协调采集/部署时段。P16-04 当前未发现已登记的负责会话，继续定位其正式入口；不把 P11-06A 会话误作该专项。原两 sleeve 合计 20 USDT 均有原策略用途，没有已核实独立 allow_short 验证资本，不能借用库存或自行增加风险预算。
+
+### 历史融资账务调查
+
+只读原融资 receipt 查明两笔未分类活动均为 2026-11-30 的 FEE：一笔 activity_sub_type=REG、net_amount=-0.01 USD，原描述为针对 12.16 USD 卖出所得的 REG fee；另一笔 activity_sub_type=CAT、net_amount=-0.01 USD，原描述为针对 5 trades 的 CAT fee。两笔 status 均为 executed。它们不是由现有证据证明的借券或保证金融资费用，尚不向融资分类或某实例强制分摊；保留原 receipt 和未分类状态，继续核实官方语义及逐笔归属。
+
+两个历史区间的 confirmation_cut 均为 13，models 均为空，旧快照没有 capital_cut。首个边界新增零持仓证券及 V69 AAPL 零成交订单，第二个边界新增 F 零持仓及 LONG-SHORT 零成交订单；这些结构变化使 economic_fingerprint 改变。该结果说明待调查项不等于已有融资欠费，也不能据当前持仓反写历史。尚未改账或清除 pending。
+
 ## 持续观察
 
 恢复后首个 24 小时采集窗口定为 2026-12-01 12:01:13 UTC 至 2026-12-02 12:01:13 UTC，起点为整机重启后双市场账户、行情、原订单与预算核对完成时刻。既有 health timer、monitor、capacity 和 daily-report 继续采集；此为采集开始而非窗口通过。记录不健康样本、缺失区间、恢复事件和各 PID 的计数边界；Binance 当前 PID 688、Alpaca PID 687，累计 Binance POST 起点为 7。后续 72 小时窗口须先评估这 24 小时事件再开始，不预先宣称通过或覆盖。
