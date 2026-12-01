@@ -16,4 +16,8 @@ V179/V182 使用同一训练工件，保留八证券、`^SP500TR`、508 交易�
 
 新增月度行情已接入原研究 Yahoo 调整口径自动追加，保留原冻结历史、原始响应和取得时间，重叠调整比例不一致或缺失交易日时停止。加入采集及恢复测试后的定向回归为 135 passed（123.29s）。轻量 SSH owner helper 已部署，实际查询返回原 V179 活动包；没有部署新交易 runtime 或重启 owner。
 
+研究端已注册 `FactorLab-P17-03-Maintenance` 持久任务（每 7 分钟，IgnoreNew、StartWhenAvailable）；实际首次 tick 在首交易日收盘前未产生训练任务。
+
+已安装 wheel 的实测发现旧 Runner 环境检查对所有 CPU 任务也要求 NVIDIA benchmark 依赖，导致 Ridge worker 在训练前拒绝。已改为按 Ridge 实际所需依赖检查，保留原 benchmark 检查；不安装无关 GPU 工具绕过。相关定向测试通过，正在重新验证已安装 worker。
+
 真实快照、训练任务、共享工件、包发布及实例切换结果待合法收盘及完整行情到达后记录。

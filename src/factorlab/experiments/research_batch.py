@@ -29,7 +29,7 @@ def installed_commit(commit):
     return provenance
 
 
-def environment(device):
+def environment(device, *, extras=None):
     import numpy as np
     import scipy
     from packaging.requirements import Requirement
@@ -41,7 +41,8 @@ def environment(device):
         loaded['cupy-cuda13x'] = cp.__version__
     if platform.python_version() not in SpecifierSet(metadata.metadata('factorlab')['Requires-Python']):
         raise RuntimeError('Interpreter violates installed package requirements')
-    extras = ('monte-carlo-benchmark', 'monte-carlo-native') + (('monte-carlo-cuda',) if device == 'gpu' else ())
+    if extras is None:
+        extras = ('monte-carlo-benchmark', 'monte-carlo-native') + (('monte-carlo-cuda',) if device == 'gpu' else ())
     for text in metadata.requires('factorlab'):
         requirement = Requirement(text)
         if requirement.marker is None or any(requirement.marker.evaluate({'extra': extra}) for extra in extras):
@@ -177,7 +178,10 @@ def worker(spec_path):
     spec = json.loads(Path(spec_path).read_text(encoding='utf-8'))
     output = Path(spec['output'])
     installed_commit(spec['commit'])
-    save(output/'environment.json', environment(spec['compute_device']))
+    extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
+    observed = (environment(spec['compute_device']) if extras is None else
+                environment(spec['compute_device'], extras=extras))
+    save(output/'environment.json', observed)
     execute_task(spec['task'], spec['compute_device'], output, Path(spec['input_root']), spec['commit'])
     for declared in spec['task']['outputs']:
         if not (output / declared).is_file():
