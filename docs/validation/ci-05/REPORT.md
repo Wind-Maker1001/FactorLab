@@ -39,6 +39,19 @@ Keys hash the selected requirements and all transitive `-r`/`-c` inputs, not eve
 
 Candidate PR jobs must use `actions/cache/restore` only. Main-scoped writes must remain in the existing trusted full-validation producer after successful validation. A cache miss follows the same normal online install path. Production workflow wiring belongs to CI-06; this change adds an isolated benchmark workflow, not a replacement PR/full workflow.
 
+## Production integration contract
+
+Install `uv==0.9.5` into the pip-equipped job interpreter, then install the selected profile:
+
+```sh
+python -m pip install uv==0.9.5
+python tools/ci/environment.py --profile current --installer uv --install
+```
+
+Use `fast`, `current`, `targeted`, `locking` or `package` for the corresponding validation job. The helper defaults to the invoking interpreter and `uv` on PATH; `--python` and `--uv` select explicit executables. Existing `pip freeze` and `pip check` consumers still require pip. Default to cold installation rather than archive restoration; cache metadata generation is unnecessary when no cache is restored.
+
+After installing `package`, build with `python -m build --no-isolation`. Pass the uv executable through the existing `packaging_ci.py --uv` interface for independent wheel/sdist installation validation; retain the sdist consumer's internal isolated build. Remove duplicate outer distribution inspection only when the existing inner inspection still runs. Preserve the production executor's checkout-local pytest temporary directory: the relative-path fixture requires temporary files and checkout on the same filesystem on Windows.
+
 ## Measurement protocol
 
 `tools/ci/benchmark_environment.py` compares pip and uv with independent initially empty caches. Each cold/hot measurement creates a fresh pip-seeded venv, installs requirements, runs `pip check`, records installed distributions and disk usage, and deletes the venv. Hot measurements reuse only the installer's populated download cache. Preparation time includes venv creation, dependency installation and compatibility checking; tests are timed separately. Download-cache restoration and installer bootstrap are reported separately, not hidden inside install timings. In corrected hosted run `46709137410`, the uv bootstrap step takes seven seconds on each Windows runner and three seconds on each Linux runner (GitHub step timestamp resolution). Adding that one-time cost to the initial same-environment cold uv measurements still reduces preparation relative to cold pip by 55.5–73.0% across the four combinations; these figures exclude checkout and interpreter setup, which both installer paths require.
