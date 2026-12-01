@@ -16,6 +16,12 @@ class ResearchSignalStrategy:
 
     The callable and its configuration are supplied by an installed private package.
     Import hooks and legacy absolute imports remain inside LoadedStrategy's worker.
+
+    ``context.signal_allocation`` supplies the previous-close account when it
+    differs from the execution-time ``allocation``. ``context.factors`` converts
+    adjusted shares to signal-time raw shares; ``execution_quantity_ratios``
+    maps official symbols to explicit intervening split ratios, not total-return
+    adjustment changes. Omitted fields preserve the single-basis contract.
     """
 
     def __init__(self, account_id, capital, configuration, signal_module,
@@ -118,20 +124,26 @@ class ResearchSignalStrategy:
             raise ValueError('incomplete declared benchmark')
 
         allocation = event['allocation']
+        signal_allocation = context.get('signal_allocation', allocation)
+        quantity_ratios = context.get('execution_quantity_ratios', {})
         factors = {s: Decimal(str(context['factors'][mapping[s]])) for s in cfg['trade_symbols']}
+        execution_factors = {s: factors[s] * Decimal(str(quantity_ratios.get(mapping[s], 1)))
+                             for s in cfg['trade_symbols']}
+        if any(not f.is_finite() or f <= 0 for f in execution_factors.values()):
+            raise ValueError('finite positive execution quantity ratios required')
         if any(not f.is_finite() or f <= 0 for f in factors.values()):
             raise ValueError('finite positive adjustment factors required')
-        positions = allocation['positions']
+        positions = signal_allocation['positions']
         if set(positions) - {mapping[s] for s in cfg['trade_symbols']}:
             raise ValueError('allocation contains positions outside declared trading pool')
         holdings = {s: float(Decimal(str(positions.get(mapping[s], 0))) / factors[s])
                     for s in cfg['trade_symbols']}
-        nav = Decimal(str(allocation['cash'])) + Decimal(str(allocation['nav_adjustment'])) + sum(
+        nav = Decimal(str(signal_allocation['cash'])) + Decimal(str(signal_allocation['nav_adjustment'])) + sum(
             Decimal(str(holdings[s])) * Decimal(str(close.at[signal_date, s]))
             for s in cfg['trade_symbols'] if holdings[s] != 0)
         checkpoint = dict(state.get('checkpoint', {}))
         checkpoint['peak'] = max(float(nav), checkpoint.get('peak', float(nav)))
-        checkpoint['margin_call'] = bool(allocation['margin_call'])
+        checkpoint['margin_call'] = bool(signal_allocation['margin_call'])
         result = self._signal()(cfg['version'], cfg['branch'], close, volume, opening, index,
                                 holdings, float(nav), checkpoint, signal_date, execution)
         if (pd.Timestamp(result['signal_time']) != signal_date
@@ -149,12 +161,12 @@ class ResearchSignalStrategy:
             official = mapping[symbol]
             adjusted = quantity * (1 if order['direction'] == 'BUY' else -1)
             adjusted_deltas[symbol] = adjusted_deltas.get(symbol, Decimal(0)) + adjusted
-            deltas[official] = deltas.get(official, Decimal(0)) + adjusted * factors[symbol]
+            deltas[official] = deltas.get(official, Decimal(0)) + adjusted * execution_factors[symbol]
         for symbol, adjusted in adjusted_deltas.items():
             if (result['target_weights'] is not None
                     and result['target_weights'].get(symbol) == 0
                     and adjusted == -Decimal(str(holdings[symbol]))):
-                deltas[mapping[symbol]] = -Decimal(str(positions.get(mapping[symbol], 0)))
+                deltas[mapping[symbol]] = -Decimal(str(allocation['positions'].get(mapping[symbol], 0)))
         if 'raw_quantity_step' in cfg:
             from decimal import ROUND_DOWN
 

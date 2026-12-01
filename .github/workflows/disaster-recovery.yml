@@ -8,6 +8,9 @@ on:
       - 'tests/integrations/test_*disaster_recovery.py'
       - 'tests/integrations/test_offsite_backup.py'
       - 'tools/ci/disaster_recovery_portability.py'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 env:

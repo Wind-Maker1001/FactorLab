@@ -292,6 +292,8 @@ class FinancingLifecycle:
         marks = {position.instrument_id: position.mark_price for position in account.positions}
         snapshot = {'account_id': self.account_id, 'at': observed_at, 'sleeves': sleeves,
                     'marks': marks, 'executions': executions,
+                    'official_equity': getattr(account, 'official_equity', None),
+                    'maintenance_margin': getattr(account, 'maintenance_margin', None),
                     'capital_cut': self.store.db.execute(
                         'SELECT coalesce(max(rowid),0) FROM capital_events WHERE account=?',
                         (self.account_id,)).fetchone()[0],
@@ -468,7 +470,11 @@ class FinancingLifecycle:
         def economic(sleeves):
             return {owner: dict(basis, holdings={symbol: qty for symbol, qty in basis['holdings'].items() if qty})
                     for owner, basis in sleeves.items()}
-        if dumps(economic(state['sleeves'])) != dumps(economic(following['sleeves'])):
+        def economic_executions(executions):
+            return {identity: value for identity, value in executions.items()
+                    if any(value[field] for field in ('quantity', 'fee', 'notional'))}
+        if (dumps(economic(state['sleeves'])) != dumps(economic(following['sleeves']))
+                or dumps(economic_executions(orders)) != dumps(economic_executions(following['executions']))):
             # Missing historical economics remain pending; current balances are not evidence.
             return [(previous, following)]
         if state['at'] < following['at']:

@@ -152,10 +152,14 @@ def migrate(root, previous_python, transition, *, previous_source, account_recov
                     qualify(previous, replacement, manifest, old_closure, new_closure, transition)
                     pending = frozen_replays(view, package_id, _events(root, 'binance', view, package_id))
                     rollback = recoverable_rollback(view, package_id, pending)
+                view._require_unreplicated_decision_write()
+                view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
                 prepared.append((row['instance_id'], package_id, previous, replacement, pending, rollback))
         result = []
         for owner, package_id, previous, replacement, pending, rollback in prepared:
-            with closing(registry.for_instance(owner)) as view:
+            with closing(registry.for_instance(owner)) as view, view.atomic():
+                view._require_unreplicated_decision_write()
+                view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
                 if rollback is not None:
                     view.transition(rollback, 'FAILED', reason='P16_01_EQUIVALENT_TERMINAL_RECOVERY')
                 for event, identity in pending:

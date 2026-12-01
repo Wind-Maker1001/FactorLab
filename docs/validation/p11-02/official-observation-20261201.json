@@ -1,0 +1,178 @@
+{
+  "capture_started_at": "2026-12-01T15:02:37.238673+00:00",
+  "capture_completed_at": "2026-12-01T15:02:40.032429+00:00",
+  "activity_after": "2026-11-30T00:00:00Z",
+  "activity_until": "2026-12-01T15:02:39.333650+00:00",
+  "order": {
+    "id": "312476be-554e-4aad-bec5-7660d5c31b45",
+    "client_order_id": "flp-1135e396bedc4dbb3232db97fd9971bfd77661c4",
+    "symbol": "AAPL",
+    "side": "buy",
+    "qty": "12.256240064",
+    "status": "filled",
+    "filled_qty": "12.256240064",
+    "filled_avg_price": "358.080188",
+    "submitted_at": "2026-11-30T14:36:20.461009Z",
+    "filled_at": "2026-11-30T14:38:58.282393Z",
+    "updated_at": "2026-11-30T14:38:58.283602Z"
+  },
+  "account": {
+    "cash": "95586.94",
+    "equity": "99910.76",
+    "long_market_value": "4323.82",
+    "short_market_value": "0",
+    "accrued_fees": "0",
+    "status": "ACTIVE",
+    "trading_blocked": false
+  },
+  "positions": [
+    {
+      "symbol": "AAPL",
+      "qty": "12.256240064",
+      "side": "long",
+      "cost_basis": "4388.716759",
+      "market_value": "4299.917983"
+    },
+    {
+      "symbol": "F",
+      "qty": "2",
+      "side": "long",
+      "cost_basis": "24.34",
+      "market_value": "24.15"
+    }
+  ],
+  "activities": [
+    {
+      "id": "20261130000000000::6a21aa65-f8a4-465e-92c8-4db2a45db8ad",
+      "activity_type": "FEE",
+      "activity_sub_type": "REG",
+      "date": "2026-11-30",
+      "created_at": "2026-12-01T01:16:41.089808Z",
+      "net_amount": "-0.01",
+      "status": "executed",
+      "currency": "USD"
+    },
+    {
+      "id": "20261130000000000::d21cd9dd-71ed-4672-a3d2-fad607d834cb",
+      "activity_type": "FEE",
+      "activity_sub_type": "CAT",
+      "date": "2026-11-30",
+      "created_at": "2026-12-01T01:05:15.562186Z",
+      "net_amount": "-0.01",
+      "status": "executed",
+      "currency": "USD"
+    },
+    {
+      "id": "20261130093800954::bc1a0cb7-4910-42fa-bc90-6c01a33abde3",
+      "activity_type": "FILL",
+      "transaction_time": "2026-11-30T14:38:00.954655Z",
+      "type": "partial_fill",
+      "price": "358.1",
+      "qty": "10",
+      "side": "buy",
+      "symbol": "AAPL",
+      "leaves_qty": "2.256240064",
+      "order_id": "312476be-554e-4aad-bec5-7660d5c31b45",
+      "cum_qty": "10",
+      "order_status": "partially_filled"
+    },
+    {
+      "id": "20261130093848709::4d656a63-febb-498a-805e-ae0b53db5879",
+      "activity_type": "FILL",
+      "transaction_time": "2026-11-30T14:38:48.709686Z",
+      "type": "partial_fill",
+      "price": "357.92",
+      "qty": "1",
+      "side": "buy",
+      "symbol": "AAPL",
+      "leaves_qty": "1.256240064",
+      "order_id": "312476be-554e-4aad-bec5-7660d5c31b45",
+      "cum_qty": "11",
+      "order_status": "partially_filled"
+    },
+    {
+      "id": "20261130093858282::4687930e-1bd8-45a2-94d6-f9a28afcb6e3",
+      "activity_type": "FILL",
+      "transaction_time": "2026-11-30T14:38:58.282393Z",
+      "type": "fill",
+      "price": "358.05",
+      "qty": "1",
+      "side": "buy",
+      "symbol": "AAPL",
+      "leaves_qty": "0",
+      "order_id": "312476be-554e-4aad-bec5-7660d5c31b45",
+      "cum_qty": "12.256240064",
+      "order_status": "filled"
+    },
+    {
+      "id": "20261130093858283::f451d532-d02a-439e-9a0a-2038fa1f32a6",
+      "activity_type": "FILL",
+      "transaction_time": "2026-11-30T14:38:58.283523Z",
+      "type": "partial_fill",
+      "price": "358.05",
+      "qty": "0.256240064",
+      "side": "buy",
+      "symbol": "AAPL",
+      "leaves_qty": "1",
+      "order_id": "312476be-554e-4aad-bec5-7660d5c31b45",
+      "cum_qty": "11.256240064",
+      "order_status": "partially_filled"
+    },
+    {
+      "id": "20261130094034735::1db8fc4d-5a04-45d3-8fff-0b501e907260",
+      "activity_type": "FILL",
+      "transaction_time": "2026-11-30T14:40:34.735099Z",
+      "type": "fill",
+      "price": "12.16",
+      "qty": "1",
+      "side": "sell_short",
+      "symbol": "F",
+      "leaves_qty": "0",
+      "order_id": "182097c0-52c1-4b39-b0a1-ce2c8bf153c5",
+      "cum_qty": "1",
+      "order_status": "filled"
+    },
+    {
+      "id": "20261201093621010::fa72096d-26c4-4a97-9d7b-951e8b8d51fe",
+      "activity_type": "FILL",
+      "transaction_time": "2026-12-01T14:36:21.010113Z",
+      "type": "fill",
+      "price": "12.19",
+      "qty": "1",
+      "side": "buy",
+      "symbol": "F",
+      "leaves_qty": "0",
+      "order_id": "7ed5fabe-22ab-463f-8245-7f95fa7f6bfc",
+      "cum_qty": "1",
+      "order_status": "filled"
+    },
+    {
+      "id": "20261201094118401::2bf446ea-8d74-4051-9f5c-530a4a4e786f",
+      "activity_type": "FILL",
+      "transaction_time": "2026-12-01T14:41:18.401752Z",
+      "type": "partial_fill",
+      "price": "12.17",
+      "qty": "1",
+      "side": "buy",
+      "symbol": "F",
+      "leaves_qty": "1",
+      "order_id": "121e4190-544a-43c6-8abf-c105df5e5e91",
+      "cum_qty": "1",
+      "order_status": "partially_filled"
+    },
+    {
+      "id": "20261201094120528::6ae1f587-8b6b-4efb-a4a4-7c9c28e5b97b",
+      "activity_type": "FILL",
+      "transaction_time": "2026-12-01T14:41:20.528453Z",
+      "type": "fill",
+      "price": "12.17",
+      "qty": "1",
+      "side": "buy",
+      "symbol": "F",
+      "leaves_qty": "0",
+      "order_id": "121e4190-544a-43c6-8abf-c105df5e5e91",
+      "cum_qty": "2",
+      "order_status": "filled"
+    }
+  ]
+}

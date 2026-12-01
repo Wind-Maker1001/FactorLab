@@ -117,6 +117,15 @@ def test_all_instances_preflight_before_any_recovery_write(tmp_path, monkeypatch
         def atomic(self):
             return nullcontext()
 
+        def _require_unreplicated_decision_write(self):
+            pass
+
+        def _runtime_binding(self, _):
+            return {}
+
+        def _require_runtime_binding(self, *args):
+            pass
+
         def commit_decision(self, *args, **kwargs):
             calls.append(('commit', self.instance_id, args[3]))
             return {}
@@ -222,7 +231,8 @@ def test_only_proven_duplicate_worker_rollback_can_be_retired(tmp_path, defect):
 
 
 @pytest.mark.parametrize('automatic_rollback', [False, True])
-def test_recovery_uses_real_sqlite_transaction_and_receipt_apis(tmp_path, monkeypatch, automatic_rollback):
+@pytest.mark.parametrize('admission_failure', [False, True])
+def test_recovery_uses_real_sqlite_transaction_and_receipt_apis(tmp_path, monkeypatch, automatic_rollback, admission_failure):
     import json
     from contextlib import closing, nullcontext
     from factorlab.strategies.deployment import DeploymentStore
@@ -262,8 +272,21 @@ def test_recovery_uses_real_sqlite_transaction_and_receipt_apis(tmp_path, monkey
         data_types=['order_event'], history_limit=1, historical_observations=False)))
     def admit(self, *args):
         with self.atomic():
+            if admission_failure:
+                raise ValueError('admission failed after recovery writes')
             return True
     monkeypatch.setattr(DeploymentStore, 'admit_runtime_upgrade', admit)
+    monkeypatch.setattr(DeploymentStore, '_require_runtime_binding', lambda *args: None)
+    if admission_failure:
+        with pytest.raises(ValueError, match='admission failed'):
+            migration.migrate(tmp_path, 'previous-python', {}, previous_source=tmp_path)
+        with closing(DeploymentStore(database, instance_id='one')) as view:
+            assert view.snapshot()['checkpoint'] == checkpoint
+            assert view.snapshot()['watermark'] == 'original'
+            assert (view.pending() is not None) == automatic_rollback
+            assert view.decision('package', 'duplicate', content_identity(duplicate)) is None
+            assert view.db.execute('SELECT COUNT(*) FROM instance_dispatches').fetchone()[0] == 1
+        return
     result = migration.migrate(tmp_path, 'previous-python', {}, previous_source=tmp_path)
     assert result[0]['equivalent_terminal_receipts'] == 1
     with closing(DeploymentStore(database, instance_id='one')) as view:

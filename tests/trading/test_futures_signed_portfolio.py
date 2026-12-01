@@ -392,6 +392,78 @@ def test_partial_short_cancellation_releases_only_unfilled_budget(tmp_path):
         store.close()
 
 
+@pytest.mark.parametrize('kind', ['weight', 'delta', 'zero'])
+def test_funding_loss_weight_sizing_and_funding_independent_exits(tmp_path, kind):
+    from factorlab.trading.contracts import FundingEvent
+    exchange, store, executor = engine(tmp_path)
+    try:
+        opened = plan(executor, {'A': D('.5')})
+        advance(executor, opened)
+        assert advance(executor, opened).phase == 'COMPLETE'
+        exchange.now += timedelta(seconds=1)
+        exchange.payments = [FundingEvent('demo', 'settlement', 'A', 'USDT',
+            'FUNDING_FEE', D('-10'), exchange.now, 'official-offline-fixture', 'settlement')]
+        exchange.wallet -= D(10)
+        assert store.cash('demo', 'alpha', reserve=False) == D(50)
+        assert executor._funding_adjustment(exchange.read_account(), 'alpha') == D(-10)
+        if kind == 'zero':
+            exchange.funding_coverage = lambda: dict(complete=False)
+            key = plan(executor, {'A': ZERO}, 'zero-after-funding')
+            expected = ZERO
+        elif kind == 'delta':
+            key = plan(executor, {}, 'delta-after-funding', deltas={'A': D(4)})
+            expected = D(9)
+        else:
+            key = plan(executor, {'A': D(1)}, 'weight-after-funding')
+            expected = D(9)
+        advance(executor, key)
+        assert advance(executor, key).phase == 'COMPLETE'
+        assert store.holdings('demo', 'alpha')['A'] == expected
+        assert len(exchange.posts) == 2
+        if kind == 'weight':
+            assert store.plan(key)['equity'] == D(90)
+            assert exchange.posts[-1].quantity == D(4)
+        if kind == 'zero':
+            assert exchange.posts[-1].reduce_only
+    finally:
+        store.close()
+
+
+def test_incomplete_funding_does_not_block_concurrent_reduce_only(tmp_path):
+    from factorlab.trading.contracts import OrderIntent
+    exchange, store, executor = engine(tmp_path)
+    try:
+        initial = plan(executor, {'A': D('.2')}, 'initial')
+        advance(executor, initial)
+        assert advance(executor, initial).phase == 'COMPLETE'
+        assert store.holdings('demo', 'alpha')['A'] == D(2)
+
+        def direct(key, intent):
+            return executor.create(account_id='demo', strategy_id='alpha',
+                strategy_version='1', trading_session='session', rebalance_id=key,
+                weights={}, owned_symbols=('A', 'B'), now=exchange.now,
+                direct_orders=((intent, D(10)),), concurrent_direct_orders=True)
+
+        opening = OrderIntent(Market.BINANCE_USDM, 'B', Side.BUY,
+            OrderType.LIMIT, D(2), D(10), 'working-B', time_in_force='GTC')
+        opening_key = direct('working-B-plan', opening)
+        exchange.mode = 'partial'
+        advance(executor, opening_key)
+        assert exchange.events['working-B'].status is OrderStatus.PARTIALLY_FILLED
+        closing = OrderIntent(Market.BINANCE_USDM, 'A', Side.SELL,
+            OrderType.LIMIT, D(2), D(10), 'close-A', time_in_force='GTC', reduce_only=True)
+        closing_key = direct('close-A-plan', closing)
+        exchange.margin_facts = lambda: SimpleNamespace(
+            account_id='demo', observed_at=exchange.now, source_complete=False)
+        exchange.mode = 'fill'
+        posts_before = len(exchange.posts)
+        advance(executor, closing_key)
+        assert len(exchange.posts) == posts_before + 1
+        assert exchange.posts[-1].client_order_id == 'close-A'
+    finally:
+        store.close()
+
+
 def test_unknown_acknowledgement_is_queried_without_duplicate_submit(tmp_path):
     exchange, store, executor = engine(tmp_path)
     try:

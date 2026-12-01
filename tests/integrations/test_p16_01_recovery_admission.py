@@ -6,10 +6,14 @@ import pytest
 from tools import migrate_p11_01_runtime as migration
 
 
+@pytest.mark.parametrize('mode,transition_file,kind', [
+    ('short_fill_recovery', migration.SHORT_FILL_TRANSITION_FILE, 'P16_01_SHORT_FILL_RECOVERY'),
+    ('financing_recovery', migration.FINANCING_TRANSITION_FILE, 'P16_01_FINANCING_RECOVERY'),
+])
 @pytest.mark.parametrize('defect', [None, 'endpoint', 'extra_source', 'compute_import',
                                   'closure', 'dependency', 'package', 'reverse'])
-def test_short_fill_recovery_preserves_unlisted_runtime_contract(defect):
-    transition = json.loads(migration.SHORT_FILL_TRANSITION_FILE.read_text())
+def test_recovery_preserves_unlisted_runtime_contract(mode, transition_file, kind, defect):
+    transition = json.loads(transition_file.read_text())
     name, pair = next(iter(transition['source_pairs'].items()))
     manifest = {'package_id': migration.PACKAGES['V69_CAUSAL']}
     previous = dict(manifest=manifest, binding=dict(package_id=manifest['package_id'],
@@ -36,9 +40,9 @@ def test_short_fill_recovery_preserves_unlisted_runtime_contract(defect):
         previous, replacement = replacement, previous
     if defect is None:
         receipt = migration.qualify(previous, replacement, manifest, old_closure, new_closure,
-                                    transition, short_fill_recovery=True)
-        assert receipt['kind'] == 'P16_01_SHORT_FILL_RECOVERY'
+                                    transition, **{mode: True})
+        assert receipt['kind'] == kind
     else:
         with pytest.raises(ValueError):
             migration.qualify(previous, replacement, manifest, old_closure, new_closure,
-                              transition, short_fill_recovery=True)
+                              transition, **{mode: True})
