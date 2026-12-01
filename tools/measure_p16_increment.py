@@ -56,7 +56,13 @@ def measure(database, output):
                    concurrency=1, cache='warm; copied cold-acquisition database', max_hours=24)
     try:
         server = reader.request('GET', '/fapi/v1/time')['serverTime']
-        reader.request('GET', '/fapi/v1/exchangeInfo')
+        info = reader.request('GET', '/fapi/v1/exchangeInfo')
+        eligible = {row['symbol'] for row in info['symbols']
+                    if row['status'] == 'TRADING' and row['quoteAsset'] == 'USDT'}
+        symbols = {row[0] for row in db.execute('SELECT DISTINCT symbol FROM bars')}
+        unavailable = sorted(symbols - eligible)
+        if unavailable:
+            raise ValueError(f'persisted symbols no longer eligible: {unavailable}')
         summary.update(advance(db, reader, server))
         summary.update(status='complete', retained_bars=db.execute('SELECT count(*) FROM bars').fetchone()[0])
     except Exception as error:

@@ -1,5 +1,5 @@
 """Incremental acquisition must honor persisted cursors and bounded retention."""
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import importlib.util
 from pathlib import Path
 import sqlite3
@@ -54,3 +54,48 @@ def test_oversized_gap_fails_before_http():
         with pytest.raises(ValueError, match='outside declared bound'):
             module.advance(db, reader, 26*3600000)
         assert reader.calls == []
+
+
+def test_full_window_rolls_without_growing_shared_cache():
+    with database() as db:
+        first = datetime.fromtimestamp(3600, timezone.utc)
+        db.executemany('INSERT INTO bars VALUES(?,?,?)',
+            ((f'S{i}USDT', (first-timedelta(hours=hour)).isoformat(), '{}')
+             for i in range(30) for hour in range(1, 1440)))
+        db.commit()
+        module.advance(db, Reader(), 7200000)
+        assert db.execute('SELECT count(*) FROM bars').fetchone()[0] == 43200
+        assert all(count == 1440 for count, in db.execute('SELECT count(*) FROM bars GROUP BY symbol'))
+        earliest = (first-timedelta(hours=1439)).isoformat()
+        assert db.execute('SELECT count(*) FROM bars WHERE closed_at=?', (earliest,)).fetchone()[0] == 0
+
+
+def test_partial_symbol_commit_resumes_only_unfinished_symbols():
+    class Interrupted(Reader):
+        def request(self, *args, **kwargs):
+            if len(self.calls) == 7:
+                raise OSError('connection interrupted')
+            return super().request(*args, **kwargs)
+
+    with database() as db:
+        first = Interrupted()
+        with pytest.raises(OSError, match='connection interrupted'):
+            module.advance(db, first, 7200000)
+        second = Reader()
+        assert module.advance(db, second, 7200000)['new_bars'] == 23
+        assert len(second.calls) == 23
+        assert not ({p['symbol'] for p in first.calls} & {p['symbol'] for p in second.calls})
+        assert db.execute('SELECT count(*) FROM bars').fetchone()[0] == 60
+
+
+def test_missing_page_does_not_advance_or_prune_symbol():
+    class Missing(Reader):
+        def request(self, *args, **kwargs):
+            super().request(*args, **kwargs)
+            return []
+
+    with database() as db:
+        before = db.execute('SELECT * FROM bars ORDER BY symbol').fetchall()
+        with pytest.raises(ValueError, match='BAR_SEQUENCE_GAP'):
+            module.advance(db, Missing(), 7200000)
+        assert db.execute('SELECT * FROM bars ORDER BY symbol').fetchall() == before
