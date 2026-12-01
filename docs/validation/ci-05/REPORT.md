@@ -66,6 +66,24 @@ The same initial run measured the following complete-environment paths across al
 
 Thus uv cold preparation reduces the same full dependency baseline by 67.6–78.9%, without requiring any cache restore. These are environment-preparation measurements, not whole-workflow speedups. Complete/Current installs and their selected real module tests pass. The original Fast/Locking profiles failed real test collection and their timings are not used as acceptable-environment results. Download-cache restoration, archive transfer and uv bootstrap are excluded from this table. Linux cold uv is already fast enough that restoring a large archive may erase its cache benefit; cache adoption awaits the archive experiment rather than assuming every hit is useful.
 
+## Corrected hosted Linux Python 3.13
+
+Run `46709137410` completes successfully for Linux 3.13, including actual Fast, representative Current, runtime and isolated package validation.
+
+| Environment | pip cold | pip hot | uv cold | uv hot |
+| --- | ---: | ---: | ---: | ---: |
+| Complete original dependency set | 50.15 | 35.54 | 11.71 | 2.62 |
+| Fast | 32.02 | 24.52 | 6.86 | 2.21 |
+| Current | 50.21 | 35.63 | 10.76 | 2.60 |
+| Locking | 16.40 | 14.99 | 3.18 | 2.23 |
+| Package build tools | 3.49 | 3.43 | 2.27 | 2.17 |
+
+Fast collects 1,154 tests with zero errors/failures; its six skips are native Windows handle tests, also skipped in the full-environment Locking baseline on Linux. Current's representative integration/security set passes 596 tests without skips. Binance/Alpaca/cloud/DR profiles pass 60/101/44/24 tests without skips. These representative Current checks do not replace the existing exhaustive candidate Current shards.
+
+Linux archive costs reject wholesale uv cache restoration: Current's archive is 1.888 GB with 31.90-second local restoration, versus 10.76-second cold preparation; Fast is 1.500 GB with 17.73-second restoration versus 6.86-second cold preparation. Locking restoration is 4.98 seconds versus 3.18-second cold preparation. Package gains only 0.10 seconds from a warm cache before its 0.31-second restoration. All these paths favor cold uv installation even before network transfer is counted. Raw evidence: `corrected-linux-py313.json`.
+
+Both Linux distribution installations pass all-module import, CLI/demo and publication/archive-attack validation. Standard/controlled build times are 6.12/4.06 seconds, with the same execution-order qualification as the Windows experiment.
+
 ## Corrected Windows measurements and cache decision
 
 Windows Python 3.13, fresh environments; all installations, dependency checks and the Locking module tests pass:
