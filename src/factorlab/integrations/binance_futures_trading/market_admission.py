@@ -155,9 +155,15 @@ class PublicHistoryAdmission:
             with self.condition:
                 self.pending.pop(get_ident(), None)
 
+    def reopen(self):
+        with self.condition:
+            self.stopped = False
+            self.condition.notify_all()
+
     def close(self):
         with self.condition:
             self.stopped = True
             self.condition.notify_all()
             if self.funding_db is not None:
                 self.funding_db.close()
+                self.funding_db = None

@@ -96,6 +96,18 @@ def test_two_connections_cannot_reserve_same_last_funding_slot(tmp_path):
             budget.close()
 
 
+def test_collection_reopen_after_close_allows_new_background_requests():
+    budget = PublicHistoryAdmission(clock=lambda: 1)
+    budget.configure(info())
+    budget.close()
+    with pytest.raises(FeedPaused, match='STOPPED'):
+        budget.wait('/fapi/v1/klines', dict(limit=1))
+    budget.reopen()
+    budget.wait('/fapi/v1/klines', dict(limit=1))
+    budget.release('/fapi/v1/klines')
+    assert not budget.pending
+
+
 def test_exchange_headers_and_outstanding_read_reservations_share_capacity():
     budget = PublicHistoryAdmission(clock=lambda: 1)
     budget.configure(info(10))
