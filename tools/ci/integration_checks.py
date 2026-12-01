@@ -160,7 +160,9 @@ def run(suite, output, shard=None, risk_plan=None, shard_count=3, shard_plan=Non
                        ('VERIFIED' if observed else 'REJECTED'),
                        execution_evidence_error=evidence_error)
         if observed:
-            receipt.update(historical_status=execution['historical_status'],
+            receipt.update(execution_platform=execution['platform'],
+                           platform_inapplicable=execution['platform_excluded'],
+                           historical_status=execution['historical_status'],
                            historical_blocked=execution['historical_collected']
                            + execution['historical_collection_errors'],
                            historical_matrix_sha256=execution['historical_matrix_sha256'])

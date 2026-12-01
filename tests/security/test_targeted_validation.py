@@ -29,6 +29,47 @@ def repository(tmp_path):
     return root
 
 
+@pytest.mark.parametrize('system', ['Windows', 'Linux'])
+@pytest.mark.parametrize('mutation', ['none', 'skip', 'missing', 'filtered'])
+def test_platform_scope_requires_real_applicable_execution(repository, tmp_path, monkeypatch, system, mutation):
+    target = 'tests/integrations/test_demo_signed_mailbox.py'
+    names = [node.split('::')[1] for node in sorted(validation.POSIX_NODES)]
+    source = 'import pytest\n'
+    for index, name in enumerate(names):
+        if mutation == 'missing' and index == 0:
+            continue
+        if mutation == 'skip' and index == 0:
+            source += '@pytest.mark.skip(reason="not executed")\n'
+        source += f'def {name}():\n    pass\n'
+    source += 'def test_portable():\n    pass\n'
+    path = repository / target
+    path.parent.mkdir()
+    path.write_text(source, encoding='utf-8')
+    evidence = tmp_path / 'platform.json'
+    script = (
+        'import importlib.util, platform, sys\n'
+        f'platform.system = lambda: {system!r}\n'
+        f'spec = importlib.util.spec_from_file_location("observer", {str(TRUSTED / "targeted_validation.py")!r})\n'
+        'module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)\n'
+        'raise SystemExit(module.main())\n'
+    )
+    args = ['-k', 'test_portable'] if mutation == 'filtered' else []
+    subprocess.run([sys.executable, '-I', '-c', script, '--execution-inventory', str(evidence),
+                    '--target-file', target, target, '-q', *args],
+                   cwd=repository, capture_output=True, text=True)
+    monkeypatch.setattr(validation.platform, 'system', lambda: system)
+    observed = json.loads(evidence.read_text(encoding='utf-8'))
+    passed = mutation == 'none' or mutation == 'skip' and system == 'Windows'
+    assert validation.execution_passed(observed, [target]) is passed
+    if passed:
+        expected = sorted(validation.POSIX_NODES) if system == 'Windows' else []
+        assert observed['platform_excluded'] == expected
+        assert set(observed['reports']) == set(observed['collected']) - set(expected)
+        for key, value in [('platform', 'forged'), ('platform_excluded', ['forged']),
+                           ('deselected', ['forged']), ('reports', {})]:
+            assert not validation.execution_passed(dict(observed, **{key: value}), [target])
+
+
 def plan(repository, targets=None):
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repository, text=True).strip()
     return dict(schema='FACTORLAB_PR_RISK_V2', head=head,
