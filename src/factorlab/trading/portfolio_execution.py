@@ -2126,7 +2126,8 @@ class PortfolioExecutor:
                                 try:
                                     if fresh_account.account_id != request['account'] or not fresh_account.reconciled:
                                         raise ValueError('ACCOUNT_RECONCILIATION_REQUIRED')
-                                    reason = self._quote_reason(intent.instrument_id, quotes.get(intent.instrument_id),
+                                    admission_quotes = refresh_quotes() if refresh_quotes is not None else quotes
+                                    reason = self._quote_reason(intent.instrument_id, admission_quotes.get(intent.instrument_id),
                                                                 request, self.clock(), not_before)
                                     if reason:
                                         raise ValueError(reason)

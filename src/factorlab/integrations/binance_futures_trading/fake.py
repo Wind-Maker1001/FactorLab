@@ -44,6 +44,9 @@ class FakeTransport(OfflineTransport):
             value = {'serverTime': MS}
         elif request.path == '/fapi/v1/order':
             key = p.get('newClientOrderId', p.get('origClientOrderId'))
+            if 'orderId' in p:
+                key = next((client_id for client_id, order in self.orders.items()
+                            if str(order['orderId']) == p['orderId'] and order['symbol'] == p['symbol']), None)
             if request.method == 'POST':
                 if key in self.orders:
                     return Response(400, {}, b'{"code":-4116}')

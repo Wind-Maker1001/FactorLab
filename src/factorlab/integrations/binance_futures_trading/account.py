@@ -94,13 +94,20 @@ class AccountFacts:
             # supplies it for the same symbol, side and observed position amount.
             if entry_price is None and quantity and number(risk, 'positionAmt') == quantity:
                 entry_price = number(risk, 'entryPrice')
+            position_margin = number(row, 'positionInitialMargin')
+            order_margin = number(row, 'openOrderInitialMargin')
+            if quantity is not None and number(risk, 'positionAmt') == quantity:
+                if position_margin is None:
+                    position_margin = number(risk, 'positionInitialMargin')
+                if order_margin is None:
+                    order_margin = number(risk, 'openOrderInitialMargin')
             rows.append({
                 'symbol': row.get('symbol'), 'position_side': row.get('positionSide'),
                 'quantity': quantity, 'entry_price': entry_price,
                 'unrealized_pnl': number(row, 'unrealizedProfit'),
                 'initial_margin': number(row, 'initialMargin'), 'maintenance_margin': number(row, 'maintMargin'),
-                'position_initial_margin': number(row, 'positionInitialMargin'),
-                'open_order_initial_margin': number(row, 'openOrderInitialMargin'),
+                'position_initial_margin': position_margin,
+                'open_order_initial_margin': order_margin,
                 'leverage': config.get('leverage'), 'margin_type': config.get('marginType'),
                 'isolated_margin': number(risk, 'isolatedMargin'),
                 'liquidation_price': number(risk, 'liquidationPrice'),

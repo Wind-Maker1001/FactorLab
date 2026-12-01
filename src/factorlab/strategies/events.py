@@ -39,13 +39,18 @@ def validate_event(event, spec):
     if 'context' in event and not isinstance(event['context'], dict):
         raise ValueError('adapter context must be a data object')
     strategy_event(event, spec)
+    historical = event.get('historical', False)
+    if type(historical) is not bool or historical and not spec.data['historical_observations']:
+        raise ValueError('historical observations not declared')
+    history_limit = (max(spec.data['history_limit'], spec.data.get('warmup_batch_bars', 24))
+                     if historical and spec.data.get('warmup_bars', 0) else spec.data['history_limit'])
     for context in event['symbols'].values():
         if not isinstance(context['watermark'], str) or not context['watermark']:
             raise ValueError('symbol watermark required')
         for data_type, observation in context['observations'].items():
             _observation(observation, data_type, event, spec.data['data_types'])
         for data_type, history in context['history'].items():
-            if not isinstance(history, list) or len(history) > spec.data['history_limit']:
+            if not isinstance(history, list) or len(history) > history_limit:
                 raise ValueError('history exceeds declared requirement')
             for observation in history:
                 _observation(observation, data_type, event, spec.data['data_types'])

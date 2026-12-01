@@ -526,6 +526,7 @@ class ReleaseConsumer:
 
     def historical_bar(self, bar):
         if self.instance_host is not None:
+            bar = self.instance_host.freeze_bar(bar)
             self.instance_host.closed_bar(bar, historical=True)
         state = self.store.snapshot()
         if self.store.pending() or self.store.activation_callback() is not None:
@@ -548,6 +549,7 @@ class ReleaseConsumer:
 
     def closed_bar(self, bar):
         if self.instance_host is not None:
+            bar = self.instance_host.freeze_bar(bar)
             self.instance_host.closed_bar(bar)
         state = self.store.snapshot()
         if self.store.pending() or self.store.activation_callback() is not None:

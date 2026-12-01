@@ -336,9 +336,13 @@ class FuturesAdapter:
     def query_order(self, client_order_id):
         self._validate_network_identity()
         order = self.order(client_order_id)
+        parameters = dict(symbol=order.intent.instrument_id)
+        if order.exchange_order_id is None:
+            parameters['origClientOrderId'] = client_order_id
+        else:
+            parameters['orderId'] = order.exchange_order_id
         try:
-            row = self.client.request('GET', '/fapi/v1/order',
-                                      dict(symbol=order.intent.instrument_id, origClientOrderId=client_order_id))
+            row = self.client.request('GET', '/fapi/v1/order', parameters)
             return self._rest_order(row, client_order_id)
         except (DataQualityError, ValueError, KeyError, TypeError):
             self._uncertain(client_order_id)

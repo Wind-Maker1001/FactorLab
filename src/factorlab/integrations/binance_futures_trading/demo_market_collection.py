@@ -10,19 +10,38 @@ from .demo_market_feed import FeedPaused, MAX_QUOTE_GAP_SECONDS, SYMBOL
 from .observability import RequestCounts
 
 
+@dataclass(frozen=True)
+class FundingAcquisition:
+    after: int | None
+    before: int | None
+    kinds: frozenset
+    observations: list
+    through: int
+
+    def __iter__(self):
+        return iter(self.observations)
+
+
 class CollectionRequests(RequestCounts):
     """Reserve shared budgets before IO; merge diagnostics only on the owner."""
     def __init__(self, owner):
         super().__init__()
         self.owner = owner
         self.admission_lock = owner.admission_lock
+        self.market_admission = owner.market_admission
         self.pending = deque()
         self.books = deque()
         self.clocks = deque()
 
+    def admit_public_history(self, method, path, params):
+        from .market_admission import HISTORY_PATHS
+        if method == 'GET' and path in HISTORY_PATHS:
+            self.market_admission.wait(path, params)
+
     def before_request(self, source, method, path):
         if method != 'GET' or path not in {'/fapi/v1/ticker/bookTicker', '/fapi/v1/time', '/fapi/v1/klines',
-                                             '/fapi/v1/fundingRate', '/fapi/v1/premiumIndex'}:
+                                             '/fapi/v1/fundingRate', '/fapi/v1/premiumIndex',
+                                             '/fapi/v1/exchangeInfo'}:
             raise FeedPaused('INVALID_COLLECTION_REQUEST')
         if len(self.pending) >= 1500:
             raise FeedPaused('MARKET_TELEMETRY_OVERFLOW')
@@ -210,14 +229,22 @@ class DemoBookCollection:
 
 class DemoSymbolCollections:
     """Dedicated unsigned readers; only the Execute owner drains their receipts."""
-    def __init__(self, session_client, requests, factory, *, poll_seconds):
+    def __init__(self, session_client, requests, factory, *, poll_seconds, quota_path=None):
         from contextlib import ExitStack
+        requests.market_admission.reopen()
+        if quota_path is not None:
+            requests.market_admission.persist_funding(quota_path)
         self.session_client, self.requests, self.factory = session_client, requests, factory
         self.poll_seconds = poll_seconds
         self.collections = {}
         self.telemetry = {}
         self.bar_readers, self.bar_jobs = {}, {}
+        self.funding_due = {}
         self.stack = ExitStack()
+        from concurrent.futures import ThreadPoolExecutor
+        self.executor = self.stack.enter_context(ThreadPoolExecutor(
+            max_workers=4, thread_name_prefix='demo-market'))
+        self.stack.callback(self.requests.market_admission.close)
 
     def require(self, symbols):
         from factorlab.integrations.binance.market import symbol_name
@@ -238,43 +265,79 @@ class DemoSymbolCollections:
         """Schedule or collect one page without waiting on another symbol's GET."""
         return self._collect((symbol, interval), self._read_bars, symbol, interval, after, history_limit)
 
-    def funding(self, symbol, *, after,
+    def funding(self, symbol, *, after, before=None,
                 kinds=frozenset({'funding_settlement', 'funding_forecast'}), limit=1000):
-        return self._collect((symbol, 'funding'), self._read_funding, symbol, after, kinds, limit)
+        key = symbol, 'funding'
+        if key not in self.bar_jobs and monotonic() < self.funding_due.get(symbol, 0):
+            return None
+        observations = self._collect(key, self._funding_acquisition,
+                                     symbol, after, before, frozenset(kinds), limit)
+        if observations is not None:
+            self.funding_due[symbol] = monotonic() + 60
+        return observations
 
     def _collect(self, key, read, *args):
-        from concurrent.futures import ThreadPoolExecutor
         if key not in self.bar_readers:
             reader, telemetry = collection_client(self.requests, self.factory)
             reader.share_demo_clock(self.session_client)
-            executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='demo-market-' + key[0])
-            self.stack.callback(executor.shutdown)
-            self.bar_readers[key] = reader, telemetry, executor
+            self.bar_readers[key] = reader, telemetry, self.executor
         reader, telemetry, executor = self.bar_readers[key]
         telemetry.drain()
         job = self.bar_jobs.get(key)
         if job is None:
-            self.bar_jobs[key] = executor.submit(read, reader, *args)
+            self.bar_jobs[key] = executor.submit(self._read_admitted, read, reader, *args)
             return None
         if not job.done():
             return None
         del self.bar_jobs[key]
         return job.result()
 
+    def _read_admitted(self, read, reader, *args):
+        self.requests.market_admission.ensure_configured(reader)
+        return read(reader, *args)
+
     @staticmethod
-    def _read_funding(reader, symbol, after, kinds, limit):
+    def _funding_acquisition(reader, symbol, after, before, kinds, limit):
+        through = before if before is not None else int(reader.demo_time(min_valid_seconds=5).lower_ms)
+        return FundingAcquisition(after, before, kinds,
+            DemoSymbolCollections._read_funding(reader, symbol, after, kinds, limit, before=through),
+            through)
+
+    @staticmethod
+    def _read_funding(reader, symbol, after, kinds, limit, *, before=None):
+        from datetime import datetime, timezone
         from .demo_market_feed import SOURCE, timestamp
 
-        rows, forecast = [], None
+        rows, forecast, settlement_receipts = [], None, {}
         if 'funding_settlement' in kinds:
             params = dict(symbol=symbol, limit=limit)
             if after is not None:
                 params['startTime'] = after
-            rows = reader.request('GET', '/fapi/v1/fundingRate', params, signed=False)
-            if not isinstance(rows, list) or len(rows) > limit:
-                raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
+                params['endTime'] = int(reader.demo_time(min_valid_seconds=5).lower_ms)
+            if before is not None:
+                params['endTime'] = before
+            for _ in range(100):
+                page = reader.request('GET', '/fapi/v1/fundingRate', params, signed=False)
+                received = datetime.now(timezone.utc)
+                if not isinstance(page, list) or len(page) > limit:
+                    raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
+                previous_time = params.get('startTime', 0) - 1
+                for row in page:
+                    time_ms = row.get('fundingTime')
+                    if (type(time_ms) is not int or time_ms <= previous_time
+                            or 'endTime' in params and time_ms > params['endTime']):
+                        raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
+                    previous_time = time_ms
+                    settlement_receipts[time_ms] = received
+                rows.extend(page)
+                if after is None or len(page) < limit or previous_time >= params['endTime']:
+                    break
+                params['startTime'] = previous_time + 1
+            else:
+                raise FeedPaused('FUNDING_HISTORY_PAGE_BUDGET')
         if 'funding_forecast' in kinds:
             forecast = reader.request('GET', '/fapi/v1/premiumIndex', dict(symbol=symbol), signed=False)
+            forecast_received = datetime.now(timezone.utc)
             if not isinstance(forecast, dict):
                 raise FeedPaused('INVALID_FUNDING_FORECAST')
         reading = reader.demo_time(min_valid_seconds=5)
@@ -293,8 +356,11 @@ class DemoSymbolCollections:
             previous = effective_at
             event_id = symbol + ':' + str(row['fundingTime'])
             observations.append(dict(kind='funding_settlement', event_id=event_id,
-                observed_at=observed_at, effective_at=effective_at, source=SOURCE,
-                payload=dict(event_id=event_id, funding_rate=rate, mark_price=mark)))
+                observed_at=observed_at, received_at=settlement_receipts[row['fundingTime']],
+                effective_at=effective_at, source=SOURCE,
+                payload=dict(event_id=event_id, funding_rate=rate, mark_price=mark,
+                    source_endpoint='/fapi/v1/fundingRate',
+                    settlement_time=effective_at, income_type=None)))
         if forecast is not None:
             if forecast['symbol'] != symbol or type(forecast['time']) is not int:
                 raise FeedPaused('INVALID_FUNDING_FORECAST')
@@ -302,10 +368,17 @@ class DemoSymbolCollections:
             if (not rate.is_finite() or not mark.is_finite() or mark <= 0
                     or timestamp(forecast['time']) > observed_at):
                 raise FeedPaused('INVALID_FUNDING_FORECAST')
+            index = Decimal(forecast['indexPrice']) if 'indexPrice' in forecast else None
+            if index is not None and (not index.is_finite() or index <= 0):
+                raise FeedPaused('INVALID_INDEX_PRICE')
             observations.append(dict(kind='funding_forecast',
                 event_id=symbol + ':' + str(forecast['time']), observed_at=observed_at,
+                received_at=forecast_received,
                 effective_at=timestamp(forecast['nextFundingTime']), source=SOURCE,
-                payload=dict(funding_rate=rate, mark_price=mark)))
+                payload=dict(funding_rate=rate, mark_price=mark, index_price=index,
+                    source_endpoint='/fapi/v1/premiumIndex',
+                    next_settlement_at=timestamp(forecast['nextFundingTime']),
+                    exchange_observed_at=timestamp(forecast['time']))))
         return observations
 
     @staticmethod
@@ -315,11 +388,18 @@ class DemoSymbolCollections:
         reading = reader.demo_time(min_valid_seconds=5)
         server = int(reading.lower_ms)
         boundary = server // width * width
-        start = boundary - min(history_limit, 1000) * width if after is None else after
-        page_boundary = min(boundary, start + 1000 * width)
-        bars, _, _ = read_closed_bars(reader, symbol=symbol, interval=interval,
-            start=start, page_boundary=page_boundary, server=server,
-            receipt_clock=lambda: timestamp(server))
+        from datetime import datetime, timezone
+        start = boundary - history_limit * width if after is None else after
+        end = min(boundary, start + history_limit * width)
+        bars = []
+        while start < end:
+            page_boundary = min(end, start + 499 * width)
+            page, _, _ = read_closed_bars(reader, symbol=symbol, interval=interval,
+                start=start, page_boundary=page_boundary, server=server,
+                receipt_clock=lambda: datetime.now(timezone.utc),
+                availability_clock=lambda: timestamp(int(reader.demo_time(min_valid_seconds=5).lower_ms)))
+            bars.extend(page)
+            start = page_boundary
         return bars
 
     def book(self, symbol):

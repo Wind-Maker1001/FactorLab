@@ -354,7 +354,7 @@ class RealtimeAccount:
                 if bar.closed_at < previous['closed_at']:
                     return False
                 if bar.closed_at == previous['closed_at']:
-                    if previous != value:
+                    if not bar.same_market_data(ClosedBar(**previous)):
                         raise PersistenceConflict('closed bar identity conflict')
                     return False
                 if bar.opened_at != previous['closed_at']:

@@ -301,10 +301,11 @@ class FuturesClient:
         self.demo_clock.valid = valid
 
     def share_demo_clock(self, owner):
-        """Share calibration, not request parsing, retry scopes or credentials."""
+        """Share calibration and exchange cooldown, not credentials or GET retry scopes."""
         if self.environment is not Environment.DEMO or owner.environment is not Environment.DEMO:
             raise ValueError('Demo clients required for shared time')
         self.demo_clock = owner.demo_clock
+        self._cooldown = owner._cooldown
         self.clock, self.monotonic = owner.clock, owner.monotonic
         self.recv_window = owner.recv_window
 

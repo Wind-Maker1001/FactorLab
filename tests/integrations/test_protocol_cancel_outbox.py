@@ -123,6 +123,7 @@ def test_crash_after_attempt_before_cancel_restarts_with_original_identity(
     exchange = deployment[3]
     with open_runner(deployment, cancel_once, counts) as (session, runner):
         key = runner.quote(demo_clock.quote()).intent.client_order_id
+        order_id = session.adapter.order(key).exchange_order_id
         demo_clock.at += timedelta(seconds=1)
         if legacy_attempt:
             def register_legacy(decision, **kwargs):
@@ -146,7 +147,8 @@ def test_crash_after_attempt_before_cancel_restarts_with_original_identity(
         confirmed(runner, key)
     recovered = exchange.calls[recovery_start:]
     get_order = next(i for i, (method, path, params) in enumerate(recovered)
-        if method == 'GET' and path == '/fapi/v1/order' and params['origClientOrderId'] == [key])
+        if method == 'GET' and path == '/fapi/v1/order' and params['symbol'] == ['NVDAUSDT']
+        and params['orderId'] == [str(order_id)] and 'origClientOrderId' not in params)
     assert get_order < next(i for i, (method, _, _) in enumerate(recovered) if method == 'DELETE')
     assert order_writes(exchange) == [('POST', key), ('DELETE', key)]
     evidence(record_property, counts)
@@ -158,6 +160,7 @@ def test_pre_delete_facts_failure_retries_after_get_past_entry_deadline(
     exchange = deployment[3]
     with open_runner(deployment, cancel_once, counts) as (session, runner):
         key = runner.quote(demo_clock.quote()).intent.client_order_id
+        order_id = session.adapter.order(key).exchange_order_id
         demo_clock.at += timedelta(seconds=1)
         with monkeypatch.context() as patch:
             def fail():
@@ -172,7 +175,8 @@ def test_pre_delete_facts_failure_retries_after_get_past_entry_deadline(
         assert runner.quote(demo_clock.quote()).status is S.CANCELED
         confirmed(runner, key)
     recovered = exchange.calls[recovery_start:]
-    assert any(method == 'GET' and path == '/fapi/v1/order' and params['origClientOrderId'] == [key]
+    assert any(method == 'GET' and path == '/fapi/v1/order' and params['symbol'] == ['NVDAUSDT']
+        and params['orderId'] == [str(order_id)] and 'origClientOrderId' not in params
                for method, path, params in recovered)
     assert order_writes(exchange) == [('POST', key), ('DELETE', key)]
     evidence(record_property, counts)
@@ -190,6 +194,7 @@ def test_lost_delete_reply_reconciles_terminal_or_retries_confirmed_active(
             exchange.trade_update(key, '.01', '99')
             assert runner.recover().reconciled
         before = session.adapter.order(key)
+        order_id = before.exchange_order_id
         economics = economic_state(runner)
         original = NetworkFixture.__call__
         with monkeypatch.context() as patch:
@@ -250,7 +255,8 @@ def test_lost_delete_reply_reconciles_terminal_or_retries_confirmed_active(
             before.cumulative_filled_quantity, before.cumulative_fee)
         assert economic_state(runner) == economics
     recovered = exchange.calls[recovery_start:]
-    assert any(method == 'GET' and path == '/fapi/v1/order' and params['origClientOrderId'] == [key]
+    assert any(method == 'GET' and path == '/fapi/v1/order' and params['symbol'] == ['NVDAUSDT']
+        and params['orderId'] == [str(order_id)] and 'origClientOrderId' not in params
                for method, path, params in recovered)
     assert order_writes(exchange) == [('POST', key)] + [('DELETE', key)] * (1 if apply_delete else 2)
     with closing(DemoRuntime(deployment[0])) as audit:
@@ -344,6 +350,7 @@ def test_crash_after_terminal_before_outbox_checkpoint_never_repeats_delete(
     counts = dict(GET=0, POST=0, DELETE=0)
     with open_runner(deployment, cancel_once, counts) as (session, runner):
         key = runner.quote(demo_clock.quote()).intent.client_order_id
+        order_id = session.adapter.order(key).exchange_order_id
         demo_clock.at += timedelta(seconds=1)
         original = session.cancel
         def interrupted(key):

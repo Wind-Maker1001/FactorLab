@@ -124,7 +124,8 @@ class InstanceDecisionRuntime:
                 or self.store.snapshot()['active'] != self.package_id):
             raise ValueError('instance quiesced or runtime version is not active')
         for receipt in self.store.outstanding(self.package_id):
-            self.adapter.execute(receipt)
+            if not receipt['event'].get('historical', False):
+                self.adapter.execute(receipt)
             self.store.acknowledge(receipt)
 
     def decide(self, event, *, replay_of=None):
@@ -159,13 +160,16 @@ class InstanceDecisionRuntime:
         else:
             try:
                 decision = self.strategy.decide(event, checkpoint)
+                if event.get('historical', False) and (decision.targets or decision.orders or decision.cancellations):
+                    raise ValueError('historical observation cannot propose execution')
             except Exception as error:
                 self.store.rollback('STRATEGY_FAILED:' + type(error).__name__, expected_active=self.package_id)
                 raise
         receipt = self.store.commit_decision(self.package_id, event['event_id'], input_identity,
             decision_payload(decision), event=event, expected_checkpoint=checkpoint,
             expected_watermark=snapshot['watermark'], model=model)
-        self.adapter.execute(receipt)
+        if not event.get('historical', False):
+            self.adapter.execute(receipt)
         self.store.acknowledge(receipt)
         return receipt
 
@@ -497,7 +501,7 @@ class OrderStrategyRuntime(OrderOutbox):
             runtime = self._runtime()
             bars = runtime['bars']
             if bars and bar.closed_at <= bars[-1]['closed_at']:
-                if bar.closed_at == bars[-1]['closed_at'] and asdict(bar) != bars[-1]:
+                if bar.closed_at == bars[-1]['closed_at'] and not bar.same_market_data(ClosedBar(**bars[-1])):
                     raise PersistenceConflict('closed bar identity conflict')
                 return False
             if bars and bar.opened_at != bars[-1]['closed_at']:
