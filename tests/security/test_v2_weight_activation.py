@@ -76,12 +76,16 @@ def test_production_v2_complete_synthetic_receipts(trusted_shards, shard_count):
     root, output, identity, original_spec = trusted_shards
     spec = sharding.build_spec(WEIGHTS.read_bytes(), original_spec['identity'], shard_count)
     nodes = read('target-inventory.json')['current']
+    from tools.ci.platform_contract import current_platform_scope
+    excluded = current_platform_scope(nodes)
     for version in sharding.VERSIONS:
         weights = spec['weights']['versions'][version]['module_seconds']
         for index, selected in enumerate(sharding.partition(nodes, weights, shard_count)):
             folder = root / version / str(index) / 'current'
             bound = sharding.binding(spec, version, nodes)
-            inventory = dict(current=nodes, selected=selected, shard=index, shard_count=shard_count,
+            selected = [node for node in selected if node not in excluded]
+            inventory = dict(current=nodes, selected=selected, platform_excluded=sorted(excluded),
+                             shard=index, shard_count=shard_count,
                              historical_collected=['old::test'], historical_collection_errors=['broken.py'],
                              module_plan=sharding.module_plan(nodes, weights), sharding=bound)
             execution = dict(started=selected, completed=selected, exit_code=0, collection_errors=[],
@@ -100,7 +104,8 @@ def test_production_v2_complete_synthetic_receipts(trusted_shards, shard_count):
     sharding.aggregate_pr(root, output, identity, shard_count, spec)
     for version in sharding.VERSIONS:
         receipt = sharding.read_json((output / version / 'receipt.json').read_bytes())
-        assert receipt['counts']['passed'] == 7819
+        assert receipt['counts']['passed'] == len(nodes) - len(excluded)
+        assert receipt['platform_excluded'] == sorted(excluded)
 
 
 @pytest.mark.parametrize('attack', ['source', 'digest', 'version', 'weights'])

@@ -30,6 +30,10 @@ Full validation includes the cloud, recovery and Grid execution units for period
 
 Removed: `.github/workflows/factorlab.yml`, a manual wrapper that only called full validation. The same operation is available directly through `factorlab-full.yml`. Removed automatic specialty PR triggers and obsolete development-branch push triggers. No historical diagnostic executable has been deleted in this initial change.
 
+## Integrated candidate failure and repair
+
+PR run `46726766138` at `4ea9cfe8` failed Fast's financial-gates suite: 635 tests passed and two `test_production_v2_complete_synthetic_receipts` parameters failed. Their archived-inventory fixtures omitted the newly required Windows platform exclusions and generated execution for excluded POSIX nodes. The fixture now retains complete inventory/weight binding, records exact trusted exclusions, and emits execution/JUnit/counts only for applicable nodes. Production aggregation checks are unchanged. Python 3.13 validation of V2 weights, trusted shards and platform aggregation passed **253 tests**, including both failing parameters.
+
 ## Hosted failure propagation
 
 Replacement run `46714587825` reached real execution. Fast failed because the fixed independent verifier and its test fixture still required the deleted `factorlab.yml` wrapper. Current's six shards and unfinished cloud/Grid work were cancelled by the shared family matrix; the coverage verifier was also cancelled. This is failure-propagation evidence, not successful full coverage or a paired performance sample.
