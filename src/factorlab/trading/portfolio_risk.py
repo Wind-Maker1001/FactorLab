@@ -36,9 +36,9 @@ class EquityMarginPolicy:
     Independent reserve rates lock additional FactorLab equity without changing NAV.
     """
 
-    max_gross_exposure: Decimal
-    max_initial_margin: Decimal
-    max_maintenance_margin: Decimal
+    max_gross_exposure: Decimal | None
+    max_initial_margin: Decimal | None
+    max_maintenance_margin: Decimal | None
     long_initial_rate: Decimal
     short_initial_rate: Decimal
     long_maintenance_rate: Decimal
@@ -50,6 +50,19 @@ class EquityMarginPolicy:
     initial_margin_basis: str = 'legacy_reservation'
     long_reserve_rate: Decimal = ZERO
     short_reserve_rate: Decimal = ZERO
+    max_gross_nav_ratio: Decimal | None = None
+    max_effective_gross_nav_ratio: Decimal | None = None
+
+    def exposure_limits(self, nav):
+        """USD ceilings and opt-in NAV ceilings are independent constraints."""
+        return (
+            ('GROSS', self.max_gross_exposure),
+            ('EFFECTIVE_GROSS', self.max_effective_gross_exposure),
+            ('GROSS', None if self.max_gross_nav_ratio is None
+             else self.max_gross_nav_ratio * max(ZERO, nav)),
+            ('EFFECTIVE_GROSS', None if self.max_effective_gross_nav_ratio is None
+             else self.max_effective_gross_nav_ratio * max(ZERO, nav)),
+        )
 
     def equity_initial_rate(self, short):
         """Short collateral includes sale proceeds; equity does not."""
@@ -274,6 +287,26 @@ class PortfolioRisk:
         self.pending_orders = None
         self.pending_commitments = None
         self.account_observation = None
+        # Provider returns outstanding ResearchAdjustment assets as of the official observation.
+        self.research_adjustments = None
+
+    def owner_economic_nav(self, account, owner, currency):
+        """Use confirmed owner cash, signed official marks and recognized non-cash assets."""
+        from .equity_financing import EconomicCharges
+        from .portfolio_accounting import economic_nav
+        positions = (account.official_positions if account.official_positions is not None
+                     else account.positions)
+        marks = {position.instrument_id: position.mark_price for position in positions}
+        adjustments = tuple(EconomicCharges(self.store).adjustments(
+            account.account_id, owner, currency=currency, through=account.observed_at))
+        if self.research_adjustments is not None:
+            adjustments += tuple(self.research_adjustments(
+                account.account_id, owner, currency=currency, through=account.observed_at))
+        equity = self.store.cash(account.account_id, owner, reserve=False) + sum((
+            quantity * marks[symbol]
+            for symbol, quantity in self.store.holdings(account.account_id, owner).items()
+            if symbol in marks), ZERO)
+        return economic_nav(equity, adjustments)
 
     def configure(self, account_id, limits, multipliers, *, event_writer=None, event_id=None):
         """Admit controls under the account lock, outside any caller write transaction."""
@@ -542,13 +575,7 @@ class PortfolioRisk:
 
         for owner, usage in margin_usage.items():
             policy = margin_policies[owner]
-            from .equity_financing import EconomicCharges
-            charges = EconomicCharges(self.store).adjustments(
-                account_id, owner, currency=currency, through=account.observed_at)
-            usage['nav'] = self.store.cash(account_id, owner, reserve=False) + sum((
-                quantity * positions[symbol].mark_price
-                for symbol, quantity in holdings[owner].items() if symbol in positions), ZERO) + sum((
-                    charge.amount for charge in charges), ZERO)
+            usage['nav'] = self.owner_economic_nav(account, owner, currency)
             for symbol, quantity in holdings[owner].items():
                 if symbol not in positions:
                     continue
@@ -797,9 +824,11 @@ class PortfolioRisk:
                     return 'PORTFOLIO_MINIMUM_MARGIN_EQUITY'
                 if max(usage['initial'], usage['maintenance']) + usage['reserve'] > usage['nav']:
                     return 'PORTFOLIO_INSTANCE_EQUITY_LIMIT'
+            for name, ceiling in policy.exposure_limits(usage['nav']):
+                actual = usage['gross' if name == 'GROSS' else 'effective']
+                if ceiling is not None and actual > ceiling:
+                    return 'PORTFOLIO_INSTANCE_' + name + '_LIMIT'
             for name, ceiling, actual in (
-                    ('INSTANCE_GROSS', policy.max_gross_exposure, usage['gross']),
-                    ('INSTANCE_EFFECTIVE_GROSS', policy.max_effective_gross_exposure, usage['effective']),
                     ('INSTANCE_INITIAL_MARGIN', policy.max_initial_margin, usage['initial']),
                     ('INSTANCE_MAINTENANCE_MARGIN', policy.max_maintenance_margin, usage['maintenance']),
                     ('INSTANCE_BUYING_POWER', policy.max_buying_power, usage['buying_power'])):
