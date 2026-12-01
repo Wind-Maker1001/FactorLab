@@ -43,7 +43,7 @@ Candidate PR jobs must use `actions/cache/restore` only. Main-scoped writes must
 
 `tools/ci/benchmark_environment.py` compares pip and uv with independent initially empty caches. Each cold/hot measurement creates a fresh pip-seeded venv, installs requirements, runs `pip check`, records installed distributions and disk usage, and deletes the venv. Hot measurements reuse only the installer's populated download cache. Preparation time includes venv creation, dependency installation and compatibility checking; tests are timed separately. Download-cache restoration and installer bootstrap are reported separately, not hidden inside install timings. In corrected hosted run `46709137410`, the uv bootstrap step takes seven seconds on each Windows runner and three seconds on each Linux runner (GitHub step timestamp resolution). Adding that one-time cost to the initial same-environment cold uv measurements still reduces preparation relative to cold pip by 55.5–73.0% across the four combinations; these figures exclude checkout and interpreter setup, which both installer paths require.
 
-The hosted benchmark matrix covers Windows/Linux with Python 3.13/3.14. Raw records and actual module-test JUnit/logs are uploaded together per runner. Performance results and build/cache experiments will be added after those executions finish.
+The hosted benchmark matrix covers Windows/Linux with Python 3.13/3.14. Raw records and actual module-test JUnit/logs are uploaded together per runner. Completed measurements below retain failed test outcomes as failures, independently of successful installation timings.
 
 ## Initial hosted installer measurements
 
@@ -84,6 +84,36 @@ Linux archive costs reject wholesale uv cache restoration: Current's archive is 
 
 Both Linux distribution installations pass all-module import, CLI/demo and publication/archive-attack validation. Standard/controlled build times are 6.12/4.06 seconds, with the same execution-order qualification as the Windows experiment.
 
+## Completed corrected four-platform matrix
+
+Run [46709137410](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46709137410), seconds:
+
+| Runner / Python | Environment | pip cold | pip hot | uv cold | uv hot |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Windows / 3.13 | Full | 64.42 | 53.01 | 18.19 | 6.31 |
+| Windows / 3.13 | Fast | 36.66 | 32.17 | 7.70 | 4.19 |
+| Windows / 3.13 | Current | 61.27 | 50.77 | 17.17 | 6.81 |
+| Windows / 3.13 | Locking | 25.56 | 23.21 | 5.94 | 4.07 |
+| Windows / 3.13 | Package | 5.84 | 5.28 | 3.78 | 3.39 |
+| Windows / 3.14 | Full | 59.56 | 45.75 | 15.97 | 5.99 |
+| Windows / 3.14 | Fast | 30.62 | 26.50 | 6.64 | 3.94 |
+| Windows / 3.14 | Current | 51.96 | 42.15 | 15.67 | 5.62 |
+| Windows / 3.14 | Locking | 20.77 | 19.13 | 5.13 | 3.58 |
+| Windows / 3.14 | Package | 4.96 | 4.66 | 3.45 | 3.13 |
+| Linux / 3.14 | Full | 58.34 | 48.63 | 13.48 | 3.99 |
+| Linux / 3.14 | Fast | 39.26 | 33.56 | 9.46 | 3.26 |
+| Linux / 3.14 | Current | 54.71 | 46.14 | 13.27 | 3.71 |
+| Linux / 3.14 | Locking | 22.70 | 21.59 | 4.36 | 3.23 |
+| Linux / 3.14 | Package | 4.97 | 4.74 | 3.30 | 3.17 |
+
+Linux 3.13 is tabulated above. All installs and `pip check` executions pass. All four combinations pass representative Current (595 Windows / 596 Linux tests), Locking (18 tests; six native Windows cases skipped only on Linux), runtime suites and both isolated distribution validations. Linux Fast passes 1,154 collected tests with the same six native skips. Windows Fast has one failure under both installers: `test_relative_import_paths_use_repository_root_from_another_cwd` calls `os.path.relpath` between the runner's `C:` temporary directory and `D:` checkout. It is not a missing dependency. The benchmark now places pytest temporary files on the checkout filesystem; a focused hosted follow-up reruns Fast and the final Current definition without repeating expensive cache archives. The run as a whole is therefore not reported as passing.
+
+Counting each runner's measured uv bootstrap, corrected Full cold preparation improves by 60.8–71.8% against pip cold. Every measured uv hot preparation is below seven seconds before archive restoration; cold uv plus bootstrap remains below 26 seconds. This meets the environment-preparation targets without restoring the large cache. Current timings here precede its added setuptools dependency; the focused follow-up measures the final definition.
+
+Across all four runners, every uv profile's hot preparation plus local archive restoration exceeds its cold preparation. Current uv archives range from 432–1,889 MB and restore in 23.40–36.18 seconds; its cold preparation is only 10.76–17.17 seconds. Windows Package restoration saves no time even for its small archive. These measurements reject wholesale cache restoration, not the possibility of a future targeted cache with measured positive end-to-end return.
+
+Controlled versus isolated build times are 11.23/15.52 seconds on Windows 3.13, 11.48/13.52 on Windows 3.14 and 5.14/7.03 on Linux 3.14. Both resulting distribution kinds pass independent installed validation on all runners. Build-order/cache qualifications still apply. Additional raw records are `ci05-*-corrected.json`; Linux 3.13 retains `corrected-linux-py313.json`.
+
 ## Corrected Windows measurements and cache decision
 
 Windows Python 3.13, fresh environments; all installations, dependency checks and the Locking module tests pass:
@@ -120,7 +150,7 @@ The final minimal Current environment successfully collects the entire existing 
 
 ## Validation status
 
-The environment helper's dependency selection/cache invalidation tests pass locally on Python 3.13. Fresh isolated `runtime-binance`, `runtime-alpaca`, `runtime-cloud` and `runtime-dr` installations all pass `pip check` and their selected real execution/lifecycle/recovery modules: respectively 60, 101, 43 and 23 tests, with zero failures, errors or skips. Results are recorded in `runtime-validation-windows-py313.json`. Hosted installation, module-test, package-smoke and comparative performance measurements are in progress.
+The environment helper's dependency selection/cache invalidation tests pass locally on Python 3.13. Fresh isolated `runtime-binance`, `runtime-alpaca`, `runtime-cloud` and `runtime-dr` installations all pass `pip check` and their selected real execution/lifecycle/recovery modules: respectively 60, 101, 43 and 23 tests, with zero failures, errors or skips. Results are recorded in `runtime-validation-windows-py313.json`. The corrected four-platform hosted matrix is complete, with Windows Fast's cross-drive temporary-path failure recorded above. Focused run [46717028443](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46717028443) validates the corrected benchmark temporary-directory setup and final Current profile.
 
 A local Fast subprocess/security recheck with pip seeded passes 464 tests. The remaining configuration test also passes with same-drive temporary storage. Its initial local failure was caused by the checkout being on `D:` while pytest temporary files were on `T:` (`os.path.relpath` rejects cross-drive paths), not by a missing dependency. Existing execution tools still invoke `python -m pip freeze`, so uv must be used as the installer in a pip-equipped interpreter, not as an unseeded replacement venv.
 
