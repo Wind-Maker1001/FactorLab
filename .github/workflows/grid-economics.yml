@@ -1,5 +1,5 @@
 name: Grid CPU economic parity
-on:
+'on':
   workflow_call:
     inputs:
       trusted_base:
@@ -11,13 +11,16 @@ on:
       risk_sha256:
         type: string
         required: true
-  workflow_dispatch:
+      fail_fast:
+        type: boolean
+        default: false
+  workflow_dispatch: null
 permissions:
   contents: read
 jobs:
   parity:
     strategy:
-      fail-fast: false
+      fail-fast: ${{ inputs.fail_fast }}
       matrix:
         os:
         - windows-latest

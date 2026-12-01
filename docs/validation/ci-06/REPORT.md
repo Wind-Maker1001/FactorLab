@@ -48,6 +48,8 @@ The repository runner API reported zero self-hosted runners. Hosted account conc
 
 ## Validation and integration status
 
+The unified family-dispatch refactor passed **144 workflow-plan, risk, shard and specialty contract tests**, followed by Actionlint 1.7.12 for all workflows. Subsequent task-inventory additions passed a separate **16-test** workflow-plan run. The following dispatch/identity run passed **47 tests** and failed one workflow-location assertion that still looked for moved jobs in the parent workflow. That contract now checks both parent-to-reusable input wiring and pre-execution verification inside the reusable workflow; the focused rerun passed **18 tests**, including manual-dispatch rejection before plan modification. These overlapping runs are not additive.
+
 The workflow/selection/measurement/shard-contract test run passed **152 tests**. A separate identity/trusted-shard run passed **147 tests**, with **2 skipped** because those trusted execution cases require Python 3.13/3.14 and the local interpreter is 3.12.7. These counts overlap and must not be added together. Actionlint 1.7.12 passed for all remaining workflow files, including reusable inputs and expressions; external shellcheck/pyflakes integrations were disabled.
 
 The timing analyzer consumes exported REST run/job/step records plus the run timing endpoint, records incomplete intervals, and reports nearest-rank P50/P95 with sample counts. Same-candidate samples identify their comparison arm explicitly; cache and dependency-install costs remain visible. Job runner queue is measured from job creation to actual job start, separately from workflow dispatch delay. Mailbox parity only compares same-run artifacts and no longer performs checkout, Python setup or identity reconstruction; its producing jobs verify candidate identity.
@@ -58,13 +60,15 @@ Both `ci-control-review` and `ci-merge-publisher` environments admit only the `m
 
 `factorlab-pr.yml` now accepts an explicit `measurement_only` manual-dispatch input, default false. Only manual dispatch with that input skips the approval and publisher jobs; test execution, identity verification, dependency checks and receipt generation remain unchanged. PR-target events cannot disable publication through this input. Measurement produces no trusted merge status and receives no App credentials. The obsolete `ci/fast-pr-full-validation` push bootstrap was removed. This permits live feature-branch validation without expanding protected environment policies; a branch smoke run is not itself a paired same-candidate A/B result.
 
-PR test matrices now use fail-fast: a definitive matrix failure cancels remaining siblings, while required matrix/coverage failure still prevents a trusted success. Full periodic validation retains non-fail-fast diagnostics. Cross-family early status publication remains outstanding.
+Required PR families now run through one fail-fast reusable-workflow matrix. The sealed workflow plan lists each selected family explicitly, including control review when required. The sole publisher independently reconstructs that list from the risk outputs and rejects omitted, malformed or inconsistent tasks, failed/cancelled execution, and unexpected skipping. Empty documentation plans require skipped execution. Superseded whole runs do not publish a late status. Full periodic validation retains non-fail-fast diagnostics. Hosted cross-family cancellation behavior remains to be measured; local workflow syntax and contract tests alone do not establish its latency.
 
 TODO(CI-02): Consume merged precise selection matrices and capability reasons; retire transitional path filters.
 
 TODO(CI-03): Integrate measured worker/shard recommendations with the existing trusted inventory and exact-coverage verifier; remove fixed PR matrix expansion only together with its matching verifier contract.
 
-TODO(CI-04): Integrate slow-test and specialty trigger conclusions, preserving independently valuable native/systemd/dependency-profile coverage.
+CI-04's classification retains related financial, conservation, checkpoint/migration and short-sequence Paper/native parity contracts on ordinary PRs. Historical duration alone is not an exclusion rule: native cold compilation can dominate first-call timings. The three continuous-history capacity parameters in `tests/research/test_grid_batch_dynamic.py` remain selected through CI-02's dependency closure when their production consumers change. No separate slow-test exclusion table or CI-04 capability is introduced.
+
+TODO(CI-04): Integrate the final production optimization commit and repeated original-scale measurements when available, preserving independently valuable native/systemd/dependency-profile coverage.
 
 TODO(CI-05): Connect minimal dependency profiles and cache identities in both trusted cache producers and PR restore-only consumers.
 
@@ -72,8 +76,8 @@ TODO(CI-06): Complete same-candidate, comparable-environment A/B executions and 
 
 PR and Full shard aggregation now perform one pattern download per aggregation instead of six/eight separately enumerated downloads, retaining the exact artifact-manifest and coverage checks. Aggregation does not allocate a runner after its required shard matrix has already failed or been cancelled; the existing final gate still rejects missing required coverage.
 
-The initial PR run `46708840295` failed during immutable event-merge construction against base `5f68108f82427b2585023f9826f2a57a6cdff477`; this is recorded as a real failure, not an optimization sample. The merged platform-execution change must be integrated before a comparable candidate run.
+The initial PR run `46708840295` failed during immutable event-merge construction against base `5f68108f82427b2585023f9826f2a57a6cdff477`; this is recorded as a real failure, not an optimization sample. Main's platform-execution change was subsequently merged, retaining Windows/Ubuntu targeted execution and conditional selection.
 
-TODO(CI-06): Integrate early decisive failure publication and cancellation without introducing another publisher; finish non-authoritative same-candidate measurement and remaining aggregation overhead against the final execution matrix.
+TODO(CI-06): Measure decisive failure propagation and cross-family cancellation through the unified matrix; finish non-authoritative same-candidate measurement and remaining aggregation overhead against the final execution matrix. The pre-refactor manual measurement run [46710643434](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46710643434) remained queued at inspection and supplies no completed latency or reduction result.
 
 CI control approval remains restricted to changes classified as CI control risk. The ordinary business path does not use that environment. Any eventual protection or environment-setting change must retain the existing App-bound required status and be recorded here with its actual outcome.

@@ -306,72 +306,64 @@ def test_cross_module_consumers_force_conservative_extension(tmp_path):
 
 
 def test_merge_gate_rejects_failures_and_missing_extensions(monkeypatch):
+    import copy
     import json
     from pathlib import Path
+    from unittest.mock import MagicMock
     import yaml
-
+    from tools.ci.workflow_plan import build
     workflow = yaml.load((Path(__file__).resolve().parents[2] /
         '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     script = next(step['run'] for step in workflow['jobs']['merge-gate']['steps']
                   if step.get('shell') == 'python {0}')
-    from unittest.mock import MagicMock
-    import urllib.request
     response = MagicMock()
-    monkeypatch.setattr(urllib.request, 'urlopen', response)
+    monkeypatch.setattr('urllib.request.urlopen', response)
     for name, value in dict(GITHUB_API_URL='https://api.github.com',
         GITHUB_SERVER_URL='https://github.com', GITHUB_REPOSITORY='owner/repo',
         GITHUB_RUN_ID='123', STATUS_SHA='a' * 40, GH_TOKEN='test').items():
         monkeypatch.setenv(name, value)
-    results = {name: {'result': 'success'} for name in (
-        'risk', 'fast', 'targeted', 'control-review', 'current', 'current-coverage', 'locking', 'package',
-        'cloud', 'recovery', 'grid')}
-    results['risk']['outputs'] = dict.fromkeys(
-        ('current', 'locking', 'package', 'review', 'fast', 'targeted', 'cloud', 'recovery', 'grid'), 'true')
+    document = build(dict(schema='FACTORLAB_PR_RISK_V2', current=True, locking=True,
+        package=True, review=True, files=['src/factorlab/strategies/grid.py',
+        'src/factorlab/integrations/alpaca/storage.py'], affected=[],
+        targeted_tests=['tests/test_example.py']))
+    outputs = {key: str(value).lower() for key, value in document.items() if type(value) is bool}
+    outputs['tasks'] = json.dumps(document['tasks'])
+    results = dict(risk=dict(result='success', outputs=outputs), validation=dict(result='success'))
+    def publish(data, fails):
+        monkeypatch.setenv('RESULTS', json.dumps(data))
+        with pytest.raises(SystemExit) as exc:
+            exec(compile(script, '<merge-gate>', 'exec'), {})
+        assert bool(exc.value.code) is fails
+        assert json.loads(response.call_args.args[0].data)['state'] == ('failure' if fails else 'success')
+    publish(results, False)
     for job in results:
         for status in ('failure', 'skipped', 'cancelled'):
-            attack = json.loads(json.dumps(results))
+            attack = copy.deepcopy(results)
             attack[job]['result'] = status
-            monkeypatch.setenv('RESULTS', json.dumps(attack))
-            with pytest.raises(SystemExit) as exc:
-                exec(compile(script, '<merge-gate>', 'exec'), {})
-            assert exc.value.code
-            assert json.loads(response.call_args.args[0].data)['state'] == 'failure'
-    assert 'targeted' in workflow['jobs']['merge-gate']['needs']
-    for job in ('fast', 'targeted', 'current', 'current-coverage'):
-        attack = {key: value for key, value in results.items() if key != job}
-        monkeypatch.setenv('RESULTS', json.dumps(attack))
-        with pytest.raises(SystemExit) as exc:
-            exec(compile(script, '<merge-gate>', 'exec'), {})
-        assert exc.value.code
-    for invalid in ({}, dict(current='false', locking='false', package='false', review='unknown')):
-        attack = dict(results, risk=dict(result='success', outputs=invalid))
-        monkeypatch.setenv('RESULTS', json.dumps(attack))
-        with pytest.raises(SystemExit) as exc:
-            exec(compile(script, '<merge-gate>', 'exec'), {})
-        assert exc.value.code
-    for low_risk in (False, True):
-        passing = json.loads(json.dumps(results))
-        if low_risk:
-            passing['risk']['outputs'].update(dict.fromkeys(
-                ('current', 'locking', 'package', 'review', 'cloud', 'recovery', 'grid'), 'false'))
-            for job in ('control-review', 'current', 'current-coverage', 'locking', 'package',
-                        'cloud', 'recovery', 'grid'):
-                passing[job]['result'] = 'skipped'
-        monkeypatch.setenv('RESULTS', json.dumps(passing))
-        with pytest.raises(SystemExit) as exc:
-            exec(compile(script, '<merge-gate>', 'exec'), {})
-        assert not exc.value.code
-        assert json.loads(response.call_args.args[0].data)['state'] == 'success'
+            publish(attack, True)
+    publish(dict(risk=results['risk']), True)
+    for removed in document['tasks']:
+        attack = copy.deepcopy(results)
+        attack['risk']['outputs']['tasks'] = json.dumps([task for task in document['tasks'] if task != removed])
+        publish(attack, True)
+    for invalid in ('null', '{}', '[]', '["unknown"]', 'malformed'):
+        attack = copy.deepcopy(results)
+        attack['risk']['outputs']['tasks'] = invalid
+        publish(attack, True)
+    for flag in outputs:
+        attack = copy.deepcopy(results)
+        del attack['risk']['outputs'][flag]
+        publish(attack, True)
 
 
 def test_targeted_consumes_trusted_plan_and_runner():
     from pathlib import Path
     import yaml
     workflow = yaml.load((Path(__file__).resolve().parents[2] /
-        '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
+        '.github/workflows/pr-validation-task.yml').read_text(), Loader=yaml.BaseLoader)
     job = workflow['jobs']['targeted']
-    assert job['needs'] == 'risk'
-    assert job['if'] == "needs.risk.outputs.targeted == 'true'"
+    assert 'needs' not in job
+    assert job['if'] == "${{ inputs.task == 'targeted' }}"
     assert job['strategy'] == {
         'fail-fast': 'true', 'matrix': {'os': ['windows-latest', 'ubuntu-latest']}}
     assert job['runs-on'] == '${{ matrix.os }}'
@@ -384,13 +376,12 @@ def test_targeted_consumes_trusted_plan_and_runner():
     artifacts = [step['with']['name'] for step in job['steps']
                  if step.get('uses', '').startswith('actions/upload-artifact@')]
     assert artifacts == ['targeted-pr-receipts-${{ matrix.os }}']
-    assert 'targeted' in workflow['jobs']['merge-gate']['needs']
     assert any(step.get('with', {}).get('name') == 'pr-risk' and
                step.get('uses', '').startswith('actions/download-artifact@') for step in job['steps'])
     targeted_step = next(step for step in job['steps'] if '--suite targeted' in step.get('run', ''))
     assert targeted_step['env'] == {
-        'VALIDATION_SUBJECT': '${{ needs.risk.outputs.subject }}',
-        'RISK_SHA256': '${{ needs.risk.outputs.risk_sha256 }}'}
+        'VALIDATION_SUBJECT': '${{ inputs.subject }}',
+        'RISK_SHA256': '${{ inputs.risk_sha256 }}'}
     targeted = targeted_step['run']
     assert '--suite targeted --output local-ci/pr' in targeted
     assert 'python -I ../trusted/tools/ci/integration_checks.py' in targeted
@@ -427,22 +418,22 @@ def test_pr_shards_and_coverage_use_one_trusted_subject():
     from pathlib import Path
     import yaml
     workflow = yaml.load((Path(__file__).resolve().parents[2] /
-        '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
+        '.github/workflows/pr-validation-task.yml').read_text(), Loader=yaml.BaseLoader)
     jobs = workflow['jobs']
     current = jobs['current']
     assert current['strategy'] == dict(**{'fail-fast': 'true'},
                                       matrix=dict(python=['3.13', '3.14'],
-                                                  shard='${{ fromJSON(needs.risk.outputs.shards) }}'))
-    assert current['if'] == "needs.risk.outputs.current == 'true'"
+                                                  shard='${{ fromJSON(inputs.shards) }}'))
+    assert current['if'] == "${{ inputs.task == 'current' }}"
     assert any('--suite current --shard ${{ matrix.shard }}' in step.get('run', '')
                for step in current['steps'])
     for name in ('fast', 'current', 'locking', 'package'):
         checkout = jobs[name]['steps'][0]
-        assert checkout['with']['ref'] == '${{ github.event.pull_request.base.sha || github.sha }}'
+        assert checkout['with']['ref'] == '${{ inputs.trusted_base }}'
         assert checkout['with']['path'] == 'candidate'
         reconstruction = next(step for step in jobs[name]['steps']
                               if 'pr_merge_ref.py' in step.get('run', ''))
-        assert reconstruction['env']['VALIDATION_SUBJECT'] == '${{ needs.risk.outputs.subject }}'
+        assert reconstruction['env']['VALIDATION_SUBJECT'] == '${{ inputs.subject }}'
         assert '--expected-subject "$VALIDATION_SUBJECT"' in reconstruction['run']
         assert checkout['with']['persist-credentials'] == 'false'
     artifact = current['steps'][-1]['with']
@@ -450,11 +441,11 @@ def test_pr_shards_and_coverage_use_one_trusted_subject():
     assert 'local-ci/extended/*/execution.json' in artifact['path']
     assert 'local-ci/extended/*/dependencies.txt' in artifact['path']
     coverage = jobs['current-coverage']
-    assert coverage['needs'] == ['risk', 'current']
+    assert coverage['needs'] == 'current'
     assert "needs.current.result == 'success'" in coverage['if']
-    assert "needs.risk.outputs.current == 'true'" in coverage['if']
+    assert "inputs.task == 'current'" in coverage['if']
     assert aggregate_download_count(coverage) == 1
-    assert coverage['steps'][0]['with']['ref'] == '${{ github.event.pull_request.base.sha || github.sha }}'
+    assert coverage['steps'][0]['with']['ref'] == '${{ inputs.trusted_base }}'
     assert any('test "$RESULT" = success' in step.get('run', '') for step in coverage['steps'])
     aggregate = next(step['run'] for step in coverage['steps'] if '--pr-shards' in step.get('run', ''))
     assert 'for version in 3.13 3.14' in aggregate
@@ -462,13 +453,16 @@ def test_pr_shards_and_coverage_use_one_trusted_subject():
     assert '--shard-count "$SHARD_COUNT"' in aggregate
     for flag in ('subject-sha', 'pr-head-sha', 'trusted-base-sha', 'event-sha', 'run-id', 'run-attempt'):
         assert '--' + flag in aggregate
-    gate = jobs['merge-gate']
-    assert 'current-coverage' in gate['needs'] and 'always()' in gate['if']
+    main = yaml.load((Path(__file__).resolve().parents[2] /
+        '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
+    gate = main['jobs']['merge-gate']
+    assert gate['needs'] == ['risk', 'validation'] and '!cancelled()' in gate['if']
     assert "github.event_name == 'workflow_dispatch' && inputs.measurement_only" in gate['if']
     assert gate['environment'] == 'ci-merge-publisher'
     assert any('test "$APP_ID" = 5670895' in step.get('run', '') for step in gate['steps'])
     assert jobs['control-review']['environment'] == 'ci-control-review'
-    assert 'pull_request_target' in workflow['on']
+    assert 'pull_request_target' in main['on']
+    assert main['jobs']['validation']['strategy']['fail-fast'] == 'true'
     for job in jobs.values():
         assert 'continue-on-error' not in job
         assert all('continue-on-error' not in step for step in job.get('steps', []))

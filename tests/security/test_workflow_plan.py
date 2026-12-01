@@ -28,6 +28,32 @@ def test_inert_docs_skip_both_test_jobs_but_consumed_docs_do_not():
     assert result['fast'] and result['targeted']
 
 
+def test_measurement_excludes_only_control_approval():
+    source = plan(['pyproject.toml'], current=True, package=True, review=True)
+    ordinary = build(source)
+    measurement = build(source, measurement_only=True)
+    assert 'review' in ordinary['tasks']
+    assert measurement['tasks'] == [task for task in ordinary['tasks'] if task != 'review']
+    assert measurement['review'] and measurement['execution']
+    empty = build(plan(['README.md']))
+    assert empty['tasks'] == [] and not empty['execution']
+
+
+def test_measurement_cli_rejects_non_dispatch_before_modifying_plan(monkeypatch, tmp_path):
+    from tools.ci.workflow_plan import main
+    source = tmp_path / 'risk.json'
+    content = json.dumps(plan(['README.md']))
+    source.write_text(content)
+    output = tmp_path / 'output'
+    monkeypatch.setenv('GITHUB_EVENT_NAME', 'pull_request_target')
+    monkeypatch.setattr('sys.argv', ['workflow_plan', '--risk-plan', str(source),
+                                   '--github-output', str(output), '--measurement-only', 'true'])
+    with pytest.raises(ValueError, match='manual dispatch'):
+        main()
+    assert source.read_text() == content
+    assert not output.exists()
+
+
 def test_empty_targeted_does_not_start_runner_for_receipt():
     result = build(plan(['src/factorlab/forward/state.py'], current=True, locking=True))
     assert result['fast'] and result['current'] and result['locking']
@@ -61,6 +87,8 @@ def test_full_inventory_with_empty_targets_is_not_empty_selection():
     source['selection'] = dict(scope='full', targets=[], matrix=[dict(targets=[])], capabilities=[])
     result = build(source)
     assert result['fast'] and result['current'] and result['package']
+    assert result['tasks'] == ['fast', 'current', 'package']
+    assert result['execution']
 
 
 def test_empty_selection_cannot_hide_requirements():
@@ -96,24 +124,30 @@ def test_measurement_cannot_disable_pr_publisher(event, measurement, publishes):
     workflow = yaml.load((ROOT / '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     assert set(workflow['on']) == {'pull_request_target', 'workflow_dispatch'}
     assert workflow['on']['workflow_dispatch']['inputs']['measurement_only']['default'] == 'false'
-    for job in ('merge-gate', 'control-review'):
-        expression = workflow['jobs'][job]['if'].removeprefix('${{ ').removesuffix(' }}')
-        expression = expression.replace('always()', 'True')
-        expression = expression.replace('needs.risk.outputs.review', repr('true'))
-        expression = expression.replace('github.event_name', repr(event))
-        expression = expression.replace('inputs.measurement_only', repr(measurement))
-        expression = expression.replace('&&', 'and').replace('!(', 'not (')
-        assert eval(expression, {'__builtins__': {}}) is publishes
-    assert not any('secrets:' in str(workflow['jobs'][name])
-                   for name in ('cloud', 'recovery', 'grid'))
+    expression = workflow['jobs']['merge-gate']['if'].removeprefix('${{ ').removesuffix(' }}')
+    expression = expression.replace('!cancelled()', 'True')
+    expression = expression.replace('github.event_name', repr(event))
+    expression = expression.replace('inputs.measurement_only', repr(measurement))
+    expression = expression.replace('&&', 'and').replace('!(', 'not (')
+    assert eval(expression, {'__builtins__': {}}) is publishes
 
 
 def test_optional_jobs_and_specialties_are_part_of_single_publisher(monkeypatch):
     workflow = yaml.load((ROOT / '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     jobs = workflow['jobs']
-    for key in ('fast', 'targeted', 'cloud', 'recovery', 'grid'):
-        assert jobs[key]['if'] == f"needs.risk.outputs.{key} == 'true'"
-    assert {'cloud', 'recovery', 'grid'} <= set(jobs['merge-gate']['needs'])
+    assert set(jobs) == {'risk', 'validation', 'merge-gate'}
+    assert jobs['validation']['strategy']['fail-fast'] == 'true'
+    assert jobs['validation']['strategy']['matrix']['task'] == '${{ fromJSON(needs.risk.outputs.tasks) }}'
+    assert jobs['merge-gate']['needs'] == ['risk', 'validation']
+    tasks = yaml.load((ROOT / '.github/workflows/pr-validation-task.yml').read_text(), Loader=yaml.BaseLoader)
+    for key in ('fast', 'targeted', 'current', 'locking', 'package', 'recovery', 'grid'):
+        assert tasks['jobs'][key]['if'] == "${{ inputs.task == '" + key + "' }}"
+    assert tasks['jobs']['control-review']['if'] == "${{ inputs.task == 'review' }}"
+    assert tasks['jobs']['control-review']['environment'] == 'ci-control-review'
+    for key in ('cloud', 'recovery', 'grid'):
+        assert 'secrets' not in tasks['jobs'][key]
+    for capability in ('software', 'systemd', 'lightweight', 'resources', 'recovery'):
+        assert tasks['jobs']['cloud']['with'][capability] == "${{ inputs.task == 'cloud-" + capability + "' }}"
     steps = jobs['risk']['steps']
     assert next(i for i, s in enumerate(steps) if s.get('id') == 'schedule') < next(
         i for i, s in enumerate(steps) if s.get('id') == 'seal')
@@ -124,8 +158,9 @@ def test_optional_jobs_and_specialties_are_part_of_single_publisher(monkeypatch)
                            GITHUB_REPOSITORY='owner/repo', GITHUB_RUN_ID='1', STATUS_SHA='a' * 40,
                            GH_TOKEN='test').items():
         monkeypatch.setenv(key, value)
-    outputs = dict.fromkeys(('fast', 'targeted', 'cloud', 'recovery', 'grid',
-                             'current', 'locking', 'package', 'review'), 'false')
+    document = build(plan(['README.md']))
+    outputs = {key: str(value).lower() for key, value in document.items() if type(value) is bool}
+    outputs['tasks'] = json.dumps(document['tasks'])
     results = {name: dict(result='skipped') for name in jobs['merge-gate']['needs']}
     results['risk'] = dict(result='success', outputs=outputs)
     monkeypatch.setenv('RESULTS', json.dumps(results))

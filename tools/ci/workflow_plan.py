@@ -2,6 +2,7 @@
 import argparse
 import fnmatch
 import json
+import os
 from pathlib import Path, PurePosixPath
 
 
@@ -63,7 +64,7 @@ def inert_document(path):
              PurePosixPath(path).suffix in {'.md', '.rst', '.txt', '.json', '.csv', '.xml'}))
 
 
-def build(plan):
+def build(plan, *, measurement_only=False):
     if plan['schema'] != 'FACTORLAB_PR_RISK_V2':
         raise ValueError('unsupported impact plan schema')
     for key in ('current', 'locking', 'package', 'review'):
@@ -107,6 +108,12 @@ def build(plan):
     if selection is not None and selection['scope'] == 'none' and any(
             result[key] for key in ('current', 'locking', 'package', 'review')):
         raise ValueError('empty selection contradicts mandatory extensions')
+    result['tasks'] = [key for key in ('fast', 'targeted', 'current', 'locking', 'package',
+                                      'review', 'recovery', 'grid')
+                       if result[key] and not (key == 'review' and measurement_only)]
+    result['tasks'] += ['cloud-' + key for key in ('software', 'systemd', 'lightweight', 'resources', 'recovery')
+                        if result['cloud_' + key]]
+    result['execution'] = bool(result['tasks'])
     return result
 
 
@@ -114,14 +121,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--risk-plan', type=Path, required=True)
     parser.add_argument('--github-output', type=Path, required=True)
+    parser.add_argument('--measurement-only', choices=('true', 'false'), default='false')
     args = parser.parse_args()
+    measurement = args.measurement_only == 'true'
+    if measurement and os.environ['GITHUB_EVENT_NAME'] != 'workflow_dispatch':
+        raise ValueError('measurement requires manual dispatch')
     plan = json.loads(args.risk_plan.read_text(encoding='utf-8'))
-    plan['workflow'] = build(plan)
+    plan['workflow'] = build(plan, measurement_only=measurement)
     args.risk_plan.write_text(json.dumps(plan, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     with args.github_output.open('a', encoding='utf-8') as stream:
         for key, value in plan['workflow'].items():
             if type(value) is bool:
                 stream.write(f'{key}={str(value).lower()}\n')
+            elif key == 'tasks':
+                stream.write('tasks=' + json.dumps(value, separators=(',', ':')) + '\n')
 
 
 if __name__ == '__main__':
