@@ -766,6 +766,50 @@ def test_rejection_records_residual_without_reallocation(setup):
     assert set(result.reasons.values()) == {'ORDER_REJECTED_RESIDUAL'}
     assert len(broker.posts) == 2 and broker.cash == 100
 
+    from factorlab.research.execution_rejections import plan_rejections, summarize_rejections
+    evidence = plan_rejections(store, identity)
+    assert len(evidence) == 2
+    assert {row['source'] for row in evidence} == {'test broker'}
+    assert {row['current_status'] for row in evidence} == {'REJECTED'}
+    assert {row['symbol'] for row in evidence} == {'AAPL', 'QQQ'}
+    summary = summarize_rejections(evidence + evidence,
+                                  {row['child_id']: D(10) for row in evidence})
+    assert summary['test broker']['child_count'] == 2
+    assert summary['test broker']['unfilled_mid_notional'] == sum(
+        (intent.quantity * D(10) for intent in broker.posts), D(0))
+    assert len(store.confirmations(identity)) == 2
+    from factorlab.research.execution_rejections import recover_rejections
+    database = store.db.execute('PRAGMA database_list').fetchone()[2]
+    assert recover_rejections(database, 'paper') == evidence
+    assert recover_rejections(database, 'other-account') == ()
+    other = create(executor, {'BA': D('.1')}, rebalance_id='another-signal')
+    assert store.confirmations(other) == ()
+
+
+def test_partial_cancellation_is_not_rejection_after_restart(setup):
+    from factorlab.research.execution_rejections import plan_rejections, rejection_receipt
+
+    broker, store, executor = setup
+    broker.mode = 'partial'
+    identity = create(executor, {'AAPL': D('.5')})
+    run(executor, identity)
+    intent = broker.posts[0]
+    broker.confirm(intent.client_order_id, intent.quantity / 2, S.CANCELED)
+    run(executor, identity)
+    run(executor, identity)
+    evidence = plan_rejections(store, identity)
+    assert evidence == ()
+    database = store.db.execute('PRAGMA database_list').fetchone()[2]
+    reopened = PortfolioStore(database)
+    try:
+        assert plan_rejections(reopened, identity) == evidence
+        receipt = rejection_receipt(reopened, identity, {'AAPL': 'ORDER_REJECTED_RESIDUAL'})
+        assert receipt['rejection_sources'] == {}
+        assert receipt['residual_reasons'] == {'AAPL': 'ORDER_REJECTED_RESIDUAL'}
+        assert receipt['rejection_events'] == evidence
+    finally:
+        reopened.close()
+
 
 def test_stale_and_cross_symbol_quotes(setup):
     broker, store, executor = setup
