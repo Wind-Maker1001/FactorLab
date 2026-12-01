@@ -46,7 +46,7 @@ jobs:
       risk_sha256: ''
   release-gate:
     name: Full release gate
-    needs: [package, incremental, current-coverage, lock-acceptance-v2, cloud, recovery, grid]
+    needs: [package, incremental, current-coverage, current-posix, lock-acceptance-v2, cloud, recovery, grid]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 1
@@ -139,6 +139,50 @@ jobs:
             local-ci/incremental/*/tests.log
             local-ci/incremental/*/selection.json
             local-ci/incremental/*/execution.json
+          if-no-files-found: error
+          retention-days: 7
+
+  current-posix:
+    name: Current POSIX contract Ubuntu Python 3.13
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.13'
+      - name: Install public test dependencies
+        run: python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt
+      - name: Require actual POSIX call-phase evidence
+        shell: python {0}
+        run: |
+          from pathlib import Path
+          import json
+          import platform
+          import sys
+          sys.path.insert(0, str(Path.cwd()))
+          import pytest
+          from tools.ci.platform_contract import current_platform_scope
+          from tools.ci.targeted_validation import TargetedObserver, evidence_passed
+          if platform.system() != 'Linux':
+              raise RuntimeError('POSIX contract requires Linux')
+          targets = sorted({node.split('::')[0] for node in current_platform_scope([])})
+          output = Path('local-ci/current-posix')
+          output.mkdir(parents=True)
+          evidence = output / 'execution.json'
+          if not targets:
+              evidence.write_text(json.dumps(dict(status='NOT_APPLICABLE', targets=[])))
+              raise SystemExit(0)
+          result = pytest.main([*targets, '-q', '--junitxml=' + str(output / 'tests.xml')],
+                               plugins=[TargetedObserver(evidence, targets)])
+          raise SystemExit(0 if evidence_passed(evidence, targets, int(result)) else 1)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: current-posix-ubuntu-3.13
+          path: local-ci/current-posix/
           if-no-files-found: error
           retention-days: 7
 

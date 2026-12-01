@@ -224,7 +224,16 @@ def aggregate(folders, output, python_version, shard_count=SHARDS, spec=None):
         if inventories and any(inventory[k] != inventories[0][k] for k in
                                ('current', 'historical_collected', 'historical_collection_errors')):
             raise ValueError('full collection differs between shards')
-        expected = partition(inventory['current'], weights, shard_count)[index]
+        from .platform_contract import current_platform_scope
+        excluded = set()
+        if spec is not None or 'platform_excluded' in inventory:
+            excluded = current_platform_scope(inventory['current'])
+            if not excluded.issubset(inventory['current']):
+                raise ValueError('current platform contract nodes missing from collection')
+            if inventory.get('platform_excluded') != sorted(excluded):
+                raise ValueError('Windows current platform exclusions differ from trusted contract')
+        expected = [node for node in partition(inventory['current'], weights, shard_count)[index]
+                    if node not in excluded]
         if inventory['module_plan'] != module_plan(inventory['current'], weights):
             raise ValueError('measured/unmeasured module plan differs')
         if spec is not None:
@@ -261,13 +270,14 @@ def aggregate(folders, output, python_version, shard_count=SHARDS, spec=None):
         executions.append(execution)
         root = ET.parse(folder / 'tests.xml').getroot()
         junit.extend([root] if root.tag == 'testsuite' else list(root))
-    if set(combined) != set(inventories[0]['current']):
+    if set(combined) != set(inventories[0]['current']) - excluded:
         raise ValueError('actual shard union differs from complete nonhistorical inventory')
     output.mkdir(parents=True, exist_ok=False)
     ET.ElementTree(junit).write(output / 'tests.xml', encoding='utf-8', xml_declaration=True)
     (output / 'selection.json').write_text(json.dumps(inventories[0], indent=2) + '\n', encoding='utf-8')
     receipt = dict(receipts[0], shard=None, counts=dict(tests=len(combined), passed=len(combined),
-                   failures=0, errors=0, skipped=0), scope='COMPLETE_NONHISTORICAL_SHARDED',
+                   failures=0, errors=0, skipped=0), scope='PLATFORM_APPLICABLE_NONHISTORICAL_SHARDED',
+                   platform_excluded=sorted(excluded),
                    elapsed_seconds=max(r['elapsed_seconds'] for r in receipts),
                    shard_elapsed_seconds=[r['elapsed_seconds'] for r in receipts])
     (output / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
@@ -275,7 +285,8 @@ def aggregate(folders, output, python_version, shard_count=SHARDS, spec=None):
         schema=('FACTORLAB_THREE_SHARD_COVERAGE_V1' if shard_count == 3 else
                 'FACTORLAB_FOUR_SHARD_COVERAGE_V1'), shard_count=shard_count, status='PASS', python=python_version,
         subject_sha=receipt['subject_sha'], count=len(combined),
-        actual_disjoint=True, actual_union_equals_full_inventory=True,
+        actual_disjoint=True, actual_union_equals_full_inventory=not excluded,
+        actual_union_equals_applicable_inventory=True, platform_excluded=sorted(excluded),
         shards=[dict(shard=i, count=len(e['completed']), elapsed_seconds=receipts[i]['elapsed_seconds'])
                 for i, e in enumerate(executions)]), indent=2) + '\n', encoding='utf-8')
     with (output / 'tests.log').open('wb') as log:

@@ -14,18 +14,13 @@ import pytest
 
 
 SCHEMA = 'FACTORLAB_PR_RISK_V2'
-POSIX_NODES = frozenset({
-    'tests/integrations/test_demo_signed_mailbox.py::test_mailbox_creates_private_database_with_public_umask',
-    'tests/integrations/test_demo_signed_mailbox.py::test_reopening_mailbox_preserves_existing_sqlite_locks',
-})
-
-
-def platform_scope(targets):
-    return {node for node in POSIX_NODES if node.split('::')[0] in targets}
-
-
-def platform_exclusions(targets):
-    return platform_scope(targets) if platform.system() == 'Windows' else set()
+_platform_spec = importlib.util.spec_from_file_location(
+    'trusted_platform_contract', Path(__file__).with_name('platform_contract.py'))
+_platform_contract = importlib.util.module_from_spec(_platform_spec)
+_platform_spec.loader.exec_module(_platform_contract)
+POSIX_NODES = _platform_contract.POSIX_NODES
+platform_scope = _platform_contract.platform_scope
+platform_exclusions = _platform_contract.platform_exclusions
 
 
 def validate_plan(repository, plan):
