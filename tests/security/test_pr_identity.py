@@ -195,7 +195,10 @@ def test_workflow_pins_all_candidate_jobs_before_execution():
     assert steps[index - 2]['with']['path'] == 'trusted'
     assert steps[index - 2]['with']['ref'] == '${{ github.event.pull_request.base.sha || github.sha }}'
     assert steps[index - 1]['with'] == dict(name='pr-risk', path='trusted-risk')
-    assert steps[-1]['with']['name'] == 'targeted-pr-receipts'
+    assert steps[-1]['with']['name'] == 'targeted-pr-receipts-${{ matrix.os }}'
+    assert jobs['targeted']['strategy'] == {
+        'fail-fast': False, 'matrix': {'os': ['windows-latest', 'ubuntu-latest']}}
+    assert jobs['targeted']['runs-on'] == '${{ matrix.os }}'
 
 
 def test_issue_and_seal_cli(subject, tmp_path):

@@ -64,9 +64,28 @@ def test_targeted_consumes_trusted_plan_and_runner():
         '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     job = workflow['jobs']['targeted']
     assert job['needs'] == 'risk'
+    assert 'if' not in job
+    assert job['strategy'] == {
+        'fail-fast': 'false', 'matrix': {'os': ['windows-latest', 'ubuntu-latest']}}
+    assert job['runs-on'] == '${{ matrix.os }}'
+    assert job['defaults']['run']['shell'] == 'pwsh'
+    assert '${{ matrix.os }}' in job['name']
+    cache = next(step['with'] for step in job['steps']
+                 if step.get('uses', '').startswith('actions/cache/restore@'))
+    assert cache['path'] == "${{ runner.os == 'Windows' && '~/AppData/Local/pip/Cache' || '~/.cache/pip' }}"
+    assert 'factorlab-pip-${{ runner.os }}-3.13-' in cache['key']
+    artifacts = [step['with']['name'] for step in job['steps']
+                 if step.get('uses', '').startswith('actions/upload-artifact@')]
+    assert artifacts == ['targeted-pr-receipts-${{ matrix.os }}']
+    assert 'targeted' in workflow['jobs']['merge-gate']['needs']
     assert any(step.get('with', {}).get('name') == 'pr-risk' and
                step.get('uses', '').startswith('actions/download-artifact@') for step in job['steps'])
-    targeted = next(step['run'] for step in job['steps'] if '--suite targeted' in step.get('run', ''))
+    targeted_step = next(step for step in job['steps'] if '--suite targeted' in step.get('run', ''))
+    assert targeted_step['env'] == {
+        'VALIDATION_SUBJECT': '${{ needs.risk.outputs.subject }}',
+        'RISK_SHA256': '${{ needs.risk.outputs.risk_sha256 }}'}
+    targeted = targeted_step['run']
+    assert '--suite targeted --output local-ci/pr' in targeted
     assert 'python -I ../trusted/tools/ci/integration_checks.py' in targeted
     assert '--risk-plan ../trusted-risk/risk.json' in targeted
     assert any('execution.json' in step.get('with', {}).get('path', '') for step in job['steps'])

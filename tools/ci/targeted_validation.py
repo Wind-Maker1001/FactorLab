@@ -5,6 +5,7 @@ import importlib.util
 import json
 import platform
 from pathlib import Path, PurePosixPath
+import platform
 import re
 import stat
 import subprocess
@@ -14,7 +15,6 @@ import pytest
 
 
 SCHEMA = 'FACTORLAB_PR_RISK_V2'
-
 _platform_spec = importlib.util.spec_from_file_location(
     'trusted_platform_contract', Path(__file__).with_name('platform_contract.py'))
 _platform_contract = importlib.util.module_from_spec(_platform_spec)
