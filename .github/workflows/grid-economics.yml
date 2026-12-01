@@ -1,17 +1,17 @@
 name: Grid CPU economic parity
 on:
-  pull_request:
-    paths:
-      - 'src/factorlab/research/grid_simulation/**'
-      - 'src/factorlab/strategies/**'
-      - 'src/factorlab/trading/**'
-      - 'src/factorlab/experiments/grid_funding_adaptive.py'
-      - 'tests/research/test_grid_batch_*.py'
-      - '.github/workflows/grid-economics.yml'
+  workflow_call:
+    inputs:
+      trusted_base:
+        type: string
+        required: true
+      subject:
+        type: string
+        required: true
+      risk_sha256:
+        type: string
+        required: true
   workflow_dispatch:
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -19,22 +19,67 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        os:
+        - windows-latest
+        - ubuntu-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.14'
-      - name: Install CPU and Paper dependencies
-        run: python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt
-      - name: Compare native CPU with Paper economics
-        run: python -m pytest tests/research/test_grid_batch_simulation.py tests/research/test_grid_batch_numeric_boundaries.py tests/research/test_grid_batch_inputs.py tests/research/test_grid_batch_dynamic.py tests/research/test_grid_batch_funding.py -q --junitxml=grid-economics.xml
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: grid-economics-${{ matrix.os }}
-          path: grid-economics.xml
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name != 'pull_request_target' && inputs.risk_sha256 == '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: trusted
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.14'
+    - name: Reconstruct pinned validation subject
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      shell: bash
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I trusted/tools/ci/pr_identity.py verify --repository candidate --identity trusted-risk/identity.json --risk-plan
+        trusted-risk/risk.json
+    - name: Install CPU and Paper dependencies
+      run: python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt
+    - name: Compare native CPU with Paper economics
+      run: python -m pytest tests/research/test_grid_batch_simulation.py tests/research/test_grid_batch_numeric_boundaries.py
+        tests/research/test_grid_batch_inputs.py tests/research/test_grid_batch_dynamic.py tests/research/test_grid_batch_funding.py
+        -q --junitxml=grid-economics.xml
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: always()
+      with:
+        name: grid-economics-${{ matrix.os }}
+        path: candidate/grid-economics.xml
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: candidate

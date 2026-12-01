@@ -323,8 +323,10 @@ def test_merge_gate_rejects_failures_and_missing_extensions(monkeypatch):
         GITHUB_RUN_ID='123', STATUS_SHA='a' * 40, GH_TOKEN='test').items():
         monkeypatch.setenv(name, value)
     results = {name: {'result': 'success'} for name in (
-        'risk', 'fast', 'targeted', 'control-review', 'current', 'current-coverage', 'locking', 'package')}
-    results['risk']['outputs'] = dict(current='true', locking='true', package='true', review='true')
+        'risk', 'fast', 'targeted', 'control-review', 'current', 'current-coverage', 'locking', 'package',
+        'cloud', 'recovery', 'grid')}
+    results['risk']['outputs'] = dict.fromkeys(
+        ('current', 'locking', 'package', 'review', 'fast', 'targeted', 'cloud', 'recovery', 'grid'), 'true')
     for job in results:
         for status in ('failure', 'skipped', 'cancelled'):
             attack = json.loads(json.dumps(results))
@@ -350,8 +352,10 @@ def test_merge_gate_rejects_failures_and_missing_extensions(monkeypatch):
     for low_risk in (False, True):
         passing = json.loads(json.dumps(results))
         if low_risk:
-            passing['risk']['outputs'] = dict.fromkeys(('current', 'locking', 'package', 'review'), 'false')
-            for job in ('control-review', 'current', 'current-coverage', 'locking', 'package'):
+            passing['risk']['outputs'].update(dict.fromkeys(
+                ('current', 'locking', 'package', 'review', 'cloud', 'recovery', 'grid'), 'false'))
+            for job in ('control-review', 'current', 'current-coverage', 'locking', 'package',
+                        'cloud', 'recovery', 'grid'):
                 passing[job]['result'] = 'skipped'
         monkeypatch.setenv('RESULTS', json.dumps(passing))
         with pytest.raises(SystemExit) as exc:
@@ -444,14 +448,17 @@ def test_pr_shards_and_coverage_use_one_trusted_subject():
         assert all('continue-on-error' not in step for step in job.get('steps', []))
 
 
-def test_full_retains_real_legacy_failure_and_release_block():
+def test_full_isolates_historical_diagnostics_from_release_acceptance():
     from pathlib import Path
     import yaml
 
     root = Path(__file__).resolve().parents[2]
     full = yaml.load((root / '.github/workflows/factorlab-full.yml').read_text(), Loader=yaml.BaseLoader)
     assert {'workflow_dispatch', 'workflow_call', 'schedule', 'push'} <= set(full['on'])
-    assert 'legacy' in full['jobs']['release-gate']['needs']
+    for name in ('legacy', 'lock-diagnostics', 'validation-v2-review'):
+        assert name not in full['jobs']['release-gate']['needs']
+        assert 'inputs.historical_diagnostics == true' in full['jobs'][name]['if']
+    assert {'cloud', 'recovery', 'grid'} <= set(full['jobs']['release-gate']['needs'])
     for job in full['jobs'].values():
         assert 'continue-on-error' not in job
         for step in job.get('steps', []):

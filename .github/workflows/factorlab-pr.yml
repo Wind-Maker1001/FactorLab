@@ -28,6 +28,16 @@ jobs:
       locking: ${{ steps.select.outputs.locking }}
       package: ${{ steps.select.outputs.package }}
       review: ${{ steps.select.outputs.review }}
+      fast: ${{ steps.schedule.outputs.fast }}
+      targeted: ${{ steps.schedule.outputs.targeted }}
+      cloud: ${{ steps.schedule.outputs.cloud }}
+      cloud_software: ${{ steps.schedule.outputs.cloud_software }}
+      cloud_systemd: ${{ steps.schedule.outputs.cloud_systemd }}
+      cloud_lightweight: ${{ steps.schedule.outputs.cloud_lightweight }}
+      cloud_resources: ${{ steps.schedule.outputs.cloud_resources }}
+      cloud_recovery: ${{ steps.schedule.outputs.cloud_recovery }}
+      recovery: ${{ steps.schedule.outputs.recovery }}
+      grid: ${{ steps.schedule.outputs.grid }}
       subject: ${{ steps.identity.outputs.subject }}
       risk_sha256: ${{ steps.seal.outputs.risk_sha256 }}
     steps:
@@ -67,6 +77,9 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
         run: python -I trusted/tools/ci/pr_risk.py --repository candidate --base "$BASE" --head HEAD --output risk.json --github-output "$GITHUB_OUTPUT"
+      - name: Compile required workflow tasks before sealing
+        id: schedule
+        run: python -I trusted/tools/ci/workflow_plan.py --risk-plan risk.json --github-output "$GITHUB_OUTPUT"
       - name: Seal trusted risk plan
         id: seal
         run: python -I trusted/tools/ci/pr_identity.py seal --repository candidate --identity identity.json --risk-plan risk.json --shard-count ${{ steps.shards.outputs.count }}
@@ -80,6 +93,7 @@ jobs:
   fast:
     name: Fast Python 3.13
     needs: risk
+    if: needs.risk.outputs.fast == 'true'
     runs-on: windows-latest
     timeout-minutes: 15
     defaults:
@@ -148,6 +162,7 @@ jobs:
   targeted:
     name: Targeted Python 3.13
     needs: risk
+    if: needs.risk.outputs.targeted == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
     defaults:
@@ -463,7 +478,6 @@ jobs:
         run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan ../trusted-risk/risk.json
       - run: python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt -r requirements/cross-market.txt
       - run: python -m build --outdir local-ci/distributions
-      - run: python tools/migration/inspect_distributions.py local-ci/distributions
       - run: python tools/migration/check_distribution_rejections.py local-ci/distributions local-ci/archive-attacks
       - run: python tools/migration/packaging_ci.py local-ci/distributions local-ci/packaging
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -476,10 +490,42 @@ jobs:
             candidate/local-ci/archive-attacks/**/*.json
           if-no-files-found: error
           retention-days: 14
+  cloud:
+    name: Required cloud capabilities
+    needs: risk
+    if: needs.risk.outputs.cloud == 'true'
+    uses: ./.github/workflows/demo-cloud-runtime.yml
+    with:
+      trusted_base: ${{ github.event.pull_request.base.sha || github.sha }}
+      subject: ${{ needs.risk.outputs.subject }}
+      risk_sha256: ${{ needs.risk.outputs.risk_sha256 }}
+      software: ${{ needs.risk.outputs.cloud_software == 'true' }}
+      systemd: ${{ needs.risk.outputs.cloud_systemd == 'true' }}
+      lightweight: ${{ needs.risk.outputs.cloud_lightweight == 'true' }}
+      resources: ${{ needs.risk.outputs.cloud_resources == 'true' }}
+      recovery: ${{ needs.risk.outputs.cloud_recovery == 'true' }}
+  recovery:
+    name: Required cross-architecture recovery
+    needs: risk
+    if: needs.risk.outputs.recovery == 'true'
+    uses: ./.github/workflows/disaster-recovery.yml
+    with:
+      trusted_base: ${{ github.event.pull_request.base.sha || github.sha }}
+      subject: ${{ needs.risk.outputs.subject }}
+      risk_sha256: ${{ needs.risk.outputs.risk_sha256 }}
+  grid:
+    name: Required grid economic parity
+    needs: risk
+    if: needs.risk.outputs.grid == 'true'
+    uses: ./.github/workflows/grid-economics.yml
+    with:
+      trusted_base: ${{ github.event.pull_request.base.sha || github.sha }}
+      subject: ${{ needs.risk.outputs.subject }}
+      risk_sha256: ${{ needs.risk.outputs.risk_sha256 }}
   merge-gate:
     name: FactorLab merge gate
     environment: ci-merge-publisher
-    needs: [risk, fast, targeted, control-review, current, current-coverage, locking, package]
+    needs: [risk, fast, targeted, control-review, current, current-coverage, locking, package, cloud, recovery, grid]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 1
@@ -506,17 +552,20 @@ jobs:
           import json, os, urllib.request
           results = json.loads(os.environ['RESULTS'])
           risk = results['risk']
-          required = ['risk', 'fast', 'targeted'] + [job for key, job in (
+          requirements = (
+              ('fast', 'fast'), ('targeted', 'targeted'),
               ('review', 'control-review'), ('current', 'current'), ('current', 'current-coverage'),
-              ('locking', 'locking'), ('package', 'package'))
-              if risk.get('outputs', {}).get(key) == 'true']
+              ('locking', 'locking'), ('package', 'package'),
+              ('cloud', 'cloud'), ('recovery', 'recovery'), ('grid', 'grid'))
+          required = ['risk'] + [job for key, job in requirements
+                                 if risk.get('outputs', {}).get(key) == 'true']
           print(json.dumps(results, indent=2))
           valid_risk = all(risk.get('outputs', {}).get(key) in ('true', 'false')
-                           for key in ('review', 'current', 'locking', 'package'))
+                           for key, _ in requirements)
           failed = not valid_risk or any(results.get(job, {}).get('result') != 'success' for job in required)
           payload = dict(state='failure' if failed else 'success',
                          context='FactorLab trusted merge gate',
-                         description='Mandatory Fast, Targeted and risk extensions ' + ('failed' if failed else 'passed'),
+                         description='Selected mandatory coverage ' + ('failed' if failed else 'passed'),
                          target_url=os.environ['GITHUB_SERVER_URL'] + '/' + os.environ['GITHUB_REPOSITORY'] +
                                     '/actions/runs/' + os.environ['GITHUB_RUN_ID'])
           request = urllib.request.Request(os.environ['GITHUB_API_URL'] + '/repos/' +

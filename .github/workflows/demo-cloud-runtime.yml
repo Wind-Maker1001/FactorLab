@@ -1,43 +1,32 @@
 name: Demo cloud runtime offline acceptance
 on:
-  push:
-    branches: [feat/p8-c01-cloud-runtime, ops/p8-c02-cloud-get-only-acceptance]
-  pull_request:
-    paths:
-      - 'src/factorlab/integrations/binance_futures_trading/**'
-      - 'src/factorlab/integrations/alpaca/**'
-      - 'src/factorlab/integrations/disaster_recovery.py'
-      - 'tests/integrations/test_periodic_snapshot.py'
-      - 'tests/integrations/test_alpaca_backup_evidence.py'
-      - 'tools/evidence/alpaca_backup.py'
-      - 'tests/integrations/test_runtime_migration.py'
-      - 'tests/integrations/test_p10_13_capacity.py'
-      - 'tests/test_runtime_capacity.py'
-      - 'tests/integrations/acceptance_runtime_capacity_linux.py'
-      - 'requirements/execution-dual-linux-py313.lock.txt'
-      - 'tests/integrations/test_demo_cloud*'
-      - 'tools/evidence/backup_runtime.py'
-      - 'tools/evidence/runtime_capacity.py'
-      - 'tools/install_alpaca_paper_runtime.sh'
-      - 'tools/install_demo_strategy_runtime.py'
-      - 'tests/integrations/test_demo_execute_systemd.py'
-      - 'tests/integrations/test_strategy_deployment_s03.py'
-      - 'tests/integrations/test_unified_cloud_strategy_s04.py'
-      - 'src/factorlab/strategies/**'
-      - 'deploy/systemd/**'
-      - 'tools/ci/demo_cloud_systemd.py'
-      - 'tools/ci/demo_execute_systemd.py'
-      - 'tools/ci/binance_mailbox_acceptance.py'
-      - 'requirements/execution-binance.txt'
-      - 'requirements/execution-tradfi.txt'
-      - 'src/factorlab/time_utils.py'
-      - 'src/factorlab/experiments/__init__.py'
-      - 'src/factorlab/experiments/grid_funding_adaptive.py'
-      - '.github/workflows/demo-cloud-runtime.yml'
+  workflow_call:
+    inputs:
+      trusted_base:
+        type: string
+        required: true
+      subject:
+        type: string
+        required: true
+      risk_sha256:
+        type: string
+        required: true
+      software:
+        type: boolean
+        default: true
+      systemd:
+        type: boolean
+        default: true
+      lightweight:
+        type: boolean
+        default: true
+      resources:
+        type: boolean
+        default: true
+      recovery:
+        type: boolean
+        default: true
   workflow_dispatch:
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 permissions:
   contents: read
 jobs:
@@ -45,191 +34,473 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ['3.13', '3.14']
+        os:
+        - ubuntu-latest
+        - windows-latest
+        python:
+        - '3.13'
+        - '3.14'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: ${{ matrix.python }}
-      - run: python -m pip install -r requirements/py314-core.txt pytest
-      - run: python -m pip install --no-deps .
-      - name: Platform, persistence and runtime regressions
-        run: >-
-          python -m pytest -q
-          tests/integrations/test_demo_cloud_runtime.py
-          tests/integrations/test_demo_cloud_monitor.py
-          tests/integrations/test_demo_cloud_backup.py
-          tests/integrations/test_demo_cloud_backup_systemd.py
-          tests/integrations/test_demo_cloud_storage.py
-          tests/integrations/test_periodic_snapshot.py
-          tests/integrations/test_alpaca_backup_evidence.py
-          tests/integrations/test_runtime_migration.py
-          tests/integrations/test_p10_13_capacity.py
-          tests/test_runtime_capacity.py
-          tests/integrations/test_demo_cloud_credentials.py
-          tests/integrations/test_demo_execute_systemd.py
-          tests/integrations/test_binance_demo_runtime.py
-          tests/integrations/test_demo_continuous_campaign.py
-          tests/integrations/test_demo_grid_supervisor.py
-          tests/integrations/test_demo_observability.py
-          tests/integrations/test_strategy_deployment_s03.py
-          tests/integrations/test_unified_cloud_strategy_s04.py
-          --junitxml=cloud-offline.xml
-      - name: Install offline systemd acceptance unit
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          set -euo pipefail
-          sudo useradd --system --home /nonexistent --shell /usr/sbin/nologin factorlab-demo
-          sudo install -d -o factorlab-demo -g factorlab-demo -m 700 /var/lib/factorlab-demo
-          sudo mkdir -p /opt/factorlab
-          sudo "$(command -v python)" -m venv --copies /opt/factorlab/venv
-          sudo /opt/factorlab/venv/bin/python -m pip install -r requirements/py314-core.txt
-          sudo /opt/factorlab/venv/bin/python -m pip install --no-deps .
-          sudo chown -R root:root /opt/factorlab
-          sudo chmod -R go-w /opt/factorlab
-          sudo cp deploy/systemd/factorlab-demo.service /etc/systemd/system/factorlab-demo-ci.service
-          sudo mkdir -p /etc/systemd/system/factorlab-demo-ci.service.d
-          printf '%s\n' '[Service]' 'LoadCredential=' 'ExecStart=' 'ExecStart=/opt/factorlab/venv/bin/python -m factorlab.integrations.binance_futures_trading.demo_cloud_runtime run --offline' | sudo tee /etc/systemd/system/factorlab-demo-ci.service.d/offline.conf > /dev/null
-          sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-execute.service /etc/systemd/system/factorlab-demo-execute.service
-          sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-health.service /etc/systemd/system/factorlab-demo-health.service
-          sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-health.timer /etc/systemd/system/factorlab-demo-health.timer
-          sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-daily-report.service /etc/systemd/system/factorlab-demo-daily-report.service
-          sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-daily-report.timer /etc/systemd/system/factorlab-demo-daily-report.timer
-          sudo systemctl daemon-reload
-          sudo systemd-analyze verify /etc/systemd/system/factorlab-demo-ci.service
-          sudo systemd-analyze verify /etc/systemd/system/factorlab-demo-execute.service
-          sudo systemd-analyze verify /etc/systemd/system/factorlab-demo-health.service /etc/systemd/system/factorlab-demo-health.timer
-          sudo systemd-analyze verify /etc/systemd/system/factorlab-demo-daily-report.service /etc/systemd/system/factorlab-demo-daily-report.timer
-          sudo systemd-analyze verify deploy/systemd/factorlab-demo-backup.service deploy/systemd/factorlab-demo-backup.timer
-          sudo systemd-analyze verify deploy/systemd/factorlab-demo-strategy-deploy.service deploy/systemd/factorlab-demo-strategy-deploy.timer
-      - name: Real systemd backup recovery after SIGTERM and SIGKILL
-        if: runner.os == 'Linux'
-        run: >-
-          sudo env FACTORLAB_TEST_SYSTEMD=1 "$(command -v python)" -m pytest -q
-          tests/integrations/test_demo_cloud_backup_systemd.py
-          -k restores_original_unit
-      - name: Real systemd SIGKILL restart and SIGTERM stop
-        if: runner.os == 'Linux'
-        run: python -I tools/ci/demo_cloud_systemd.py
-      - name: Real systemd Execute acceptance (offline loopback)
-        if: runner.os == 'Linux'
-        env:
-          FACTORLAB_C04_EVIDENCE_OUT: execute-systemd-acceptance.json
-        run: python -I tools/ci/demo_execute_systemd.py
-      - name: Collect systemd evidence
-        if: always() && runner.os == 'Linux'
-        shell: bash
-        run: |
-          sudo journalctl --no-pager -u factorlab-demo-ci.service > cloud-systemd.log
-          sudo systemctl show factorlab-demo-ci.service > cloud-systemd-state.txt
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: cloud-offline-${{ runner.os }}-py${{ matrix.python }}
-          path: |
-            cloud-offline.xml
-            cloud-systemd.log
-            cloud-systemd-state.txt
-            cloud-systemd-acceptance.json
-            execute-systemd-acceptance.json
-          if-no-files-found: error
-
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name != 'pull_request_target' && inputs.risk_sha256 == '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: trusted
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: ${{ matrix.python }}
+    - name: Reconstruct pinned validation subject
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      shell: bash
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I trusted/tools/ci/pr_identity.py verify --repository candidate --identity trusted-risk/identity.json --risk-plan
+        trusted-risk/risk.json
+    - run: python -m pip install -r requirements/py314-core.txt pytest
+    - run: python -m pip install --no-deps .
+    - name: Platform, persistence and runtime regressions
+      run: python -m pytest -q tests/integrations/test_demo_cloud_runtime.py tests/integrations/test_demo_cloud_monitor.py
+        tests/integrations/test_demo_cloud_backup.py tests/integrations/test_demo_cloud_backup_systemd.py tests/integrations/test_demo_cloud_storage.py
+        tests/integrations/test_periodic_snapshot.py tests/integrations/test_alpaca_backup_evidence.py tests/integrations/test_runtime_migration.py
+        tests/integrations/test_p10_13_capacity.py tests/test_runtime_capacity.py tests/integrations/test_demo_cloud_credentials.py
+        tests/integrations/test_demo_execute_systemd.py tests/integrations/test_binance_demo_runtime.py tests/integrations/test_demo_continuous_campaign.py
+        tests/integrations/test_demo_grid_supervisor.py tests/integrations/test_demo_observability.py tests/integrations/test_strategy_deployment_s03.py
+        tests/integrations/test_unified_cloud_strategy_s04.py --junitxml=cloud-offline.xml
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: always()
+      with:
+        name: cloud-offline-${{ runner.os }}-py${{ matrix.python }}
+        path: candidate/cloud-offline.xml
+        if-no-files-found: error
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.risk_sha256 == '') || inputs.software }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: candidate
   lightweight-mailbox:
     name: Lightweight Binance mailbox (${{ matrix.runner }})
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        runner:
+        - ubuntu-24.04
+        - ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.13'
-      - name: Run Observer and Execute in separate environments over offline HTTP
-        env:
-          PYTHONPATH: src
-        run: |
-          python -m venv "$RUNNER_TEMP/binance-execute"
-          python -m venv "$RUNNER_TEMP/tradfi-observer"
-          execute="$RUNNER_TEMP/binance-execute/bin/python"
-          observer="$RUNNER_TEMP/tradfi-observer/bin/python"
-          "$execute" -m pip install --only-binary=:all: -r requirements/execution-binance.txt
-          "$observer" -m pip install --only-binary=:all: -r requirements/execution-tradfi.txt
-          "$execute" -m pip check
-          "$execute" -m tools.ci.binance_mailbox_acceptance "$observer" > mailbox-results.json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: mailbox-${{ matrix.runner }}
-          path: mailbox-results.json
-          if-no-files-found: error
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name != 'pull_request_target' && inputs.risk_sha256 == '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: trusted
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.13'
+    - name: Reconstruct pinned validation subject
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      shell: bash
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I trusted/tools/ci/pr_identity.py verify --repository candidate --identity trusted-risk/identity.json --risk-plan
+        trusted-risk/risk.json
+    - name: Run Observer and Execute in separate environments over offline HTTP
+      env:
+        PYTHONPATH: src
+      run: 'python -m venv "$RUNNER_TEMP/binance-execute"
 
+        python -m venv "$RUNNER_TEMP/tradfi-observer"
+
+        execute="$RUNNER_TEMP/binance-execute/bin/python"
+
+        observer="$RUNNER_TEMP/tradfi-observer/bin/python"
+
+        "$execute" -m pip install --only-binary=:all: -r requirements/execution-binance.txt
+
+        "$observer" -m pip install --only-binary=:all: -r requirements/execution-tradfi.txt
+
+        "$execute" -m pip check
+
+        "$execute" -m tools.ci.binance_mailbox_acceptance "$observer" > mailbox-results.json
+
+        '
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: mailbox-${{ matrix.runner }}
+        path: candidate/mailbox-results.json
+        if-no-files-found: error
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.risk_sha256 == '') || inputs.lightweight }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: candidate
   runtime-reliability:
     name: Minimal dual runtime reliability (${{ matrix.runner }})
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        runner:
+        - ubuntu-24.04
+        - ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     env:
       PYTHONPATH: src
     steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.13'
-      - name: Install only the dual-market execution profile and test runner
-        run: |
-          python -m pip install --only-binary=:all: -r requirements/execution-dual-linux-py313.lock.txt 'pytest>=8.3.5,<9'
-          python -m pip check
-      - name: Snapshot, retention and runtime migration contracts
-        run: >-
-          python -m pytest -q
-          tests/integrations/test_periodic_snapshot.py
-          tests/integrations/test_alpaca_backup_evidence.py
-          tests/integrations/test_p10_13_capacity.py
-          tests/test_runtime_capacity.py
-          tests/integrations/test_runtime_migration.py
-          tests/integrations/test_disaster_recovery.py
-          --junitxml=runtime-reliability.xml
-      - name: Native Linux threaded-worker and cgroup collection
-        run: >-
-          python -m pytest -q
-          tests/integrations/acceptance_runtime_capacity_linux.py
-          --junitxml=runtime-capacity-linux.xml
-      - name: Representative-size paired snapshot measurement
-        run: python -m tools.evidence.backup_runtime --output backup-runtime.json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: runtime-reliability-${{ matrix.runner }}
-          path: |
-            runtime-reliability.xml
-            runtime-capacity-linux.xml
-            backup-runtime.json
-          if-no-files-found: error
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name != 'pull_request_target' && inputs.risk_sha256 == '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: trusted
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.13'
+    - name: Reconstruct pinned validation subject
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      shell: bash
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I trusted/tools/ci/pr_identity.py verify --repository candidate --identity trusted-risk/identity.json --risk-plan
+        trusted-risk/risk.json
+    - name: Install only the dual-market execution profile and test runner
+      run: 'python -m pip install --only-binary=:all: -r requirements/execution-dual-linux-py313.lock.txt ''pytest>=8.3.5,<9''
 
+        python -m pip check
+
+        '
+    - name: Snapshot, retention and runtime migration contracts
+      run: python -m pytest -q tests/integrations/test_periodic_snapshot.py tests/integrations/test_alpaca_backup_evidence.py
+        tests/integrations/test_p10_13_capacity.py tests/test_runtime_capacity.py tests/integrations/test_runtime_migration.py
+        tests/integrations/test_disaster_recovery.py --junitxml=runtime-reliability.xml
+    - name: Representative-size paired snapshot measurement
+      run: python -m tools.evidence.backup_runtime --output backup-runtime.json
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: always()
+      with:
+        name: runtime-reliability-${{ matrix.runner }}
+        path: 'candidate/runtime-reliability.xml
+
+          candidate/backup-runtime.json'
+        if-no-files-found: error
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.risk_sha256 == '') || inputs.recovery }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: candidate
   lightweight-mailbox-parity:
     name: Lightweight Binance mailbox parity
     needs: lightweight-mailbox
     runs-on: ubuntu-24.04
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.risk_sha256 == '') || inputs.lightweight }}
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: mailbox-ubuntu-24.04*
       - run: diff -u mailbox-ubuntu-24.04/mailbox-results.json mailbox-ubuntu-24.04-arm/mailbox-results.json
+  systemd:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+        - ubuntu-latest
+        python:
+        - '3.13'
+        - '3.14'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name != 'pull_request_target' && inputs.risk_sha256 == '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: trusted
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: ${{ matrix.python }}
+    - name: Reconstruct pinned validation subject
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      shell: bash
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I trusted/tools/ci/pr_identity.py verify --repository candidate --identity trusted-risk/identity.json --risk-plan
+        trusted-risk/risk.json
+    - run: python -m pip install -r requirements/py314-core.txt pytest
+    - run: python -m pip install --no-deps .
+    - name: Install offline systemd acceptance unit
+      if: runner.os == 'Linux'
+      shell: bash
+      run: 'set -euo pipefail
+
+        sudo useradd --system --home /nonexistent --shell /usr/sbin/nologin factorlab-demo
+
+        sudo install -d -o factorlab-demo -g factorlab-demo -m 700 /var/lib/factorlab-demo
+
+        sudo mkdir -p /opt/factorlab
+
+        sudo "$(command -v python)" -m venv --copies /opt/factorlab/venv
+
+        sudo /opt/factorlab/venv/bin/python -m pip install -r requirements/py314-core.txt
+
+        sudo /opt/factorlab/venv/bin/python -m pip install --no-deps .
+
+        sudo chown -R root:root /opt/factorlab
+
+        sudo chmod -R go-w /opt/factorlab
+
+        sudo cp deploy/systemd/factorlab-demo.service /etc/systemd/system/factorlab-demo-ci.service
+
+        sudo mkdir -p /etc/systemd/system/factorlab-demo-ci.service.d
+
+        printf ''%s\n'' ''[Service]'' ''LoadCredential='' ''ExecStart='' ''ExecStart=/opt/factorlab/venv/bin/python -m factorlab.integrations.binance_futures_trading.demo_cloud_runtime
+        run --offline'' | sudo tee /etc/systemd/system/factorlab-demo-ci.service.d/offline.conf > /dev/null
+
+        sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-execute.service /etc/systemd/system/factorlab-demo-execute.service
+
+        sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-health.service /etc/systemd/system/factorlab-demo-health.service
+
+        sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-health.timer /etc/systemd/system/factorlab-demo-health.timer
+
+        sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-daily-report.service /etc/systemd/system/factorlab-demo-daily-report.service
+
+        sudo install -o root -g root -m 644 deploy/systemd/factorlab-demo-daily-report.timer /etc/systemd/system/factorlab-demo-daily-report.timer
+
+        sudo systemctl daemon-reload
+
+        sudo systemd-analyze verify /etc/systemd/system/factorlab-demo-ci.service
+
+        sudo systemd-analyze verify /etc/systemd/system/factorlab-demo-execute.service
+
+        sudo systemd-analyze verify /etc/systemd/system/factorlab-demo-health.service /etc/systemd/system/factorlab-demo-health.timer
+
+        sudo systemd-analyze verify /etc/systemd/system/factorlab-demo-daily-report.service /etc/systemd/system/factorlab-demo-daily-report.timer
+
+        sudo systemd-analyze verify deploy/systemd/factorlab-demo-backup.service deploy/systemd/factorlab-demo-backup.timer
+
+        sudo systemd-analyze verify deploy/systemd/factorlab-demo-strategy-deploy.service deploy/systemd/factorlab-demo-strategy-deploy.timer
+
+        '
+    - name: Real systemd backup recovery after SIGTERM and SIGKILL
+      if: runner.os == 'Linux'
+      run: sudo env FACTORLAB_TEST_SYSTEMD=1 "$(command -v python)" -m pytest -q tests/integrations/test_demo_cloud_backup_systemd.py
+        -k restores_original_unit
+    - name: Real systemd SIGKILL restart and SIGTERM stop
+      if: runner.os == 'Linux'
+      run: python -I tools/ci/demo_cloud_systemd.py
+    - name: Real systemd Execute acceptance (offline loopback)
+      if: runner.os == 'Linux'
+      env:
+        FACTORLAB_C04_EVIDENCE_OUT: execute-systemd-acceptance.json
+      run: python -I tools/ci/demo_execute_systemd.py
+    - name: Collect systemd evidence
+      if: always() && runner.os == 'Linux'
+      shell: bash
+      run: 'sudo journalctl --no-pager -u factorlab-demo-ci.service > cloud-systemd.log
+
+        sudo systemctl show factorlab-demo-ci.service > cloud-systemd-state.txt
+
+        '
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: always()
+      with:
+        name: cloud-systemd-${{ runner.os }}-py${{ matrix.python }}
+        path: 'candidate/cloud-systemd.log
+
+          candidate/cloud-systemd-state.txt
+
+          candidate/cloud-systemd-acceptance.json
+
+          candidate/execute-systemd-acceptance.json'
+        if-no-files-found: error
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.risk_sha256 == '') || inputs.systemd }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: candidate
+  runtime-resources:
+    name: Native runtime resource capacity (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+        - ubuntu-24.04
+        - ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name != 'pull_request_target' && inputs.risk_sha256 == '' }}
+      with:
+        path: candidate
+        persist-credentials: false
+        fetch-depth: 0
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        path: trusted
+        persist-credentials: false
+        ref: ${{ inputs.trusted_base }}
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.13'
+    - name: Reconstruct pinned validation subject
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      shell: bash
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      if: ${{ github.event_name == 'pull_request_target' || inputs.risk_sha256 != '' }}
+      working-directory: .
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I trusted/tools/ci/pr_identity.py verify --repository candidate --identity trusted-risk/identity.json --risk-plan
+        trusted-risk/risk.json
+    - name: Install only the dual-market execution profile and test runner
+      run: 'python -m pip install --only-binary=:all: -r requirements/execution-dual-linux-py313.lock.txt ''pytest>=8.3.5,<9''
+
+        python -m pip check
+
+        '
+    - name: Native Linux threaded-worker and cgroup collection
+      run: python -m pytest -q tests/integrations/acceptance_runtime_capacity_linux.py --junitxml=runtime-capacity-linux.xml
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: always()
+      with:
+        name: runtime-resources-${{ matrix.runner }}
+        path: candidate/runtime-capacity-linux.xml
+        if-no-files-found: error
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.risk_sha256 == '') || inputs.resources }}
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: candidate

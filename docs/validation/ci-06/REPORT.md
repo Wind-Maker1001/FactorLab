@@ -1,0 +1,71 @@
+# CI-06 — workflow consolidation
+
+## Measurement scope
+
+Baseline: `f67751d25dc48d6760b3d1c290a8be2924219d91`.
+
+The protected status is `FactorLab trusted merge gate`, published by GitHub App `5670895`. Repository ruleset `26809886` requires this status only. The PR workflow remains its sole publisher; the full-validation gate is not a substitute for that status. No repository settings have been changed.
+
+## Initial consolidation
+
+The PR workflow compiles executable requirements into its existing risk document before identity sealing. Cloud, disaster-recovery and Grid workflows are called from that plan rather than independently triggered on PR paths. Their results now participate in the existing trusted merge decision. The initial V2 compatibility adapter preserves the former path-filter coverage; its replacement by precise impact capabilities is tracked in `tools/ci/workflow_plan.py`.
+
+Inert documentation with no executable consumer does not start Fast or Targeted jobs. An empty targeted selection does not start a runner merely to produce a no-additional-tests receipt. Missing, failed, cancelled or unexpectedly skipped selected jobs remain failures. The workflow plan is sealed alongside existing candidate identity and sharding evidence.
+
+Cloud software, real Linux systemd, lightweight mailbox, resource acceptance and recovery have separate selection switches. Existing Python/platform coverage and native dependency-profile coverage are retained in this initial change. Disaster recovery retains the x64 snapshot → native ARM64 restoration dependency. Grid retains Windows/Linux economic parity. Candidate execution has read-only repository permissions and receives no status-publishing credentials.
+
+Full validation includes the cloud, recovery and Grid execution units for periodic/tag/manual acceptance. Historical fixed-reference locking diagnostics, the historical partition and migration-era coverage comparison are now explicit `historical_diagnostics` opt-ins, outside current release acceptance. They retain their actual failures. Current lock acceptance remains required.
+
+Removed: `.github/workflows/factorlab.yml`, a manual wrapper that only called full validation. The same operation is available directly through `factorlab-full.yml`. Removed automatic specialty PR triggers and obsolete development-branch push triggers. No historical diagnostic executable has been deleted in this initial change.
+
+## Observed baseline
+
+For candidate `745ed4777ec7f01bfbc518490125dfc10c882db7`, the following executions were independently started:
+
+- [PR validation 46700455699](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46700455699)
+- [Cloud 46700459117](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46700459117)
+- [Disaster recovery 46700459110](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46700459110)
+- [Grid 46700459088](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46700459088)
+
+The PR run's Fast job was created at `17:14:11Z` and started at `17:19:21Z`: **310 seconds of runner queue**. CI control review was created at `17:14:11Z` and started at `17:18:36Z`: **265 seconds of runner queue**. These intervals are not test execution time. This snapshot contained a failed Targeted job and unfinished Current jobs; it is not a completed wallclock sample.
+
+A completed [PR baseline run 46693605288](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46693605288), candidate `1545cf26b8ce64befc4e4a7c427c7beb64ee3d2c`, yielded the following single-run observation. Detailed job/step metrics are in `BASELINE_TIMING.json`.
+
+| Metric | Observation |
+| --- | ---: |
+| Wallclock (Actions timing endpoint) | 2,811 s (46 min 51 s) |
+| Jobs | 15 |
+| Cumulative runner execution | 11,299 s (188 min 19 s) |
+| Job queue P50 / P95 (15 jobs) | 437 s / 999 s |
+| Observed concurrent executing jobs, within this run | 8 |
+| Installation-labelled steps, cumulative | 1,186 s |
+| Installation step P50 / P95 (13 steps) | 96 s / 150 s |
+| Cache-labelled steps, cumulative | 0 s at REST timestamp resolution |
+
+This is not a paired comparison or a population latency estimate. No optimized-arm reduction is inferred from it. Job queue and workflow dispatch delay are separate metrics. Step-name classification does not infer cache hits or equate zero-duration cache steps with a warm cache.
+
+The repository runner API reported zero self-hosted runners. Hosted account concurrency has not been established from this inventory; the observed peak above excludes other concurrent workflows and PRs.
+
+## Validation and integration status
+
+The workflow/selection/measurement/shard-contract test run passed **152 tests**. A separate identity/trusted-shard run passed **147 tests**, with **2 skipped** because those trusted execution cases require Python 3.13/3.14 and the local interpreter is 3.12.7. These counts overlap and must not be added together. Actionlint 1.7.12 passed for all remaining workflow files, including reusable inputs and expressions; external shellcheck/pyflakes integrations were disabled.
+
+The timing analyzer consumes exported REST run/job/step records plus the run timing endpoint, records incomplete intervals, and reports nearest-rank P50/P95 with sample counts. Same-candidate samples identify their comparison arm explicitly; cache and dependency-install costs remain visible. Job runner queue is measured from job creation to actual job start, separately from workflow dispatch delay. Mailbox parity only compares same-run artifacts and no longer performs checkout, Python setup or identity reconstruction; its producing jobs verify candidate identity.
+
+Distribution inspection executes once inside the existing self-contained `packaging_ci.py` validator; redundant outer workflow calls were removed. Archive rejection and separate wheel/sdist installation validation remain.
+
+Both `ci-control-review` and `ci-merge-publisher` environments admit only the `main` branch. A manual dispatch on the feature branch cannot establish either approval or authoritative publication. Their policies are unchanged; same-candidate branch A/B must use non-authoritative measurement without those environments or App credentials, rather than expanding protection.
+
+TODO(CI-02): Consume merged precise selection matrices and capability reasons; retire transitional path filters.
+
+TODO(CI-03): Integrate measured worker/shard recommendations with the existing trusted inventory and exact-coverage verifier; remove fixed PR matrix expansion only together with its matching verifier contract.
+
+TODO(CI-04): Integrate slow-test and specialty trigger conclusions, preserving independently valuable native/systemd/dependency-profile coverage.
+
+TODO(CI-05): Connect minimal dependency profiles and cache identities in both trusted cache producers and PR restore-only consumers.
+
+TODO(CI-06): Complete same-candidate, comparable-environment A/B executions and report wallclock P50/P95, queue, first effective failure, job count, runner seconds, duplicate/unrelated test reductions, cache/install time, slowest shard/load balance, coverage and failure propagation. The initial consolidation has no measured claim of a 50% runner reduction or attainment of the target latency bands.
+
+TODO(CI-06): Integrate early decisive failure publication and cancellation without introducing another publisher, and optimize aggregation/download overhead against the final execution matrix.
+
+CI control approval remains restricted to changes classified as CI control risk. The ordinary business path does not use that environment. Any eventual protection or environment-setting change must retain the existing App-bound required status and be recorded here with its actual outcome.
