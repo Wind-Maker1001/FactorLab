@@ -165,7 +165,20 @@ The final Current definition, including setuptools, also completes a fresh local
 
 ## Validation status
 
-The environment helper's dependency selection/cache invalidation tests pass locally on Python 3.13. Fresh isolated `runtime-binance`, `runtime-alpaca`, `runtime-cloud` and `runtime-dr` installations all pass `pip check` and their selected real execution/lifecycle/recovery modules: respectively 60, 101, 43 and 23 tests, with zero failures, errors or skips. Results are recorded in `runtime-validation-windows-py313.json`. The corrected four-platform hosted matrix is complete, with Windows Fast's cross-drive temporary-path failure recorded above. Focused run [46717028443](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46717028443) validates the corrected benchmark temporary-directory setup and final Current profile.
+The environment helper's dependency selection/cache invalidation tests pass locally on Python 3.13. Fresh isolated `runtime-binance`, `runtime-alpaca`, `runtime-cloud` and `runtime-dr` installations all pass `pip check` and their selected real execution/lifecycle/recovery modules: respectively 60, 101, 43 and 23 tests, with zero failures, errors or skips. Results are recorded in `runtime-validation-windows-py313.json`. The corrected four-platform hosted matrix is complete, with Windows Fast's cross-drive temporary-path failure recorded above. Final run [46717028443](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46717028443) succeeds on all four platforms with the corrected temporary-directory setup and final Current profile. Both installers pass Fast's 1,154 collected tests (zero skips on Windows; six native Windows skips on Linux) and representative Current's 595 Windows / 596 Linux tests without failures, errors or skips. Both distribution validations also pass. The Windows cross-drive failure is resolved without changing or deselecting tests. Final raw performance records are `ci05-*-final.json`.
+
+| Runner / Python | Profile | pip cold | pip hot | uv cold | uv hot |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Windows / 3.13 | Fast | 37.30 | 34.17 | 10.32 | 4.14 |
+| Windows / 3.13 | Current | 59.52 | 51.37 | 17.70 | 6.19 |
+| Windows / 3.14 | Fast | 40.37 | 32.96 | 8.80 | 4.87 |
+| Windows / 3.14 | Current | 62.14 | 51.20 | 19.03 | 6.56 |
+| Linux / 3.13 | Fast | 34.74 | 28.57 | 9.32 | 2.68 |
+| Linux / 3.13 | Current | 50.54 | 40.50 | 12.93 | 3.12 |
+| Linux / 3.14 | Fast | 38.58 | 34.53 | 8.74 | 3.30 |
+| Linux / 3.14 | Current | 59.00 | 48.23 | 13.98 | 3.74 |
+
+All final uv preparation measurements are below 20 seconds cold and seven seconds warm, excluding bootstrap and archive restoration. Final Current cold preparation reduces the same sufficient pip environment by 69.4–76.3%. These representative execution checks and exhaustive dependency collection preserve, rather than replace, the production exhaustive Current candidate tests.
 
 A local Fast subprocess/security recheck with pip seeded passes 464 tests. The remaining configuration test also passes with same-drive temporary storage. Its initial local failure was caused by the checkout being on `D:` while pytest temporary files were on `T:` (`os.path.relpath` rejects cross-drive paths), not by a missing dependency. Existing execution tools still invoke `python -m pip freeze`, so uv must be used as the installer in a pip-equipped interpreter, not as an unseeded replacement venv.
 
