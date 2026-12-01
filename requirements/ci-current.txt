@@ -2,3 +2,4 @@
 -r ci-research-tools.txt
 -r suppliers.txt
 -r scalable-compute.txt
+-r ci-package-discovery.txt

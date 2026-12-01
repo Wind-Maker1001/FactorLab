@@ -7,7 +7,7 @@ CI environments remain requirements-based. `py314-core.txt` and `dev.txt` preser
 | Environment | Required capabilities | Excluded capabilities |
 | --- | --- | --- |
 | `fast` | Research models, numeric/Parquet/configuration, cross-market, BaoStock test import, pytest | AkShare/PDF suppliers, scalable-compute tools, lint/coverage/build tools |
-| `current`, `targeted` | Full current-test dependency capabilities, including suppliers and research execution tools | Lint, coverage, build tools |
+| `current`, `targeted` | Full current-test dependency capabilities, including suppliers, research execution tools and setuptools package discovery | Lint, coverage, build frontend and wheel tools |
 | `locking` | NumPy, pandas, SciPy, sklearn, timezone data, PyYAML, pytest | Tree-model libraries, suppliers, Parquet, plotting, build tools |
 | `package` | Pinned build, setuptools, wheel | Research/runtime/test tools |
 | `package-smoke` | Research runtime, including four-model demo | pytest, coverage, suppliers, scalable-compute tools |
@@ -113,6 +113,10 @@ Both resulting distribution kinds passed independent clean-environment installat
 ## Wheelhouse experiment
 
 On Windows Python 3.13, producing the corrected sufficient Locking wheelhouse from an empty pip cache took 12.37 seconds. Its uncompressed transfer archive was 74.32 MB; local archive creation/restoration took 0.142/0.179 seconds. Fresh offline pip installation plus `pip check` took 45.74 seconds. Thus producer + archive + local restoration + consumer installation already costs 58.43 seconds before artifact upload/download and venv creation. This is not adopted as a shared artifact path; comparison with the measured ordinary installer hot path remains necessary. Raw measurement: `wheelhouse-windows-py313.json`.
+
+## Exhaustive Current dependency collection
+
+The final minimal Current environment successfully collects the entire existing Current selection on Windows Python 3.13: **11,310 selected tests**, out of 11,497 items with 187 existing deselections. The existing historical layer records 185 historical collected tests and one historical collection error; `full_regression_selection_changed` is false. Collection completes with exit code zero. A real collection initially exposed `test_delivery.py`'s direct setuptools package-discovery dependency, so the final profile retains pinned setuptools while excluding the build frontend and wheel tools. The earlier Current performance samples precede this small added dependency and are identified by their recorded requirement hashes; they are not measurements of the final Current definition.
 
 ## Validation status
 
