@@ -437,9 +437,9 @@ class DemoSession:
         from .demo_allocations import DemoAllocations
         if self._write_guard is None:
             raise SafetyBlocked('instance execution requires the existing Execute owner')
-        if (intent.market is not Market.BINANCE_USDM or intent.order_type is not OrderType.LIMIT
+        if (intent.market is not Market.BINANCE_USDM or intent.order_type not in {OrderType.MARKET, OrderType.LIMIT}
                 or intent.position_side not in (None, 'BOTH')):
-            raise SafetyBlocked('Demo instance execution requires one-way LIMIT')
+            raise SafetyBlocked('Demo instance execution requires one-way MARKET or LIMIT')
         if (authorization.plan.symbol != intent.instrument_id
                 or authorization.plan.account_id != self.adapter.account_id):
             raise SafetyBlocked('instance capability symbol or account mismatch')
