@@ -382,9 +382,11 @@ class PaperBroker:
             if opening:
                 add(intent.instrument_id, opening, mark, short, pending=True)
             buying += remaining * mark if not short else opening * mark * policy.equity_initial_rate(True)
+        for reason, ceiling in policy.exposure_limits(account.official_equity):
+            value = gross if reason == 'GROSS' else effective
+            if ceiling is not None and value > ceiling:
+                return 'EQUITY_POLICY_' + reason + '_LIMIT'
         for reason, value, ceiling in (
-                ('GROSS', gross, policy.max_gross_exposure),
-                ('EFFECTIVE_GROSS', effective, policy.max_effective_gross_exposure),
                 ('INITIAL_MARGIN', initial, policy.max_initial_margin),
                 ('MAINTENANCE_MARGIN', maintenance, policy.max_maintenance_margin),
                 ('BUYING_POWER', buying, policy.max_buying_power)):
