@@ -314,12 +314,18 @@ class CapitalManagement:
                 holdings = store.holdings(account_id, owner)
                 gross = exact_sum(abs(q) * marks[symbol] for symbol, q in holdings.items() if q)
                 exit_fee = gross * fee_rate
-                collateral = s.occupied if derivatives else ZERO
+                policy = store.capital_policy.equity_margin_policy(account_id, owner)
+                equity_margin = policy is not None and policy.initial_margin_basis == 'broker_equity'
+                collateral = s.occupied if derivatives or equity_margin else ZERO
                 losses = min(ZERO, s.nav - s.wallet) if derivatives else ZERO
                 free = s.wallet + losses - collateral - reserved - exit_fee
+                if equity_margin:
+                    proceeds = store.restricted_short_proceeds(account_id, owner)
+                    physical_nav = s.wallet + exact_sum(q * marks[symbol] for symbol, q in holdings.items() if q)
+                    free = min(physical_nav - collateral, s.wallet - proceeds) - reserved - exit_fee
                 # The existing policy funds gross exposure at full notional.
                 # Keep that headroom in addition to protecting wallet collateral.
-                budget_room = s.capital.capital - gross - reserved / (1 + fee_rate)
+                budget_room = s.capital.capital - (s.occupied if equity_margin else gross) - reserved / (1 + fee_rate)
                 withdrawal = min(free, wallet_room, budget_room)
                 if derivatives:
                     withdrawal = min(withdrawal, s.capital.cash - reserved + min(ZERO, s.funding))

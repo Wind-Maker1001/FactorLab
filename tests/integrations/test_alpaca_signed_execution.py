@@ -225,6 +225,81 @@ def test_partial_short_then_cancel_never_reissues_residual(tmp_path):
         store.close()
 
 
+@pytest.mark.parametrize('targets', [
+    {'SPY': D('-1')}, {'SPY': D('1.5')},
+    {'SPY': D('1'), 'IWM': D('-1')},
+])
+def test_broker_equity_basis_funds_thousand_dollar_owner_without_nav_deduction(tmp_path, targets):
+    broker, store, executor = setup_engine(tmp_path,
+        policy_changes={'initial_margin_basis': 'broker_equity'})
+    try:
+        identity = decision(executor, targets)
+        run(executor, identity)
+        assert run(executor, identity).phase == 'COMPLETE'
+        report = executor.report(identity, official_equity=D(10000))
+        assert report.economic_nav == D(1000)
+        short = -sum(min(D(0), p.market_value) for p in report.positions)
+        long = sum(max(D(0), p.market_value) for p in report.positions)
+        assert store.cash('paper', 'alpha', reserve=False) == D(1000) + short - long
+        assert store.restricted_short_proceeds('paper', 'alpha') == short
+        snapshot = executor.capital_policy.risk_snapshot(executor, 'paper', official_equity=D(10000))
+        assert snapshot.strategies[0].nav == D(1000)
+        assert snapshot.strategies[0].occupied == (long + short) / 2
+    finally:
+        store.close()
+
+
+def test_nonmarginable_confirmed_holding_keeps_full_initial_equity_requirement(tmp_path):
+    broker, store, executor = setup_engine(tmp_path,
+        policy_changes={'initial_margin_basis': 'broker_equity'})
+    try:
+        identity = decision(executor, {'SPY': D('.5')})
+        run(executor, identity)
+        run(executor, identity)
+        read_account = broker.read_account
+        broker.read_account = lambda: replace(read_account(), initial_requirements={'SPY': D(1)})
+        snapshot = executor.capital_policy.risk_snapshot(executor, 'paper', official_equity=D(10000))
+        assert snapshot.strategies[0].occupied == D(500)
+        limits, _ = store.portfolio_risk.config('paper')
+        risk, _ = store.portfolio_risk.observe(broker.read_account(), 'USD', NOW, store.portfolio_risk.config('paper'))
+        assert risk.equity_margin_usage['alpha']['initial'] == D(500)
+    finally:
+        store.close()
+
+
+def test_persisted_legacy_order_rate_converts_only_in_opted_in_policy(tmp_path):
+    broker, store, executor = setup_engine(tmp_path,
+        policy_changes={'initial_margin_basis': 'broker_equity'})
+    broker.mode = 'partial'
+    identity = decision(executor, {'SPY': D('-1')})
+    assert run(executor, identity).phase == 'WAITING'
+    order = store.orders(identity)[0]
+    assert order['initial_margin_rate'] == D('1.5')
+    assert order['initial_margin_basis'] == 'total_collateral'
+    del order['initial_margin_basis']
+    store.save_order(order)
+    assert store.restricted_short_proceeds('paper', 'alpha') == D(500)
+    limits, _ = store.portfolio_risk.config('paper')
+    policy = limits.equity_margin['alpha']
+    assert policy.order_initial_rate(True, order) == D('.5')
+    assert replace(policy, initial_margin_basis='legacy_reservation').order_initial_rate(True, order) == D('1.5')
+    store.close()
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+    try:
+        executor = PortfolioExecutor(broker, store, quote_currency='USD', clock=lambda: NOW)
+        executor.cancel(identity, broker.posts[0].client_order_id)
+        run(executor, identity)
+        assert store.restricted_short_proceeds('paper', 'alpha') == D(500)
+        broker.mode = 'fill'
+        close = decision(executor, {'SPY': D(0)}, event='cover')
+        run(executor, close)
+        run(executor, close)
+        assert store.restricted_short_proceeds('paper', 'alpha') == 0
+        assert store.cash('paper', 'alpha', reserve=False) == D(1000)
+    finally:
+        store.close()
+
+
 def test_unknown_ack_recovery_does_not_duplicate_short(tmp_path):
     broker, store, executor = setup_engine(tmp_path)
     broker.mode = 'timeout'
