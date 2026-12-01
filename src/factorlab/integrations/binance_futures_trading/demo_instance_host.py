@@ -430,6 +430,7 @@ class DemoInstanceHost:
             if observations is not None:
                 for observation in observations:
                     self.context.observe(symbol, **observation)
+                self.warmup.funding_ready.add(symbol)
 
     def collect_bars(self):
         from factorlab.errors import DataQualityError

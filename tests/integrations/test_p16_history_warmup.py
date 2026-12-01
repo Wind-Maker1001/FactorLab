@@ -76,6 +76,31 @@ def test_historical_worker_decision_never_reaches_execution(tmp_path, actions):
             assert execution.calls == 0
 
 
+@pytest.mark.parametrize('reference', [False, True])
+def test_warmup_waits_for_completed_funding_acquisition(reference):
+    now = datetime(2026, 12, 1, 12, 0, 5, tzinfo=timezone.utc)
+    data = dict(data_types=['closed_bar'] if reference else ['closed_bar', 'funding_settlement'],
+                warmup_bars=1440, warmup_batch_bars=24)
+    if reference:
+        data['references'] = {'BTCUSDT': {'funding_settlement': {'history_limit': 1}}}
+    runtime = SimpleNamespace(package_id='version', strategy=SimpleNamespace(spec=SimpleNamespace(
+        symbols=['ETHUSDT'], data=data, schedule={'interval_seconds': 3600})))
+    with sqlite3.connect(':memory:') as db:
+        db.execute('CREATE TABLE demo_instance_inputs(instance_id,package_id,event_id,payload)')
+        db.execute('CREATE TABLE demo_instance_bars(symbol,interval_seconds,closed_at,payload)')
+        host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(
+            store=SimpleNamespace(db=db, transaction=lambda: db))),
+            session=SimpleNamespace(_now=lambda: now), instance_status={})
+        warmup = DemoHistoryWarmup(host)
+        warmup.step('one', runtime)
+        assert host.instance_status['one']['reason'] == 'WARMUP_FUNDING_PENDING'
+        assert db.execute('SELECT count(*) FROM demo_history_warmup').fetchone()[0] == 0
+        warmup.funding_ready.add('BTCUSDT' if reference else 'ETHUSDT')
+        warmup.step('one', runtime)
+        assert host.instance_status['one']['reason'] == 'WARMUP_HISTORY_GAP'
+        assert db.execute('SELECT count(*) FROM demo_history_warmup').fetchone()[0] == 1
+
+
 def test_30_symbol_warmup_is_bounded_causal_and_resumable(tmp_path):
     now = datetime(2026, 12, 1, 12, 0, 5, tzinfo=timezone.utc)
     end = now.replace(second=0)

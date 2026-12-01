@@ -11,6 +11,7 @@ class DemoHistoryWarmup:
     def __init__(self, host):
         self.host = host
         self.store = host.owner.execution.store
+        self.funding_ready = set()
         self.store.db.execute('CREATE TABLE IF NOT EXISTS demo_history_warmup ('
             'instance_id TEXT NOT NULL, package_id TEXT NOT NULL, '
             'start_at TEXT NOT NULL, end_at TEXT NOT NULL, cursor_at TEXT NOT NULL, '
@@ -43,6 +44,13 @@ class DemoHistoryWarmup:
         host, spec = self.host, runtime.strategy.spec
         count = spec.data.get('warmup_bars', 0)
         if not count or self.ready(instance_id, runtime):
+            return
+        funding_kinds = {'funding_settlement', 'funding_forecast'}
+        required_funding = set(spec.symbols) if funding_kinds.intersection(spec.data['data_types']) else set()
+        required_funding.update(symbol for symbol, streams in spec.data.get('references', {}).items()
+                                if funding_kinds.intersection(streams))
+        if not required_funding.issubset(self.funding_ready):
+            host.instance_status[instance_id] = dict(state='WAITING_DATA', reason='WARMUP_FUNDING_PENDING')
             return
         seconds = spec.schedule['interval_seconds']
         width = timedelta(seconds=seconds)
