@@ -1,0 +1,9 @@
+{
+  "qualification": "Preserve immutable historical snapshots and original account economics while replaying zero-economic structure, proven executions, capital and corporate actions; retain official settlement posting time and structured snapshot storage. Strategy compute, package, dependencies and all other runtime sources remain unchanged.",
+  "source_pairs": {
+    "factorlab.integrations.alpaca.financing": {
+      "previous": "feb09f7872a42ef2c24afefc8f894362477cd5aa2c229faf0dcc494ba54e2148",
+      "replacement": "1ac8e0f59aa3df3a4dfbb1368f968941b857e7a07c0d44be896d1d15afb5dd0d"
+    }
+  }
+}

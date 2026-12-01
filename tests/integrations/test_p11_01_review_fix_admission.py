@@ -55,13 +55,16 @@ def test_bugfix_transition_rejects_unqualified_identity(transition, defect):
 @pytest.mark.parametrize('failure', ['last_probe', 'cash_policy', 'population', 'frozen_input', 'success'])
 @pytest.mark.parametrize('mode,population_size', [('review_fixes', 4), ('runtime_stability', 3),
                                               ('runtime_stability', 4), ('short_fill_recovery', 3),
-                                              ('short_fill_recovery', 4)])
+                                              ('short_fill_recovery', 4),
+                                              ('financing_recovery', 3), ('financing_recovery', 4)])
 def test_all_instances_are_checked_before_any_admission(tmp_path, monkeypatch, transition,
                                                        failure, mode, population_size):
     if mode == 'runtime_stability':
         transition = json.loads(migration.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
     elif mode == 'short_fill_recovery':
         transition = json.loads(migration.SHORT_FILL_TRANSITION_FILE.read_text())
+    elif mode == 'financing_recovery':
+        transition = json.loads(migration.FINANCING_TRANSITION_FILE.read_text())
     admissions, closed = [], []
     population = dict(migration.PACKAGES if population_size == 3 else migration.REVIEW_FIX_PACKAGES)
     if failure == 'population':
