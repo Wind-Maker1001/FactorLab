@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "evidence_level": "SCENARIO",
+  "source": "Explicit two-platform complementary-claim thought experiment; not an observed opportunity or empirically calibrated distribution",
+  "legs": [
+    {"id": "scenario:yes", "platform": "platform-a", "price": "0.46"},
+    {"id": "scenario:no", "platform": "platform-b", "price": "0.48"}
+  ],
+  "states": [
+    {"id": "yes", "payoffs": [1, 0], "refunds": [0, 0], "scenario_probability": 0.49},
+    {"id": "no", "payoffs": [0, 1], "refunds": [0, 0], "scenario_probability": 0.49},
+    {"id": "rules_diverge_or_refund", "payoffs": [0, 0], "refunds": [1, 0], "scenario_probability": 0.02}
+  ],
+  "notes": "Final state is intentionally adverse: only first platform refunds paid entry notional. Baseline already includes its 2% assumed occurrence; MC-PM04 adds an override probability. Equal quantities are assumed. No real platform equivalence is asserted."
+}
