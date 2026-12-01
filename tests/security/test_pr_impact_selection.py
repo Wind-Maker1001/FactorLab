@@ -472,6 +472,46 @@ def test_comprehension_reads_keep_glob_path_provenance():
     assert edges == {'inputs/nested/a.json': {'tools/read.py'}}
 
 
+@pytest.mark.parametrize('path', [
+    'src/factorlab/strategies/dual_ma_cli.py',
+    'src/factorlab/strategies/exploratory_real.py',
+    'src/factorlab/strategies/real_comparison.py',
+])
+def test_report_source_inventory_does_not_consume_unrelated_business_code(path):
+    source = '''from pathlib import Path
+import hashlib
+package = Path("src/factorlab")
+manifest = dict(source_sha256={str(p): hashlib.sha256(p.read_bytes()).hexdigest()
+                              for p in sorted(package.rglob("*.py"))})
+'''
+    edges, _ = graph({path: source}, ['src/factorlab/integrations/alpaca.py'])
+    assert 'src/factorlab/integrations/alpaca.py' not in edges
+
+
+def test_operational_source_hash_remains_an_input():
+    source = '''from pathlib import Path
+import hashlib
+if hashlib.sha256(Path("src/factorlab/strategy.py").read_bytes()).hexdigest() != expected:
+    raise ValueError("identity changed")
+'''
+    edges, _ = graph({'src/factorlab/strategies/real_comparison.py': source},
+                     ['src/factorlab/strategy.py'])
+    assert edges['src/factorlab/strategy.py'] == {'src/factorlab/strategies/real_comparison.py'}
+
+
+def test_top_level_tool_falls_back_to_its_imported_contract(tmp_path):
+    init_repo(tmp_path)
+    write(tmp_path, 'src/factorlab/data/cache.py', 'def read(): return 1')
+    write(tmp_path, 'tools/prepare.py', 'from factorlab.data.cache import read\ndef prepare(): return read()')
+    write(tmp_path, 'tests/data/test_cache.py', 'from factorlab.data.cache import read\ndef test_read(): assert read() == 1')
+    base = commit(tmp_path)
+    write(tmp_path, 'tools/prepare.py', 'from factorlab.data.cache import read\ndef prepare(): return [read()]')
+    result = select(tmp_path, base, commit(tmp_path))
+    assert not result['current']
+    assert result['targeted_tests'] == ['tests/data/test_cache.py']
+    assert any(item['rule'] == 'imported-contract-coverage' for item in result['selection']['expansions'])
+
+
 def test_installed_smoke_imports_distribution_not_tools():
     texts = {'tools/migration/installed_smoke.py': 'import importlib\nimportlib.import_module(module)',
              'src/factorlab/models/a.py': 'VALUE = 1', 'tools/research/a.py': 'VALUE = 1'}

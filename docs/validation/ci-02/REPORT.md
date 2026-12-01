@@ -82,7 +82,9 @@ Research specifications are not interchangeable with runtime configuration. `p16
 
 Local second-round validation: 121 selector/targeted-executor tests passed in 121.95 seconds before the final four provenance regressions; the expanded selector suite passed all 67 tests in 34.15 seconds. The dedicated Python 3.13 runtime has no pytest installation, so these local pytest runs used the existing test environment; historical analyzer timings use the dedicated Python 3.13 interpreter.
 
-TODO: Separate report-only package source-hash inventories from operational identity reads. The three strategy report writers currently retain package-wide data edges through their manifest inventories; blanket exclusion of hashes would incorrectly remove migration/admission integrity dependencies.
+The three audited strategy report writers (`dual_ma_cli`, `exploratory_real`, `real_comparison`) emit package source-hash inventories as report metadata. Their specific `source_sha256` comprehensions and `dual_ma_cli.code_hashes` assignment no longer imply execution of every enumerated business module. Actual source reads in operational hash comparisons remain dependency sinks. This adapter is restricted to the audited report expressions, not all hashing or enumeration.
+
+A standalone tool without a directory-domain contract falls back to the tests of its actual imported package contracts before full regression. This resolves the #282 `tools/p11_02_input_evidence.py` unclassified-code fallback; the evidence collector imports Alpaca market-data and frozen-strategy contracts rather than an unbounded cross-domain runtime.
 
 TODO: Fast/Targeted execution de-duplication requires successful same-candidate, Python/OS/architecture, dependency and thread-condition evidence. Workflow integration has not enabled subtraction while the collection/condition receipts are incomplete. Windows Fast cannot discharge Linux-only node requirements.
 
