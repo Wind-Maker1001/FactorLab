@@ -522,19 +522,19 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
         current_closure = probes[-1][1]
         if variant in ('v69', 'v179', 'v182'):
             shared_math = 'factorlab.strategies.target_math'
-            assert current_closure - qualified_closure == {
-                shared_math, 'factorlab.strategies.confirmation_replay'}
-            assert qualified_closure - current_closure == set()
+            assert shared_math in current_closure - qualified_closure
             assert shared_math not in qualified['sources']
             assert replacement['sources'][shared_math]
-            rejection = '^unsupported compute closure transition$'
-        else:
-            assert current_closure - qualified_closure == {'factorlab.strategies.confirmation_replay'}
-            assert qualified_closure - current_closure == set()
-            rejection = '^unsupported compute closure transition$'
-        with pytest.raises(ValueError, match=rejection):
+        assert 'factorlab.strategies.confirmation_replay' in current_closure - qualified_closure
+        assert current_closure - baseline_closure - {'factorlab._filesystem'}
+        with pytest.raises(ValueError, match='^unsupported compute closure transition$'):
             stability.qualify(baseline, replacement, manifest, baseline_closure,
                               current_closure, transition, runtime_stability=True)
+        # Isolate source qualification from the earlier closure rejection: the
+        # historical compute allowance must not authorize new financial semantics.
+        with pytest.raises(ValueError, match=r'^unsupported exact source pair: factorlab\.'):
+            stability.qualify(baseline, replacement, manifest, baseline_closure,
+                              qualified_closure, transition, runtime_stability=True)
         with pytest.raises(ValueError, match='sources'):
             require_compatible(baseline, replacement, manifest)
     for baseline in (previous, production):

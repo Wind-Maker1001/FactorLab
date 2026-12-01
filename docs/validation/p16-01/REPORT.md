@@ -93,6 +93,12 @@ Binance 开机后仍出现可恢复的 RATE_LIMIT（11:54:53）及 STALE_OR_FUTU
 
 同一维护窗口 13:10:03 停止、13:10:30 启动 PID 45705，发布 signed-refresh-v1、runtime 8f7467f3，两个原包从 bd738e2b 精确准入；上述保证金修复尚不在该发布内。部署方随后确认账户已对账、UNKNOWN=0，原 DOGE/XRP 保留、原实例仍 READY。原验证 v2 计划以 COMPLETE/EXPIRED_REBALANCE 结束，子单 CANCELED、attempted=false、成交 0、无交易所订单 ID；不计作官方开空或自然交易。
 
+13:16:23 至 13:16:45 UTC 部署方完成 zero-position-v1 精确更新，runtime 634c63a2、PID 48889。13:18:20 独立只读采集确认原 funding/XRP 决策数分别增至 1118/1116；自然 13:00 closed_bar 已提交为 rowid 2233/2234，且两份 receipt 均在 instance_dispatches 中确认。XRP rowid 2234 的 orders/cancellations 均为空，checkpoint 时间推进至 13:00、sequence 从 1 到 2、close_history 增加 0.9561，取得真实无交易决策证据。DOGE rowid 2233 无新订单、包含一条 BREAKOUT 撤单决策，不将其描述为纯 HOLD。两原 host 状态 RUNNING、账户已恢复、UNKNOWN=0。后续预算采样 POST=8、累计名义金额 47.8219500，部署方官方回报已核对该增量属于独立验证开空：SELL 0.04 NVDAUSDT、成交价 157.78、exchange ID 197829483，13:18:05.927 UTC FILLED；随后 BUY reduceOnly 0.04、成交价 157.97、exchange ID 197829756，13:19:58.303 UTC FILLED。原回报后续记录 NVDA positions=[]、unknown=[]。该独立 roundtrip 不计入原自然策略成交，最终计划与账户账务由 #312 记录。
+
+### 主线代码整合
+
+在原分支合并主线 0440b9d7（包含公共保证金语义 #308），实际文本冲突仅在 test_runtime_migration.py 的历史计算闭包拒绝断言。整合保留主线新增闭包边界及财务源码独立拒绝测试，同时保留 confirmation_replay 必须进入当前计算闭包的断言；未回退主线公共会计。demo_instance_host、decision_runtime、runtime_migration、capital_margin 对主线的差异仍为本专项终态凭证、真实 journal 路径和零仓保证金修复，Alpaca sell_short 与账户恢复前置顺序保留。P16-03 尚未合并的历史 warmup/时间语义及公共配额修改未从旧基线整文件引入。本次同步不涉及云端部署或故障注入，既有证据及观察窗口保留。合并后的资本策略、资本迁移/恢复准入、动态资本及共享资本策略/快照回归 74 passed（12.47 秒）；恢复顺序、终态去重、实例 host、Alpaca 成交投影、精确运行时迁移及保证金组合回归 263 passed（497.55 秒），含实际双解释器历史包兼容拒绝验证；两组共 337 passed。
+
 ## 持续观察
 
 恢复后首个 24 小时采集窗口定为 2026-12-01 12:01:13 UTC 至 2026-12-02 12:01:13 UTC，起点为整机重启后双市场账户、行情、原订单与预算核对完成时刻。既有 health timer、monitor、capacity 和 daily-report 继续采集；此为采集开始而非窗口通过。记录不健康样本、缺失区间、恢复事件和各 PID 的计数边界；Binance 当前 PID 688、Alpaca PID 687，累计 Binance POST 起点为 7。后续 72 小时窗口须先评估这 24 小时事件再开始，不预先宣称通过或覆盖。
