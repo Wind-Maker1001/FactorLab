@@ -54,11 +54,33 @@ class AlpacaInstance:
         directory = self.root / 'events'
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         destination = directory / (key + '.json')
+        signal_account_required = (
+            self.spec.data.get('adjustment_basis') == 'yahoo_ratio'
+            and {'margin_call', 'nav_adjustment'} <= set(self.spec.data.get('allocation_fields', ()))
+            and self.spec.schedule.get('event') == 'session_open')
         if destination.exists():
-            return decode(json.loads(destination.read_text(encoding='utf-8')))
+            event = decode(json.loads(destination.read_text(encoding='utf-8')))
+            if (signal_account_required
+                    and not {'signal_allocation', 'execution_quantity_ratios'} <= event['context'].keys()):
+                raise StrategyInputUnavailable('persisted event lacks historical signal account basis')
+            return event
         orders = self.orders() if 'order_event' in self.spec.data['data_types'] else ()
         event = self.data.event(service, self.spec, self.binding, self.allocation(account), window,
                                owned_orders=orders)
+        if signal_account_required:
+            from .corporate_actions import execution_quantity_ratios
+            from .signal_account import signal_allocation
+
+            recorded_actions = (decode(json.loads(payload)) for payload, in self.runner.store.db.execute(
+                'SELECT payload FROM portfolio_corporate_actions WHERE account=? AND strategy=?',
+                (self.binding['account_id'], self.binding['instance_id'])))
+            event['context']['execution_quantity_ratios'] = execution_quantity_ratios(
+                self.runner.executor.adapter.http, service.calendar, self.spec.symbols,
+                signal_cutoff=window.signal_cutoff, execution_at=account.observed_at,
+                recorded_actions=recorded_actions)
+            event['context']['signal_allocation'] = signal_allocation(
+                self.runner.store, self.binding['account_id'], self.binding['instance_id'],
+                window.signal_cutoff)
         if self.runner.store.capital_policy.equity_margin_policy(
                 self.binding['account_id'], self.binding['instance_id']) is not None:
             fields = ('buying_power', 'regt_buying_power', 'non_marginable_buying_power',
