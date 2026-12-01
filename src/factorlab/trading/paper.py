@@ -11,9 +11,13 @@ from factorlab.errors import DataQualityError
 from .contracts import (
     AccountSnapshot, AssetBalance, FundingEvent, Market, OrderEvent, OrderIntent, OrderSnapshot,
     OrderStatus as S, OrderType, Position, Side, TERMINAL, ZERO, decimal_value,
-    funding_identity_key, utc,
+    funding_identity_key, signed_decimal_value, utc,
 )
 from .state import OrderRecord, advance, unknown
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .portfolio_risk import EquityMarginPolicy
 
 
 class InsufficientCollateral(ValueError):
@@ -24,6 +28,10 @@ class InsufficientCollateral(ValueError):
 class Instrument:
     instrument_id: str
     quote_currency: str
+    marginable: bool = True
+    shortable: bool = True
+    maintenance_requirement: Decimal | None = None
+    economic_multiplier: Decimal = Decimal(1)
 
     def __post_init__(self):
         if not self.instrument_id or self.quote_currency not in {"USD", "USDT"}:
@@ -59,17 +67,22 @@ class PaperState:
     runtime: dict = field(default_factory=dict)
     funding: dict[str, Decimal] = field(default_factory=dict)
     funding_events: dict[str, FundingEvent] = field(default_factory=dict)
+    equity_margin: EquityMarginPolicy | None = None
+    short_proceeds: dict[str, Decimal] = field(default_factory=dict)
 
 
 class PaperBroker:
     """Inject into TradingController; the controller owns transactions.
 
-    Equity uses cash purchases and owned-inventory sales. USD-M uses linear,
+    Equity defaults to cash purchases and owned-inventory sales. Explicit
+    equity_margin enables signed Alpaca USD inventory with policy margin rates.
+    USD-M uses linear,
     one-way positions with 100% entry-notional collateral, no leverage,
     liquidation, funding, settlement conversion or exchange fee claims.
     """
     def __init__(self, market: Market, account_id: str, instruments: tuple[Instrument, ...],
-                 balances: dict[str, Decimal], *, fee_rate: Decimal = Decimal("0.001")):
+                 balances: dict[str, Decimal], *, fee_rate: Decimal = Decimal("0.001"),
+                 equity_margin: EquityMarginPolicy | None = None):
         if not isinstance(market, Market) or not account_id or not instruments:
             raise ValueError("market, account and instruments required")
         if len({i.instrument_id for i in instruments}) != len(instruments):
@@ -84,8 +97,16 @@ class PaperBroker:
         if any(i.quote_currency not in balances for i in instruments):
             raise ValueError("each instrument needs its own quote-currency balance")
         self.state = PaperState(market, account_id, {i.instrument_id: i for i in instruments}, dict(balances), fee_rate)
+        if equity_margin is not None:
+            from .portfolio_risk import EquityMarginPolicy
+            if not isinstance(equity_margin, EquityMarginPolicy) or market != Market.ALPACA_US_EQUITY:
+                raise ValueError("equity margin requires ALPACA_US_EQUITY and EquityMarginPolicy")
+            if set(balances) != {"USD"} or any(i.quote_currency != "USD" for i in instruments):
+                raise ValueError("Alpaca equity margin requires USD settlement")
+            self.state.equity_margin = equity_margin
         self.clock: Callable[[], datetime]
         self.record_event: Callable[[OrderEvent], bool]
+        self.record_metadata: Callable[[str, dict], bool]
         self.fill_admission = None
 
     def set_quote(self, quote: Quote) -> None:
@@ -111,6 +132,8 @@ class PaperBroker:
         """Replay a confirmed paper report atomically with the account projection."""
         if isinstance(event, FundingEvent):
             return self.apply_funding(event)
+        previous_available = (self.read_account().official_available
+                              if self.state.equity_margin is not None else None)
         if not self.record_event(event):
             return False
         record = self.state.orders[event.client_order_id]
@@ -118,6 +141,10 @@ class PaperBroker:
         intent = record.snapshot.intent
         delta = event.cumulative_filled_quantity - record.snapshot.cumulative_filled_quantity
         fee = event.cumulative_fee - record.snapshot.cumulative_fee
+        position = self.state.positions.get(intent.instrument_id)
+        reducing = (position is not None and delta > ZERO and
+                    ((intent.side == Side.BUY) != (position.quantity > ZERO)) and
+                    delta <= abs(position.quantity))
         if delta:
             price = event.fill_price
             if fee != delta * price * self.state.fee_rate:
@@ -130,7 +157,17 @@ class PaperBroker:
             self._account_fill(intent, delta, price, fee)
         self.state.orders[event.client_order_id] = updated
         self.state.confirmations[event.client_order_id] = event
-        if any(asset.available < 0 for asset in self.read_account().assets):
+        account = self.read_account()
+        deficit_reduction = (previous_available is not None and
+                             account.official_available >= previous_available and
+                             (reducing or event.status in {S.CANCELED, S.REJECTED}))
+        reducing_submission = (previous_available is not None and event.status == S.SUBMITTED and
+                               self.is_reduction(intent, include_pending=False))
+        if self.state.equity_margin is not None and delta and not reducing:
+            policy_reason = self.margin_policy_reason()
+            if policy_reason is not None:
+                raise InsufficientCollateral(policy_reason)
+        if self._insufficient_collateral(account) and not (deficit_reduction or reducing_submission):
             raise InsufficientCollateral("insufficient collateral at simulated fill price")
         return True
 
@@ -155,16 +192,64 @@ class PaperBroker:
         self.state.funding_events[event.event_id] = event
         return True
 
+    def record_corporate_action(self, *, event_id, symbol, quantity_ratio, basis_ratio,
+                                cash_flow, evidence) -> bool:
+        """Confirm physical equity terms; cash_flow is the signed account cash amount.
+
+        basis_ratio scales total cost basis, matching portfolio corporate actions.
+        Share transformations require completed or canceled orders in the old basis.
+        The owning controller commits the evidence journal and account together.
+        """
+        if not event_id or not evidence:
+            raise ValueError("official corporate action identity and evidence required")
+        if self.state.market not in {Market.ALPACA_US_EQUITY, Market.BINANCE_EQUITY}:
+            raise ValueError("corporate actions require an equity account")
+        if symbol not in self.state.instruments:
+            raise ValueError("unknown instrument")
+        decimal_value(quantity_ratio, "corporate share ratio", positive=True)
+        decimal_value(basis_ratio, "corporate basis ratio")
+        signed_decimal_value(cash_flow, "corporate cash flow")
+        terms = dict(kind="paper_corporate_action", account_id=self.state.account_id,
+                     id=event_id, symbol=symbol, quantity_ratio=quantity_ratio,
+                     basis_ratio=basis_ratio, cash_flow=cash_flow, evidence=evidence)
+        if not self.record_metadata(f"paper:corporate:{event_id}", terms):
+            return False
+        if not self.state.reconciled:
+            raise ValueError("corporate action requires a reconciled account")
+        if (quantity_ratio != 1 or basis_ratio != 1) and any(
+                r.snapshot.intent.instrument_id == symbol and r.snapshot.status not in TERMINAL
+                for r in self.state.orders.values()):
+            raise ValueError("share transformation requires no active orders in the old basis")
+        currency = self.state.instruments[symbol].quote_currency
+        self.state.cash[currency] += cash_flow
+        position = self.state.positions.get(symbol)
+        if position is not None:
+            self.state.positions[symbol] = replace(position,
+                quantity=position.quantity * quantity_ratio,
+                entry_price=position.entry_price * basis_ratio / quantity_ratio,
+                mark_price=position.mark_price / quantity_ratio,
+                available_quantity=(None if position.available_quantity is None else
+                                    position.available_quantity * quantity_ratio))
+        quote = self.state.quotes.get(symbol)
+        if quote is not None:
+            self.state.quotes[symbol] = replace(quote, price=quote.price / quantity_ratio)
+        return True
+
     def _account_fill(self, intent: OrderIntent, quantity: Decimal, price: Decimal, fee: Decimal) -> None:
         symbol = intent.instrument_id
         currency = self.state.instruments[symbol].quote_currency
         old = self.state.positions.get(symbol, Position(symbol, ZERO, ZERO, price, currency))
         signed = quantity if intent.side == Side.BUY else -quantity
         new_quantity = old.quantity + signed
+        if self.state.equity_margin is not None:
+            from .portfolio_accounting import short_sale_proceeds
+            self.state.short_proceeds[symbol] = short_sale_proceeds(
+                old.quantity, self.state.short_proceeds.get(symbol, ZERO), signed, price)
         if intent.reduce_only and (old.quantity * signed >= 0 or abs(signed) > abs(old.quantity)):
             raise ValueError("reduce-only fill would increase risk")
         if self.state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY}:
-            if new_quantity < 0:
+            if new_quantity < 0 and (self.state.equity_margin is None or
+                    (not self.state.equity_margin.allow_short and new_quantity < min(ZERO, old.quantity))):
                 raise ValueError("paper equity does not support short sales")
             self.state.cash[currency] -= signed * price + fee
         else:
@@ -245,8 +330,155 @@ class PaperBroker:
         self.state.orders[order_id] = unknown(self.state.orders[order_id])
         self.state.reconciled = False
 
+    def _insufficient_collateral(self, account):
+        if self.state.equity_margin is not None:
+            return account.official_available < ZERO
+        return any(asset.available < ZERO for asset in account.assets)
+
+    def restricted_short_proceeds(self):
+        """Gross original sale proceeds still restricted by outstanding short shares."""
+        return sum(self.state.short_proceeds.values(), ZERO)
+
+    def margin_policy_reason(self, candidate=None, price=None):
+        """Project confirmed holdings and non-netted pending opening legs."""
+        from factorlab.integrations.alpaca.models import maintenance_rate, opening_maintenance_per_share
+
+        policy = self.state.equity_margin
+        account = self.read_account()
+        gross = effective = initial = maintenance = buying = ZERO
+        longs = {}
+        closable = {p.instrument_id: abs(p.quantity) for p in account.positions}
+
+        def add(symbol, quantity, mark, short, pending=False):
+            nonlocal gross, effective, initial, maintenance
+            instrument = self.state.instruments[symbol]
+            nominal = quantity * mark
+            gross += nominal
+            effective += nominal * instrument.economic_multiplier
+            initial += nominal * max(policy.equity_initial_rate(short),
+                ZERO if instrument.marginable else Decimal(1))
+            requirement = max(instrument.maintenance_requirement or ZERO,
+                policy.short_maintenance_rate if short else policy.long_maintenance_rate,
+                ZERO if instrument.marginable else Decimal(1))
+            maintenance += quantity * (opening_maintenance_per_share(mark, short=short, asset_requirement=requirement * 100)
+                if pending else mark * maintenance_rate(mark, short=short, asset_requirement=requirement * 100))
+            if not short:
+                longs[symbol] = longs.get(symbol, ZERO) + nominal
+
+        for position in account.positions:
+            add(position.instrument_id, abs(position.quantity), position.mark_price, position.quantity < ZERO)
+        pending = [(r.snapshot.intent, r.snapshot.intent.quantity - r.snapshot.cumulative_filled_quantity,
+                    r.reservation_price) for r in self.state.orders.values() if r.snapshot.status not in TERMINAL]
+        if candidate is not None:
+            pending.append((candidate, candidate.quantity, price))
+        for intent, remaining, mark in pending:
+            held = self.state.positions.get(intent.instrument_id)
+            opposite = held is not None and ((intent.side == Side.BUY) != (held.quantity > ZERO))
+            closing = min(remaining, closable[intent.instrument_id]) if opposite else ZERO
+            if closing:
+                closable[intent.instrument_id] -= closing
+            opening = remaining - closing
+            short = intent.side == Side.SELL
+            if opening:
+                add(intent.instrument_id, opening, mark, short, pending=True)
+            buying += remaining * mark if not short else opening * mark * policy.equity_initial_rate(True)
+        for reason, value, ceiling in (
+                ('GROSS', gross, policy.max_gross_exposure),
+                ('EFFECTIVE_GROSS', effective, policy.max_effective_gross_exposure),
+                ('INITIAL_MARGIN', initial, policy.max_initial_margin),
+                ('MAINTENANCE_MARGIN', maintenance, policy.max_maintenance_margin),
+                ('BUYING_POWER', buying, policy.max_buying_power)):
+            if ceiling is not None and value > ceiling:
+                return 'EQUITY_POLICY_' + reason + '_LIMIT'
+        if policy.max_long_symbol_weight is not None and any(
+                value > account.official_equity * policy.max_long_symbol_weight for value in longs.values()):
+            return 'EQUITY_POLICY_LONG_SYMBOL_WEIGHT_LIMIT'
+        if policy.initial_margin_basis == 'broker_equity' and account.official_equity < Decimal(2000):
+            quantities = {p.instrument_id: p.quantity for p in account.positions}
+            cash = account.official_cash
+            if candidate is not None:
+                signed = candidate.quantity if candidate.side == Side.BUY else -candidate.quantity
+                quantities[candidate.instrument_id] = quantities.get(candidate.instrument_id, ZERO) + signed
+                cash -= signed * price + candidate.quantity * price * self.state.fee_rate
+            if cash < ZERO or any(q < ZERO for q in quantities.values()):
+                return 'MINIMUM_MARGIN_EQUITY'
+            sellable = {symbol: max(ZERO, quantity) for symbol, quantity in quantities.items()}
+            for intent, remaining, mark in pending:
+                if intent is candidate:
+                    continue
+                if intent.side == Side.BUY:
+                    cash -= remaining * mark * (1 + self.state.fee_rate)
+                else:
+                    owned = sellable.get(intent.instrument_id, ZERO)
+                    if remaining > owned:
+                        return 'MINIMUM_MARGIN_EQUITY'
+                    sellable[intent.instrument_id] = owned - remaining
+            if cash < ZERO:
+                return 'MINIMUM_MARGIN_EQUITY'
+        return None
+
+    def _margin_account(self, exclude_order_id):
+        from factorlab.integrations.alpaca.models import maintenance_rate, opening_maintenance_per_share
+
+        policy = self.state.equity_margin
+        positions = tuple(self.state.positions[k] for k in sorted(self.state.positions))
+        cash = self.state.cash["USD"]
+        equity = cash + sum((p.quantity * p.mark_price for p in positions), ZERO)
+        initial = maintenance = reserve = ZERO
+        requirements = {}
+        for p in positions:
+            short = p.quantity < ZERO
+            nominal = abs(p.quantity) * p.mark_price
+            instrument = self.state.instruments[p.instrument_id]
+            initial += nominal * max(policy.equity_initial_rate(short), ZERO if instrument.marginable else Decimal(1))
+            reserve += nominal * (policy.short_reserve_rate if short else policy.long_reserve_rate)
+            rate = policy.short_maintenance_rate if short else policy.long_maintenance_rate
+            rate = max(rate, instrument.maintenance_requirement or ZERO, ZERO if instrument.marginable else Decimal(1))
+            requirements[p.instrument_id] = rate
+            maintenance += nominal * maintenance_rate(p.mark_price, short=short,
+                                                     asset_requirement=rate * 100)
+        pending = ZERO
+        closable = {p.instrument_id: abs(p.quantity) for p in positions}
+        orders = []
+        for record in self.state.orders.values():
+            order = record.snapshot
+            if order.status in TERMINAL or order.intent.client_order_id == exclude_order_id:
+                continue
+            orders.append(order)
+            intent = order.intent
+            remaining = intent.quantity - order.cumulative_filled_quantity
+            position = self.state.positions.get(intent.instrument_id)
+            opposite = position is not None and ((intent.side == Side.BUY) != (position.quantity > ZERO))
+            closing = min(remaining, closable[intent.instrument_id]) if opposite else ZERO
+            if closing:
+                closable[intent.instrument_id] -= closing
+            opening = remaining - closing
+            short = intent.side == Side.SELL
+            instrument = self.state.instruments[intent.instrument_id]
+            rate = max(policy.equity_initial_rate(short), ZERO if instrument.marginable else Decimal(1))
+            if policy.initial_margin_basis == "broker_equity":
+                requirement = max(instrument.maintenance_requirement or ZERO,
+                    policy.short_maintenance_rate if short else policy.long_maintenance_rate)
+                rate = max(rate, opening_maintenance_per_share(record.reservation_price, short=short, asset_requirement=requirement * 100) / record.reservation_price)
+            rate += policy.short_reserve_rate if short else policy.long_reserve_rate
+            pending += record.reservation_price * (opening * rate + remaining * self.state.fee_rate)
+        available = equity - max(initial, maintenance) - reserve - pending
+        buying_power = max(ZERO, available) / policy.long_initial_rate
+        return AccountSnapshot(self.state.market, self.state.account_id,
+            (AssetBalance("USD", cash, self.restricted_short_proceeds() + reserve + pending),), positions, tuple(orders),
+            self.clock(), self.state.reconciled, official_equity=equity, official_cash=cash,
+            official_available=available, initial_margin=initial,
+            unrealized_pnl=sum((p.quantity * (p.mark_price - p.entry_price) for p in positions), ZERO),
+            cumulative_external_cash_flow=ZERO, buying_power=buying_power,
+            regt_buying_power=buying_power, non_marginable_buying_power=max(ZERO, available),
+            maintenance_margin=maintenance, margin_multiplier=1 / policy.long_initial_rate,
+            shorting_enabled=policy.allow_short, maintenance_requirements=requirements,
+            initial_requirements={p.instrument_id: (Decimal(".5") if self.state.instruments[p.instrument_id].marginable else Decimal(1)) for p in positions})
+
     def read_account(self, *, exclude_order_id=None) -> AccountSnapshot:
         """Project collateral; fill admission may release its own pending reservation."""
+        if self.state.equity_margin is not None:
+            return self._margin_account(exclude_order_id)
         reserved = {currency: ZERO for currency in self.state.cash}
         if self.state.market == Market.BINANCE_USDM:
             for position in self.state.positions.values():
@@ -300,7 +532,7 @@ class PaperBroker:
                 record.snapshot, status=confirmation.status, reconcile_required=False))
         self.state.reconciled = True
         account = self.read_account()
-        if any(a.available < 0 for a in account.assets):
+        if self.state.equity_margin is None and self._insufficient_collateral(account):
             self.state.reconciled = False
             return self.read_account()
         return account

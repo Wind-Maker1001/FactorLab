@@ -211,7 +211,8 @@ def test_admitted_plan_persists_original_inventory(tmp_path):
     {'SPY': D('.5')}, {'SPY': D('-.5')},
     {'SPY': D('.25'), 'IWM': D('-.25')},
 ])
-def test_signed_occupied_capital_partial_reduction_and_staged_transfer(tmp_path, targets):
+@pytest.mark.parametrize('basis', ['legacy_reservation', 'broker_equity'])
+def test_signed_occupied_capital_partial_reduction_and_staged_transfer(tmp_path, targets, basis):
     from pathlib import Path
     from runpy import run_path
 
@@ -219,7 +220,7 @@ def test_signed_occupied_capital_partial_reduction_and_staged_transfer(tmp_path,
     setup_engine, decision, run = (fixtures[name] for name in ('setup_engine', 'decision', 'run'))
     from factorlab.trading.portfolio_execution import PortfolioExecutor
 
-    broker, store, executor = setup_engine(tmp_path)
+    broker, store, executor = setup_engine(tmp_path, policy_changes={'initial_margin_basis': basis})
     try:
         executor.allocate(account_id='paper', strategy_id='beta', allocation_id='beta-usd',
             capital=D(1000), initial_cash=D(1000), official_equity=D(10000))
@@ -280,6 +281,39 @@ def test_signed_occupied_capital_partial_reduction_and_staged_transfer(tmp_path,
             step_id='final-exit', reduction_plan=reduction)
         assert complete.status == 'COMPLETE' and complete.remaining == 0
         assert store.cash('paper', 'beta') == D(1890)
+    finally:
+        store.close()
+
+
+def test_corrected_short_transfer_reserves_equity_and_unpaid_charge_once(tmp_path):
+    from pathlib import Path
+    from runpy import run_path
+    from factorlab.trading.equity_financing import EconomicCharges
+
+    fixtures = run_path(str(Path(__file__).parents[1] / 'integrations' / 'test_alpaca_signed_execution.py'))
+    broker, store, executor = fixtures['setup_engine'](tmp_path,
+        policy_changes={'initial_margin_basis': 'broker_equity'})
+    try:
+        identity = fixtures['decision'](executor, {'SPY': D('-1')})
+        fixtures['run'](executor, identity)
+        fixtures['run'](executor, identity)
+        EconomicCharges(store).record(account_id='paper', charge_id='fee',
+            obligation_id='borrow', kind='BORROW_FEE', source='SIMULATED', amount=D(3),
+            currency='USD', instrument_id='SPY', effective_at=NOW, attribution_at=NOW,
+            owner_weights={'alpha': D(1)}, evidence={'source': 'borrow model', 'ownership': 'alpha at liability time'})
+        snapshot = executor.capital.snapshot('paper').strategies[0]
+        assert snapshot.cash == D(2000)
+        assert snapshot.equity == D(997)
+        assert snapshot.occupied == D(500)
+        assert snapshot.reserved == D(3)
+        assert snapshot.withdrawable == D(497)
+        moved = executor.capital.change(account_id='paper', event_id='free-equity',
+            source='alpha', destination=None, amount=D(497))
+        assert moved.applied == D(497)
+        after = executor.capital.snapshot('paper').strategies[0]
+        assert after.equity == after.occupied == D(500)
+        assert after.withdrawable == 0
+        assert store.restricted_short_proceeds('paper', 'alpha') == D(1000)
     finally:
         store.close()
 

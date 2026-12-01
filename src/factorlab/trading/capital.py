@@ -791,13 +791,28 @@ class CapitalPolicy:
                 if equity_policy is not None:
                     inventory = self.store.holdings(account_id, owner)
                     marks = {p.instrument_id: p.mark_price for p in account.positions}
-                    occupied = sum((abs(quantity) * marks[symbol] * (
-                        equity_policy.long_initial_rate if quantity > ZERO else equity_policy.short_initial_rate)
+                    initial = sum((abs(quantity) * marks[symbol] *
+                        max(equity_policy.equity_initial_rate(quantity < ZERO),
+                            (account.initial_requirements or {}).get(symbol, ZERO))
                         for symbol, quantity in inventory.items() if quantity), ZERO)
+                    occupied = initial
+                    if equity_policy.initial_margin_basis == 'broker_equity':
+                        from factorlab.integrations.alpaca.models import maintenance_rate
+                        maintenance = sum((abs(quantity) * marks[symbol] * max(
+                            equity_policy.short_maintenance_rate if quantity < ZERO else equity_policy.long_maintenance_rate,
+                            maintenance_rate(marks[symbol], short=quantity < ZERO,
+                                asset_requirement=(account.maintenance_requirements or {})[symbol] * 100))
+                            for symbol, quantity in inventory.items() if quantity), ZERO)
+                        reserve = sum((abs(quantity) * marks[symbol] * (
+                            equity_policy.short_reserve_rate if quantity < ZERO else equity_policy.long_reserve_rate)
+                            for symbol, quantity in inventory.items() if quantity), ZERO)
+                        occupied = max(initial, maintenance) + reserve
                     gross = sum((abs(quantity) * marks[symbol]
                                  for symbol, quantity in inventory.items() if quantity), ZERO)
                     remaining = min(equity_policy.max_gross_exposure - gross - capital.reserved,
-                                    equity_policy.max_initial_margin - occupied - capital.reserved)
+                                    equity_policy.max_initial_margin - initial - capital.reserved)
+                    if equity_policy.initial_margin_basis == 'broker_equity':
+                        remaining = min(remaining, nav - occupied - capital.reserved)
                 strategies.append(StrategyRiskSnapshot(capital, occupied, basis,
                     report.realized_pnl, report.unrealized_pnl, report.execution_fees,
                     payment, nav, remaining, tuple(report.positions), complete, wallet, report.corporate_cash_flow))

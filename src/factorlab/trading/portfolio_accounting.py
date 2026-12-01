@@ -55,6 +55,16 @@ def corporate_action_timeline(events, corporate_actions):
         (item['effective_at'], 0) if isinstance(item, Mapping) else (item.event_time, 1))
 
 
+def short_sale_proceeds(old_quantity, proceeds, signed_fill, price):
+    """Outstanding gross sale proceeds, released proportionally on covers."""
+    if old_quantity < ZERO and signed_fill > ZERO:
+        return proceeds * max(ZERO, -old_quantity - signed_fill) / -old_quantity
+    if signed_fill < ZERO:
+        opened = max(ZERO, -signed_fill - max(ZERO, old_quantity))
+        return proceeds + opened * price
+    return proceeds
+
+
 @dataclass(frozen=True)
 class OwnedPosition:
     """Signed strategy inventory and basis; opening fees enter basis by default."""
