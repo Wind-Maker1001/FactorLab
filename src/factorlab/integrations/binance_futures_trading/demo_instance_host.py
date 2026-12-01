@@ -432,6 +432,62 @@ class DemoInstanceHost:
                     self.context.observe(symbol, **observation)
                 self.warmup.funding_ready.add(symbol)
 
+    def _bar_request(self, symbol, seconds, latest, history_limit, *, require_full):
+        from datetime import timedelta
+        if latest is None:
+            return None, history_limit
+        after = round(latest.closed_at.timestamp() * 1000)
+        if not require_full:
+            return after, history_limit
+        width = timedelta(seconds=seconds)
+        first = latest.closed_at - (history_limit - 1) * width
+        rows = self.owner.execution.store.db.execute(
+            'SELECT closed_at FROM demo_instance_bars WHERE symbol=? AND interval_seconds=? '
+            'AND closed_at>=? AND closed_at<=?',
+            (symbol, seconds, first.isoformat(), latest.closed_at.isoformat()))
+        present = {closed_at for closed_at, in rows}
+        gap_start, gap_count = None, 0
+        for index in range(history_limit):
+            closed_at = first + index * width
+            if closed_at.isoformat() not in present:
+                if gap_start is None:
+                    gap_start = closed_at - width
+                gap_count += 1
+            elif gap_start is not None:
+                break
+        if gap_start is not None:
+            return round(gap_start.timestamp() * 1000), gap_count
+        return after, history_limit
+
+    def _prune_bar_history(self, requirements):
+        from datetime import datetime, timedelta
+        store = self.owner.execution.store
+        retained = {}
+        for instance_id, (runtime, _) in self.owner.instances.items():
+            spec = runtime.strategy.spec
+            if not spec.data.get('warmup_bars', 0):
+                continue
+            row = store.db.execute('SELECT cursor_at,end_at FROM demo_history_warmup '
+                'WHERE instance_id=? AND package_id=? AND cursor_at<end_at',
+                (instance_id, runtime.package_id)).fetchone()
+            if row is not None:
+                for symbol in spec.symbols:
+                    retained.setdefault((symbol, spec.schedule['interval_seconds']), []).append(row)
+        with store.transaction():
+            for (symbol, seconds), count in requirements.items():
+                row = store.db.execute('SELECT MAX(closed_at) FROM demo_instance_bars '
+                    'WHERE symbol=? AND interval_seconds=?', (symbol, seconds)).fetchone()
+                if row[0] is None:
+                    continue
+                first = datetime.fromisoformat(row[0]) - timedelta(seconds=seconds * (count - 1))
+                query = ('DELETE FROM demo_instance_bars WHERE symbol=? AND interval_seconds=? '
+                         'AND closed_at<?')
+                parameters = [symbol, seconds, first.isoformat()]
+                for cursor, end in retained.get((symbol, seconds), ()):
+                    query += ' AND NOT (closed_at>? AND closed_at<=?)'
+                    parameters.extend((cursor, end))
+                store.db.execute(query, parameters)
+
     def collect_bars(self):
         from factorlab.errors import DataQualityError
         from factorlab.trading.strategy import ClosedBar
@@ -466,12 +522,10 @@ class DemoInstanceHost:
                 'WHERE symbol=? AND interval_seconds=? ORDER BY closed_at DESC LIMIT 1',
                 (symbol, seconds)).fetchone()
             latest = None if row is None else ClosedBar(**decode(json.loads(row[0])))
-            after = None
-            if latest is not None and ((symbol, seconds) not in full_history or self._bar_history(
-                    symbol, latest, history_limit, require_full=True)):
-                after = round(latest.closed_at.timestamp() * 1000)
+            after, request_limit = self._bar_request(symbol, seconds, latest, history_limit,
+                require_full=(symbol, seconds) in full_history)
             try:
-                bars = sources.bars(symbol, intervals[seconds], after=after, history_limit=history_limit)
+                bars = sources.bars(symbol, intervals[seconds], after=after, history_limit=request_limit)
             except ExchangeError as error:
                 if error.code != -1121:
                     raise
@@ -486,6 +540,7 @@ class DemoInstanceHost:
         for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
             if runtime.strategy.spec.data.get('warmup_bars', 0):
                 self.warmup.step(instance_id, runtime)
+        self._prune_bar_history(requirements)
 
     def step(self):
         if durable_control_state(self.runtime) is not None or self.control.desired() != 'RUNNING':
