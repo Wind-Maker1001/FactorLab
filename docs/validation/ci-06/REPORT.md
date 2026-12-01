@@ -8,6 +8,8 @@ The protected status is `FactorLab trusted merge gate`, published by GitHub App 
 
 ## Initial consolidation
 
+CI-01's merged necessity audit (PR #324, main `c3e46e59`) is integrated. Its retired migration and diagnostic tools have no remaining workflow calls; retained packaging/archive validators remain in use.
+
 The PR workflow compiles executable requirements into its existing risk document before identity sealing. Cloud, disaster-recovery and Grid workflows are called from that plan rather than independently triggered on PR paths. Their results now participate in the existing trusted merge decision. The initial V2 compatibility adapter preserves the former path-filter coverage; its replacement by precise impact capabilities is tracked in `tools/ci/workflow_plan.py`.
 
 Inert documentation with no executable consumer does not start Fast or Targeted jobs. An empty targeted selection does not start a runner merely to produce a no-additional-tests receipt. Missing, failed, cancelled or unexpectedly skipped selected jobs remain failures. The workflow plan is sealed alongside existing candidate identity and sharding evidence.
