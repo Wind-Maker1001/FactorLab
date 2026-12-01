@@ -389,10 +389,14 @@ class DemoInstanceHost:
         if sources is None:
             return
         funding_kinds = {'funding_settlement', 'funding_forecast'}
-        traded, references, settlement_limits = {}, {}, {}
+        traded, references, settlement_limits, warmup_spans = {}, {}, {}, {}
         for runtime, _ in self.owner.instances.values():
             spec = runtime.strategy.spec
             declared = funding_kinds.intersection(spec.data['data_types'])
+            if spec.data.get('warmup_bars', 0):
+                span = spec.data['warmup_bars'] * spec.schedule['interval_seconds']
+                for symbol in set(spec.symbols) | set(spec.data.get('references', {})):
+                    warmup_spans[symbol] = max(warmup_spans.get(symbol, 0), span)
             if declared:
                 for symbol in spec.symbols:
                     traded.setdefault(symbol, set()).update(declared)
@@ -409,14 +413,17 @@ class DemoInstanceHost:
                 "WHERE symbol=? AND kind='funding_settlement'", (symbol,))
             latest = max((decode(json.loads(raw))['effective_at'] for raw, in rows), default=None)
             after = None if latest is None else round(latest.timestamp() * 1000) + 1
+            if symbol in warmup_spans and symbol not in self.warmup.funding_ready:
+                after = max(0, int(self.session._now().timestamp() * 1000)
+                            - warmup_spans[symbol] * 1000)
             try:
                 if symbol in references:
                     kinds = references[symbol] | traded.get(symbol, set())
-                    limit = 1000 if symbol in traded else settlement_limits.get(symbol, 1)
+                    limit = 1000 if symbol in traded or symbol in warmup_spans else settlement_limits.get(symbol, 1)
                     if 'funding_settlement' in kinds:
                         history = self.context.history(symbol, 'funding_settlement',
                             at=self.session._now(), history_limit=limit, source=SOURCE)
-                        if len(history) < limit:
+                        if len(history) < limit and symbol not in warmup_spans:
                             after = None
                     observations = sources.funding(symbol, after=after, kinds=kinds, limit=limit)
                 else:

@@ -273,15 +273,31 @@ class DemoSymbolCollections:
         from datetime import datetime, timezone
         from .demo_market_feed import SOURCE, timestamp
 
-        rows, forecast = [], None
+        rows, forecast, settlement_receipts = [], None, {}
         if 'funding_settlement' in kinds:
             params = dict(symbol=symbol, limit=limit)
             if after is not None:
                 params['startTime'] = after
-            rows = reader.request('GET', '/fapi/v1/fundingRate', params, signed=False)
-            settlement_received = datetime.now(timezone.utc)
-            if not isinstance(rows, list) or len(rows) > limit:
-                raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
+                params['endTime'] = int(reader.demo_time(min_valid_seconds=5).lower_ms)
+            for _ in range(100):
+                page = reader.request('GET', '/fapi/v1/fundingRate', params, signed=False)
+                received = datetime.now(timezone.utc)
+                if not isinstance(page, list) or len(page) > limit:
+                    raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
+                previous_time = params.get('startTime', 0) - 1
+                for row in page:
+                    time_ms = row.get('fundingTime')
+                    if (type(time_ms) is not int or time_ms <= previous_time
+                            or 'endTime' in params and time_ms > params['endTime']):
+                        raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
+                    previous_time = time_ms
+                    settlement_receipts[time_ms] = received
+                rows.extend(page)
+                if after is None or len(page) < limit or previous_time >= params['endTime']:
+                    break
+                params['startTime'] = previous_time + 1
+            else:
+                raise FeedPaused('FUNDING_HISTORY_PAGE_BUDGET')
         if 'funding_forecast' in kinds:
             forecast = reader.request('GET', '/fapi/v1/premiumIndex', dict(symbol=symbol), signed=False)
             forecast_received = datetime.now(timezone.utc)
@@ -303,7 +319,7 @@ class DemoSymbolCollections:
             previous = effective_at
             event_id = symbol + ':' + str(row['fundingTime'])
             observations.append(dict(kind='funding_settlement', event_id=event_id,
-                observed_at=observed_at, received_at=settlement_received,
+                observed_at=observed_at, received_at=settlement_receipts[row['fundingTime']],
                 effective_at=effective_at, source=SOURCE,
                 payload=dict(event_id=event_id, funding_rate=rate, mark_price=mark,
                     source_endpoint='/fapi/v1/fundingRate',
