@@ -3,7 +3,7 @@ from datetime import timedelta
 import json
 
 from factorlab.strategies.protocol import V2
-from factorlab.trading.storage import decode
+from factorlab.trading.storage import decode, dumps
 from factorlab.trading.realtime import identity
 
 
@@ -12,10 +12,73 @@ class DemoHistoryWarmup:
         self.host = host
         self.store = host.owner.execution.store
         self.funding_ready = set()
+        self.funding_starts = {}
+        self.funding_ends = {}
+        self.funding_coverage_kinds = {}
         self.store.db.execute('CREATE TABLE IF NOT EXISTS demo_history_warmup ('
             'instance_id TEXT NOT NULL, package_id TEXT NOT NULL, '
             'start_at TEXT NOT NULL, end_at TEXT NOT NULL, cursor_at TEXT NOT NULL, '
             'PRIMARY KEY(instance_id,package_id))')
+        self.store.db.execute('CREATE TABLE IF NOT EXISTS demo_history_warmup_batches ('
+            'instance_id TEXT NOT NULL, package_id TEXT NOT NULL, event_id TEXT NOT NULL, '
+            'payload TEXT NOT NULL, max_rowid INTEGER NOT NULL, '
+            'stream_index INTEGER NOT NULL, after_rowid INTEGER NOT NULL, '
+            'PRIMARY KEY(instance_id,package_id))')
+
+    def _supplemental(self, instance_id, runtime, event, cursor, batch_end):
+        spec = runtime.strategy.spec
+        kinds = sorted(set(spec.data['data_types']) - {'closed_bar'})
+        if not kinds:
+            return True
+        key = instance_id, runtime.package_id
+        row = self.store.db.execute('SELECT max_rowid,stream_index,after_rowid '
+            'FROM demo_history_warmup_batches WHERE instance_id=? AND package_id=?', key).fetchone()
+        if row is None:
+            maximum = self.store.db.execute(
+                'SELECT coalesce(max(rowid),0) FROM demo_strategy_observations').fetchone()[0]
+            with self.store.transaction():
+                self.store.db.execute('INSERT INTO demo_history_warmup_batches VALUES(?,?,?,?,?,?,?)',
+                    (*key, event['event_id'], dumps(event), maximum, 0, 0))
+            row = maximum, 0, 0
+        maximum, stream_index, after = row
+        streams = [(symbol, kind) for symbol in spec.symbols for kind in kinds]
+        limit = max(spec.data['history_limit'], spec.data.get('warmup_batch_bars', 24))
+        while stream_index < len(streams):
+            symbol, kind = streams[stream_index]
+            rows = self.store.db.execute('SELECT rowid,payload FROM demo_strategy_observations '
+                'WHERE symbol=? AND kind=? AND rowid>? AND rowid<=? AND observed_at<=? ORDER BY rowid',
+                (symbol, kind, after, maximum, event['event_time'].isoformat()))
+            entries = []
+            for position, raw in rows:
+                observation = decode(json.loads(raw))
+                if cursor < observation['effective_at'] <= batch_end:
+                    entries.append(observation)
+                    after = position
+                    if len(entries) == limit:
+                        break
+            if entries:
+                chunk_id = event['event_id'] + ':supplemental:' + identity((symbol, kind, after))
+                frozen = self.store.db.execute('SELECT payload FROM demo_instance_inputs '
+                    'WHERE instance_id=? AND package_id=? AND event_id=?', (*key, chunk_id)).fetchone()
+                chunk = decode(json.loads(frozen[0])) if frozen is not None else dict(event,
+                    event_id=chunk_id, data_type=kind,
+                    symbols={symbol: dict(watermark=chunk_id, history={kind: entries},
+                                          observations={kind: entries[-1]})})
+                if self.host.deliver(instance_id, chunk) is None:
+                    return False
+                with self.store.transaction():
+                    self.store.db.execute('UPDATE demo_history_warmup_batches SET after_rowid=? '
+                        'WHERE instance_id=? AND package_id=?', (after, *key))
+                self.host.instance_status[instance_id] = dict(state='WARMING_UP',
+                    history_through=cursor.isoformat())
+                return False
+            stream_index += 1
+            after = 0
+            with self.store.transaction():
+                self.store.db.execute('UPDATE demo_history_warmup_batches '
+                    'SET stream_index=?,after_rowid=0 WHERE instance_id=? AND package_id=?',
+                    (stream_index, *key))
+        return True
 
     def ready(self, instance_id, runtime):
         if not runtime.strategy.spec.data.get('warmup_bars', 0):
@@ -71,14 +134,16 @@ class DemoHistoryWarmup:
             boundary = now - timedelta(seconds=now.timestamp() % seconds)
             if cursor == end and end < boundary - width:
                 end = boundary - width
-                cursor = max(cursor, end - count * width)
                 with self.store.transaction():
                     self.store.db.execute('UPDATE demo_history_warmup SET end_at=?,cursor_at=? '
                         'WHERE instance_id=? AND package_id=?', (end.isoformat(), cursor.isoformat(), *key))
         batch_end = min(end, cursor + spec.data.get('warmup_batch_bars', 24) * width)
         event_id = 'warmup:' + identity((runtime.package_id, cursor, batch_end))
-        frozen = self.store.db.execute('SELECT payload FROM demo_instance_inputs '
+        frozen = self.store.db.execute('SELECT payload FROM demo_history_warmup_batches '
             'WHERE instance_id=? AND package_id=? AND event_id=?', (*key, event_id)).fetchone()
+        if frozen is None:
+            frozen = self.store.db.execute('SELECT payload FROM demo_instance_inputs '
+                'WHERE instance_id=? AND package_id=? AND event_id=?', (*key, event_id)).fetchone()
         if frozen is not None:
             event = decode(json.loads(frozen[0]))
         else:
@@ -96,12 +161,6 @@ class DemoHistoryWarmup:
                 observations = [dict(observed_at=bar.get('available_at') or bar['closed_at'],
                     effective_at=bar['closed_at'], source=SOURCE, payload=bar) for bar in bars]
                 history = {'closed_bar': observations}
-                for kind in set(spec.data['data_types']) - {'closed_bar'}:
-                    entries = host.context.history(symbol, kind, at=now, history_limit=count + 1)
-                    entries = [value for _, value in entries
-                               if cursor < value['effective_at'] <= batch_end]
-                    if entries:
-                        history[kind] = entries
                 symbols[symbol] = dict(watermark=batch_end.isoformat(), history=history,
                     observations={kind: values[-1] for kind, values in history.items()})
             event = dict(protocol=V2, binding=runtime.store.binding(), event_id=event_id,
@@ -109,11 +168,21 @@ class DemoHistoryWarmup:
                 account=host.session.status(), allocation=host._allocation(runtime.store.binding(), spec))
             if spec.data.get('references'):
                 from factorlab.trading.strategy import ClosedBar
-                event['references'] = host._references(spec.data['references'], ClosedBar(**bars[-1]), at=now)
+                from factorlab.strategies.events import StrategyInputUnavailable
+                try:
+                    event['references'] = host._references(
+                        spec.data['references'], ClosedBar(**bars[-1]), at=now, historical=True)
+                except StrategyInputUnavailable as error:
+                    host.instance_status[instance_id] = dict(state='WAITING_DATA', reason=str(error))
+                    return
+        if not self._supplemental(instance_id, runtime, event, cursor, batch_end):
+            return
         if host.deliver(instance_id, event) is None:
             return
         with self.store.transaction():
             self.store.db.execute('UPDATE demo_history_warmup SET cursor_at=? '
                 'WHERE instance_id=? AND package_id=?', (batch_end.isoformat(), *key))
+            self.store.db.execute('DELETE FROM demo_history_warmup_batches '
+                'WHERE instance_id=? AND package_id=?', key)
         host.instance_status[instance_id] = dict(state='WARMING_UP' if batch_end < end else 'RUNNING',
             history_through=batch_end.isoformat())

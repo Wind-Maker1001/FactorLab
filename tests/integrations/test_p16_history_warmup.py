@@ -106,6 +106,207 @@ def test_warmup_waits_for_completed_funding_acquisition(reference):
         assert db.execute('SELECT count(*) FROM demo_history_warmup').fetchone()[0] == 1
 
 
+def test_historical_reference_filters_effective_time_before_live_limit():
+    from factorlab.integrations.binance_futures_trading.demo_instance_host import DemoInstanceHost
+    from factorlab.integrations.binance_futures_trading.demo_strategy_context import DemoStrategyContext
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = start + timedelta(days=60)
+    with sqlite3.connect(':memory:') as db:
+        context = DemoStrategyContext(SimpleNamespace(db=db, transaction=lambda: db))
+        for index in range(60):
+            context.observe('B', 'funding_settlement', event_id=str(index), observed_at=now,
+                effective_at=start + timedelta(days=index), source=SOURCE,
+                payload={'funding_rate': D('.001'), 'mark_price': D(10), 'event_id': str(index)})
+        host = SimpleNamespace(context=context)
+        bar = ClosedBar('A', start, start + timedelta(days=1), D(10), D(10), D(10),
+                        D(10), D(1), 86400, SOURCE)
+        declarations = {'B': {'funding_settlement': {'history_limit': 1, 'source': SOURCE}}}
+        historical = DemoInstanceHost._references(host, declarations, bar, at=now, historical=True)
+        current = DemoInstanceHost._references(host, declarations, bar, at=now)
+        old = historical['B']['observations']['funding_settlement']
+        latest = current['B']['observations']['funding_settlement']
+        assert old['effective_at'] == start + timedelta(days=1)
+        assert latest['effective_at'] == start + timedelta(days=59)
+        assert old['observed_at'] == latest['observed_at'] == now
+
+
+def test_historical_forecast_uses_exchange_knowledge_time_not_settlement_time():
+    from factorlab.integrations.binance_futures_trading.demo_instance_host import DemoInstanceHost
+    from factorlab.integrations.binance_futures_trading.demo_strategy_context import DemoStrategyContext
+    from factorlab.strategies.events import ReferenceUnavailable
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = start + timedelta(days=60)
+    with sqlite3.connect(':memory:') as db:
+        context = DemoStrategyContext(SimpleNamespace(db=db, transaction=lambda: db))
+        host = SimpleNamespace(context=context)
+        bar = ClosedBar('A', start, start + timedelta(hours=1), D(10), D(10), D(10),
+                        D(10), D(1), 3600, SOURCE)
+        declarations = {'B': {'funding_forecast': {'history_limit': 1, 'source': SOURCE}}}
+        for label, known in [('current', now), ('historical', start)]:
+            context.observe('B', 'funding_forecast', event_id=label, observed_at=now,
+                effective_at=known + timedelta(hours=8), source=SOURCE,
+                payload={'funding_rate': D('.001'), 'mark_price': D(10),
+                         'exchange_observed_at': known})
+            if label == 'current':
+                with pytest.raises(ReferenceUnavailable, match='INCOMPLETE_REFERENCE'):
+                    DemoInstanceHost._references(host, declarations, bar, at=now, historical=True)
+        selected = DemoInstanceHost._references(host, declarations, bar, at=now, historical=True)
+        forecast = selected['B']['observations']['funding_forecast']
+        assert forecast['effective_at'] == start + timedelta(hours=8)
+        assert forecast['observed_at'] == now
+        assert forecast['payload']['exchange_observed_at'] == start
+
+
+def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks():
+    from factorlab.integrations.binance_futures_trading.demo_strategy_context import DemoStrategyContext
+    from factorlab.trading.storage import decode
+    import json
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = start + timedelta(hours=2, seconds=5)
+    declaration = spec('target_weights', symbols=['A'],
+        data=dict(data_types=['closed_bar', 'funding_forecast', 'funding_settlement'],
+                  history_limit=1, historical_observations=True, warmup_bars=2, warmup_batch_bars=2),
+        schedule=dict(kind='interval', interval_seconds=3600))
+    binding = dict(market=declaration.market, account_id=declaration.account_id, instance_id='one',
+                   allocation_id='allocation', strategy_id=declaration.strategy_id)
+    with sqlite3.connect(':memory:') as db:
+        db.execute('CREATE TABLE demo_instance_inputs(instance_id,package_id,event_id,payload)')
+        db.execute('CREATE TABLE demo_instance_bars(symbol,interval_seconds,closed_at,payload)')
+        crash = [False]
+        @contextmanager
+        def transaction():
+            if crash[0]:
+                crash[0] = False
+                raise OSError('crash after decision before batch progress')
+            with db:
+                yield
+        store = SimpleNamespace(db=db, transaction=transaction)
+        context = DemoStrategyContext(store)
+        expected = {}
+        for kind, count in [('funding_forecast', 7), ('funding_settlement', 5)]:
+            expected[kind] = [str(index) for index in range(count)]
+            for index in range(count):
+                context.observe('A', kind, event_id=str(index), observed_at=now,
+                    effective_at=start + timedelta(minutes=30), source=SOURCE, payload={'id': str(index)})
+            for index in range(30):
+                context.observe('A', kind, event_id='outside' + str(index), observed_at=now,
+                    effective_at=start, source=SOURCE, payload={'id': 'outside'})
+        for index in range(2):
+            opened = start + timedelta(hours=index)
+            bar = ClosedBar('A', opened, opened + timedelta(hours=1), D(10), D(10), D(10),
+                            D(10), D(1), 3600, SOURCE)
+            db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)',
+                       ('A', 3600, bar.closed_at.isoformat(), dumps(asdict(bar))))
+        db.commit()
+        committed, received, attempts = {}, {kind: [] for kind in expected}, []
+        def deliver(_, value):
+            validate_event(value, declaration)
+            attempts.append(value)
+            event_id = value['event_id']
+            if event_id in committed:
+                assert value == committed[event_id]
+                return {}
+            with db:
+                db.execute('INSERT INTO demo_instance_inputs VALUES(?,?,?,?)',
+                           ('one', 'p', event_id, dumps(value)))
+            committed[event_id] = value
+            for kind, entries in value['symbols']['A']['history'].items():
+                assert len(entries) <= 2
+                if kind in received:
+                    received[kind].extend(entry['payload']['id'] for entry in entries)
+            if len(committed) == 1:
+                crash[0] = True
+            return {}
+        runtime = SimpleNamespace(package_id='p', strategy=SimpleNamespace(spec=declaration),
+                                  store=SimpleNamespace(binding=lambda: binding))
+        host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(store=store)),
+            context=context, session=SimpleNamespace(_now=lambda: now, status=lambda: {}),
+            instance_status={}, _allocation=lambda *_: {}, deliver=deliver)
+        warmup = DemoHistoryWarmup(host)
+        warmup.funding_ready.add('A')
+        with pytest.raises(OSError, match='before batch progress'):
+            warmup.step('one', runtime)
+        assert db.execute('SELECT cursor_at FROM demo_history_warmup').fetchone()[0] == start.isoformat()
+        frozen = decode(json.loads(db.execute('SELECT payload FROM demo_instance_inputs').fetchone()[0]))
+        for rowid, raw in db.execute("SELECT rowid,payload FROM demo_strategy_observations WHERE kind='funding_forecast'").fetchall():
+            changed = decode(json.loads(raw))
+            changed['payload']['enriched'] = True
+            db.execute('UPDATE demo_strategy_observations SET payload=? WHERE rowid=?', (dumps(changed), rowid))
+        context.observe('A', 'funding_forecast', event_id='late', observed_at=now,
+            effective_at=start + timedelta(minutes=30), source=SOURCE, payload={'id': 'late'})
+        warmup = DemoHistoryWarmup(host)
+        warmup.funding_ready.add('A')
+        for _ in range(12):
+            if warmup.ready('one', runtime):
+                break
+            warmup.step('one', runtime)
+        assert warmup.ready('one', runtime)
+        assert attempts[0] == attempts[1] == frozen
+        assert received == expected
+        assert len(committed) == 8
+        assert list(committed.values())[-1]['data_type'] == 'closed_bar'
+        assert db.execute('SELECT count(*) FROM demo_history_warmup_batches').fetchone()[0] == 0
+
+
+def test_long_recovery_keeps_the_first_unprocessed_bar():
+    from factorlab.integrations.binance_futures_trading.demo_instance_host import DemoInstanceHost
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = start + timedelta(hours=11, seconds=5)
+    with sqlite3.connect(':memory:') as db:
+        db.execute('CREATE TABLE demo_instance_inputs(instance_id,package_id,event_id,payload)')
+        db.execute('CREATE TABLE demo_instance_bars(symbol,interval_seconds,closed_at,payload)')
+        declaration = SimpleNamespace(symbols=['A'], schedule={'interval_seconds': 3600},
+            data=dict(warmup_bars=3, warmup_batch_bars=2, data_types=['closed_bar']))
+        runtime = SimpleNamespace(package_id='p', strategy=SimpleNamespace(spec=declaration),
+            store=SimpleNamespace(binding=lambda: {}))
+        delivered = []
+        host = SimpleNamespace(owner=SimpleNamespace(instances={'one': (runtime, None)},
+            execution=SimpleNamespace(store=SimpleNamespace(db=db, transaction=lambda: db))),
+            session=SimpleNamespace(_now=lambda: now, status=lambda: {}), instance_status={},
+            _allocation=lambda *_: {}, deliver=lambda _, value: delivered.append(value) or {})
+        warmup = DemoHistoryWarmup(host)
+        db.execute('INSERT INTO demo_history_warmup VALUES(?,?,?,?,?)',
+            ('one', 'p', (start - timedelta(hours=3)).isoformat(), start.isoformat(), start.isoformat()))
+        for index in range(11):
+            opened = start + timedelta(hours=index)
+            bar = ClosedBar('A', opened, opened + timedelta(hours=1), D(10), D(10), D(10),
+                            D(10), D(1), 3600, SOURCE)
+            db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)',
+                       ('A', 3600, bar.closed_at.isoformat(), dumps(asdict(bar))))
+        db.commit()
+        declaration.data['references'] = {'B': {'closed_bar': {'history_limit': 2}}}
+        windows = DemoInstanceHost._warmup_bar_windows(host)
+        assert windows[('A', 3600)] == [(start, start + timedelta(hours=10))]
+        assert windows[('B', 3600)] == [
+            (start - timedelta(hours=1), start + timedelta(hours=10))]
+        declaration.data.pop('references')
+        warmup.step('one', runtime)
+        bars = delivered[0]['symbols']['A']['history']['closed_bar']
+        assert [value['effective_at'] for value in bars] == [
+            start + timedelta(hours=1), start + timedelta(hours=2)]
+        db.execute('DELETE FROM demo_instance_bars WHERE closed_at=?',
+                   ((start + timedelta(hours=3)).isoformat(),))
+        after, count = DemoInstanceHost._bar_request(host, 'A', 3600, bar, 3,
+            require_full=True, windows=DemoInstanceHost._warmup_bar_windows(host)[('A', 3600)])
+        assert after == round((start + timedelta(hours=2)).timestamp() * 1000)
+        assert count == 1
+        declaration.data['references'] = {'B': {'closed_bar': {'history_limit': 2}}}
+        from factorlab.strategies.events import StrategyInputUnavailable
+        def unavailable(*_, **__):
+            raise StrategyInputUnavailable('INCOMPLETE_REFERENCE:B:closed_bar')
+        host._references = unavailable
+        db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)',
+            ('A', 3600, (start + timedelta(hours=3)).isoformat(),
+             dumps(asdict(ClosedBar('A', start + timedelta(hours=2), start + timedelta(hours=3),
+                 D(10), D(10), D(10), D(10), D(1), 3600, SOURCE)))))
+        warmup.step('one', runtime)
+        assert host.instance_status['one'] == dict(
+            state='WAITING_DATA', reason='INCOMPLETE_REFERENCE:B:closed_bar')
+        assert len(delivered) == 1
+        assert db.execute('SELECT cursor_at FROM demo_history_warmup').fetchone()[0] == (
+            start + timedelta(hours=2)).isoformat()
+
+
 def test_30_symbol_warmup_is_bounded_causal_and_resumable(tmp_path):
     now = datetime(2026, 12, 1, 12, 0, 5, tzinfo=timezone.utc)
     end = now.replace(second=0)

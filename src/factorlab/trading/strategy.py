@@ -9,6 +9,8 @@ from .contracts import utc
 
 @dataclass(frozen=True)
 class ClosedBar:
+    """Availability uses market time; receipt retains host wall time, including clock skew."""
+
     symbol: str
     opened_at: datetime
     closed_at: datetime
@@ -36,7 +38,6 @@ class ClosedBar:
             if value is not None:
                 utc(value)
         if (self.available_at is not None and self.available_at < self.closed_at
-                or self.received_at is not None and self.received_at < (self.available_at or self.closed_at)
                 or self.exchange_closed_at is not None
                 and self.exchange_closed_at + timedelta(milliseconds=1) != self.closed_at):
             raise ValueError('invalid bar availability or exchange close time')

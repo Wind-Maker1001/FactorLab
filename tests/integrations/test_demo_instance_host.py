@@ -10,12 +10,12 @@ from factorlab.integrations.binance_futures_trading.protocol import SafetyBlocke
 from factorlab.strategies.loader import StrategyPackageError
 from factorlab.trading import Market
 from factorlab.trading.portfolio_execution import PortfolioStore
-from test_binance_demo_execution import setup, NOW
+from test_binance_demo_execution import setup as demo_setup, NOW
 
 
 @pytest.mark.parametrize('pending_replacement', [False, True])
 def test_host_restores_registered_instances_from_existing_capital_without_allocating(tmp_path, monkeypatch, pending_replacement):
-    adapter, gateway, controller, _ = setup()
+    adapter, gateway, controller, _ = demo_setup()
     binding = dict(market=Market.BINANCE_USDM.value, account_id=adapter.account_id,
         instance_id='one', allocation_id='original-allocation', strategy_id='grid')
     with closing(PortfolioStore(tmp_path / 'portfolio.sqlite3')) as capital:
@@ -84,7 +84,7 @@ def test_host_loads_real_v2_package_and_recovers_its_original_decision(tmp_path,
     from factorlab.strategies.loader import LoadedStrategy
     from factorlab.strategies.protocol import V2
     from test_strategy_protocol_v2 import spec
-    adapter, gateway, controller, _ = setup()
+    adapter, gateway, controller, _ = demo_setup()
     declaration = spec('target_quantities', market=Market.BINANCE_USDM.value,
         account_id=adapter.account_id, symbols=['NVDAUSDT'],
         capital=dict(currency='USDT', requested=D(7)),
@@ -179,7 +179,7 @@ def test_host_loads_real_v2_package_and_recovers_its_original_decision(tmp_path,
 
 def test_paused_host_does_not_advance_unattached_deployment(tmp_path):
     from unittest.mock import Mock
-    adapter, gateway, controller, _ = setup()
+    adapter, gateway, controller, _ = demo_setup()
     try:
         with ExitStack() as stack:
             stack.enter_context(closing(PortfolioStore(tmp_path / 'portfolio.sqlite3')))
@@ -209,7 +209,7 @@ def test_host_waits_for_matching_portfolio_bars_and_preserves_history(tmp_path):
     from dataclasses import replace
     from factorlab.trading.strategy import ClosedBar
     from factorlab.integrations.binance_futures_trading.demo_market_feed import SOURCE
-    adapter, gateway, controller, _ = setup()
+    adapter, gateway, controller, _ = demo_setup()
     try:
         with ExitStack() as stack:
             stack.enter_context(closing(PortfolioStore(tmp_path / 'portfolio.sqlite3')))
@@ -284,7 +284,7 @@ def test_host_routes_original_confirmations_and_resumes_blocked_delivery(tmp_pat
     from test_binance_demo_execution import intent
     from factorlab.trading import OrderEvent, OrderStatus
     from factorlab.trading.storage import dumps
-    adapter, gateway, controller, _ = setup()
+    adapter, gateway, controller, _ = demo_setup()
     try:
         with ExitStack() as stack:
             stack.enter_context(closing(PortfolioStore(tmp_path / 'portfolio.sqlite3')))

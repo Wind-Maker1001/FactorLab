@@ -17,6 +17,7 @@ def test_retention_keeps_shared_window_and_unconsumed_historical_batches():
         runtime = SimpleNamespace(package_id='version', strategy=SimpleNamespace(spec=SimpleNamespace(
             symbols=['BTCUSDT'], data={'warmup_bars': 1440}, schedule={'interval_seconds': 3600})))
         host = DemoInstanceHost.__new__(DemoInstanceHost)
+        host.session = SimpleNamespace(_now=lambda: start + timedelta(hours=40))
         host.owner = SimpleNamespace(instances={'one': (runtime, None)},
             execution=SimpleNamespace(store=SimpleNamespace(db=db, transaction=lambda: db)))
         host._prune_bar_history({('BTCUSDT', 3600): 1440})

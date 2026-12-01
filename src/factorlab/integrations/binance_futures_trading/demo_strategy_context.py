@@ -102,13 +102,19 @@ class DemoStrategyContext:
                 (key, symbol, kind, observed_at.isoformat(), encoded))
         return True
 
-    def history(self, symbol, kind, *, at, history_limit, source=None):
+    def history(self, symbol, kind, *, at, history_limit, source=None, effective_through=None,
+                forecast_through=None):
         rows = self.store.db.execute('SELECT id,payload FROM demo_strategy_observations '
             'WHERE symbol=? AND kind=? AND observed_at<=? ORDER BY observed_at DESC,rowid DESC LIMIT ?',
-            (symbol, kind, at.isoformat(), history_limit if source is None else -1))
+            (symbol, kind, at.isoformat(),
+             history_limit if source is None and effective_through is None and forecast_through is None else -1))
         observations = ((key, decode(json.loads(raw))) for key, raw in rows)
         return list(reversed(list(islice(
-            ((key, value) for key, value in observations if source is None or value['source'] == source),
+            ((key, value) for key, value in observations
+             if (source is None or value['source'] == source)
+             and (effective_through is None or value['effective_at'] <= effective_through)
+             and (forecast_through is None or value['payload'].get(
+                 'exchange_observed_at', value['observed_at']) <= forecast_through)),
             history_limit))))
 
     def symbols(self, symbols, *, at, history_limit, data_types=TYPES):

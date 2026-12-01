@@ -10,6 +10,18 @@ from .demo_market_feed import FeedPaused, MAX_QUOTE_GAP_SECONDS, SYMBOL
 from .observability import RequestCounts
 
 
+@dataclass(frozen=True)
+class FundingAcquisition:
+    after: int | None
+    before: int | None
+    kinds: frozenset
+    observations: list
+    through: int
+
+    def __iter__(self):
+        return iter(self.observations)
+
+
 class CollectionRequests(RequestCounts):
     """Reserve shared budgets before IO; merge diagnostics only on the owner."""
     def __init__(self, owner):
@@ -253,12 +265,13 @@ class DemoSymbolCollections:
         """Schedule or collect one page without waiting on another symbol's GET."""
         return self._collect((symbol, interval), self._read_bars, symbol, interval, after, history_limit)
 
-    def funding(self, symbol, *, after,
+    def funding(self, symbol, *, after, before=None,
                 kinds=frozenset({'funding_settlement', 'funding_forecast'}), limit=1000):
         key = symbol, 'funding'
         if key not in self.bar_jobs and monotonic() < self.funding_due.get(symbol, 0):
             return None
-        observations = self._collect(key, self._read_funding, symbol, after, kinds, limit)
+        observations = self._collect(key, self._funding_acquisition,
+                                     symbol, after, before, frozenset(kinds), limit)
         if observations is not None:
             self.funding_due[symbol] = monotonic() + 60
         return observations
@@ -284,7 +297,14 @@ class DemoSymbolCollections:
         return read(reader, *args)
 
     @staticmethod
-    def _read_funding(reader, symbol, after, kinds, limit):
+    def _funding_acquisition(reader, symbol, after, before, kinds, limit):
+        through = before if before is not None else int(reader.demo_time(min_valid_seconds=5).lower_ms)
+        return FundingAcquisition(after, before, kinds,
+            DemoSymbolCollections._read_funding(reader, symbol, after, kinds, limit, before=through),
+            through)
+
+    @staticmethod
+    def _read_funding(reader, symbol, after, kinds, limit, *, before=None):
         from datetime import datetime, timezone
         from .demo_market_feed import SOURCE, timestamp
 
@@ -294,6 +314,8 @@ class DemoSymbolCollections:
             if after is not None:
                 params['startTime'] = after
                 params['endTime'] = int(reader.demo_time(min_valid_seconds=5).lower_ms)
+            if before is not None:
+                params['endTime'] = before
             for _ in range(100):
                 page = reader.request('GET', '/fapi/v1/fundingRate', params, signed=False)
                 received = datetime.now(timezone.utc)
@@ -374,7 +396,8 @@ class DemoSymbolCollections:
             page_boundary = min(end, start + 499 * width)
             page, _, _ = read_closed_bars(reader, symbol=symbol, interval=interval,
                 start=start, page_boundary=page_boundary, server=server,
-                receipt_clock=lambda: datetime.now(timezone.utc))
+                receipt_clock=lambda: datetime.now(timezone.utc),
+                availability_clock=lambda: timestamp(int(reader.demo_time(min_valid_seconds=5).lower_ms)))
             bars.extend(page)
             start = page_boundary
         return bars

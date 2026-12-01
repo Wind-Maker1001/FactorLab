@@ -49,6 +49,21 @@ def test_true_quote_volume_and_receipt_survive_serialization():
                    received_at=received + timedelta(seconds=1)) == bar
 
 
+def test_exchange_valid_close_preserves_skewed_host_receipt():
+    reader = Reader(1)
+    received = at(3597000)
+    available = at(3602000)
+    bars, _, receipt = read_closed_bars(reader, symbol='BTCUSDT', interval='1h',
+        start=0, page_boundary=3600000, server=3602000,
+        receipt_clock=lambda: received, availability_clock=lambda: available)
+    bar = bars[0]
+    assert bar.closed_at == at(3600000)
+    assert bar.available_at == available
+    assert bar.received_at == receipt == received
+    with pytest.raises(ValueError, match='invalid bar availability'):
+        replace(bar, available_at=at(3599999))
+
+
 def test_1440_hour_warmup_and_incremental_window():
     reader = Reader(1440)
     bars = DemoSymbolCollections._read_bars(reader, 'BTCUSDT', '1h', None, 1440)

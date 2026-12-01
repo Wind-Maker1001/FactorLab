@@ -30,12 +30,13 @@ def test_two_instances_share_30_symbol_warmup_and_increment_only_one_hour():
             market_sources=SimpleNamespace(bars=collect),
             execution=SimpleNamespace(store=SimpleNamespace(db=db, transaction=lambda: db)))
         host.warmup = SimpleNamespace(step=Mock())
-        host.session = SimpleNamespace(_now=lambda: datetime.now(timezone.utc))
+        host.session = SimpleNamespace(_now=lambda: datetime.fromtimestamp(
+            readers[symbols[0]].server / 1000, timezone.utc))
         host.closed_bar = lambda bar: db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)',
             (bar.symbol, bar.interval_seconds, bar.closed_at.isoformat(), dumps(asdict(bar))))
         host.collect_bars()
         assert len(requirements) == 30
-        assert all(after is None and limit == 1440 for _, after, limit in requirements)
+        assert all(after == 0 and limit == 1440 for _, after, limit in requirements)
         assert sum(len(reader.calls) for reader in readers.values()) == 90
         assert db.execute('SELECT count(*) FROM demo_instance_bars').fetchone()[0] == 43200
         for reader in readers.values():
