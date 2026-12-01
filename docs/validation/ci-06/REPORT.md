@@ -14,7 +14,7 @@ The Draft/formal lifecycle contracts, risk contracts and candidate-identity wiri
 
 The change takes effect for PR-target execution only after the workflow reaches the trusted base branch. Until then, development changes are validated locally and batched before push; manual dispatch remains an explicit diagnostic operation, not a per-commit substitute. Final ready-state HEAD must receive the existing trusted merge status from actual necessary acceptance.
 
-Run audit retains CI-06 manual run `46718572425`, the first unified acceptance run with the independent-control fix, and CI-05 `46717028443`, the final Fast/Current dependency validation. Earlier CI-06 manual runs are already completed or cancelled. Superseded Draft full run `46720447816` was selected for cancellation; it adds no unique acceptance beyond the retained diagnostic run. No equivalent replacement run is dispatched for lifecycle wiring. GitHub API rate limiting interrupted CI-05's existing-run watch and artifact retrieval; this is not a confirmed test failure. Evidence collection must resume from retained runs rather than launch replacement acceptance.
+Run audit retains CI-06 manual run `46718572425`, the first unified acceptance run with the independent-control fix, and CI-05 `46717028443`, the final Fast/Current dependency validation. Earlier CI-06 manual runs are already completed or cancelled. Superseded Draft full run `46720447816` was selected for cancellation; it adds no unique acceptance beyond the retained diagnostic run. No equivalent replacement run is dispatched for lifecycle wiring. GitHub API rate limiting temporarily interrupted CI-05's existing-run watch and artifact retrieval. The retained run subsequently completed successfully on all four platform/Python combinations, and its final artifacts are integrated from `28007c70`; no replacement acceptance run was needed.
 
 ## Initial consolidation
 
@@ -37,6 +37,19 @@ Replacement run `46714587825` reached real execution. Fast failed because the fi
 The verifier's source inventory now includes the entire workflow directory instead of the retired wrapper. Tampering contracts target the live PR workflow and reusable task executor; no historical anchor is locally reissued. Independent security contracts passed **49 tests**, with the additional reusable-executor tampering case passing separately. Fix `973393b9` was pushed and dispatched in [run 46718572425](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46718572425).
 
 The failed observation lasted **544 seconds**. Its first failed step completed **519 seconds** after workflow creation. All **16 cancelled entries** finished **2–17 seconds** after the failed Fast job completed. The export contained 163 scheduler entries, including 132 skipped; 30 observed queue samples had P50/P95 **43/362 seconds**, with one unassigned cancelled entry lacking an actual runner start. Observed runner execution totals **6,614 seconds**, but remains marked incomplete rather than assigning synthetic timestamps to that entry. These are single failed-run observations, not successful-regression latency or an A/B reduction. The reusable timing analyzer now also reports cancellation-delay quantiles measured from the first observed failed step and observed runner seconds consumed after that failure, including cleanup. Earlier cancellations are not attributed to a later failure; unfinished intervals remain incomplete. These step-relative delays differ from the failed-job-relative 2–17 seconds above. For this run, cancellation P50/P95 from the first failed step were **15/24 seconds** (16 samples); observed runner execution after that step totalled **262 seconds** across jobs. The analyzer's **17 tests** passed, including cancellation before failure, cleanup, unfinished intervals and successful runs.
+
+## Integrated dependency A/B evidence
+
+CI-05's retained run `46717028443` compares pip and uv against the same candidate `74076699f1546c3bb1ba6f444b730fc4f9243639`, profile, OS, architecture and Python within each runner. Values below are cold environment preparation (venv + install + dependency check); each cell is one observation, not a population percentile. uv bootstrap is separate (observed 3 seconds Linux / 7 seconds Windows), and cache restore is not included. Raw evidence is retained in `docs/validation/ci-05/ci05-*-final.json`.
+
+| Environment | Fast pip / uv | Current pip / uv |
+| --- | ---: | ---: |
+| Linux Python 3.13 | 34.74 / 9.32 s | 50.54 / 12.93 s |
+| Linux Python 3.14 | 38.58 / 8.74 s | 59.00 / 13.98 s |
+| Windows Python 3.13 | 37.30 / 10.32 s | 59.52 / 17.70 s |
+| Windows Python 3.14 | 40.37 / 8.80 s | 62.14 / 19.03 s |
+
+These are installer-stage paired results, not the final consolidated workflow A/B or cumulative runner reduction. The 50% objective is a reporting target, not an additional merge gate.
 
 ## Observed baseline
 
@@ -67,6 +80,8 @@ This is not a paired comparison or a population latency estimate. No optimized-a
 The repository runner API reported zero self-hosted runners. Hosted account concurrency has not been established from this inventory; the observed peak above excludes other concurrent workflows and PRs.
 
 ## Validation and integration status
+
+The platform/precise-selector/shard-evidence integration passed **403 tests**, with **2 interpreter-specific skips** under local Python 3.12.7. After removing transitional routing, the precise-only planner passed **25 tests**. These runs overlap and are not additive.
 
 The unified family-dispatch refactor passed **144 workflow-plan, risk, shard and specialty contract tests**, followed by Actionlint 1.7.12 for all workflows. Subsequent task-inventory additions passed a separate **16-test** workflow-plan run. The following dispatch/identity run passed **47 tests** and failed one workflow-location assertion that still looked for moved jobs in the parent workflow. That contract now checks both parent-to-reusable input wiring and pre-execution verification inside the reusable workflow; the focused rerun passed **18 tests**, including manual-dispatch rejection before plan modification. These overlapping runs are not additive.
 
