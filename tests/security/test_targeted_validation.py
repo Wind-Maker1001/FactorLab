@@ -15,6 +15,18 @@ validation = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(validation)
 
 
+def test_current_platform_scope_retains_trusted_file_obligation(tmp_path, monkeypatch):
+    from tools.ci import platform_contract
+    monkeypatch.setattr(platform_contract, '__file__', str(tmp_path / 'tools/ci/platform_contract.py'))
+    assert platform_contract.current_platform_scope(['tests/test_other.py::test_ok']) == set()
+    node = sorted(validation.POSIX_NODES)[0]
+    assert platform_contract.current_platform_scope([node]) == validation.POSIX_NODES
+    module = tmp_path / node.split('::')[0]
+    module.parent.mkdir(parents=True)
+    module.write_text('')
+    assert platform_contract.current_platform_scope([]) == validation.POSIX_NODES
+
+
 @pytest.fixture
 def repository(tmp_path):
     root = tmp_path / 'candidate'
@@ -179,6 +191,33 @@ def historical_controller(tmp_path):
         writer.writeheader()
         writer.writerows(rows)
     return scripts
+
+
+@pytest.mark.parametrize('mode', ['absent', 'pass', 'skip', 'fail'])
+def test_full_posix_workflow_executes_external_runner_script(tmp_path, historical_controller, mode):
+    import yaml
+    root = historical_controller.parents[1]
+    workflow = yaml.safe_load((TRUSTED.parents[1] / '.github/workflows/factorlab-full.yml').read_text())
+    step = next(step for step in workflow['jobs']['current-posix']['steps']
+                if step.get('name') == 'Require actual POSIX call-phase evidence')
+    script = tmp_path / 'runner-temp.py'
+    script.write_text('import platform\nplatform.system = lambda: "Linux"\n' + step['run'])
+    (root / 'pytest.ini').write_text('[pytest]\n')
+    if mode != 'absent':
+        module = root / sorted(validation.POSIX_NODES)[0].split('::')[0]
+        module.parent.mkdir(parents=True)
+        body = 'pass' if mode == 'pass' else ('__import__("pytest").skip("contract")'
+                                            if mode == 'skip' else 'assert False')
+        module.write_text('\n'.join('def ' + node.split('::')[1] + '():\n    ' + body
+                                    for node in sorted(validation.POSIX_NODES)))
+    result = subprocess.run([sys.executable, str(script)], cwd=root, capture_output=True, text=True)
+    assert (result.returncode == 0) == (mode in ('absent', 'pass')), result.stdout + result.stderr
+    evidence = json.loads((root / 'local-ci/current-posix/execution.json').read_bytes())
+    if mode == 'absent':
+        assert evidence == dict(status='NOT_APPLICABLE', targets=[])
+    elif mode == 'pass':
+        assert set(evidence['reports']) == validation.POSIX_NODES
+        assert all(report['call'] == 'passed' for report in evidence['reports'].values())
 
 
 @pytest.mark.parametrize(('source', 'extra', 'passed'), [

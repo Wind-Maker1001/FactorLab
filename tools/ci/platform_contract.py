@@ -10,7 +10,9 @@ POSIX_NODES = frozenset({
 
 
 def platform_scope(targets):
-    return {node for node in POSIX_NODES if node.split('::')[0] in targets}
+    return {node for node in POSIX_NODES
+            if any(node == target or node.startswith(target + '::') or
+                   node.startswith(target + '[') for target in targets)}
 
 
 def platform_exclusions(targets):

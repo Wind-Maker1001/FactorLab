@@ -1,6 +1,6 @@
 # Optional; isolated from the core distribution install.
 akshare==1.18.88
 lxml==6.1.3
-baostock==0.8.9
+-r ci-baostock.txt
 pypdf==5.9.0
 openpyxl==3.1.5

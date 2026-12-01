@@ -1,0 +1,4722 @@
+{
+  "schema": "FACTORLAB_CI_ENVIRONMENT_BENCHMARK_V1",
+  "subject_sha": "39fda067a0883e00155b885914c781342fa62cd2",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "machine": "AMD64",
+  "python": "3.14.10 (tags/v3.14.10:b703b2c, Oct 25 2026, 17:36:52) [MSC v.1944 64 bit (AMD64)]",
+  "runner": "GitHub Actions 1000013156",
+  "run_id": "46706875207",
+  "uv": "uv 0.9.5 (d5f39331a 2025-10-21)",
+  "pip": "pip 26.3 from C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Lib\\site-packages\\pip (python 3.14)",
+  "cache_restore_included": false,
+  "results": [
+    {
+      "profile": "full",
+      "installer": "pip",
+      "cache": "cold",
+      "definition": {
+        "profile": "full",
+        "requirements": [
+          "requirements/py314-core.txt",
+          "requirements/dev.txt",
+          "requirements/suppliers.txt",
+          "requirements/cross-market.txt",
+          "requirements/scalable-compute.txt"
+        ],
+        "inputs": {
+          "requirements/ci-build.txt": "5bdcb847895ce1d9fc35ed72a03681bf737d3da826716101e2f6db020ff8865c",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research-tools.txt": "863c16be72fce9e04ccc73f3337f3e4372f7c9beb07e20d571b836c314c2ffaf",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3",
+          "requirements/dev.txt": "d66c8d2576f67d1709956c51bb11ab6acd39ccdffc6cd2ef3537073985186b6a",
+          "requirements/py314-core.txt": "16d62219cab994c5e49f426e1894e2cab73e78a377acd7e450e1d35bdc8b9a7b",
+          "requirements/scalable-compute.txt": "a5c768469acc00d0320f56d570d8bc08964f56ff77919d104fb00387f8d1e985",
+          "requirements/suppliers.txt": "63bd76832c8cb05b53802893decd2c9cf9485e858c5f92bdfdd74139c72c28e2"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-9b1398af9b07959b9492c2e0dd18d9fa52186cc8e5bde49caab3d0a09aa585ba",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 3.103064599999982,
+      "install": {
+        "seconds": 47.9688615,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\full-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\py314-core.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\dev.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\suppliers.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\cross-market.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\scalable-compute.txt"
+        ],
+        "log": "full-pip-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.3842204000000038,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\full-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "full-pip-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 51.45614649999999,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 410162499,
+      "environment_bytes": 1237049498,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "akshare",
+          "1.18.88"
+        ],
+        [
+          "baostock",
+          "0.8.9"
+        ],
+        [
+          "beautifulsoup4",
+          "4.15.0"
+        ],
+        [
+          "black",
+          "25.9.0"
+        ],
+        [
+          "brotli",
+          "1.2.1"
+        ],
+        [
+          "build",
+          "1.3.0"
+        ],
+        [
+          "certifi",
+          "2026.11.20"
+        ],
+        [
+          "cffi",
+          "2.1.1"
+        ],
+        [
+          "charset-normalizer",
+          "3.5.3"
+        ],
+        [
+          "click",
+          "8.5.1"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "coverage",
+          "7.11.0"
+        ],
+        [
+          "curl_cffi",
+          "0.17.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "decorator",
+          "5.3.2"
+        ],
+        [
+          "et_xmlfile",
+          "2.0.0"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "flake8",
+          "7.3.0"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "html5lib",
+          "1.1"
+        ],
+        [
+          "idna",
+          "3.20"
+        ],
+        [
+          "inflate64",
+          "1.0.4"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "jsonpath",
+          "0.82.2"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "lxml",
+          "6.1.3"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "mccabe",
+          "0.7.0"
+        ],
+        [
+          "mini-racer",
+          "0.14.1"
+        ],
+        [
+          "multivolumefile",
+          "0.2.3"
+        ],
+        [
+          "mypy_extensions",
+          "1.2.0"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "openpyxl",
+          "3.1.5"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pathspec",
+          "1.1.1"
+        ],
+        [
+          "patsy",
+          "1.0.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "platformdirs",
+          "4.14.9"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "psutil",
+          "7.2.2"
+        ],
+        [
+          "py7zr",
+          "1.1.4"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pybcj",
+          "1.0.8"
+        ],
+        [
+          "pycodestyle",
+          "2.14.0"
+        ],
+        [
+          "pycparser",
+          "3.12"
+        ],
+        [
+          "pycryptodomex",
+          "3.24.2"
+        ],
+        [
+          "pyflakes",
+          "3.4.0"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pypdf",
+          "5.9.0"
+        ],
+        [
+          "pyppmd",
+          "1.3.1"
+        ],
+        [
+          "pyproject_hooks",
+          "1.3.3"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "pytest-cov",
+          "7.0.0"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytokens",
+          "0.4.1"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "requests",
+          "2.34.2"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "setuptools",
+          "80.9.0"
+        ],
+        [
+          "six",
+          "1.17.0"
+        ],
+        [
+          "soupsieve",
+          "4.1.4"
+        ],
+        [
+          "statsmodels",
+          "0.14.6"
+        ],
+        [
+          "tabulate",
+          "0.10.0"
+        ],
+        [
+          "texttable",
+          "1.7.4"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tqdm",
+          "4.70.1"
+        ],
+        [
+          "typing_extensions",
+          "4.16.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "urllib3",
+          "2.8.0"
+        ],
+        [
+          "webencodings",
+          "0.6.1"
+        ],
+        [
+          "websockets",
+          "16.1.1"
+        ],
+        [
+          "wheel",
+          "0.45.1"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ],
+        [
+          "xlrd",
+          "2.0.2"
+        ],
+        [
+          "z3-solver",
+          "4.16.0.0"
+        ],
+        [
+          "ziglang",
+          "0.15.2"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "full",
+      "installer": "pip",
+      "cache": "hot",
+      "definition": {
+        "profile": "full",
+        "requirements": [
+          "requirements/py314-core.txt",
+          "requirements/dev.txt",
+          "requirements/suppliers.txt",
+          "requirements/cross-market.txt",
+          "requirements/scalable-compute.txt"
+        ],
+        "inputs": {
+          "requirements/ci-build.txt": "5bdcb847895ce1d9fc35ed72a03681bf737d3da826716101e2f6db020ff8865c",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research-tools.txt": "863c16be72fce9e04ccc73f3337f3e4372f7c9beb07e20d571b836c314c2ffaf",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3",
+          "requirements/dev.txt": "d66c8d2576f67d1709956c51bb11ab6acd39ccdffc6cd2ef3537073985186b6a",
+          "requirements/py314-core.txt": "16d62219cab994c5e49f426e1894e2cab73e78a377acd7e450e1d35bdc8b9a7b",
+          "requirements/scalable-compute.txt": "a5c768469acc00d0320f56d570d8bc08964f56ff77919d104fb00387f8d1e985",
+          "requirements/suppliers.txt": "63bd76832c8cb05b53802893decd2c9cf9485e858c5f92bdfdd74139c72c28e2"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-9b1398af9b07959b9492c2e0dd18d9fa52186cc8e5bde49caab3d0a09aa585ba",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 3.0996871000000397,
+      "install": {
+        "seconds": 43.932064800000035,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\full-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\py314-core.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\dev.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\suppliers.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\cross-market.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\scalable-compute.txt"
+        ],
+        "log": "full-pip-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.3957126000000244,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\full-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "full-pip-hot-check.log"
+      },
+      "validation": {
+        "seconds": 9.526329400000009,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\full-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "tests/research/test_signal_lock_native.py",
+          "-q",
+          "-ra",
+          "-o",
+          "cache_dir=D:\\a\\_temp\\ci05-benchmark\\full-pip-hot-pytest-cache",
+          "--junitxml=D:\\a\\_temp\\ci05-benchmark\\full-pip-hot-tests.xml"
+        ],
+        "log": "full-pip-hot-tests.log"
+      },
+      "prepare_seconds": 47.4274645000001,
+      "cache_bytes_before": 410162499,
+      "cache_bytes_after": 410162499,
+      "environment_bytes": 1237236357,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "akshare",
+          "1.18.88"
+        ],
+        [
+          "baostock",
+          "0.8.9"
+        ],
+        [
+          "beautifulsoup4",
+          "4.15.0"
+        ],
+        [
+          "black",
+          "25.9.0"
+        ],
+        [
+          "brotli",
+          "1.2.1"
+        ],
+        [
+          "build",
+          "1.3.0"
+        ],
+        [
+          "certifi",
+          "2026.11.20"
+        ],
+        [
+          "cffi",
+          "2.1.1"
+        ],
+        [
+          "charset-normalizer",
+          "3.5.3"
+        ],
+        [
+          "click",
+          "8.5.1"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "coverage",
+          "7.11.0"
+        ],
+        [
+          "curl_cffi",
+          "0.17.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "decorator",
+          "5.3.2"
+        ],
+        [
+          "et_xmlfile",
+          "2.0.0"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "flake8",
+          "7.3.0"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "html5lib",
+          "1.1"
+        ],
+        [
+          "idna",
+          "3.20"
+        ],
+        [
+          "inflate64",
+          "1.0.4"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "jsonpath",
+          "0.82.2"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "lxml",
+          "6.1.3"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "mccabe",
+          "0.7.0"
+        ],
+        [
+          "mini-racer",
+          "0.14.1"
+        ],
+        [
+          "multivolumefile",
+          "0.2.3"
+        ],
+        [
+          "mypy_extensions",
+          "1.2.0"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "openpyxl",
+          "3.1.5"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pathspec",
+          "1.1.1"
+        ],
+        [
+          "patsy",
+          "1.0.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "platformdirs",
+          "4.14.9"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "psutil",
+          "7.2.2"
+        ],
+        [
+          "py7zr",
+          "1.1.4"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pybcj",
+          "1.0.8"
+        ],
+        [
+          "pycodestyle",
+          "2.14.0"
+        ],
+        [
+          "pycparser",
+          "3.12"
+        ],
+        [
+          "pycryptodomex",
+          "3.24.2"
+        ],
+        [
+          "pyflakes",
+          "3.4.0"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pypdf",
+          "5.9.0"
+        ],
+        [
+          "pyppmd",
+          "1.3.1"
+        ],
+        [
+          "pyproject_hooks",
+          "1.3.3"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "pytest-cov",
+          "7.0.0"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytokens",
+          "0.4.1"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "requests",
+          "2.34.2"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "setuptools",
+          "80.9.0"
+        ],
+        [
+          "six",
+          "1.17.0"
+        ],
+        [
+          "soupsieve",
+          "4.1.4"
+        ],
+        [
+          "statsmodels",
+          "0.14.6"
+        ],
+        [
+          "tabulate",
+          "0.10.0"
+        ],
+        [
+          "texttable",
+          "1.7.4"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tqdm",
+          "4.70.1"
+        ],
+        [
+          "typing_extensions",
+          "4.16.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "urllib3",
+          "2.8.0"
+        ],
+        [
+          "webencodings",
+          "0.6.1"
+        ],
+        [
+          "websockets",
+          "16.1.1"
+        ],
+        [
+          "wheel",
+          "0.45.1"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ],
+        [
+          "xlrd",
+          "2.0.2"
+        ],
+        [
+          "z3-solver",
+          "4.16.0.0"
+        ],
+        [
+          "ziglang",
+          "0.15.2"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "full",
+      "installer": "uv",
+      "cache": "cold",
+      "definition": {
+        "profile": "full",
+        "requirements": [
+          "requirements/py314-core.txt",
+          "requirements/dev.txt",
+          "requirements/suppliers.txt",
+          "requirements/cross-market.txt",
+          "requirements/scalable-compute.txt"
+        ],
+        "inputs": {
+          "requirements/ci-build.txt": "5bdcb847895ce1d9fc35ed72a03681bf737d3da826716101e2f6db020ff8865c",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research-tools.txt": "863c16be72fce9e04ccc73f3337f3e4372f7c9beb07e20d571b836c314c2ffaf",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3",
+          "requirements/dev.txt": "d66c8d2576f67d1709956c51bb11ab6acd39ccdffc6cd2ef3537073985186b6a",
+          "requirements/py314-core.txt": "16d62219cab994c5e49f426e1894e2cab73e78a377acd7e450e1d35bdc8b9a7b",
+          "requirements/scalable-compute.txt": "a5c768469acc00d0320f56d570d8bc08964f56ff77919d104fb00387f8d1e985",
+          "requirements/suppliers.txt": "63bd76832c8cb05b53802893decd2c9cf9485e858c5f92bdfdd74139c72c28e2"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-9b1398af9b07959b9492c2e0dd18d9fa52186cc8e5bde49caab3d0a09aa585ba",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 3.1597200999999586,
+      "install": {
+        "seconds": 12.362901599999987,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\full-uv-cold\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\py314-core.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\dev.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\suppliers.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\cross-market.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\scalable-compute.txt"
+        ],
+        "log": "full-uv-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.39475989999999683,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\full-uv-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "full-uv-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 15.917381599999942,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 1100256453,
+      "environment_bytes": 1073392911,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "akshare",
+          "1.18.88"
+        ],
+        [
+          "baostock",
+          "0.8.9"
+        ],
+        [
+          "beautifulsoup4",
+          "4.15.0"
+        ],
+        [
+          "black",
+          "25.9.0"
+        ],
+        [
+          "brotli",
+          "1.2.1"
+        ],
+        [
+          "build",
+          "1.3.0"
+        ],
+        [
+          "certifi",
+          "2026.11.20"
+        ],
+        [
+          "cffi",
+          "2.1.1"
+        ],
+        [
+          "charset-normalizer",
+          "3.5.3"
+        ],
+        [
+          "click",
+          "8.5.1"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "coverage",
+          "7.11.0"
+        ],
+        [
+          "curl_cffi",
+          "0.17.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "decorator",
+          "5.3.2"
+        ],
+        [
+          "et_xmlfile",
+          "2.0.0"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "flake8",
+          "7.3.0"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "html5lib",
+          "1.1"
+        ],
+        [
+          "idna",
+          "3.20"
+        ],
+        [
+          "inflate64",
+          "1.0.4"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "jsonpath",
+          "0.82.2"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "lxml",
+          "6.1.3"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "mccabe",
+          "0.7.0"
+        ],
+        [
+          "mini-racer",
+          "0.14.1"
+        ],
+        [
+          "multivolumefile",
+          "0.2.3"
+        ],
+        [
+          "mypy_extensions",
+          "1.2.0"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "openpyxl",
+          "3.1.5"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pathspec",
+          "1.1.1"
+        ],
+        [
+          "patsy",
+          "1.0.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "platformdirs",
+          "4.14.9"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "psutil",
+          "7.2.2"
+        ],
+        [
+          "py7zr",
+          "1.1.4"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pybcj",
+          "1.0.8"
+        ],
+        [
+          "pycodestyle",
+          "2.14.0"
+        ],
+        [
+          "pycparser",
+          "3.12"
+        ],
+        [
+          "pycryptodomex",
+          "3.24.2"
+        ],
+        [
+          "pyflakes",
+          "3.4.0"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pypdf",
+          "5.9.0"
+        ],
+        [
+          "pyppmd",
+          "1.3.1"
+        ],
+        [
+          "pyproject_hooks",
+          "1.3.3"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "pytest-cov",
+          "7.0.0"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytokens",
+          "0.4.1"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "requests",
+          "2.34.2"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "setuptools",
+          "80.9.0"
+        ],
+        [
+          "six",
+          "1.17.0"
+        ],
+        [
+          "soupsieve",
+          "4.1.4"
+        ],
+        [
+          "statsmodels",
+          "0.14.6"
+        ],
+        [
+          "tabulate",
+          "0.10.0"
+        ],
+        [
+          "texttable",
+          "1.7.4"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tqdm",
+          "4.70.1"
+        ],
+        [
+          "typing_extensions",
+          "4.16.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "urllib3",
+          "2.8.0"
+        ],
+        [
+          "webencodings",
+          "0.6.1"
+        ],
+        [
+          "websockets",
+          "16.1.1"
+        ],
+        [
+          "wheel",
+          "0.45.1"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ],
+        [
+          "xlrd",
+          "2.0.2"
+        ],
+        [
+          "z3-solver",
+          "4.16.0.0"
+        ],
+        [
+          "ziglang",
+          "0.15.2"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "full",
+      "installer": "uv",
+      "cache": "hot",
+      "definition": {
+        "profile": "full",
+        "requirements": [
+          "requirements/py314-core.txt",
+          "requirements/dev.txt",
+          "requirements/suppliers.txt",
+          "requirements/cross-market.txt",
+          "requirements/scalable-compute.txt"
+        ],
+        "inputs": {
+          "requirements/ci-build.txt": "5bdcb847895ce1d9fc35ed72a03681bf737d3da826716101e2f6db020ff8865c",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research-tools.txt": "863c16be72fce9e04ccc73f3337f3e4372f7c9beb07e20d571b836c314c2ffaf",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3",
+          "requirements/dev.txt": "d66c8d2576f67d1709956c51bb11ab6acd39ccdffc6cd2ef3537073985186b6a",
+          "requirements/py314-core.txt": "16d62219cab994c5e49f426e1894e2cab73e78a377acd7e450e1d35bdc8b9a7b",
+          "requirements/scalable-compute.txt": "a5c768469acc00d0320f56d570d8bc08964f56ff77919d104fb00387f8d1e985",
+          "requirements/suppliers.txt": "63bd76832c8cb05b53802893decd2c9cf9485e858c5f92bdfdd74139c72c28e2"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-9b1398af9b07959b9492c2e0dd18d9fa52186cc8e5bde49caab3d0a09aa585ba",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 3.134674099999984,
+      "install": {
+        "seconds": 2.2856086999999548,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\full-uv-hot\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\py314-core.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\dev.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\suppliers.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\cross-market.txt",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\scalable-compute.txt"
+        ],
+        "log": "full-uv-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.3892596000000026,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\full-uv-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "full-uv-hot-check.log"
+      },
+      "validation": {
+        "seconds": 13.829925500000002,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\full-uv-hot\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "tests/research/test_signal_lock_native.py",
+          "-q",
+          "-ra",
+          "-o",
+          "cache_dir=D:\\a\\_temp\\ci05-benchmark\\full-uv-hot-pytest-cache",
+          "--junitxml=D:\\a\\_temp\\ci05-benchmark\\full-uv-hot-tests.xml"
+        ],
+        "log": "full-uv-hot-tests.log"
+      },
+      "prepare_seconds": 5.809542399999941,
+      "cache_bytes_before": 1100256453,
+      "cache_bytes_after": 1100257807,
+      "environment_bytes": 1103057765,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "akshare",
+          "1.18.88"
+        ],
+        [
+          "baostock",
+          "0.8.9"
+        ],
+        [
+          "beautifulsoup4",
+          "4.15.0"
+        ],
+        [
+          "black",
+          "25.9.0"
+        ],
+        [
+          "brotli",
+          "1.2.1"
+        ],
+        [
+          "build",
+          "1.3.0"
+        ],
+        [
+          "certifi",
+          "2026.11.20"
+        ],
+        [
+          "cffi",
+          "2.1.1"
+        ],
+        [
+          "charset-normalizer",
+          "3.5.3"
+        ],
+        [
+          "click",
+          "8.5.1"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "coverage",
+          "7.11.0"
+        ],
+        [
+          "curl_cffi",
+          "0.17.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "decorator",
+          "5.3.2"
+        ],
+        [
+          "et_xmlfile",
+          "2.0.0"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "flake8",
+          "7.3.0"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "html5lib",
+          "1.1"
+        ],
+        [
+          "idna",
+          "3.20"
+        ],
+        [
+          "inflate64",
+          "1.0.4"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "jsonpath",
+          "0.82.2"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "lxml",
+          "6.1.3"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "mccabe",
+          "0.7.0"
+        ],
+        [
+          "mini-racer",
+          "0.14.1"
+        ],
+        [
+          "multivolumefile",
+          "0.2.3"
+        ],
+        [
+          "mypy_extensions",
+          "1.2.0"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "openpyxl",
+          "3.1.5"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pathspec",
+          "1.1.1"
+        ],
+        [
+          "patsy",
+          "1.0.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "platformdirs",
+          "4.14.9"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "psutil",
+          "7.2.2"
+        ],
+        [
+          "py7zr",
+          "1.1.4"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pybcj",
+          "1.0.8"
+        ],
+        [
+          "pycodestyle",
+          "2.14.0"
+        ],
+        [
+          "pycparser",
+          "3.12"
+        ],
+        [
+          "pycryptodomex",
+          "3.24.2"
+        ],
+        [
+          "pyflakes",
+          "3.4.0"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pypdf",
+          "5.9.0"
+        ],
+        [
+          "pyppmd",
+          "1.3.1"
+        ],
+        [
+          "pyproject_hooks",
+          "1.3.3"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "pytest-cov",
+          "7.0.0"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytokens",
+          "0.4.1"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "requests",
+          "2.34.2"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "setuptools",
+          "80.9.0"
+        ],
+        [
+          "six",
+          "1.17.0"
+        ],
+        [
+          "soupsieve",
+          "4.1.4"
+        ],
+        [
+          "statsmodels",
+          "0.14.6"
+        ],
+        [
+          "tabulate",
+          "0.10.0"
+        ],
+        [
+          "texttable",
+          "1.7.4"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tqdm",
+          "4.70.1"
+        ],
+        [
+          "typing_extensions",
+          "4.16.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "urllib3",
+          "2.8.0"
+        ],
+        [
+          "webencodings",
+          "0.6.1"
+        ],
+        [
+          "websockets",
+          "16.1.1"
+        ],
+        [
+          "wheel",
+          "0.45.1"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ],
+        [
+          "xlrd",
+          "2.0.2"
+        ],
+        [
+          "z3-solver",
+          "4.16.0.0"
+        ],
+        [
+          "ziglang",
+          "0.15.2"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "fast",
+      "installer": "pip",
+      "cache": "cold",
+      "definition": {
+        "profile": "fast",
+        "requirements": [
+          "requirements/ci-fast.txt"
+        ],
+        "inputs": {
+          "requirements/ci-fast.txt": "e0ef430315d36c7d72bd578bdb5455d36c28a440d7cb22f69333531dabf1c8bb",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-c5bc4cc5f8a37e4947618d78c3b43082540d1349a66354a4893f7c17d24a35e7",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.9867009999999823,
+      "install": {
+        "seconds": 24.69346680000001,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\fast-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-fast.txt"
+        ],
+        "log": "fast-pip-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.3178899000000115,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\fast-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "fast-pip-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 27.998057700000004,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 253748222,
+      "environment_bytes": 686774148,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "fast",
+      "installer": "pip",
+      "cache": "hot",
+      "definition": {
+        "profile": "fast",
+        "requirements": [
+          "requirements/ci-fast.txt"
+        ],
+        "inputs": {
+          "requirements/ci-fast.txt": "e0ef430315d36c7d72bd578bdb5455d36c28a440d7cb22f69333531dabf1c8bb",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-c5bc4cc5f8a37e4947618d78c3b43082540d1349a66354a4893f7c17d24a35e7",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.6240825999999515,
+      "install": {
+        "seconds": 22.9422682,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\fast-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-fast.txt"
+        ],
+        "log": "fast-pip-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.32027090000002545,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\fast-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "fast-pip-hot-check.log"
+      },
+      "validation": {
+        "seconds": 3.269640200000026,
+        "exit_code": 4,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\fast-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "tests/research/test_factors_phase1.py",
+          "tests/research/test_factor_metrics_golden.py",
+          "tests/research/test_models_phase2.py",
+          "tests/research/test_tree_models_phase3.py",
+          "tests/research/test_walk_forward_runner_phase2.py",
+          "tests/research/test_prediction_metrics_phase2.py",
+          "tests/research/test_exploratory_statistical_audit.py",
+          "tests/research/test_portfolio_backtest_phase2.py",
+          "tests/research/test_execution_backtest_phase3.py",
+          "tests/cross_market",
+          "tests/security",
+          "tests/research/test_qualification_admission_boundaries.py",
+          "tests/research/test_forward_activation_phase4.py",
+          "tests/research/test_forward_policy_phase4.py",
+          "tests/cross_market/test_exploratory_scenario.py",
+          "tests/research/test_config_roots.py",
+          "tests/research/test_config.py",
+          "tests/research/test_local_cli_pipeline.py::test_relative_import_paths_use_repository_root_from_another_cwd",
+          "tests/research/test_real_factor_label_smoke.py::test_main_from_other_cwd_resolves_repo_relative_config",
+          "tests/research/test_forward_full_predictions.py",
+          "tests/research/test_forward_signal_recorder_phase4.py",
+          "tests/research/test_signal_lock_native.py",
+          "-q",
+          "-ra",
+          "-o",
+          "cache_dir=D:\\a\\_temp\\ci05-benchmark\\fast-pip-hot-pytest-cache",
+          "--junitxml=D:\\a\\_temp\\ci05-benchmark\\fast-pip-hot-tests.xml"
+        ],
+        "log": "fast-pip-hot-tests.log"
+      },
+      "prepare_seconds": 25.886621699999978,
+      "cache_bytes_before": 253748222,
+      "cache_bytes_after": 253748222,
+      "environment_bytes": 686768639,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ]
+      ],
+      "status": "FAIL"
+    },
+    {
+      "profile": "fast",
+      "installer": "uv",
+      "cache": "cold",
+      "definition": {
+        "profile": "fast",
+        "requirements": [
+          "requirements/ci-fast.txt"
+        ],
+        "inputs": {
+          "requirements/ci-fast.txt": "e0ef430315d36c7d72bd578bdb5455d36c28a440d7cb22f69333531dabf1c8bb",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-c5bc4cc5f8a37e4947618d78c3b43082540d1349a66354a4893f7c17d24a35e7",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.6899402000000237,
+      "install": {
+        "seconds": 3.368387000000098,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\fast-uv-cold\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-fast.txt"
+        ],
+        "log": "fast-uv-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.3539473000000726,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\fast-uv-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "fast-uv-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 6.412274500000194,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 573063538,
+      "environment_bytes": 570382028,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "fast",
+      "installer": "uv",
+      "cache": "hot",
+      "definition": {
+        "profile": "fast",
+        "requirements": [
+          "requirements/ci-fast.txt"
+        ],
+        "inputs": {
+          "requirements/ci-fast.txt": "e0ef430315d36c7d72bd578bdb5455d36c28a440d7cb22f69333531dabf1c8bb",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-c5bc4cc5f8a37e4947618d78c3b43082540d1349a66354a4893f7c17d24a35e7",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.7532129999999597,
+      "install": {
+        "seconds": 0.5845997999999781,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\fast-uv-hot\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-fast.txt"
+        ],
+        "log": "fast-uv-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.3220470999999634,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\fast-uv-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "fast-uv-hot-check.log"
+      },
+      "validation": {
+        "seconds": 6.197343100000012,
+        "exit_code": 4,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\fast-uv-hot\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "tests/research/test_factors_phase1.py",
+          "tests/research/test_factor_metrics_golden.py",
+          "tests/research/test_models_phase2.py",
+          "tests/research/test_tree_models_phase3.py",
+          "tests/research/test_walk_forward_runner_phase2.py",
+          "tests/research/test_prediction_metrics_phase2.py",
+          "tests/research/test_exploratory_statistical_audit.py",
+          "tests/research/test_portfolio_backtest_phase2.py",
+          "tests/research/test_execution_backtest_phase3.py",
+          "tests/cross_market",
+          "tests/security",
+          "tests/research/test_qualification_admission_boundaries.py",
+          "tests/research/test_forward_activation_phase4.py",
+          "tests/research/test_forward_policy_phase4.py",
+          "tests/cross_market/test_exploratory_scenario.py",
+          "tests/research/test_config_roots.py",
+          "tests/research/test_config.py",
+          "tests/research/test_local_cli_pipeline.py::test_relative_import_paths_use_repository_root_from_another_cwd",
+          "tests/research/test_real_factor_label_smoke.py::test_main_from_other_cwd_resolves_repo_relative_config",
+          "tests/research/test_forward_full_predictions.py",
+          "tests/research/test_forward_signal_recorder_phase4.py",
+          "tests/research/test_signal_lock_native.py",
+          "-q",
+          "-ra",
+          "-o",
+          "cache_dir=D:\\a\\_temp\\ci05-benchmark\\fast-uv-hot-pytest-cache",
+          "--junitxml=D:\\a\\_temp\\ci05-benchmark\\fast-uv-hot-tests.xml"
+        ],
+        "log": "fast-uv-hot-tests.log"
+      },
+      "prepare_seconds": 3.6598598999999012,
+      "cache_bytes_before": 573063538,
+      "cache_bytes_after": 573064892,
+      "environment_bytes": 599519516,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ]
+      ],
+      "status": "FAIL"
+    },
+    {
+      "profile": "current",
+      "installer": "pip",
+      "cache": "cold",
+      "definition": {
+        "profile": "current",
+        "requirements": [
+          "requirements/ci-current.txt"
+        ],
+        "inputs": {
+          "requirements/ci-current.txt": "9a63fca3db155294811031821441dc75609897ed22e1152b0be31a10ae682851",
+          "requirements/ci-fast.txt": "e0ef430315d36c7d72bd578bdb5455d36c28a440d7cb22f69333531dabf1c8bb",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research-tools.txt": "863c16be72fce9e04ccc73f3337f3e4372f7c9beb07e20d571b836c314c2ffaf",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3",
+          "requirements/scalable-compute.txt": "a5c768469acc00d0320f56d570d8bc08964f56ff77919d104fb00387f8d1e985",
+          "requirements/suppliers.txt": "63bd76832c8cb05b53802893decd2c9cf9485e858c5f92bdfdd74139c72c28e2"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-855ebca41825bc9b8464d4ea2266b341a19b188ea2833261d89c1fdf0599c3b6",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.6111482000000024,
+      "install": {
+        "seconds": 44.95466780000004,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\current-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-current.txt"
+        ],
+        "log": "current-pip-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.36618060000000696,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\current-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "current-pip-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 47.93199660000005,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 406300672,
+      "environment_bytes": 1219029471,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "akshare",
+          "1.18.88"
+        ],
+        [
+          "baostock",
+          "0.8.9"
+        ],
+        [
+          "beautifulsoup4",
+          "4.15.0"
+        ],
+        [
+          "brotli",
+          "1.2.1"
+        ],
+        [
+          "certifi",
+          "2026.11.20"
+        ],
+        [
+          "cffi",
+          "2.1.1"
+        ],
+        [
+          "charset-normalizer",
+          "3.5.3"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "curl_cffi",
+          "0.17.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "decorator",
+          "5.3.2"
+        ],
+        [
+          "et_xmlfile",
+          "2.0.0"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "html5lib",
+          "1.1"
+        ],
+        [
+          "idna",
+          "3.20"
+        ],
+        [
+          "inflate64",
+          "1.0.4"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "jsonpath",
+          "0.82.2"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "lxml",
+          "6.1.3"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "mini-racer",
+          "0.14.1"
+        ],
+        [
+          "multivolumefile",
+          "0.2.3"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "openpyxl",
+          "3.1.5"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "patsy",
+          "1.0.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "psutil",
+          "7.2.2"
+        ],
+        [
+          "py7zr",
+          "1.1.4"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pybcj",
+          "1.0.8"
+        ],
+        [
+          "pycparser",
+          "3.12"
+        ],
+        [
+          "pycryptodomex",
+          "3.24.2"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pypdf",
+          "5.9.0"
+        ],
+        [
+          "pyppmd",
+          "1.3.1"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "requests",
+          "2.34.2"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "six",
+          "1.17.0"
+        ],
+        [
+          "soupsieve",
+          "4.1.4"
+        ],
+        [
+          "statsmodels",
+          "0.14.6"
+        ],
+        [
+          "tabulate",
+          "0.10.0"
+        ],
+        [
+          "texttable",
+          "1.7.4"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tqdm",
+          "4.70.1"
+        ],
+        [
+          "typing_extensions",
+          "4.16.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "urllib3",
+          "2.8.0"
+        ],
+        [
+          "webencodings",
+          "0.6.1"
+        ],
+        [
+          "websockets",
+          "16.1.1"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ],
+        [
+          "xlrd",
+          "2.0.2"
+        ],
+        [
+          "z3-solver",
+          "4.16.0.0"
+        ],
+        [
+          "ziglang",
+          "0.15.2"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "current",
+      "installer": "pip",
+      "cache": "hot",
+      "definition": {
+        "profile": "current",
+        "requirements": [
+          "requirements/ci-current.txt"
+        ],
+        "inputs": {
+          "requirements/ci-current.txt": "9a63fca3db155294811031821441dc75609897ed22e1152b0be31a10ae682851",
+          "requirements/ci-fast.txt": "e0ef430315d36c7d72bd578bdb5455d36c28a440d7cb22f69333531dabf1c8bb",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research-tools.txt": "863c16be72fce9e04ccc73f3337f3e4372f7c9beb07e20d571b836c314c2ffaf",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3",
+          "requirements/scalable-compute.txt": "a5c768469acc00d0320f56d570d8bc08964f56ff77919d104fb00387f8d1e985",
+          "requirements/suppliers.txt": "63bd76832c8cb05b53802893decd2c9cf9485e858c5f92bdfdd74139c72c28e2"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-855ebca41825bc9b8464d4ea2266b341a19b188ea2833261d89c1fdf0599c3b6",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.6858594999999923,
+      "install": {
+        "seconds": 38.65590580000003,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\current-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-current.txt"
+        ],
+        "log": "current-pip-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.3731889000000592,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\current-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "current-pip-hot-check.log"
+      },
+      "validation": {
+        "seconds": 296.515769,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\current-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "tests/integrations/test_alpaca_execution.py",
+          "tests/integrations/test_binance_futures_trading.py",
+          "tests/integrations/test_disaster_recovery.py",
+          "tests/security",
+          "-q",
+          "-ra",
+          "-o",
+          "cache_dir=D:\\a\\_temp\\ci05-benchmark\\current-pip-hot-pytest-cache",
+          "--junitxml=D:\\a\\_temp\\ci05-benchmark\\current-pip-hot-tests.xml"
+        ],
+        "log": "current-pip-hot-tests.log"
+      },
+      "prepare_seconds": 41.71495420000008,
+      "cache_bytes_before": 406300672,
+      "cache_bytes_after": 406300672,
+      "environment_bytes": 1219065849,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "akshare",
+          "1.18.88"
+        ],
+        [
+          "baostock",
+          "0.8.9"
+        ],
+        [
+          "beautifulsoup4",
+          "4.15.0"
+        ],
+        [
+          "brotli",
+          "1.2.1"
+        ],
+        [
+          "certifi",
+          "2026.11.20"
+        ],
+        [
+          "cffi",
+          "2.1.1"
+        ],
+        [
+          "charset-normalizer",
+          "3.5.3"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "curl_cffi",
+          "0.17.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "decorator",
+          "5.3.2"
+        ],
+        [
+          "et_xmlfile",
+          "2.0.0"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "html5lib",
+          "1.1"
+        ],
+        [
+          "idna",
+          "3.20"
+        ],
+        [
+          "inflate64",
+          "1.0.4"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "jsonpath",
+          "0.82.2"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "lxml",
+          "6.1.3"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "mini-racer",
+          "0.14.1"
+        ],
+        [
+          "multivolumefile",
+          "0.2.3"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "openpyxl",
+          "3.1.5"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "patsy",
+          "1.0.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "psutil",
+          "7.2.2"
+        ],
+        [
+          "py7zr",
+          "1.1.4"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pybcj",
+          "1.0.8"
+        ],
+        [
+          "pycparser",
+          "3.12"
+        ],
+        [
+          "pycryptodomex",
+          "3.24.2"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pypdf",
+          "5.9.0"
+        ],
+        [
+          "pyppmd",
+          "1.3.1"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "requests",
+          "2.34.2"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "six",
+          "1.17.0"
+        ],
+        [
+          "soupsieve",
+          "4.1.4"
+        ],
+        [
+          "statsmodels",
+          "0.14.6"
+        ],
+        [
+          "tabulate",
+          "0.10.0"
+        ],
+        [
+          "texttable",
+          "1.7.4"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tqdm",
+          "4.70.1"
+        ],
+        [
+          "typing_extensions",
+          "4.16.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "urllib3",
+          "2.8.0"
+        ],
+        [
+          "webencodings",
+          "0.6.1"
+        ],
+        [
+          "websockets",
+          "16.1.1"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ],
+        [
+          "xlrd",
+          "2.0.2"
+        ],
+        [
+          "z3-solver",
+          "4.16.0.0"
+        ],
+        [
+          "ziglang",
+          "0.15.2"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "current",
+      "installer": "uv",
+      "cache": "cold",
+      "definition": {
+        "profile": "current",
+        "requirements": [
+          "requirements/ci-current.txt"
+        ],
+        "inputs": {
+          "requirements/ci-current.txt": "9a63fca3db155294811031821441dc75609897ed22e1152b0be31a10ae682851",
+          "requirements/ci-fast.txt": "e0ef430315d36c7d72bd578bdb5455d36c28a440d7cb22f69333531dabf1c8bb",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research-tools.txt": "863c16be72fce9e04ccc73f3337f3e4372f7c9beb07e20d571b836c314c2ffaf",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3",
+          "requirements/scalable-compute.txt": "a5c768469acc00d0320f56d570d8bc08964f56ff77919d104fb00387f8d1e985",
+          "requirements/suppliers.txt": "63bd76832c8cb05b53802893decd2c9cf9485e858c5f92bdfdd74139c72c28e2"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-855ebca41825bc9b8464d4ea2266b341a19b188ea2833261d89c1fdf0599c3b6",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.652428699999973,
+      "install": {
+        "seconds": 12.495877500000006,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\current-uv-cold\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-current.txt"
+        ],
+        "log": "current-uv-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.4127571999999873,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\current-uv-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "current-uv-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 15.561063399999966,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 1085373453,
+      "environment_bytes": 1064841488,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "akshare",
+          "1.18.88"
+        ],
+        [
+          "baostock",
+          "0.8.9"
+        ],
+        [
+          "beautifulsoup4",
+          "4.15.0"
+        ],
+        [
+          "brotli",
+          "1.2.1"
+        ],
+        [
+          "certifi",
+          "2026.11.20"
+        ],
+        [
+          "cffi",
+          "2.1.1"
+        ],
+        [
+          "charset-normalizer",
+          "3.5.3"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "curl_cffi",
+          "0.17.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "decorator",
+          "5.3.2"
+        ],
+        [
+          "et_xmlfile",
+          "2.0.0"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "html5lib",
+          "1.1"
+        ],
+        [
+          "idna",
+          "3.20"
+        ],
+        [
+          "inflate64",
+          "1.0.4"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "jsonpath",
+          "0.82.2"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "lxml",
+          "6.1.3"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "mini-racer",
+          "0.14.1"
+        ],
+        [
+          "multivolumefile",
+          "0.2.3"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "openpyxl",
+          "3.1.5"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "patsy",
+          "1.0.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "psutil",
+          "7.2.2"
+        ],
+        [
+          "py7zr",
+          "1.1.4"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pybcj",
+          "1.0.8"
+        ],
+        [
+          "pycparser",
+          "3.12"
+        ],
+        [
+          "pycryptodomex",
+          "3.24.2"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pypdf",
+          "5.9.0"
+        ],
+        [
+          "pyppmd",
+          "1.3.1"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "requests",
+          "2.34.2"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "six",
+          "1.17.0"
+        ],
+        [
+          "soupsieve",
+          "4.1.4"
+        ],
+        [
+          "statsmodels",
+          "0.14.6"
+        ],
+        [
+          "tabulate",
+          "0.10.0"
+        ],
+        [
+          "texttable",
+          "1.7.4"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tqdm",
+          "4.70.1"
+        ],
+        [
+          "typing_extensions",
+          "4.16.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "urllib3",
+          "2.8.0"
+        ],
+        [
+          "webencodings",
+          "0.6.1"
+        ],
+        [
+          "websockets",
+          "16.1.1"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ],
+        [
+          "xlrd",
+          "2.0.2"
+        ],
+        [
+          "z3-solver",
+          "4.16.0.0"
+        ],
+        [
+          "ziglang",
+          "0.15.2"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "current",
+      "installer": "uv",
+      "cache": "hot",
+      "definition": {
+        "profile": "current",
+        "requirements": [
+          "requirements/ci-current.txt"
+        ],
+        "inputs": {
+          "requirements/ci-current.txt": "9a63fca3db155294811031821441dc75609897ed22e1152b0be31a10ae682851",
+          "requirements/ci-fast.txt": "e0ef430315d36c7d72bd578bdb5455d36c28a440d7cb22f69333531dabf1c8bb",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-research-tools.txt": "863c16be72fce9e04ccc73f3337f3e4372f7c9beb07e20d571b836c314c2ffaf",
+          "requirements/ci-research.txt": "a74896a8bd367e2ac788a1a598e0030633a50892c34b0f6687f83ecb413d86a6",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8",
+          "requirements/cross-market.txt": "afd913b9981d17f2a2f0c268f8f4136b3dd9ab148f1109384127ef6ee26df2f3",
+          "requirements/scalable-compute.txt": "a5c768469acc00d0320f56d570d8bc08964f56ff77919d104fb00387f8d1e985",
+          "requirements/suppliers.txt": "63bd76832c8cb05b53802893decd2c9cf9485e858c5f92bdfdd74139c72c28e2"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-855ebca41825bc9b8464d4ea2266b341a19b188ea2833261d89c1fdf0599c3b6",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.685404999999946,
+      "install": {
+        "seconds": 2.4837416000000303,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\current-uv-hot\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-current.txt"
+        ],
+        "log": "current-uv-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.3756400999999414,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\current-uv-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "current-uv-hot-check.log"
+      },
+      "validation": {
+        "seconds": 237.39641559999984,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\current-uv-hot\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "tests/integrations/test_alpaca_execution.py",
+          "tests/integrations/test_binance_futures_trading.py",
+          "tests/integrations/test_disaster_recovery.py",
+          "tests/security",
+          "-q",
+          "-ra",
+          "-o",
+          "cache_dir=D:\\a\\_temp\\ci05-benchmark\\current-uv-hot-pytest-cache",
+          "--junitxml=D:\\a\\_temp\\ci05-benchmark\\current-uv-hot-tests.xml"
+        ],
+        "log": "current-uv-hot-tests.log"
+      },
+      "prepare_seconds": 5.544786699999918,
+      "cache_bytes_before": 1085373453,
+      "cache_bytes_after": 1085374840,
+      "environment_bytes": 1067461214,
+      "distributions": [
+        [
+          "PyYAML",
+          "6.0.3"
+        ],
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "akshare",
+          "1.18.88"
+        ],
+        [
+          "baostock",
+          "0.8.9"
+        ],
+        [
+          "beautifulsoup4",
+          "4.15.0"
+        ],
+        [
+          "brotli",
+          "1.2.1"
+        ],
+        [
+          "certifi",
+          "2026.11.20"
+        ],
+        [
+          "cffi",
+          "2.1.1"
+        ],
+        [
+          "charset-normalizer",
+          "3.5.3"
+        ],
+        [
+          "cloudpickle",
+          "3.1.3"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "contourpy",
+          "1.4.0"
+        ],
+        [
+          "curl_cffi",
+          "0.17.0"
+        ],
+        [
+          "cycler",
+          "0.12.1"
+        ],
+        [
+          "decorator",
+          "5.3.2"
+        ],
+        [
+          "et_xmlfile",
+          "2.0.0"
+        ],
+        [
+          "exchange_calendars",
+          "4.13.2"
+        ],
+        [
+          "fonttools",
+          "4.69.1"
+        ],
+        [
+          "html5lib",
+          "1.1"
+        ],
+        [
+          "idna",
+          "3.20"
+        ],
+        [
+          "inflate64",
+          "1.0.4"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "joblib",
+          "1.6.0"
+        ],
+        [
+          "jsonpath",
+          "0.82.2"
+        ],
+        [
+          "kiwisolver",
+          "1.5.1"
+        ],
+        [
+          "korean_lunar_calendar",
+          "0.4.0"
+        ],
+        [
+          "lightgbm",
+          "4.6.0"
+        ],
+        [
+          "lxml",
+          "6.1.3"
+        ],
+        [
+          "matplotlib",
+          "3.10.7"
+        ],
+        [
+          "mini-racer",
+          "0.14.1"
+        ],
+        [
+          "multivolumefile",
+          "0.2.3"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "openpyxl",
+          "3.1.5"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "patsy",
+          "1.0.3"
+        ],
+        [
+          "pillow",
+          "13.0.0"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "psutil",
+          "7.2.2"
+        ],
+        [
+          "py7zr",
+          "1.1.4"
+        ],
+        [
+          "pyarrow",
+          "22.0.0"
+        ],
+        [
+          "pybcj",
+          "1.0.8"
+        ],
+        [
+          "pycparser",
+          "3.12"
+        ],
+        [
+          "pycryptodomex",
+          "3.24.2"
+        ],
+        [
+          "pyluach",
+          "2.3.0"
+        ],
+        [
+          "pyparsing",
+          "3.3.3"
+        ],
+        [
+          "pypdf",
+          "5.9.0"
+        ],
+        [
+          "pyppmd",
+          "1.3.1"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "requests",
+          "2.34.2"
+        ],
+        [
+          "scikit-learn",
+          "1.7.2"
+        ],
+        [
+          "scipy",
+          "1.16.3"
+        ],
+        [
+          "six",
+          "1.17.0"
+        ],
+        [
+          "soupsieve",
+          "4.1.4"
+        ],
+        [
+          "statsmodels",
+          "0.14.6"
+        ],
+        [
+          "tabulate",
+          "0.10.0"
+        ],
+        [
+          "texttable",
+          "1.7.4"
+        ],
+        [
+          "threadpoolctl",
+          "3.8.0"
+        ],
+        [
+          "toolz",
+          "1.2.0"
+        ],
+        [
+          "tqdm",
+          "4.70.1"
+        ],
+        [
+          "typing_extensions",
+          "4.16.0"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ],
+        [
+          "urllib3",
+          "2.8.0"
+        ],
+        [
+          "webencodings",
+          "0.6.1"
+        ],
+        [
+          "websockets",
+          "16.1.1"
+        ],
+        [
+          "xgboost",
+          "2.1.4"
+        ],
+        [
+          "xlrd",
+          "2.0.2"
+        ],
+        [
+          "z3-solver",
+          "4.16.0.0"
+        ],
+        [
+          "ziglang",
+          "0.15.2"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "locking",
+      "installer": "pip",
+      "cache": "cold",
+      "definition": {
+        "profile": "locking",
+        "requirements": [
+          "requirements/ci-locking.txt"
+        ],
+        "inputs": {
+          "requirements/ci-locking.txt": "7ff1a8f6786eaa68515e07074134081b47c53d229877c122f9b401ed581aa7f4",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-b724d2f0ff7b3c52430d696bf953e2afefc72feea7e6eb8f9cabf6054a467dc8",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.7747973000000457,
+      "install": {
+        "seconds": 10.278330500000038,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\locking-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-locking.txt"
+        ],
+        "log": "locking-pip-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.29914380000013807,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\locking-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "locking-pip-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 13.352271600000222,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 27980290,
+      "environment_bytes": 152179586,
+      "distributions": [
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "locking",
+      "installer": "pip",
+      "cache": "hot",
+      "definition": {
+        "profile": "locking",
+        "requirements": [
+          "requirements/ci-locking.txt"
+        ],
+        "inputs": {
+          "requirements/ci-locking.txt": "7ff1a8f6786eaa68515e07074134081b47c53d229877c122f9b401ed581aa7f4",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-b724d2f0ff7b3c52430d696bf953e2afefc72feea7e6eb8f9cabf6054a467dc8",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.6543793999999252,
+      "install": {
+        "seconds": 9.75694980000003,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\locking-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-locking.txt"
+        ],
+        "log": "locking-pip-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.3056027999998605,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\locking-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "locking-pip-hot-check.log"
+      },
+      "validation": {
+        "seconds": 0.486970299999939,
+        "exit_code": 2,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\locking-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "tests/research/test_signal_lock_native.py",
+          "-q",
+          "-ra",
+          "-o",
+          "cache_dir=D:\\a\\_temp\\ci05-benchmark\\locking-pip-hot-pytest-cache",
+          "--junitxml=D:\\a\\_temp\\ci05-benchmark\\locking-pip-hot-tests.xml"
+        ],
+        "log": "locking-pip-hot-tests.log"
+      },
+      "prepare_seconds": 12.716931999999815,
+      "cache_bytes_before": 27980290,
+      "cache_bytes_after": 27980290,
+      "environment_bytes": 152176821,
+      "distributions": [
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ]
+      ],
+      "status": "FAIL"
+    },
+    {
+      "profile": "locking",
+      "installer": "uv",
+      "cache": "cold",
+      "definition": {
+        "profile": "locking",
+        "requirements": [
+          "requirements/ci-locking.txt"
+        ],
+        "inputs": {
+          "requirements/ci-locking.txt": "7ff1a8f6786eaa68515e07074134081b47c53d229877c122f9b401ed581aa7f4",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-b724d2f0ff7b3c52430d696bf953e2afefc72feea7e6eb8f9cabf6054a467dc8",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.64688080000019,
+      "install": {
+        "seconds": 1.3037577000000056,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\locking-uv-cold\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-locking.txt"
+        ],
+        "log": "locking-uv-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.29676790000007713,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\locking-uv-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "locking-uv-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 4.247406400000273,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 95060695,
+      "environment_bytes": 103125550,
+      "distributions": [
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "locking",
+      "installer": "uv",
+      "cache": "hot",
+      "definition": {
+        "profile": "locking",
+        "requirements": [
+          "requirements/ci-locking.txt"
+        ],
+        "inputs": {
+          "requirements/ci-locking.txt": "7ff1a8f6786eaa68515e07074134081b47c53d229877c122f9b401ed581aa7f4",
+          "requirements/ci-numeric.txt": "de04891173b754837de58e61d253e97748d3e7b213bc562f89e49c742e7e863f",
+          "requirements/ci-test.txt": "b52da633271beb35cac2da33a310980708910b9bac1d5fd9bd280e35114648e8"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-b724d2f0ff7b3c52430d696bf953e2afefc72feea7e6eb8f9cabf6054a467dc8",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.671205699999973,
+      "install": {
+        "seconds": 0.3223022999998193,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\locking-uv-hot\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-locking.txt"
+        ],
+        "log": "locking-uv-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.29888419999997495,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\locking-uv-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "locking-uv-hot-check.log"
+      },
+      "validation": {
+        "seconds": 0.807378799999924,
+        "exit_code": 2,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\locking-uv-hot\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "tests/research/test_signal_lock_native.py",
+          "-q",
+          "-ra",
+          "-o",
+          "cache_dir=D:\\a\\_temp\\ci05-benchmark\\locking-uv-hot-pytest-cache",
+          "--junitxml=D:\\a\\_temp\\ci05-benchmark\\locking-uv-hot-tests.xml"
+        ],
+        "log": "locking-uv-hot-tests.log"
+      },
+      "prepare_seconds": 3.2923921999997674,
+      "cache_bytes_before": 95060695,
+      "cache_bytes_after": 95062082,
+      "environment_bytes": 105439978,
+      "distributions": [
+        [
+          "Pygments",
+          "2.21.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "iniconfig",
+          "2.3.1"
+        ],
+        [
+          "numpy",
+          "2.3.4"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pandas",
+          "2.3.3"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pluggy",
+          "1.7.0"
+        ],
+        [
+          "pytest",
+          "8.4.2"
+        ],
+        [
+          "python-dateutil",
+          "4.0.0"
+        ],
+        [
+          "pytz",
+          "2026.6"
+        ],
+        [
+          "tzdata",
+          "2026.4"
+        ]
+      ],
+      "status": "FAIL"
+    },
+    {
+      "profile": "package",
+      "installer": "pip",
+      "cache": "cold",
+      "definition": {
+        "profile": "package",
+        "requirements": [
+          "requirements/ci-package.txt"
+        ],
+        "inputs": {
+          "requirements/ci-build.txt": "5bdcb847895ce1d9fc35ed72a03681bf737d3da826716101e2f6db020ff8865c",
+          "requirements/ci-package.txt": "36f8f0ddf2dedb6812e86e673fdfb30f7045f8bfdd3beb26a0dd86ddc0ecd6f8"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-e47498ced99e1fc41003fc23bdbeccd69af526113dc83dc1075464e30f011ec1",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.6597355999999763,
+      "install": {
+        "seconds": 1.9824934000000667,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\package-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-package.txt"
+        ],
+        "log": "package-pip-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.29640279999989616,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\package-pip-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "package-pip-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 4.938631799999939,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 1788721,
+      "environment_bytes": 23640862,
+      "distributions": [
+        [
+          "build",
+          "1.3.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pyproject_hooks",
+          "1.3.3"
+        ],
+        [
+          "setuptools",
+          "80.9.0"
+        ],
+        [
+          "wheel",
+          "0.45.1"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "package",
+      "installer": "pip",
+      "cache": "hot",
+      "definition": {
+        "profile": "package",
+        "requirements": [
+          "requirements/ci-package.txt"
+        ],
+        "inputs": {
+          "requirements/ci-build.txt": "5bdcb847895ce1d9fc35ed72a03681bf737d3da826716101e2f6db020ff8865c",
+          "requirements/ci-package.txt": "36f8f0ddf2dedb6812e86e673fdfb30f7045f8bfdd3beb26a0dd86ddc0ecd6f8"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-pip-e47498ced99e1fc41003fc23bdbeccd69af526113dc83dc1075464e30f011ec1",
+        "installer": "pip",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.7030443000001014,
+      "install": {
+        "seconds": 1.8048969999999827,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\package-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "install",
+          "--disable-pip-version-check",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-package.txt"
+        ],
+        "log": "package-pip-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.2876507999999376,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\package-pip-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "package-pip-hot-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 4.795592100000022,
+      "cache_bytes_before": 1788721,
+      "cache_bytes_after": 1788721,
+      "environment_bytes": 23640005,
+      "distributions": [
+        [
+          "build",
+          "1.3.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pyproject_hooks",
+          "1.3.3"
+        ],
+        [
+          "setuptools",
+          "80.9.0"
+        ],
+        [
+          "wheel",
+          "0.45.1"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "package",
+      "installer": "uv",
+      "cache": "cold",
+      "definition": {
+        "profile": "package",
+        "requirements": [
+          "requirements/ci-package.txt"
+        ],
+        "inputs": {
+          "requirements/ci-build.txt": "5bdcb847895ce1d9fc35ed72a03681bf737d3da826716101e2f6db020ff8865c",
+          "requirements/ci-package.txt": "36f8f0ddf2dedb6812e86e673fdfb30f7045f8bfdd3beb26a0dd86ddc0ecd6f8"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-e47498ced99e1fc41003fc23bdbeccd69af526113dc83dc1075464e30f011ec1",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.6262022999999317,
+      "install": {
+        "seconds": 0.4318863999999394,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\package-uv-cold\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-package.txt"
+        ],
+        "log": "package-uv-cold-install.log"
+      },
+      "check": {
+        "seconds": 0.2945756999999958,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\package-uv-cold\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "package-uv-cold-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 3.352664399999867,
+      "cache_bytes_before": 0,
+      "cache_bytes_after": 6144808,
+      "environment_bytes": 17527602,
+      "distributions": [
+        [
+          "build",
+          "1.3.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pyproject_hooks",
+          "1.3.3"
+        ],
+        [
+          "setuptools",
+          "80.9.0"
+        ],
+        [
+          "wheel",
+          "0.45.1"
+        ]
+      ],
+      "status": "PASS"
+    },
+    {
+      "profile": "package",
+      "installer": "uv",
+      "cache": "hot",
+      "definition": {
+        "profile": "package",
+        "requirements": [
+          "requirements/ci-package.txt"
+        ],
+        "inputs": {
+          "requirements/ci-build.txt": "5bdcb847895ce1d9fc35ed72a03681bf737d3da826716101e2f6db020ff8865c",
+          "requirements/ci-package.txt": "36f8f0ddf2dedb6812e86e673fdfb30f7045f8bfdd3beb26a0dd86ddc0ecd6f8"
+        },
+        "cache_key": "factorlab-download-v1-Windows-AMD64-3.14-uv-e47498ced99e1fc41003fc23bdbeccd69af526113dc83dc1075464e30f011ec1",
+        "installer": "uv",
+        "python": "3.14"
+      },
+      "venv_seconds": 2.6403695999999854,
+      "install": {
+        "seconds": 0.15636680000011438,
+        "exit_code": 0,
+        "command": [
+          "C:\\hostedtoolcache\\windows\\Python\\3.14.10\\x64\\Scripts\\uv",
+          "pip",
+          "install",
+          "--python",
+          "D:\\a\\_temp\\ci05-benchmark\\package-uv-hot\\Scripts\\python.exe",
+          "-r",
+          "D:\\a\\FactorLab\\FactorLab\\requirements\\ci-package.txt"
+        ],
+        "log": "package-uv-hot-install.log"
+      },
+      "check": {
+        "seconds": 0.2791580000000522,
+        "exit_code": 0,
+        "command": [
+          "D:\\a\\_temp\\ci05-benchmark\\package-uv-hot\\Scripts\\python.exe",
+          "-m",
+          "pip",
+          "check"
+        ],
+        "log": "package-uv-hot-check.log"
+      },
+      "validation": null,
+      "prepare_seconds": 3.075894400000152,
+      "cache_bytes_before": 6144808,
+      "cache_bytes_after": 6146195,
+      "environment_bytes": 17527177,
+      "distributions": [
+        [
+          "build",
+          "1.3.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "packaging",
+          "26.4"
+        ],
+        [
+          "pip",
+          "26.2.2"
+        ],
+        [
+          "pyproject_hooks",
+          "1.3.3"
+        ],
+        [
+          "setuptools",
+          "80.9.0"
+        ],
+        [
+          "wheel",
+          "0.45.1"
+        ]
+      ],
+      "status": "PASS"
+    }
+  ]
+}
