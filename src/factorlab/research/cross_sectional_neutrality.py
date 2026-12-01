@@ -5,6 +5,7 @@ import math
 import numpy as np
 import pandas as pd
 
+from factorlab.metrics.risk import compound_nav, downside_rms, nav_drawdowns, sample_beta
 from factorlab.metrics.robustness import holm_adjust, mean_uncertainty
 
 
@@ -36,10 +37,10 @@ def performance(returns, market=None):
     r = np.asarray(returns, dtype=float)
     if not np.isfinite(r).all():
         return dict(status='NONINVESTABLE_OR_MISSING', days=len(r))
-    nav = np.r_[1., np.cumprod(1+r)]
-    drawdown = nav/np.maximum.accumulate(nav)-1
+    nav = compound_nav(r)
+    drawdown = nav_drawdowns(nav)
     std = r.std(ddof=1) if len(r) > 1 else np.nan
-    downside = np.sqrt(np.mean(np.minimum(r, 0.)**2))
+    downside = downside_rms(r)
     annual = nav[-1]**(365/len(r))-1 if nav[-1] > 0 else -1.
     var = float(np.quantile(r, .05))
     result = dict(status='OK', days=len(r), net_return=float(nav[-1]-1),
@@ -51,8 +52,7 @@ def performance(returns, market=None):
     if market is not None:
         m = np.asarray(market, dtype=float)
         joint = np.isfinite(m)
-        result['market_beta'] = (float(np.cov(r[joint], m[joint], ddof=1)[0, 1]
-                                      / np.var(m[joint], ddof=1))
+        result['market_beta'] = (sample_beta(r[joint], m[joint], np.var(m[joint], ddof=1))
                                  if joint.sum() > 1 and np.var(m[joint]) else None)
     return result
 

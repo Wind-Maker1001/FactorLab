@@ -1,0 +1,64 @@
+[
+  {
+    "file": "polymarket_market.json",
+    "source": {
+      "collection_version": "pm-01.1",
+      "endpoint": "https://gamma-api.polymarket.com/markets?closed=false&limit=100&offset=100",
+      "event_at": null,
+      "platform": "polymarket",
+      "platform_at": "2026-11-30T18:00:59.384155+00:00",
+      "raw_sha256": "264a2f0fa5c0251986d7c43c033b8b02a79c49791359cc00fc0feb3bd0e1e9c7",
+      "received_at": "2026-11-30T18:06:30.771786+00:00",
+      "schema_version": "1"
+    },
+    "selection": "one unmodified object from source response array"
+  },
+  {
+    "file": "kalshi_market.json",
+    "source": {
+      "collection_version": "pm-01.1",
+      "endpoint": "https://api.elections.kalshi.com/trade-api/v2/markets?cursor=CgwI67u22AYQiM-BlAESHEtYQUZDQ0xUT1RBTC0yNkRFQzA3V0FTSVRKLTE&limit=100&mve_filter=exclude&status=open",
+      "event_at": null,
+      "platform": "kalshi",
+      "platform_at": "2026-11-30T16:05:01.460920+00:00",
+      "raw_sha256": "154fa528f6bcd50b5f27d27824a7ee63f76b29bef4f9c81313b89996c11efed4",
+      "received_at": "2026-11-30T18:07:44.577114+00:00",
+      "schema_version": "1"
+    },
+    "selection": "one unmodified object from source response array"
+  },
+  {
+    "file": "polymarket_book.json",
+    "source": {
+      "collection_version": "pm-01.1",
+      "endpoint": "https://clob.polymarket.com/book?token_id=54533043819946592547517511176940999955633860128497669742211153063842200957669",
+      "event_at": null,
+      "platform": "polymarket",
+      "platform_at": "2026-11-30T18:09:30.151000+00:00",
+      "raw_sha256": "de6532559e00f4a4999a41270e1024891dd1cf696ac446628e7950dfd3ddf6d4",
+      "received_at": "2026-11-30T18:09:31.415857+00:00",
+      "schema_version": "1"
+    },
+    "contract_id": "559652",
+    "outcome": "Yes",
+    "token_id": "54533043819946592547517511176940999955633860128497669742211153063842200957669",
+    "selection": "complete original response bytes"
+  },
+  {
+    "file": "kalshi_book.json",
+    "source": {
+      "collection_version": "pm-01.1",
+      "endpoint": "https://api.elections.kalshi.com/trade-api/v2/markets/KXFED-27APR-T4.75/orderbook",
+      "event_at": null,
+      "platform": "kalshi",
+      "platform_at": null,
+      "raw_sha256": "fb5c6e9e4670afa5546710df6376e66a291db686644eda606c481ae72fbfa512",
+      "received_at": "2026-11-30T18:10:03.334099+00:00",
+      "schema_version": "1"
+    },
+    "contract_id": "KXFED-27APR-T4.75",
+    "outcome": "Yes",
+    "token_id": null,
+    "selection": "complete original response bytes"
+  }
+]

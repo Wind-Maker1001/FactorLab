@@ -79,6 +79,28 @@ class OwnedPosition:
             raise ValueError("zero inventory requires zero basis")
 
 
+def account_fill(owned: OwnedPosition, side: Side, quantity: Decimal,
+                 notional: Decimal, fee: Decimal, *, fees_in_basis: bool = True):
+    """Return owned weighted-average basis and realized PnL for one new fill."""
+    decimal_value(quantity, 'fill quantity', positive=True)
+    decimal_value(notional, 'fill notional', positive=True)
+    decimal_value(fee, 'fill fee')
+    direction = Decimal(1) if side == Side.BUY else Decimal(-1)
+    closing = min(abs(owned.quantity), quantity) if owned.quantity * direction < ZERO else ZERO
+    closing_amount = notional if closing == quantity else notional * closing / quantity
+    closing_fee = fee if closing == quantity else fee * closing / quantity
+    removed_basis = (owned.cost_basis if closing == abs(owned.quantity) else
+                     owned.cost_basis * closing / abs(owned.quantity)) if closing else ZERO
+    pnl = -direction * closing_amount - removed_basis - closing_fee
+    opening_fee = fee - closing_fee
+    if not fees_in_basis:
+        pnl -= opening_fee
+    basis = owned.cost_basis - removed_basis + direction * (notional - closing_amount)
+    if fees_in_basis:
+        basis += opening_fee
+    return OwnedPosition(owned.quantity + direction * quantity, basis), pnl
+
+
 @dataclass(frozen=True)
 class ResearchAdjustment:
     """Signed USD asset adjustment absent broker equity, not spendable cash.
@@ -257,21 +279,8 @@ def build_portfolio_report(
             raise ValueError('positive incremental fill notional required')
         notionals[intent.client_order_id] = previous_notional + amount
         owned = inventory.get(intent.instrument_id, OwnedPosition(ZERO, ZERO))
-        direction = Decimal(1) if intent.side == Side.BUY else Decimal(-1)
-        closing = min(abs(owned.quantity), quantity) if owned.quantity * direction < ZERO else ZERO
-        opening = quantity - closing
-        closing_amount = amount if closing == quantity else amount * closing / quantity
-        closing_fee = fee if closing == quantity else fee * closing / quantity
-        removed_basis = (owned.cost_basis if closing == abs(owned.quantity) else
-                         owned.cost_basis * closing / abs(owned.quantity)) if closing else ZERO
-        pnl = -direction * closing_amount - removed_basis - closing_fee
-        opening_fee = fee - closing_fee
-        if not fees_in_basis:
-            pnl -= opening_fee
-        basis = owned.cost_basis - removed_basis + direction * (amount - closing_amount)
-        if fees_in_basis:
-            basis += opening_fee
-        updated = OwnedPosition(owned.quantity + direction * quantity, basis)
+        updated, pnl = account_fill(owned, intent.side, quantity, amount, fee,
+                                    fees_in_basis=fees_in_basis)
         inventory[intent.instrument_id] = updated
         realized[intent.instrument_id] = realized.get(intent.instrument_id, ZERO) + pnl
         slippage = (amount - quantity * reference) * (Decimal(1) if intent.side == Side.BUY else Decimal(-1))

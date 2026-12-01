@@ -18,7 +18,7 @@ from factorlab.dataset.identity import file_hash, frame_hash
 from factorlab.dataset.partitioned import ChunkedConfig
 from factorlab.evaluation.research import EvaluationContext, ResearchEvaluation, compare_results
 from factorlab.experiments import ExperimentTracker
-from factorlab.experiments.provenance import capture_provenance
+from factorlab.experiments.lifecycle import capture_run_provenance, start_run, artifact_receipt
 from factorlab.portfolio import OptimizationInput, OptimizerConfig, PortfolioOptimizer
 from factorlab.portfolio.feedback import ExecutionFeedback, SaleRestriction
 from factorlab.validation import ExpandingWalkForwardSplitter, WalkForwardRunner
@@ -237,7 +237,7 @@ class ResearchPipeline:
             output_dir=output / 'dataset', config=c.chunked)
         closes = tables['bars'].pivot(index='date', columns='symbol', values='raw_close').sort_index()
         returns = closes.pct_change(fill_method=None).iloc[1:]
-        provenance = capture_provenance(repo_root)
+        provenance = capture_run_provenance(repo_root)
         runs, walks, targets, decisions, executions, evaluations = [], {}, {}, {}, {}, {}
         prediction_evaluations = []
         for model, options in c.models.items():
@@ -300,11 +300,11 @@ class ResearchPipeline:
                     rejections=executed.rejections, target_comparison=executed.target_comparison).items():
                 path = directory / (name + '.csv')
                 frame.to_csv(path, index=False)
-                artifacts[name] = dict(path=str(path.resolve()), sha256=file_hash(path))
+                artifacts[name] = artifact_receipt(path)
             report = directory / 'evaluation.json'
             report.write_text(json.dumps(dict(prediction=pred_eval.to_dict(), portfolio=port_eval.to_dict()),
                 indent=2, allow_nan=False) + '\n', encoding='utf-8')
-            artifacts['report'] = dict(path=str(report.resolve()), sha256=file_hash(report))
+            artifacts['report'] = artifact_receipt(report)
             experiment_id = c.experiment_id + '-' + model
             if c.execution_mode != 'batch':
                 experiment_id += '-' + c.execution_mode
@@ -333,9 +333,10 @@ class ResearchPipeline:
             if walk.compute_records:
                 run_provenance['environment'] = dict(provenance['environment'],
                     compute=list(walk.compute_records))
-            tracker.create_experiment(experiment_id, definition)
-            tracker.append_run(experiment_id, experiment_id, **run_provenance, command=command,
-                status='SUCCEEDED', qualification=c.source_kind,
+            recording = start_run(tracker, experiment_id, experiment_id, definition,
+                provenance=run_provenance, command=command, qualification=c.source_kind,
+                validation=dict(boundary=BOUNDARY, model_identity=model_identity))
+            recording.finish(status='SUCCEEDED',
                 prediction_metrics={k: v.value for k, v in pred_eval.metrics.items()},
                 portfolio_metrics={k: v.value for k, v in port_eval.metrics.items()}, artifacts=artifacts,
                 validation=dict(sample_hash=pred_eval.receipts['observations'],

@@ -65,7 +65,24 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
     started = monotonic()
-    if task['entry'] == 'multi_mechanism':
+    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
+        if device != 'cpu':
+            raise ValueError('This registered research engine is CPU-only')
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        if task['entry'] == 'factor_research':
+            from factorlab.experiments.factor_workloads import run_factor_research
+            report = run_factor_research(params, inputs, output)
+        elif task['entry'] == 'alpha_discovery':
+            from factorlab.research.alpha_workflow import execute
+            report = execute(params, inputs, output / 'study', commit=commit)
+        elif task['entry'] == 'strategy_replay':
+            from factorlab.experiments.strategy_workloads import run_strategy_replay
+            report = run_strategy_replay(inputs['definition'], inputs['data'], output,
+                                        output_level=params['output_level'])
+        else:
+            from factorlab.experiments.strategy_workloads import run_tier2_mc
+            report = run_tier2_mc(inputs['definition'], inputs['data'], output, **params)
+    elif task['entry'] == 'multi_mechanism':
         definition_path = input_path(input_root, task['inputs']['definition'])
         data_path = input_path(input_root, task['inputs']['data'])
         if params['stage'] == 'history':
@@ -235,13 +252,19 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
     bundle_reserve = min(BUNDLE_RESERVE_SECONDS, limit/4)
     report = dict(schema_version=1, commit=manifest['commit'], provenance=provenance,
                   remote=remote, outcomes=[], state='RUNNING')
+    from factorlab.experiments.research_records import start_task, finish_task
+    input_identities = {}
     try:
         for task in manifest['tasks']:
+            record = start_task(task, manifest, manifest_path, output, input_identities,
+                                remote=remote, cu_rate_per_hour=cu_rate_per_hour, cu_balance=cu_balance)
             elapsed = monotonic()-started
             remaining = limit-elapsed-bundle_reserve
             outcome = dict(id=task['id'], state='NOT_STARTED')
             if remaining <= 0:
                 outcome['reason'] = 'BATCH_TIME_OR_CU_BUDGET'
+                finish_task(record, output/task['id'], outcome)
+                outcome['tracker'] = dict(experiment_id=record.experiment_id, run_id=record.run_id, store='tracker')
                 report['outcomes'].append(outcome)
                 save(output/'state.json', report)
                 continue
@@ -268,6 +291,8 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
                 remaining = limit-(monotonic()-started)-bundle_reserve
                 if remaining <= 0:
                     outcome.update(reason='BATCH_TIME_OR_CU_BUDGET')
+                    finish_task(record, directory, outcome)
+                    outcome['tracker'] = dict(experiment_id=record.experiment_id, run_id=record.run_id, store='tracker')
                     report['outcomes'].append(outcome)
                     save(directory/'status.json', outcome)
                     save(output/'state.json', report)
@@ -297,8 +322,10 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
                 outcome['elapsed_seconds'] = monotonic()-task_started
             except Exception as exc:
                 outcome.update(state='FAILED', error=f'{type(exc).__name__}: {exc}')
-            report['outcomes'].append(outcome)
             save(directory/'status.json', outcome)
+            finish_task(record, directory, outcome)
+            outcome['tracker'] = dict(experiment_id=record.experiment_id, run_id=record.run_id, store='tracker')
+            report['outcomes'].append(outcome)
             save(output/'state.json', report)
     finally:
         states = [o['state'] for o in report['outcomes']]

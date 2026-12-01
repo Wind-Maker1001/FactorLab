@@ -644,17 +644,8 @@ def _fast_ridge_residual_forecast(
 
 
 def _tilt_fixed_budget_np(w: np.ndarray, score: np.ndarray, fraction: float) -> np.ndarray:
-    active = (w > 0.0) & np.isfinite(score)
-    if int(active.sum()) < 2:
-        return w
-    wa = w[active]
-    sa = np.clip(score[active], -2.0, 2.0)
-    w_mean = float(np.sum(wa * sa) / np.sum(wa))
-    centered = sa - w_mean
-    denom = max(1.0, float(np.max(np.abs(centered))))
-    out = w.copy()
-    out[active] = wa * (1.0 + fraction * centered / denom)
-    return out
+    from factorlab.strategies.target_math import tilt_fixed_budget
+    return tilt_fixed_budget(w, score, fraction)
 
 
 def _row_quantile(values: np.ndarray, q: float) -> np.ndarray:
@@ -757,7 +748,8 @@ def _simulate_paired_path_strategies(
     n_days, n_assets = close.shape
     # Ticker indices: 0:AAPL, 1:SNDK, 2:BA, 3:C, 4:JPM, 5:GE, 6:TQQQ, 7:QQQ
     idx_sndk, idx_tqqq, idx_qqq = 1, 6, 7
-    base_target = np.array([0.04, 0.04, 0.04, 0.04, 0.04, 0.04, 0.04 / 3.0, 0.04], dtype=np.float64)
+    from factorlab.strategies import target_math as math_targets
+    base_target = math_targets.BASE_TARGET
     eligible = [i for i in range(n_assets) if (i != idx_sndk or not omit_sndk)]
     stock_idx = [0, 1, 2, 3, 4, 5]
 
@@ -799,129 +791,38 @@ def _simulate_paired_path_strategies(
                         trace=trace)
 
     def _compute_targets(version: str, prev: int, prices: np.ndarray, valid: np.ndarray, held: np.ndarray) -> np.ndarray:
-        # 1. V69 base
-        fast = ma28[prev]
-        qqq_on = bool(valid[idx_qqq] and np.isfinite(qqq_ma63[prev]) and prices[idx_qqq] > qqq_ma63[prev])
-        bw = 0.5 * vol21[prev]
-        enter = prices > (fast * (1.0 + bw))
-        stay = (held > 0.0) & (prices >= (fast * (1.0 - bw)))
-        w = np.where(enter | stay, base_target, 0.0)
-        b_val = breadth[prev]
-        if qqq_on and np.isfinite(b_val) and b_val >= 2.0 / 3.0:
-            w = w * 1.10
-        if not qqq_on:
-            w[idx_qqq] = 0.0
-            w[idx_tqqq] = 0.0
-        if omit_sndk:
-            w[idx_sndk] = 0.0
-        w = np.where(valid, w, 0.0)
-
-        # V51 WeakExit
-        weak_v51 = (not np.isfinite(b_val) or b_val < 0.5) or (not np.isfinite(qqq_ma63[prev]) or prices[idx_qqq] <= qqq_ma63[prev])
-        if weak_v51:
-            w = np.where((held > 0.0) & (prices <= fast), 0.0, w)
-        # V61 Scaled
-        w = 1.10 * w
-        # V69 high-vol entry confirm
-        w = np.where((held <= 0.0) & high[prev] & (~confirmed[prev]), 0.0, w)
-
-        if version == "v69":
+        # Tier-2 excludes infinite policy features; native pandas retains comparisons.
+        finite = math_targets.finite_features
+        b = finite(breadth[prev])
+        qqq_fast = finite(qqq_ma63[prev])
+        market_fast = finite(sp_fast63[prev])
+        w = math_targets.band(prices, valid, held, ma28[prev], vol21[prev],
+                              qqq_fast, b, base_target, omit_sndk)
+        weak = (not np.isfinite(b) or b < .5) or (not np.isfinite(qqq_ma63[prev]) or prices[7] <= qqq_ma63[prev])
+        w = 1.10 * math_targets.weak_exit(w, held, prices, ma28[prev], weak)
+        w = math_targets.confirm_entry(w, held, high[prev], confirmed[prev])
+        if version == 'v69':
             return w
-
-        # 2. V100 rules = ('giveback', 'ridge_confirm', 'dual_strength') with 0.375 cap after each rule
-        sp_val = sp[prev]
-        rising = bool(np.isfinite(sp_slow126[prev]) and sp_val > sp_slow126[prev])
-        weak_mkt = bool(np.isfinite(b_val) and b_val < 0.5 and np.isfinite(sp_fast63[prev]) and sp_val <= sp_fast63[prev])
-        sc = score42[prev]
-
-        # rule 1: giveback
-        wk_st = (held > 0.0) & (dd42[prev] < -0.08) & (rel10[prev] < 0.0)
-        w = np.where(wk_st, 0.88 * w, w)
-        if w.sum() > 0.375:
-            w = w * (0.375 / w.sum())
-        # rule 2: ridge_confirm
-        fc = forecast[prev]
-        low_fc = np.isfinite(fc) & (fc < -0.10) & high[prev] & (held <= 0.0)
-        w = np.where(low_fc, 0.5 * w, w)
-        if w.sum() > 0.375:
-            w = w * (0.375 / w.sum())
-        # rule 3: dual_strength
-        if rising and np.isfinite(b_val) and b_val >= 2.0 / 3.0:
-            cand = [i for i in range(n_assets) if i != idx_tqqq and w[i] > 0.0 and np.isfinite(sc[i]) and sc[i] > 0.15]
-            cand.sort(key=lambda i: -sc[i])
-            for i in cand[:2]:
-                w[i] += 0.006
-        elif weak_mkt:
-            dj = down_jump[prev]
-            w = np.where(np.isfinite(dj) & (dj > 1.20), 0.9 * w, w)
-        if w.sum() > 0.375:
-            w = w * (0.375 / w.sum())
-
-        # 3. V105: scale=4, gross_limit=0.90
-        w = w * 4.0
-        if w.sum() > 0.90:
-            w = w * (0.90 / w.sum())
-
-        # 4. V125: defence='recovery', allocation='relative'
-        dd_v, tr_v = sp_dd[prev], sp_trend[prev]
-        if np.isfinite(dd_v) and np.isfinite(b_val) and np.isfinite(tr_v):
-            if dd_v < -0.10 and b_val < 0.5 and tr_v < 0.5:
-                w = w * 0.65
-        st_w = w[stock_idx]
-        st_sc = sc[stock_idx]
-        w[stock_idx] = _tilt_fixed_budget_np(st_w, st_sc, 0.30)
+        rising = sp[prev] > finite(sp_slow126[prev])
+        weak = b < .5 and sp[prev] <= market_fast
+        w = math_targets.giveback(w, held, dd42[prev], rel10[prev])
+        w = math_targets.cap(w, math_targets.V100_LIMIT, gross=w.sum())
+        w = math_targets.ridge_confirm(w, held, finite(forecast[prev]), high[prev])
+        w = math_targets.cap(w, math_targets.V100_LIMIT, gross=w.sum())
+        w = math_targets.dual_strength(w, finite(score42[prev]), finite(down_jump[prev]), rising, b, weak)
+        w = math_targets.cap(w, math_targets.V100_LIMIT, gross=w.sum())
+        w = w * math_targets.EXPOSURE_SCALE
+        w = math_targets.cap(w, math_targets.GROSS_LIMIT, gross=w.sum())
+        w = math_targets.recovery_defence(w, finite(sp_dd[prev]), b, finite(sp_trend[prev]))
+        w[stock_idx] = math_targets.tilt_fixed_budget(w[stock_idx], score42[prev, stock_idx], .30)
         growth = w.copy()
-
-        # 5. V150: entry_rule='half'
-        d_w = np.where((held <= 0.0) & (growth > 0.0), 0.5 * growth, growth)
-
-        # 6. V161: risk_rule='tail_budget'
-        before = d_w.copy()
-        active_idx = np.where(d_w > 0.0)[0]
-        if len(active_idx) >= 2:
-            sd_a = semidev63[prev, active_idx]
-            r_a = np.where(np.isfinite(sd_a), sd_a * d_w[active_idx], 0.0)
-            r_max = float(r_a.sum()) * 0.32
-            for j, a_i in enumerate(active_idx):
-                if r_a[j] > r_max and r_a[j] > 0.0:
-                    d_w[a_i] *= r_max / r_a[j]
-            freed = float(before.sum() - d_w.sum())
-            if freed >= 1e-12:
-                recip = (d_w > 0.0) & (d_w >= before - 1e-12) & (d_w < 0.22)
-                recip[idx_tqqq] = False
-                if recip.any():
-                    hr = np.minimum(0.22 - d_w[recip], 0.04)
-                    hr_sum = float(hr.sum())
-                    if hr_sum > 0.0:
-                        d_w[recip] += hr * min(1.0, freed / hr_sum)
-            else:
-                d_w = before
-
-        # 7. V165: reserve_rule='fixed'
-        tot = float(d_w.sum())
-        if 0.0 < tot < 0.90 - 1e-10:
-            add = min(0.90 - tot, 0.10 * tot)
-            elig_r = d_w > 0.0
-            r_sum = float(d_w[elig_r].sum())
-            if r_sum > 0.0 and add > 0.0:
-                extra = np.where(elig_r, d_w * (add / r_sum), 0.0)
-                extra = np.minimum(extra, 0.04)
-                extra[idx_tqqq] = min(extra[idx_tqqq], 0.012)
-                d_w = d_w + extra
-        defensive = d_w
-
-        # 8. V179 vs V182 Blend
-        if version == "v179":
-            cond = bool(np.isfinite(sp_long200[prev]) and sp_val > sp_long200[prev] and np.isfinite(b_val) and b_val >= 0.5)
-            share = 0.75 if cond else 0.25
-        else:
-            bd = breadth_diff10[prev]
-            cond = bool(np.isfinite(bd) and bd > 0.10 and np.isfinite(sp_fast63[prev]) and sp_val > sp_fast63[prev])
-            share = 0.75 if cond else 0.40
-        out_w = growth * share + defensive * (1.0 - share)
-        if out_w.sum() > 0.90:
-            out_w = out_w * (0.90 / out_w.sum())
-        return out_w
+        defensive = math_targets.fixed_reserve(
+            math_targets.tail_budget(math_targets.half_entry(growth, held), np.where(np.isfinite(semidev63[prev]), semidev63[prev], 0.)),
+            compact_sum=True)
+        share = math_targets.blend_share('trend' if version == 'v179' else 'market_recovery',
+            sp[prev], finite(sp_long200[prev]), b, finite(breadth_diff10[prev]), market_fast)
+        result = growth * share + defensive * (1. - share)
+        return math_targets.cap(result, math_targets.GROSS_LIMIT, gross=result.sum())
 
     slip = slippage_bps / 10_000.0
     out_metrics: dict[str, dict[str, float]] = {}
@@ -1094,6 +995,15 @@ def _worker_simulate_chunk(task: dict[str, Any]) -> list[dict[str, dict[str, flo
     return chunk_out
 
 
+def prepare_tier2_calibration(calib: dict[str, Any], *, block_size: int = 20) -> dict[str, Any]:
+    """Fit the existing joint model and bind its historical strategy warmup."""
+    return dict(
+        params=_fit_joint_model_params(calib, block_size=block_size),
+        **{key: calib[key] for key in ("warmup_close", "warmup_open", "warmup_vol", "warmup_sp", "include_sndk")},
+        vol_medians=np.array([float(calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64),
+    )
+
+
 def run_tier2_dynamic_strategy_mc(
     config: ExternalValidationConfig,
     calib_by_window: dict[str, dict[str, Any]],
@@ -1108,14 +1018,8 @@ def run_tier2_dynamic_strategy_mc(
 
     from .tier2_parallel import Tier2StudyPool
 
-    calibrations = {
-        name: dict(
-            params=_fit_joint_model_params(calib, block_size=mc_cfg.block_size),
-            **{key: calib[key] for key in ("warmup_close", "warmup_open", "warmup_vol", "warmup_sp", "include_sndk")},
-            vol_medians=np.array([float(calib["vol_median"].get(t, 1e7)) for t in DEFAULT_TICKERS], dtype=np.float64),
-        )
-        for name, calib in calib_by_window.items()
-    }
+    calibrations = {name: prepare_tier2_calibration(calib, block_size=mc_cfg.block_size)
+                    for name, calib in calib_by_window.items()}
 
     max_workers = max(1, min(mc_cfg.max_workers, os.cpu_count() or 4))
 

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab.research.cross_sectional_portfolios import construct_targets
+from factorlab.portfolio.construction import construct_targets
 from factorlab.research.cross_sectional_portfolios_frozen import construct_targets as frozen_targets
 
 
@@ -235,3 +235,34 @@ def test_long_only_paths_preserve_frozen_behavior(method):
                   max_adjustment=.1, weight_change_threshold=.05)
     pd.testing.assert_frame_equal(construct_targets(scores, vol, beta, **kwargs),
                                   frozen_targets(scores, vol, beta, **kwargs))
+
+
+@pytest.mark.parametrize('method', ['equal', 'risk_adjusted', 'inverse_volatility', 'rank_buffer'])
+def test_sparse_long_only_migration_keeps_exact_frozen_arithmetic(method):
+    scores, vol, beta = sample()
+    scores = scores[list('DCAB')]
+    scores.iloc[1, 0] = np.nan
+    scores.iloc[2] = [1., 1., 1., 1.]
+    scores.iloc[3] = np.nan
+    vol.loc[:, 'A'] = .13
+    vol.loc[:, 'B'] = .37
+    kwargs = dict(method=method, k=2, rebalance_days=3, exit_buffer=2,
+                  minimum_holding_days=2, max_adjustment=.13,
+                  weight_change_threshold=.07)
+    actual = construct_targets(scores, vol, beta, **kwargs)
+    expected = frozen_targets(scores, vol, beta, **kwargs)
+    pd.testing.assert_frame_equal(actual, expected, check_exact=True)
+
+
+def test_signed_target_consumer_keeps_sparse_signal_rows():
+    from factorlab.research.alpha_discovery import signed_targets
+
+    scores, vol, beta = sample()
+    scores.iloc[2] = np.nan
+    settings = dict(method='notional_neutral', k=1, gross=.8,
+                    rebalance_days=3, minimum_distinct_scores=2)
+    actual = signed_targets(scores, vol, beta, settings)
+    expected = pd.DataFrame([[.4, 0., 0., -.4], [0., 0., 0., 0.],
+                             [.4, 0., 0., -.4]],
+                            index=scores.index[[0, 2, 3]], columns=scores.columns)
+    pd.testing.assert_frame_equal(actual, expected, check_exact=True)

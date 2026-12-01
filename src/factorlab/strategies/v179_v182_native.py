@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from . import target_math as math
 
 from .qlib_blend_ridge import (
     ModelArtifactError,
@@ -29,15 +30,8 @@ from .v69_native import NativeV69, Order, TARGET, TICKERS, TradeDecisionWO
 
 def tilt_fixed_budget(weights: pd.Series, score: pd.Series, fraction: float) -> pd.Series:
     """Tilt active, scored sleeves; keep their combined nominal exposure unchanged."""
-    active = weights.gt(0) & np.isfinite(score)
-    if active.sum() < 2:
-        return weights
-    w = weights.loc[active]
-    s = score.loc[active].clip(-2, 2)
-    centered = s - np.average(s, weights=w)
-    result = weights.copy()
-    result.loc[active] = w * (1 + fraction * centered / max(1, centered.abs().max()))
-    return result
+    result = math.tilt_fixed_budget(weights.to_numpy(), score.reindex(weights.index).to_numpy(), fraction)
+    return pd.Series(result, index=weights.index, name=weights.name)
 
 
 class NativeV100(NativeV69):
@@ -116,7 +110,7 @@ class NativeV100(NativeV69):
     @staticmethod
     def cap(weights: pd.Series) -> pd.Series:
         gross = weights.sum()
-        return weights * (0.375 / gross) if gross > 0.375 else weights
+        return math.cap(weights, math.V100_LIMIT, gross=gross)
 
     def targets(self, previous, prices, valid_prices, held):
         if self.ridge_artifact is not None:
@@ -146,8 +140,8 @@ class NativeV100(NativeV69):
             if market < self.market_fast.at[t] and self.market_down_jump.at[t] >= 1.30:
                 w *= 0.85
         elif rule == 'giveback':
-            weak_stock = held.gt(0) & self.drawdown.loc[t].lt(-0.08) & self.relative10.loc[t].lt(0)
-            w = w.mask(weak_stock, 0.88 * w)
+            w = pd.Series(math.giveback(w.to_numpy(), held.reindex(w.index).to_numpy(),
+                self.drawdown.loc[t].to_numpy(), self.relative10.loc[t].to_numpy()), index=w.index)
         elif rule == 'relative_tilt':
             w = tilt_fixed_budget(w, score, 0.15)
         elif rule == 'weak_entry':
@@ -169,8 +163,8 @@ class NativeV100(NativeV69):
         elif rule == 'ridge_tilt':
             w = tilt_fixed_budget(w, self.forecast.loc[t], 0.12)
         elif rule == 'ridge_confirm':
-            low = self.forecast.loc[t].lt(-0.10) & self.high.loc[t] & held.le(0)
-            w = w.mask(low, 0.5 * w)
+            w = pd.Series(math.ridge_confirm(w.to_numpy(), held.reindex(w.index).to_numpy(),
+                self.forecast.loc[t].to_numpy(), self.high.loc[t].to_numpy()), index=w.index)
         elif rule == 'size_control':
             w *= 1.05
         elif rule == 'recovery_core':
@@ -189,12 +183,8 @@ class NativeV100(NativeV69):
             cut = self.down_jump.loc[t].gt(1.35) & prices.lt(self.ma28.loc[t])
             w = w.mask(cut, 0.88 * w)
         elif rule == 'dual_strength':
-            if rising and breadth >= 2 / 3:
-                active_score = score.where(w.gt(0)).dropna()
-                leaders = active_score.loc[active_score.gt(0.15)].drop('TQQQ', errors='ignore').nlargest(2).index
-                w.loc[leaders] += 0.006
-            elif weak:
-                w = w.mask(self.down_jump.loc[t].gt(1.20), 0.9 * w)
+            w = pd.Series(math.dual_strength(w.to_numpy(), score.to_numpy(),
+                self.down_jump.loc[t].to_numpy(), rising, breadth, weak), index=w.index)
         else:
             raise ValueError(f'Unregistered rule {rule}')
         return w
@@ -203,10 +193,10 @@ class NativeV100(NativeV69):
 class NativeV105(NativeV100):
     """Exact native port of exposure_research.policies.ExposurePolicy + v105.strategy.Strategy."""
 
-    scale = 4
+    scale = math.EXPOSURE_SCALE
     core = 'none'
     overlay = 'none'
-    gross_limit = 0.90
+    gross_limit = math.GROSS_LIMIT
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -254,9 +244,7 @@ class NativeV105(NativeV100):
         elif self.overlay != 'none':
             raise ValueError(self.overlay)
         gross = weights.sum()
-        if gross > self.gross_limit:
-            weights *= self.gross_limit / gross
-        return weights
+        return math.cap(weights, self.gross_limit, gross=gross)
 
 
 class NativeV125(NativeV105):
@@ -294,8 +282,7 @@ class NativeV125(NativeV105):
                 if equivalent > limit:
                     w.loc[list(names)] *= limit / equivalent
         elif self.defence == 'recovery':
-            if dd < -0.10 and self.breadth.at[t] < 0.5 and trend < 0.5:
-                w *= 0.65
+            w = pd.Series(math.recovery_defence(w.to_numpy(), dd, self.breadth.at[t], trend), index=w.index)
         elif self.defence != 'none':
             raise ValueError(self.defence)
 
@@ -337,9 +324,8 @@ class NativeV150(NativeV125):
         return self.apply_entry(super().targets(t, prices, valid_prices, held), held)
 
     def apply_entry(self, target, held):
-        new = held.le(0) & target.gt(0)
         if self.entry_rule == 'half':
-            return target.mask(new, 0.5 * target)
+            return pd.Series(math.half_entry(target.to_numpy(), held.reindex(target.index).to_numpy()), index=target.index)
         raise ValueError(self.entry_rule)
 
 
@@ -357,27 +343,10 @@ class NativeV161(NativeV150):
         return self.apply_risk(t, super().targets(t, prices, valid_prices, held))
 
     def apply_risk(self, t, weights):
-        w = weights.copy()
-        before = w.copy()
-        active = w[w.gt(0)].index
-        if len(active) < 2:
-            return w
-        if self.risk_rule == 'tail_budget':
-            risk = self.semideviation.loc[t, active] * w.loc[active]
-            maximum = risk.sum() * 0.32
-            for s in risk[risk.gt(maximum) & risk.gt(0)].index:
-                w[s] *= maximum / risk[s]
-        else:
+        if weights.gt(0).sum() >= 2 and self.risk_rule != 'tail_budget':
             raise ValueError(self.risk_rule)
-        freed = before.sum() - w.sum()
-        if freed < 1e-12:
-            return before
-        recipients = w.gt(0) & w.ge(before - 1e-12) & w.lt(0.22)
-        recipients['TQQQ'] = False
-        headroom = (0.22 - w.loc[recipients]).clip(upper=0.04)
-        if headroom.sum() > 0:
-            w.loc[recipients] += headroom * min(1.0, freed / headroom.sum())
-        if w.sum() > before.sum() + 1e-10 or w.lt(0).any():
+        w = pd.Series(math.tail_budget(weights.to_numpy(), self.semideviation.loc[t].to_numpy()), index=weights.index)
+        if w.sum() > weights.sum() + 1e-10 or w.lt(0).any():
             raise ValueError('Concentration overlay increased gross budget')
         return w
 
@@ -386,7 +355,7 @@ class NativeV165(NativeV161):
     """Exact native port of reserve_research.policies.Reserve + v165.strategy.Strategy."""
 
     reserve_rule = 'fixed'
-    limit = 0.90
+    limit = math.GROSS_LIMIT
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -402,22 +371,9 @@ class NativeV165(NativeV161):
         total = w.sum()
         if total <= 0 or total >= self.limit - 1e-10:
             return w
-        room = self.limit - total
-        mode = self.reserve_rule
-        if mode == 'fixed':
-            add = min(room, 0.10 * total)
-        else:
-            raise ValueError(mode)
-        if add <= 0:
-            return w
-        eligible = w.gt(0)
-        recipients = w.where(eligible, 0.0)
-        if recipients.sum() <= 0:
-            return w
-        extra = recipients * (add / recipients.sum())
-        extra = extra.clip(upper=0.04)
-        extra['TQQQ'] = min(extra['TQQQ'], 0.012)
-        out = w + extra
+        if self.reserve_rule != 'fixed':
+            raise ValueError(self.reserve_rule)
+        out = pd.Series(math.fixed_reserve(w.to_numpy(), self.limit), index=w.index)
         if out.sum() > self.limit + 1e-10 or out.lt(0).any():
             raise ValueError('Reserve exceeded')
         return out
@@ -429,12 +385,8 @@ class NativeBlend(NativeV165):
     blend_rule = 'half'
 
     def blend_share(self, t, growth: pd.Series) -> float:
-        rule = self.blend_rule
-        if rule == 'trend':
-            return 0.75 if self.index.at[t] > self.index_long.at[t] and self.breadth.at[t] >= 0.5 else 0.25
-        if rule == 'market_recovery':
-            return 0.75 if self.breadth_change.at[t] > 0.10 and self.index.at[t] > self.market_fast.at[t] else 0.40
-        raise ValueError(rule)
+        return math.blend_share(self.blend_rule, self.index.at[t], self.index_long.at[t],
+            self.breadth.at[t], self.breadth_change.at[t], self.market_fast.at[t])
 
     def sleeves(self, t, prices, valid_prices, held):
         """Compute both sleeves from one current-state growth allocation."""

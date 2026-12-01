@@ -113,8 +113,16 @@ FORMAL_ADMISSION_BLOCKED。注册状态仅为 SOFTWARE_VALIDATED_ONLY。
 
 ## 支持范围
 
-当前只支持原 14 内置定义、受控 AST 表达式和单依赖别名；通用多依赖自定义算子、
-跨截面表达式、其他频率、并行/流式/增量计算、持久化目录加载与结果缓存均未实现。
+日频入口支持原 14 内置定义、受控 AST 表达式和单依赖别名。小时市场因子使用
+`FactorDefinition.market(name)` 与 `snapshot.compute_market(inputs, refs, cache=...)`：
+受控目录为既有42因子，不接收调用方 callable，不扩展日频 AST 权限。
+输入为完整 UTC 小时日历、固定有序资产的宽表，字段为 close/high/low/volume/quote_volume、
+布尔 eligible、已发布 known funding 和严格可用的 cumulative settlement；单位见定义的
+`consumption_requirements`。小时信号收盘后可用，结算必须严格早于决策时刻。
+该入口使用完整横截面执行，不能传入日频证券分块计划。`lookback=None` 明确表示
+需要全历史数值状态，不冒充有限预热。可选缓存复用已有 FeatureCache/FeatureSession，
+保留 `cross_sectional_v1` 公式身份与参数；研究旧入口是公共公式的适配器。
+通用多依赖自定义算子、跨截面 AST、持久化目录加载与流式计算仍不支持。
 解释器仍要求完整 raw/adj OHLC、volume、amount、turnover 白名单输入，
 即使某个表达式只使用其中一列；保留其严格校验约束。
 日历须由调用方提供，面板上限 250,000 行；不自动认证交易日历或数据可得性。

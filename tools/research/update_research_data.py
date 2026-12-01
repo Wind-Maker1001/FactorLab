@@ -93,7 +93,7 @@ def collect(args, store):
                     paginate(recording, endpoint, symbol=symbol, start=range_start, end=range_end,
                              archive=receipts, interval='1h' if endpoint == 'klines' else None)
             merged = []
-            for left, right in sorted(covered + ranges):
+            for left, right in sorted(covered + ranges, key=lambda interval: (interval[0], interval[1])):
                 if merged and left <= merged[-1][1]:
                     merged[-1][1] = max(merged[-1][1], right)
                 else:

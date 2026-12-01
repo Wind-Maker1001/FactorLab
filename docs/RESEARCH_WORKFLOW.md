@@ -2,7 +2,87 @@
 
 `NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED`
 
-Use `tools/research/workflow.py` for a versioned research specification, local input binding, immutable ExperimentTracker evidence, Markdown report, and explicit local replay. No service or network-backed data provider is required.
+Use `factorlab-research` for registered research submission, resource admission,
+isolated execution and result bundles. Its existing version-1 manifest remains the
+submission contract; financial definitions remain separate pinned inputs.
+`tools/research/workflow.py` retains the daily-research specification, local binding,
+report and explicit replay protocol. Both use the same immutable ExperimentTracker
+and shared start/terminal lifecycle implementation.
+
+## Registered research consumers
+
+| Entry | Financial implementation | Portable inputs |
+|---|---|---|
+| `factor_research` | Existing cross-sectional factor study; qualify/freeze/universe/factors stages | Definition plus collector manifest and explicitly named panel files |
+| `alpha_discovery` | Frozen Alpha freeze/screen/test/account/export stages | Config or frozen study artifacts, plus explicitly bound main/terminal data |
+| `strategy_replay` | Native V69/V179/V182 providers and independent backtester | Definition and numeric MarketPanel NPZ |
+| `tier2_mc` | Existing historical calibration and persistent Tier2StudyPool | Definition and numeric MarketPanel NPZ |
+| `multi_mechanism` / `cross_sectional_replay` | Fixed-target shared-account replay | Existing frozen definition and NPZ |
+| `grid_scan` | Existing frozen-path paired parameter scan | Existing scan definition and NPY |
+
+The original six entry names and their numerical backends remain supported. New
+historical consumers are CPU-only; placement is not permission to change a
+financial implementation. Strategy replay retains summary/standard/full. Factor,
+Alpha stage and Tier-2 adapters retain their existing compact study evidence;
+unsupported retention requests are rejected.
+
+```sh
+factorlab-research validate --manifest inputs/manifest.json
+factorlab-research plan --manifest inputs/manifest.json
+factorlab-research local --manifest inputs/manifest.json --output new-results
+```
+
+Each submitted task has start and terminal records under `new-results/tracker`,
+including not-started budget outcomes and failed/timed-out workers. The parent
+records the actual worker environment when available. A financial report remains
+in its task result directory and is hash-bound by the terminal record. Saved
+reproduction commands allocate a fresh batch result directory. Completion does
+not promote a candidate or make unrelated research protocols comparable.
+
+Collector directory bindings are marker files, not directory uploads: `data`
+points to `qualification_manifest.json`; `data_*` inputs name every consumed
+bar/funding/rules file. Alpha `study` points to the frozen `contract.json`;
+`study_*` artifacts are copied into the new task result directory. Original study
+files are not modified. Manifest containment and file-format restrictions apply
+to every declared input. Old one-off study tooling is reproducible at its frozen
+Git commit, not maintained as a second orchestration implementation.
+
+## Installed-worker regression evidence
+
+The commit-pinned wheel at `be13702` completed a 15-task real-data batch through
+`validate`, `plan` and `local` on Python 3.14:
+
+- An eight-symbol historical factor panel covering 2023–2025, with ten folds,
+  `momentum_168` and `funding_level`, rank transformation and one-day labels.
+- Native V69/V179/V182 history over 2006-11-20–2026-11-20. Financial summaries,
+  accounting audits and benchmark metrics were identical under summary,
+  standard and full retention.
+- Dynamic Tier-2 `sync_mbb`: 1,024 declared and 1,024 successful paired paths,
+  252 steps, seed 1729, four workers and block size 20. The effective calibration
+  contained 4,220 observations from 2010-02-12 through 2026-11-20. This is a
+  bounded regression study, not the full default Monte Carlo campaign.
+- Nine P14-04 compatibility account replays: `crowding_failed_trend`, matched
+  control `negative_funding_sum_168` and benchmark `DYNAMIC_EQUAL_WEIGHT`, each
+  under base, double-cost and execution-stress conditions. All nine account
+  summaries exactly matched original issued evidence. A further three-task batch
+  reproduced the candidate's base account summary under summary/standard/full
+  retention and worker counts one and two.
+- A frozen historical-price parameter scan through the existing `grid_scan` entry.
+
+The generated archive was unpacked into a new directory; all 15 terminal records
+and 60 report/status/log/environment hash receipts verified against the unpacked
+files. Absolute paths in immutable receipts retain their original execution
+location; relocated files are found using the batch outcome task ID and artifact
+name, without rewriting issued records.
+
+P14-04 compatibility definitions reference the original freeze at
+`0244403a50f26094f0ab150659f265832b06c85d`; only the derived replay definitions
+bind the new implementation. The original selection remains
+`NO_QUALIFIED_CANDIDATE`; the matched control is not a selectable candidate.
+
+## Funding-carry prospective observation
+
+[P15-R01](research/p15-r01-funding-carry.md) uses the versioned public-data collector and original shared-account engine. Its isolated daily `run_funding_carry.py tick` binds immutable input vintages, reconstructs a fixed-inception non-liquidating account and its dynamic benchmarks, and evaluates complete UTC days. Candidate consideration requires at least 120 genuinely new days; historical reuse and warmup do not contribute to that count.
 
 ## Research output retention
 
