@@ -63,7 +63,9 @@ class DemoPortfolioConsumer:
                 return
             mailbox = TaskMailbox(self.mailbox_path)
             try:
-                outstanding = mailbox.outstanding()
+                from .tradfi_tasks import TEST_ALLOCATION
+                outstanding = [entry for entry in mailbox.outstanding()
+                    if not disabled or entry['task']['allocation_id'] != TEST_ALLOCATION]
             finally:
                 mailbox.close()
             if not outstanding:
@@ -75,14 +77,11 @@ class DemoPortfolioConsumer:
                 weights={k:D(v) for k,v in task_payload['weights'].items()},
                 task_type=task_payload['task_type']).payload()
             self.active_mailbox_task = task_payload
-            from .tradfi_tasks import TEST_ALLOCATION
             if task_payload['allocation_id'] != TEST_ALLOCATION:
                 if self.session.instance_owner is None:
                     raise SafetyBlocked('dynamic task requires the shared instance execution owner')
                 status, detail = self.session.instance_owner.accept_task(task_payload)
                 self.receipt(status, detail)
-                return
-            if disabled:
                 return
             from factorlab.trading.contracts import TERMINAL
             from factorlab.trading.storage import decode

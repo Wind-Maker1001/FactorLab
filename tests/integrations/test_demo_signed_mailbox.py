@@ -56,10 +56,16 @@ def test_reset_disables_legacy_not_qualified_dynamic_owner(tmp_path, monkeypatch
     consumer = DemoPortfolioConsumer(session, runtime, tmp_path)
     mailbox = TaskMailbox(consumer.mailbox_path)
     try:
+        from dataclasses import replace
+        legacy = replace(task('tradfi-qqq-spy-test',
+                              {'QQQUSDT': D('.5'), 'SPYUSDT': D(0)}), task_id='legacy')
+        mailbox.submit(legacy)
         mailbox.submit(task())
         consumer._poll()
+        assert len(accepted) == 1
         assert accepted[0]['weights'] == {'NVDAUSDT': '-0.6'}
-        assert mailbox.snapshot()[0]['status'] == 'ACCEPTED'
+        statuses = {entry['task_id']: entry['status'] for entry in mailbox.snapshot()}
+        assert statuses == {'legacy': 'QUEUED', 'short': 'ACCEPTED'}
     finally:
         mailbox.close()
         runtime.close()

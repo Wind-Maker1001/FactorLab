@@ -24,7 +24,9 @@ def test_v2_signed_acceptance_freezes_delta_and_replays_plan(tmp_path, kind, tar
     session = SimpleNamespace(controller=controller, adapter=SimpleNamespace(account_id='demo'),
         symbol_context=lambda symbol: SimpleNamespace(rules=SimpleNamespace(
             filters={'LOT_SIZE': {'stepSize': '1'}})),
-        _fresh_book=lambda **kwargs: dict(askPrice=D(10), bidPrice=D(10)),
+        _fresh_book=lambda **kwargs: dict(askPrice=exchange.mark, bidPrice=exchange.mark,
+                                        time_utc=exchange.now),
+        _now=lambda: exchange.now,
         limit_price=lambda *args: D(10))
     execution = DemoInstanceExecutionAdapter(session, executor=executor)
     binding = dict(market=Market.BINANCE_USDM.value, account_id='demo', strategy_id='alpha',
@@ -79,7 +81,9 @@ def test_market_native_order_keeps_no_limit_and_persists_capital_price(tmp_path)
     protocol = PaperStore(tmp_path / 'protocol.sqlite')
     controller = SimpleNamespace(store=protocol, broker=SimpleNamespace(state=SimpleNamespace(orders={})))
     session = SimpleNamespace(controller=controller, adapter=SimpleNamespace(account_id='demo'),
-        _fresh_book=lambda **kwargs: dict(askPrice=D(10), bidPrice=D(10)),
+        _fresh_book=lambda **kwargs: dict(askPrice=exchange.mark, bidPrice=exchange.mark,
+                                        time_utc=exchange.now),
+        _now=lambda: exchange.now,
         symbol_context=lambda symbol: None)
     execution = DemoInstanceExecutionAdapter(session, executor=executor)
     binding = dict(market=Market.BINANCE_USDM.value, account_id='demo', strategy_id='alpha',
