@@ -1,46 +1,67 @@
 # P16-02: Binance margin portfolio execution
 
-## Current state
+## Core implementation
 
-Implementation is in progress. Financial validation, official Demo signed-order evidence and constrained-resource measurements are pending.
+The existing draft PR #312 contains the Binance increments. Latest `origin/main`, including merged shared accounting PR #308 (`0440b9d7`), is integrated without conflicts. Its accounting implementation is reused, not reimplemented. PR #306's state-only historical warmup correction `467c86af8f1c0c49ae8c8c1dbfd5a7b58535e400` is also integrated; final subsequent upstream revisions remain subject to coordination.
 
-## Baseline and reuse
+Signed planning, phased confirmed-close reversals, fill accounting, SQLite recovery, capital allocation and risk admission reuse `PortfolioExecutor`, `PortfolioStore`, `CapitalPolicy` and the existing V2 protocol. The opt-in futures policy is distinct from equity short collateral. Official equity/available/initial/maintenance margin remain exchange facts; sleeve margin attribution, static capital budgets and independent reserves remain internal estimates. Exchange leverage does not automatically enlarge funded gross exposure.
 
-The branch starts from `a230ced8`. PR #306 supplies research-to-V2 execution integration. PR #308 supplies shared fill accounting, separate short-sale proceeds, broker equity and independent reserves; its published main synchronization `abeab45f9e1260c9fddcd19862d8ab9a0115e2ac` has been incorporated into the dependency merge.
+V2 target weights, target quantities and quantity deltas freeze signed deltas at acceptance. Explicit zero closes; omitted symbols remain unchanged. Native MARKET orders persist a separate capital reference price, never a fabricated limit price. Generated children restore ownership from their persisted plan. Partial fills, cancellations, rejection and UNKNOWN recovery preserve original order identities and confirmed inventory.
 
-Reuse `PortfolioExecutor`, `PortfolioStore`, `CapitalPolicy`, public account/order contracts, SQLite confirmations, `attribute_margin` and actual funding attribution. `attribute_margin` already apportions official one-way position initial margin only after aggregate owned quantities reconcile; those internal estimates are not official sleeve balances. Equity short collateral and restricted short-sale proceeds are not perpetual-futures margin rules.
+P16-03's isolated MARKET gate (`695d561e`) and immutable intervention facts (`59ca4bd6`) are integrated. Their owner confirmed these contracts have not subsequently changed. TIF qualification remains GTC-only; MARKET omits exchange `timeInForce`.
 
-## Implementation and validation in progress
+## Offline engineering acceptance
 
-An opt-in futures policy now authorizes shared signed planning without equity collateral assumptions. Confirmed-close reversal and partial-fill recovery reuse the original executor state machine. Official maintenance and position margin ratios are projected from account facts. Internal strategy margin, reserve, gross and leverage ceilings are checked separately from official available margin. Account net and leverage ceilings extend existing portfolio risk configuration.
+- Shared execution, allocation and equity-margin regression: **149 passed**, 14.02 s.
+- Existing Demo fresh-capital, pending rejection, budget migration, instance/exit and strategy budgets: **50 passed**, 9.31 s.
+- Integrated intervention/signed futures/V2/MARKET regression: **28 passed**, 4.95 s.
+- Previously pending MARKET/instance/migration combination: **56 passed**, 1212.29 s. Its completion notification is now collected, rather than inferred from partial progress output.
+- Independent exchange arithmetic covers wallet, signed mark PnL, realized PnL, actual fees, positive/negative funding deduplication, margin occupancy and confirmed release. No short-sale notional is credited to the futures wallet.
+- Zero-target owned exits succeed with incomplete funding coverage; nonzero weighted sizing and opening admission retain their funding reconciliation requirement.
+- New capacity workload exercises 30 signed symbols through ten alternating rebalances with SQLite reopen after each first execution turn, checking final holdings, official margin and wallet independently.
 
-Initial offline verification: `tests/trading/test_futures_signed_portfolio.py`: 7 passed in 1.63 s. Covers long, short, equal long/short, both reversal directions with partial close and SQLite restart, zero versus omitted target, and unavailable official margin. Independent fake exchange tracks wallet and realized PnL without using the production accounting function. Shared occupied-capital, Alpaca signed and portfolio-account HTTP regression: 67 passed in 20.47 s.
+A further migration/dynamic-capital/futures combination was started before main integration and remains running; it must be collected separately. Final warmup/capacity regression passed **8 tests in 75.89 s**. The post-main constrained run including real V2 Workers passed **30 tests in 56.86 s**.
 
-Demo V2 acceptance now persists MARKET capital reference prices separately from order limit prices; futures target decisions persist original signed deltas and decision equity for shared phased execution. Generated children acquire ownership from their persisted portfolio plan before exchange queries or submission. The expanded signed futures, V2, MARKET capital-journal and existing instance suite passed 23 tests in 4.12 s. It independently checks short PnL/fees, actual funding deduplication, extreme-loss exits, pending short reservations, same-direction ownership, UNKNOWN recovery and account net/leverage blocking. Account portfolio ceilings return persisted blocking reasons rather than raising admission exceptions. After integrating the isolated MARKET gate, adding opening-fee reservation and partial-short cancellation coverage, the four focused futures/MARKET suites passed 25 tests in 5.05 s. Canceling the unfilled remainder releases its budget reservation while preserving confirmed short inventory and its official position margin; no replacement POST is generated.
+## Official Demo execution evidence
 
-## Remaining integration gaps
+**Not yet executed.** P16-01's existing Binance owner reports its duplicate equivalent FILLED projection fix has passed 67 regressions but is not yet deployed. The owner is correcting migration/admission and frozen-event handling before new orders. No competing owner or standalone REST writer is introduced. Existing DOGE/XRP inventory cannot be borrowed for this validation.
 
-- The isolated MARKET instance gate and its protocol tests from P16-03 commit `695d561e84c892a116478af43ce41844fe610872` are integrated. MARKET keeps internal GTC without sending `timeInForce`; instance qualification remains GTC-only. IOC/FOK/GTX are not enabled pending verified exchange support.
-- Independent `adapter.exchange_intervention_facts()` persistence and immutable facts from P16-03 commit `59ca4bd693880643b7796ccdbe9fcff4e2344114` are integrated with direct portfolio-adapter forwarding. Acquired `INSURANCE_CLEAR` income retains account/event/symbol/time/source, amount/asset and raw-evidence linkage; conflicting event identities fail rather than overwrite evidence. No order association is invented. Liquidation/ADL classification still awaits verified official markers: `INSURANCE_CLEAR` alone does not establish a specific liquidation or ADL. Unexplained position changes remain ownership mismatches, not fabricated fills.
-- Official short-open/close reconciliation is blocked on P16-01's existing owner: account/market connectivity is restored, but duplicate FILLED delivery through recovery and REST with distinct event IDs causes `GridConfirmationConflict` in an existing funding instance. Its idempotent-projection fix must be deployed and admitted before any new short. Existing DOGE/XRP inventory is excluded from this validation; a fresh account-bound budget and minimum-notional/fee allowance are still required.
-- Constrained-resource measurements and broader regression remain pending.
+The official entry is the existing `DemoInstanceOwner.execution` V2 adapter and `DemoInstanceOwner.poll()` scheduler. Use an already funded validation allocation with explicit futures policy and shorting declaration; preserve other risk limits. Select a symbol without another owner's position or live order. Record fresh rules, executable quotes, official account facts and remaining original authorization, then choose the minimum compliant negative target quantity. After confirmed opening fill and reconciled ownership, submit a separate zero target; its closing child must be BUY/reduce-only. UNKNOWN outcomes must be recovered under the original identity.
 
-## Integration boundaries
+Retain original client/exchange order IDs, actual quantities/fees, before/after wallet/equity/initial/maintenance margin, positions and open orders. Round opening quantity upward to valid LOT_SIZE/minimum-notional constraints. Account for both POST attempts, both notionals, fees and the existing exit reservation; concrete amounts require current owner facts, not historical budgets. Do not create a separate approval process or induce liquidation.
 
-P16-02 owns portfolio planning, internal capital and margin attribution, risk and recovery, including `demo_instance_execution.py` and `demo_portfolio_adapter.py`. P16-03 owns market observations, exchange request/response protocols and actual fill/fee facts. Existing margin facts and funding events/coverage remain the shared interfaces. MARKET reservation prices must come from existing executable quotes and risk facts, not a fabricated limit price.
+## Resource constraints
 
-Official Demo writes must use the existing P16-01 account owner with its existing account-bound budget and journals. No additional execution owner or reset budget is part of this work.
+### Local hard-constrained measurement
 
-## Owner-run official validation entry
+`python -m tools.evidence.p16_capacity` uses a Windows Job Object with affinity CPUs 0/1 and an aggregate committed-memory hard limit of **1,073,741,824 bytes**, inherited by subprocesses. The first run included signed/V2/MARKET/intervention tests and the 30-symbol/ten-rebalance recovery workload: **29 passed in 51.50 s**; wall time **51.982 s**; peak process commit **41,291,776 bytes**; peak aggregate job commit **52,031,488 bytes**. Coordinator RSS changed from **21,893,120** to **22,175,744 bytes**. These are offline Job measurements, not cloud coexistence or a long-duration service leak verdict. The post-main follow-up includes the actual two-instance V2 strategy Worker load/decision/recovery test under the same hard limits: **30 passed in 56.86 s**, wall time **57.369 s**, peak individual process commit across the job **47,198,208 bytes**, peak aggregate job commit **78,098,432 bytes**. Coordinator RSS changed from **21,929,984** to **22,212,608 bytes**. This captures short-lived Workers inside the aggregate job even when minute-scale cloud sampling misses them; the process maximum is not an attributed Worker-only RSS.
 
-Use the existing `DemoInstanceOwner.execution` V2 adapter and `DemoInstanceOwner.poll()` scheduler, not a standalone session or direct REST script. The validation instance must already have a funded allocation, declared shorting and an explicit futures policy. Preserve existing account risk limits when adding its instance policy. Select a symbol with no other owner inventory or live order; record fresh exchange rules, executable quotes, official account facts and remaining authorization before selecting size.
+### Azure coexistence and retained growth evidence
 
-Submit an ordinary V2 `target_quantities` receipt for the minimum compliant negative quantity, with a unique instance/package/event/input identity. Advance only through the existing owner. After its outbox decision completes and the official fill/owned quantity agree, submit a second receipt targeting exactly zero. The generated closing child must be BUY/reduce-only; do not submit a second opening receipt after an uncertain acknowledgement. Capture original client/exchange order IDs, actual fills/fees, official position and open-order reconciliation, and pre/post wallet/equity/initial/maintenance margin.
+Read-only host measurement finds **2 CPUs**, **887 MiB visible RAM**, 442 MiB available and 440 MiB swap used. Binance Execute, Alpaca Paper and the TradFi observer are simultaneously running. Cgroup observations on 2026-12-01:
 
-Size from the current LOT_SIZE minimum/step and MIN_NOTIONAL against the permitted LIMIT price; round quantity upward to the valid step and recheck at dispatch. Required authorization includes two POST attempts and both opening and closing notional, plus any cancellation allowance required by the existing campaign contract. Reserve opening initial margin, independent risk reserve and both expected execution fees inside the sleeve; actual costs come from fills, not this estimate. Concrete USDT amounts remain unset until the existing owner supplies current symbol/rules/quotes and the remaining budget. Never use existing DOGE/XRP positions to satisfy the close.
+| Service | Current charged bytes | Lifetime peak charged bytes |
+|---|---:|---:|
+| Binance Execute | 87,445,504 | 115,195,904 |
+| Alpaca Paper | 79,855,616 | 244,043,776 |
+| TradFi observer | 25,952,256 | 114,028,544 |
 
-Integrated intervention facts plus signed futures/V2/MARKET regression: 28 passed in 4.95 s.
+Current combined cgroup charge is **193,253,376 bytes**. Peaks occur at different times and are not a simultaneous sum. Existing retained capacity evidence covers **2,890 samples**, 2026-11-28 21:49:26 UTC through 2026-12-01 11:12:48 UTC. Host mean busy CPU is **4.342%**, maximum sampled interval **29.536%**; minimum available memory **365,556 KiB**; OOM counter increase **0**. Swap traffic is present and must not be described as swap-free operation.
 
-Additional regression: existing Demo fresh-capital, pending rejection, budget migration, instance/exit and strategy-budget contracts passed 50 tests in 9.31 s. Futures rejection/cancellation coverage passed 19 tests in 3.02 s. V2 zero-target closure with deliberately incomplete funding coverage passed with the signed suite (24 tests in 4.31 s); funding coverage remains required for nonzero weighted sizing and risk-increasing admission, not owned exits.
+Analyze memory within PID lifetimes: one 40,122-second Alpaca segment grew from **75,928 to 117,468 KiB RSS**, maximum **125,876 KiB**; other longer segments declined (e.g. 64,057 seconds: **102,504 to 51,584 KiB**). Restarts prevent treating the overall endpoints as one continuous process. Existing minute-scale samples observed **no Worker descendants**, so they do not establish Worker high-water memory. The constrained Worker run addresses offline aggregate peak; direct individual Worker peak and a stable combined long-run acceptance remain open.
 
-Offline review entry: `python -m pytest -q tests/trading/test_futures_signed_portfolio.py tests/integrations/test_demo_signed_portfolio.py tests/integrations/test_demo_market_capital_budget.py tests/integrations/test_p16_instance_market.py`. Shared executor/equity-margin regression passed 149 tests in 14.02 s.
+No services were stopped or restarted for these observations. Azure offline representative-load execution and 30-symbol market collection must avoid competing with the existing account owner.
+
+## Liquidation and ADL boundary
+
+`exchange_intervention_facts()` persists immutable `INSURANCE_CLEAR` income evidence and is forwarded by the portfolio adapter. Account/type/transaction identity conflicts fail rather than overwrite evidence. Facts retain amount/asset, exchange time/source and raw-evidence linkage; absent order association stays absent. These records are not fills or funding and do not by themselves prove liquidation or ADL.
+
+Known owned fills support ordinary close accounting. Unexplained external position changes retain the ownership-mismatch freeze; they are not assigned invented order IDs. Verified exchange-marker classification and real-protocol-format offline liquidation/ADL recovery fixtures remain with P16-03. No official liquidation/ADL event has been evidenced, and none will be deliberately induced.
+
+## Remaining actual blockers
+
+- P16-01 must deploy/admit its existing-owner terminal-confirmation repair before official minimal short-open/close reconciliation.
+- P16-03 must finish verified liquidation/ADL marker classification and protocol-format offline recovery evidence.
+- Collect outstanding regressions and constrained Worker measurement; complete individual Worker peak and stable long-run coexistence evidence before declaring full resource acceptance.
+
+Keep PR #312 draft until these acceptance gaps are resolved; do not merge automatically.
