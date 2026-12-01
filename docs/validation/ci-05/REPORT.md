@@ -45,4 +45,6 @@ The hosted benchmark matrix covers Windows/Linux with Python 3.13/3.14. Raw reco
 
 ## Validation status
 
-The environment helper's five dependency selection/cache invalidation tests pass locally on Python 3.13. Hosted installation, module-test, package-smoke and comparative performance measurements are in progress.
+The environment helper's dependency selection/cache invalidation tests pass locally on Python 3.13. Fresh isolated `runtime-binance`, `runtime-alpaca`, `runtime-cloud` and `runtime-dr` installations all pass `pip check` and their selected real execution/lifecycle/recovery modules: respectively 60, 101, 43 and 23 tests, with zero failures, errors or skips. Results are recorded in `runtime-validation-windows-py313.json`. Hosted installation, module-test, package-smoke and comparative performance measurements are in progress.
+
+Draft PR: [325](https://github.com/Wind-Maker1001/FactorLab/pull/325). Initial hosted benchmark: [46706875207](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46706875207).

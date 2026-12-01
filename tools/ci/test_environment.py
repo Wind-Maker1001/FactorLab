@@ -47,6 +47,14 @@ class EnvironmentTests(unittest.TestCase):
                 self.assertNotIn('requirements/ci-research.txt', inputs)
                 self.assertNotIn('requirements/suppliers.txt', inputs)
 
+    def test_parallel_tools_are_opt_in(self):
+        serial = install_command(ROOT, 'current', 'target-python')
+        parallel = install_command(ROOT, 'current-parallel', 'target-python')
+        self.assertEqual(parallel[:-2], serial)
+        self.assertEqual(parallel[-2:], ['-r', str(ROOT / 'requirements/ci-parallel-test.txt')])
+        self.assertNotIn('requirements/ci-parallel-test.txt',
+                         requirement_inputs(ROOT, ['requirements/ci-current.txt']))
+
     def test_targeted_is_conservative_current_environment(self):
         self.assertEqual(install_command(ROOT, 'targeted', 'target-python', 'uv', 'uv-bin'),
                          install_command(ROOT, 'current', 'target-python', 'uv', 'uv-bin'))

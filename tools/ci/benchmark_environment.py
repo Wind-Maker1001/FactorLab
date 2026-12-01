@@ -7,6 +7,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tarfile
 import time
 import venv
 
@@ -46,6 +47,8 @@ def main():
     parser.add_argument('--profiles', nargs='+', choices=PROFILES,
                         default=['full', 'fast', 'current', 'locking', 'package'])
     parser.add_argument('--installers', nargs='+', choices=('pip', 'uv'), default=['pip', 'uv'])
+    parser.add_argument('--measure-cache-archive', action='store_true',
+                        help='Measure local gzip archive save/restore cost; excludes network transfer')
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -106,6 +109,25 @@ def main():
                 print(json.dumps({key: result[key] for key in (
                     'profile', 'installer', 'cache', 'prepare_seconds', 'environment_bytes', 'status')}), flush=True)
                 shutil.rmtree(environment)
+            if args.measure_cache_archive:
+                archive = output / f'{profile}-{installer}-cache.tar.gz'
+                restored = output / f'restored-{profile}-{installer}'
+                restored.mkdir()
+                started = time.perf_counter()
+                with tarfile.open(archive, 'w:gz', compresslevel=1, dereference=True) as bundle:
+                    bundle.add(cache, arcname='cache')
+                save_seconds = time.perf_counter() - started
+                started = time.perf_counter()
+                with tarfile.open(archive) as bundle:
+                    bundle.extractall(restored, filter='data')
+                restore_seconds = time.perf_counter() - started
+                report.setdefault('cache_archives', []).append(dict(
+                    profile=profile, installer=installer, format='tar.gz-level1',
+                    bytes=archive.stat().st_size, save_seconds=save_seconds,
+                    restore_seconds=restore_seconds, network_transfer_included=False))
+                (output / 'benchmark.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+                shutil.rmtree(restored)
+                archive.unlink()
             shutil.rmtree(cache)
     return int(failed)
 
