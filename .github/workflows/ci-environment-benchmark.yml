@@ -1,9 +1,15 @@
 name: CI environment benchmark
 on:
   workflow_dispatch:
-  push:
-    branches: [perf/ci-environment]
-    paths: [.github/workflows/ci-environment-benchmark.yml]
+    inputs:
+      profiles:
+        description: Space-separated environment profiles
+        default: full fast current locking package
+        type: string
+      measure_cache_archive:
+        description: Measure local archive save and restore costs
+        default: false
+        type: boolean
 permissions:
   contents: read
 jobs:
@@ -29,8 +35,11 @@ jobs:
         run: python -m pip install uv==0.9.5
       - name: Measure empty and populated caches in fresh environments
         shell: bash
+        env:
+          BENCHMARK_PROFILES: ${{ inputs.profiles }}
+          ARCHIVE_ARGUMENT: ${{ inputs.measure_cache_archive && '--measure-cache-archive' || '' }}
         run: |
-          python tools/ci/benchmark_environment.py --uv "$(command -v uv)" --measure-cache-archive --output "$RUNNER_TEMP/ci05-benchmark"
+          python tools/ci/benchmark_environment.py --uv "$(command -v uv)" --profiles $BENCHMARK_PROFILES $ARCHIVE_ARGUMENT --output "$RUNNER_TEMP/ci05-benchmark"
       - name: Verify environment selection contracts
         if: ${{ !cancelled() }}
         run: python -m unittest tools.ci.test_environment -v

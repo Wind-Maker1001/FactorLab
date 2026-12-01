@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import venv
 
@@ -90,10 +91,12 @@ def main():
                         '[(d.metadata["Name"],d.version) for d in importlib.metadata.distributions()])))'],
                         text=True, env=env))
                     if warmth == 'hot' and profile in TESTS:
-                        validation = timed([binary, '-m', 'pytest', *TESTS[profile], '-q', '-ra',
-                                            '-o', f'cache_dir={output / (label + "-pytest-cache")}',
-                                            f'--junitxml={output / (label + "-tests.xml")}'],
-                                           output / f'{label}-tests.log', ROOT, env)
+                        with tempfile.TemporaryDirectory(prefix='ci05-pytest-', dir=ROOT) as temporary:
+                            validation = timed([binary, '-m', 'pytest', *TESTS[profile], '-q', '-ra',
+                                                '--basetemp', str(Path(temporary) / 'tests'),
+                                                '-o', f'cache_dir={output / (label + "-pytest-cache")}',
+                                                f'--junitxml={output / (label + "-tests.xml")}'],
+                                               output / f'{label}-tests.log', ROOT, env)
                 success = install['exit_code'] == 0 and check is not None and check['exit_code'] == 0
                 success = success and (validation is None or validation['exit_code'] == 0)
                 result = dict(profile=profile, installer=installer, cache=warmth,
