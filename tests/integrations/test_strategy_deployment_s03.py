@@ -389,13 +389,32 @@ def test_custom_orders_keep_identity_and_budget_during_faults(network_grid, pack
             assert r.store.snapshot()['active'] == LEGACY
 
 
-def test_explicit_migration_reduction_uses_existing_budget_and_waits_for_get_flat(network_grid, package):
+def test_explicit_migration_reduction_uses_existing_budget_and_waits_for_get_flat(network_grid, package, monkeypatch):
     from factorlab.integrations.binance_futures_trading.demo_runtime import open_grid_session, DemoRuntime
     from factorlab.integrations.binance_futures_trading.demo_strategy_release import ReleaseConsumer
     from factorlab.integrations.binance_futures_trading.demo_grid_supervisor import GridConsumer
     from factorlab.integrations.binance_futures_trading.fake import NOW
     from types import SimpleNamespace
 
+    from time import perf_counter
+    from factorlab.integrations.binance_futures_trading import demo_strategy_release
+
+    worker_probes = []
+    original_invoke = demo_strategy_release.invoke
+
+    def traced_invoke(*args, **kwargs):
+        probe = {}
+        worker_probes.append(probe)
+        started = perf_counter()
+        try:
+            return original_invoke(*args, **kwargs)
+        except Exception as error:
+            probe['error'] = repr(error)
+            raise
+        finally:
+            probe['elapsed_seconds'] = perf_counter() - started
+
+    monkeypatch.setattr(demo_strategy_release, 'invoke', traced_invoke)
     root, credentials, factory, _, fake, requests = network_grid
     with closing(DemoRuntime(root)) as runtime:
         runtime.start_continuous(credentials.read_config(), opening_equity=D('1000'),
@@ -425,7 +444,12 @@ def test_explicit_migration_reduction_uses_existing_budget_and_waits_for_get_fla
         assert len(writes(requests)) == 2
         fake.trade_update(reduction['newClientOrderId'][0], '.04', '150')
         r.before_poll()
-        assert r.store.snapshot()['active'] == m['package_id']
+        snapshot = r.store.snapshot()
+        assert snapshot['active'] == m['package_id'], dict(
+            deployment=snapshot, reason=r.reason, account=b.session.status(),
+            worker_probes=worker_probes,
+            switch_events=[dict(row) for row in r.store.db.execute('SELECT * FROM switch_events')],
+        )
         assert b.session.status()['positions'] == []
         assert b.runtime.consumption(b.runtime.continuous_authorization())['posts'] == 2
 

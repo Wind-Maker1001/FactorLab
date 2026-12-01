@@ -7,11 +7,14 @@ from factorlab.experiments.grid_exposure_benchmark import fifo_control
 
 
 def audit_replay(result, funding, *, capital, start, end, tolerance=1e-6,
-                 adverse_hourly_rate_shift=0.):
+                 adverse_hourly_rate_shift=0., spot_symbols=(), spot_capital=None):
     """Funding precedes equal-time fills; no PaperBroker accounting is called."""
     def decimal(value):
         return Decimal(str(value))
     cash = decimal(capital)
+    spot_symbols = frozenset(spot_symbols)
+    wallets = ({'spot': decimal(spot_capital), 'perpetual': decimal(capital)-decimal(spot_capital)}
+               if spot_symbols else {})
     quantities, entries = {}, {}
     total_fees, total_funding = Decimal(0), Decimal(0)
     sides = {side: dict(realized=Decimal(0), fees=Decimal(0), funding=Decimal(0))
@@ -41,6 +44,8 @@ def audit_replay(result, funding, *, capital, start, end, tolerance=1e-6,
             if held:
                 sides['long' if held > 0 else 'short']['funding'] += amount
             cash += amount
+            if wallets:
+                wallets['perpetual'] += amount
             continue
         symbol = row['symbol']
         change = decimal(row['quantity'])*(1 if row['side'] == 'BUY' else -1)
@@ -63,18 +68,28 @@ def audit_replay(result, funding, *, capital, start, end, tolerance=1e-6,
         elif abs(change) > abs(held):
             entries[symbol] = price
         quantities[symbol] = remainder
-        cash += realized-fee
+        cash_change = -change*price-fee if symbol in spot_symbols else realized-fee
+        cash += cash_change
+        if wallets:
+            wallets['spot' if symbol in spot_symbols else 'perpetual'] += cash_change
         total_fees += fee
     terminal = result['terminal']
     residuals = {s: float(q) for s, q in quantities.items() if q}
     cash_error = abs(float(cash)-terminal['cash'])
     fee_error = abs(float(total_fees)-result['metrics']['fees'])
     funding_error = abs(float(total_funding)-result['metrics']['funding'])
-    collateral = sum((abs(q)*entries[s] for s, q in quantities.items()), Decimal(0))
+    collateral = sum((abs(q)*entries[s] for s, q in quantities.items()
+                      if s not in spot_symbols), Decimal(0))
     collateral_error = abs(float(collateral)-terminal['entry_collateral'])
     available_error = abs(float(cash-collateral)-terminal['available'])
     errors = dict(cash=cash_error, fees=fee_error, funding=funding_error,
                   entry_collateral=collateral_error, available=available_error)
+    for name, balance in wallets.items():
+        recorded = terminal['wallets'][name]
+        reserved = collateral if name == 'perpetual' else Decimal(0)
+        errors[name+'_cash'] = abs(float(balance)-recorded['cash'])
+        errors[name+'_entry_collateral'] = abs(float(reserved)-recorded['entry_collateral'])
+        errors[name+'_available'] = abs(float(balance-reserved)-recorded['available'])
     # Flat terminal portfolios also have an independent FIFO NAV identity.
     if not residuals:
         fifo_pnl = 0.

@@ -86,6 +86,12 @@ try {
 class PublicClient:
     """No credentials, signing, arbitrary hosts, or non-GET capabilities."""
 
+    host = HOST
+    api_path = '/fapi/v1/'
+    source = 'BINANCE_USDM'
+    kline_limit = 1500
+    endpoints = ENDPOINTS
+
     def __init__(self, *, transport=urllib_transport, timeout=30, retries=3,
                  backoff=1.0, sleep=time.sleep, clock=time.time,
                  max_requests=None, max_seconds=None, monotonic=time.monotonic):
@@ -110,7 +116,7 @@ class PublicClient:
 
     def get(self, endpoint, params=None, *, archive=None, cache=False):
         params = dict(params or {})
-        if endpoint not in ENDPOINTS or not set(params) <= PARAMETERS[endpoint]:
+        if endpoint not in self.endpoints or not set(params) <= PARAMETERS[endpoint]:
             raise ValueError('only allowlisted public market-data GET requests are supported')
         if cache:
             if endpoint in {'exchangeInfo', 'premiumIndex'}:
@@ -124,7 +130,7 @@ class PublicClient:
                     step = INTERVALS[params['interval']]
                     if end % step:
                         raise ValueError('cached klines must end on a completed UTC interval boundary')
-        url = HOST + '/fapi/v1/' + endpoint
+        url = self.host + self.api_path + endpoint
         if params:
             url += '?' + urlencode(sorted(params.items()))
         key = sha256(url.encode())
@@ -153,7 +159,7 @@ class PublicClient:
                 self.status_counts[status] = self.status_counts.get(status, 0) + 1
                 if root is not None:
                     acquired = utc_now()
-                    artifact = archive_bytes(response.body, root / 'raw', 'BINANCE_USDM', url, acquired)
+                    artifact = archive_bytes(response.body, root / 'raw', self.source, url, acquired)
                     receipt = dict(endpoint=endpoint, params=params, url=url, status=response.status,
                                    acquired_at=acquired, sha256=artifact.sha256,
                                    raw_path='raw/' + Path(artifact.path).name,
@@ -181,3 +187,13 @@ class PublicClient:
                         delay = max(delay, parsedate_to_datetime(retry_after).timestamp() - self.clock())
             self._budget(delay + self.timeout + 15)
             self.sleep(delay)
+
+
+class SpotPublicClient(PublicClient):
+    """Public spot observations, with the same receipts and request budgets."""
+
+    host = 'https://api.binance.com'
+    api_path = '/api/v3/'
+    source = 'BINANCE_SPOT'
+    kline_limit = 1000
+    endpoints = frozenset({'ping', 'exchangeInfo', 'klines'})
