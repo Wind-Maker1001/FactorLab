@@ -1,4 +1,11 @@
 """Resealed counterexamples must fail in the real four-model comparison entry."""
+import factorlab.application.artifacts as service_application_artifacts
+import factorlab.application.forward_workflow as service_application_forward_workflow
+import factorlab.application.market_inputs as service_application_market_inputs
+import factorlab.application.model_comparison as service_application_model_comparison
+import factorlab.application.model_training as service_application_model_training
+import factorlab.data.admission as service_data_admission
+from factorlab.data.admission import assert_formal_market_admission
 
 import copy
 
@@ -20,21 +27,21 @@ def comparison_bundle(tmp_path_factory):
     config = _config(root)
     _, membership, _ = _write_verified_inputs(config, dataset)
     with pytest.MonkeyPatch.context() as monkeypatch:
-        monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
-        monkeypatch.setattr(cli, "_load_stock_bars", lambda current, symbols: bars)
-        monkeypatch.setattr(cli, "_load_verified_membership", lambda current, calendar: membership)
+        monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
+        monkeypatch.setattr(service_application_market_inputs, '_load_stock_bars', lambda current, symbols: bars)
+        monkeypatch.setattr(service_application_market_inputs, '_load_verified_membership', lambda current, calendar: membership)
         outputs, manifests = {}, {}
         for number, model in enumerate(MODELS):
             run = _Run("2020010%dT000000-readiness-%s" % (number + 1, model))
-            cli.command_walk_forward(config, run, model)
+            service_application_model_training.command_walk_forward(config, run, model)
             manifest = dict(run.payload, status="success", run_id=run.run_id,
                             command="walk-forward", model=model, config=config.to_dict())
             path = config.paths.runs_dir / run.run_id / "manifest.json"
-            cli._atomic_json(manifest, path)
+            service_application_artifacts._atomic_json(manifest, path)
             outputs[model] = config.paths.model_results_dir / model / run.run_id
             manifests[model] = (path, manifest)
         # Positive control uses the same fully validated producers as mutations.
-        cli.command_compare_models(config, _Run("readiness-positive-control"))
+        service_application_model_comparison.command_compare_models(config, _Run("readiness-positive-control"))
         yield config, outputs, manifests
 
 
@@ -54,14 +61,14 @@ def test_changed_version_or_input_fails_before_output(comparison_bundle, monkeyp
         changed[field]["project"]["name"] = "changed"
     else:
         changed[field] = "b" * (40 if field == "git_commit" else 64)
-    cli._atomic_json(changed, path)
+    service_application_artifacts._atomic_json(changed, path)
     run = _Run("counterexample-%s-%s" % (model, field))
     try:
         with pytest.raises(FactorLabError):
-            cli.command_compare_models(config, run)
+            service_application_model_comparison.command_compare_models(config, run)
         assert not (config.paths.report_dir / run.run_id).exists()
     finally:
-        cli._atomic_json(original, path)
+        service_application_artifacts._atomic_json(original, path)
 
 
 @pytest.mark.parametrize("model", MODELS)
@@ -86,19 +93,19 @@ def test_resealed_oos_identity_mismatch_is_rejected(comparison_bundle, model, mu
     predictions.to_parquet(prediction_path, index=False)
     changed = copy.deepcopy(original)
     # Hashes are intentionally recomputed. Semantic equality must still fail.
-    changed["model_artifact_sha256"] = cli._artifact_sha256(output)
+    changed["model_artifact_sha256"] = service_application_artifacts._artifact_sha256(output)
     changed["predictions_sha256"] = changed["model_artifact_sha256"]["predictions.parquet"]
-    cli._atomic_json(changed, path)
+    service_application_artifacts._atomic_json(changed, path)
     run = _Run("counterexample-%s-%s" % (model, mutation))
     try:
         # Mutating the baseline can trip its own stage-cohort binding before
         # the next model is reached; either semantic guard is valid evidence.
         with pytest.raises(FactorLabError, match="identical out-of-sample|Stage diagnostic|Independent Test predictions"):
-            cli.command_compare_models(config, run)
+            service_application_model_comparison.command_compare_models(config, run)
         assert not (config.paths.report_dir / run.run_id).exists()
     finally:
         prediction_path.write_bytes(saved)
-        cli._atomic_json(original, path)
+        service_application_artifacts._atomic_json(original, path)
 
 
 def test_unsealed_prediction_bytes_rejected(comparison_bundle):
@@ -108,7 +115,7 @@ def test_unsealed_prediction_bytes_rejected(comparison_bundle):
     try:
         path.write_bytes(saved + b"tampered")
         with pytest.raises(FactorLabError, match="SHA-256 mismatch"):
-            cli.command_compare_models(config, _Run("counterexample-byte-tamper"))
+            service_application_model_comparison.command_compare_models(config, _Run("counterexample-byte-tamper"))
     finally:
         path.write_bytes(saved)
 
@@ -116,14 +123,12 @@ def test_unsealed_prediction_bytes_rejected(comparison_bundle):
 def test_offline_comparison_does_not_authorize_formal_market_consumption(
     comparison_bundle, monkeypatch,
 ):
-    from factorlab.data.admission import assert_formal_market_admission
-
     config, _, _ = comparison_bundle
-    monkeypatch.setattr(cli, "assert_formal_market_admission", assert_formal_market_admission)
+    monkeypatch.setattr(service_data_admission, 'assert_formal_market_admission', assert_formal_market_admission)
 
     # Comparison verifies sealed historical artifacts, not current market admission.
     comparison_run = _Run("unqualified-historical-comparison")
-    cli.command_compare_models(config, comparison_run)
+    service_application_model_comparison.command_compare_models(config, comparison_run)
     assert comparison_run.outputs
     assert comparison_run.payload["market_admission"] == {
         "formal_admission": False, "execution_admission": False, "no_live_money": True,
@@ -135,7 +140,7 @@ def test_offline_comparison_does_not_authorize_formal_market_consumption(
     research_calendar = pd.DatetimeIndex(dataset.date.drop_duplicates().sort_values())
     run = _Run("unqualified-formal-forward")
     with pytest.raises(FactorLabError, match="MARKET DATA QUALIFICATION REQUIRED.*no qualification package"):
-        cli._load_formal_forward_dataset(
+        service_application_forward_workflow._load_formal_forward_dataset(
             config, research_calendar, run, full_calendar=calendar,
         )
     assert run.outputs == {}

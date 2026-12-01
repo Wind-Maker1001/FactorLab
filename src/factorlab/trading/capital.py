@@ -10,6 +10,7 @@ from uuid import uuid4
 from .storage import decode
 
 from .capital_margin import MarginAttribution
+from .capital_management import reduce_capital_event
 from .contracts import Market, decimal_value
 
 ZERO = Decimal(0)
@@ -197,26 +198,15 @@ class CapitalPolicy:
                 for symbol, limit in ceilings.items())
             if not changed:
                 return
-            if event_writer is None:
-                self._require_unreplicated_policy_write()
-                if previous is None:
-                    self.store.db.execute('INSERT INTO capital_accounts (account,currency,budget,fee_rate,mode) '
-                                          'VALUES (?,?,?,?,?)',
-                                          (account_id, currency, str(budget), str(fee_rate), selected.value))
-                else:
-                    self.store.db.execute('UPDATE capital_accounts SET mode=? WHERE account=?',
-                                          (selected.value, account_id))
-                for symbol, limit in ceilings.items():
-                    self._tighten_symbol_limit(account_id, symbol, limit)
-                for symbol in new_explicit:
-                    self.store.db.execute('INSERT INTO capital_explicit_symbol_limits VALUES (?,?)',
-                                          (account_id, symbol))
-                return
             event = dict(event_id=event_id or str(uuid4()), targets=['portfolio'],
                          kind='CAPITAL_ACCOUNT_CONFIGURED', account_id=account_id,
                          currency=currency, budget=str(budget), fee_rate=str(fee_rate), mode=selected.value,
                          explicit_symbols=new_explicit,
                          ceilings=[dict(symbol=symbol, limit=str(limit)) for symbol, limit in ceilings.items()])
+            if event_writer is None:
+                self._require_unreplicated_policy_write()
+                reduce_capital_event(self.store.db, event)
+                return
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
     def _orders(self, account_id):
@@ -316,15 +306,14 @@ class CapitalPolicy:
             if self.store.db.execute('SELECT 1 FROM capital_instances WHERE account=? '
                     'AND (instance=? OR allocation=?)', (account_id, instance_id, allocation_id)).fetchone():
                 raise ValueError('instance or allocation identity already bound')
-            if event_writer is None:
-                self._require_unreplicated_policy_write()
-                self.store.db.execute('INSERT INTO capital_instances VALUES (?,?,?,?,?,0)',
-                                      (account_id, strategy_id, instance_id, allocation_id, logical_strategy))
-                return
             event = dict(event_id=event_id or str(uuid4()), targets=['portfolio'],
                          kind='CAPITAL_INSTANCE_BOUND', account_id=account_id,
                          strategy_id=strategy_id, instance_id=instance_id,
                          allocation_id=allocation_id, logical_strategy=logical_strategy)
+            if event_writer is None:
+                self._require_unreplicated_policy_write()
+                reduce_capital_event(self.store.db, event)
+                return
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
     def limits(self, account_id, strategy_id, *, original=False):
@@ -356,13 +345,6 @@ class CapitalPolicy:
             symbols = [symbol for symbol, in self.store.db.execute(
                 'SELECT symbol FROM capital_symbols WHERE account=? AND strategy=? ORDER BY symbol',
                 (account_id, strategy_id))]
-            if event_writer is None:
-                self._require_unreplicated_policy_write()
-                self.store.db.execute('INSERT INTO capital_limits VALUES (?,?,?,?,?)',
-                                      (account_id, strategy_id, *map(str, value)))
-                for symbol in symbols:
-                    self._apply_owner_symbol_limit(account_id, strategy_id, symbol)
-                return
             ceilings = []
             for symbol in symbols:
                 ceiling = self._owner_symbol_ceiling(account_id, strategy_id, symbol,
@@ -371,6 +353,10 @@ class CapitalPolicy:
             event = dict(event_id=event_id or str(uuid4()), targets=['portfolio'],
                          kind='CAPITAL_INSTANCE_LIMITS_INITIALIZED', account_id=account_id,
                          strategy_id=strategy_id, limits=list(map(str, value)), ceilings=ceilings)
+            if event_writer is None:
+                self._require_unreplicated_policy_write()
+                reduce_capital_event(self.store.db, event)
+                return
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
     def equity_margin_policy(self, account_id, strategy_id):
@@ -620,15 +606,13 @@ class CapitalPolicy:
                 (account_id, symbol)).fetchone()
             if existing and previous is not None and Decimal(previous[0]) == Decimal(ceiling['limit']):
                 return
-            if event_writer is None:
-                self._require_unreplicated_policy_write()
-                self._tighten_symbol_limit(account_id, symbol, Decimal(ceiling['limit']))
-                self.store.db.execute('INSERT OR IGNORE INTO capital_symbols VALUES (?,?,?)',
-                                      (account_id, symbol, strategy_id))
-                return
             event = dict(event_id=event_id or str(uuid4()), targets=['portfolio'],
                          kind='CAPITAL_SYMBOL_CLAIMED', account_id=account_id,
                          strategy_id=strategy_id, **ceiling)
+            if event_writer is None:
+                self._require_unreplicated_policy_write()
+                reduce_capital_event(self.store.db, event)
+                return
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
     def _validate_release(self, account_id, strategy_id, symbol):
@@ -653,14 +637,13 @@ class CapitalPolicy:
                     'SELECT 1 FROM capital_symbols WHERE account=? AND symbol=? AND strategy=?',
                     (account_id, symbol, strategy_id)).fetchone() is None:
                 return
-            if event_writer is None:
-                self._require_unreplicated_policy_write()
-                self.store.db.execute('DELETE FROM capital_symbols WHERE account=? AND symbol=? AND strategy=?',
-                                      (account_id, symbol, strategy_id))
-                return
             event = dict(event_id=event_id or str(uuid4()), targets=['portfolio'],
                          kind='CAPITAL_SYMBOL_RELEASED', account_id=account_id,
                          strategy_id=strategy_id, symbol=symbol)
+            if event_writer is None:
+                self._require_unreplicated_policy_write()
+                reduce_capital_event(self.store.db, event)
+                return
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
     def _prepare_flat_ownership(self, account_id, from_strategy, to_strategy, symbols):
@@ -706,15 +689,13 @@ class CapitalPolicy:
                     'SELECT 1 FROM capital_instances WHERE account=? AND strategy=?',
                     (account_id, strategy_id)).fetchone() is None:
                 raise KeyError((account_id, strategy_id))
-            if event_writer is None:
-                self._require_unreplicated_policy_write()
-                self.store.db.execute(
-                    'UPDATE capital_instances SET paused=? WHERE account=? AND strategy=?',
-                    (int(paused), account_id, strategy_id))
-                return
             event = dict(event_id=event_id or str(uuid4()), targets=['portfolio'],
                          kind='CAPITAL_INSTANCE_PAUSED', account_id=account_id,
                          strategy_id=strategy_id, paused=paused)
+            if event_writer is None:
+                self._require_unreplicated_policy_write()
+                reduce_capital_event(self.store.db, event)
+                return
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
     def propose(self, account_id, optimizer, data):
@@ -810,13 +791,39 @@ class CapitalPolicy:
                 if equity_policy is not None:
                     inventory = self.store.holdings(account_id, owner)
                     marks = {p.instrument_id: p.mark_price for p in account.positions}
-                    occupied = sum((abs(quantity) * marks[symbol] * (
-                        equity_policy.long_initial_rate if quantity > ZERO else equity_policy.short_initial_rate)
+                    initial = sum((abs(quantity) * marks[symbol] *
+                        max(equity_policy.equity_initial_rate(quantity < ZERO),
+                            (account.initial_requirements or {}).get(symbol, ZERO))
                         for symbol, quantity in inventory.items() if quantity), ZERO)
+                    occupied = initial
+                    if equity_policy.initial_margin_basis == 'broker_equity':
+                        from factorlab.integrations.alpaca.models import maintenance_rate
+                        maintenance = sum((abs(quantity) * marks[symbol] * max(
+                            equity_policy.short_maintenance_rate if quantity < ZERO else equity_policy.long_maintenance_rate,
+                            maintenance_rate(marks[symbol], short=quantity < ZERO,
+                                asset_requirement=(account.maintenance_requirements or {})[symbol] * 100))
+                            for symbol, quantity in inventory.items() if quantity), ZERO)
+                        reserve = sum((abs(quantity) * marks[symbol] * (
+                            equity_policy.short_reserve_rate if quantity < ZERO else equity_policy.long_reserve_rate)
+                            for symbol, quantity in inventory.items() if quantity), ZERO)
+                        occupied = max(initial, maintenance) + reserve
                     gross = sum((abs(quantity) * marks[symbol]
                                  for symbol, quantity in inventory.items() if quantity), ZERO)
-                    remaining = min(equity_policy.max_gross_exposure - gross - capital.reserved,
-                                    equity_policy.max_initial_margin - occupied - capital.reserved)
+                    nav = self.store.portfolio_risk.owner_economic_nav(account, owner, currency)
+                    multipliers, _ = self.store.portfolio_risk._multipliers(
+                        account_id, self.store.portfolio_risk.config(account_id)[1])
+                    effective = sum((abs(quantity) * marks[symbol] *
+                        multipliers.get(symbol, Decimal(1))
+                        for symbol, quantity in inventory.items() if quantity), ZERO)
+                    rooms = []
+                    for name, ceiling in equity_policy.exposure_limits(nav):
+                        if ceiling is not None:
+                            rooms.append(ceiling - (gross if name == 'GROSS' else effective) - capital.reserved)
+                    if equity_policy.max_initial_margin is not None:
+                        rooms.append(equity_policy.max_initial_margin - initial - capital.reserved)
+                    if equity_policy.initial_margin_basis == 'broker_equity' or not rooms:
+                        rooms.append(nav - occupied - capital.reserved)
+                    remaining = min(rooms)
                 strategies.append(StrategyRiskSnapshot(capital, occupied, basis,
                     report.realized_pnl, report.unrealized_pnl, report.execution_fees,
                     payment, nav, remaining, tuple(report.positions), complete, wallet, report.corporate_cash_flow))

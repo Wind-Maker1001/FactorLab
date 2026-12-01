@@ -62,4 +62,4 @@ python -m factorlab.integrations.binance_futures_trading.azure_strategy_deploy a
 
 默认 inbox 模式 hot；restart 请求到 READY_RESTART 后，原 deploy timer 根据 boot PID 请求一次受控重启，新进程 GET 恢复后激活。策略异常自动回退；rollback 命令也可请求前一稳定版本。未知订单、未退出持仓或失败回退继续安全等待，不能删除状态库或重设授权绕过。
 
-`tools/validate_demo_strategy_release.py` 为主机上的 HOLD 包验收工具，记录 restart/hot/异常回退并恢复原 Grid；软件验收不代表收益资格。详见 [REPORT](validation/p8-s03/REPORT.md)。
+`tools/validate_demo_strategy_release.py` 为主机上的 HOLD 包验收工具，记录 restart/hot/异常回退并恢复原 Grid；软件验收不代表收益资格。详见 [REPORT](validation/history/README.md)（原路径：`docs/validation/p8-s03/REPORT.md`）。

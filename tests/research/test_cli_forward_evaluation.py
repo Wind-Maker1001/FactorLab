@@ -1,4 +1,8 @@
 """Offline orchestration tests; identities, signals and bars are synthetic."""
+import factorlab.application.forward_workflow as service_application_forward_workflow
+import factorlab.application.market_inputs as service_application_market_inputs
+import factorlab.config as service_config
+import factorlab.forward.integrity as service_forward_integrity
 
 from datetime import date, datetime, timezone
 import json
@@ -90,17 +94,17 @@ def context(tmp_path, monkeypatch):
                   "git_diff_sha256": None, "python_version": "3.9.25",
                   "package_versions": {"numpy": "synthetic-test"}}
     bundle = SimpleNamespace(metadata={"content_sha256": MODEL})
-    monkeypatch.setattr(cli, "_registered_forward_context", lambda *args: (provenance, CONTRACT, activation, SOURCE))
-    monkeypatch.setattr(cli, "_load_registered_forward_bundle", lambda *args: bundle)
-    monkeypatch.setattr(cli, "_assert_current_forward_worktree", lambda *args: None)
-    monkeypatch.setattr(cli, "research_source_sha256", lambda *args: SOURCE)
-    monkeypatch.setattr(cli, "_forward_now", lambda: datetime(2026, 10, 9, 10, 0, tzinfo=timezone.utc))
-    monkeypatch.setattr(cli, "_provider", lambda *args: provider)
-    monkeypatch.setattr(cli, "_run_forward_child", lambda *args, **kwargs: pytest.fail("No data update/rebuild is allowed"))
+    monkeypatch.setattr(service_application_forward_workflow, '_registered_forward_context', lambda *args: (provenance, CONTRACT, activation, SOURCE))
+    monkeypatch.setattr(service_application_forward_workflow, '_load_registered_forward_bundle', lambda *args: bundle)
+    monkeypatch.setattr(service_application_forward_workflow, '_assert_current_forward_worktree', lambda *args: None)
+    monkeypatch.setattr(service_forward_integrity, 'research_source_sha256', lambda *args: SOURCE)
+    monkeypatch.setattr(service_application_forward_workflow, '_forward_now', lambda: datetime(2026, 10, 9, 10, 0, tzinfo=timezone.utc))
+    monkeypatch.setattr(service_application_market_inputs, '_provider', lambda *args: provider)
+    monkeypatch.setattr(service_application_forward_workflow, '_run_forward_child', lambda *args, **kwargs: pytest.fail("No data update/rebuild is allowed"))
     sessions = pd.bdate_range("2026-08-03", "2026-10-09")
     for symbol in (config.data.benchmark, *SYMBOLS):
         is_index = symbol == config.data.benchmark
-        cache = cli._benchmark_cache(config) if is_index else cli._stock_cache(config)
+        cache = service_application_market_inputs._benchmark_cache(config) if is_index else service_application_market_inputs._stock_cache(config)
         cache.update(symbol, _bars(symbol, sessions), sessions[0], sessions[-1],
                      provider.__class__.__name__, provider.cache_source_version(symbol, is_index))
     predictions = pd.DataFrame({"symbol": SYMBOLS, "score": [0.8, 0.2, -0.3], "rank": [1, 2, 3]})
@@ -134,7 +138,7 @@ def test_cli_evaluation_uses_only_archived_predictions_and_pinned_bars(context):
     before = {path.relative_to(original.directory): path.read_bytes()
               for path in original.directory.rglob("*") if path.is_file()}
     run = RunManifest(config, "evaluate-forward", {"synthetic": True})
-    cli.command_evaluate_forward(config, run, AS_OF)
+    service_application_forward_workflow.command_evaluate_forward(config, run, AS_OF)
     directory = Path(run.payload["outputs"]["forward_evaluation_report"])
     with pytest.raises(ForwardEvaluationReportError, match="orphan"):
         load_forward_evaluation_report(directory)
@@ -160,26 +164,26 @@ def test_evaluation_rejects_future_and_noncanonical_cutoffs(context, as_of):
     config, _ = context
     run = RunManifest(config, "evaluate-forward", {"synthetic": True})
     with pytest.raises(FactorLabError, match="canonical|future"):
-        cli.command_evaluate_forward(config, run, as_of)
+        service_application_forward_workflow.command_evaluate_forward(config, run, as_of)
     assert not (config.paths.forward_dir / "evaluations").exists()
 
 
 def test_evaluation_rejects_same_day_before_close_and_naive_clock(context, monkeypatch):
     config, _ = context
     run = RunManifest(config, "evaluate-forward", {"synthetic": True})
-    monkeypatch.setattr(cli, "_forward_now", lambda: datetime(2026, 10, 9, 6, 0, tzinfo=timezone.utc))
+    monkeypatch.setattr(service_application_forward_workflow, '_forward_now', lambda: datetime(2026, 10, 9, 6, 0, tzinfo=timezone.utc))
     with pytest.raises(FactorLabError, match="15:30"):
-        cli.command_evaluate_forward(config, run, AS_OF)
-    monkeypatch.setattr(cli, "_forward_now", lambda: datetime(2026, 10, 9, 18, 0))
+        service_application_forward_workflow.command_evaluate_forward(config, run, AS_OF)
+    monkeypatch.setattr(service_application_forward_workflow, '_forward_now', lambda: datetime(2026, 10, 9, 18, 0))
     with pytest.raises(FactorLabError, match="timezone-aware"):
-        cli.command_evaluate_forward(config, run, AS_OF)
+        service_application_forward_workflow.command_evaluate_forward(config, run, AS_OF)
 
 
 @pytest.mark.parametrize("start,end", [(date(2026, 9, 23), AS_OF), (AS_OF, DAY), (DAY, date(2026, 10, 10))])
 def test_evaluation_range_cannot_cross_activation_or_cutoff(context, start, end):
     config, _ = context
     with pytest.raises(FactorLabError, match="range"):
-        cli.command_evaluate_forward(config, RunManifest(config, "evaluate-forward"), AS_OF, start=start, end=end)
+        service_application_forward_workflow.command_evaluate_forward(config, RunManifest(config, "evaluate-forward"), AS_OF, start=start, end=end)
 
 
 def test_snapshot_coverage_is_order_independent_but_never_refilled():
@@ -187,39 +191,39 @@ def test_snapshot_coverage_is_order_independent_but_never_refilled():
         {"start": "2026-09-28", "end": "2026-10-09"},
         {"start": "2026-09-24", "end": "2026-09-27"},
     ]})
-    cli._snapshot_covers(snapshot, DAY, AS_OF, SYMBOLS[0])
+    service_application_forward_workflow._snapshot_covers(snapshot, DAY, AS_OF, SYMBOLS[0])
     snapshot.metadata["covered_ranges"][1]["end"] = "2026-09-26"
     with pytest.raises(FactorLabError, match="coverage is incomplete"):
-        cli._snapshot_covers(snapshot, DAY, AS_OF, SYMBOLS[0])
+        service_application_forward_workflow._snapshot_covers(snapshot, DAY, AS_OF, SYMBOLS[0])
     with pytest.raises(FactorLabError, match="no verified cache"):
-        cli._snapshot_covers(SimpleNamespace(metadata={}), DAY, AS_OF, SYMBOLS[0])
+        service_application_forward_workflow._snapshot_covers(SimpleNamespace(metadata={}), DAY, AS_OF, SYMBOLS[0])
 
 
 def test_evaluation_respects_producer_workflow_lock(context):
     config, _ = context
     lock = config.paths.data_root / ".locks" / "forward-workflow.lock"
-    with cli.workflow_lock(lock):
+    with service_forward_integrity.workflow_lock(lock):
         with pytest.raises(FactorLabError, match="lock is already held"):
-            cli.command_evaluate_forward(config, RunManifest(config, "evaluate-forward"), AS_OF)
+            service_application_forward_workflow.command_evaluate_forward(config, RunManifest(config, "evaluate-forward"), AS_OF)
     assert not (config.paths.forward_dir / "evaluations").exists()
 
 
 def test_evaluation_rejects_unobserved_benchmark_cutoff(context, monkeypatch):
     config, _ = context
-    snapshot = cli._load_benchmark_snapshot(config)
+    snapshot = service_application_market_inputs._load_benchmark_snapshot(config)
     trimmed = SimpleNamespace(
         metadata=snapshot.metadata,
         frame=snapshot.frame.loc[snapshot.frame["date"].lt(pd.Timestamp(AS_OF))],
     )
-    monkeypatch.setattr(cli, "_load_benchmark_snapshot", lambda *args: trimmed)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_snapshot', lambda *args: trimmed)
     with pytest.raises(FactorLabError, match="not an observed benchmark session"):
-        cli.command_evaluate_forward(config, RunManifest(config, "evaluate-forward"), AS_OF)
+        service_application_forward_workflow.command_evaluate_forward(config, RunManifest(config, "evaluate-forward"), AS_OF)
     assert not (config.paths.forward_dir / "evaluations").exists()
 
 
 def test_evaluation_requires_cached_coverage_for_every_recorded_symbol(context, monkeypatch):
     config, _ = context
-    cache = cli._stock_cache(config)
+    cache = service_application_market_inputs._stock_cache(config)
     original_loader = cache.load_snapshot
 
     def truncated_loader(symbol, **kwargs):
@@ -231,19 +235,19 @@ def test_evaluation_requires_cached_coverage_for_every_recorded_symbol(context, 
         return snapshot
 
     monkeypatch.setattr(cache, "load_snapshot", truncated_loader)
-    monkeypatch.setattr(cli, "_stock_cache", lambda *args: cache)
+    monkeypatch.setattr(service_application_market_inputs, '_stock_cache', lambda *args: cache)
     with pytest.raises(FactorLabError, match="coverage is incomplete"):
-        cli.command_evaluate_forward(config, RunManifest(config, "evaluate-forward"), AS_OF)
+        service_application_forward_workflow.command_evaluate_forward(config, RunManifest(config, "evaluate-forward"), AS_OF)
     assert not (config.paths.forward_dir / "evaluations").exists()
 
 
 def test_source_change_during_report_creation_leaves_uncompleted_orphan(context, monkeypatch):
     config, _ = context
     hashes = iter([SOURCE, "0" * 64])
-    monkeypatch.setattr(cli, "research_source_sha256", lambda *args: next(hashes))
+    monkeypatch.setattr(service_forward_integrity, 'research_source_sha256', lambda *args: next(hashes))
     run = RunManifest(config, "evaluate-forward", {"synthetic": True})
     with pytest.raises(FactorLabError, match="report publication"):
-        cli.command_evaluate_forward(config, run, AS_OF)
+        service_application_forward_workflow.command_evaluate_forward(config, run, AS_OF)
     directory = config.paths.forward_dir / "evaluations" / run.run_id
     assert directory.is_dir()
     with pytest.raises(ForwardEvaluationReportError, match="orphan"):
@@ -252,7 +256,7 @@ def test_source_change_during_report_creation_leaves_uncompleted_orphan(context,
 
 def test_main_records_dates_and_finalizes_only_successful_evaluation(context, monkeypatch):
     config, _ = context
-    monkeypatch.setattr(cli, "load_config", lambda *args: config)
+    monkeypatch.setattr(service_config, 'load_config', lambda *args: config)
     assert cli.main(["evaluate-forward", "--config", "synthetic.yaml", "--as-of", "2026-10-09",
                      "--start", "2026-09-24", "--end", "2026-09-24"]) == 0
     manifests = list(config.paths.runs_dir.glob("*/manifest.json"))
@@ -267,7 +271,7 @@ def test_main_records_dates_and_finalizes_only_successful_evaluation(context, mo
 
 def test_main_marks_failed_report_finalization_without_formal_receipt(context, monkeypatch):
     config, _ = context
-    monkeypatch.setattr(cli, "load_config", lambda *args: config)
+    monkeypatch.setattr(service_config, 'load_config', lambda *args: config)
     import factorlab.reports.forward as report_module
     monkeypatch.setattr(report_module, "finalize_forward_evaluation_report",
                         lambda *args: (_ for _ in ()).throw(OSError("synthetic completion disk failure")))

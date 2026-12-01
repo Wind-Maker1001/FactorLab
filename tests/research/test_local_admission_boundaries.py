@@ -1,4 +1,5 @@
 """Legacy bundles remain readable diagnostics, never source-qualified research."""
+import factorlab.application.market_inputs as service_application_market_inputs
 
 from pathlib import Path
 
@@ -46,12 +47,12 @@ def test_cached_alias_v1_supports_offline_research_without_qualification(tmp_pat
     path = tmp_path / "synthetic.yaml"
     path.write_text(yaml.safe_dump(document), encoding="utf-8")
     config = load_config(path)
-    provider = cli._provider(config)
-    for symbol, frame, cache, is_index in [("000905.SH", benchmark, cli._benchmark_cache(config), True),
-                                          ("600000.SH", stocks, cli._stock_cache(config), False)]:
+    provider = service_application_market_inputs._provider(config)
+    for symbol, frame, cache, is_index in [("000905.SH", benchmark, service_application_market_inputs._benchmark_cache(config), True),
+                                          ("600000.SH", stocks, service_application_market_inputs._stock_cache(config), False)]:
         cache.update(symbol, frame, dates[0], dates[-1], source=provider.__class__.__name__,
                      source_version=provider.cache_source_version(symbol, is_index))
-    loaded = cli._load_bar_inputs(config, inputs.membership.loc[inputs.membership.date.isin(dates[-20:])])
+    loaded = service_application_market_inputs._load_bar_inputs(config, inputs.membership.loc[inputs.membership.date.isin(dates[-20:])])
     pd.testing.assert_frame_equal(loaded[0], benchmark)
     pd.testing.assert_frame_equal(loaded[1], stocks)
     assert loaded.provider.get_bundle_manifest()["source"] == "vipdoc"

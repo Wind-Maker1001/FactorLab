@@ -22,6 +22,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
+from factorlab._filesystem import _atomic_write_lines, append_bounded_jsonl, record_worker_receipt
+
 from .demo_cloud_storage import atomic_json
 from .protocol import SafetyBlocked
 
@@ -604,21 +606,6 @@ def sanitize_sample(health_payload: dict, *, observed_at: float | None = None) -
     return sample
 
 
-def _atomic_write_lines(path: Path, lines: list[bytes]) -> None:
-    path = Path(os.path.abspath(path))
-    descriptor, temporary = tempfile.mkstemp(prefix='.' + path.name + '-', dir=path.parent)
-    temp_path = Path(temporary)
-    try:
-        with os.fdopen(descriptor, 'wb') as stream:
-            for line in lines:
-                stream.write(line)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temp_path, path)
-    finally:
-        temp_path.unlink(missing_ok=True)
-
-
 def load_jsonl(path: Path) -> list[dict]:
     if not path.exists():
         return []
@@ -635,71 +622,6 @@ def load_jsonl(path: Path) -> list[dict]:
             if isinstance(item, dict):
                 records.append(item)
     return records
-
-
-def append_bounded_jsonl(
-    path: Path,
-    record: dict,
-    *,
-    max_bytes: int,
-    retention_seconds: int,
-    timestamp_key: str = 'observed_at',
-    now: float | None = None,
-) -> dict:
-    """Append a JSONL record and enforce time-based retention + strict byte cap."""
-    now_ts = float(time() if now is None else now)
-    encoded = (json.dumps(record, allow_nan=False, sort_keys=True, separators=(',', ':'), default=str) + '\n').encode('utf-8')
-    path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-
-    # Fast path: if file does not exceed 90% of max_bytes and oldest entry is inside retention, append directly.
-    needs_compact = not path.exists() or (path.stat().st_size + len(encoded) > max_bytes)
-    cutoff = now_ts - retention_seconds
-    if not needs_compact:
-        try:
-            with path.open('rb') as stream:
-                first_line = stream.readline()
-            if first_line:
-                first_obj = json.loads(first_line.decode('utf-8', errors='replace'))
-                first_ts = _safe_float(first_obj.get(timestamp_key))
-                if first_ts is not None and first_ts < cutoff - 3600:
-                    needs_compact = True
-        except (OSError, ValueError):
-            needs_compact = True
-
-    if not needs_compact:
-        flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT
-        fd = os.open(path, flags, 0o600)
-        with os.fdopen(fd, 'ab') as stream:
-            stream.write(encoded)
-            stream.flush()
-        return dict(compacted=False, size_bytes=path.stat().st_size)
-
-    kept: list[bytes] = []
-    if path.exists():
-        with path.open('rb') as stream:
-            for raw in stream:
-                stripped = raw.strip()
-                if not stripped:
-                    continue
-                try:
-                    obj = json.loads(stripped.decode('utf-8', errors='replace'))
-                except ValueError:
-                    continue
-                ts = _safe_float(obj.get(timestamp_key))
-                if ts is not None and ts < cutoff:
-                    continue
-                kept.append(stripped + b'\n')
-    kept.append(encoded)
-
-    # Enforce strict byte ceiling by dropping oldest lines first.
-    total = sum(len(line) for line in kept)
-    start_idx = 0
-    while total > max_bytes and start_idx < len(kept) - 1:
-        total -= len(kept[start_idx])
-        start_idx += 1
-    kept = kept[start_idx:]
-    _atomic_write_lines(path, kept)
-    return dict(compacted=True, retained_records=len(kept), size_bytes=sum(len(line) for line in kept))
 
 
 def backfill_from_journald(
@@ -795,12 +717,12 @@ def _percentile(values: list[float], pct: float) -> float | None:
     return ordered[index]
 
 
-def _segment_counter_delta(samples: list[dict], extractor) -> tuple[int, int]:
+def _segment_counter_delta(samples: list[dict], extractor) -> tuple[int | float, int]:
     """Sum monotonic counter deltas segmented by (pid, started_at) so process restarts never go negative.
 
     Returns (total_delta, segment_count).
     """
-    segments: list[tuple[tuple, list[int]]] = []
+    segments: list[tuple[tuple, list[int | float]]] = []
     current_key = None
     for row in samples:
         pid = row.get('pid')
@@ -830,32 +752,7 @@ def _segment_counter_delta(samples: list[dict], extractor) -> tuple[int, int]:
 
 
 def _segment_float_delta(samples: list[dict], extractor) -> float:
-    segments: list[tuple[tuple, list[float]]] = []
-    current_key = None
-    for row in samples:
-        pid = row.get('pid')
-        started_at = row.get('started_at')
-        if pid is None and started_at is None:
-            continue
-        seg_key = (pid, round(float(started_at), 2) if started_at is not None else None)
-        val = extractor(row)
-        if val is None:
-            continue
-        if seg_key != current_key:
-            segments.append((seg_key, [val]))
-            current_key = seg_key
-        else:
-            segments[-1][1].append(val)
-
-    total = 0.0
-    for idx, (_, values) in enumerate(segments):
-        if not values:
-            continue
-        if idx == 0:
-            total += max(0.0, values[-1] - values[0])
-        else:
-            total += max(0.0, values[-1])
-    return total
+    return float(_segment_counter_delta(samples, extractor)[0])
 
 
 def summarize_window(

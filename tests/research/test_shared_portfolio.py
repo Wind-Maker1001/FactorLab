@@ -178,33 +178,22 @@ def test_weight_sum_is_rejected_by_existing_engine():
         engine.run_target_weights(targets, history, reference)
 
 
-def test_publication_excludes_private_fields_and_rejects_artifact_drift(tmp_path):
-    import importlib.util
+@pytest.mark.parametrize('artifact', ['nav', 'trades', 'rejections', 'decisions', 'target_comparison'])
+def test_saved_execution_artifact_drift_is_rejected(tmp_path, artifact):
     from factorlab.dataset.identity import file_hash
-    spec = importlib.util.spec_from_file_location('shared_publisher', ROOT / 'tools/research/publish_shared_portfolio.py')
-    publisher = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(publisher)
+    from factorlab.research.cross_sectional_remediation import verify_binding
+
     config, dates, history, reference = fixture()
-    result, targets, decisions, audit = execute(history, dates, SYMBOLS, reference, 'equal_weight', config)
+    result, _, decisions, _ = execute(history, dates, SYMBOLS, reference, 'equal_weight', config)
     nav, _, metrics = evaluate(result, dates, config, 'equal_weight', source_kind='SYNTHETIC')
-    private = tmp_path / 'private'
-    folder = private / '2016' / 'equal_weight'
-    folder.mkdir(parents=True)
-    for name, frame in dict(nav=nav, trades=result.trades, rejections=result.rejections,
-                            decisions=decisions, target_comparison=result.target_comparison).items():
-        frame.to_csv(folder / (name + '.csv'), index=False)
-    summary = dict.fromkeys(publisher.SUMMARY_FIELDS)
-    summary.update(status='SYNTHETIC', years={'2016': dict(status='COMPLETED', schemes={'equal_weight': dict(metrics=metrics)})},
-        artifact_sha256={str(p.relative_to(private)).replace('\\', '/'): file_hash(p) for p in private.rglob('*.csv')},
-        secret_runtime_path='PRIVATE_DO_NOT_PUBLISH')
-    (private / 'summary.json').write_text(json.dumps(summary), encoding='utf-8')
-    output = tmp_path / 'public'
-    published = publisher.publish(private, output)
-    assert 'secret_runtime_path' not in published
-    assert 'PRIVATE_DO_NOT_PUBLISH' not in (output / 'real-summary.json').read_text()
-    public_nav = pd.read_csv(output / 'daily-nav.csv')
-    assert not {'cash', 'symbol', 'shares', 'mark_price', 'raw_close', 'execution_price'} & set(public_nav.columns)
-    assert set(p.name for p in output.iterdir()) == {'annual-metrics.csv', 'daily-nav.csv', 'real-summary.json'}
-    (folder / 'trades.csv').write_text('altered private receipt')
-    with pytest.raises(ValueError, match='identity drift'):
-        publisher.publish(private, tmp_path / 'drifted')
+    frames = dict(nav=nav, trades=result.trades, rejections=result.rejections,
+                  decisions=decisions, target_comparison=result.target_comparison)
+    for name, frame in frames.items():
+        frame.to_csv(tmp_path / (name + '.csv'), index=False)
+    binding = {str(tmp_path / (name + '.csv')): file_hash(tmp_path / (name + '.csv')) for name in frames}
+    verify_binding(binding)
+    assert metrics['total_return'] is None
+    assert metrics['total_return_status'] == 'TOTAL_RETURN_UNAVAILABLE'
+    (tmp_path / (artifact + '.csv')).write_text('altered private receipt')
+    with pytest.raises(ValueError, match='frozen input changed'):
+        verify_binding(binding)

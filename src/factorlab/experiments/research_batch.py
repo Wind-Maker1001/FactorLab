@@ -62,11 +62,55 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.compute import ComputeConfig
     from factorlab.experiments.mc_colab_benchmark import make_inputs, point_statistics
     from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, MonteCarloRunner
-    params = task['parameters']
+    from factorlab.experiments.research_workloads import execution_parameters
+    params = execution_parameters(task)
     started = monotonic()
-    if task['entry'] in ('gbm', 'bootstrap'):
+    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
+        if device != 'cpu':
+            raise ValueError('This registered research engine is CPU-only')
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        if task['entry'] == 'factor_research':
+            from factorlab.experiments.factor_workloads import run_factor_research
+            report = run_factor_research(params, inputs, output)
+        elif task['entry'] == 'alpha_discovery':
+            from factorlab.research.alpha_workflow import execute
+            report = execute(params, inputs, output / 'study', commit=commit)
+        elif task['entry'] == 'strategy_replay':
+            from factorlab.experiments.strategy_workloads import run_strategy_replay
+            report = run_strategy_replay(inputs['definition'], inputs['data'], output,
+                                        output_level=params['output_level'])
+        else:
+            from factorlab.experiments.strategy_workloads import run_tier2_mc
+            report = run_tier2_mc(inputs['definition'], inputs['data'], output, **params)
+    elif task['entry'] == 'multi_mechanism':
+        definition_path = input_path(input_root, task['inputs']['definition'])
+        data_path = input_path(input_root, task['inputs']['data'])
+        if params['stage'] == 'history':
+            from factorlab.research.multi_mechanism import run_registered
+            report = run_registered(definition_path, data_path, output,
+                stage=params['stage'], device=device, commit=commit)
+        elif params['stage'] == 'cross_sectional_replay':
+            from factorlab.research.cross_sectional_registered import run_registered
+            report = run_registered(definition_path, data_path, output,
+                device=device, commit=commit, workers=params.get('workers', 1),
+                output_level=params.get('output_level'))
+        elif params['stage'] == 'overlay_ablation':
+            if device != 'cpu':
+                raise ValueError('Overlay Paper execution is CPU-only')
+            definition = json.loads(definition_path.read_text(encoding='utf-8'))
+            if definition['code_commit'] != commit:
+                raise ValueError('Overlay freeze differs from installed source commit')
+            from factorlab.research.multi_mechanism_overlay import run
+            run(definition_path, data_path, output)
+            report = json.loads((output/'report.json').read_text(encoding='utf-8'))
+        else:
+            if device != 'cpu':
+                raise ValueError('BH lifecycle Paper execution is CPU-only')
+            from factorlab.research.multi_mechanism_bh import run_study
+            report = run_study(definition_path, data_path, output, commit)
+    elif task['entry'] in ('gbm', 'bootstrap'):
         cell = dict(model='gbm' if task['entry'] == 'gbm' else 'moving_block_bootstrap',
-                    assets=params.get('assets', 1))
+                    assets=params['assets'])
         inputs = make_inputs(cell)
         if 'returns' in task['inputs']:
             with np.load(input_path(input_root, task['inputs']['returns']), allow_pickle=False) as data:
@@ -74,23 +118,30 @@ def execute_task(task, device, output, input_root, commit):
                 dates = data['timestamps']
                 inputs = MonteCarloInput(weights=np.full(cell['assets'], 1/cell['assets']),
                     historical_returns=history, timestamps=dates, available_at=dates, as_of=str(dates[-1]))
-        config = MonteCarloConfig(model=cell['model'], n_paths=params.get('paths', 100000),
-            n_steps=params.get('steps', 252), batch_size=params.get('batch_size', 1024),
-            seed=params.get('seed', 1729), compute=ComputeConfig(device=device,
+        config = MonteCarloConfig(model=cell['model'], n_paths=params['paths'],
+            n_steps=params['steps'], batch_size=params['batch_size'],
+            seed=params['seed'], compute=ComputeConfig(device=device,
                 gpu_memory_limit_mb=task['gpu_memory_limit_mb'] if device == 'gpu' else None))
         result = MonteCarloRunner(config).run(inputs)
         np.savez_compressed(output/'samples.npz', terminal_values=result.terminal_values,
                             maximum_drawdowns=result.maximum_drawdowns)
         report = dict(entry=task['entry'], metrics=point_statistics(result), engine=result.metadata)
+    elif task['entry'] == 'grid_scan':
+        if device != 'cpu':
+            raise ValueError('Frozen-path parameter scans are CPU-only')
+        from factorlab.experiments.grid_batch import run_scan
+        report = run_scan(input_path(input_root, task['inputs']['definition']),
+            input_path(input_root, task['inputs']['data']), output,
+            batch_size=params['batch_size'], output_level=params.get('output_level'))
     elif task['entry'] == 'static_grid':
         from factorlab.experiments.grid_batch import batches, configuration
         from factorlab.research.grid_simulation import BatchGridResult, COLUMNS, simulate
         definition, config = configuration(input_path(input_root, task['inputs']['definition']))
-        size, batch_size = params.get('paths', 100000), params.get('batch_size', 4096)
+        size, batch_size = params['paths'], params['batch_size']
         terminal = np.lib.format.open_memmap(output/'terminal.npy', mode='w+', dtype=np.float64,
                                              shape=(size, len(COLUMNS)))
         parts = []
-        for begin, prices in batches(definition, size, batch_size, params.get('seed', 1729)):
+        for begin, prices in batches(definition, size, batch_size, params['seed']):
             result = simulate(prices, config, backend='cuda' if device == 'gpu' else 'cpu', batch_size=batch_size)
             terminal[begin:begin+len(prices)] = result.terminal
             terminal.flush()
@@ -201,13 +252,19 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
     bundle_reserve = min(BUNDLE_RESERVE_SECONDS, limit/4)
     report = dict(schema_version=1, commit=manifest['commit'], provenance=provenance,
                   remote=remote, outcomes=[], state='RUNNING')
+    from factorlab.experiments.research_records import start_task, finish_task
+    input_identities = {}
     try:
         for task in manifest['tasks']:
+            record = start_task(task, manifest, manifest_path, output, input_identities,
+                                remote=remote, cu_rate_per_hour=cu_rate_per_hour, cu_balance=cu_balance)
             elapsed = monotonic()-started
             remaining = limit-elapsed-bundle_reserve
             outcome = dict(id=task['id'], state='NOT_STARTED')
             if remaining <= 0:
                 outcome['reason'] = 'BATCH_TIME_OR_CU_BUDGET'
+                finish_task(record, output/task['id'], outcome)
+                outcome['tracker'] = dict(experiment_id=record.experiment_id, run_id=record.run_id, store='tracker')
                 report['outcomes'].append(outcome)
                 save(output/'state.json', report)
                 continue
@@ -234,6 +291,8 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
                 remaining = limit-(monotonic()-started)-bundle_reserve
                 if remaining <= 0:
                     outcome.update(reason='BATCH_TIME_OR_CU_BUDGET')
+                    finish_task(record, directory, outcome)
+                    outcome['tracker'] = dict(experiment_id=record.experiment_id, run_id=record.run_id, store='tracker')
                     report['outcomes'].append(outcome)
                     save(directory/'status.json', outcome)
                     save(output/'state.json', report)
@@ -263,8 +322,10 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
                 outcome['elapsed_seconds'] = monotonic()-task_started
             except Exception as exc:
                 outcome.update(state='FAILED', error=f'{type(exc).__name__}: {exc}')
-            report['outcomes'].append(outcome)
             save(directory/'status.json', outcome)
+            finish_task(record, directory, outcome)
+            outcome['tracker'] = dict(experiment_id=record.experiment_id, run_id=record.run_id, store='tracker')
+            report['outcomes'].append(outcome)
             save(output/'state.json', report)
     finally:
         states = [o['state'] for o in report['outcomes']]

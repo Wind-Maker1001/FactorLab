@@ -4,6 +4,9 @@ Orchestration fixtures use fabricated bars and membership.  The public local
 pipeline below uses real files and production cache, receipt and admission
 code, but its two synthetic securities are not a CSI500 history.
 """
+import factorlab.application.market_inputs as service_application_market_inputs
+import factorlab.config as service_config
+import factorlab.universe.status as service_universe_status
 
 import json
 
@@ -92,19 +95,19 @@ def download_context(tmp_path, monkeypatch):
             ].assign(symbol=symbol).reset_index(drop=True)
 
     provider = FabricatedProvider()
-    monkeypatch.setattr(cli, "load_config", lambda unused: config)
-    monkeypatch.setattr(cli, "_provider", lambda unused: provider)
+    monkeypatch.setattr(service_config, 'load_config', lambda unused: config)
+    monkeypatch.setattr(service_application_market_inputs, '_provider', lambda unused: provider)
     monkeypatch.setattr(
-        cli,
-        "_download_benchmark_with_warmup",
+        service_application_market_inputs,
+        '_download_benchmark_with_warmup',
         lambda current, upstream, **unused: benchmark,
     )
     monkeypatch.setattr(
-        cli, "_load_verified_membership", lambda current, calendar: membership
+        service_application_market_inputs, '_load_verified_membership', lambda current, calendar: membership
     )
     monkeypatch.setattr(
-        cli,
-        "load_verified_security_data",
+        service_universe_status,
+        'load_verified_security_data',
         lambda *args, **kwargs: (status, listings, security),
     )
     monkeypatch.setattr(
@@ -118,7 +121,7 @@ def download_context(tmp_path, monkeypatch):
         "provider": provider,
         "benchmark": benchmark,
         "membership": membership,
-        "cache": cli._stock_cache(config),
+        "cache": service_application_market_inputs._stock_cache(config),
         "receipt_root": config.paths.raw_dir / "download_status",
         "failure_path": config.paths.raw_dir / "akshare" / "failed_symbols.json",
     }
@@ -344,7 +347,7 @@ def test_unresolved_fatal_blocks_shared_bar_input_loader_with_old_cache_present(
     _seed_fatal(context)
 
     with pytest.raises(DataQualityError, match="(?i)fatal|integrity|unresolved"):
-        cli._load_bar_inputs(context["config"], context["membership"])
+        service_application_market_inputs._load_bar_inputs(context["config"], context["membership"])
 
     assert context["provider"].calls == []
     assert not context["cache"].load(SYMBOLS[0]).empty
@@ -359,7 +362,7 @@ def test_fresh_benchmark_repair_cannot_hide_truncated_response_in_complete_old_c
     benchmark = context["benchmark"]
     symbol = config.data.benchmark
     provider = context["provider"]
-    cache = cli._benchmark_cache(config)
+    cache = service_application_market_inputs._benchmark_cache(config)
     cache.update(
         symbol, benchmark,
         covered_start=benchmark["date"].min(),
@@ -381,9 +384,9 @@ def test_fresh_benchmark_repair_cannot_hide_truncated_response_in_complete_old_c
     expected = r"configured data\.end" if missing == "end" else "required warm-up"
 
     with pytest.raises(FactorLabError, match=expected) as caught:
-        cli._update_guarded_bars(
+        service_application_market_inputs._update_guarded_bars(
             config, run, provider, cache, symbol,
-            cli._benchmark_request_start(config), config.data.end,
+            service_application_market_inputs._benchmark_request_start(config), config.data.end,
             is_index=True,
         )
     run.finish("failed", str(caught.value))
@@ -424,7 +427,11 @@ def test_public_research_commands_stop_before_dispatch_when_prior_fatal_exists(
         dispatched.append((args, kwargs))
         pytest.fail("Research command ran with an unresolved download contract")
 
-    monkeypatch.setattr(cli, handler, forbidden_dispatch)
+    owner = (cli.dataset_workflow if command in {'build-dataset', 'evaluate-factors'}
+             else cli.model_training if command == 'walk-forward'
+             else cli.model_comparison if command == 'compare-models'
+             else cli.forward_workflow)
+    monkeypatch.setattr(owner, handler, forbidden_dispatch)
 
     assert cli.main([command, "--config", "unused.yaml"] + extra_arguments) == 1
 
@@ -467,7 +474,7 @@ def test_manifest_output_bookkeeping_failure_cannot_suppress_new_fatal_receipt(
     assert pending[0]["context"]["run_id"] == run["run_id"]
     assert context["cache"].load_snapshot(SYMBOLS[0]).metadata_sha256 == before.metadata_sha256
     with pytest.raises(DataQualityError, match="UNRESOLVED DOWNLOAD CONTRACT"):
-        cli._load_bar_inputs(context["config"], context["membership"])
+        service_application_market_inputs._load_bar_inputs(context["config"], context["membership"])
 
 
 def test_actual_akshare_transport_exception_is_skipped_through_cache_and_cli(
@@ -497,7 +504,7 @@ def test_actual_akshare_transport_exception_is_skipped_through_cache_and_cli(
         akshare_module=sdk, retry_count=0, request_interval=0,
         sleep_fn=forbidden_network,
     )
-    monkeypatch.setattr(cli, "_provider", lambda current: provider)
+    monkeypatch.setattr(service_application_market_inputs, '_provider', lambda current: provider)
 
     status, run = _run_download(context)
 

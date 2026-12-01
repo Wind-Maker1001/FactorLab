@@ -1,95 +1,84 @@
 # P11-02 — Alpaca V69/V179/V182 自然交易与共享账户验收
 
-基线：`origin/main 40143a9`。本次现场观察始于 **2026-11-29 10:55 UTC**（各快照时间分别保留），官方时钟休市，下一自然开市为 **2026-11-30 14:30 UTC（09:30 America/New_York）**。本报告将运行就绪、自然决策、成交与经济证据分别判定。
+## 工程验收与自然事件边界
 
-## 三实例自然交易状态
+工程基线同步至 `origin/main f33ee309`，合并无文本冲突，复用主线公共交易、资金会计及风险实现。输入准备和只读取证入口已完成；自然交易实证按已发生事件更新，后续事件由 [P16-01（PR #315）](https://github.com/Wind-Maker1001/FactorLab/pull/315) 及长期策略绩效观测持续收集，不将未来自然成交作为本 PR 无限等待的前置条件。
 
-| 实例 / 原生策略 | 现役状态 | 运行 | 自然决策 | 官方自然成交 | 资本 | 恢复 |
-| --- | --- | --- | --- | --- | --- | --- |
-| V69_CAUSAL | WAITING_NEXT_WEEK | INSTANCE_RUNTIME_ACCEPTED | PENDING_NATURAL_EVENT | PENDING_NATURAL_EVENT | CAPITAL_RECONCILED（当前袖套） | RESTART_RECOVERY_ACCEPTED（复用既有证据，见下） |
-| P10-12-V179 / V179_TREND_BLEND | WAITING_SESSION | INSTANCE_RUNTIME_ACCEPTED | PENDING_NATURAL_EVENT | PENDING_NATURAL_EVENT | CAPITAL_RECONCILED（当前袖套） | RESTART_RECOVERY_ACCEPTED（同上） |
-| P10-12-V182 / V182_RECOVERY_BLEND | WAITING_SESSION | INSTANCE_RUNTIME_ACCEPTED | PENDING_NATURAL_EVENT | PENDING_NATURAL_EVENT | CAPITAL_RECONCILED（当前袖套） | RESTART_RECOVERY_ACCEPTED（同上） |
+| 实例 | 自然决策 | 官方自然成交 | 运行状态及证据时点 |
+| --- | --- | --- | --- |
+| V69_CAUSAL | NATURAL_DECISION_ACCEPTED；本周 checkpoint 为2026年第49周 | OFFICIAL_FILL_ACCEPTED；AAPL BUY 12.256240064股 | 2026-12-01 14:45–14:46 UTC：WAITING_NEXT_WEEK |
+| P10-12-V179 / V179_TREND_BLEND | PENDING_NATURAL_EVENT；watermark=0 | PENDING_NATURAL_EVENT | 同时点 WAITING_EVENT；calendar/natural_week_open，周二不是本周首交易日 |
+| P10-12-V182 / V182_RECOVERY_BLEND | PENDING_NATURAL_EVENT；watermark=0 | PENDING_NATURAL_EVENT | 同上 |
 
-三个实例均未取得 `NATURAL_DECISION_ACCEPTED` 或 `OFFICIAL_FILL_ACCEPTED`；三策略金融有效性为 `FINANCIAL_EVIDENCE_INSUFFICIENT`。没有已提交的自然决策，不解释为无交易信号或合法零目标。
+本轮 [15:01:54 UTC原账本只读回执](natural-observation-20261201.json)确认：V69原自然event=`2026-11-30`、event_time=`2026-11-30 14:30:59.042474+00:00`，input_identity及dispatch保留；信号截止11月27日、session11月30日。本周checkpoint=[2026,49]。V179/V182仍各0条已提交决策、watermark=0、现金各50、持仓为空，active/stable均保持原包。原11月30日14:35:22日报曾分别记录`PREPARATION_INCOMPLETE/INCOMPLETE_QUOTE:C`及`INCOMPLETE_QUOTE:BA`；本日周二等待不能抹去周一未取得自然决策的实际准备不完整证据。
 
-[现场账本](runtime-journals.json)记录现役版本 `97d029a419105203141c6b3a385ff03f28ae52ff`、PID 1810457、healthy/account_recovered=true、error=null、无阻塞实例，行情及交易流 CONNECTED。systemctl 只读回读为 active/running、NRestarts=0。这是单一共享 owner 的运行证据；休市时 `fresh_quotes=false`，不将连接状态当成开市报价就绪。
+15:00:22心跳PID73977、account_recovered=true、行情/交易流CONNECTED、clock_open/fresh_quotes=true；独立LONG-SHORT仍因Decimal故障处于自动ROLLBACK/WAIT_OLD_POSITIONS，execution为BLOCKED_INSTANCES。healthy=true仅是连接健康，不能写成全实例运行通过。
 
-## 现役资金与策略独立绩效
+V179/V182 的等待不是已提交的无信号 HOLD、合法零目标或风险拒绝；没有原决策就不赋予这些解释。三策略金融有效性仍为 **FINANCIAL_EVIDENCE_INSUFFICIENT**：V69 的真实成交证明执行发生，不证明策略已产生稳定超额收益，亦不替代 V179/V182 尚未发生的自然事件。
 
-P10-12 的 99900/50/50 USD 是原始分配基数。P11-01 随后沿公共资本机制从 V69 撤回100、归还80，净释放20给独立 `P11-01-LONG-SHORT` 实例。现场保留该配置；不能直接相加四条不可变 allocation 基数而忽略 `capital_balances`。
+## V69 官方成交、归属及账户对账
 
-[独立及合并绩效](performance.json)均为 **当前 Paper 标记净值**，不是历史回测收益，也不是官方成交收益率。
+[P16-01取证报告（a24859e8）](https://github.com/Wind-Maker1001/FactorLab/blob/a24859e86cf7a9dcb9350cf83c0500ba250d7ed2/docs/validation/p16-01/REPORT.md)于 **2026-12-01 13:45:44 UTC** 使用原 owner 的 Paper 凭据，只读官方账户及完整日期范围活动（2026-11-30 00:00 至 2026-12-01 13:50 UTC），返回7条活动且未触发分页：
 
-| 策略 | 初始资本 USD | 累计资本入 / 出 | 当前净资本 / 权益 USD | 实际持仓 | 本期买 / 卖成交 | 实际执行费用 | 买入预留 | 资金使用率 |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
-| V69_CAUSAL | 99900 | 80 / 100 | 99880 | 无（AAPL/QQQ 历史 claim 均零） | 0 / 0 | 0 | 0 | 0% |
-| V179_TREND_BLEND | 50 | 2 / 2 | 50 | 无 | 0 / 0 | 0 | 0 | 0% |
-| V182_RECOVERY_BLEND | 50 | 1 / 1 | 50 | 无 | 0 / 0 | 0 | 0 | 0% |
-| 三策略合并 | 100000 | 净流出20 | **99980** | 无 | 0 / 0 | 0 | 0 | 0% |
-| P11-01 独立实例（账户守恒项） | 20 | 0 / 0 | 20 | 无 | 0 / 0 | 0 | 0 | 0% |
-| 全部现役实例 | — | — | **100000** | 无 | 0 / 0 | 0 | 0 | 0% |
+- 4条 AAPL BUY 成交合计 **12.256240064股、4388.71675491520 USD**，全部关联官方原订单 `312476be-554e-4aad-bec5-7660d5c31b45`；原计划和执行快照归属 **V69_CAUSAL**。
+- 唯一卖出为 F sell_short 1股、12.16 USD，订单 `182097c0-52c1-4b39-b0a1-ce2c8bf153c5`，归属独立 **P11-01-LONG-SHORT**；不混入 V69/V179/V182 成交或收益。
+- 另有 REG、CAT 两笔 executed FEE，各 -0.01 USD。REG 描述的全部12.16 USD卖出所得由完整官方成交范围唯一关联 LONG-SHORT；其精确 subtype 合同与归属分开。CAT 描述5 trades，对应4条AAPL及1条F成交，涉及两个策略；按账户每日累计向上舍入的0.01 USD不能按笔数虚构逐策略费用。
 
-每个袖套均满足 `当前现金 − 初始现金 − 资本入 + 资本出 = 0`，初始资本加预算变动等于当前净分配，当前订单和预留残差为零。公共账本预算100000 USD、四实例净分配100000 USD，未释放预算为零。
+本轮 [15:02:37–15:02:40 UTC官方GET回执](official-observation-20261201.json)再次确认原AAPL订单FILLED，client ID=`flp-1135e396bedc4dbb3232db97fd9971bfd77661c4`，submitted_at=11月30日14:36:20.461009 UTC、filled_at=14:38:58.282393 UTC，filled_avg_price=358.080188。金额按4条FILL逐笔价格×数量合计，不以舍入后的订单均价重算替代。活动中的部分成交时间与累计状态并非完全按累计数量递增，保留官方原件，不通过重新排序累计值制造额外成交。
 
-[官方 GET 证据](official-paper.json)：账户 ACTIVE、trading_blocked=false，现金/权益均 **100000.05 USD**，持仓及挂单为空。官方现金减四实例归属现金为 **0.05 USD**；这是 P10-12/P11-01 已存在的账户余额差额，单列为未分配官方现金，扣除此项后当前余额等式残差为0。未把该差额分给任一策略，亦不把余额等式当作这0.05的历史来源证明。
+原自然目标还包含GE=13.547643268，两标的原始目标权重各0.044000000000000004。原计划`840fd20422b2392be958c2c2dbb5e347`虽phase=COMPLETE，但abandoned=true、stop_reason=ABANDONED_REBALANCE，保留GE/STALE_QUOTE及AAPL/UNRESOLVED_ORDER_OUTCOME历史原因。原AAPL订单当前FILLED、active=0；GE未成交、实际归属0。故本次证明AAPL真实执行，不宣称完整目标组合调仓成功。计划历史报告记录AAPL滑点成本-17.89179769536 USD（相对原参考价359.54）、累计执行费用0、跟踪误差0.06293381536975228315676167920；这些是该计划报告时点的执行指标，不是最新NAV或费用全量归属结论。
 
-本期三策略均无订单、无成交、无费用或公司行为现金过账。目标权重、权重偏差和相对基准收益为 **null**：尚无自然目标，且资本起点在11月28日、可用完整基准末日仍为11月27日，不能编造同区间基准收益。当前空仓实际权重为空映射。绝对交易损益为零，V69减少20是资本流，不是亏损。
+当日首次成交前官方现金为100000.05 USD（05:00:08.960547日报及14:37:39.460028独立观测）。现金桥接：
 
-账户原账本另存11月24日 `ALP-E03 TEST` 的6个计划、12个已成交订单及13条账户确认；本次导出保留计数但排除这些旧计划/订单，不把其归给现役三实例。
+`100000.05 − 4388.71675491520 + 12.16 − 0.01 − 0.01 = 95623.47324508480 USD`
 
-## 自然交易输入准备
+按官方美分展示为 **95623.47 USD**。13:45:44官方 long_market_value=4316.16、short_market_value=-12.36、equity=99927.27，满足同一账户快照 `cash + long + short = equity`。官方 AAPL=12.256240064、F=-1 与原归属账本一致。
 
-[输入现场证据](input-readiness.json)使用既有 MarketDataService，在独立临时缓存准备历史，不调用策略、不写生产缓存或经济账本。官方日历及历史共17次只读请求。
+该时点原实例现金合计95623.44324508480 USD：V69=95491.28324508480，LONG-SHORT=32.16，V179/V182各50。与官方展示现金的差额0.02675491520来自原有0.05基线、当日费用-0.02及展示精度；不将差额分配为任一策略利润，不用历史退出的ALP-E03 TEST净额替代当日现金基线。REG/CAT原receipt当时仍posted=0，未强制写入策略账本。
 
-- 原始八证券：**AAPL、SNDK、BA、C、JPM、GE、TQQQ、QQQ**。各252行，覆盖2025-11-26至2026-11-27；逐证券原始 session 序列与官方日历完全一致，无重复、缺日或意外尾日。SNDK 本窗口也完整，不需动用其允许上市前缺失的例外。
-- 原始及复权行情均 complete，调整后收盘价/成交量无缺失，全部 bar 收盘时间不晚于信号截止。使用原 `yahoo_ratio` 公式：原始开盘乘调整/原始收盘比例，原始成交量除该比例；这不等于声明 Alpaca 行情与 Yahoo 历史完全相同。
-- **信号截止：2026-11-27 18:00 UTC**，即 NYSE 周五提前收市；**执行开市：2026-11-30 14:30 UTC**。不使用周一未完成日线，不用日末23:59替代官方收市。
-- 既有公司行为分窗读取对11月27日至30日返回 **615个唯一公告**，没有涉及八原资产的公告。当前袖套公司行为过账为零；后续真实公告与官方活动仍由原 owner 对账，不预设未来始终无公司行为。
-- 现役基准配置为 **`^SP500TR`**，现场快照252个完整交易日、末日11月27日，末值16393.859375；Yahoo `^SP500TR` 原始URL、内容摘要、采集时间和知识截止均留存在证据。采集于11月28日11:07:41 UTC，早于预定执行；没有以SPY、QQQ或普通价格指数替换。
+这些数值属于明确时点，不是持续不变的当前余额。P16-01后来记录独立LONG-SHORT于12月1日自然回补F1、再买F2，14:42:09账户现金变为95586.94、F=2，V69的AAPL数量不变。本轮15:02官方GET再次确认cash=95586.94、equity=99910.76、long_market_value=4323.82、short_market_value=0，账户等式残差0；独立positions GET仍为AAPL12.256240064/F2，但其估值时点不同，不把positions市值与account快照混算。原四袖套现金合计95586.91324508480（V69仍95491.28324508480，LONG-SHORT=-4.37，V179/V182各50），原有费用/精度差额仍为0.02675491520，买入预留均零。随后独立策略的Decimal checkpoint序列化故障及自动回滚由P16-01处理，不改变三策略成交归属。
 
-### 冻结 Ridge 与时序
+## 恢复与版本边界
 
-现役 V179/V182 两包携带同一已校验冻结工件：
+P16-01定位原Alpaca退出78的实际原因：官方FILL side=`sell_short`投影为内部Side时ValueError。修复保留原活动与订单身份，将卖空成交映射为内部SELL，未丢弃成交或重发订单。
 
-`644397bc065149d508f8a2d56d6b2f6870ec553e1b4acebd1e12cb237e81e042`
+- 12月1日10:37:46.378600 UTC：原账本RECOVERED/reconciled=true；原F空头及V69 AAPL12.256240064保留。
+- 11:01:53 SIGKILL后，原systemd自动重启；11:02:38.606059账户恢复，11:10:44.837210行情/交易流CONNECTED、healthy=true。
+- 整机重启后12:01:13 UTC：原三策略包、资本、AAPL归属及原订单ID保留，无新增订单记录，Alpaca账户已恢复且行情/交易流CONNECTED。该时点休市，不用休市报价证明开市就绪。
+- 融资模块兼容更新期间曾因revision标签不满足完整源码提交号契约启动拒绝并回滚；修正后14:17:17原两个零经济量结构边界均done=1、pending=0，原现金与AAPL数量不变。14:24:06心跳healthy=true，14:31:49开市证据clock_open/fresh_quotes=true、missing_symbols=[]。
 
-11月27日信号应选择 **2026-11** 月模型：训练起点2024-10-22，训练样本截止 **2026-10-26**，504训练日、3845样本；五session标签成熟日及信号生效日均为 **2026-11-02**。工件 provenance 的生成时间为 **2026-11-23 22:00 UTC**，数据覆盖截至11月23日；冻结工件、训练输入摘要与该月系数/标准化参数见输入证据。此工件不是11月初实时部署的证明，但在本次11月30日执行之前已存在。
+以上复用已经发生的原owner恢复及维护证据，不重复部署或重启。后续版本和故障段按P16-01时间线分别观察，不拼接成无中断长期健康。
 
-原生运行时要求 `strict_model_month=true`、`allow_offline_fit=false`。推断历史截至11月27日完整收市，未将执行日占位标签当成观察；新月首日收盘后标签成熟和新模型生成，与前一交易日信号使用旧月模型是不同边界。12月后续周调仓必须使用真实已成熟且已发布的12月冻结工件，不能在执行节点临时训练或静默沿用11月模型。
+## 输入、冻结模型与原始基线
 
-本轮完整序列实测未复现审计提出的历史帧边界缺口。上游 `MarketDataService.prepare_history` 对原始/复权合并采用 `validate='one_to_one'`，并按官方session重建矩阵；不因理论候选问题修改生产输入逻辑。TODO：未来冻结模型更新时沿既有兼容检查额外留存逐月 `label_maturity_date` 对比，不能只用schema内日期有序替代历史元数据一致性。
+11月29日的原始只读快照保留其原观察时间，不能当作12月当前状态：[运行账本](runtime-journals.json)、[官方账户](official-paper.json)、[绩效](performance.json)、[输入准备](input-readiness.json)。
 
-## 原策略、计划与恢复
+- 八原证券AAPL、SNDK、BA、C、JPM、GE、TQQQ、QQQ各252完整session，覆盖2025-11-26至2026-11-27；原始/复权历史完整、无重复或缺日。使用原yahoo_ratio公式，不声称与Yahoo历史完全相同。
+- 信号截止2026-11-27 18:00 UTC（提前收市），执行开市11月30日14:30 UTC；不使用未完成日线。17次官方只读请求在独立临时cache完成，未运行策略、训练或写生产经济账本。
+- 原基准为`^SP500TR`，不是SPY、QQQ或价格指数；原快照截至11月27日、末值16393.859375，采集于11月28日11:07:41 UTC。
+- 原净资本V69=99880、V179/V182各50，独立LONG-SHORT=20 USD。V69的80入/100出是资本流，不是交易损益；不直接相加不可变allocation基数替代capital_balances。
+- V179/V182 manifest声明TQQQ经济倍数3；风险经济敞口须使用`abs(归属数量×官方价格)×3`。50 USD袖套不为验收扩大，尚无非零自然TQQQ路径实证。
 
-现役包及绑定保持：
+### Ridge月份与发布可用性
 
-| 实例 | 包 ID |
-| --- | --- |
-| V69_CAUSAL | `d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5` |
-| P10-12-V179 | `a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d` |
-| P10-12-V182 | `125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1` |
+11月29日输入证据中的冻结工件为`644397bc065149d508f8a2d56d6b2f6870ec553e1b4acebd1e12cb237e81e042`，provenance生成于2026-11-23 22:00 UTC、覆盖至11月23日。11月27日信号选择2026-11模型：训练起点2024-10-22、截止2026-10-26、504训练日/3845样本，五session标签成熟及生效日均为11月2日；不把生成时间解释为11月初已部署。
 
-三个 active/stable 一致、watermark均0、无已提交自然决策/dispatch；V69 checkpoint仍为空原始检查点，V179/V182检查点为空。健康文件休市schedule仍显示上一周11月23日/截止11月20日，**不是周一冻结计划**；输入准备验证的11月30日窗口不替代将由owner自然建立的持久计划。
+月份按**信号日**选择，不按执行日机械切换：首个新月执行若使用上月完整信号，可以合法使用上月模型；真实12月信号必须有已成熟且已发布的12月冻结工件。原运行要求`strict_model_month=true`、`allow_offline_fit=false`；`select_causal_month_model`在严格覆盖下对缺失月份抛出ModelArtifactStaleError，不允许静默沿用11月或执行节点临时训练。12月首个完整交易日收盘是本月训练标签成熟边界，不能把12月1日盘中尚未收盘的日线当成工件已可用的证明。
 
-复用 [P10-12资本命令重启证据](../p10-12/REPORT.md)、[P11-01恢复与部署证据](../p11-01/REPORT.md)：原三包及绑定、资金余额在受控重启后保持；部分成交、UNKNOWN、确认丢失的原订单ID与成交幂等有离线旧版→新版恢复证据。现场当前三策略没有订单/自然计划，因而现场恢复结论仅覆盖原包、资本、检查点及等待状态；不能声称已现场恢复自然成交订单。本轮不重复重启。
+[2026-12-01 15:02:35 UTC安装包回执](model-publication-20261201.json)实际核实V179包`a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d`及V182包`125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1`：两者工件身份仍为上述644397bc…，最后拟合月份均为**2026-11**，`models['2026-12']`均不存在。现役包中12月模型状态为**NOT_PRESENT_IN_INSTALLED_PACKAGE**，实际12月发布时间为**null（尚无已发布工件）**；源文件mtime为11月28日12:26:00 UTC，仅证明文件时点，不将其当作12月发布记录。当前两实例尚无自然决策，不能声称已实际选择或推断过11月/12月模型。
 
-P10-04保留的原生等价pending表早于P10-03后续23/23联合验收；自然运行与其研究准入/Champion晋升分开，现役V69身份不变。
+本次观察早于12月1日完整收市21:00 UTC，不能提前使用本日未成熟标签生成12月模型。下次自然周首日12月7日若使用12月4日信号，必须提供真实成熟且已发布的12月工件；现役包届时若未更新，应严格拒绝而非沿用11月。TODO：沿既有模型发布流程在标签成熟后记录真实生成/发布时间、模型输入截止及原包兼容准入，纳入P16-01后续运行验收；本PR不训练或部署新包。
 
-## 风险与开市待验项目
+## 后续自然事件与金融观测
 
-- 账户gross与margin上限仍各100000 USD，原八标的聚合限额各99900 USD；第四实例F上限20 USD，原三实例没有新增卖空或保证金授权。四实例共享同一公共账本和owner。
-- 八资产官方均 tradable/fractionable；这只证明资格，不证明具体自然订单满足最小量/金额或被官方接受。50 USD袖套不为验收扩大资本。
-- V179/V182现役manifest均声明 **TQQQ经济倍数3**。经济敞口应为 `abs(归属数量 × 官方价格) × 3`，不能按一倍市值或券商buying_power替代。当前TQQQ归属为零，市值与经济敞口均零；非零风险执行路径仍待自然事件。
-- 当前无跨策略重叠持仓。未形成重叠不能自动写成 `BLOCKED_RISK_CONSTRAINT`；须由真实自然目标及原风控拒绝理由支持该结论。
+后续原owner事件由P16-01和长期绩效观测继续记录：V179/V182原自然event/session/cutoff、模型月与工件、原计划及订单；先卖后买、碎股/最小订单、现金竞争、预留与释放、共享持仓、风险约束、TQQQ三倍敞口，以及实际成交、费用、成本、权重偏差和同期基准收益。真实无信号、合法零目标及风险拒绝仅按原决策回执分类。
 
-TODO：11月30日及后续合法时段沿原owner取得三个自然决策的event/session/cutoff、模型月与工件、原调仓计划及订单ID；核实先卖后买、碎股/最小订单、账户现金竞争、买入预留/卖出释放/在途占用、组合风险、TQQQ三倍敞口、共享持仓与官方成交数量价格费用。无信号、合法零目标或真实规则限制均保留原回执原因；不构造信号、强制下单、改参数或放宽限额。
-
-TODO：真实成交后按原ID只读回查官方订单/活动，补齐三策略成本、权重偏差、相对基准及成交后恢复证据；事件到来前维持 `PENDING_NATURAL_EVENT` 和 `FINANCIAL_EVIDENCE_INSUFFICIENT`。
+V69已取得自然决策、官方AAPL成交、归属、当日账户对账和成交后恢复实证；其策略级完整成本与相对基准绩效仍需连续经济观测。TODO：沿原官方活动与费用合同补全跨策略日终舍入归属，不将零执行费用字段解释为全部经济成本为零。自然事件尚未发生的项目保留PENDING_NATURAL_EVENT，不构造信号、改参数、扩大资金或强制下单，不以其无限阻塞本PR工程收尾。
 
 ## 可重复入口与回归
 
-`tools/p11_02_natural_evidence.py --state-root <现役根>`：只读SQLite，每个数据库使用单独读事务，复用PortfolioStore现金/分配/持仓核算方法但不调用会迁移schema的初始化；输出明确health和各数据库不是跨库原子快照。带类型账本先解码，再递归脱敏，保留原订单/模型身份。
+`tools/p11_02_natural_evidence.py --state-root <现役根>`：SQLite mode=ro、每库单独读事务；复用PortfolioStore核算而不调用迁移初始化，先解码typed-map再脱敏，保留原模型及订单身份。health与各库不是跨库原子快照。
 
-`tools/p11_02_input_evidence.py --credential-file <私有凭据> --cutoff 2026-11-27 --execution-session 2026-11-30 --releases <已安装包目录> --packages <V179包ID> <V182包ID>`：复用行情、日历、公司行为与纯AST冻结模型解析；仅临时cache写入，不运行策略或训练。基准现场证据来自现役配置指定的只读快照。
+`tools/p11_02_input_evidence.py --credential-file <私有凭据> --cutoff 2026-11-27 --execution-session 2026-11-30 --releases <包目录> --packages <V179包ID> <V182包ID>`：复用MarketDataService、日历、公司行为和纯AST工件解析，仅临时cache写入，不运行策略或训练。
 
-新增导出回归 **4 passed（0.66秒）**：净资本而非不可变allocation基数、SQLite只读拒写、真实执行器pending买单预留与原订单ID导出、嵌套typed-map账户脱敏并保留原模型/订单ID。未修改策略、执行器、资本政策或风险配置。与P11-01 Binance、P11-04协调后，本轮没有服务安装/切换/重启，P11-04的持续容量测量单独评价，不以本次短时行情准备进程宣称开市容量已通过。
+合并主线后必要回归：只读取证4 passed（1.40秒）；既有V179/V182跨月空执行行、真实缺月严格拒绝、标签成熟及重启边界5 passed（13.34秒）。未修改策略参数、资金配置或部署；自然事件及长期金融有效性与工程回归分开评价。

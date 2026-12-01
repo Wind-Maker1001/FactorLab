@@ -1,4 +1,4 @@
-# P3-D03：调整关系与持有人收益分离
+# 调整关系与持有人收益
 
 **P3D03_PARTIAL — NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
 
@@ -64,8 +64,5 @@ CS累计字段与单次因子不能混用。既有四观察中CumulateBwardFacto
 
 这些是解释和人工核算关系，没有扩展执行器，也没有把无记录变成零行为。送转/配股/拆并的复合行为先后顺序与权利基数不明时，不能机械套组合公式。
 
-## 5. 验收解释
 
-现有3项专项测试覆盖现金权益不重复计数、2019更正/取消及2026观察的知识截点过滤、空记录不产生完整覆盖；一次定向真实读取给出4对事件及4组因子差异。公告金额/登记/除息文本均匹配。
-
-**可以复算的是四个现金除息候选及其来源残差，不可认证的是供应商正式算法、绝对锚点、历史可得时点、修订链和事件全集。** 最小外部请求见 [补证CSV](P3_D03_MINIMUM_EVIDENCE.csv)。
+历史来源见[归档索引](../validation/history/README.md)：原 `docs/data/P3_D03_ADJUSTMENT_RECONCILIATION.md`，`433cd82`。

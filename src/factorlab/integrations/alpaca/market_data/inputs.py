@@ -48,8 +48,7 @@ def normalize_bars(rows: Iterable[Mapping], instrument: Instrument, *,
         original = row['t']
         event = instant(original)
         day = event.tz_convert(calendar.timezone).tz_localize(None).normalize()
-        calendar.sessions(day, day)
-        if day not in calendar.schedule.index:
+        if not calendar.is_session(day):
             raise ContractError('bar on unscheduled session')
         opened = calendar.at(day, 'open') if timeframe == '1Day' else event
         closed = calendar.at(day, 'close') if timeframe == '1Day' else event + pd.Timedelta(minutes=1)

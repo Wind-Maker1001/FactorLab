@@ -30,11 +30,15 @@ EMERGENCY_LIMITS = {
 
 @dataclass(frozen=True)
 class EquityMarginPolicy:
-    """Explicit instance ceilings and conservative reservation rates, not broker facts."""
+    """Instance ceilings with opt-in broker-equity rather than legacy reservation basis.
 
-    max_gross_exposure: Decimal
-    max_initial_margin: Decimal
-    max_maintenance_margin: Decimal
+    Short initial rates describe total collateral, including sale proceeds.
+    Independent reserve rates lock additional FactorLab equity without changing NAV.
+    """
+
+    max_gross_exposure: Decimal | None
+    max_initial_margin: Decimal | None
+    max_maintenance_margin: Decimal | None
     long_initial_rate: Decimal
     short_initial_rate: Decimal
     long_maintenance_rate: Decimal
@@ -43,12 +47,50 @@ class EquityMarginPolicy:
     max_effective_gross_exposure: Decimal | None = None
     max_long_symbol_weight: Decimal | None = None
     max_buying_power: Decimal | None = None
+    initial_margin_basis: str = 'legacy_reservation'
+    long_reserve_rate: Decimal = ZERO
+    short_reserve_rate: Decimal = ZERO
+    max_gross_nav_ratio: Decimal | None = None
+    max_effective_gross_nav_ratio: Decimal | None = None
+
+    def exposure_limits(self, nav):
+        """USD ceilings and opt-in NAV ceilings are independent constraints."""
+        return (
+            ('GROSS', self.max_gross_exposure),
+            ('EFFECTIVE_GROSS', self.max_effective_gross_exposure),
+            ('GROSS', None if self.max_gross_nav_ratio is None
+             else self.max_gross_nav_ratio * max(ZERO, nav)),
+            ('EFFECTIVE_GROSS', None if self.max_effective_gross_nav_ratio is None
+             else self.max_effective_gross_nav_ratio * max(ZERO, nav)),
+        )
+
+    def equity_initial_rate(self, short):
+        """Short collateral includes sale proceeds; equity does not."""
+        rate = self.short_initial_rate if short else self.long_initial_rate
+        return rate - ONE if short and self.initial_margin_basis == 'broker_equity' else rate
+
+    def reservation_rate(self, short):
+        return self.equity_initial_rate(short) + (self.short_reserve_rate if short else self.long_reserve_rate)
+
+    def order_initial_rate(self, short, order):
+        rate = order.get('initial_margin_rate', ZERO)
+        basis = order.get('initial_margin_basis', 'total_collateral')
+        if basis not in {'total_collateral', 'broker_equity'}:
+            raise ValueError('unknown order initial margin basis')
+        if short and rate:
+            if self.initial_margin_basis == 'broker_equity' and basis == 'total_collateral':
+                rate -= ONE
+            elif self.initial_margin_basis == 'legacy_reservation' and basis == 'broker_equity':
+                rate += ONE
+        return max(self.equity_initial_rate(short), rate)
 
     def __post_init__(self):
         if type(self.allow_short) is not bool:
             raise ValueError('allow_short must be boolean')
+        if self.initial_margin_basis not in {'legacy_reservation', 'broker_equity'}:
+            raise ValueError('unknown initial margin basis')
         for name, value in vars(self).items():
-            if name != 'allow_short' and value is not None:
+            if name not in {'allow_short', 'initial_margin_basis'} and value is not None:
                 decimal_value(value, name)
         if self.long_initial_rate < Decimal('.5') or self.short_initial_rate < Decimal('1.5'):
             raise ValueError('equity initial margin rates cannot undercut reservation floors')
@@ -88,7 +130,7 @@ class PortfolioRiskLimits:
                 values[name] = Decimal(str(value))
         if values.get('equity_margin') is not None:
             values['equity_margin'] = {owner: EquityMarginPolicy(**{
-                key: (value if key == 'allow_short' or value is None else Decimal(str(value)))
+                key: (value if key in {'allow_short', 'initial_margin_basis'} or value is None else Decimal(str(value)))
                 for key, value in policy.items()}) for owner, policy in values['equity_margin'].items()}
         for name in ('paused_strategies', 'paused_symbols', 'emergency_reduction_reasons'):
             if name in values:
@@ -245,6 +287,26 @@ class PortfolioRisk:
         self.pending_orders = None
         self.pending_commitments = None
         self.account_observation = None
+        # Provider returns outstanding ResearchAdjustment assets as of the official observation.
+        self.research_adjustments = None
+
+    def owner_economic_nav(self, account, owner, currency):
+        """Use confirmed owner cash, signed official marks and recognized non-cash assets."""
+        from .equity_financing import EconomicCharges
+        from .portfolio_accounting import economic_nav
+        positions = (account.official_positions if account.official_positions is not None
+                     else account.positions)
+        marks = {position.instrument_id: position.mark_price for position in positions}
+        adjustments = tuple(EconomicCharges(self.store).adjustments(
+            account.account_id, owner, currency=currency, through=account.observed_at))
+        if self.research_adjustments is not None:
+            adjustments += tuple(self.research_adjustments(
+                account.account_id, owner, currency=currency, through=account.observed_at))
+        equity = self.store.cash(account.account_id, owner, reserve=False) + sum((
+            quantity * marks[symbol]
+            for symbol, quantity in self.store.holdings(account.account_id, owner).items()
+            if symbol in marks), ZERO)
+        return economic_nav(equity, adjustments)
 
     def configure(self, account_id, limits, multipliers, *, event_writer=None, event_id=None):
         """Admit controls under the account lock, outside any caller write transaction."""
@@ -502,7 +564,7 @@ class PortfolioRisk:
         order_risk, opening = {}, {}
         margin_policies = limits.equity_margin or {}
         margin_usage = {owner: dict(gross=ZERO, effective=ZERO, initial=ZERO,
-                                   maintenance=ZERO, buying_power=ZERO, longs={})
+                                   maintenance=ZERO, reserve=ZERO, buying_power=ZERO, longs={})
                         for owner in margin_policies}
         def required_maintenance(price, short, official_rate):
             from factorlab.integrations.alpaca.models import maintenance_rate
@@ -513,20 +575,16 @@ class PortfolioRisk:
 
         for owner, usage in margin_usage.items():
             policy = margin_policies[owner]
-            from .equity_financing import EconomicCharges
-            charges = EconomicCharges(self.store).adjustments(
-                account_id, owner, currency=currency, through=account.observed_at)
-            usage['nav'] = self.store.cash(account_id, owner, reserve=False) + sum((
-                quantity * positions[symbol].mark_price
-                for symbol, quantity in holdings[owner].items() if symbol in positions), ZERO) + sum((
-                    charge.amount for charge in charges), ZERO)
+            usage['nav'] = self.owner_economic_nav(account, owner, currency)
             for symbol, quantity in holdings[owner].items():
                 if symbol not in positions:
                     continue
                 nominal = abs(quantity) * positions[symbol].mark_price
                 usage['gross'] += nominal
                 usage['effective'] += nominal * multipliers.get(symbol, ONE)
-                usage['initial'] += nominal * (policy.long_initial_rate if quantity > ZERO else policy.short_initial_rate)
+                usage['initial'] += nominal * max(policy.equity_initial_rate(quantity < ZERO),
+                    (account.initial_requirements or {}).get(symbol, ZERO))
+                usage['reserve'] += nominal * (policy.short_reserve_rate if quantity < ZERO else policy.long_reserve_rate)
                 official_rate = required_maintenance(positions[symbol].mark_price, quantity < ZERO,
                     (account.maintenance_requirements or {}).get(symbol))
                 usage['maintenance'] += nominal * max(official_rate,
@@ -564,8 +622,7 @@ class PortfolioRisk:
                 usage = margin_usage[owner]
                 nominal = quantity * price
                 reducing = effect in ('REDUCE', 'CLOSE')
-                initial_rate = max(policy.long_initial_rate if intent.side is Side.BUY else policy.short_initial_rate,
-                                   ZERO if order is None else order.get('initial_margin_rate', ZERO))
+                initial_rate = policy.order_initial_rate(intent.side is Side.SELL, order or {})
                 official_rate = None if order is None else order.get('maintenance_margin_rate')
                 if official_rate is None:
                     official_rate = (account.maintenance_requirements or {}).get(symbol)
@@ -573,10 +630,14 @@ class PortfolioRisk:
                     policy.long_maintenance_rate if intent.side is Side.BUY else policy.short_maintenance_rate,
                     required_maintenance(price, intent.side is Side.SELL, official_rate))
                 initial = ZERO if reducing else nominal * initial_rate
-                maintenance = ZERO if reducing else nominal * maintenance_rate
+                from factorlab.integrations.alpaca.models import opening_maintenance_per_share
+                maintenance = ZERO if reducing else quantity * opening_maintenance_per_share(
+                    price, short=intent.side is Side.SELL, asset_requirement=maintenance_rate * 100)
                 buying = nominal if intent.side is Side.BUY else initial
                 usage['buying_power'] += buying
                 usage['initial'] += initial
+                if not reducing:
+                    usage['reserve'] += nominal * (policy.short_reserve_rate if intent.side is Side.SELL else policy.long_reserve_rate)
                 usage['maintenance'] += maintenance
                 if not reducing:
                     usage['gross'] += nominal
@@ -758,9 +819,16 @@ class PortfolioRisk:
             return 'PORTFOLIO_SHORT_NOT_AUTHORIZED'
         if policy is not None:
             usage = snapshot.equity_margin_usage[opening.owner]
+            if policy.initial_margin_basis == 'broker_equity':
+                if snapshot.official_equity < Decimal(2000) and (opening.side is Side.SELL or usage['gross'] > usage['nav']):
+                    return 'PORTFOLIO_MINIMUM_MARGIN_EQUITY'
+                if max(usage['initial'], usage['maintenance']) + usage['reserve'] > usage['nav']:
+                    return 'PORTFOLIO_INSTANCE_EQUITY_LIMIT'
+            for name, ceiling in policy.exposure_limits(usage['nav']):
+                actual = usage['gross' if name == 'GROSS' else 'effective']
+                if ceiling is not None and actual > ceiling:
+                    return 'PORTFOLIO_INSTANCE_' + name + '_LIMIT'
             for name, ceiling, actual in (
-                    ('INSTANCE_GROSS', policy.max_gross_exposure, usage['gross']),
-                    ('INSTANCE_EFFECTIVE_GROSS', policy.max_effective_gross_exposure, usage['effective']),
                     ('INSTANCE_INITIAL_MARGIN', policy.max_initial_margin, usage['initial']),
                     ('INSTANCE_MAINTENANCE_MARGIN', policy.max_maintenance_margin, usage['maintenance']),
                     ('INSTANCE_BUYING_POWER', policy.max_buying_power, usage['buying_power'])):

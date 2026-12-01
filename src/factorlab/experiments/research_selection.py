@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import subprocess
 
+from factorlab.experiments.research_tasks import CPU_ENTRIES, ENTRIES, RESEARCH_ENTRIES
+
 _MIB = 1024**2
 _REPORT = "docs/validation/mc-colab-02/REPORT.md"
 
@@ -79,6 +81,25 @@ def _positive(value, name, *, integer=False):
 
 def _memory(task):
     p = task["parameters"]
+    if task['entry'] in RESEARCH_ENTRIES:
+        return p['estimated_host_bytes'], 0, dict(
+            estimated_in_memory_bytes=p['estimated_host_bytes'],
+            memory_basis='declared panel dimensions, score/label workspace and bounded CPU workers')
+    if task['entry'] == 'grid_scan':
+        paths, steps = p['paths'], p['steps']
+        batch = min(paths, p['batch_size'])
+        results = paths * 12 * 8 * (3 * p['configurations'] + 1)
+        workspace = batch * (steps + 1) * 8 * 128
+        host = 256 * _MIB + results * 3 + workspace
+        return host, 0, dict(batch_size=batch, result_bytes=results,
+            workspace_bytes=workspace, memory_basis='sequential candidates; full traces, matched controls and exact summaries')
+    if task['entry'] == 'multi_mechanism':
+        rows = p.get('history_rows', 26304)
+        assets = p.get('assets', 4)
+        workers = p.get('workers', 1) if p.get('stage') == 'cross_sectional_replay' else 0
+        host = (512 + 256*workers) * _MIB + rows * assets * 8 * 128
+        return host, 0, {'memory_basis': 'hourly panel, targets, Paper audit and worker reserves',
+                         'history_rows': rows, 'assets': assets}
     if task['entry'] == 'benchmark' and 'cells' in p:
         workers = _positive(p['workers'], 'workers', integer=True)
         from factorlab.experiments.research_workloads import benchmark_memory
@@ -120,7 +141,7 @@ def _memory(task):
 
 def _report_evidence(task, resources):
     p = task["parameters"]
-    if task['entry'] == 'benchmark' and 'cells' in p:
+    if task['entry'] in CPU_ENTRIES or (task['entry'] == 'benchmark' and 'cells' in p):
         return None
     model = task["entry"] if task["entry"] != "benchmark" else p.get("model")
     matched = (model in ("gbm", "bootstrap") and p["assets"] == 1
@@ -161,8 +182,12 @@ def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -
     choice = task["device"]
     if choice not in ("cpu", "local_gpu", "colab", "auto"):
         raise ValueError("device must be cpu, local_gpu, colab or auto")
-    if task["entry"] not in ("gbm", "bootstrap", "static_grid", "benchmark"):
+    if task["entry"] not in ENTRIES:
         raise ValueError("unsupported task entry")
+    if task['entry'] in CPU_ENTRIES and choice in {'local_gpu', 'colab'}:
+        raise ValueError('PaperBroker history and frozen-path parameter scans are CPU-only; use registered MC tasks for accelerators')
+    if task['entry'] in CPU_ENTRIES:
+        cloud = None
     budget = _positive(task["memory_budget_mb"], "memory_budget_mb", integer=True) * _MIB
     timeout = _positive(task["timeout_seconds"], "timeout_seconds")
     limit = task.get("gpu_memory_limit_mb")

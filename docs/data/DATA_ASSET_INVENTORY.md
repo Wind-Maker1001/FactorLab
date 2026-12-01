@@ -6,6 +6,44 @@
 
 可访问资产已经足够开展限定范围的回顾性数据诊断与信号探索；不等于具备正式历史收益回测资格。PARTIAL 指未逐行诊断所有可访问表、未完成全市场跨源复权对照，并非已发现的数据全部不可用。
 
+## P14-03：版本化公开小时研究数据
+
+2026-11-30 实际采集 Binance USD-M mainnet 的 BTCUSDT、ETHUSDT，覆盖
+**2025-01-01 00:00 UTC—2025-02-02 00:00 UTC（右开）**，每币768条小时行情、96条实际 funding settlement，
+小时收盘缺失0。本地资产别名 `P14-03/binance-hourly` 下保存原始响应、请求收据、标准化输入、不可变月度 Parquet 和版本清单。
+初始版本 `1e75fb5084b8ace9c3e162793c553a4fd630ad5fda954c8a4761011c2a3224fd` 保留1月；
+追加版本 `de0ec757eea4e4a9b087738af23dd491848f47f1dbec3da6bd3e7a79855357f6` 增加2月1日。
+选定快照的对象、输入和原始收据摘要检查通过；`load_public_panel(root, version=None)` 可直接加载历史版本。
+
+`tools/research/update_research_data.py update --root ROOT --input NORMALIZED_ROOT` 导入既有采集器输出；
+`update --root ROOT --collect --symbols BTCUSDT ETHUSDT --start START --end END` 只采集未覆盖的小时区间，
+相同历史请求优先回放已有成功收据；`--replay-only` 禁止 HTTP。
+成功请求覆盖与实际观察缺口分别记录，空响应和 funding 尾部不会在相同窗口重复下载；
+`--revise` 对指定窗口重新取数以 upsert 修订，源文件中省略行不表示删除。
+无原始收据的导入明确标为 `NORMALIZED_ONLY_RAW_UNVERIFIED`，不推定真实来源。
+版本化读取只校验实际消费分片的摘要，源输入另存不可变副本，原路径迁移不破坏新版本。
+`check --root ROOT --version VERSION` 检查指定快照而非全仓库。
+DataHub 入口为 `DataHub({'research': ResearchDataAdapter(ROOT, VERSION)})`，其中适配器来自
+`factorlab.data.hub.research`；`hub.read('research', 'hourly_bars', symbol='BTCUSDT', start='2025-01-01', end='2025-01-02')`
+按 UTC 自然日闭区间返回实际观察小时，`funding_rates` 返回实际结算事件。
+适配器固定版本，只读取并校验所选证券/月，不补缺口、不推断历史 knowledge time，并拒绝 `knowledge_as_of`。
+失败请求的实际 descriptor/status/error 与可用原始响应一并保留；transport 未产生请求收据时，
+错误只保留在原 qualification evidence，不合成请求记录。
+新输入按时间键合并，旧月对象不覆盖；相同时间的新值及内部缺口回补均标为 revision，而非 append。
+清单绑定父版本、最早改变时刻、月分片摘要、观察范围和缺口；funding 保留实际事件，不假设固定结算周期。
+
+后续30币新采集已导入版本 `8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3`：请求2022-11-01至2026-11-01右开，共997,839条小时行情、127,591条资金结算、2,766个月分片。918次请求中917次HTTP 200，FTM行情一次传输失败，保留1,500条部分行情；观察首尾之间无缺口不表示完整覆盖请求窗口。较晚上市及较早退出资产保留不同观察范围。
+终端日增量版本 `be05950d3c545b451d421ef536074dd787ffea4278248d63b875542b335dde62` 以该版本为父，追加2026-11-01至2026-11-02右开的新观测；148次请求均HTTP 200，FTM/WAVES资金响应为空，不能合成结算。
+
+此资产支持条件历史研究，不是P11-05冻结输入恢复：本次有界目录及既有归档 ZIP 目录检查未恢复原冻结输入，新采集版本不能替代其字节身份。
+当前 exchangeInfo 仅为当前规则快照；历史 listing/delisting、PIT 成员、历史规则和 fresh independent OOS 均未认证。
+Alpaca 更新继续使用既有 `MarketCache.update` / history/query，不由此工具另建采集路径。
+复用入口是 `MarketDataService.connect(client, cache, start=START, end=END)` 后调用
+`service.query(instrument, START, END, timeframe='1Day', adjustment='raw')`；内部 history 调用既有缓存增量更新，
+返回 `QueryResult.metadata` 绑定 feed、generation、官方 session calendar 和请求覆盖。
+本次检查既有本地 private/scratch 与主证据归档的两层目录，未定位到可报告的 Alpaca 缓存资产；
+没有用凭据文件或远程设置推断数据可用性。
+
 ## 1. 来源定位与检查边界
 
 为避免公开私人绝对路径，以下使用目录别名。别名对应本地目录的原有名称；复现时由操作者显式传入路径，不复制供应商原件。
@@ -134,3 +172,30 @@ python -I -X utf8 tools/data/audit_p3_d01.py --stock-zip <BQ/stock.zip> --member
 输出必须是新文件。脚本不解压到磁盘、不调用收益执行器、不修改来源、不做去重/填补/跨代码映射。首轮读取因误认成员列名失败，实际表头为stock_code；修正后完成，失败运行未生成统计文件。后续只增加两源和事件表诊断，没有重扫已完成的五年行情。
 
 优先补证与研究方案分别见 [FINANCIAL_EVIDENCE_GAPS.csv](FINANCIAL_EVIDENCE_GAPS.csv)、[RESEARCH_WINDOW_PLAN.md](RESEARCH_WINDOW_PLAN.md)。
+
+## 后续全字段覆盖与不可合并的差异
+
+后续DQ-C01登记146资产、156来源隔离逻辑表、3,550分片：CSMAR55资产/28表/155分片，CNRDS81/67/194，BigQuant10/61/3,201。这些是具名审查范围，不是实时或绝对库存；早期仅目录/schema描述由这些实际读取结果补充。
+
+新全字段扫描：CSMAR140分片105,936,113行，CNRDS166分片43,523,306行，BigQuant3,201分片450,958,087行；另15个CSMAR/28个CNRDS行情成员只继承原限定窗口与字段。不能把继承选择行算作新全量扫描。65个CNRDS `.7z` 魔数实际为ZIP，非损坏7z。FULL_CONTENT_SCANNED只证明访问全部物理行列，不认证金融语义。BigQuant精确候选键20表完成、16资源受限、25无显式键合同；期货基本信息638重复组/674额外行不自动是错误。
+
+605,500成员日中BigQuant604,644完整OHLC、292缺键、564缺价；CSMAR605,481匹配/19缺键；CNRDS578,859匹配/26,641缺键。稳定身份与成员历史可知性仍对全605,500项UNKNOWN。行业连接必须保留体系维度，代表月漏此维度曾三倍扩增；财报保留报表类型与修订维度。六位前缀不单独决定交易所。
+
+564个OHLC空值证券日有供应商停牌原因及零成交记录；不是四列合计，字段空值共2,256。CSMAR554个对应行Filling=1（非节假日填充），不是交易；其余10键000959.SZ在2026-03-27—04-10缺席原因UNKNOWN。Filling=0正常/2节假日填充，Trdsta的ST分类不独立证明停牌。601868.SH上市首日2021-09-28的pre_close另有单点缺失，不用招股价或旧证券填补。保留原分母，不删缺失成员。
+
+CNRDS2021-01的84,514歧义键/169,028重复组原生行已在原始工作簿出现，非提取器重拼。79,214组字段冲突、5,300组身份歧义；完全重复0、安全归一0，全部隔离。19,687键非空数值冲突含1,387身份歧义键，不能与分类相加。82,717组原始六字段相同也不授权合并其他字段；Adclsprc非空不是优先规则。供应商构建根因UNKNOWN。
+
+三源5,521,484差异字段中成交额4,972,487；其中4,935,142（99.249%）与测试精度签名相容，37,345未解释且有巨额尾部。签名不是供应商算法合同，不统一舍入消除差异。135,074证券日四价共异；另688189的6日仅开高低不同，Filling=1/零成交，仍非真实交易。600565的80项、600578的92项精确符合下一现金事件条件变换；300682的80项仍6项残差。未来事件变换不是历史原价。CNRDS提取原生OHLC而非误取Adclsprc；成交额/量落在自身OHLC外的CNRDS60,376项、CSMAR203项需交易时段合同，不能径判错误。601857控制487日CSMAR/CNRDS六字段2,922值精确一致；BigQuant四个微小成交额差异保留。无新增数值归一、HFQ或供应商全批次资格。
+
+## Historical sources
+
+See [history archive](../validation/history/README.md), literal original paths at `433cd82`:
+
+- `docs/data/P3_D02_MISSINGNESS_REPORT.md`
+- `docs/validation/dq-01/REPORT.md`
+- `docs/validation/dq-02/REPORT.md`
+- `docs/validation/dq-02b/REPORT.md`
+- `docs/validation/dq-03/REPORT.md`
+- `docs/validation/dq-c01/REPORT.md`
+- `docs/validation/p10-d01/REPORT.md`
+- `docs/validation/p10-d02/REPORT.md`

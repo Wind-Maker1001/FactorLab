@@ -13,7 +13,8 @@ from factorlab.trading.portfolio_execution import PortfolioStore
 from test_binance_demo_execution import setup, NOW
 
 
-def test_host_restores_registered_instances_from_existing_capital_without_allocating(tmp_path, monkeypatch):
+@pytest.mark.parametrize('pending_replacement', [False, True])
+def test_host_restores_registered_instances_from_existing_capital_without_allocating(tmp_path, monkeypatch, pending_replacement):
     adapter, gateway, controller, _ = setup()
     binding = dict(market=Market.BINANCE_USDM.value, account_id=adapter.account_id,
         instance_id='one', allocation_id='original-allocation', strategy_id='grid')
@@ -41,11 +42,11 @@ def test_host_restores_registered_instances_from_existing_capital_without_alloca
         dict(instance_id='one', binding=binding), dict(instance_id='other',
         binding=dict(binding, market='ALPACA_US_EQUITY'))]
     view = SimpleNamespace(legacy=False, instance_id='one', binding=lambda: binding,
-        snapshot=lambda: dict(active='original-package'), pending=lambda: None,
+        snapshot=lambda: dict(active='original-package'), pending=lambda: {'new':'research-package'} if pending_replacement else None,
         activation_callback=lambda: None, manifest=lambda version: dict(package_id=version), close=lambda: None)
     missing = SimpleNamespace(legacy=False, instance_id='missing',
         snapshot=lambda: dict(active='missing-package', previous=None), manifest=lambda version: {},
-        close=lambda: None)
+        pending=lambda: None, close=lambda: None)
     registry = SimpleNamespace(instances=lambda: rows,
         for_instance=lambda instance: missing if instance == 'missing' else view)
     try:
@@ -56,16 +57,19 @@ def test_host_restores_registered_instances_from_existing_capital_without_alloca
                 with ExitStack() as stack:
                     host = DemoInstanceHost(session, runtime, registry, tmp_path / 'releases',
                         tmp_path, stack, SimpleNamespace(desired=lambda: 'PAUSED'))
-                    assert set(host.owner.instances) == {'one'}
+                    assert set(host.owner.instances) == (set() if pending_replacement else {'one'})
                     assert host.instance_status['missing']['state'] == 'PACKAGE_UNAVAILABLE'
-                    assert host.owner.instances['one'][0].package_id == 'original-package'
+                    if not pending_replacement:
+                        assert host.owner.instances['one'][0].package_id == 'original-package'
+                    else:
+                        assert 'one' in host.controllers
                     assert host.owner.execution.executor.store.allocation(adapter.account_id, 'one')['capital'] == D(7)
                     assert host.owner.execution.executor.store.db.execute('SELECT count(*) FROM portfolio_allocations').fetchone()[0] == 1
                     assert host.owner.execution.executor.store.db.execute('SELECT count(*) FROM capital_accounts').fetchone()[0] == 0
                     with pytest.raises(SafetyBlocked, match='not running'):
                         host.dispatch_gate(binding)
                     assert controller.limits.account_budget == D(7)
-            assert loads == ['missing-package', 'original-package'] * 2
+            assert loads == (['missing-package'] if pending_replacement else ['missing-package', 'original-package']) * 2
             assert all(allocation['allocation_id'] == 'original-allocation' for allocation in prepared)
     finally:
         controller.store.close()

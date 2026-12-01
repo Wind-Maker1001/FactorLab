@@ -1,4 +1,17 @@
 """Offline end-to-end tests for the Phase-2 CLI orchestration functions."""
+import factorlab.application.artifacts as service_application_artifacts
+import factorlab.application.dataset_workflow as service_application_dataset_workflow
+import factorlab.application.market_inputs as service_application_market_inputs
+import factorlab.application.model_comparison as service_application_model_comparison
+import factorlab.application.model_training as service_application_model_training
+import factorlab.backtest as service_backtest
+import factorlab.data.provenance as service_data_provenance
+import factorlab.dataset as service_dataset
+import factorlab.dataset.identity as service_dataset_identity
+import factorlab.universe.csi500 as service_universe_csi500
+import factorlab.universe.status as service_universe_status
+import factorlab.validation as service_validation
+import factorlab.validation.walk_forward as service_validation_walk_forward
 
 from datetime import date
 from functools import lru_cache
@@ -234,11 +247,11 @@ def _write_verified_inputs(
     effective_dataset_sha256 = (
         dataset_sha256
         if dataset_sha256 is not None
-        else cli._file_sha256(dataset_path)
+        else service_dataset_identity.file_hash(dataset_path)
     )
     membership = dataset[["date", "symbol"]].copy()
     membership["is_member"] = True
-    membership = cli.validate_daily_membership(
+    membership = service_universe_csi500.validate_daily_membership(
         membership,
         pd.DatetimeIndex(dataset["date"].drop_duplicates()),
         config.universe.expected_member_count,
@@ -247,8 +260,8 @@ def _write_verified_inputs(
     membership.to_parquet(
         config.paths.universe_dir / "csi500_daily.parquet", index=False
     )
-    universe_version = cli.dataframe_sha256(membership)
-    intervals = cli.compress_membership_intervals(membership)
+    universe_version = service_universe_csi500.dataframe_sha256(membership)
+    intervals = service_universe_csi500.compress_membership_intervals(membership)
     intervals.to_parquet(
         config.paths.universe_dir / "csi500_intervals.parquet", index=False
     )
@@ -257,7 +270,7 @@ def _write_verified_inputs(
         # manufacture a BaoStock identity whose effective dates are unverified.
         source_path = config.repo_root / "synthetic-pit.csv"
         membership.to_csv(source_path, index=False, date_format="%Y-%m-%d")
-        cli.import_point_in_time_universe(
+        service_universe_csi500.import_point_in_time_universe(
             source_path, config.paths.universe_dir,
             pd.DatetimeIndex(dataset["date"].drop_duplicates()),
             config.universe.expected_member_count, config.universe.index_symbol,
@@ -278,7 +291,7 @@ def _write_verified_inputs(
     listings = pd.DataFrame(
         {"symbol": symbols, "listing_date": calendar.min()}
     )
-    security_manifest = cli.publish_security_data(
+    security_manifest = service_universe_status.publish_security_data(
         status,
         listings,
         output_dir=config.paths.universe_dir,
@@ -288,7 +301,7 @@ def _write_verified_inputs(
         source="BaoStockPointInTimeProvider",
         source_version="baostock-security-history-v1",
     )
-    security_manifest_sha256 = cli._security_manifest_sha256(security_manifest)
+    security_manifest_sha256 = service_application_artifacts._security_manifest_sha256(security_manifest)
     security_fields = {
         "security_data_version": security_manifest["security_data_version"],
         "security_data_source": security_manifest["source"],
@@ -298,8 +311,8 @@ def _write_verified_inputs(
         "listing_dates_sha256": security_manifest["listings_sha256"],
         "security_data_input_sha256": security_manifest["input_sha256"],
     }
-    provider = cli._provider(config)
-    benchmark_cache = cli._benchmark_cache(config)
+    provider = service_application_market_inputs._provider(config)
+    benchmark_cache = service_application_market_inputs._benchmark_cache(config)
     benchmark_cache.update(
         config.data.benchmark,
         benchmark,
@@ -308,7 +321,7 @@ def _write_verified_inputs(
         source=provider.__class__.__name__,
         source_version=provider.cache_source_version(config.data.benchmark, True),
     )
-    stock_cache = cli._stock_cache(config)
+    stock_cache = service_application_market_inputs._stock_cache(config)
     for symbol in symbols:
         if symbol in missing_stock_symbols:
             continue
@@ -320,7 +333,7 @@ def _write_verified_inputs(
             source=provider.__class__.__name__,
             source_version=provider.cache_source_version(symbol, False),
         )
-    _, _, bar_data_provenance, bar_data_version = cli._load_bar_inputs(
+    _, _, bar_data_provenance, bar_data_version = service_application_market_inputs._load_bar_inputs(
         config, membership
     )
     bar_fields = {
@@ -328,7 +341,7 @@ def _write_verified_inputs(
         "bar_data_version": bar_data_version,
     }
     if write_dataset_manifest:
-        cli._atomic_json(
+        service_application_artifacts._atomic_json(
             {
                 "schema_version": 4,
                 "dataset_sha256": effective_dataset_sha256,
@@ -341,13 +354,13 @@ def _write_verified_inputs(
                 "dates": dataset["date"].nunique(),
                 "data_start": config.data.start.isoformat(),
                 "data_end": config.data.end.isoformat(),
-                "dataset_contract": cli._dataset_contract(config),
+                "dataset_contract": service_application_dataset_workflow._dataset_contract(config),
                 "producer_run_id": "20200101T000000-build-dataset",
                 "producer_provenance": _provenance(),
             },
             config.paths.processed_dir / "dataset_manifest.json",
         )
-        cli._atomic_json(
+        service_application_artifacts._atomic_json(
             {
                 "run_id": "20200101T000000-build-dataset",
                 "command": "build-dataset",
@@ -370,13 +383,13 @@ def test_evaluate_records_verified_dataset_provenance(tmp_path, monkeypatch):
     _, dataset, _, benchmark = _inputs()
     config = _config(tmp_path)
     dataset_path, _, universe_version = _write_verified_inputs(config, dataset)
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
 
     run = _Run("20200101T000000-evaluate")
-    cli.command_evaluate(config, run)
+    service_application_dataset_workflow.command_evaluate(config, run)
 
     assert Path(run.outputs["factor_report"]).is_file()
-    assert run.payload["dataset_sha256"] == cli._file_sha256(dataset_path)
+    assert run.payload["dataset_sha256"] == service_dataset_identity.file_hash(dataset_path)
     assert run.payload["universe_version"] == universe_version
     assert run.payload["valid_rank_ic_observations"] > 0
     dataset_manifest = json.loads(
@@ -398,8 +411,8 @@ def test_execution_status_join_allows_nonmember_price_rows_and_pins_generation(
             "is_member": [True, True],
         }
     )
-    universe_version = cli.dataframe_sha256(
-        cli.validate_daily_membership(membership, expected_member_count=None)
+    universe_version = service_universe_csi500.dataframe_sha256(
+        service_universe_csi500.validate_daily_membership(membership, expected_member_count=None)
     )
     status = membership[["date", "symbol"]].copy()
     status["trade_status"] = 1
@@ -407,7 +420,7 @@ def test_execution_status_join_allows_nonmember_price_rows_and_pins_generation(
     listings = pd.DataFrame(
         {"symbol": ["000001.SZ"], "listing_date": [calendar[0]]}
     )
-    manifest = cli.publish_security_data(
+    manifest = service_universe_status.publish_security_data(
         status,
         listings,
         output_dir=config.paths.universe_dir,
@@ -427,16 +440,16 @@ def test_execution_status_join_allows_nonmember_price_rows_and_pins_generation(
         }
     )
     monkeypatch.setattr(
-        cli, "_load_verified_membership", lambda current, dates: membership
+        service_application_market_inputs, '_load_verified_membership', lambda current, dates: membership
     )
 
-    joined = cli._attach_execution_status(
+    joined = service_application_model_training._attach_execution_status(
         config,
         bars,
         calendar,
         calendar[2:],
         expected_security_data_version=manifest["security_data_version"],
-        expected_security_manifest_sha256=cli._security_manifest_sha256(
+        expected_security_manifest_sha256=service_application_artifacts._security_manifest_sha256(
             manifest
         ),
     )
@@ -444,7 +457,7 @@ def test_execution_status_join_allows_nonmember_price_rows_and_pins_generation(
     assert joined.loc[joined["date"].isin(calendar[:2]), "trade_status"].isna().all()
     assert joined.loc[joined["date"].isin(calendar[2:]), "trade_status"].eq(1).all()
     with pytest.raises(FactorLabError, match="changed after dataset verification"):
-        cli._attach_execution_status(
+        service_application_model_training._attach_execution_status(
             config,
             bars,
             calendar,
@@ -473,15 +486,15 @@ def test_build_dataset_binds_producer_code_provenance(tmp_path, monkeypatch):
             destination.parent.mkdir(parents=True, exist_ok=True)
             result.to_parquet(destination, index=False)
 
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
     monkeypatch.setattr(
-        cli, "_load_verified_membership", lambda current, calendar: membership
+        service_application_market_inputs, '_load_verified_membership', lambda current, calendar: membership
     )
-    monkeypatch.setattr(cli, "_load_stock_bars", lambda current, symbols: bars)
-    monkeypatch.setattr(cli, "DatasetBuilder", FakeBuilder)
+    monkeypatch.setattr(service_application_market_inputs, '_load_stock_bars', lambda current, symbols: bars)
+    monkeypatch.setattr(service_dataset, 'DatasetBuilder', FakeBuilder)
 
     run = _Run("20200101T000000-build-dataset")
-    cli.command_build_dataset(config, run)
+    service_application_dataset_workflow.command_build_dataset(config, run)
 
     manifest = json.loads(
         (config.paths.processed_dir / "dataset_manifest.json").read_text(
@@ -514,28 +527,28 @@ def test_build_dataset_validates_security_bundle_before_loading_stock_bars(
     _write_verified_inputs(config, dataset)
     (config.paths.universe_dir / "security_data_manifest.json").unlink()
     monkeypatch.setattr(
-        cli, "_load_benchmark_with_warmup", lambda current: benchmark
+        service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark
     )
     monkeypatch.setattr(
-        cli,
-        "_load_bar_inputs",
+        service_application_market_inputs,
+        '_load_bar_inputs',
         lambda *args, **kwargs: (_ for _ in ()).throw(
             AssertionError("bar inputs must not load before security validation")
         ),
     )
 
     with pytest.raises(FactorLabError, match="SECURITY STATUS DATA REQUIRED"):
-        cli.command_build_dataset(config, _Run("security-fail-fast"))
+        service_application_dataset_workflow.command_build_dataset(config, _Run("security-fail-fast"))
 
 
 def test_evaluate_rejects_a_tampered_content_hash(tmp_path, monkeypatch):
     _, dataset, _, benchmark = _inputs()
     config = _config(tmp_path)
     _write_verified_inputs(config, dataset, dataset_sha256="0" * 64)
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
 
     with pytest.raises(FactorLabError, match="Dataset manifest mismatch"):
-        cli.command_evaluate(config, _Run("20200101T000000-evaluate"))
+        service_application_dataset_workflow.command_evaluate(config, _Run("20200101T000000-evaluate"))
 
 
 def test_dataset_reuse_rejects_a_new_security_data_generation(tmp_path):
@@ -549,11 +562,11 @@ def test_dataset_reuse_rejects_a_new_security_data_generation(tmp_path):
         config.paths.universe_dir / "listing_dates.parquet"
     )
     status.loc[0, "is_st"] = True
-    cli.publish_security_data(
+    service_universe_status.publish_security_data(
         status,
         listings,
         output_dir=config.paths.universe_dir,
-        calendar=pd.DatetimeIndex(cli._load_benchmark_with_warmup(config)["date"]),
+        calendar=pd.DatetimeIndex(service_application_market_inputs._load_benchmark_with_warmup(config)["date"]),
         membership=membership,
         universe_sha256=universe_version,
         source="BaoStockPointInTimeProvider",
@@ -561,7 +574,7 @@ def test_dataset_reuse_rejects_a_new_security_data_generation(tmp_path):
     )
 
     with pytest.raises(FactorLabError, match="security_data_version"):
-        cli._load_verified_dataset(config, dates)
+        service_application_dataset_workflow._load_verified_dataset(config, dates)
 
 
 @pytest.mark.parametrize("asset", ["stock", "benchmark"])
@@ -569,9 +582,9 @@ def test_dataset_reuse_rejects_corrected_raw_bar_content(tmp_path, asset):
     dates, dataset, bars, benchmark = _inputs()
     config = _config(tmp_path)
     _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
-    provider = cli._provider(config)
+    provider = service_application_market_inputs._provider(config)
     symbol = config.data.benchmark if asset == "benchmark" else bars["symbol"].iloc[0]
-    cache = cli._benchmark_cache(config) if asset == "benchmark" else cli._stock_cache(config)
+    cache = service_application_market_inputs._benchmark_cache(config) if asset == "benchmark" else service_application_market_inputs._stock_cache(config)
     changed = cache.load(symbol).iloc[[10]].copy()
     for column in (
         "open", "high", "low", "close", "raw_open", "raw_high", "raw_low",
@@ -585,7 +598,7 @@ def test_dataset_reuse_rejects_corrected_raw_bar_content(tmp_path, asset):
     )
 
     with pytest.raises(FactorLabError, match="bar_data_version"):
-        cli._load_verified_dataset(config, dates)
+        service_application_dataset_workflow._load_verified_dataset(config, dates)
 
 
 def test_dataset_reuse_rejects_a_previously_missing_stock_bar_being_filled(tmp_path):
@@ -596,18 +609,18 @@ def test_dataset_reuse_rejects_a_previously_missing_stock_bar_being_filled(tmp_p
         config, dataset, bars=bars.drop(index=missing_row.index), benchmark=benchmark
     )
     # The prior snapshot can contain missing observations without filling them.
-    loaded, _, _ = cli._load_verified_dataset(config, dates)
+    loaded, _, _ = service_application_dataset_workflow._load_verified_dataset(config, dates)
     assert len(loaded) == len(dataset)
-    provider = cli._provider(config)
+    provider = service_application_market_inputs._provider(config)
     symbol = missing_row["symbol"].iloc[0]
-    cli._stock_cache(config).update(
+    service_application_market_inputs._stock_cache(config).update(
         symbol, missing_row, missing_row["date"].iloc[0], missing_row["date"].iloc[0],
         source=provider.__class__.__name__,
         source_version=provider.cache_source_version(symbol, False),
     )
 
     with pytest.raises(FactorLabError, match="bar_data_version"):
-        cli._load_verified_dataset(config, dates)
+        service_application_dataset_workflow._load_verified_dataset(config, dates)
 
 
 def test_dataset_reuse_rejects_a_previously_missing_stock_cache_being_created(tmp_path):
@@ -620,32 +633,32 @@ def test_dataset_reuse_rejects_a_previously_missing_stock_cache_being_created(tm
     manifest_path = config.paths.processed_dir / "dataset_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["bar_data_provenance"]["stocks"][symbol]["state"] == "missing"
-    loaded, _, _ = cli._load_verified_dataset(config, dates)
+    loaded, _, _ = service_application_dataset_workflow._load_verified_dataset(config, dates)
     assert len(loaded) == len(dataset)
-    provider = cli._provider(config)
+    provider = service_application_market_inputs._provider(config)
     newly_available = bars.loc[bars["symbol"].eq(symbol)]
-    cli._stock_cache(config).update(
+    service_application_market_inputs._stock_cache(config).update(
         symbol, newly_available, newly_available["date"].min(), newly_available["date"].max(),
         source=provider.__class__.__name__,
         source_version=provider.cache_source_version(symbol, False),
     )
 
     with pytest.raises(FactorLabError, match="bar_data_version"):
-        cli._load_verified_dataset(config, dates)
+        service_application_dataset_workflow._load_verified_dataset(config, dates)
 
 
 def test_dataset_reuse_rejects_current_cache_source_contract_mismatch(tmp_path):
     dates, dataset, bars, _ = _inputs()
     config = _config(tmp_path)
     _write_verified_inputs(config, dataset)
-    cache = cli._stock_cache(config)
+    cache = service_application_market_inputs._stock_cache(config)
     metadata_path = cache.metadata_path(bars["symbol"].iloc[0])
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     metadata["source_version"] = "different-provider-contract"
-    cli._atomic_json(metadata, metadata_path)
+    service_application_artifacts._atomic_json(metadata, metadata_path)
 
     with pytest.raises(FactorLabError, match="cache source identity mismatch"):
-        cli._load_verified_dataset(config, dates)
+        service_application_dataset_workflow._load_verified_dataset(config, dates)
 
 
 @pytest.mark.parametrize("field", ["bar_data_version", "bar_data_provenance"])
@@ -656,9 +669,9 @@ def test_dataset_reuse_does_not_depend_on_duplicate_build_receipt(tmp_path, fiel
     producer_path = config.paths.runs_dir / "20200101T000000-build-dataset" / "manifest.json"
     producer = json.loads(producer_path.read_text(encoding="utf-8"))
     producer[field] = "f" * 64 if field == "bar_data_version" else {}
-    cli._atomic_json(producer, producer_path)
+    service_application_artifacts._atomic_json(producer, producer_path)
 
-    loaded, _, _ = cli._load_verified_dataset(config, dates)
+    loaded, _, _ = service_application_dataset_workflow._load_verified_dataset(config, dates)
     assert len(loaded) == len(dataset)
 
 
@@ -667,11 +680,11 @@ def test_dataset_reuse_conservatively_rejects_cache_extension_outside_research_s
     config = _config(tmp_path)
     _write_verified_inputs(config, dataset)
     symbol = bars["symbol"].iloc[0]
-    cache = cli._stock_cache(config)
+    cache = service_application_market_inputs._stock_cache(config)
     before_selected = cache.load(symbol).copy()
     appended = before_selected.iloc[[-1]].copy()
     appended["date"] += pd.offsets.BDay()
-    provider = cli._provider(config)
+    provider = service_application_market_inputs._provider(config)
     cache.update(
         symbol, appended, appended["date"].iloc[0], appended["date"].iloc[0],
         source=provider.__class__.__name__,
@@ -682,7 +695,7 @@ def test_dataset_reuse_conservatively_rejects_cache_extension_outside_research_s
     pd.testing.assert_frame_equal(before_selected, after_selected)
 
     with pytest.raises(FactorLabError, match="bar_data_version"):
-        cli._load_verified_dataset(config, dates)
+        service_application_dataset_workflow._load_verified_dataset(config, dates)
 
 
 def test_dataset_reuse_allows_identical_bars_republished_in_a_new_generation(tmp_path):
@@ -690,9 +703,9 @@ def test_dataset_reuse_allows_identical_bars_republished_in_a_new_generation(tmp
     config = _config(tmp_path)
     _write_verified_inputs(config, dataset)
     symbol = bars["symbol"].iloc[0]
-    cache = cli._stock_cache(config)
+    cache = service_application_market_inputs._stock_cache(config)
     previous = cache.read_metadata(symbol)
-    provider = cli._provider(config)
+    provider = service_application_market_inputs._provider(config)
     cache.update(
         symbol, cache.load(symbol), cache.load(symbol)["date"].min(), config.data.end,
         source=provider.__class__.__name__,
@@ -702,7 +715,7 @@ def test_dataset_reuse_allows_identical_bars_republished_in_a_new_generation(tmp
     assert current["generation_id"] != previous["generation_id"]
     assert current["content_sha256"] == previous["content_sha256"]
 
-    loaded, _, _ = cli._load_verified_dataset(config, dates)
+    loaded, _, _ = service_application_dataset_workflow._load_verified_dataset(config, dates)
     assert len(loaded) == len(dataset)
 
 
@@ -710,10 +723,10 @@ def test_evaluate_rejects_a_missing_dataset_manifest(tmp_path, monkeypatch):
     _, dataset, _, benchmark = _inputs()
     config = _config(tmp_path)
     _write_verified_inputs(config, dataset, write_dataset_manifest=False)
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
 
     with pytest.raises(FactorLabError, match="Dataset manifest is missing"):
-        cli.command_evaluate(config, _Run("20200101T000000-evaluate"))
+        service_application_dataset_workflow.command_evaluate(config, _Run("20200101T000000-evaluate"))
 
 
 def test_evaluate_accepts_dataset_from_different_code_provenance(
@@ -725,7 +738,7 @@ def test_evaluate_accepts_dataset_from_different_code_provenance(
     manifest_path = config.paths.processed_dir / "dataset_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest["producer_provenance"]["git_commit"] = "b" * 40
-    cli._atomic_json(manifest, manifest_path)
+    service_application_artifacts._atomic_json(manifest, manifest_path)
     producer_path = (
         config.paths.runs_dir
         / manifest["producer_run_id"]
@@ -733,11 +746,11 @@ def test_evaluate_accepts_dataset_from_different_code_provenance(
     )
     producer = json.loads(producer_path.read_text(encoding="utf-8"))
     producer["git_commit"] = "b" * 40
-    cli._atomic_json(producer, producer_path)
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
+    service_application_artifacts._atomic_json(producer, producer_path)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
 
     run = _Run("20200101T000000-evaluate")
-    cli.command_evaluate(config, run)
+    service_application_dataset_workflow.command_evaluate(config, run)
     assert run.outputs
     assert run.payload["dataset_producer_provenance"]["git_commit"] == "b" * 40
 
@@ -752,10 +765,10 @@ def test_evaluate_accepts_missing_dataset_producer_run(tmp_path, monkeypatch):
         / "manifest.json"
     )
     producer_path.unlink()
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
 
     run = _Run("20200101T000000-evaluate")
-    cli.command_evaluate(config, run)
+    service_application_dataset_workflow.command_evaluate(config, run)
     assert run.outputs
 
 
@@ -770,9 +783,9 @@ def test_dataset_reuse_allows_non_dataset_model_config_changes(tmp_path):
     )
     producer = json.loads(producer_path.read_text(encoding="utf-8"))
     producer["config"]["models"]["ridge"]["alphas"] = [999.0]
-    cli._atomic_json(producer, producer_path)
+    service_application_artifacts._atomic_json(producer, producer_path)
 
-    loaded, _, _ = cli._load_verified_dataset(
+    loaded, _, _ = service_application_dataset_workflow._load_verified_dataset(
         config, dates, _Run("20200102T000000-consumer")
     )
 
@@ -788,11 +801,11 @@ def test_evaluate_accepts_dataset_without_producer_provenance(
     manifest_path = config.paths.processed_dir / "dataset_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest.pop("producer_provenance")
-    cli._atomic_json(manifest, manifest_path)
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
+    service_application_artifacts._atomic_json(manifest, manifest_path)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
 
     run = _Run("20200101T000000-evaluate")
-    cli.command_evaluate(config, run)
+    service_application_dataset_workflow.command_evaluate(config, run)
     assert run.outputs
     assert run.payload["dataset_producer_provenance"] is None
 
@@ -801,10 +814,10 @@ def test_evaluate_rejects_a_missing_pit_manifest(tmp_path, monkeypatch):
     _, dataset, _, benchmark = _inputs()
     config = _config(tmp_path)
     _write_verified_inputs(config, dataset, write_universe_manifest=False)
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
 
     with pytest.raises(FactorLabError, match="POINT-IN-TIME UNIVERSE REQUIRED"):
-        cli.command_evaluate(config, _Run("20200101T000000-evaluate"))
+        service_application_dataset_workflow.command_evaluate(config, _Run("20200101T000000-evaluate"))
 
 
 @pytest.mark.parametrize("schema_version", [1, 3])
@@ -824,15 +837,15 @@ def test_baostock_membership_cannot_be_approved_by_old_manifest_or_boolean(
         effective_membership_verified=claimed_verified,
         point_in_time_universe_verified=claimed_verified,
     )
-    cli._atomic_json(manifest, manifest_path)
+    service_application_artifacts._atomic_json(manifest, manifest_path)
     object.__setattr__(config.universe, "provider", "baostock")
     with pytest.raises(FactorLabError, match="EFFECTIVE MEMBERSHIP SEMANTICS UNVERIFIED"):
-        cli._load_verified_membership(config, dates)
+        service_application_market_inputs._load_verified_membership(config, dates)
 
     # Relabelling the config cannot turn vendor snapshots into a local import.
     object.__setattr__(config.universe, "provider", "local")
     with pytest.raises(FactorLabError, match="unsupported local universe manifest"):
-        cli._load_verified_membership(config, dates)
+        service_application_market_inputs._load_verified_membership(config, dates)
 
 
 @pytest.mark.parametrize(
@@ -855,10 +868,10 @@ def test_verified_membership_rejects_manifest_contract_mismatch(
     manifest_path = config.paths.universe_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest[field] = bad_value
-    cli._atomic_json(manifest, manifest_path)
+    service_application_artifacts._atomic_json(manifest, manifest_path)
 
     with pytest.raises(FactorLabError, match="POINT-IN-TIME UNIVERSE REQUIRED"):
-        cli._load_verified_membership(config, dates)
+        service_application_market_inputs._load_verified_membership(config, dates)
 
 
 @pytest.mark.parametrize(
@@ -886,10 +899,10 @@ def test_verified_local_membership_requires_import_source_provenance(
         }
     )
     manifest[field] = bad_value
-    cli._atomic_json(manifest, manifest_path)
+    service_application_artifacts._atomic_json(manifest, manifest_path)
 
     with pytest.raises(FactorLabError, match="POINT-IN-TIME UNIVERSE REQUIRED"):
-        cli._load_verified_membership(config, dates)
+        service_application_market_inputs._load_verified_membership(config, dates)
 
 
 @pytest.mark.parametrize(
@@ -937,12 +950,12 @@ def test_verified_local_membership_accepts_allowlisted_manifest_versions(
     )
     if schema_version == 2:
         manifest["daily_sha256"] = manifest["sha256"]
-        manifest["intervals_sha256"] = cli.dataframe_sha256(
-            cli.compress_membership_intervals(expected)
+        manifest["intervals_sha256"] = service_universe_csi500.dataframe_sha256(
+            service_universe_csi500.compress_membership_intervals(expected)
         )
-    cli._atomic_json(manifest, manifest_path)
+    service_application_artifacts._atomic_json(manifest, manifest_path)
 
-    actual = cli._load_verified_membership(config, dates)
+    actual = service_application_market_inputs._load_verified_membership(config, dates)
     pd.testing.assert_frame_equal(actual, expected)
 
 
@@ -977,9 +990,9 @@ def test_verified_local_membership_rejects_unknown_v2_contract(
             "input_layout": "inclusive-intervals",
             "membership_semantics": "entry_date <= trading_date <= exit_date",
             "daily_sha256": manifest["sha256"],
-            "intervals_sha256": cli.dataframe_sha256(
-                cli.compress_membership_intervals(
-                    cli.validate_daily_membership(
+            "intervals_sha256": service_universe_csi500.dataframe_sha256(
+                service_universe_csi500.compress_membership_intervals(
+                    service_universe_csi500.validate_daily_membership(
                         pd.read_parquet(
                             config.paths.universe_dir / "csi500_daily.parquet"
                         ),
@@ -991,10 +1004,10 @@ def test_verified_local_membership_rejects_unknown_v2_contract(
             **updates,
         }
     )
-    cli._atomic_json(manifest, manifest_path)
+    service_application_artifacts._atomic_json(manifest, manifest_path)
 
     with pytest.raises(FactorLabError, match=match):
-        cli._load_verified_membership(config, dates)
+        service_application_market_inputs._load_verified_membership(config, dates)
 
 
 def test_verified_local_membership_rejects_tampered_intervals(tmp_path):
@@ -1002,7 +1015,7 @@ def test_verified_local_membership_rejects_tampered_intervals(tmp_path):
     config = _config(tmp_path)
     object.__setattr__(config.universe, "provider", "local")
     _, membership, _ = _write_verified_inputs(config, dataset)
-    intervals = cli.compress_membership_intervals(membership)
+    intervals = service_universe_csi500.compress_membership_intervals(membership)
     manifest_path = config.paths.universe_dir / "manifest.json"
     manifest = _legacy_universe_manifest(
         json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -1017,17 +1030,17 @@ def test_verified_local_membership_rejects_tampered_intervals(tmp_path):
             "input_layout": "inclusive-intervals",
             "membership_semantics": "entry_date <= trading_date <= exit_date",
             "daily_sha256": manifest["sha256"],
-            "intervals_sha256": cli.dataframe_sha256(intervals),
+            "intervals_sha256": service_universe_csi500.dataframe_sha256(intervals),
         }
     )
-    cli._atomic_json(manifest, manifest_path)
+    service_application_artifacts._atomic_json(manifest, manifest_path)
     intervals.loc[0, "exit_date"] = intervals.loc[0, "entry_date"]
     intervals.to_parquet(
         config.paths.universe_dir / "csi500_intervals.parquet", index=False
     )
 
     with pytest.raises(FactorLabError, match="intervals content hash mismatch"):
-        cli._load_verified_membership(config, dates)
+        service_application_market_inputs._load_verified_membership(config, dates)
 
 
 def test_verified_legacy_local_membership_also_checks_intervals(tmp_path):
@@ -1048,14 +1061,14 @@ def test_verified_legacy_local_membership_also_checks_intervals(tmp_path):
             "source_file_sha256": "c" * 64,
         }
     )
-    cli._atomic_json(manifest, manifest_path)
+    service_application_artifacts._atomic_json(manifest, manifest_path)
     intervals_path = config.paths.universe_dir / "csi500_intervals.parquet"
     tampered = pd.read_parquet(intervals_path)
     tampered.loc[0, "exit_date"] = tampered.loc[0, "entry_date"]
     tampered.to_parquet(intervals_path, index=False)
 
     with pytest.raises(FactorLabError, match="intervals content hash mismatch"):
-        cli._load_verified_membership(config, dates)
+        service_application_market_inputs._load_verified_membership(config, dates)
 
 
 def test_walk_forward_pins_bar_generation_before_model_run(tmp_path, monkeypatch):
@@ -1064,24 +1077,24 @@ def test_walk_forward_pins_bar_generation_before_model_run(tmp_path, monkeypatch
     _, membership, _ = _write_verified_inputs(
         config, dataset, bars=bars, benchmark=benchmark
     )
-    pinned_benchmark, pinned_bars, _, pinned_version = cli._load_bar_inputs(
+    pinned_benchmark, pinned_bars, _, pinned_version = service_application_market_inputs._load_bar_inputs(
         config, membership
     )
-    real_run = cli.WalkForwardRunner.run
+    real_run = service_validation.WalkForwardRunner.run
     observed = {}
 
     def update_prices_after_model_run(runner, *args, **kwargs):
         result = real_run(runner, *args, **kwargs)
         observed["predictions"] = result.predictions
         symbol = pinned_bars["symbol"].iloc[0]
-        cache = cli._stock_cache(config)
+        cache = service_application_market_inputs._stock_cache(config)
         corrected = cache.load(symbol).copy()
         for column in (
             "open", "high", "low", "close", "raw_open", "raw_high", "raw_low",
             "raw_close", "adj_open", "adj_high", "adj_low", "adj_close",
         ):
             corrected[column] *= 1.5
-        provider = cli._provider(config)
+        provider = service_application_market_inputs._provider(config)
         cache.update(
             symbol, corrected, corrected["date"].min(), corrected["date"].max(),
             source=provider.__class__.__name__,
@@ -1089,23 +1102,23 @@ def test_walk_forward_pins_bar_generation_before_model_run(tmp_path, monkeypatch
         )
         return result
 
-    monkeypatch.setattr(cli.WalkForwardRunner, "run", update_prices_after_model_run)
+    monkeypatch.setattr(service_validation.WalkForwardRunner, "run", update_prices_after_model_run)
     run = _Run("20200101T000000-pinned-factor-score")
-    cli.command_walk_forward(config, run, "factor_score")
+    service_application_model_training.command_walk_forward(config, run, "factor_score")
 
-    original_prices, _ = cli._backtest_window(
+    original_prices, _ = service_application_model_training._backtest_window(
         observed["predictions"], pinned_bars, pinned_benchmark
     )
-    current_benchmark, current_bars, _, current_version = cli._load_bar_inputs(
+    current_benchmark, current_bars, _, current_version = service_application_market_inputs._load_bar_inputs(
         config, membership
     )
-    corrected_prices, _ = cli._backtest_window(
+    corrected_prices, _ = service_application_model_training._backtest_window(
         observed["predictions"], current_bars, current_benchmark
     )
     assert current_version != pinned_version
-    assert cli.dataframe_sha256(corrected_prices) != cli.dataframe_sha256(original_prices)
+    assert service_universe_csi500.dataframe_sha256(corrected_prices) != service_universe_csi500.dataframe_sha256(original_prices)
     assert run.payload["bar_data_version"] == pinned_version
-    assert run.payload["backtest_stock_bars_sha256"] == cli.dataframe_sha256(original_prices)
+    assert run.payload["backtest_stock_bars_sha256"] == service_universe_csi500.dataframe_sha256(original_prices)
 
 
 def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, monkeypatch):
@@ -1115,15 +1128,15 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
         config,
         dataset,
     )
-    monkeypatch.setattr(cli, "_load_benchmark_with_warmup", lambda current: benchmark)
-    monkeypatch.setattr(cli, "_load_stock_bars", lambda current, symbols: bars)
+    monkeypatch.setattr(service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: benchmark)
+    monkeypatch.setattr(service_application_market_inputs, '_load_stock_bars', lambda current, symbols: bars)
     monkeypatch.setattr(
-        cli,
-        "_load_verified_membership",
+        service_application_market_inputs,
+        '_load_verified_membership',
         lambda current, calendar: membership,
     )
     observed_minimum_cross_sections = []
-    real_run_fast_backtest = cli.run_fast_backtest
+    real_run_fast_backtest = service_backtest.run_fast_backtest
 
     def recording_run_fast_backtest(*args, **kwargs):
         observed_minimum_cross_sections.append(
@@ -1131,7 +1144,7 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
         )
         return real_run_fast_backtest(*args, **kwargs)
 
-    monkeypatch.setattr(cli, "run_fast_backtest", recording_run_fast_backtest)
+    monkeypatch.setattr(service_backtest, 'run_fast_backtest', recording_run_fast_backtest)
 
     factor_run = _Run("20200101T000000-factor-score")
     ridge_run = _Run("20200102T000000-ridge")
@@ -1144,7 +1157,7 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
         "xgboost": xgboost_run,
     }
     for model_name, model_run in runs.items():
-        cli.command_walk_forward(config, model_run, model_name)
+        service_application_model_training.command_walk_forward(config, model_run, model_name)
     assert observed_minimum_cross_sections == [
         config.evaluation.min_cross_section
     ] * 4
@@ -1178,10 +1191,10 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
         assert run.payload["prediction_metrics"]["rank_ic_valid_dates"] > 0
         assert run.payload["portfolio_metrics"]["number_of_trades"] > 0
         assert run.payload["execution_portfolio_metrics"]["number_of_trades"] > 0
-        assert run.payload["predictions_sha256"] == cli._file_sha256(
+        assert run.payload["predictions_sha256"] == service_dataset_identity.file_hash(
             output / "predictions.parquet"
         )
-        cli._atomic_json(
+        service_application_artifacts._atomic_json(
             {
                 "status": "success",
                 "run_id": run.run_id,
@@ -1233,7 +1246,7 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
         )
 
     comparison_run = _Run("20200105T000000-compare")
-    cli.command_compare_models(config, comparison_run)
+    service_application_model_comparison.command_compare_models(config, comparison_run)
     comparison_dir = config.paths.report_dir / comparison_run.run_id
     comparison = pd.read_csv(comparison_dir / "model_comparison.csv")
     assert comparison["model_name"].tolist() == [
@@ -1306,7 +1319,7 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
         ridge_run.payload["bar_data_provenance"]
     )
     assert comparison_run.payload["comparison_artifact_sha256"] == (
-        cli._artifact_sha256(comparison_dir)
+        service_application_artifacts._artifact_sha256(comparison_dir)
     )
     assert not (config.paths.report_dir / "model_comparison.csv").exists()
 
@@ -1324,74 +1337,74 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
         altered_calendar.to_csv(ridge_output / "evaluation_calendar.csv", index=False)
         altered_calendar.to_parquet(ridge_output / "evaluation_calendar.parquet", index=False)
         altered_manifest = dict(ridge_manifest,
-            inference_calendar_sha256=cli.diagnostic_frame_sha256(altered_calendar),
-            model_artifact_sha256=cli._artifact_sha256(ridge_output),
+            inference_calendar_sha256=service_validation_walk_forward.diagnostic_frame_sha256(altered_calendar),
+            model_artifact_sha256=service_application_artifacts._artifact_sha256(ridge_output),
         )
-        cli._atomic_json(altered_manifest, ridge_manifest_path)
+        service_application_artifacts._atomic_json(altered_manifest, ridge_manifest_path)
         with pytest.raises(FactorLabError, match="different inference benchmark calendars"):
-            cli.command_compare_models(config, _Run("inference-calendar-mismatch"))
+            service_application_model_comparison.command_compare_models(config, _Run("inference-calendar-mismatch"))
         assert not (config.paths.report_dir / "inference-calendar-mismatch").exists()
         for filename in calendar_files:
             (ridge_output / filename).unlink()
         legacy_calendar_manifest = dict(ridge_manifest)
         legacy_calendar_manifest.pop("inference_input_version")
         legacy_calendar_manifest.pop("inference_calendar_sha256")
-        legacy_calendar_manifest["model_artifact_sha256"] = cli._artifact_sha256(ridge_output)
-        cli._atomic_json(legacy_calendar_manifest, ridge_manifest_path)
+        legacy_calendar_manifest["model_artifact_sha256"] = service_application_artifacts._artifact_sha256(ridge_output)
+        service_application_artifacts._atomic_json(legacy_calendar_manifest, ridge_manifest_path)
         with pytest.raises(FactorLabError, match="verified benchmark calendars; rebuild"):
-            cli.command_compare_models(config, _Run("missing-inference-calendar"))
+            service_application_model_comparison.command_compare_models(config, _Run("missing-inference-calendar"))
         assert not (config.paths.report_dir / "missing-inference-calendar").exists()
     finally:
         for filename, content in calendar_files.items():
             (ridge_output / filename).write_bytes(content)
-        cli._atomic_json(ridge_manifest, ridge_manifest_path)
+        service_application_artifacts._atomic_json(ridge_manifest, ridge_manifest_path)
     # Explicit old reports are still readable, but cannot be compared as if
     # all four models had complete Train/Validation evidence.
     factor_manifest_path = config.paths.runs_dir / factor_run.run_id / "manifest.json"
     complete_factor_manifest = json.loads(factor_manifest_path.read_text(encoding="utf-8"))
     factor_output = config.paths.model_results_dir / "factor_score" / factor_run.run_id
-    stage_bytes = {name: (factor_output / name).read_bytes() for name in cli._STAGE_ARTIFACTS}
+    stage_bytes = {name: (factor_output / name).read_bytes() for name in service_application_artifacts._STAGE_ARTIFACTS}
     legacy_factor_manifest = dict(complete_factor_manifest)
     legacy_factor_manifest.pop("stage_diagnostics_version")
     legacy_factor_manifest.pop("stage_diagnostic_provenance")
     try:
         for name in stage_bytes:
             (factor_output / name).unlink()
-        legacy_factor_manifest["model_artifact_sha256"] = cli._artifact_sha256(factor_output)
-        cli._atomic_json(legacy_factor_manifest, factor_manifest_path)
+        legacy_factor_manifest["model_artifact_sha256"] = service_application_artifacts._artifact_sha256(factor_output)
+        service_application_artifacts._atomic_json(legacy_factor_manifest, factor_manifest_path)
         with pytest.raises(FactorLabError, match="Cannot mix legacy reports"):
-            cli.command_compare_models(config, _Run("mixed-stage-evidence"))
+            service_application_model_comparison.command_compare_models(config, _Run("mixed-stage-evidence"))
         assert not (config.paths.report_dir / "mixed-stage-evidence").exists()
     finally:
         for name, content in stage_bytes.items():
             (factor_output / name).write_bytes(content)
-        cli._atomic_json(complete_factor_manifest, factor_manifest_path)
+        service_application_artifacts._atomic_json(complete_factor_manifest, factor_manifest_path)
     mismatched_raw_bars = json.loads(json.dumps(ridge_manifest))
     symbol = sorted(mismatched_raw_bars["bar_data_provenance"]["stocks"])[0]
     mismatched_raw_bars["bar_data_provenance"]["stocks"][symbol]["content_sha256"] = "f" * 64
-    mismatched_raw_bars["bar_data_version"] = cli.bar_data_version(
+    mismatched_raw_bars["bar_data_version"] = service_data_provenance.bar_data_version(
         mismatched_raw_bars["bar_data_provenance"]
     )
-    cli._atomic_json(mismatched_raw_bars, ridge_manifest_path)
+    service_application_artifacts._atomic_json(mismatched_raw_bars, ridge_manifest_path)
     with pytest.raises(FactorLabError, match="different or unknown raw bar-data versions"):
-        cli.command_compare_models(config, _Run("raw-bar-input-mismatch"))
-    cli._atomic_json(ridge_manifest, ridge_manifest_path)
+        service_application_model_comparison.command_compare_models(config, _Run("raw-bar-input-mismatch"))
+    service_application_artifacts._atomic_json(ridge_manifest, ridge_manifest_path)
 
     mismatched_prices = dict(
         ridge_manifest, backtest_stock_bars_sha256="f" * 64
     )
-    cli._atomic_json(mismatched_prices, ridge_manifest_path)
+    service_application_artifacts._atomic_json(mismatched_prices, ridge_manifest_path)
     with pytest.raises(FactorLabError, match="backtest stock-bar inputs"):
-        cli.command_compare_models(config, _Run("backtest-input-mismatch"))
-    cli._atomic_json(ridge_manifest, ridge_manifest_path)
+        service_application_model_comparison.command_compare_models(config, _Run("backtest-input-mismatch"))
+    service_application_artifacts._atomic_json(ridge_manifest, ridge_manifest_path)
 
     mismatched_security = dict(
         ridge_manifest, security_data_manifest_sha256="f" * 64
     )
-    cli._atomic_json(mismatched_security, ridge_manifest_path)
+    service_application_artifacts._atomic_json(mismatched_security, ridge_manifest_path)
     with pytest.raises(FactorLabError, match="security-data identity"):
-        cli.command_compare_models(config, _Run("security-input-mismatch"))
-    cli._atomic_json(ridge_manifest, ridge_manifest_path)
+        service_application_model_comparison.command_compare_models(config, _Run("security-input-mismatch"))
+    service_application_artifacts._atomic_json(ridge_manifest, ridge_manifest_path)
 
     factor_manifest_path = config.paths.runs_dir / factor_run.run_id / "manifest.json"
     factor_manifest = json.loads(factor_manifest_path.read_text(encoding="utf-8"))
@@ -1399,11 +1412,11 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
         (factor_manifest_path, factor_manifest),
         (ridge_manifest_path, ridge_manifest),
     ):
-        cli._atomic_json(dict(payload, dataset_sha256="unknown"), path)
+        service_application_artifacts._atomic_json(dict(payload, dataset_sha256="unknown"), path)
     with pytest.raises(FactorLabError, match="unknown dataset versions"):
-        cli.command_compare_models(config, _Run("unknown-dataset-version"))
-    cli._atomic_json(factor_manifest, factor_manifest_path)
-    cli._atomic_json(ridge_manifest, ridge_manifest_path)
+        service_application_model_comparison.command_compare_models(config, _Run("unknown-dataset-version"))
+    service_application_artifacts._atomic_json(factor_manifest, factor_manifest_path)
+    service_application_artifacts._atomic_json(ridge_manifest, ridge_manifest_path)
 
     ridge_output = config.paths.model_results_dir / "ridge" / ridge_run.run_id
     for artifact_name in ("prediction_summary.csv", "portfolio_metrics.csv"):
@@ -1411,22 +1424,22 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
         original_artifact_bytes = artifact_path.read_bytes()
         artifact_path.write_bytes(original_artifact_bytes + b"\ntampered")
         with pytest.raises(FactorLabError, match="artifact SHA-256 mismatch"):
-            cli.command_compare_models(
+            service_application_model_comparison.command_compare_models(
                 config, _Run("%s-hash-mismatch" % artifact_name)
             )
         artifact_path.write_bytes(original_artifact_bytes)
 
     mismatched_provenance = dict(ridge_manifest, git_commit="b" * 40)
-    cli._atomic_json(mismatched_provenance, ridge_manifest_path)
+    service_application_artifacts._atomic_json(mismatched_provenance, ridge_manifest_path)
     with pytest.raises(FactorLabError, match="git_commit"):
-        cli.command_compare_models(config, _Run("provenance-mismatch"))
+        service_application_model_comparison.command_compare_models(config, _Run("provenance-mismatch"))
 
     missing_provenance = dict(ridge_manifest)
     missing_provenance.pop("package_versions")
-    cli._atomic_json(missing_provenance, ridge_manifest_path)
+    service_application_artifacts._atomic_json(missing_provenance, ridge_manifest_path)
     with pytest.raises(FactorLabError, match="missing or unknown provenance"):
-        cli.command_compare_models(config, _Run("missing-provenance"))
-    cli._atomic_json(ridge_manifest, ridge_manifest_path)
+        service_application_model_comparison.command_compare_models(config, _Run("missing-provenance"))
+    service_application_artifacts._atomic_json(ridge_manifest, ridge_manifest_path)
 
     ridge_prediction_path = (
         config.paths.model_results_dir
@@ -1437,34 +1450,34 @@ def test_walk_forward_and_compare_commands_are_offline_and_complete(tmp_path, mo
     original_prediction_bytes = ridge_prediction_path.read_bytes()
     ridge_prediction_path.write_bytes(original_prediction_bytes + b"tampered")
     with pytest.raises(FactorLabError, match="SHA-256 mismatch"):
-        cli.command_compare_models(config, _Run("prediction-hash-mismatch"))
+        service_application_model_comparison.command_compare_models(config, _Run("prediction-hash-mismatch"))
     ridge_prediction_path.write_bytes(original_prediction_bytes)
 
     mismatched_target = pd.read_parquet(ridge_prediction_path)
     mismatched_target.loc[mismatched_target.index[0], "EXCESS_RET5"] += 0.01
     mismatched_target.to_parquet(ridge_prediction_path, index=False)
-    ridge_manifest["predictions_sha256"] = cli._file_sha256(ridge_prediction_path)
+    ridge_manifest["predictions_sha256"] = service_dataset_identity.file_hash(ridge_prediction_path)
     ridge_manifest["model_artifact_sha256"]["predictions.parquet"] = (
         ridge_manifest["predictions_sha256"]
     )
-    cli._atomic_json(ridge_manifest, ridge_manifest_path)
+    service_application_artifacts._atomic_json(ridge_manifest, ridge_manifest_path)
     with pytest.raises(FactorLabError, match="identical out-of-sample"):
-        cli.command_compare_models(config, _Run("oos-target-mismatch"))
+        service_application_model_comparison.command_compare_models(config, _Run("oos-target-mismatch"))
 
     ridge_prediction_path.write_bytes(original_prediction_bytes)
-    ridge_manifest["predictions_sha256"] = cli._file_sha256(ridge_prediction_path)
+    ridge_manifest["predictions_sha256"] = service_dataset_identity.file_hash(ridge_prediction_path)
     ridge_manifest["model_artifact_sha256"]["predictions.parquet"] = (
         ridge_manifest["predictions_sha256"]
     )
-    cli._atomic_json(ridge_manifest, ridge_manifest_path)
+    service_application_artifacts._atomic_json(ridge_manifest, ridge_manifest_path)
 
     mismatched_keys = pd.read_parquet(ridge_prediction_path)
     mismatched_keys.loc[mismatched_keys.index[0], "fold"] += 1000
     mismatched_keys.to_parquet(ridge_prediction_path, index=False)
-    ridge_manifest["predictions_sha256"] = cli._file_sha256(ridge_prediction_path)
+    ridge_manifest["predictions_sha256"] = service_dataset_identity.file_hash(ridge_prediction_path)
     ridge_manifest["model_artifact_sha256"]["predictions.parquet"] = (
         ridge_manifest["predictions_sha256"]
     )
-    cli._atomic_json(ridge_manifest, ridge_manifest_path)
+    service_application_artifacts._atomic_json(ridge_manifest, ridge_manifest_path)
     with pytest.raises(FactorLabError, match="identical out-of-sample"):
-        cli.command_compare_models(config, _Run("oos-key-mismatch"))
+        service_application_model_comparison.command_compare_models(config, _Run("oos-key-mismatch"))

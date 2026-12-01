@@ -284,15 +284,21 @@ class CapitalManagement:
             attributed = exact_sum(s.wallet for s in risk.strategies)
             pool_cash = exact_sum((wallet, attributed.copy_negate()))
             complete = pool_cash >= ZERO
+        from .equity_financing import EconomicCharges
+
+        charges = EconomicCharges(store)
+        liabilities = {owner: -exact_sum(charge.amount for charge in charges.adjustments(
+            account_id, owner, currency=risk.currency, through=account.observed_at)) for owner in owners}
         pending = self.pending_commitments(account_id) if self.pending_commitments is not None else {}
-        reservations = {s.capital.strategy_id: s.capital.reserved
+        reservations = {s.capital.strategy_id: s.capital.reserved + liabilities[s.capital.strategy_id]
                         + (pending.get(s.capital.strategy_id) or ZERO) * (1 + fee_rate)
                         for s in risk.strategies}
         if complete:
             obligations = []
             for strategy in risk.strategies:
-                local = strategy.capital.reserved + (strategy.occupied if derivatives else ZERO)
-                unprepared = reservations[strategy.capital.strategy_id] - strategy.capital.reserved
+                liability = liabilities[strategy.capital.strategy_id]
+                local = strategy.capital.reserved + liability + (strategy.occupied if derivatives else ZERO)
+                unprepared = reservations[strategy.capital.strategy_id] - strategy.capital.reserved - liability
                 # An oversized unprepared receipt can only tie up its own sleeve's cash.
                 obligations.append(local + min(unprepared, max(ZERO, strategy.wallet - local)))
             wallet_room = max(ZERO, min(wallet - exact_sum(obligations), risk.available,
@@ -308,20 +314,29 @@ class CapitalManagement:
                 holdings = store.holdings(account_id, owner)
                 gross = exact_sum(abs(q) * marks[symbol] for symbol, q in holdings.items() if q)
                 exit_fee = gross * fee_rate
-                collateral = s.occupied if derivatives else ZERO
+                policy = store.capital_policy.equity_margin_policy(account_id, owner)
+                equity_margin = policy is not None and policy.initial_margin_basis == 'broker_equity'
+                collateral = s.occupied if derivatives or equity_margin else ZERO
                 losses = min(ZERO, s.nav - s.wallet) if derivatives else ZERO
                 free = s.wallet + losses - collateral - reserved - exit_fee
+                if equity_margin:
+                    proceeds = store.restricted_short_proceeds(account_id, owner)
+                    physical_nav = s.wallet + exact_sum(q * marks[symbol] for symbol, q in holdings.items() if q)
+                    free = min(physical_nav - collateral, s.wallet - proceeds) - reserved - exit_fee
                 # The existing policy funds gross exposure at full notional.
                 # Keep that headroom in addition to protecting wallet collateral.
-                budget_room = s.capital.capital - gross - reserved / (1 + fee_rate)
+                budget_room = s.capital.capital - (s.occupied if equity_margin else gross) - reserved / (1 + fee_rate)
                 withdrawal = min(free, wallet_room, budget_room)
                 if derivatives:
                     withdrawal = min(withdrawal, s.capital.cash - reserved + min(ZERO, s.funding))
                 withdrawable = ZERO if owner in pending and pending[owner] is None else max(ZERO, withdrawal)
                 unavailable = max(ZERO, s.wallet - withdrawable)
+            nav = (s.nav if derivatives else s.wallet + exact_sum(
+                quantity * marks[symbol] for symbol, quantity in store.holdings(account_id, owner).items()
+                if quantity)) if s.nav is not None else None
             strategies.append(StrategyCapital(owner, bindings[owner], s.capital.allocation_id,
                 base['capital'], s.capital.capital, cash_in, cash_out, s.wallet, reserved,
-                s.occupied, exit_fee, withdrawable, unavailable, s.nav, s.realized_pnl,
+                s.occupied, exit_fee, withdrawable, unavailable, nav - liabilities[owner] if nav is not None else None, s.realized_pnl,
                 s.unrealized_pnl, s.fees, s.funding, s.corporate_cash_flow, retired, owner in pending))
         unallocated = risk.budget - risk.allocated
         allocatable = (max(ZERO, min(unallocated, pool_cash, wallet_room, equity - risk.allocated))
@@ -475,6 +490,8 @@ class CapitalManagement:
             if donor.pending_decisions:
                 raise ValueError('capital release requires prepared or rejected strategy decisions')
             self._require_flat(account_id, source)
+            if donor.reserved:
+                raise ValueError('capital release requires settled economic obligations and reservations')
             if donor.cash < ZERO:
                 raise ValueError('strategy cash deficit must be funded before retirement')
             applied = donor.cash
@@ -514,8 +531,25 @@ class CapitalManagement:
         plan = self.store.plan(identity)
         orders = [child['record'].snapshot for child in self.store.orders(identity)]
         if (plan is None or (plan['request']['account'], plan['request']['strategy']) != (account_id, source)
-                or not orders or any(order.intent.side != Side.SELL for order in orders)):
-            raise ValueError('reduction plan must sell inventory owned by the source strategy')
+                or not orders):
+            raise ValueError('reduction plan must reduce inventory owned by the source strategy')
+        inventory = plan.get('reduction_inventory')
+        if inventory is None:
+            # Older quantity-delta plans retain their original inventory algebraically.
+            deltas = plan['request'].get('quantity_deltas')
+            if deltas is None:
+                raise ValueError('reduction plan lacks original inventory provenance')
+            inventory = {symbol: target - deltas.get(symbol, ZERO)
+                         for symbol, target in plan['targets'].items()}
+        quantities = {}
+        for order in orders:
+            symbol = order.intent.instrument_id
+            held = inventory.get(symbol, ZERO)
+            if not held or order.intent.side != (Side.SELL if held > ZERO else Side.BUY):
+                raise ValueError('reduction plan must reduce original source inventory')
+            quantities[symbol] = quantities.get(symbol, ZERO) + order.intent.quantity
+            if quantities[symbol] > abs(held):
+                raise ValueError('reduction plan cannot cross zero or increase exposure')
         if not any(order.cumulative_filled_quantity > ZERO for order in orders):
             raise ValueError('reduction plan has no confirmed fills')
 

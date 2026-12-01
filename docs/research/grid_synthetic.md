@@ -92,3 +92,19 @@ ATR updates after matching; extrema are not executable touches. The evidence is
 SOFTWARE_ONLY and SYNTHETIC: NO LIVE MONEY, PIT_UNVERIFIED, HFQ_UNVERIFIED, and
 FORMAL_ADMISSION_BLOCKED. It is a replayable mechanics experiment, not financial
 validation or trading authorization.
+
+
+## Shared CPU/CUDA Grid kernel
+
+The batch research kernel and Paper oracle are independent economic implementations. CPU/CUDA share per-path transition source; frozen rounded price matrices, not regenerated RNG paths, feed Paper audits. Funding income is `-base_quantity * settlement_mark * signed_rate`, rounded per settlement to 1e-8 USDT ties-to-even. Events in `(previous_close,current_close]` settle pre-fill inventory before current observation/matching. Expected settlement timestamps distinguish missing events from observed zero rates. Pre-anchor events are signal history; an event exactly at the endowed anchor is unsupported because pre-endowment holdings are undefined.
+
+Profiles are ordinary arithmetic/geometric, observed-OHLC ATR, hourly C volatility adaptation with frozen reference/warmup, and hourly B settled-funding rules. ATR is a rolling simple mean of true range, not Wilder smoothing; OHLC supplies statistics, not intrabar fills. C uses sample log-return standard deviation, extreme-volatility buy gating and one-level flat-only rebuild. Rebuild cancellation retains reservations until confirmation; inventory, average entry and wallet remain continuous. ATR close processing follows matching and existing confirmations; its new cancellation requests remain pending until the next observation.
+
+The oracle's continuous-capacity mode removes operational lifetime proposal/journal budgets only. Capital, inventory, reservations, admission, controller submission rates and native 128-slot active capacity remain. USD-M full entry-notional collateral is not exchange liquidation. Trading gross excludes funding; execution-price slippage is not deducted twice. Budget sizing, expiry reseeding, minute execution, >4096 increments, exchange liquidation, ATR+C, B+C and multilevel C were outside this kernel's recorded support. Performance/financial conclusions remain conditional on that support, not general exchange execution claims.
+
+Reproduce using `tools/research/profile_grid_batch.py` and `tools/research/run_grid_batch.py` with `configs/mc05_grid_tail.json`. MC-GRID-GPU-02's CPU/Paper and explicit RTX2070 CUDA evidence covers static, ATR, B and C pilots through one million 168h paths; original receipts distinguish tests and selected event audits from whole-population financial proof. See [financial evidence](monte-carlo-financial-evidence.md).
+
+
+## Source and recovery
+
+Source snapshot `433cd82`; original repository paths: `docs/research/grid_synthetic.md`, `docs/research/mc-grid-gpu-01.md`, `docs/research/mc-grid-gpu-02.md`. Original study statuses describe their frozen evidence, not blanket restrictions on later studies. Recover original Markdown and locate original study payloads through [history recovery](../validation/history/README.md) and [INDEX.csv](../validation/history/P13-04-INDEX.csv), filtering by original path; Git originals remain available with `git show 433cd82:<original-path>`. New study outputs belong under `results/`.

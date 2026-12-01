@@ -277,3 +277,13 @@ checkpoints below 12,000 serialized characters, and cash/inventory/NAV/turnover
 against authoritative incremental fills. Existing G01 boundedness and recovery
 counterexamples remain in the regression suite. The non-Grid tests cover default
 execution, latest-state policy inputs, replay idempotency and posting rollback.
+
+
+## Economic evidence
+
+The execution seam establishes authoritative event/account semantics, not economic advantage. [Funding and execution evidence](grid-funding-execution-evidence.md) distinguishes historical overlay from feedback-aware replay and incomplete from full F11/F08 lifecycles.
+
+
+## Source and recovery
+
+Source snapshot `433cd82`; original repository paths: `docs/research/grid_execution_seam.md`. Original study statuses describe their frozen evidence, not blanket restrictions on later studies. Recover original Markdown and locate original study payloads through [history recovery](../validation/history/README.md) and [INDEX.csv](../validation/history/P13-04-INDEX.csv), filtering by original path; Git originals remain available with `git show 433cd82:<original-path>`. New study outputs belong under `results/`.

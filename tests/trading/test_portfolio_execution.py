@@ -5,11 +5,12 @@ from decimal import Decimal as D
 import pytest
 
 from factorlab.trading.contracts import (
-    AccountSnapshot, AssetBalance, Market, OrderEvent, OrderSnapshot, OrderStatus as S,
-    Position, Side,
+    AccountSnapshot, AssetBalance, Market, OrderEvent, OrderIntent, OrderSnapshot, OrderStatus as S,
+    OrderType, Position, Side,
 )
 from factorlab.trading.portfolio_execution import (
     ExecutionQuote, InstrumentRules, OrderAbsent, PortfolioExecutor, PortfolioStore,
+    SubmissionNotAttempted,
 )
 
 NOW = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
@@ -102,6 +103,69 @@ def run(executor, identity, prices=None, rules=None, **kwargs):
     quotes = {s: ExecutionQuote(s, p, p, NOW, NOW, '2026-11-24', 'test') for s, p in prices.items()}
     return executor.run_once(identity, equity=D(100), quotes=quotes,
         rules=rules or {s: InstrumentRules(D('.001'), D(1)) for s in SYMBOLS}, now=NOW, **kwargs)
+
+
+@pytest.mark.parametrize('writer_backed', [False, True])
+@pytest.mark.parametrize('attempted,status', [(False, S.NEW), (True, S.SUBMITTED), (True, S.CANCELED)])
+@pytest.mark.parametrize('outcome', ['not_attempted', 'absent', 'timeout', 'connection', 'filled'])
+def test_original_order_recovery_outcomes_preserve_reservations(setup, writer_backed, attempted, status, outcome):
+    from factorlab.trading.portfolio_order_events import reduce_order_observation
+
+    broker, store, executor = setup
+    intent = OrderIntent(Market.BINANCE_EQUITY, 'AAPL', Side.BUY, OrderType.LIMIT,
+                         D(1), D(10), 'original')
+    identity = executor.create(account_id='paper', strategy_id='test', strategy_version='1',
+        trading_session='day', weights={}, owned_symbols=['AAPL'], now=NOW,
+        direct_orders=[(intent, D(10))])
+    order = store.portfolio_order('original', plan_id=identity)
+    order['attempted'], order['uncertain'] = attempted, True
+    order['record'] = replace(order['record'], confirmed_status=status,
+                              snapshot=replace(order['record'].snapshot, status=status))
+    with store.transaction():
+        store.save_order(order)
+    queries, admissions = [], []
+
+    def query(client_id):
+        queries.append(client_id)
+        failure = dict(not_attempted=SubmissionNotAttempted, absent=OrderAbsent,
+                       timeout=TimeoutError, connection=ConnectionError).get(outcome)
+        if failure is not None:
+            raise failure(client_id)
+        return OrderEvent(client_id, 'venue-original', S.FILLED, D(1), D(10),
+                          NOW, 'official recovery', 'original-fill')
+
+    class Writer:
+        def resume(self):
+            pass
+
+        def submit(self, event, *, committed_at):
+            admissions.append(event)
+            with store.transaction():
+                reduce_order_observation(store.db, event)
+
+    def recover():
+        if writer_backed:
+            executor.reconcile_order(identity, 'original', event_writer=Writer(), query_order=query)
+        else:
+            with store.transaction():
+                plan = store.plan(identity)
+                executor._recover(plan, query)
+                store.save_plan(plan)
+
+    recover()
+    saved = store.portfolio_order('original')
+    assert saved['attempted'] is (False if outcome == 'not_attempted' else True if outcome == 'filled' else attempted)
+    assert saved['uncertain'] is (attempted if outcome == 'absent' else outcome in {'timeout', 'connection'})
+    reasons = store.plan(identity)['reasons']
+    assert (reasons.get('AAPL') == 'ORDER_ABSENCE_AFTER_SUBMIT') is (attempted and outcome == 'absent')
+    assert store.holdings('paper', 'test')['AAPL'] == (D(1) if outcome == 'filled' else D(0))
+    assert saved['reservation_price'] == D(10)
+    assert queries == ['original']
+    recover()
+    assert len(queries) == (1 if outcome == 'filled' else 2)
+    assert len(admissions) <= 1
+    assert broker.posts == []
+    assert store.db.execute('SELECT count(*) FROM portfolio_confirmations').fetchone()[0] == (outcome == 'filled')
 
 
 def test_corporate_split_is_atomic_replayable_and_idempotent_after_store_reopen(setup, tmp_path):
@@ -701,6 +765,50 @@ def test_rejection_records_residual_without_reallocation(setup):
     result = run(executor, identity)
     assert set(result.reasons.values()) == {'ORDER_REJECTED_RESIDUAL'}
     assert len(broker.posts) == 2 and broker.cash == 100
+
+    from factorlab.research.execution_rejections import plan_rejections, summarize_rejections
+    evidence = plan_rejections(store, identity)
+    assert len(evidence) == 2
+    assert {row['source'] for row in evidence} == {'test broker'}
+    assert {row['current_status'] for row in evidence} == {'REJECTED'}
+    assert {row['symbol'] for row in evidence} == {'AAPL', 'QQQ'}
+    summary = summarize_rejections(evidence + evidence,
+                                  {row['child_id']: D(10) for row in evidence})
+    assert summary['test broker']['child_count'] == 2
+    assert summary['test broker']['unfilled_mid_notional'] == sum(
+        (intent.quantity * D(10) for intent in broker.posts), D(0))
+    assert len(store.confirmations(identity)) == 2
+    from factorlab.research.execution_rejections import recover_rejections
+    database = store.db.execute('PRAGMA database_list').fetchone()[2]
+    assert recover_rejections(database, 'paper') == evidence
+    assert recover_rejections(database, 'other-account') == ()
+    other = create(executor, {'BA': D('.1')}, rebalance_id='another-signal')
+    assert store.confirmations(other) == ()
+
+
+def test_partial_cancellation_is_not_rejection_after_restart(setup):
+    from factorlab.research.execution_rejections import plan_rejections, rejection_receipt
+
+    broker, store, executor = setup
+    broker.mode = 'partial'
+    identity = create(executor, {'AAPL': D('.5')})
+    run(executor, identity)
+    intent = broker.posts[0]
+    broker.confirm(intent.client_order_id, intent.quantity / 2, S.CANCELED)
+    run(executor, identity)
+    run(executor, identity)
+    evidence = plan_rejections(store, identity)
+    assert evidence == ()
+    database = store.db.execute('PRAGMA database_list').fetchone()[2]
+    reopened = PortfolioStore(database)
+    try:
+        assert plan_rejections(reopened, identity) == evidence
+        receipt = rejection_receipt(reopened, identity, {'AAPL': 'ORDER_REJECTED_RESIDUAL'})
+        assert receipt['rejection_sources'] == {}
+        assert receipt['residual_reasons'] == {'AAPL': 'ORDER_REJECTED_RESIDUAL'}
+        assert receipt['rejection_events'] == evidence
+    finally:
+        reopened.close()
 
 
 def test_stale_and_cross_symbol_quotes(setup):

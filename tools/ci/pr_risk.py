@@ -88,7 +88,9 @@ def tree(repository, revision):
 
 def contents(repository, entries):
     """Read tracked text blobs in one Git process, never following symlinks."""
-    selected = {p: e for p, e in entries.items() if e[0] in ('100644', '100755') and
+    selected = {p: e for p, e in entries.items()
+                if (not p.startswith('docs/') or p.endswith('.py')) and
+                e[0] in ('100644', '100755') and
                 (PurePosixPath(p).suffix in {'.py', '.toml', '.yaml', '.yml', '.json', '.ini', '.cfg',
                                             '.sh', '.bash', '.ps1', '.bat', '.cmd', '.js', '.ts'}
                  or PurePosixPath(p).name in ('MANIFEST.in', 'Makefile', 'Dockerfile'))}
@@ -105,13 +107,19 @@ def contents(repository, entries):
     return result
 
 
-def output_path_literals(parsed):
+def output_path_literals(parsed, nodes=None):
     """Exclude only paths proven to be receivers of pathlib write-only operations."""
+    if nodes is None:
+        nodes = list(ast.walk(parsed))
+    references = {}
+    for node in nodes:
+        if isinstance(node, ast.Name):
+            references.setdefault(node.id, []).append(node)
     constructors = {alias.asname or alias.name for node in parsed.body
                     if isinstance(node, ast.ImportFrom) and node.module == 'pathlib'
                     for alias in node.names if alias.name == 'Path'}
     bindings = []
-    for node in ast.walk(parsed):
+    for node in nodes:
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
             bindings.append(node.id)
         elif isinstance(node, ast.arg):
@@ -124,11 +132,11 @@ def output_path_literals(parsed):
             bindings.append(node.name)
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             bindings.extend(alias.asname or alias.name.split('.')[0] for alias in node.names)
-    parents = {child: node for node in ast.walk(parsed) for child in ast.iter_child_nodes(node)}
+    parents = {child: node for node in nodes for child in ast.iter_child_nodes(node)}
     constructors = {name for name in constructors if bindings.count(name) == 1 and
                     '*' not in bindings and all(
                         isinstance(parents.get(node), ast.Call) and parents[node].func is node
-                        for node in ast.walk(parsed) if isinstance(node, ast.Name) and node.id == name)}
+                        for node in references.get(name, ()))}
 
     # TODO: Prove helper-parameter and assigned-path provenance before excluding
     # their output receivers; a write-like method on an unknown object may read.
@@ -143,7 +151,7 @@ def output_path_literals(parsed):
                 and path_expression(node.left))
 
     ignored = set()
-    for node in ast.walk(parsed):
+    for node in nodes:
         if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
                 and node.func.attr in ('write_text', 'write_bytes')
                 and path_expression(node.func.value)):
@@ -165,21 +173,23 @@ def graph(texts, names):
             if path.startswith('tools/data/'):
                 modules.setdefault(PurePosixPath(path).stem, set()).add(path)
     consumers, uncertain = {}, {}
+    pattern_dependencies = {}
     def edge(dependency, consumer):
         consumers.setdefault(dependency, set()).add(consumer)
     for path, text in texts.items():
         literals = []
         if path.endswith('.py'):
             parsed = ast.parse(text, filename=path)
-            outputs = output_path_literals(parsed)
+            nodes = list(ast.walk(parsed))
+            outputs = output_path_literals(parsed, nodes)
             package = path.removeprefix('src/').removesuffix('.py').replace('/', '.')
             if not path.endswith('/__init__.py'):
                 package = package.rpartition('.')[0]
             imports = []
-            dynamic_aliases = {alias.asname: alias.name for node in ast.walk(parsed)
+            dynamic_aliases = {alias.asname: alias.name for node in nodes
                                if isinstance(node, ast.ImportFrom) and node.module in ('importlib', 'importlib.util', 'runpy', 'builtins')
                                for alias in node.names if alias.asname and alias.name in DYNAMIC_CALLS}
-            for node in ast.walk(parsed):
+            for node in nodes:
                 if path.startswith('tests/') and (
                     (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('pytest_')) or
                     (isinstance(node, ast.Name) and node.id == 'pytest_plugins')):
@@ -221,13 +231,19 @@ def graph(texts, names):
         patterns = [value for value in literals
                     if '/' in value and not value.startswith(('*', '?')) and
                     ('*' in value or '?' in value)]
+        matched_patterns = set()
+        for pattern in patterns:
+            if pattern not in pattern_dependencies:
+                pattern_dependencies[pattern] = {
+                    dependency for dependency, _, _ in dependencies
+                    if fnmatch.fnmatchcase(dependency, pattern)}
+            matched_patterns.update(pattern_dependencies[pattern])
         for dependency, basename, module in dependencies:
             if (basename in literal_names or
                     ((dependency in literal_text or
                       (module is not None and module in literal_text)) and
                      any(dependency in value or (module is not None and module in value)
-                         for value in literals)) or
-                    any(fnmatch.fnmatchcase(dependency, pattern) for pattern in patterns)):
+                         for value in literals)) or dependency in matched_patterns):
                 edge(dependency, path)
     return consumers, uncertain
 
@@ -313,14 +329,17 @@ def select(repository, base, head):
         # Extended already covers affected nonhistorical modules; still require
         # explicit execution evidence for every changed test file.
         targets.intersection_update(paths)
+    rules_by_path = {}
+    for reasons in result['reasons'].values():
+        for reason in reasons:
+            rules_by_path.setdefault(reason['path'], set()).add(reason['rule'])
     decisions = []
     for path in paths:
         users = set().union(*(closure([path], consumers) for consumers, _ in graphs))
         decisions.append(dict(path=path, before=before.get(path), after=after.get(path),
                               consumers=sorted(users - {path}),
                               tests=sorted(users & targets),
-                              rules=sorted({reason['rule'] for reasons in result['reasons'].values()
-                                            for reason in reasons if reason['path'] == path}) or
+                              rules=sorted(rules_by_path.get(path, ())) or
                                     ['covered-code-or-isolated-research-or-inert-evidence']))
     result.update(schema='FACTORLAB_PR_RISK_V2', base=base, head=head,
                   affected=sorted(affected), targeted_tests=sorted(targets), decisions=decisions)

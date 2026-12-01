@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "source_kind": "SYNTHETIC",
+  "source": "PM-02 synthetic-complement-with-refund frozen matrix, configs/research/prediction/pm-02.json",
+  "semantic_status": "UNCONFIRMED",
+  "history_status": "NOT_CHECKED",
+  "legs": [{"leg_id": "fixture:YES"}, {"leg_id": "fixture:NO"}],
+  "states": [{"state_id": "0"}, {"state_id": "1"}, {"state_id": "2"}, {"state_id": "3"}],
+  "payoffs": [["0", "1"], ["0", "0"], ["1", "0"], ["0", "0"]],
+  "refund_cost_fraction": [["0", "0"], ["1", "1"], ["0", "0"], ["1", "1"]],
+  "complete": true,
+  "assumptions": ["Only normal settlement or joint full cost refund in this synthetic input; no market guarantee asserted."]
+}

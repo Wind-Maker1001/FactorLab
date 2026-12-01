@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "commit": "0000000000000000000000000000000000000000",
+  "timeout_seconds": 300,
+  "budget_cu": 0,
+  "tasks": [
+    {
+      "id": "historical-replay", "entry": "grid_scan", "parameters": {"batch_size": 2},
+      "inputs": {"definition": "grid_scan_example.json", "data": "history.npy"},
+      "device": "cpu", "memory_budget_mb": 1024, "gpu_memory_limit_mb": null,
+      "timeout_seconds": 60, "outputs": ["report.json", "baseline.npy", "arithmetic.npy"]
+    },
+    {
+      "id": "monte-carlo", "entry": "gbm",
+      "parameters": {"paths": 5, "steps": 12, "assets": 1, "batch_size": 2, "seed": 1729},
+      "inputs": {}, "device": "cpu", "memory_budget_mb": 1024,
+      "gpu_memory_limit_mb": null, "timeout_seconds": 60,
+      "outputs": ["report.json", "samples.npz"]
+    },
+    {
+      "id": "parameter-scan", "entry": "grid_scan", "parameters": {"batch_size": 2},
+      "inputs": {"definition": "grid_scan_example.json", "data": "mc-paths.npy"},
+      "device": "cpu", "memory_budget_mb": 1024, "gpu_memory_limit_mb": null,
+      "timeout_seconds": 60, "outputs": ["report.json", "baseline.npy", "arithmetic.npy"]
+    }
+  ]
+}

@@ -1,34 +1,19 @@
-# License scope of the software integration
+# License and redistribution boundaries
 
-The existing MIT LICENSE and NOTICE are retained byte-for-byte. The historical
-Qbot documentation has differing GPL/CC statements; those materials and their
-licenses are preserved in the existing public baseline. This integration adds
-no copied upstream documentation, vendor implementation, dictionaries,
-announcement copies or financial data. Existing notices are not removed or
-reassigned to resolve ambiguity.
+The root MIT LICENSE and NOTICE, `docs/LICENSE` GPLv3 declaration and inherited CC BY-NC-SA 4.0 documentation statements have distinct scopes. Preserve attribution and original notices; the root MIT declaration does not relicense inherited documentation, supplier data or separately installed dependencies. Applicability of conflicting inherited documentation declarations requires independent scope review, not choosing the most permissive statement.
 
-The added implementation and tests come from this project's local development
-chain. All twenty transferred source/test/configuration files are mapped to
-their exact original Git blobs in the local audit. The review found imports
-of separately installed packages and reuse of this project's existing factor,
-model and accounting modules, with no embedded external implementation.
-As with any scoped provenance review, this is not a guarantee of originality
-against every public implementation.
+Optional `exchange-calendars==4.13.2` is Apache-2.0, retaining Quantopian and contributor attribution, installed separately rather than bundled source. Other dependencies retain their licenses. Supplied V69/V179/V182 `LICENSE-QLIB` is retained; no broader research-code license is inferred from fixture or host identity.
 
-The only added direct optional dependency is exchange-calendars 4.13.2. Its
-installed distribution's complete LICENSE is Apache-2.0, retaining Quantopian
-and contributor attribution. Its license-file SHA-256 is
-`e35c4578f7db4498e62e278978f6c42e0fce6f21f9993a060b08a33549cd3044`.
-The dependency is installed separately; its source is not copied or bundled
-inside FactorLab's wheel/sdist. Existing packages retain their own licenses.
-No dependency's license is replaced by FactorLab's MIT declaration.
+Source provenance, software integrity, archive replay, clean installs and financial admission do not grant data or document redistribution rights. Real-derived coverage and quantile summaries may still be restricted without raw OHLC. Raw vendor payloads, dictionaries, announcements, private account rows, full logs/environment inventories and local paths require separate publication review. Synthetic fixtures are not authority to relabel real inputs synthetic.
 
-The existing release-license decision applied to older named artifacts and
-does not automatically authorize new software or research data. This review
-is limited to the reviewed software delta. The new build's module and legal
-members are checked independently. The original research-data/history chain
-remains blocked for publication until separate permissions are established.
+Historical local extraction commits included a real-derived TDX notebook and original environment inventories with local project URLs. Exclusion from current HEAD or a later wheel does not make the full history publishable. Review an allowlisted export and exact wheel/sdist contents; do not publish superseded artifacts or private history on the strength of software PASS. Original bytes and notices remain archived rather than being reassigned to resolve scope ambiguity.
 
-No concrete software-delta license conflict was identified within this scope.
-Financial/data redistribution permissions and financial authorization remain
-separate. No Release, PyPI upload or main merge is authorized by this document.
+TODO: independently resolve inherited documentation scope, component attribution and source/data redistribution permissions before publishing affected material. Financial qualification, publication rights and live-money permission remain separate.
+
+## Historical sources
+
+See the [history archive](../validation/history/README.md), original paths at `433cd82`:
+
+- `docs/ci/LICENSE_SCOPE_REVIEW.md`
+- `docs/migration/LICENSE_AND_PUBLICATION_AUDIT.md`
+- `docs/migration/RELEASE_READINESS.md`

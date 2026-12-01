@@ -67,6 +67,30 @@ def test_signal_differential(oracle, omit, tmp_path):
     with (tmp_path/'weights.csv').open('w',newline='') as f: csv.writer(f).writerows(rows)
 
 
+@pytest.mark.parametrize('boundary,held_quantity', [('entry', 0.), ('stay', 10.), ('weak_exit', 10.)])
+@pytest.mark.parametrize('direction', [-1, 0, 1])
+def test_signal_threshold_differential(oracle, boundary, held_quantity, direction):
+    close, volume = history()
+    old, new = oracle(close, volume), NativeV69(close, volume)
+    day = close.index[-1]
+    prices = close.loc[day].copy()
+    threshold = {'entry': 100. * (1 + .5 * .2),
+                 'stay': 100. * (1 - .5 * .2), 'weak_exit': 100.}[boundary]
+    prices['AAPL'] = (np.nextafter(threshold, np.inf if direction > 0 else -np.inf)
+                      if direction else threshold)
+    held = pd.Series(held_quantity, index=TICKERS)
+    valid = np.isfinite(prices) & prices.gt(0)
+    for engine in (old, new):
+        engine.ma28.loc[day] = 100.
+        engine.vol.loc[day] = .2
+        engine.qqq_ma63.loc[day] = prices.QQQ / 2
+        engine.breadth.loc[day] = .4 if boundary == 'weak_exit' else 1.
+        engine.high.loc[day] = False
+        engine.confirmed.loc[day] = True
+    pd.testing.assert_series_equal(old.targets(day, prices, valid, held),
+                                   new.targets(day, prices, valid, held), check_exact=True)
+
+
 @pytest.mark.parametrize('cash', [100000.,300000.])
 def test_order_differential(oracle,cash):
     close,volume=history()

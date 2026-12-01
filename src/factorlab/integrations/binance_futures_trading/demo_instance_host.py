@@ -283,7 +283,7 @@ class DemoInstanceHost:
             adapter.controller = controller
             self.controllers[instance_id], self.adapters[instance_id] = controller, adapter
             active = view.snapshot()['active']
-            if active is not None:
+            if active is not None and view.pending() is None:
                 try:
                     adapter.prepare(active)
                 except StrategyPackageError as error:
@@ -470,6 +470,8 @@ class DemoInstanceHost:
         for instance_id, controller in tuple(self.controllers.items()):
             if instance_id not in self.owner.instances:
                 controller.step()
+        from .demo_research_report import observe
+        observe(self)
         self.collect_order_events()
         self.collect_funding()
         self.collect_bars()

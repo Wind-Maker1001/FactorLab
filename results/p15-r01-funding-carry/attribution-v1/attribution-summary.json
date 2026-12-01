@@ -1,0 +1,38 @@
+[
+  {
+    "accounting_error_usdt": -4.547473508864641e-13,
+    "actual_price_pnl_usdt": 3650.0119409999998,
+    "case": "base",
+    "evidence": "ORIGINAL_CAPTURE_REATTRIBUTION_NOT_NEW_ACCOUNT_REPLAY",
+    "fees_usdt": 613.9168824015001,
+    "funding_usdt": 942.6276835957366,
+    "net_pnl_usdt": 3978.722742194237,
+    "reference_price_pnl_usdt": 4091.424411,
+    "slippage_usdt": 441.41247,
+    "strategy": "negative_funding_sum_168"
+  },
+  {
+    "accounting_error_usdt": 0.0,
+    "actual_price_pnl_usdt": 3193.379033,
+    "case": "double_cost",
+    "evidence": "ORIGINAL_CAPTURE_REATTRIBUTION_NOT_NEW_ACCOUNT_REPLAY",
+    "fees_usdt": 1174.977182203,
+    "funding_usdt": 906.1369755607989,
+    "net_pnl_usdt": 2924.538826357799,
+    "reference_price_pnl_usdt": 3977.199756,
+    "slippage_usdt": 783.820723,
+    "strategy": "negative_funding_sum_168"
+  },
+  {
+    "accounting_error_usdt": -9.094947017729282e-13,
+    "actual_price_pnl_usdt": 2778.125043,
+    "case": "execution_stress",
+    "evidence": "ORIGINAL_CAPTURE_REATTRIBUTION_NOT_NEW_ACCOUNT_REPLAY",
+    "fees_usdt": 1150.522992565,
+    "funding_usdt": 874.1240480171175,
+    "net_pnl_usdt": 2501.726098452118,
+    "reference_price_pnl_usdt": 3545.967349,
+    "slippage_usdt": 767.842306,
+    "strategy": "negative_funding_sum_168"
+  }
+]

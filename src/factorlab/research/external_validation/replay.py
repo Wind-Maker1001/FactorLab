@@ -7,6 +7,7 @@ are computed exclusively by FactorLab's own independent backtester.
 """
 from __future__ import annotations
 
+from array import array
 from dataclasses import dataclass
 import importlib
 import json
@@ -18,6 +19,7 @@ from typing import Any, Protocol
 import numpy as np
 import pandas as pd
 
+from factorlab.metrics.risk import compound_nav, downside_rms, nav_drawdowns, sample_beta
 from factorlab.strategies.v69_native import NativeV69
 
 from .config import DEFAULT_TICKERS, StressScenarioSpec, WindowSpec
@@ -336,8 +338,8 @@ def compute_risk_metrics(returns: pd.Series | np.ndarray, benchmark_returns: pd.
     """Compute CAGR, MaxDD, Sharpe, Sortino, Calmar, Beta, Alpha (matching exact benchmark convention)."""
     r = np.asarray(returns, dtype=np.float64)
     m = np.asarray(benchmark_returns, dtype=np.float64)
-    nav = np.r_[1.0, np.cumprod(1.0 + r)]
-    dd = float(np.min(nav / np.maximum.accumulate(nav) - 1.0))
+    nav = compound_nav(r)
+    dd = float(np.min(nav_drawdowns(nav)))
     net_ret = float(nav[-1] - 1.0)
     bench_ret = float(np.prod(1.0 + m) - 1.0) if len(m) else 0.0
     if len(r) < 30:
@@ -353,10 +355,10 @@ def compute_risk_metrics(returns: pd.Series | np.ndarray, benchmark_returns: pd.
             "benchmark_return": bench_ret,
         }
     cagr = float(nav[-1] ** (252.0 / len(r)) - 1.0)
-    down = float(np.sqrt(np.mean(np.minimum(r, 0.0) ** 2)))
+    down = float(downside_rms(r))
     sd = float(r.std(ddof=1))
     m_var = float(m.var(ddof=1))
-    beta = float(np.cov(r, m, ddof=1)[0, 1] / m_var) if m_var > 0 else float("nan")
+    beta = sample_beta(r, m, m_var) if m_var > 0 else float("nan")
     return {
         "net_return": net_ret,
         "max_dd": dd,
@@ -388,6 +390,14 @@ class IndependentReplayResult:
     sp500_metrics: dict[str, Any]
     qqq_metrics: dict[str, Any]
     accounting_audit: dict[str, float]
+
+
+@dataclass(frozen=True)
+class RetainedIndependentReplayResult(IndependentReplayResult):
+    """Explicit retention result with policy metadata and final-state statistics."""
+
+    output_policy: dict[str, Any]
+    summary: dict[str, Any]
 
 
 class FactorLabIndependentBacktester:
@@ -447,9 +457,27 @@ class FactorLabIndependentBacktester:
         start: str,
         end: str,
         case: str = "normal",
+        output_level: str | None = None,
     ) -> IndependentReplayResult:
-        """Execute a complete causal daily backtest in FactorLab's independent accounting engine."""
+        """Replay with legacy retention by default.
+
+        Explicit summary retains statistics and final state, standard also retains
+        daily/orders/fills, and full additionally retains decision targets.
+        """
+        if output_level not in (None, "summary", "standard", "full"):
+            raise ValueError("output_level must be summary, standard, or full")
+        retain_daily = output_level != "summary"
+        retain_targets = output_level in (None, "full")
+        full_history = output_level in (None, "full")
         full_index = market.close.index
+        close_prices = market.close.loc[:, list(self.tickers)]
+        volumes = market.volume.loc[:, list(self.tickers)]
+        close_array = close_prices.to_numpy()
+        volume_array = volumes.to_numpy()
+        mark_array = (close_array.astype(np.float32).astype(np.float64)
+                      if self.open_price_mode == "qlib_float32" else close_array)
+        qqq_column = self.tickers.index("QQQ")
+        tqqq_column = self.tickers.index("TQQQ")
         sessions = full_index[(full_index >= pd.Timestamp(start)) & (full_index <= pd.Timestamp(end))]
         if len(sessions) == 0:
             raise ValueError(f"Empty trading calendar for {window_name} [{start}, {end}]")
@@ -463,14 +491,29 @@ class FactorLabIndependentBacktester:
         order_rows: list[dict[str, Any]] = []
         target_rows: list[dict[str, Any]] = []
 
-        nav_list: list[float] = []
+        nav_list = [] if retain_daily else array('d')
         cash_list: list[float] = []
         val_list: list[float] = []
         fee_list: list[float] = []
         qqq_list: list[float] = []
         etf_equiv_list: list[float] = []
-        qty_history = pd.DataFrame(0.0, index=sessions, columns=list(self.tickers), dtype=np.float64)
-        trade_pnl = pd.DataFrame(0.0, index=sessions, columns=list(self.tickers), dtype=np.float64)
+        quantity_array = np.empty((len(sessions), len(self.tickers)), dtype=np.float64) if full_history else None
+        trade_pnl = pd.DataFrame(0.0, index=sessions, columns=list(self.tickers), dtype=np.float64) if full_history else None
+        attribution_samples = {sym: array('d') for sym in self.tickers}
+        fee_samples = array('d')
+        turnover_samples = array('d')
+        value_samples = array('d')
+        etf_exposure_samples = array('d')
+        prior_quantities = held.to_numpy(copy=True)
+        symbol_columns = {sym: i for i, sym in enumerate(self.tickers)}
+        attribution_columns = (list(self.tickers) if list(self.tickers) == list(market.close.columns)
+                               else sorted(set(self.tickers) | set(market.close.columns)))
+        account_nav_samples = array('d')
+        pnl_error = 0.0
+        min_cash = float("inf")
+        min_qty = float("inf")
+        fill_count = order_count = target_count = 0
+        total_slippage = 0.0
 
         for idx_in_window, day in enumerate(sessions):
             iso = day.isocalendar()
@@ -479,38 +522,43 @@ class FactorLabIndependentBacktester:
             if i_full == 0:
                 raise ValueError("At least one prior warmup session is required before backtest start")
             previous = full_index[i_full - 1]
+            day_trade_pnl = np.zeros(len(self.tickers), dtype=np.float64)
 
             # 1. Generate weekly decision at first session of each ISO week (strictly using previous close)
             if week != last_week:
-                prices = market.close.loc[previous, list(self.tickers)]
-                volumes = market.volume.loc[previous, list(self.tickers)]
-                valid = np.isfinite(prices) & prices.gt(0.0)
-                tradable = valid & np.isfinite(volumes) & volumes.ge(0.0)
-                invalid_held = held.ne(0.0) & ~tradable
+                prices = close_prices.iloc[i_full - 1]
+                price_values = close_array[i_full - 1]
+                previous_volumes = volume_array[i_full - 1]
+                valid_values = np.isfinite(price_values) & (price_values > 0.0)
+                tradable = valid_values & np.isfinite(previous_volumes) & (previous_volumes >= 0.0)
+                quantities = held.to_numpy()
+                invalid_held = (quantities != 0.0) & ~tradable
                 if invalid_held.any():
                     raise ValueError(f"Missing valid prior quote for held symbols: {list(held.index[invalid_held])}")
 
+                valid = pd.Series(valid_values, index=prices.index)
                 weights = signal_provider.targets(previous, prices, valid, held)
                 if not np.isfinite(weights).all() or weights.lt(-1e-12).any():
                     raise ValueError("Non-finite or negative target weights")
                 if float(weights.sum()) > self.gross_cap + 1e-8:
                     raise ValueError(f"Target weight sum {weights.sum()} exceeds gross_cap {self.gross_cap}")
 
-                held_value = (held * prices.where(tradable)).fillna(0.0)
+                held_value = quantities * np.where(tradable, price_values, np.nan)
+                held_value[np.isnan(held_value)] = 0.0
                 prev_nav = float(cash + held_value.sum())
                 sells: list[dict[str, Any]] = []
                 buys: list[dict[str, Any]] = []
-                for sym in self.tickers:
-                    if not tradable[sym]:
+                for column, sym in enumerate(self.tickers):
+                    if not tradable[column]:
                         continue
-                    change = float(weights[sym] - held_value[sym] / prev_nav)
+                    change = float(weights[sym] - held_value[column] / prev_nav)
                     if weights[sym] == 0.0:
-                        amount = float(-held[sym])
+                        amount = float(-quantities[column])
                     elif abs(change) >= self.rebalance_deadband:
-                        amount = float(change * prev_nav / prices[sym])
+                        amount = float(change * prev_nav / price_values[column])
                     else:
                         continue
-                    size = min(abs(amount), self.volume_cap_ratio * float(volumes[sym]))
+                    size = min(abs(amount), self.volume_cap_ratio * float(previous_volumes[column]))
                     if size <= 1e-8:
                         continue
                     side = "sell" if amount < 0 else "buy"
@@ -528,9 +576,13 @@ class FactorLabIndependentBacktester:
                 if exec_idx < len(sessions):
                     exec_day = sessions[exec_idx]
                     pending_orders.setdefault(exec_day, []).extend(ordered_intents)
-                    for rec in ordered_intents:
-                        order_rows.append({**rec, "scheduled_exec_date": exec_day})
-                target_rows.append({"date": day, "signal_date": previous, **{k: float(weights[k]) for k in self.tickers}})
+                    order_count += len(ordered_intents)
+                    if retain_daily:
+                        for rec in ordered_intents:
+                            order_rows.append({**rec, "scheduled_exec_date": exec_day})
+                target_count += 1
+                if retain_targets:
+                    target_rows.append({"date": day, "signal_date": previous, **{k: float(weights[k]) for k in self.tickers}})
                 last_week = week
 
             # 2. Execute scheduled orders at today's open (sells first, then buys; strict cash constraint)
@@ -572,77 +624,117 @@ class FactorLabIndependentBacktester:
                         side_sign = 1.0
 
                     close_today = float(market.close.at[day, sym])
-                    trade_pnl.at[day, sym] += side_sign * qty * (close_today - px) - fee
+                    fill_pnl = side_sign * qty * (close_today - px) - fee
+                    if full_history:
+                        trade_pnl.at[day, sym] += fill_pnl
+                    else:
+                        day_trade_pnl[symbol_columns[sym]] += fill_pnl
                     day_fee += fee
-                    fill_rows.append(
-                        {
-                            "date": day,
-                            "ticker": sym,
-                            "side": side,
-                            "quantity": float(qty),
-                            "requested": float(req),
-                            "price": float(px),
-                            "turnover": float(turnover),
-                            "fee": float(fee),
-                        }
-                    )
+                    fill_count += 1
+                    if not retain_daily:
+                        fee_samples.append(fee)
+                        turnover_samples.append(turnover)
+                    if output_level is not None:
+                        raw_open = float(market.opening.at[day, sym])
+                        if self.open_price_mode == "qlib_float32":
+                            unslipped_px = float(np.float32(raw_open))
+                        elif self.open_price_mode == "open_high_mid":
+                            bound = market.high if side == "buy" else market.low
+                            unslipped_px = 0.5 * (raw_open + float(bound.at[day, sym]))
+                        else:
+                            unslipped_px = raw_open
+                        total_slippage += side_sign * qty * (px - unslipped_px)
+                    if retain_daily:
+                        fill_rows.append(
+                            {
+                                "date": day,
+                                "ticker": sym,
+                                "side": side,
+                                "quantity": float(qty),
+                                "requested": float(req),
+                                "price": float(px),
+                                "turnover": float(turnover),
+                                "fee": float(fee),
+                            }
+                        )
 
             # 3. End-of-day mark-to-market valuation
-            close_row = market.close.loc[day, list(self.tickers)]
-            if (held.abs().gt(1e-8) & close_row.isna()).any():
+            close_row = close_array[i_full]
+            quantities = held.to_numpy()
+            if ((np.abs(quantities) > 1e-8) & np.isnan(close_row)).any():
                 raise ValueError(f"Held symbol lacks valid close mark on {day}")
-            mark_close = (
-                close_row.astype(np.float32).astype(np.float64)
-                if self.open_price_mode == "qlib_float32"
-                else close_row
-            )
-            marks = (held * mark_close).fillna(0.0)
-            equity_val = float(marks.sum())
+            raw_marks = quantities * close_row
+            raw_marks[np.isnan(raw_marks)] = 0.0
+            raw_value = float(raw_marks.sum())
+            if self.open_price_mode == "qlib_float32":
+                marks = quantities * mark_array[i_full]
+                marks[np.isnan(marks)] = 0.0
+                equity_val = float(marks.sum())
+            else:
+                equity_val = raw_value
             nav = float(cash + equity_val)
             nav_list.append(nav)
-            cash_list.append(float(cash))
-            val_list.append(float((held * close_row).fillna(0.0).sum()))
-            fee_list.append(float(day_fee))
-            qqq_list.append(float(close_row["QQQ"]))
-            etf_equiv_list.append(
-                float(((held * close_row).fillna(0.0)["QQQ"] + 3.0 * (held * close_row).fillna(0.0)["TQQQ"]) / nav)
-                if nav > 0
-                else 0.0
-            )
-            qty_history.loc[day] = held
+            etf_exposure = float((raw_marks[qqq_column] + 3.0 * raw_marks[tqqq_column]) / nav) if nav > 0 else 0.0
+            if not retain_daily:
+                value_samples.append(raw_value)
+            if output_level is not None:
+                etf_exposure_samples.append(etf_exposure)
+            if retain_daily:
+                cash_list.append(float(cash))
+                val_list.append(raw_value)
+                fee_list.append(float(day_fee))
+                qqq_list.append(float(close_row[qqq_column]))
+                etf_equiv_list.append(etf_exposure)
+            if full_history:
+                quantity_array[idx_in_window] = quantities
+            else:
+                price_pnl = prior_quantities * (close_row - close_array[i_full - 1])
+                price_pnl[np.isnan(price_pnl)] = 0.0
+                day_pnl = price_pnl + day_trade_pnl
+                for column, sym in enumerate(self.tickers):
+                    attribution_samples[sym].append(float(day_pnl[column]))
+                account_nav_samples.append(cash + raw_value)
+                min_cash = min(min_cash, float(cash))
+                min_qty = min(min_qty, float(quantities.min()))
+                prior_quantities = quantities.copy()
 
         # 4. Build ledgers, attribution, and dual-benchmark metrics
-        daily = pd.DataFrame(
-            {
-                "nav": nav_list,
-                "fee": fee_list,
-                "value": val_list,
-                "QQQ": qqq_list,
-                "cash": cash_list,
-            },
-            index=sessions,
-        )
-        daily["weight"] = daily["value"] / daily["nav"]
-        daily["index_equivalent_etf_weight"] = etf_equiv_list
-        net_daily = daily["nav"].pct_change()
-        net_daily.iloc[0] = daily["nav"].iloc[0] / self.initial_capital - 1.0
+        nav_series = pd.Series(nav_list, index=sessions)
+        net_daily = nav_series.pct_change()
+        net_daily.iloc[0] = nav_series.iloc[0] / self.initial_capital - 1.0
         qqq_daily = market.close["QQQ"].pct_change(fill_method=None).reindex(sessions)
         sp500_daily = market.benchmark_close.pct_change(fill_method=None).reindex(sessions)
-        daily["net_daily"] = net_daily
-        daily["qqq_daily"] = qqq_daily
-        daily["sp500_daily"] = sp500_daily
+        if retain_daily:
+            daily = pd.DataFrame(
+                {"nav": nav_list, "fee": fee_list, "value": val_list, "QQQ": qqq_list, "cash": cash_list},
+                index=sessions,
+            )
+            daily["weight"] = daily["value"] / daily["nav"]
+            daily["index_equivalent_etf_weight"] = etf_equiv_list
+            daily["net_daily"] = net_daily
+            daily["qqq_daily"] = qqq_daily
+            daily["sp500_daily"] = sp500_daily
+        else:
+            daily = pd.DataFrame()
 
-        close_win = market.close.reindex(sessions)
-        prev_win = market.close.shift(1).reindex(sessions)
-        by_symbol = (qty_history.shift(1, fill_value=0.0) * (close_win - prev_win)).fillna(0.0) + trade_pnl
-        attribution = by_symbol.sum().rename("net_usd")
-
-        # Independent accounting reconciliation residual (double-entry close mark vs cumulated PnL)
-        pnl_recon = self.initial_capital + by_symbol.sum(axis=1).cumsum()
-        float64_nav = daily["cash"] + daily["value"]
-        pnl_error = float((pnl_recon - float64_nav).abs().max())
-        min_cash = float(daily["cash"].min())
-        min_qty = float(qty_history.min().min())
+        if full_history:
+            qty_history = pd.DataFrame(quantity_array, index=sessions, columns=list(self.tickers))
+            close_win = market.close.reindex(sessions)
+            prev_win = market.close.shift(1).reindex(sessions)
+            by_symbol = (qty_history.shift(1, fill_value=0.0) * (close_win - prev_win)).fillna(0.0) + trade_pnl
+            attribution = by_symbol.sum().rename("net_usd")
+            # Independent accounting reconciliation residual (double-entry close mark vs cumulated PnL)
+            pnl_recon = self.initial_capital + by_symbol.sum(axis=1).cumsum()
+            float64_nav = daily["cash"] + daily["value"]
+            pnl_error = float((pnl_recon - float64_nav).abs().max())
+            min_cash = float(daily["cash"].min())
+            min_qty = float(qty_history.min().min())
+        else:
+            by_symbol = pd.DataFrame({sym: np.frombuffer(attribution_samples[sym], dtype=np.float64)
+                for sym in self.tickers}, index=sessions).reindex(columns=attribution_columns, fill_value=0.)
+            attribution = by_symbol.sum().rename('net_usd')
+            pnl_recon = self.initial_capital + by_symbol.sum(axis=1).cumsum()
+            pnl_error = float((pnl_recon - pd.Series(account_nav_samples, index=sessions)).abs().max())
 
         fills_cols = ["date", "ticker", "side", "quantity", "requested", "price", "turnover", "fee"]
         fills_df = pd.DataFrame(fill_rows, columns=fills_cols)
@@ -652,12 +744,12 @@ class FactorLabIndependentBacktester:
         sp500_m = compute_risk_metrics(net_daily, sp500_daily)
         sp500_m.update(
             days=int(len(sessions)),
-            fills=int((fills_df["quantity"] > 0).sum()) if len(fills_df) else 0,
-            fees=float(fills_df["fee"].sum()) if len(fills_df) else 0.0,
-            turnover_usd=float(fills_df["turnover"].sum()) if len(fills_df) else 0.0,
-            exposure=float(daily["weight"].mean()),
-            net_usd=float(daily["nav"].iloc[-1] - self.initial_capital),
-            final_nav=float(daily["nav"].iloc[-1]),
+            fills=fill_count,
+            fees=(float(fills_df["fee"].sum()) if len(fills_df) else 0.0) if retain_daily else float(pd.Series(fee_samples, dtype=np.float64).sum()),
+            turnover_usd=(float(fills_df["turnover"].sum()) if len(fills_df) else 0.0) if retain_daily else float(pd.Series(turnover_samples, dtype=np.float64).sum()),
+            exposure=float(daily["weight"].mean()) if retain_daily else float((pd.Series(value_samples, index=sessions) / nav_series).mean()),
+            net_usd=float(nav_list[-1] - self.initial_capital),
+            final_nav=float(nav_list[-1]),
             benchmark_name="S&P 500 Total Return (^SP500TR)",
         )
         qqq_m = compute_risk_metrics(net_daily, qqq_daily)
@@ -670,7 +762,8 @@ class FactorLabIndependentBacktester:
             benchmark_name="QQQ (internal reference)",
         )
 
-        return IndependentReplayResult(
+        result_type = IndependentReplayResult if output_level is None else RetainedIndependentReplayResult
+        return result_type(
             version=signal_provider.strategy_name,
             window=window_name,
             case=case,
@@ -690,6 +783,23 @@ class FactorLabIndependentBacktester:
                 "min_position_qty": min_qty,
                 "zero_borrowing": bool(min_cash >= -1e-6 and min_qty >= -1e-8),
             },
+            **({} if output_level is None else {
+            "output_policy": {
+                "schema_version": 1, "level": output_level, "complete_audit": output_level == "full",
+            },
+            "summary": {
+                "orders": order_count, "targets": target_count, "fills": fill_count,
+                "rejected_orders": order_count - fill_count, "funding": 0.0, "status": "COMPLETE",
+                "fees": sp500_m["fees"], "turnover_usd": sp500_m["turnover_usd"],
+                "slippage_usd": total_slippage,
+                "exposure": sp500_m["exposure"],
+                "index_equivalent_etf_weight": float(pd.Series(etf_exposure_samples).mean()),
+                "final_cash": float(cash), "final_holdings": held.to_dict(),
+                "final_nav": nav_list[-1], "final_value": raw_value,
+                "input": {"source_dir": market.source_dir, "benchmark_path": market.benchmark_path,
+                          "start": start, "end": end},
+            },
+            }),
         )
 
 
@@ -838,6 +948,8 @@ def compare_against_reference(
     tolerances: dict[str, dict[str, float]] | None = None,
 ) -> dict[str, Any]:
     """Perform fail-closed 7-layer differential verification of FL independent replay against archived reference."""
+    if isinstance(fl_result, RetainedIndependentReplayResult) and not fl_result.output_policy['complete_audit']:
+        raise ValueError('reference comparison requires full replay evidence')
     tols = tolerances if tolerances is not None else REFERENCE_REPLAY_TOLERANCES
 
     orig_daily = pd.read_parquet(ref_dir / "daily.parquet")

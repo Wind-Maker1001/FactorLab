@@ -6,8 +6,15 @@ __pycache__/
 htmlcov/
 build/
 dist/
-local-*/
+local-*
 results/
+# Publish conclusions/configuration deliberately; keep generated evidence local.
+docs/validation/**
+!docs/validation/**/
+!docs/validation/**/*.md
+!docs/validation/**/*.yaml
+!docs/validation/**/*.yml
+!docs/validation/history/INDEX.csv
 .venv*/
 # Local raw audit evidence can contain absolute paths; preserve on disk only.
 docs/migration/evidence/**/*.log

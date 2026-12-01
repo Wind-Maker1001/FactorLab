@@ -1,6 +1,19 @@
 # ExperimentTracker
 
-An optional local recorder, independent of training and backtesting.
+The local experiment recorder, independent of financial engines. Registered
+`factorlab-research` batches create a store at `<batch-output>/tracker`; each task
+has an immutable `<task-id>-start` receipt and terminal `<task-id>` receipt, including
+resource refusal, timeout and Worker failure. Batch outcomes reference these IDs.
+Definitions bind effective parameters, explicit research-definition sources,
+resource requests and actual named-input hashes; terminal receipts reference the
+external financial report/results directory and actual Worker environment.
+Unstarted budget-limited tasks remain `NOT_RUN`, not successful empty studies.
+
+`factorlab.experiments.lifecycle.start_run` and its returned `finish` operation
+publish through ExperimentTracker for batch, daily workflow, decision-protocol
+research and per-model Pipeline records. They do not select financial results or
+add another record schema. Historical artifact verification and engine-specific
+replay contracts remain supported.
 Compute-aware callers can store `ResolvedCompute.to_dict()` under
 `environment["compute"]`; see [Compute Backend V1](architecture/compute_backend_v1.md)
 for selection, execution-evidence and budget semantics.

@@ -4,6 +4,7 @@ No provider, cache, importer, dataset, evaluator, manifest, or report logic is
 mocked. Only networking is prohibited. These fixtures are deliberately two
 synthetic stocks, not an authentic CSI500 constituent history.
 """
+import factorlab.application.market_inputs as service_application_market_inputs
 
 import hashlib
 import json
@@ -354,6 +355,6 @@ def test_input_path_resolution_failure_becomes_domain_error(
 
     monkeypatch.setattr(Path, "resolve", fail_resolve)
     with pytest.raises(FactorLabError, match="Cannot resolve imported input path") as caught:
-        cli._resolve_input_path(config, "fixture.csv")
+        service_application_market_inputs._resolve_input_path(config, "fixture.csv")
 
     assert caught.value.__cause__ is exception

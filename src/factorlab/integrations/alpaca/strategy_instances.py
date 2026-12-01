@@ -28,10 +28,13 @@ class StrategyInstances:
         self.reference_provider = reference_provider
         self.benchmark_provider = benchmark_provider
         if self.benchmark_provider is None and configuration.get('benchmark_source'):
-            from .benchmark_data import LocalBenchmarkProvider
+            from .benchmark_data import LocalBenchmarkProvider, YahooSP500TRProvider, validate_benchmark_series_id
             src = configuration['benchmark_source']
             if isinstance(src, (str, Path)):
                 self.benchmark_provider = LocalBenchmarkProvider(src, clock=clock)
+            elif isinstance(src, dict) and src.get('provider') == 'yahoo':
+                validate_benchmark_series_id(src['series_id'])
+                self.benchmark_provider = YahooSP500TRProvider(clock=clock)
             elif isinstance(src, dict):
                 self.benchmark_provider = LocalBenchmarkProvider(
                     src['path'],

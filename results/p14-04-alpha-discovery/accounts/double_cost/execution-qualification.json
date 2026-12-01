@@ -1,0 +1,272 @@
+[
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "BTCUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "ETHUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "SOLUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "BNBUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "XRPUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "DOGEUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "ADAUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "AVAXUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "LINKUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "DOTUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "LTCUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "BCHUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "TRXUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "ETCUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "ATOMUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "XLMUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "NEARUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "UNIUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "AAVEUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "FILUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "ICPUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "APTUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "ARBUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "OPUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "SUIUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "INJUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2026-10-31T23:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2,
+    "status": "CONDITIONAL_EXECUTABLE",
+    "symbol": "RUNEUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2023-01-02T11:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 2697,
+    "status": "UNRESOLVED_EXIT_FUNDING_IDENTITY",
+    "symbol": "FTMUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2025-05-21T08:00:00+00:00",
+    "missing_replay_settlement_marks": null,
+    "post_observed_trading_funding_events": 1588,
+    "status": "NO_EXECUTION_RULE_IDENTITY",
+    "symbol": "EOSUSDT",
+    "terminal_exit_evidence_complete": false
+  },
+  {
+    "conditional_current_rules": true,
+    "last_positive_volume_open": "2024-06-11T08:00:00+00:00",
+    "missing_replay_settlement_marks": 0.0,
+    "post_observed_trading_funding_events": 1119,
+    "status": "UNRESOLVED_EXIT_FUNDING_IDENTITY",
+    "symbol": "WAVESUSDT",
+    "terminal_exit_evidence_complete": false
+  }
+]

@@ -121,7 +121,7 @@ python -m pytest tests/research/test_pairs_statistics.py tests/research/test_pai
 
 ## 真实历史统计入口
 
-[P5-R03 报告](../validation/p5-r03/REPORT.md) 使用预先固定的
+[P5-R03 报告](../validation/history/README.md)（原路径：`docs/validation/p5-r03/REPORT.md`） 使用预先固定的
 `configs/research/p5-r03-real-pairs.json`。本入口只研究 CSMAR 可比收盘序列，
 不将调整价交给收益账户。原始数据、原生重放分区和逐日诊断留在私有目录。
 

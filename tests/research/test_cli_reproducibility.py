@@ -1,4 +1,12 @@
 """Offline lifecycle tests for CLI orchestration and reproducibility manifests."""
+import factorlab.application.artifacts as service_application_artifacts
+import factorlab.application.data_ingestion as service_application_data_ingestion
+import factorlab.application.market_inputs as service_application_market_inputs
+import factorlab.config as service_config
+import factorlab.errors as service_errors
+import factorlab.reproducibility as service_reproducibility
+import factorlab.universe.csi500 as service_universe_csi500
+import factorlab.universe.status as service_universe_status
 
 from datetime import date
 import json
@@ -212,7 +220,7 @@ def test_audit_cli_success_creates_completed_manifest(tmp_path, monkeypatch):
     docs.mkdir(parents=True)
     (docs / "ARCHITECTURE_AUDIT.md").write_text("audit", encoding="utf-8")
     (docs / "KNOWN_LEGACY_ISSUES.md").write_text("known", encoding="utf-8")
-    monkeypatch.setattr(cli, "load_config", lambda path: config)
+    monkeypatch.setattr(service_config, 'load_config', lambda path: config)
     monkeypatch.setattr(
         "factorlab.reproducibility.git_commit", lambda root: "audit-sha"
     )
@@ -235,7 +243,7 @@ def test_audit_cli_success_creates_completed_manifest(tmp_path, monkeypatch):
 
 def test_audit_cli_failure_after_config_is_persisted(tmp_path, monkeypatch):
     config = _config(tmp_path)
-    monkeypatch.setattr(cli, "load_config", lambda path: config)
+    monkeypatch.setattr(service_config, 'load_config', lambda path: config)
     monkeypatch.setattr(
         "factorlab.reproducibility.package_versions", lambda: {}
     )
@@ -256,19 +264,19 @@ def test_config_load_failure_returns_two_before_manifest_location_is_known(
     def fail(_path):
         raise ConfigurationError("fixture configuration failure")
 
-    monkeypatch.setattr(cli, "load_config", fail)
+    monkeypatch.setattr(service_config, 'load_config', fail)
     assert cli.main(["audit", "--config", "invalid.yaml"]) == 2
     assert not (tmp_path / "results" / "runs").exists()
 
 
 def test_manifest_initialisation_failure_is_a_clean_cli_error(tmp_path, monkeypatch):
     config = _config(tmp_path)
-    monkeypatch.setattr(cli, "load_config", lambda path: config)
+    monkeypatch.setattr(service_config, 'load_config', lambda path: config)
 
     def fail_manifest(*args, **kwargs):
         raise OSError("fixture manifest failure")
 
-    monkeypatch.setattr(cli, "RunManifest", fail_manifest)
+    monkeypatch.setattr(service_reproducibility, 'RunManifest', fail_manifest)
     assert cli.main(["audit", "--config", "unused.yaml"]) == 2
 
 
@@ -280,14 +288,14 @@ def test_manifest_finalisation_failure_returns_clean_nonzero_status(
     docs.mkdir(parents=True)
     (docs / "ARCHITECTURE_AUDIT.md").write_text("audit", encoding="utf-8")
     (docs / "KNOWN_LEGACY_ISSUES.md").write_text("known", encoding="utf-8")
-    monkeypatch.setattr(cli, "load_config", lambda path: config)
-    real_manifest = cli.RunManifest
+    monkeypatch.setattr(service_config, 'load_config', lambda path: config)
+    real_manifest = service_reproducibility.RunManifest
 
     class BrokenFinaliseManifest(real_manifest):
         def finish(self, status="success", error=None):
             raise OSError("fixture finalisation failure")
 
-    monkeypatch.setattr(cli, "RunManifest", BrokenFinaliseManifest)
+    monkeypatch.setattr(service_reproducibility, 'RunManifest', BrokenFinaliseManifest)
 
     assert cli.main(["audit", "--config", "unused.yaml"]) == 1
 
@@ -297,9 +305,9 @@ def test_import_universe_cli_orchestrates_without_network(tmp_path, monkeypatch)
     object.__setattr__(config.universe, "provider", "local")
     seen = {}
 
-    monkeypatch.setattr(cli, "load_config", lambda path: config)
+    monkeypatch.setattr(service_config, 'load_config', lambda path: config)
     monkeypatch.setattr(
-        cli, "_load_benchmark_with_warmup", lambda current: _benchmark_bars()
+        service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: _benchmark_bars()
     )
     monkeypatch.setattr(
         "factorlab.reproducibility.package_versions", lambda: {}
@@ -320,7 +328,7 @@ def test_import_universe_cli_orchestrates_without_network(tmp_path, monkeypatch)
             "source_file_sha256": "a" * 64,
         }
 
-    monkeypatch.setattr(cli, "import_point_in_time_universe", fake_import)
+    monkeypatch.setattr(service_universe_csi500, 'import_point_in_time_universe', fake_import)
     assert (
         cli.main(
             [
@@ -361,7 +369,7 @@ def test_import_universe_requires_explicit_local_provider(tmp_path):
         PointInTimeUniverseRequiredError,
         match="POINT-IN-TIME UNIVERSE REQUIRED.*provider=local",
     ):
-        cli.command_import_universe(config, object(), "membership.csv")
+        service_application_data_ingestion.command_import_universe(config, object(), "membership.csv")
 
 
 def test_import_security_data_cli_orchestrates_without_baostock(
@@ -373,12 +381,12 @@ def test_import_security_data_cli_orchestrates_without_baostock(
     membership = _membership()
     seen = {}
 
-    monkeypatch.setattr(cli, "load_config", lambda path: config)
+    monkeypatch.setattr(service_config, 'load_config', lambda path: config)
     monkeypatch.setattr(
-        cli, "_load_benchmark_with_warmup", lambda current: full_benchmark
+        service_application_market_inputs, '_load_benchmark_with_warmup', lambda current: full_benchmark
     )
     monkeypatch.setattr(
-        cli, "_load_verified_membership", lambda current, calendar: membership
+        service_application_market_inputs, '_load_verified_membership', lambda current, calendar: membership
     )
     monkeypatch.setattr(
         "factorlab.reproducibility.package_versions", lambda: {}
@@ -422,8 +430,8 @@ def test_import_security_data_cli_orchestrates_without_baostock(
         def __init__(self, **kwargs):
             raise AssertionError("import-security-data must not construct BaoStock")
 
-    monkeypatch.setattr(cli, "import_security_data", fake_import)
-    monkeypatch.setattr(cli, "BaoStockPointInTimeProvider", ExplodingBaoStock)
+    monkeypatch.setattr(service_universe_status, 'import_security_data', fake_import)
+    monkeypatch.setattr(service_universe_csi500, 'BaoStockPointInTimeProvider', ExplodingBaoStock)
 
     assert (
         cli.main(
@@ -444,7 +452,7 @@ def test_import_security_data_cli_orchestrates_without_baostock(
     assert seen["listings_path"] == (config.repo_root / "listings.csv").resolve()
     assert seen["output_dir"] == config.paths.universe_dir
     assert seen["calendar"].equals(pd.DatetimeIndex(full_benchmark["date"]))
-    assert seen["universe_sha256"] == cli.dataframe_sha256(membership)
+    assert seen["universe_sha256"] == service_universe_csi500.dataframe_sha256(membership)
     payload = json.loads(_manifest_files(config)[0].read_text(encoding="utf-8"))
     assert payload["status"] == "success"
     assert payload["security_data_version"] == "c" * 64
@@ -471,7 +479,7 @@ def test_import_security_data_requires_local_status_provider(tmp_path):
         SecurityStatusDataError,
         match="SECURITY STATUS DATA REQUIRED.*status_provider=local",
     ):
-        cli.command_import_security_data(
+        service_application_data_ingestion.command_import_security_data(
             config,
             object(),
             "status.csv",
@@ -481,7 +489,7 @@ def test_import_security_data_requires_local_status_provider(tmp_path):
 
 def test_benchmark_warmup_selects_exact_prior_sessions(tmp_path):
     config = _config(tmp_path)
-    selected = cli._select_benchmark_with_warmup(
+    selected = service_application_market_inputs._select_benchmark_with_warmup(
         config, _benchmark_bars_with_warmup()
     )
     start = pd.Timestamp(config.data.start)
@@ -498,10 +506,10 @@ def test_benchmark_warmup_rejects_missing_configured_start(tmp_path):
     bars = bars.loc[bars["date"] != pd.Timestamp(config.data.start)]
 
     with pytest.raises(
-        cli.FactorLabError,
+        service_errors.FactorLabError,
         match=r"do not contain configured data\.start 2024-01-02",
     ):
-        cli._select_benchmark_with_warmup(config, bars)
+        service_application_market_inputs._select_benchmark_with_warmup(config, bars)
 
 
 def test_benchmark_warmup_rejects_truncated_configured_end(tmp_path):
@@ -510,10 +518,10 @@ def test_benchmark_warmup_rejects_truncated_configured_end(tmp_path):
     bars = bars.loc[bars["date"] < pd.Timestamp(config.data.end)]
 
     with pytest.raises(
-        cli.FactorLabError,
+        service_errors.FactorLabError,
         match=r"do not contain configured data\.end 2024-01-03",
     ):
-        cli._select_benchmark_with_warmup(config, bars)
+        service_application_market_inputs._select_benchmark_with_warmup(config, bars)
 
 
 def test_download_reuses_valid_local_import_instead_of_recollecting_pit(
@@ -569,32 +577,32 @@ def test_download_reuses_valid_local_import_instead_of_recollecting_pit(
         def add_failures(self, *args):
             return None
 
-    monkeypatch.setattr(cli, "_provider", lambda current: object())
+    monkeypatch.setattr(service_application_market_inputs, '_provider', lambda current: object())
     monkeypatch.setattr(
-        cli, "_download_benchmark_with_warmup", lambda current, provider: full_benchmark
+        service_application_market_inputs, '_download_benchmark_with_warmup', lambda current, provider: full_benchmark
     )
-    monkeypatch.setattr(cli, "_benchmark_cache", lambda current: FakeCache())
-    monkeypatch.setattr(cli, "_stock_cache", lambda current: FakeCache())
+    monkeypatch.setattr(service_application_market_inputs, '_benchmark_cache', lambda current: FakeCache())
+    monkeypatch.setattr(service_application_market_inputs, '_stock_cache', lambda current: FakeCache())
     monkeypatch.setattr(
-        cli, "_load_verified_membership", lambda current, calendar: membership
+        service_application_market_inputs, '_load_verified_membership', lambda current, calendar: membership
     )
-    monkeypatch.setattr(cli, "BaoStockPointInTimeProvider", FakePit)
+    monkeypatch.setattr(service_universe_csi500, 'BaoStockPointInTimeProvider', FakePit)
     monkeypatch.setattr(
-        cli,
-        "collect_point_in_time_universe",
+        service_universe_csi500,
+        'collect_point_in_time_universe',
         lambda *args, **kwargs: (_ for _ in ()).throw(
             AssertionError("local PIT must not be overwritten")
         ),
     )
-    monkeypatch.setattr(cli, "_atomic_parquet", lambda *args: None)
-    monkeypatch.setattr(cli, "_atomic_json", lambda *args: None)
+    monkeypatch.setattr(service_application_artifacts, '_atomic_parquet', lambda *args: None)
+    monkeypatch.setattr(service_application_artifacts, '_atomic_json', lambda *args: None)
 
     run = FakeRun()
-    cli.command_download(config, run)
+    service_application_data_ingestion.command_download(config, run)
 
     full_start = full_benchmark["date"].min()
     full_end = full_benchmark["date"].max()
-    assert run.payload["universe_version"] == cli.dataframe_sha256(membership)
+    assert run.payload["universe_version"] == service_universe_csi500.dataframe_sha256(membership)
     assert len(run.payload["security_data_version"]) == 64
     assert calls["provider_options"] == {
         "retry_count": config.network.max_retries,
@@ -662,26 +670,26 @@ def test_download_baostock_does_not_reuse_or_publish_unverified_membership(
         calls["collect_retries"].append(kwargs["retries"])
         return {"source": "FakePit", "sha256": "baostock-sha"}
 
-    monkeypatch.setattr(cli, "_provider", lambda current: object())
+    monkeypatch.setattr(service_application_market_inputs, '_provider', lambda current: object())
     monkeypatch.setattr(
-        cli, "_download_benchmark_with_warmup", lambda current, provider: full_benchmark
+        service_application_market_inputs, '_download_benchmark_with_warmup', lambda current, provider: full_benchmark
     )
-    monkeypatch.setattr(cli, "_benchmark_cache", lambda current: FakeCache())
-    monkeypatch.setattr(cli, "_stock_cache", lambda current: FakeCache())
+    monkeypatch.setattr(service_application_market_inputs, '_benchmark_cache', lambda current: FakeCache())
+    monkeypatch.setattr(service_application_market_inputs, '_stock_cache', lambda current: FakeCache())
     monkeypatch.setattr(
-        cli, "_load_verified_membership", lambda current, calendar: membership
+        service_application_market_inputs, '_load_verified_membership', lambda current, calendar: membership
     )
-    monkeypatch.setattr(cli, "BaoStockPointInTimeProvider", FakePit)
-    monkeypatch.setattr(cli, "collect_point_in_time_universe", fake_collect)
-    monkeypatch.setattr(cli, "_atomic_parquet", lambda *args: None)
-    monkeypatch.setattr(cli, "_atomic_json", lambda *args: None)
+    monkeypatch.setattr(service_universe_csi500, 'BaoStockPointInTimeProvider', FakePit)
+    monkeypatch.setattr(service_universe_csi500, 'collect_point_in_time_universe', fake_collect)
+    monkeypatch.setattr(service_application_artifacts, '_atomic_parquet', lambda *args: None)
+    monkeypatch.setattr(service_application_artifacts, '_atomic_json', lambda *args: None)
 
     run = FakeRun()
     with pytest.raises(
         PointInTimeUniverseRequiredError,
         match="EFFECTIVE MEMBERSHIP SEMANTICS UNVERIFIED",
     ):
-        cli.command_download(config, run)
+        service_application_data_ingestion.command_download(config, run)
 
     assert calls["collect"] == 0
     assert calls["collect_retries"] == []
@@ -706,13 +714,13 @@ def test_download_local_membership_and_status_never_constructs_baostock(
     full_benchmark = _benchmark_bars_with_warmup()
     membership = _membership()
     status, listings = _complete_security_data(full_benchmark["date"])
-    security_manifest = cli.publish_security_data(
+    security_manifest = service_universe_status.publish_security_data(
         status,
         listings,
         output_dir=config.paths.universe_dir,
         calendar=pd.DatetimeIndex(full_benchmark["date"]),
         membership=membership,
-        universe_sha256=cli.dataframe_sha256(membership),
+        universe_sha256=service_universe_csi500.dataframe_sha256(membership),
         source="local-import",
         source_version="user-security-data-import-v1",
         input_hashes={"status": "a" * 64, "listings": "b" * 64},
@@ -744,26 +752,26 @@ def test_download_local_membership_and_status_never_constructs_baostock(
         def add_failures(self, *args):
             return None
 
-    monkeypatch.setattr(cli, "_provider", lambda current: object())
+    monkeypatch.setattr(service_application_market_inputs, '_provider', lambda current: object())
     monkeypatch.setattr(
-        cli, "_download_benchmark_with_warmup", lambda current, provider: full_benchmark
+        service_application_market_inputs, '_download_benchmark_with_warmup', lambda current, provider: full_benchmark
     )
-    monkeypatch.setattr(cli, "_benchmark_cache", lambda current: FakeCache())
-    monkeypatch.setattr(cli, "_stock_cache", lambda current: FakeCache())
+    monkeypatch.setattr(service_application_market_inputs, '_benchmark_cache', lambda current: FakeCache())
+    monkeypatch.setattr(service_application_market_inputs, '_stock_cache', lambda current: FakeCache())
     monkeypatch.setattr(
-        cli, "_load_verified_membership", lambda current, calendar: membership
+        service_application_market_inputs, '_load_verified_membership', lambda current, calendar: membership
     )
-    monkeypatch.setattr(cli, "BaoStockPointInTimeProvider", ExplodingBaoStock)
+    monkeypatch.setattr(service_universe_csi500, 'BaoStockPointInTimeProvider', ExplodingBaoStock)
     monkeypatch.setattr(
-        cli,
-        "collect_point_in_time_universe",
+        service_universe_csi500,
+        'collect_point_in_time_universe',
         lambda *args, **kwargs: (_ for _ in ()).throw(
             AssertionError("local PIT must not be overwritten")
         ),
     )
 
     run = FakeRun()
-    cli.command_download(config, run)
+    service_application_data_ingestion.command_download(config, run)
 
     assert stock_calls == ["000001.SZ", "600000.SH"]
     assert run.payload["security_data_version"] == security_manifest[
@@ -789,13 +797,13 @@ def test_partial_baostock_status_refresh_does_not_replace_complete_bundle(
     full_benchmark = _benchmark_bars_with_warmup()
     old_membership = _membership()
     old_status, old_listings = _complete_security_data(full_benchmark["date"])
-    cli.publish_security_data(
+    service_universe_status.publish_security_data(
         old_status,
         old_listings,
         output_dir=config.paths.universe_dir,
         calendar=pd.DatetimeIndex(full_benchmark["date"]),
         membership=old_membership,
-        universe_sha256=cli.dataframe_sha256(old_membership),
+        universe_sha256=service_universe_csi500.dataframe_sha256(old_membership),
         source="BaoStockPointInTimeProvider",
         source_version="baostock-security-history-v1",
     )
@@ -811,7 +819,7 @@ def test_partial_baostock_status_refresh_does_not_replace_complete_bundle(
     ] = "000002.SZ"
     pit_source = tmp_path / "synthetic-pit.csv"
     current_membership.to_csv(pit_source, index=False, date_format="%Y-%m-%d")
-    cli.import_point_in_time_universe(
+    service_universe_csi500.import_point_in_time_universe(
         pit_source, config.paths.universe_dir,
         pd.DatetimeIndex(current_membership["date"].drop_duplicates()),
         config.universe.expected_member_count, config.universe.index_symbol,
@@ -855,21 +863,21 @@ def test_partial_baostock_status_refresh_does_not_replace_complete_bundle(
         def add_failures(self, name, values):
             self.failures[name] = values
 
-    monkeypatch.setattr(cli, "_provider", lambda current: object())
+    monkeypatch.setattr(service_application_market_inputs, '_provider', lambda current: object())
     monkeypatch.setattr(
-        cli, "_download_benchmark_with_warmup", lambda current, provider: full_benchmark
+        service_application_market_inputs, '_download_benchmark_with_warmup', lambda current, provider: full_benchmark
     )
-    monkeypatch.setattr(cli, "_benchmark_cache", lambda current: FakeCache())
-    monkeypatch.setattr(cli, "_stock_cache", lambda current: FakeCache())
+    monkeypatch.setattr(service_application_market_inputs, '_benchmark_cache', lambda current: FakeCache())
+    monkeypatch.setattr(service_application_market_inputs, '_stock_cache', lambda current: FakeCache())
     monkeypatch.setattr(
-        cli,
-        "_load_verified_membership",
+        service_application_market_inputs,
+        '_load_verified_membership',
         lambda current, calendar: current_membership,
     )
-    monkeypatch.setattr(cli, "BaoStockPointInTimeProvider", FakePit)
+    monkeypatch.setattr(service_universe_csi500, 'BaoStockPointInTimeProvider', FakePit)
     monkeypatch.setattr(
-        cli,
-        "collect_point_in_time_universe",
+        service_universe_csi500,
+        'collect_point_in_time_universe',
         lambda *args, **kwargs: {"sha256": "f" * 64},
     )
 
@@ -877,7 +885,7 @@ def test_partial_baostock_status_refresh_does_not_replace_complete_bundle(
     with pytest.raises(
         SecurityStatusDataError, match="complete bundle not published"
     ):
-        cli.command_download(config, run)
+        service_application_data_ingestion.command_download(config, run)
 
     after = {path.name: path.read_bytes() for path in protected_paths}
     assert after == before

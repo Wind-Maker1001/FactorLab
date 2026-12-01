@@ -66,6 +66,51 @@ def test_automatic_simulation_restart_and_actual_replacement(store):
     assert not lifecycle.charges.adjustments('account', 'A')
 
 
+def test_untimed_corporate_cash_keeps_history_pending(store):
+    from factorlab.trading.storage import dumps
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    lifecycle.tick(account(), START)
+    action = dict(id='undated', symbol='AAPL', quantity_ratio=D(1), basis_ratio=D(1),
+                  cash_flow=D(10), after_event_id=None, evidence={'activity': 'synthetic'})
+    store.db.execute('INSERT INTO portfolio_corporate_actions VALUES (?,?,?,?)',
+                     ('account', 'A', action['id'], dumps(action)))
+    result = lifecycle.tick(account(), START + timedelta(days=1))
+    assert not result['simulated']
+    assert result['pending_intervals'][0]['reason'] == 'HISTORICAL_EXECUTION_OR_CAPITAL_BOUNDARY_REQUIRED'
+
+
+def test_preupgrade_snapshot_retry_preserves_original_payload(store):
+    import json
+    from factorlab.trading.storage import decode, dumps
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    first = lifecycle.tick(account(), START)
+    identity = first['snapshot_id']
+    original = decode(json.loads(store.event_payload(identity)))
+    original.pop('capital_cut')
+    original.pop('corporate_ids')
+    store.db.execute('UPDATE events SET payload=? WHERE id=?', (dumps(original), identity))
+    assert not lifecycle.tick(account(), START)['simulated']
+    assert store.event_payload(identity) == dumps(original)
+
+
+def test_late_settlement_cash_boundary_does_not_backdate_obligation(store):
+    adapter, configuration = Adapter(), config()
+    lifecycle = FinancingLifecycle(store, adapter, 'account', configuration)
+    lifecycle.tick(account(), START)
+    day1, day2, day3 = (START + timedelta(days=i) for i in (1, 2, 3))
+    charge = lifecycle.tick(account(), day1)['simulated'][0]
+    configuration['receipt_mappings'] = {'late': dict(charge_id=charge['charge_id'],
+        effective_at=day1.isoformat())}
+    adapter.receipts = [dict(id='late', activity_type='INT', net_amount='-1.2', status='executed')]
+    settled = lifecycle.tick(account(), day2)
+    assert settled['actual'][0]['effective_at'] == day1
+    assert settled['actual'][0]['evidence']['cash_posted_at'] == day2
+    result = FinancingLifecycle(store, adapter, 'account', configuration).tick(account(), day3)
+    assert not result['pending_intervals']
+    assert result['simulated'][0]['owner_weights'] == {'A': D('1001.2')}
+    assert store.cash('account', 'A') == D('-1001.2')
+
+
 def test_changed_principal_keeps_interval_pending_and_raw_fees_unclassified(store):
     adapter = Adapter()
     lifecycle = FinancingLifecycle(store, adapter, 'account', config())
@@ -174,6 +219,37 @@ def test_execution_chronology_splits_offline_interval(store, monkeypatch):
     assert not result['pending_intervals']
     assert [event['amount'] for event in result['simulated']] == [D('0.50'), D('1.00')]
     assert result['simulated'][1]['evidence']['principal']['snapshot_id'].startswith('financing-replay:')
+
+
+@pytest.mark.parametrize('status', ['PARTIALLY_FILLED', 'CANCELED'])
+@pytest.mark.parametrize('fee', [D(0), D(1)])
+def test_zero_economic_ack_after_fill_preserves_replay_boundary(store, monkeypatch, status, fee):
+    from factorlab.trading.contracts import OrderEvent, OrderStatus, Side
+    from factorlab.trading.storage import dumps
+
+    cash, holdings, orders = [D('-1000')], [{}], []
+    monkeypatch.setattr(store, 'cash', lambda *_, **__: cash[0])
+    monkeypatch.setattr(store, 'holdings', lambda *_: holdings[0])
+    monkeypatch.setattr(store, 'account_orders', lambda *_: orders)
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    lifecycle.tick(account(), START)
+    cash[0], holdings[0] = D('-2000') - fee, {'AAPL': D('10')}
+    intent = SimpleNamespace(client_order_id='order', instrument_id='AAPL', side=Side.BUY)
+    snapshot = SimpleNamespace(intent=intent, cumulative_filled_quantity=D('10'), cumulative_fee=fee)
+    orders.append(('A', {'record': SimpleNamespace(snapshot=snapshot), 'filled_notional': D('1000')}))
+    for identity, hour, order_status in [('fill', 6, OrderStatus.PARTIALLY_FILLED),
+                                          ('ack', 12, OrderStatus[status])]:
+        event = OrderEvent('order', 'official-order', order_status, D('10'), D('100'),
+            START + timedelta(hours=hour), 'BROKER', identity,
+            cumulative_fee=fee if identity == 'ack' else D(0),
+            cumulative_filled_notional=D('1000'))
+        store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)',
+                         ('account', identity, dumps(event)))
+    result = lifecycle.tick(account(), START + timedelta(days=1))
+    assert not result['pending_intervals']
+    assert sum((event['amount'] for event in result['simulated']), D(0)) == D('1.75')
+    assert not FinancingLifecycle(store, Adapter(), 'account', config()).tick(
+        account(), START + timedelta(days=1))['simulated']
 
 
 def test_completed_history_is_not_replayed_and_corporate_rules_are_disjoint(store, monkeypatch):

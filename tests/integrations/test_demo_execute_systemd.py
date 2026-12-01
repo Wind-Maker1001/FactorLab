@@ -734,6 +734,30 @@ def execute_health_snapshot(monkeypatch):
     ), active_systemd
 
 
+@pytest.mark.parametrize('states,expected', [
+    ({'one': {'state': 'RUNNING'}, 'two': {'state': 'RUNNING'}}, True),
+    ({}, False),
+    ({'one': {'state': 'READY'}}, False),
+    ({'one': {'state': 'WAITING_DATA'}}, False),
+    ({'one': {'state': 'RUNNING'}, 'two': {'state': 'STRATEGY_FAILED'}}, False),
+])
+def test_v2_health_uses_instances_not_disabled_legacy_grid(
+        tmp_path, execute_health_snapshot, states, expected):
+    base, _ = execute_health_snapshot
+    base['strategy_release'] = dict(active_protocol='V2_INSTANCES_ONLY', instance_runtime=states)
+    base['grid'].update(state='DISABLED', live_bar=False)
+    atomic_json(tmp_path / 'cloud-health.json', base)
+    result, ready = cloud.evaluate_health(tmp_path)
+    assert ready is expected
+    assert result['execute_healthy'] is expected
+    assert result['dispatch_eligible'] is False
+    for override in (dict(account_recovered=False), dict(market_batch_age_seconds=6.0),
+                     dict(account_age_seconds=6.0), dict(unknown_count=1),
+                     dict(desired='HALTED'), dict(global_budget={'state': 'HALTED'})):
+        atomic_json(tmp_path / 'cloud-health.json', dict(base, **override))
+        assert cloud.evaluate_health(tmp_path)[1] is False
+
+
 def test_health_execute_reports_real_facts_and_never_trusts_systemd_active_alone(
         tmp_path, monkeypatch, capsys, execute_health_snapshot):
     base, active_systemd = execute_health_snapshot

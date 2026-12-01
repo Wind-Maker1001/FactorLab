@@ -10,7 +10,7 @@ from factorlab.dataset.identity import file_hash, json_hash
 from factorlab.research.real_model_study import KEYS, TARGET, build_panel, make_runner
 from factorlab.research.oos_execution_study import (
     signal_candidates, verify_predictions, compare_reconstruction, FittedFoldCapture,
-    make_targets, execution_bars, valuation_gaps,
+    make_targets, execution_bars, valuation_gaps, verify_execution_evidence,
 )
 from factorlab.validation.factor_selection import TrainFactorSelector, FactorSelectionConfig
 from factorlab.backtest.execution import AShareExecutionBacktester, ExecutionBacktestConfig
@@ -217,6 +217,7 @@ def test_task_adapter_never_evaluates_unobserved_nav(tmp_path):
         tmp_path / 'valid', dataset_id='SYNTHETIC_TEST')
     assert metrics['ledger']['status'] == 'PASSED'
     assert metrics['total_return'] is None
+    assert metrics['total_return_status'] == 'TOTAL_RETURN_UNAVAILABLE'
     assert len(nav) == len(dates)
     bars.loc[bars.date.eq(dates[2]) & bars.symbol.eq(symbols[0]), 'raw_close'] = np.nan
     _, metrics, nav = runner.execute(scores, bars, dates, symbols, cfg, 'B_ridge',
@@ -228,38 +229,58 @@ def test_task_adapter_never_evaluates_unobserved_nav(tmp_path):
     assert not (tmp_path / 'partial/daily-nav.csv').exists()
 
 
-def test_publication_keeps_unavailable_returns_null_and_rejects_prediction_drift(tmp_path):
-    import importlib.util
-    spec = importlib.util.spec_from_file_location('p9_publisher', ROOT / 'tools/research/publish_oos_execution.py')
-    publisher = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(publisher)
-    source = tmp_path / 'private'
-    source.mkdir()
+@pytest.fixture
+def saved_execution_evidence(tmp_path):
     cfg = config()
-    (source / 'config.json').write_text(json.dumps(cfg))
-    counts = pd.DataFrame([dict(model_id=m, fold=f, score=1.) for m in cfg['models'] for f in range(3)])
-    counts.to_parquet(source / 'candidate-predictions.parquet')
-    identity = dict.fromkeys(('kind', 'original_prediction_sha256', 'common_test_hash',
-        'original_sample_hash', 'data_identity', 'feature_identity', 'candidate_hash',
-        'training_config_hash'), 'SYNTHETIC')
-    identity.update(candidate_rows=12, config_hash=json_hash(cfg), environment={}, code={},
-        candidate_prediction_sha256=file_hash(source / 'candidate-predictions.parquet'),
-        secret_runtime_path='PRIVATE_DO_NOT_PUBLISH')
-    (source / 'inference-identity.json').write_text(json.dumps(identity))
+    predictions = tmp_path / 'candidate-predictions.parquet'
+    pd.DataFrame([dict(model_id=m, fold=f, score=1.)
+                  for m in cfg['models'] for f in range(3)]).to_parquet(predictions)
+    identity = dict(config_hash=json_hash(cfg), candidate_prediction_sha256=file_hash(predictions))
     reconstruction = [dict(model_id=m, fold=f, matched=True) for m in cfg['models'] for f in range(3)]
-    (source / 'reconstruction.json').write_text(json.dumps(reconstruction))
-    (source / 'result.json').write_text(json.dumps(dict(status='P9_01_BLOCKED', reason='SYNTHETIC_BOUNDARY')))
-    (source / 'pilot.json').write_text(json.dumps(dict(total_return=None)))
-    (source / 'pilot').mkdir()
-    pd.DataFrame(dict(date=['2024-01-01'], strategy_nav=[1.])).to_csv(source / 'pilot/daily-nav.csv', index=False)
-    summary = publisher.publish(source, tmp_path / 'public')
-    assert summary['total_return'] is None
-    assert 'PRIVATE_DO_NOT_PUBLISH' not in json.dumps(summary)
-    metrics = pd.read_csv(tmp_path / 'public/fold-metrics.csv')
-    assert metrics.loc[metrics.model_id.ne('cash'), 'cumulative_return'].isna().all()
-    assert metrics.loc[metrics.model_id.eq('cash'), 'cumulative_return'].eq(0).all()
-    assert metrics.total_return.isna().all()
-    assert set(pd.read_csv(tmp_path / 'public/daily-nav.csv').columns) == {'date', 'strategy_nav', 'model_id', 'fold', 'scope'}
-    (source / 'candidate-predictions.parquet').write_bytes(b'drift')
-    with pytest.raises(ValueError, match='prediction identity drift'):
-        publisher.publish(source, tmp_path / 'drifted')
+    accounts = [dict(model_id=m, fold=f, metrics=dict(status='COMPLETED'))
+                for m in cfg['models'] + cfg['benchmarks'] for f in range(3)]
+    return cfg, identity, reconstruction, predictions, accounts
+
+
+def test_saved_execution_identity_and_full_account_coverage(saved_execution_evidence):
+    cfg, identity, reconstruction, predictions, accounts = saved_execution_evidence
+    verify_execution_evidence(cfg, identity, reconstruction, predictions,
+        status='P9_01_REAL_OOS_EXECUTION_COMPLETED', accounts=accounts)
+
+
+@pytest.mark.parametrize('corruption', ['config', 'prediction', 'missing_model', 'missing_fold', 'unmatched'])
+def test_saved_execution_identity_drift_is_rejected(saved_execution_evidence, corruption):
+    cfg, identity, reconstruction, predictions, accounts = saved_execution_evidence
+    if corruption == 'config':
+        cfg['initial_cash'] += 1
+        message = 'configuration identity drift'
+    elif corruption == 'prediction':
+        predictions.write_bytes(b'drift')
+        message = 'prediction identity drift'
+    else:
+        if corruption == 'missing_model':
+            reconstruction = [row for row in reconstruction if row['model_id'] != cfg['models'][0]]
+        elif corruption == 'missing_fold':
+            reconstruction = [row for row in reconstruction if row['fold'] != 2]
+        else:
+            reconstruction[0]['matched'] = False
+        message = 'incomplete model reconstruction evidence'
+    with pytest.raises(ValueError, match=message):
+        verify_execution_evidence(cfg, identity, reconstruction, predictions,
+            status='P9_01_BLOCKED', accounts=accounts)
+
+
+@pytest.mark.parametrize('scope', ['pilot_only', 'missing_account', 'partial_account'])
+def test_pilot_or_incomplete_accounts_cannot_claim_full_test_completion(saved_execution_evidence, scope):
+    cfg, identity, reconstruction, predictions, accounts = saved_execution_evidence
+    if scope == 'pilot_only':
+        accounts = [dict(model_id=cfg['models'][0], fold=0, metrics=dict(status='PILOT_ONLY'))]
+    elif scope == 'missing_account':
+        accounts = accounts[1:]
+    else:
+        accounts[0]['metrics']['status'] = 'PARTIAL'
+    verify_execution_evidence(cfg, identity, reconstruction, predictions,
+        status='P9_01_BLOCKED', accounts=accounts)
+    with pytest.raises(ValueError, match='completed status requires all predeclared stock accounts'):
+        verify_execution_evidence(cfg, identity, reconstruction, predictions,
+            status='P9_01_REAL_OOS_EXECUTION_COMPLETED', accounts=accounts)

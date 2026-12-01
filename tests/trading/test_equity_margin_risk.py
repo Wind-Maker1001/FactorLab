@@ -162,3 +162,115 @@ def test_reflected_short_is_not_double_reserved(tmp_path):
         snapshot, _ = risk.observe(account, 'USD', NOW, (limits, {}))
         assert 'order_ownership' in snapshot.missing
         assert snapshot.projected_buying_power == D(2000)
+
+
+@pytest.mark.parametrize('nav,quantity,reason', [
+    ('600', '10', ''), ('300', '10', 'PORTFOLIO_INSTANCE_GROSS_LIMIT'),
+    ('0', '1', 'PORTFOLIO_INSTANCE_GROSS_LIMIT'),
+    ('-100', '1', 'PORTFOLIO_INSTANCE_GROSS_LIMIT'),
+])
+def test_dynamic_gross_uses_current_owner_nav(tmp_path, nav, quantity, reason):
+    from factorlab.trading.portfolio_accounting import ResearchAdjustment
+    path = tmp_path / 'capital.db'
+    funded(path)
+    with closing(PortfolioStore(path)) as store:
+        limits = PortfolioRiskLimits(equity_margin={'A': policy(
+            max_gross_exposure=None, max_gross_nav_ratio=D('1.85'))})
+        store.portfolio_risk.configure('paper', limits, {})
+        observed = []
+        def adjustments(account, owner, *, currency, through):
+            observed.append((account, owner, currency, through))
+            return (ResearchAdjustment('recognized', 'DIVIDEND_OR_COST', D(nav) - D(400)),)
+        store.portfolio_risk.research_adjustments = adjustments
+        intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.BUY,
+                             OrderType.LIMIT, D(quantity), D(100), 'dynamic')
+        risk = store.portfolio_risk
+        risk.pending_orders = lambda _: [('A', intent, D(100))]
+        snapshot, openings = risk.observe(observation(), 'USD', NOW, (limits, {}))
+        assert snapshot.equity_margin_usage['A']['nav'] == D(nav)
+        assert snapshot.official_equity == D(1000)
+        assert store.cash('paper', 'A', reserve=False) == D(400)
+        assert observed == [('paper', 'A', 'USD', NOW)]
+        assert risk.reason(limits, snapshot, openings['dynamic']) == reason
+
+
+@pytest.mark.parametrize('mark,nav,reason', [
+    ('200', '600', ''), ('50', '300', 'PORTFOLIO_INSTANCE_GROSS_LIMIT')])
+def test_dynamic_nav_marks_confirmed_holdings(tmp_path, mark, nav, reason):
+    path = tmp_path / 'capital.db'
+    funded(path)
+    with closing(PortfolioStore(path)) as store:
+        store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
+                         ('paper', 'AAPL', 'A', '2', '2', '100'))
+        # Owner cash is reduced by the original purchase; marks change only NAV.
+        store.cash = lambda *_, **__: D(200)
+        limits = PortfolioRiskLimits(equity_margin={'A': policy(
+            max_gross_exposure=None, max_gross_nav_ratio=D('1.85'))})
+        store.portfolio_risk.configure('paper', limits, {})
+        account = observation()
+        account.positions = (Position('AAPL', D(2), D(100), D(mark), 'USD'),)
+        intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.BUY,
+                             OrderType.LIMIT, D(5), D(100), 'marked')
+        risk = store.portfolio_risk
+        risk.pending_orders = lambda _: [('A', intent, D(100))]
+        snapshot, openings = risk.observe(account, 'USD', NOW, (limits, {}))
+        assert snapshot.equity_margin_usage['A']['nav'] == D(nav)
+        assert risk.reason(limits, snapshot, openings['marked']) == reason
+
+
+def test_dynamic_effective_cap_and_independent_fixed_ceiling(tmp_path):
+    path = tmp_path / 'capital.db'
+    funded(path)
+    with closing(PortfolioStore(path)) as store:
+        dynamic = policy(max_gross_exposure=None, max_gross_nav_ratio=D('1.85'),
+                         max_effective_gross_nav_ratio=D('2.10'))
+        limits = PortfolioRiskLimits(equity_margin={'A': dynamic})
+        store.portfolio_risk.configure('paper', limits, {'AAPL': D(3)})
+        intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.BUY,
+                             OrderType.LIMIT, D(3), D(100), 'leveraged')
+        risk = store.portfolio_risk
+        risk.pending_orders = lambda _: [('A', intent, D(100))]
+        snapshot, openings = risk.observe(observation(), 'USD', NOW, (limits, {'AAPL': D(3)}))
+        assert snapshot.equity_margin_usage['A']['effective'] == D(900)
+        assert risk.reason(limits, snapshot, openings['leveraged']) == 'PORTFOLIO_INSTANCE_EFFECTIVE_GROSS_LIMIT'
+        fixed = replace(limits, equity_margin={'A': replace(dynamic, max_gross_exposure=D(299))})
+        assert risk.reason(fixed, snapshot, openings['leveraged']) == 'PORTFOLIO_INSTANCE_GROSS_LIMIT'
+
+
+@pytest.mark.parametrize('field,value,reason', [
+    ('projected_buying_power', '-1', 'PORTFOLIO_BUYING_POWER_LIMIT'),
+    ('projected_initial_margin', '1001', 'PORTFOLIO_INITIAL_MARGIN_LIMIT'),
+    ('projected_maintenance_margin', '1001', 'PORTFOLIO_MAINTENANCE_MARGIN_LIMIT'),
+])
+def test_nullable_usd_ceilings_keep_broker_constraints(tmp_path, field, value, reason):
+    path = tmp_path / 'capital.db'
+    funded(path)
+    with closing(PortfolioStore(path)) as store:
+        limits = PortfolioRiskLimits(equity_margin={'A': policy(
+            max_gross_exposure=None, max_initial_margin=None, max_maintenance_margin=None,
+            max_gross_nav_ratio=D('1.85'))})
+        store.portfolio_risk.configure('paper', limits, {})
+        intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.BUY,
+                             OrderType.LIMIT, D(1), D(100), 'broker-boundary')
+        risk = store.portfolio_risk
+        risk.pending_orders = lambda _: [('A', intent, D(100))]
+        snapshot, openings = risk.observe(observation(), 'USD', NOW, (limits, {}))
+        snapshot = replace(snapshot, **{field: D(value)})
+        assert risk.reason(limits, snapshot, openings['broker-boundary']) == reason
+
+
+def test_dynamic_policy_config_round_trip_and_legacy_defaults(tmp_path):
+    from dataclasses import asdict
+    path = tmp_path / 'capital.db'
+    funded(path)
+    dynamic = policy(max_gross_exposure=None, max_gross_nav_ratio=D('1.85'),
+                     max_effective_gross_nav_ratio=D('2.10'))
+    limits = PortfolioRiskLimits.from_config({'equity_margin': {'A': asdict(dynamic)}})
+    with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.configure('paper', limits, {})
+    with closing(PortfolioStore(path)) as store:
+        assert store.portfolio_risk.config('paper')[0] == limits
+    legacy = asdict(policy())
+    del legacy['max_gross_nav_ratio'], legacy['max_effective_gross_nav_ratio']
+    restored = PortfolioRiskLimits.from_config({'equity_margin': {'A': legacy}})
+    assert restored.equity_margin['A'] == policy()

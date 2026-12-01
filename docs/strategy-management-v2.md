@@ -229,6 +229,36 @@ instance, switch, source/target package, schema versions and input state. The
 result is committed once and reused across recovery; switching away and back
 creates a new switch and does not reuse an older source state.
 
+## Reusable mathematical decisions
+
+Strategy reuse does not make a target independent of account state. A shared
+mathematical decision consumes causal market features and the calling allocation's
+holdings; it returns target weights without moving cash, placing orders or
+acknowledging fills. Entry/stay bands, new-position confirmation and defensive
+entry sizing must be evaluated separately when allocations have different fills.
+Only features with identical universe, omission, adjustment, benchmark and model
+maturity semantics may be shared across those evaluations.
+
+The native V69/V179/V182 classes remain the strategy entry points. Their ordered
+float64 mathematical primitives are also used by Python research simulation.
+Compiled account backends implement the same declared predicates, caps and
+reduction order independently and are checked against complete target/account
+traces. A compiled backend is not an alternative strategy registration or an
+execution authority. Its independent implementation is retained to avoid Python
+callbacks inside the account loop.
+
+For a new strategy, the minimum research boundary is causal feature input,
+explicit allocation-held state and target output. The existing provider/planner
+owns timing and conversion to orders; deployment still implements the existing
+`describe`/`decide` protocol and declares its state and execution requirements.
+There is no additional strategy lifecycle interface.
+
+Portfolio construction must identify whether its state means previous requested
+targets or actual executed holdings. Neutrality, gross budget, cash reserve and
+turnover constraints are financial policies, not interchangeable normalizations.
+A frozen research policy remains a separate reference when repaired eligibility
+or neutrality would change the original economic experiment.
+
 ## Packages
 
 Public module: `factorlab.strategies.package`.
@@ -395,6 +425,37 @@ rewriting its state, orders, switch IDs or deployment bindings. New companion
 keys and the pending-switch unique index are instance-scoped. Restarting a
 migration cannot create duplicate default instances or discard history. Public
 nonlegacy consumers use methods, not SQL against legacy tables.
+
+## Research package handoff and local execution
+
+`factorlab.strategies.research_handoff.build_research_package` converts an
+explicitly supported frozen research identity into this existing package format.
+The Funding Carry adapter uses `target_weights`, declares shorting, and keeps
+causal warm-up in its versioned JSON state. Construction verifies original
+configuration and artifact receipts; it neither grants allocation rights nor
+routes a promotion. See [the research workflow](RESEARCH_WORKFLOW.md#frozen-research-to-a-v2-strategy-package)
+for the build/install command.
+
+A signal-only Shadow calls the installed strategy through the same Worker and
+persists its event, input identity and returned state without an execution
+adapter. `factorlab.trading.paper_strategy_execution.PaperStrategyExecution`
+can instead consume `InstanceDecisionRuntime` receipts on a dedicated local
+PaperBroker account. The host supplies its immutable binding, quantity steps,
+capital cap and simulated quote callback. Receipt/fill persistence is atomic;
+missing targets preserve inventory, explicit zeros close it, and no terminal
+liquidation is inferred.
+
+This local model is `injected_quote_full_fill`. It is not the research engine's
+fee/slippage/capacity/reserve model and is not an official exchange fill. Keep
+its execution results separate from frozen research returns. Confirmed
+`FundingEvent` accounting is also separate from settlement observations used by
+the signal.
+
+Binance's existing V2 Demo execution adapter rejects shorting under its
+cash-funded PortfolioExecutor. A signed declaration passing the protocol does
+not override that capability check. Alpaca account/asset shorting checks likewise
+remain authoritative; equity financing is not perpetual funding. Software
+validation and an experimental Shadow do not confer financial qualification.
 
 ## Champion routing
 

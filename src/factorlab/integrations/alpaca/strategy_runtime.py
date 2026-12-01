@@ -1,4 +1,5 @@
 """Instance event ownership and recovery over the shared Alpaca account runner."""
+from decimal import Decimal
 from hashlib import sha256
 import json
 import os
@@ -33,9 +34,19 @@ class AlpacaInstance:
         funding = store.allocation(self.binding['account_id'], owner)
         if funding is None or funding['allocation_id'] != self.binding['allocation_id']:
             raise ValueError('registered instance allocation required')
-        return dict(allocation_id=funding['allocation_id'], currency='USD',
-                    capital=funding['capital'], cash=store.cash(account.account_id, owner),
-                    positions=store.holdings(account.account_id, owner))
+        allocation = dict(allocation_id=funding['allocation_id'], currency='USD',
+                          capital=funding['capital'], cash=store.cash(account.account_id, owner),
+                          positions=store.holdings(account.account_id, owner))
+        if 'nav_adjustment' in self.spec.data.get('allocation_fields', ()):
+            from factorlab.trading.equity_financing import EconomicCharges
+            charges = EconomicCharges(store).adjustments(
+                account.account_id, owner, currency='USD', through=account.observed_at)
+            allocation['nav_adjustment'] = sum((charge.amount for charge in charges), Decimal(0))
+        if 'margin_call' in self.spec.data.get('allocation_fields', ()):
+            if account.official_equity is None or account.maintenance_margin is None:
+                raise StrategyInputUnavailable('official equity and maintenance margin required')
+            allocation['margin_call'] = account.official_equity < account.maintenance_margin
+        return allocation
 
     def event(self, service, window, account):
         binding_key = [[field, self.binding[field]] for field in sorted(self.binding)]

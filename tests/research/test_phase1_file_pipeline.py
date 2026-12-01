@@ -5,6 +5,7 @@ configuration loader, dataset builder, factor evaluator, report writer, and
 run manifests. The provider factory and explicit financial boundary test
 double keep this synthetic software acceptance offline and unqualified.
 """
+import factorlab.application.market_inputs as service_application_market_inputs
 
 import hashlib
 import json
@@ -139,7 +140,7 @@ def test_phase1_cli_file_pipeline_is_fully_offline(tmp_path, monkeypatch):
     results_root = Path(config["paths"]["results_root"])
 
     provider = OfflineFileProvider()
-    monkeypatch.setattr(research_cli, "_provider", lambda unused_config: provider)
+    monkeypatch.setattr(service_application_market_inputs, '_provider', lambda unused_config: provider)
 
     benchmark_cache = ParquetBarCache(data_root / "benchmark")
     _seed_cache(

@@ -32,6 +32,29 @@ def _mad_zscore(
     return (clipped - mean) / standard_deviation
 
 
+def preprocess_wide(values, *, method, lower_quantile, upper_quantile, minimum_count=1):
+    """Vectorized timestamp-by-asset quantile preprocessing without imputation.
+
+    Unlike the long-form API, this preserves an explicit missing calendar and
+    offers centered ranks as well as population-standardized scores. A constant
+    cross-section has zero standardized scores, not predictive dispersion.
+    """
+    if method not in {'rank', 'zscore'}:
+        raise ConfigurationError('Wide preprocessing method must be rank or zscore')
+    if not 0 <= lower_quantile < upper_quantile <= 1 or minimum_count < 1:
+        raise ConfigurationError('Invalid quantiles or minimum cross-section count')
+    values = values.replace([np.inf, -np.inf], np.nan)
+    enough = values.notna().sum(axis=1).ge(minimum_count)
+    values = values.where(enough, axis=0)
+    clipped = values.clip(lower=values.quantile(lower_quantile, axis=1),
+                          upper=values.quantile(upper_quantile, axis=1), axis=0)
+    if method == 'rank':
+        return clipped.rank(axis=1, pct=True) - .5
+    deviation = clipped.std(axis=1, ddof=0)
+    result = clipped.sub(clipped.mean(axis=1), axis=0).div(deviation.replace(0, np.nan), axis=0)
+    return result.mask(deviation.eq(0), 0., axis=0).where(clipped.notna())
+
+
 def preprocess_cross_sections(
     frame: pd.DataFrame,
     factor_names: Iterable[str],

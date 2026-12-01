@@ -40,6 +40,25 @@ def test_session_dst_early_close_and_coverage():
         cal.sessions('2024-12-28', '2024-12-29')
 
 
+def test_single_session_lookup_preserves_coverage_without_copying_schedule(monkeypatch):
+    cal = calendar()
+    days = pd.date_range(cal.coverage_start, cal.coverage_end)
+    expected = {day: not cal.sessions(day, day).empty for day in days}
+    def no_range_copy(*args):
+        raise AssertionError('single-session lookup must not materialize a range')
+    monkeypatch.setattr(cal, 'sessions', no_range_copy)
+    assert {day: cal.is_session(day) for day in days} == expected
+    for day in ('2024-12-28', '2026-01-01'):
+        with pytest.raises(ContractError, match='calendar coverage insufficient'):
+            cal.is_session(day)
+    with pytest.raises(ContractError, match='unscheduled session'):
+        normalize_bars([bar('2025-01-01T05:00Z')], instrument(), calendar=cal,
+                       timeframe='1Day', received_at='2025-01-02T22:00Z', feed='iex')
+    result = normalize_bars([bar('2025-03-10T13:30Z')], instrument(), calendar=cal,
+                            timeframe='1Min', received_at='2025-03-10T13:31Z', feed='iex')
+    assert result.iloc[0].complete
+
+
 def test_clock_uses_injected_now():
     diagnostic = diagnose_clock({'timestamp': '2025-03-10T13:35Z', 'is_open': False},
                                 calendar(), now=pd.Timestamp('2025-03-10T13:31Z'))

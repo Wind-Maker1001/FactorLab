@@ -1271,6 +1271,30 @@ def _fifo_holding_hours(
     return mean_h, max_h
 
 
+def _paired_execution_artifacts(out_dir, *, cleanup_dir, **execution):
+    from factorlab.experiments.grid_paper import run_experiment
+    from factorlab.experiments.grid_lifecycle import lifecycle_metrics
+    import pandas as pd
+
+    if cleanup_dir:
+        _, artifacts = run_experiment(out_dir, **execution,
+            in_memory_store=True, return_artifacts=True)
+        result, nav, trades = artifacts['result'], artifacts['daily'], artifacts['ledger']
+        closes = {datetime.fromisoformat(str(row['date']).replace('Z', '+00:00')): D(str(row['close']))
+                  for row in artifacts['rows']}
+        fifo = paper_fifo_attribute_events(result, artifacts['trades'], closes,
+            artifacts['fill_events'], artifacts['state'], funding_events=artifacts['funding_events'] or None)
+        life = {'final_state': nav['state'].iloc[-1]}
+    else:
+        run_experiment(out_dir, **execution)
+        fifo = paper_fifo_attribution(out_dir)
+        life = lifecycle_metrics(out_dir)
+        result = json.loads((out_dir / 'result.json').read_text(encoding='utf-8'))
+        nav = pd.read_csv(out_dir / 'daily.csv')
+        trades = pd.read_csv(out_dir / 'trades.csv')
+    return result, nav, trades, fifo, life
+
+
 def run_paired_window(
     out_dir: Path,
     *,
@@ -1296,8 +1320,6 @@ def run_paired_window(
     """Run one strategy arm on one window using the authoritative Paper engine and compute full metrics."""
     import pandas as pd
 
-    from factorlab.experiments.grid_paper import run_experiment
-    from factorlab.experiments.grid_lifecycle import lifecycle_metrics
     anchor = float(bars[0]["close"])
     rules = demo_grid_rules()
     fee_bps = float(fee_rate * 10_000)
@@ -1364,71 +1386,13 @@ def run_paired_window(
         )
         grid_factory = None
 
-    if cleanup_dir:
-        _, artifacts = run_experiment(
-            out_dir,
-            bars=bars,
-            config=cfg,
-            rules=rules,
-            capital=capital,
-            fee_rate=fee_rate,
-            slippage=slippage,
-            participation=participation,
-            interval="1h",
-            market=Market.BINANCE_USDM,
-            instrument_id="NVDAUSDT",
-            scenario=scenario,
-            synthetic_capacity=synthetic_capacity,
-            research_wal=True,
-            account_id=account_id,
-            grid_factory=grid_factory,
-            provenance=provenance,
-            in_memory_store=True,
-            return_artifacts=True,
-        )
-        result = artifacts["result"]
-        nav_df = artifacts["daily"]
-        trades_df = artifacts["ledger"]
-        closes = {
-            datetime.fromisoformat(str(r["date"]).replace("Z", "+00:00")): D(str(r["close"]))
-            for r in artifacts["rows"]
-        }
-        fifo_full = paper_fifo_attribute_events(
-            result,
-            artifacts["trades"],
-            closes,
-            artifacts["fill_events"],
-            artifacts["state"],
-            funding_events=artifacts["funding_events"] or None,
-        )
-        fifo = fifo_full["summary"]
-        life = {"final_state": nav_df["state"].iloc[-1]}
-    else:
-        run_experiment(
-            out_dir,
-            bars=bars,
-            config=cfg,
-            rules=rules,
-            capital=capital,
-            fee_rate=fee_rate,
-            slippage=slippage,
-            participation=participation,
-            interval="1h",
-            market=Market.BINANCE_USDM,
-            instrument_id="NVDAUSDT",
-            scenario=scenario,
-            synthetic_capacity=synthetic_capacity,
-            research_wal=True,
-            account_id=account_id,
-            grid_factory=grid_factory,
-            provenance=provenance,
-        )
-        fifo_full = paper_fifo_attribution(out_dir)
-        fifo = fifo_full["summary"]
-        life = lifecycle_metrics(out_dir)
-        result = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
-        nav_df = pd.read_csv(out_dir / "daily.csv")
-        trades_df = pd.read_csv(out_dir / "trades.csv")
+    result, nav_df, trades_df, fifo_full, life = _paired_execution_artifacts(
+        out_dir, cleanup_dir=cleanup_dir, bars=bars, config=cfg, rules=rules,
+        capital=capital, fee_rate=fee_rate, slippage=slippage, participation=participation,
+        interval="1h", market=Market.BINANCE_USDM, instrument_id="NVDAUSDT",
+        scenario=scenario, synthetic_capacity=synthetic_capacity, research_wal=True,
+        account_id=account_id, grid_factory=grid_factory, provenance=provenance)
+    fifo = fifo_full["summary"]
 
     if abs(float(fifo["reconciliation_residual"])) > 1e-8:
         raise ValueError(f"FIFO reconciliation residual {fifo['reconciliation_residual']} for {account_id}")
@@ -1558,8 +1522,6 @@ def run_paired_window_multi_overlay(
     """Run one funding-independent arm (Strategy A or C) once and evaluate multiple funding overlays identically."""
     import pandas as pd
 
-    from factorlab.experiments.grid_paper import run_experiment
-    from factorlab.experiments.grid_lifecycle import lifecycle_metrics
     if strategy_id.startswith("B"):
         raise ValueError("Funding-sensitive Strategy B depends on funding rates and cannot reuse one ledger across regimes")
     anchor = float(bars[0]["close"])
@@ -1587,71 +1549,13 @@ def run_paired_window_multi_overlay(
         )
         grid_factory = None
 
-    if cleanup_dir:
-        _, artifacts = run_experiment(
-            out_dir,
-            bars=bars,
-            config=cfg,
-            rules=rules,
-            capital=capital,
-            fee_rate=fee_rate,
-            slippage=slippage,
-            participation=participation,
-            interval="1h",
-            market=Market.BINANCE_USDM,
-            instrument_id="NVDAUSDT",
-            scenario=scenario,
-            synthetic_capacity=synthetic_capacity,
-            research_wal=True,
-            account_id=account_id,
-            grid_factory=grid_factory,
-            provenance=provenance,
-            in_memory_store=True,
-            return_artifacts=True,
-        )
-        result = artifacts["result"]
-        nav_df = artifacts["daily"]
-        trades_df = artifacts["ledger"]
-        closes = {
-            datetime.fromisoformat(str(r["date"]).replace("Z", "+00:00")): D(str(r["close"]))
-            for r in artifacts["rows"]
-        }
-        fifo_full = paper_fifo_attribute_events(
-            result,
-            artifacts["trades"],
-            closes,
-            artifacts["fill_events"],
-            artifacts["state"],
-            funding_events=artifacts["funding_events"] or None,
-        )
-        fifo = fifo_full["summary"]
-        life = {"final_state": nav_df["state"].iloc[-1]}
-    else:
-        run_experiment(
-            out_dir,
-            bars=bars,
-            config=cfg,
-            rules=rules,
-            capital=capital,
-            fee_rate=fee_rate,
-            slippage=slippage,
-            participation=participation,
-            interval="1h",
-            market=Market.BINANCE_USDM,
-            instrument_id="NVDAUSDT",
-            scenario=scenario,
-            synthetic_capacity=synthetic_capacity,
-            research_wal=True,
-            account_id=account_id,
-            grid_factory=grid_factory,
-            provenance=provenance,
-        )
-        fifo_full = paper_fifo_attribution(out_dir)
-        fifo = fifo_full["summary"]
-        life = lifecycle_metrics(out_dir)
-        result = json.loads((out_dir / "result.json").read_text(encoding="utf-8"))
-        nav_df = pd.read_csv(out_dir / "daily.csv")
-        trades_df = pd.read_csv(out_dir / "trades.csv")
+    result, nav_df, trades_df, fifo_full, life = _paired_execution_artifacts(
+        out_dir, cleanup_dir=cleanup_dir, bars=bars, config=cfg, rules=rules,
+        capital=capital, fee_rate=fee_rate, slippage=slippage, participation=participation,
+        interval="1h", market=Market.BINANCE_USDM, instrument_id="NVDAUSDT",
+        scenario=scenario, synthetic_capacity=synthetic_capacity, research_wal=True,
+        account_id=account_id, grid_factory=grid_factory, provenance=provenance)
+    fifo = fifo_full["summary"]
 
     if abs(float(fifo["reconciliation_residual"])) > 1e-8:
         raise ValueError(f"FIFO reconciliation residual {fifo['reconciliation_residual']} for {account_id}")

@@ -4,15 +4,33 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 
-ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'benchmark')
+RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc')
+ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
+CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
     'gbm': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'static_grid': {'paths', 'batch_size', 'seed'},
+    'grid_scan': {'batch_size', 'output_level'},
     'benchmark': {'benchmark', 'first_seed_only', 'statistics', 'workers'},
+    'multi_mechanism': {'stage', 'workers', 'output_level'},
+    'factor_research': {'stage', 'output_level'},
+    'alpha_discovery': {'stage', 'candidate', 'case', 'window', 'output_level'},
+    'strategy_replay': {'output_level'},
+    'tier2_mc': {'paths', 'steps', 'seed', 'workers', 'model', 'block_size', 'output_level'},
 }
+
+
+def output_policy(level):
+    if not isinstance(level, str) or level not in ('summary', 'standard', 'full'):
+        raise ValueError('output_level must be summary, standard or full')
+    if level != 'summary':
+        raise ValueError('existing grid scan supports summary only; standard/full are unavailable')
+    return dict(schema_version=1, level=level, complete_audit=False,
+                retained_evidence='exact_per_path_metric_vectors_and_paired_statistics',
+                omitted_evidence=['observation_traces', 'fills', 'events'])
 
 
 def relative_path(value):
@@ -39,6 +57,28 @@ def input_path(root, value):
     if not candidate.resolve().is_relative_to(root) or not candidate.is_file():
         raise ValueError('Input must be an existing file inside the manifest directory')
     return candidate
+
+
+def panel_input_root(inputs, name='data', *, funding_only=False):
+    """Bind collector files through the existing explicit named-input mapping."""
+    marker = Path(inputs[name]).resolve()
+    if marker.name != 'qualification_manifest.json':
+        raise ValueError(name + ' must bind qualification_manifest.json')
+    declared = {Path(value).resolve() for value in inputs.values()}
+    manifest = json.loads(marker.read_text(encoding='utf-8'))
+    for symbol in manifest['symbols']:
+        relative_path(symbol)
+        if '/' in symbol:
+            raise ValueError('Collector symbols must be single path segments')
+        names = ['funding.parquet'] if funding_only else ['bars_1h.parquet', 'funding.parquet']
+        rules = marker.parent / symbol / 'current_rules.json'
+        if not funding_only and rules.exists():
+            names.append('current_rules.json')
+        for filename in names:
+            path = (marker.parent / symbol / filename).resolve()
+            if path not in declared:
+                raise ValueError('Collector file is not declared in manifest inputs: ' + symbol + '/' + filename)
+    return marker.parent
 
 
 def positive(value, name, integer=False):
@@ -72,6 +112,8 @@ def validate_manifest(manifest, root=None):
         ids.add(name.casefold())
         if task['entry'] not in ENTRIES or task['device'] not in DEVICES:
             raise ValueError('Unregistered research entry or placement')
+        if task['entry'] in CPU_ENTRIES and task['device'] not in {'cpu', 'auto'}:
+            raise ValueError('Registered historical/account research and scans are CPU-only')
         if task['device'] == 'colab' and budget <= 0:
             raise ValueError('Colab requires a positive CU budget')
         positive(task['memory_budget_mb'], 'host memory budget', True)
@@ -81,23 +123,59 @@ def validate_manifest(manifest, root=None):
         params = task['parameters']
         if not isinstance(params, dict) or set(params) - PARAMETERS[task['entry']]:
             raise ValueError('Unregistered research parameters')
-        for key in ('paths', 'steps', 'assets', 'batch_size', 'workers'):
+        if 'output_level' in params:
+            level = params['output_level']
+            if not isinstance(level, str) or level not in ('summary', 'standard', 'full'):
+                raise ValueError('output_level must be summary, standard or full')
+            if task['entry'] == 'grid_scan':
+                output_policy(level)
+        if task['entry'] == 'factor_research' and params.get('stage', 'factors') not in {'qualify', 'universe', 'freeze', 'factors'}:
+            raise ValueError('Unregistered factor research stage')
+        if task['entry'] == 'alpha_discovery' and params.get('stage') not in {'freeze', 'screen', 'test', 'account', 'export'}:
+            raise ValueError('Unregistered Alpha discovery stage')
+        if task['entry'] in {'factor_research', 'alpha_discovery', 'tier2_mc'} and params.get('output_level', 'summary') != 'summary':
+            raise ValueError('This research stage retains its existing summary evidence only')
+        if task['entry'] in RESEARCH_ENTRIES and params.get('workers', 1) > 16:
+            raise ValueError('Research workers must lie in [1, 16]')
+        for key in ('paths', 'steps', 'assets', 'batch_size', 'workers', 'block_size'):
             if key in params:
                 positive(params[key], key, True)
         if 'seed' in params and (type(params['seed']) is not int or not 0 <= params['seed'] < 2**32):
             raise ValueError('Seed must be a uint32')
+        if task['entry'] in {'strategy_replay', 'tier2_mc'}:
+            from factorlab.experiments.strategy_workloads import validate_strategy_parameters
+            validate_strategy_parameters(task['entry'], params)
         if task['entry'] == 'benchmark':
             if params.get('benchmark') not in BENCHMARKS:
                 raise ValueError('Unregistered benchmark configuration')
             for key in ('first_seed_only', 'statistics'):
                 if key in params and type(params[key]) is not bool:
                     raise ValueError(key + ' must be boolean')
+        if task['entry'] == 'multi_mechanism' and params.get('stage') not in {
+                'history', 'overlay_ablation', 'bh_lifecycle', 'cross_sectional_replay'}:
+            raise ValueError('Unregistered multi_mechanism stage; use registered MC entries for accelerator risk')
+        if task['entry'] == 'multi_mechanism' and 'output_level' in params and params['stage'] != 'cross_sectional_replay':
+            raise ValueError('output_level is supported only for cross-sectional shared-account replay')
+        if task['entry'] == 'multi_mechanism' and 'workers' in params:
+            if params['stage'] != 'cross_sectional_replay' or params['workers'] > 16:
+                raise ValueError('Bounded workers are only supported for cross-sectional replay (1-16)')
         inputs = task['inputs']
         if not isinstance(inputs, dict):
             raise ValueError('Inputs must be a named mapping')
-        expected = {'definition'} if task['entry'] == 'static_grid' else ({'returns'} if task['entry'] == 'bootstrap' else set())
-        if set(inputs) - expected or (task['entry'] == 'static_grid' and set(inputs) != expected):
-            raise ValueError('Unexpected or missing registered input')
+        if task['entry'] in {'factor_research', 'alpha_discovery'}:
+            trees = ('data',) if task['entry'] == 'factor_research' else ('data', 'terminal_funding', 'study')
+            allowed_names = {'definition', 'config', *trees}
+            if any(not isinstance(key, str) or (key not in allowed_names and not any(key.startswith(tree + '_') for tree in trees)) for key in inputs):
+                raise ValueError('Unregistered research input name')
+            required_inputs = ({'data'} if params.get('stage') == 'qualify' else {'definition', 'data'}) if task['entry'] == 'factor_research' else ({'config', 'data'} if params['stage'] == 'freeze' else {'study', 'data'})
+            if not required_inputs <= set(inputs):
+                raise ValueError('Missing research definition or data binding')
+        else:
+            expected = ({'definition', 'data'} if task['entry'] in {'multi_mechanism', 'grid_scan', 'strategy_replay', 'tier2_mc'}
+                        else {'definition'} if task['entry'] == 'static_grid'
+                        else ({'returns'} if task['entry'] == 'bootstrap' else set()))
+            if set(inputs) - expected or (task['entry'] in {'static_grid', 'multi_mechanism', 'grid_scan', 'strategy_replay', 'tier2_mc'} and set(inputs) != expected):
+                raise ValueError('Unexpected or missing registered input')
         for value in inputs.values():
             relative_path(value)
             if root is not None:

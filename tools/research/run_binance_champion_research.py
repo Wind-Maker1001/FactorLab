@@ -443,7 +443,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache-dir", type=Path, required=True)
     parser.add_argument("--work-dir", type=Path, required=True, help="Local scratch directory for exported data, tracker, and run outputs.")
     parser.add_argument("--frozen-config-out", type=Path, default=REPO_ROOT / "configs/research/p8_s02_f01_binance_nvda_frozen.json")
-    parser.add_argument("--evidence-dir", type=Path, default=REPO_ROOT / "docs/validation/p8-s02-f01")
+    parser.add_argument("--evidence-dir", type=Path, default=REPO_ROOT / "results/p8-s02-f01")
     parser.add_argument("--study-id", default="p8-s02-f01-nvda-real-v1")
     args = parser.parse_args(argv)
 

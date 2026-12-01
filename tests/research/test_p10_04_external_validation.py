@@ -126,6 +126,149 @@ def test_backtester_stress_slippage_and_partial_fill_degrade_return() -> None:
     assert stressed.sp500_metrics["fees"] > base.sp500_metrics["fees"]
 
 
+@pytest.mark.parametrize('price_mode', ['float64', 'qlib_float32', 'open_high_mid'])
+@pytest.mark.parametrize('tickers', [DEFAULT_TICKERS, tuple(reversed(DEFAULT_TICKERS))])
+def test_replay_array_marks_match_fill_inventory(price_mode, tickers):
+    market = _synthetic_market_panel(n_days=160, seed=131)
+    market.close.loc[:, 'AAPL'] = np.nan
+
+    class FixedTargets:
+        strategy_name = 'fixed'
+        signal_source = 'test'
+
+        def targets(self, previous, prices, valid_prices, held):
+            weights = pd.Series(0., index=prices.index)
+            weights['QQQ'] = .2 if previous.day % 2 else .1
+            return weights
+
+    result = FactorLabIndependentBacktester(open_price_mode=price_mode, tickers=tickers,
+        fill_ratio=.7, execution_delay_days=1, slippage_bps=4).run(
+        FixedTargets(), market, window_name='marks',
+        start=str(market.close.index[40].date()), end=str(market.close.index[-1].date()))
+    held = pd.Series(0., index=tickers)
+    cash = 300000.
+    for day, row in result.daily.iterrows():
+        for fill in result.fills.loc[result.fills.date.eq(day)].itertuples():
+            signed = fill.quantity if fill.side == 'buy' else -fill.quantity
+            held[fill.ticker] += signed
+            cash -= signed * fill.price + fill.fee
+        close = market.close.loc[day, list(DEFAULT_TICKERS)]
+        marks = close.astype(np.float32).astype(np.float64) if price_mode == 'qlib_float32' else close
+        assert row['value'] == float((held * close).fillna(0.).sum())
+        assert row['nav'] == cash + float((held * marks).fillna(0.).sum())
+    assert result.accounting_audit['max_pnl_nav_residual_usd'] < 1e-8
+
+
+@pytest.mark.parametrize("price_mode", ["float64", "qlib_float32", "open_high_mid"])
+@pytest.mark.parametrize("delay,fill_ratio", [(0, 1.0), (2, 0.65)])
+def test_replay_output_levels_frozen_market_parity(price_mode, delay, fill_ratio):
+    import inspect
+    import sys
+
+    root = Path(__file__).parents[1] / "fixtures" / "v179_v182_original" / "fixtures" / "target"
+    bars = {sym: pd.read_parquet(root / f"{sym}.parquet").loc[:"2025-06-30"] for sym in DEFAULT_TICKERS}
+    market = MarketPanel(
+        tickers=DEFAULT_TICKERS,
+        close=pd.DataFrame({s: b["close"] for s, b in bars.items()}),
+        opening=pd.DataFrame({s: b["open"] for s, b in bars.items()}),
+        high=pd.DataFrame({s: b["high"] for s, b in bars.items()}),
+        low=pd.DataFrame({s: b["low"] for s, b in bars.items()}),
+        volume=pd.DataFrame({s: b["volume"] for s, b in bars.items()}),
+        benchmark_close=pd.read_parquet(root / "benchmark.parquet")["close"],
+        source_dir=str(root), benchmark_path=str(root / "benchmark.parquet"),
+    )
+    bt = FactorLabIndependentBacktester(
+        open_price_mode=price_mode, execution_delay_days=delay,
+        fill_ratio=fill_ratio, slippage_bps=7, gross_cap=0.375,
+    )
+    source, first_line = inspect.getsourcelines(bt.run)
+    intent_line = first_line + next(i for i, line in enumerate(source) if "exec_idx = idx_in_window" in line)
+
+    def run(level):
+        decisions = []
+        executions = []
+
+        def trace(frame, event, arg):
+            if frame.f_code is bt.run.__func__.__code__:
+                if event == "line" and frame.f_lineno == intent_line:
+                    decisions.append((frame.f_locals["day"], [dict(o) for o in frame.f_locals["ordered_intents"]]))
+                if event == "return" and level in ("summary", "standard"):
+                    state = frame.f_locals
+                    assert state["quantity_array"] is None and state["trade_pnl"] is None
+                    assert not state["target_rows"]
+                    if level == "summary":
+                        for name in ("order_rows", "fill_rows", "cash_list", "val_list", "fee_list", "qqq_list", "etf_equiv_list"):
+                            assert not state[name]
+            return trace
+
+        class RecordedBacktester(FactorLabIndependentBacktester):
+            def _execution_price(self, panel, day, symbol, side):
+                executions.append((day, symbol, side))
+                return super()._execution_price(panel, day, symbol, side)
+
+        instrumented = RecordedBacktester(**{
+            "open_price_mode": price_mode, "execution_delay_days": delay,
+            "fill_ratio": fill_ratio, "slippage_bps": 7, "gross_cap": 0.375,
+        })
+        provider = NativeV69SignalAdapter(market.close, market.volume, market.opening)
+        old_trace = sys.gettrace()
+        sys.settrace(trace)
+        try:
+            result = instrumented.run(provider, market, window_name="frozen",
+                start="2025-01-02", end="2025-06-30", **({} if level is None else {"output_level": level}))
+        finally:
+            sys.settrace(old_trace)
+        return result, decisions, executions
+
+    legacy, decisions, executions = run(None)
+    assert decisions and executions
+    from dataclasses import asdict
+    assert "output_policy" not in asdict(legacy) and "summary" not in asdict(legacy)
+    signed = legacy.fills.quantity.where(legacy.fills.side.eq("buy"), -legacy.fills.quantity)
+    final_holdings = signed.groupby(legacy.fills.ticker).sum().reindex(DEFAULT_TICKERS, fill_value=0.)
+    for level in ("summary", "standard", "full"):
+        result, actual_decisions, actual_executions = run(level)
+        assert actual_decisions == decisions
+        assert actual_executions == executions
+        assert result.output_policy == {"schema_version": 1, "level": level, "complete_audit": level == "full"}
+        for name in ("sp500_metrics", "qqq_metrics", "accounting_audit"):
+            assert getattr(result, name) == getattr(legacy, name)
+        pd.testing.assert_series_equal(result.attribution, legacy.attribution, check_exact=True)
+        summary = result.summary
+        assert summary["orders"] == len(legacy.orders)
+        assert summary["targets"] == len(legacy.targets)
+        assert summary["fills"] == len(legacy.fills)
+        assert summary["final_cash"] == legacy.daily.cash.iloc[-1]
+        assert summary["final_holdings"] == pytest.approx(final_holdings.to_dict(), abs=1e-9)
+        assert summary["final_nav"] == summary["final_cash"] + sum(
+            summary["final_holdings"][s] * (float(np.float32(market.close[s].iloc[-1]))
+                if price_mode == "qlib_float32" else market.close[s].iloc[-1]) for s in DEFAULT_TICKERS)
+        assert summary["slippage_usd"] > 0
+        assert summary["index_equivalent_etf_weight"] == pytest.approx(legacy.daily.index_equivalent_etf_weight.mean())
+        if level != 'full':
+            with pytest.raises(ValueError, match='requires full replay evidence'):
+                compare_against_reference(result, Path('unused-reference'))
+        if level == "summary":
+            expected_summary = summary
+            assert result.daily.empty and result.orders.empty and result.fills.empty and result.targets.empty
+        else:
+            assert summary == expected_summary
+            pd.testing.assert_frame_equal(result.daily, legacy.daily)
+            pd.testing.assert_frame_equal(result.orders, legacy.orders)
+            pd.testing.assert_frame_equal(result.fills, legacy.fills)
+            if level == "full":
+                pd.testing.assert_frame_equal(result.targets, legacy.targets)
+            else:
+                assert result.targets.empty
+
+
+def test_replay_rejects_unknown_output_level():
+    market = _synthetic_market_panel(n_days=60)
+    with pytest.raises(ValueError, match="output_level"):
+        FactorLabIndependentBacktester().run(None, market, window_name="bad",
+            start="2022-02-01", end="2022-03-01", output_level="invalid")
+
+
 def test_fast_ridge_matches_sklearn_pipeline() -> None:
     rng = np.random.default_rng(123)
     n_days = 320

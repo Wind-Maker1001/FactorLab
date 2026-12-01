@@ -1,6 +1,6 @@
 """Conservative selection and mandatory extension failure propagation."""
 import pytest
-from tools.ci.pr_risk import FLAGS, affected_consumers, classify, git, graph, select
+from tools.ci.pr_risk import FLAGS, affected_consumers, classify, contents, git, graph, select, tree
 
 
 @pytest.mark.parametrize('path', ['docs/validation/new/REPORT.md',
@@ -161,6 +161,35 @@ def test_literal_consumer_matching_preserves_all_reference_forms(literal, expect
     consumers, uncertain = graph({'tools/ci/read.py': 'INPUT = ' + repr(literal)}, names)
     assert consumers == {name: {'tools/ci/read.py'} for name in expected}
     assert uncertain == {}
+
+
+def test_inert_document_payloads_are_not_read_but_python_consumers_remain(tmp_path):
+    init_repo(tmp_path)
+    evidence = 'docs/validation/history.json'
+    consumer = 'docs/validation/verify.py'
+    write(tmp_path, evidence, '{}')
+    write(tmp_path, consumer, 'INPUT = ' + repr(evidence))
+    revision = commit(tmp_path)
+    entries = tree(tmp_path, revision)
+    texts = contents(tmp_path, entries)
+    assert evidence not in texts
+    assert consumer in texts
+    consumers, _ = graph(texts, entries)
+    assert consumers[evidence] == {consumer}
+
+
+def test_repeated_patterns_preserve_each_consumer_and_union_matches():
+    names = ['docs/a/input.json', 'docs/b/input.json', 'docs/a/result.csv']
+    texts = {
+        'tools/first.py': 'INPUTS = ["docs/*/input.json", "docs/a/*"]',
+        'tools/second.py': 'INPUTS = ["docs/*/input.json"]',
+    }
+    consumers, _ = graph(texts, names)
+    assert consumers == {
+        'docs/a/input.json': {'tools/first.py', 'tools/second.py'},
+        'docs/b/input.json': {'tools/first.py', 'tools/second.py'},
+        'docs/a/result.csv': {'tools/first.py'},
+    }
 
 
 def test_inert_evidence_still_has_runtime_consumers_and_dynamic_analysis():

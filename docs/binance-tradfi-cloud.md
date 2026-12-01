@@ -1,3 +1,5 @@
+> 历史原始载荷已迁至本地归档；文中原始文件路径用于归档内定位。恢复方式及逐文件索引：[v69-f04](validation/history/README.md#v69-f04)。
+
 # Binance TradFi cloud observation and scheduling
 
 The existing `factorlab-demo-execute.service` remains the sole account order owner. The TradFi observer has no credentials, reads the existing account health projection, and performs only public GET requests against the fixed official USD-M Demo host. It does not initialize an account, submit orders, change campaigns, or assign ownership of existing positions.
@@ -22,7 +24,7 @@ On 2026-11-24, the first observer release started on `factorlab-demo-01` at 15:2
 
 Official exchange metadata also identified SPYUSDT as TRADING / TRADIFI_PERPETUAL / EQUITY, and its public book was observed before adding it to the service configuration. At 15:41:10 UTC, release `5302407` persisted fresh books for both QQQUSDT and SPYUSDT. The ledger retained 28 observations beginning at 15:27:42 UTC across the observer restart; persistent starts was 2, with zero recorded transport disconnects. The daily report existed and the quote/heartbeat health command succeeded. These are market-observation and observer-restart records, not portfolio order, fill or execution-idempotency evidence.
 
-The earlier `193a2db` shared-account admission regression is resolved by F03's Grid-owned inventory/order filtering. Execute is pinned to `201d76ad2a67257127bfb7f9a0f1e01a8d339230`. The [deployment/recovery report](validation/v69-f04/REPORT.md) and [read-only runtime capture](validation/v69-f04/cloud-runtime.json) record current RUNNING status, recovered account, UNKNOWN=0, shared mailbox receipts and enabled boot units. The observer remains pinned to `5302407564be47893529079492163f6e0675d3bb`. Quote observation health and account execution readiness are reported separately.
+The earlier `193a2db` shared-account admission regression is resolved by F03's Grid-owned inventory/order filtering. Execute is pinned to `201d76ad2a67257127bfb7f9a0f1e01a8d339230`. The [deployment/recovery report](validation/history/README.md)（原路径：`docs/validation/v69-f04/REPORT.md`） and [read-only runtime capture](validation/history/README.md#v69-f04) record current RUNNING status, recovered account, UNKNOWN=0, shared mailbox receipts and enabled boot units. The observer remains pinned to `5302407564be47893529079492163f6e0675d3bb`. Quote observation health and account execution readiness are reported separately.
 
 ## Execution integration
 
