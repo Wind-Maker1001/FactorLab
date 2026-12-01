@@ -51,6 +51,33 @@ def test_queue_wallclock_overlap_and_failed_cancelled_runner_cost():
     assert result['load_balance_max_to_mean'] == 1.5
 
 
+@pytest.mark.parametrize('has_timestamps', [True, False])
+def test_skipped_scheduler_entries_are_not_runner_queue_samples(has_timestamps):
+    skipped = job(2, 20, 20, 'skipped')
+    if not has_timestamps:
+        skipped['started_at'] = skipped['completed_at'] = None
+    fixture = sample([job(1, 10, 30), skipped])
+    report = metrics.analyze({'samples': [fixture]})
+    result = report['samples'][0]
+    assert result['job_counts'] == dict(total=2, skipped=1, non_skipped=1)
+    assert result['queue_seconds'] == dict(sample_count=1, missing_count=0, p50=10, p95=10)
+    assert report['groups'][0]['queue_seconds'] == result['queue_seconds']
+    assert result['runner_seconds'] == 20 and result['runner_seconds_complete']
+    assert result['observed_concurrency']['missing_job_intervals'] == 0
+    assert result['failure_timing_complete']
+    assert [item['id'] for item in result['slowest_jobs']] == [1]
+    assert result['missing_data'] == []
+
+
+def test_queued_job_placeholder_start_is_not_an_observed_runner_start():
+    queued = job(2, 20, None, None)
+    queued.update(status='queued', runner_id=0)
+    result = metrics.sample_metrics(sample([job(1, 10, 30), queued], end=None))
+    assert result['jobs'][1]['queue_seconds'] is None
+    assert result['queue_seconds'] == dict(sample_count=1, missing_count=1, p50=10, p95=10)
+    assert not result['runner_seconds_complete']
+
+
 def test_partial_does_not_use_updated_at_or_invent_job_finish():
     fixture = sample([job(1, 10, 20), job(2, 15, None, None)], end=None)
     fixture['run']['updated_at'] = time(59)

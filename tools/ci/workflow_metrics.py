@@ -129,7 +129,12 @@ def sample_metrics(sample):
             raw_jobs = raw_jobs['jobs']
         for j, job in enumerate(raw_jobs):
             path = f'{prefix}.jobs[{j}]'
-            start, end = timestamp(job.get('started_at')), timestamp(job.get('completed_at'))
+            if job.get('conclusion') == 'skipped':
+                jobs.append(dict(run_id=run.get('id'), id=job.get('id'), name=job.get('name'),
+                                 conclusion='skipped', runner_seconds=None, queue_seconds=None))
+                continue
+            start = None if job.get('status') == 'queued' else timestamp(job.get('started_at'))
+            end = timestamp(job.get('completed_at'))
             elapsed = duration(start, end)
             for key in ('started_at', 'completed_at'):
                 if job.get(key) is None:
@@ -187,15 +192,18 @@ def sample_metrics(sample):
     if first:
         first['seconds_from_created'] = duration(origin, first['at'])
     observed = concurrency(intervals)
-    observed['missing_job_intervals'] = len(jobs) - len(intervals)
+    execution_jobs = [job for job in jobs if job['conclusion'] != 'skipped']
+    observed['missing_job_intervals'] = len(execution_jobs) - len(intervals)
     observed['complete'] = jobs_complete
     category_totals = {key: dict(observed_seconds=sum(s['seconds'] for s in steps
                                                     if s['seconds'] is not None),
                                  durations=quantiles([s['seconds'] for s in steps]))
                        for key, steps in categories.items()}
     return dict(arm=arm, candidate=candidate, runs=runs, jobs=jobs,
+                job_counts=dict(total=len(jobs), skipped=len(jobs) - len(execution_jobs),
+                                non_skipped=len(execution_jobs)),
                 wallclock_seconds=duration(origin, finish),
-                queue_seconds=quantiles([job['queue_seconds'] for job in jobs]),
+                queue_seconds=quantiles([job['queue_seconds'] for job in execution_jobs]),
                 dispatch_delay_seconds=quantiles([run['queue_seconds'] for run in runs]),
                 runner_seconds=total, runner_seconds_complete=jobs_complete,
                 missing_data=missing, observed_concurrency=observed,
@@ -219,7 +227,7 @@ def analyze(document):
                               runner_seconds=quantiles([s['runner_seconds']
                                   if s['runner_seconds_complete'] else None for s in members]),
                               queue_seconds=quantiles([j['queue_seconds'] for s in members
-                                                       for j in s['jobs']]),
+                                                       for j in s['jobs'] if j['conclusion'] != 'skipped']),
                               dispatch_delay_seconds=quantiles([r['queue_seconds'] for s in members
                                                                 for r in s['runs']])))
     return dict(schema='FACTORLAB_WORKFLOW_METRICS_V1', samples=samples, groups=summaries)

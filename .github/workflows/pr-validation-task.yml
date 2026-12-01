@@ -97,6 +97,7 @@ jobs:
           candidate/local-ci/pr/*/tests.xml
           candidate/local-ci/pr/*/tests.log
           candidate/local-ci/pr/*/execution.json
+          candidate/local-ci/pr/*/dependencies.txt
         if-no-files-found: error
         retention-days: 14
   targeted:
@@ -184,6 +185,7 @@ jobs:
           candidate/local-ci/pr/*/tests.xml
           candidate/local-ci/pr/*/tests.log
           candidate/local-ci/pr/*/execution.json
+          candidate/local-ci/pr/*/dependencies.txt
         if-no-files-found: error
         retention-days: 14
   current:
