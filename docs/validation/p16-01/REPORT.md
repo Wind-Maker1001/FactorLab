@@ -67,13 +67,21 @@ Binance 开机后仍出现可恢复的 RATE_LIMIT（11:54:53）及 STALE_OR_FUTU
 
 工程修复已交付于 PR #315；官方实证已覆盖账户恢复、断网、进程重启和整机重启。自然交易、Campaign 跨到期及完整长期窗口仍在验收，不将工程交付等同于全部完成。12:05:36 双市场原开机 PID 仍运行，Binance UNKNOWN=0、累计 POST=7，Alpaca healthy=true。
 
-观测期间允许必要兼容部署，并按实际 UTC、发布、PID 和准入记录分段，不将 24h/72h 变成 P16-02/03/04 的审批或合并门禁。P16-02 负责当前 Binance 唯一部署 writer 协调，候选 571dfa35 已整合恢复修复；截至通知时尚未停止服务或写入新准入。P16-03 直接与其协调采集/部署时段。P16-04 当前未发现已登记的负责会话，继续定位其正式入口；不把 P11-06A 会话误作该专项。原两 sleeve 合计 20 USDT 均有原策略用途，没有已核实独立 allow_short 验证资本，不能借用库存或自行增加风险预算。
+观测期间允许必要兼容部署，并按实际 UTC、发布、PID 和准入记录分段，不将 24h/72h 变成 P16-02/03/04 的审批或合并门禁。P16-02 负责当前 Binance 唯一部署 writer 协调，P16-03 直接与其协调采集/部署时段。部署方报告三次原 owner 兼容更新：12:21:50 停止、12:22:06 启动，PID 17110，源码 p16-02-signed-571dfa35、runtime fa3d6cec；12:35:36 停止、12:35:53 启动，PID 25485，源码 p16-02-budget-owner-v1、runtime c462be46；12:43:28 停止、12:43:50 启动，PID 29791，源码 p16-02-signed-mailbox-v1、runtime f89498c1。均报告两个原包先验证后准入，须按这些边界分段，不延用 PID 688 的版本连续性结论；上述为部署方记录，后续与自动采集核对。部署方另报告原资本命令 20→30 已 COMPLETE；新增资本、独立验证实例与实际订单归属须沿原资本命令和账本核对，不将其计作 P16-01 自然策略交易。P16-04 正式入口仍待定位。
+
+12:47:18 UTC 独立云端采集确认 Binance MainPID=29791、Alpaca MainPID=687，均 active、NRestarts=0。原 Campaign window-7227c870… 仍有效至 13:21:42.475591 UTC，持续授权、全局上限及原窗口未变；原 dispatch 计数仍为 funding POST 3、XRP POST 4/DELETE 1，总 POST 7。此为自然到期前证据，续期结果待到期后采集。12:49:27 原部署库显示 funding 决策 1117 条、最后 rowid 2231 为恢复的 order:ed9b250d…；XRP 决策 1114 条、最后 rowid 2230 的闭合 bar 时间为 10:00 UTC，尚无 11/12 点新决策。心跳为 PID 32839、账户已恢复、UNKNOWN=0、两个原实例 READY。部署方补充同一 f89498c1 版本维护边界：12:48:05 停止、12:48:11 启动 PID 32441，首次只读注册在写入前失败；12:48:42 停止、12:48:47 启动 PID 32839，随后报告以 21 GET/0 POST/0 DELETE 注册独立 10 USDT 验证实例，原两份 10 USDT 分配不变。该实例不纳入原自然策略验收。部署方随后报告 12:52:50 停止、12:53:07 启动 PID 35974，源码 p16-02-signed-scheduler-v1、runtime bd738e2b，两个原包精确准入；原自然策略 grid_context 与风险门未改变。Alpaca 原部署库仍只有 V69 与 LONG-SHORT 各一条历史决策，12:49:27 心跳 healthy=true、账户已恢复；正常交易时段证据继续由原采集入口获取。
 
 ### 历史融资账务调查
 
-只读原融资 receipt 查明两笔未分类活动均为 2026-11-30 的 FEE：一笔 activity_sub_type=REG、net_amount=-0.01 USD，原描述为针对 12.16 USD 卖出所得的 REG fee；另一笔 activity_sub_type=CAT、net_amount=-0.01 USD，原描述为针对 5 trades 的 CAT fee。两笔 status 均为 executed。[Alpaca 官方 Regulatory Fees 文档](https://docs.alpaca.markets/docs/regulatory-fees) 明确将股票 CAT 列为 Consolidated Audit Trail 监管交易费（买卖均适用），并说明费用日内累计、日终收取；该文档未证明此 REG subtype 的精确定义或两个 receipt 的逐策略归属。它们不是由现有证据证明的借券或保证金融资费用，尚不向融资分类或某实例强制分摊；保留原 receipt 和未分类状态，继续核实官方语义及逐笔归属。
+只读原融资 receipt 查明两笔未分类活动均为 2026-11-30 的 FEE：一笔 activity_sub_type=REG、net_amount=-0.01 USD，原描述为针对 12.16 USD 卖出所得的 REG fee；另一笔 activity_sub_type=CAT、net_amount=-0.01 USD，原描述为针对 5 trades 的 CAT fee。两笔 status 均为 executed。[Alpaca 官方 Regulatory Fees 文档](https://docs.alpaca.markets/docs/regulatory-fees) 明确将股票 CAT 列为 Consolidated Audit Trail 监管交易费（买卖均适用），并说明费用日内累计、日终收取，合计按币种精度向上取整（USD 为 0.01）；因此每笔 0.01 的金额本身不足以反推精确费率或成交归属。该文档未证明此 REG subtype 的精确定义或两个 receipt 的逐策略归属。它们不是由现有证据证明的借券或保证金融资费用，尚不向融资分类或某实例强制分摊；保留原 receipt 和未分类状态，继续核实官方语义及逐笔归属。
 
 两个历史区间的 confirmation_cut 均为 13，models 均为空，旧快照没有 capital_cut。首个边界新增零持仓证券及 V69 AAPL 零成交订单，第二个边界新增 F 零持仓及 LONG-SHORT 零成交订单；这些结构变化使 economic_fingerprint 改变。该结果说明待调查项不等于已有融资欠费，也不能据当前持仓反写历史。尚未改账或清除 pending。
+
+### 自动采集覆盖核对
+
+12:11:05 UTC Binance samples.jsonl 仍有新样本：账户已恢复、行情新鲜、UNKNOWN=0、POST=7，但 execute_healthy=false、dispatch_eligible=false，研究摘要仍有旧实例失败状态和 rolling_loss 缺失。健康计算源码要求 V2 全部 instance_runtime.state 为 RUNNING；该样本两个实例均为 READY，足以使 execute_healthy=false。host attach 写 READY，成功处理事件后才写 RUNNING，因此 READY 只证明已挂接，不证明自然决策推进；旧研究失败摘要与该健康条件是不同证据。dispatch_eligible 还要求 grid.live_bar，该样本为 false。12:51 原 controller journal 中 DOGE/XRP 的 1h bar 各 148 条、最新均为 12:00；12:53 只读相邻时间检查无小时缺口。原包均要求 1h、history_limit=100，不能将未推进解释为完全没有行情入库。源码另有 orders 决策前置：grid_context 在账户风险未对账或实例 risk.complete=false 时返回空，host 随即跳过，不冻结新 input；该路径与已观测 rolling_loss 缺失一致，仍需实际风险投影证据定位。保留风险完整性约束，不以 READY 或进程 RUNNING 替代自然调度通过。
+
+12:11:36 UTC 既有 capacity-samples.jsonl 继续采集：本分钟 CPU busy ratio 0.1597、available 451044 KiB、swap used 319360 KiB、OOM 增量 0。Alpaca parent RSS 82080 KiB、进程高水位 103852 KiB；该值不是单 Worker 高水位。采集器明确标注退出于两次采样之间的 Worker 不可见，CPU 积分仍 UNKNOWN/权限未提供。市场库约 967 MB，后续比较增长，当前不宣称增长有界已通过。
 
 ## 持续观察
 
