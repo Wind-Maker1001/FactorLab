@@ -107,6 +107,8 @@ An offline replay using the saved official final-hour response rows restored **3
 
 ### CI integration follow-up
 
+Main `2aa09b18` integrates merged portfolio PR #312 and trusted platform-evidence PR #327. The workflow merge retains mailbox-lock, exchange-fixture, bar-revision and signed-mailbox regressions together. The integrated Demo and P16 suite with pinned pytest 8.4.2 passed **863 tests with 4 POSIX-only skips in 288.40 seconds**; both mailbox modules retain their Linux-only permission and SQLite-lock checks. The previous test launch used an incorrect interpreter path and did not start. Latest-head trusted CI and final x64/ARM64 parity remain required.
+
 Integration of main `a08b5b1a` preserves the supervisor's relocated owner polling and authentication handling, the persistent shared market-admission path, terminal-confirmation replay, and the prohibition on historical execution. Both independently added margin regressions are retained. The affected supervisor/host/bar/history/switch/accounting/execution batch passed **192 tests in 97.22 seconds**.
 
 Run `46675982389` at `82f0761d` failed the targeted measurement tests and Python 3.13/3.14 shard 0. Both shard logs additionally identify eleven cancellation-recovery failures: assertions read `origClientOrderId` although recovery now queries the persisted exchange `orderId`. The assertions now require the original symbol/order ID and absence of the alternate client selector; query-before-DELETE, fill/fee preservation, retry counts and single-POST assertions remain intact. Cancellation and measurement regressions passed **22 tests in 43.34 seconds**. The coverage verification job exited at its upstream-result gate (`RESULT: failure`), before any coverage evaluation.
