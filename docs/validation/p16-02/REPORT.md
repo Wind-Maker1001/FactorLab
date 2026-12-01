@@ -23,7 +23,7 @@ A further migration/dynamic-capital/futures combination was started before main 
 
 ## Official Demo execution evidence
 
-**Not yet executed.** P16-01's existing Binance owner reports its duplicate equivalent FILLED projection fix has passed 67 regressions but is not yet deployed. The owner is correcting migration/admission and frozen-event handling before new orders. No competing owner or standalone REST writer is introduced. Existing DOGE/XRP inventory cannot be borrowed for this validation.
+**Not yet executed.** P16-01's existing Binance owner reports its duplicate equivalent FILLED projection fix has passed 67 regressions and both installed-package exact probes, but is not yet deployed. The first original-lock migration found an existing automatic ROLLBACK (`wait_flat/WAIT_OLD_POSITIONS`) with the committed FILLED as watermark, rather than an unconfirmed order. The owner is repairing recovery through its existing transition API while preserving original positions/package/checkpoint. Its failed candidate path restarted the original owner; no candidate switch has been admitted. No competing owner or standalone REST writer is introduced. Existing DOGE/XRP inventory cannot be borrowed for this validation.
 
 The official entry is the existing `DemoInstanceOwner.execution` V2 adapter and `DemoInstanceOwner.poll()` scheduler. Use an already funded validation allocation with explicit futures policy and shorting declaration; preserve other risk limits. Select a symbol without another owner's position or live order. Record fresh rules, executable quotes, official account facts and remaining original authorization, then choose the minimum compliant negative target quantity. After confirmed opening fill and reconciled ownership, submit a separate zero target; its closing child must be BUY/reduce-only. UNKNOWN outcomes must be recovered under the original identity.
 
@@ -57,7 +57,7 @@ No services were stopped or restarted for these observations. Azure offline repr
 
 `exchange_intervention_facts()` persists immutable `INSURANCE_CLEAR` income evidence and is forwarded by the portfolio adapter. Account/type/transaction identity conflicts fail rather than overwrite evidence. Facts retain amount/asset, exchange time/source and raw-evidence linkage; absent order association stays absent. These records are not fills or funding and do not by themselves prove liquidation or ADL.
 
-Known owned fills support ordinary close accounting. Unexplained external position changes retain the ownership-mismatch freeze; they are not assigned invented order IDs. Verified exchange-marker classification and real-protocol-format offline liquidation/ADL recovery fixtures remain with P16-03. No official liquidation/ADL event has been evidenced, and none will be deliberately induced.
+Known owned fills support ordinary close accounting. Unexplained external position changes retain the ownership-mismatch freeze; they are not assigned invented order IDs. Verified exchange-marker classification and real-protocol-format offline liquidation/ADL recovery fixtures remain with P16-03. Its Azure documentation acquisition returned HTTP 202 with `x-amzn-waf-action: challenge` and a challenge page, not the ORDER_TRADE_UPDATE schema. That response is not usable protocol evidence; no markers or expanded TIF are enabled from it. No official liquidation/ADL event has been evidenced, and none will be deliberately induced.
 
 ## Remaining actual blockers
 
