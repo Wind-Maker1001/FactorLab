@@ -1,0 +1,2 @@
+# The installed CLI demo fits all four model families.
+-r ci-research.txt

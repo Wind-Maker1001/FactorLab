@@ -1,0 +1,4 @@
+-r ci-fast.txt
+-r ci-research-tools.txt
+-r suppliers.txt
+-r scalable-compute.txt

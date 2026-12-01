@@ -1,0 +1,2 @@
+# Portable recovery tests exercise the same execution backends as cloud lifecycle tests.
+-r ci-runtime-cloud.txt
