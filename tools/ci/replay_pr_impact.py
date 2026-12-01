@@ -61,6 +61,8 @@ def summarize(plan, seconds, warm, current_files, shards):
                   reason_counts={flag: len(reasons) for flag, reasons in plan['reasons'].items()},
                   main_workflow_jobs=jobs, current_shards_per_python=shards,
                   selected_test_files=len(tests), targeted_test_files=len(plan['targeted_tests']),
+                  explicit_node_targets=sum('::' in target for target in
+                                            plan.get('selection', {}).get('targets', ())),
                   analysis_seconds=seconds, reused_analysis_seconds=warm)
     if 'selection' in plan:
         result.update(selection=plan['selection'], targeted_tests=plan['targeted_tests'],
@@ -75,6 +77,15 @@ def replay(repository, baseline_revision, merges, shards):
         source = Path(temporary) / 'baseline_pr_risk.py'
         source.write_bytes(git(repository, 'show', baseline_revision + ':tools/ci/pr_risk.py'))
         baseline = load(source, 'replayed_baseline_pr_risk')
+        first_source = Path(temporary) / 'round_one_pr_risk.py'
+        first_source.write_bytes(git(repository, 'show', 'ec3b4236:tools/ci/pr_risk.py'))
+        (Path(temporary) / 'platform_contract.py').write_bytes(
+            git(repository, 'show', 'ec3b4236:tools/ci/platform_contract.py'))
+        sys.path.insert(0, temporary)
+        try:
+            round_one = load(first_source, 'replayed_round_one_pr_risk')
+        finally:
+            sys.path.remove(temporary)
         for merge in merges:
             parents = git(repository, 'rev-list', '--parents', '-n', '1', merge).decode().split()
             if len(parents) != 3:
@@ -82,11 +93,13 @@ def replay(repository, baseline_revision, merges, shards):
             revision, base, head = parents
             current_files = inventory(repository, head)
             old, old_seconds, _ = measure(baseline, repository, base, head)
+            first, first_seconds, first_warm = measure(round_one, repository, base, head, reuse=True)
             new, new_seconds, warm = measure(candidate, repository, base, head, reuse=True)
             old_files = (set(old['targeted_tests']) & current_files) | (current_files if old['current'] else set())
             new_files = (set(new['targeted_tests']) & current_files) | (current_files if new['current'] else set())
             result = dict(merge=revision, base=base, head=head,
                           before=summarize(old, old_seconds, None, current_files, shards),
+                          round_one=summarize(first, first_seconds, first_warm, current_files, shards),
                           after=summarize(new, new_seconds, warm, current_files, shards),
                           removed_test_files=sorted(old_files - new_files),
                           added_test_files=sorted(new_files - old_files))

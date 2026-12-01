@@ -51,6 +51,23 @@ CI-05's retained run `46717028443` compares pip and uv against the same candidat
 
 These are installer-stage paired results, not the final consolidated workflow A/B or cumulative runner reduction. The 50% objective is a reporting target, not an additional merge gate.
 
+## Successful unified diagnostic
+
+Retained manual run [46718572425](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46718572425), candidate `973393b952e10f1e113520a97aaf975539a0d9a9`, completed successfully. It exercised the unified family dispatcher before precise-selector/minimal-environment integration. It was non-authoritative measurement and publishes no trusted merge status. Timing details are in `UNIFIED_DIAGNOSTIC_TIMING.json`.
+
+| Metric | Observation |
+| --- | ---: |
+| Wallclock | 1,826 s (30 min 26 s) |
+| Scheduler entries / runner jobs / skipped entries | 163 / 31 / 132 |
+| Cumulative runner execution | 13,866 s (231 min 6 s), complete |
+| Runner queue P50 / P95 | 2 / 463 s, 31 jobs |
+| Installation-labelled cumulative time | 1,645 s, 37 steps |
+| Slowest Current shard | 1,727 s |
+| Shard max / mean | 1.293 |
+| Observed executing concurrency peak | 16 |
+
+The baseline below uses another candidate and only the PR workflow, whereas this run includes consolidated specialty execution. Their wallclock and runner totals therefore do not establish a paired reduction; in particular, the higher observed runner total is retained rather than presented as a saving. This result establishes successful real unified execution, not final integrated-HEAD acceptance or the target latency bands.
+
 ## Observed baseline
 
 For candidate `745ed4777ec7f01bfbc518490125dfc10c882db7`, the following executions were independently started:
@@ -121,6 +138,6 @@ PR and Full shard aggregation now perform one pattern download per aggregation i
 
 The initial PR run `46708840295` failed during immutable event-merge construction against base `5f68108f82427b2585023f9826f2a57a6cdff477`; this is recorded as a real failure, not an optimization sample. Main's platform-execution change was subsequently merged, retaining Windows/Ubuntu targeted execution and conditional selection.
 
-TODO(CI-06): Measure decisive failure propagation and cross-family cancellation through the unified matrix; finish non-authoritative same-candidate measurement and remaining aggregation overhead against the final execution matrix. The pre-refactor manual measurement run [46710643434](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46710643434) remained queued at inspection and supplies no completed latency or reduction result.
+Failure propagation and successful unified execution have now both been observed. TODO(CI-06): Finish same-candidate measurement and remaining aggregation overhead against the final integrated matrix. The pre-refactor manual measurement run [46710643434](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46710643434) was cancelled and supplies no completed latency or reduction result.
 
 CI control approval remains restricted to changes classified as CI control risk. The ordinary business path does not use that environment. Any eventual protection or environment-setting change must retain the existing App-bound required status and be recorded here with its actual outcome.
