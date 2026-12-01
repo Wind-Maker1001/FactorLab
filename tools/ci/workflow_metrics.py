@@ -194,6 +194,19 @@ def sample_metrics(sample):
     if first:
         first['seconds_from_created'] = duration(origin, first['at'])
     observed = concurrency(intervals)
+    cancellation_delays = []
+    post_failure_runner_seconds = 0
+    if first and first['at'] is not None:
+        failure_at = first['at']
+        for export in exports:
+            raw = export.get('jobs') or []
+            raw = raw['jobs'] if isinstance(raw, dict) else raw
+            for job in raw:
+                end = timestamp(job.get('completed_at'))
+                if job.get('conclusion') == 'cancelled' and (end is None or end >= failure_at):
+                    cancellation_delays.append(duration(failure_at, end))
+        post_failure_runner_seconds = sum(max(0, end - max(start, failure_at))
+                                          for start, end in intervals)
     execution_jobs = [job for job in jobs if job['conclusion'] != 'skipped']
     observed['missing_job_intervals'] = len(execution_jobs) - len(intervals)
     observed['complete'] = jobs_complete
@@ -210,6 +223,8 @@ def sample_metrics(sample):
                 runner_seconds=total, runner_seconds_complete=jobs_complete,
                 missing_data=missing, observed_concurrency=observed,
                 first_effective_failure=first,
+                cancellation_after_first_failure_seconds=quantiles(cancellation_delays),
+                observed_runner_seconds_after_first_failure=(post_failure_runner_seconds if first else None),
                 failure_timing_complete=failure_complete and len(known) == len(failures),
                 failure_observations=failures, step_categories=categories,
                 step_category_totals=category_totals, slowest_jobs=ranked, slowest_shards=shards,

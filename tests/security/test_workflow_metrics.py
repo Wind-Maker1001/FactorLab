@@ -118,6 +118,24 @@ def test_first_failure_uses_step_not_cleanup_finish_and_retains_unknown():
     assert not result['failure_timing_complete']
 
 
+def test_failure_tail_includes_cleanup_and_cancellation_but_not_earlier_cancels():
+    fixture = sample([
+        job(1, 10, 30, 'failure', [step('test', 11, 20, 'failure')]),
+        job(2, 15, 40, 'cancelled'),
+        job(3, 25, 35),
+        job(4, 10, 15, 'cancelled'),
+        job(5, 30, None, 'cancelled'),
+    ])
+    result = metrics.sample_metrics(fixture)
+    assert result['cancellation_after_first_failure_seconds'] == dict(
+        sample_count=1, missing_count=1, p50=20, p95=20)
+    assert result['observed_runner_seconds_after_first_failure'] == 40
+    assert not result['runner_seconds_complete']
+    successful = metrics.sample_metrics(sample([job(1, 10, 30)]))
+    assert successful['observed_runner_seconds_after_first_failure'] is None
+    assert successful['cancellation_after_first_failure_seconds']['sample_count'] == 0
+
+
 def test_job_failure_fallback_and_missing_steps():
     failed = job(1, 10, 30, 'failure')
     del failed['steps']
