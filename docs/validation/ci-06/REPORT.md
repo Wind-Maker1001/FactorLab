@@ -80,6 +80,8 @@ TODO(CI-02): Integrate the final selector and environment-aware node validator c
 
 TODO(CI-03): Integrate measured worker/shard recommendations with the existing trusted inventory and exact-coverage verifier; remove fixed PR matrix expansion only together with its matching verifier contract.
 
+TODO(platform coverage): Integrate the pending current-platform evidence fix. Windows current must report the exact POSIX exclusions without claiming full execution. PR selection must require the corresponding Ubuntu targeted row whenever current is required, independently of changed targets. Full periodic/tag/manual validation must require its own `current-posix` Ubuntu 3.13 job and evidence, since it does not run the PR selector. The pending implementation preserves separate applicable-inventory and full-inventory union assertions; no skip relaxation substitutes for Linux execution.
+
 CI-04's classification retains related financial, conservation, checkpoint/migration and short-sequence Paper/native parity contracts on ordinary PRs. Historical duration alone is not an exclusion rule: native cold compilation can dominate first-call timings. The three continuous-history capacity parameters in `tests/research/test_grid_batch_dynamic.py` remain selected through CI-02's dependency closure when their production consumers change. No separate slow-test exclusion table or CI-04 capability is introduced.
 
 TODO(CI-04): Integrate the final production optimization commit and repeated original-scale measurements when available, preserving independently valuable native/systemd/dependency-profile coverage.
