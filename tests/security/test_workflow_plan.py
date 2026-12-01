@@ -166,6 +166,7 @@ def test_optional_jobs_and_specialties_are_part_of_single_publisher(monkeypatch)
     jobs = workflow['jobs']
     assert set(jobs) == {'risk', 'validation', 'merge-gate'}
     assert jobs['validation']['strategy']['fail-fast'] == 'true'
+    assert jobs['validation']['permissions'] == {'contents': 'read', 'actions': 'read'}
     assert jobs['validation']['strategy']['matrix']['task'] == '${{ fromJSON(needs.risk.outputs.tasks) }}'
     assert jobs['merge-gate']['needs'] == ['risk', 'validation']
     tasks = yaml.load((ROOT / '.github/workflows/pr-validation-task.yml').read_text(), Loader=yaml.BaseLoader)

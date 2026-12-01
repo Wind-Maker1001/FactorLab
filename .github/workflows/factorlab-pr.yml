@@ -106,6 +106,9 @@ jobs:
         retention-days: 14
   validation:
     name: Required ${{ matrix.task }}
+    permissions:
+      contents: read
+      actions: read
     needs: risk
     if: needs.risk.outputs.execution == 'true'
     strategy:
