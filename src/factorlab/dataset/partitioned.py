@@ -556,8 +556,9 @@ def build_partitioned(snapshot, refs, bars, calendar, output_dir, *, context,
             PartitionedDataset(staging).verify()
             guard.sample()
             guard.check()
-            # os.rename on Windows fails if destination exists; no evidence overwrite.
-            os.rename(staging, output)
+        # Stop directory sampling before publication releases Windows directory handles.
+        # os.rename on Windows fails if destination exists; no evidence overwrite.
+        os.rename(staging, output)
         return PartitionedDataset(output)
     except BaseException as exc:
         diagnostic = {"status": "FAILED", "error_type": type(exc).__name__, "error": str(exc),
