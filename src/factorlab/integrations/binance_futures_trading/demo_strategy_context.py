@@ -75,12 +75,28 @@ class DemoStrategyContext:
                 repeated.pop('received_at', None)
                 immutable = dict(saved)
                 immutable.pop('received_at', None)
+                enriched = dict(saved)
+                if kind in {'funding_settlement', 'funding_forecast'}:
+                    optional = {'source_endpoint', 'settlement_time', 'income_type'} if kind == 'funding_settlement' else {
+                        'source_endpoint', 'index_price', 'next_settlement_at', 'exchange_observed_at'}
+                    old_payload, new_payload = dict(saved['payload']), dict(observation['payload'])
+                    for field in optional:
+                        if old_payload.get(field) is None:
+                            if field in new_payload:
+                                old_payload[field] = new_payload[field]
+                            elif field in old_payload:
+                                new_payload[field] = old_payload[field]
+                        elif new_payload.get(field) is None:
+                            new_payload[field] = old_payload[field]
+                    immutable['payload'], repeated['payload'] = old_payload, new_payload
+                    enriched['payload'] = old_payload
                 if immutable != repeated or observed_at < saved['observed_at']:
                     raise SafetyBlocked('strategy observation identity conflict')
-                if 'received_at' not in saved and received_at is not None:
-                    saved['received_at'] = received_at
+                if 'received_at' not in enriched and received_at is not None:
+                    enriched['received_at'] = received_at
+                if enriched != saved:
                     self.store.db.execute('UPDATE demo_strategy_observations SET payload=? WHERE id=?',
-                                          (dumps(saved), key))
+                                          (dumps(enriched), key))
                 return False
             self.store.db.execute('INSERT INTO demo_strategy_observations VALUES(?,?,?,?,?)',
                 (key, symbol, kind, observed_at.isoformat(), encoded))
