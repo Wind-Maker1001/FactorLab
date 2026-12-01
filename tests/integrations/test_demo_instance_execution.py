@@ -80,6 +80,12 @@ def test_quantity_delta_receipt_replay_keeps_original_intents():
         DemoInstanceExecutionAdapter(session).qualify(spec, binding, allocation)
     execution.qualify(spec, binding, allocation)
     assert admissions == [(spec, binding, allocation)]
+    original = controller.store.event_payload('demo:instance:one')
+    execution.qualify(spec, dict(sorted(binding.items())), allocation)
+    assert controller.store.event_payload('demo:instance:one') == original
+    changed = SimpleNamespace(capital=spec.capital, symbols=['OTHERUSDT'], execution=spec.execution)
+    with pytest.raises(ValueError, match='qualification changed'):
+        execution.qualify(changed, binding, allocation)
     receipt = dict(binding=binding,package_id='package',event_id='bar:1',input_identity='input',
         event={},decision=dict(kind='quantity_deltas',targets={'NVDAUSDT':D('.05')},
             orders=[],cancellations=[],state={}))

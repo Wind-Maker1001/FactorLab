@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
+import logging
 import sqlite3
 from time import time
 from threading import Lock
@@ -758,6 +759,8 @@ class DeploymentController:
         except (OSError, TimeoutError) as error:
             s.transition(switch, switch['phase'], reason=type(error).__name__)
         except Exception as error:
+            logging.getLogger(__name__).exception('Strategy activation failed: instance=%s switch=%s phase=%s',
+                s.instance_id, switch['id'], switch['phase'])
             if switch['phase'] == 'ROLLBACK':
                 s.transition(switch, 'ROLLBACK', reason='ROLLBACK_FAILED:' + type(error).__name__)
             else:

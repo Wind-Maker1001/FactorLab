@@ -44,9 +44,14 @@ class DemoInstanceExecutionAdapter:
         funded = self.executor.capital_policy.qualify(spec, binding, allocation)
         allocation = dict(instance_id=binding['instance_id'],
                           allocation_id=funded['allocation_id'], budget_usdt=funded['capital'])
-        self.store.record_metadata('demo:instance:' + binding['instance_id'],
-            dict(binding=binding, symbols=sorted(spec.symbols), allocation=allocation,
-                 shorting=spec.execution['shorting']))
+        key = 'demo:instance:' + binding['instance_id']
+        metadata = dict(binding=binding, symbols=sorted(spec.symbols), allocation=allocation,
+                        shorting=spec.execution['shorting'])
+        saved = self.store.event_payload(key)
+        if saved is None:
+            self.store.record_metadata(key, metadata)
+        elif decode(json.loads(saved)) != metadata:
+            raise ValueError('Demo instance qualification changed')
 
     def pending_orders(self, account_id):
         """Read unmaterialized intents under the portfolio writer lock."""
