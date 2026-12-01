@@ -1,0 +1,413 @@
+{
+  "schema": "FACTORLAB_IMPACT_REPLAY_V1",
+  "baseline_revision": "f67751d25dc48d6760b3d1c290a8be2924219d91",
+  "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+  "job_model": "factorlab-pr.yml only; risk, fast, targeted, merge-gate always present",
+  "test_model": "tracked test files minus historical collection-blocked files; not parametrized case counts",
+  "results": [
+    {
+      "merge": "a08b5b1acd99274b924adb93eac138e7a0447699",
+      "base": "9038a24eaad2a64d1768babcea2adc5781f3d9c6",
+      "head": "3cc2b962b99a083443e89ca2382c18dfe08c706e",
+      "before": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 8035,
+          "locking": 7999,
+          "package": 872,
+          "review": 872
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 626,
+        "targeted_test_files": 12,
+        "analysis_seconds": 39.04913969998597,
+        "reused_analysis_seconds": null
+      },
+      "after": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": false,
+          "review": false
+        },
+        "reason_counts": {
+          "current": 2,
+          "locking": 3,
+          "package": 0,
+          "review": 0
+        },
+        "main_workflow_jobs": 13,
+        "current_shards_per_python": 3,
+        "selected_test_files": 626,
+        "targeted_test_files": 260,
+        "analysis_seconds": 20.665220400027465,
+        "reused_analysis_seconds": 4.940197200019611
+      },
+      "remaining_full_reasons": [
+        {
+          "path": "tools/migration/p16_01_binance_account_recovery_transition.json",
+          "rule": "unproven-input-consumers"
+        },
+        {
+          "path": "tools/migration/p16_01_binance_terminal_transition.json",
+          "rule": "unproven-input-consumers"
+        }
+      ]
+    },
+    {
+      "merge": "f67751d25dc48d6760b3d1c290a8be2924219d91",
+      "base": "a08b5b1acd99274b924adb93eac138e7a0447699",
+      "head": "1545cf26b8ce64befc4e4a7c427c7beb64ee3d2c",
+      "before": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 4230,
+          "locking": 4212,
+          "package": 414,
+          "review": 414
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 635,
+        "targeted_test_files": 2,
+        "analysis_seconds": 40.36827409997932,
+        "reused_analysis_seconds": null
+      },
+      "after": {
+        "flags": {
+          "current": false,
+          "locking": true,
+          "package": false,
+          "review": false
+        },
+        "reason_counts": {
+          "current": 0,
+          "locking": 1,
+          "package": 0,
+          "review": 0
+        },
+        "main_workflow_jobs": 6,
+        "current_shards_per_python": 3,
+        "selected_test_files": 351,
+        "targeted_test_files": 352,
+        "analysis_seconds": 16.656876099994406,
+        "reused_analysis_seconds": 2.9366511999978684
+      },
+      "remaining_full_reasons": []
+    },
+    {
+      "merge": "9038a24eaad2a64d1768babcea2adc5781f3d9c6",
+      "base": "69af4ba196595982277fc98edaa57ed94e363762",
+      "head": "6e3afc210630fca1fc27278f1907822557ff8f40",
+      "before": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 437,
+          "locking": 435,
+          "package": 63,
+          "review": 63
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 633,
+        "targeted_test_files": 1,
+        "analysis_seconds": 41.15950809998321,
+        "reused_analysis_seconds": null
+      },
+      "after": {
+        "flags": {
+          "current": false,
+          "locking": true,
+          "package": false,
+          "review": false
+        },
+        "reason_counts": {
+          "current": 0,
+          "locking": 1,
+          "package": 0,
+          "review": 0
+        },
+        "main_workflow_jobs": 6,
+        "current_shards_per_python": 3,
+        "selected_test_files": 221,
+        "targeted_test_files": 222,
+        "analysis_seconds": 21.11325009999564,
+        "reused_analysis_seconds": 3.475637800002005
+      },
+      "remaining_full_reasons": []
+    },
+    {
+      "merge": "07bd0a1b06ea2fdb35574d09b77d29c810d4ce34",
+      "base": "8087de4c02b1def06c8b96526940df5b4f6187a0",
+      "head": "590b132e2a209624ecf51c7a17ae63b73be90874",
+      "before": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 35,
+          "locking": 35,
+          "package": 3,
+          "review": 3
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 632,
+        "targeted_test_files": 0,
+        "analysis_seconds": 34.84728299998096,
+        "reused_analysis_seconds": null
+      },
+      "after": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 3,
+          "locking": 4,
+          "package": 3,
+          "review": 3
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 632,
+        "targeted_test_files": 221,
+        "analysis_seconds": 13.685794100019848,
+        "reused_analysis_seconds": 4.202039100026013
+      },
+      "remaining_full_reasons": [
+        {
+          "path": ".github/workflows/demo-cloud-runtime.yml",
+          "rule": "control-or-discovery"
+        },
+        {
+          "path": ".github/workflows/disaster-recovery.yml",
+          "rule": "control-or-discovery"
+        },
+        {
+          "path": ".github/workflows/grid-economics.yml",
+          "rule": "control-or-discovery"
+        }
+      ]
+    },
+    {
+      "merge": "c16500c997c791d7304e5acbd092122c1276e809",
+      "base": "a1448855f551b233023333660dedb8ff4ae02669",
+      "head": "2fbb9accc1e2bbb53405e0a434d6e1ce6a7350b5",
+      "before": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 9010,
+          "locking": 8974,
+          "package": 896,
+          "review": 896
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 627,
+        "targeted_test_files": 7,
+        "analysis_seconds": 31.748537000006763,
+        "reused_analysis_seconds": null
+      },
+      "after": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": false,
+          "review": false
+        },
+        "reason_counts": {
+          "current": 2,
+          "locking": 3,
+          "package": 0,
+          "review": 0
+        },
+        "main_workflow_jobs": 13,
+        "current_shards_per_python": 3,
+        "selected_test_files": 627,
+        "targeted_test_files": 366,
+        "analysis_seconds": 24.841356299992185,
+        "reused_analysis_seconds": 4.78037530000438
+      },
+      "remaining_full_reasons": [
+        {
+          "path": "configs/research/p16_r01_alpha_discovery.json",
+          "rule": "unproven-input-consumers"
+        },
+        {
+          "path": "configs/research/p16_r01_basis_execution.json",
+          "rule": "unproven-input-consumers"
+        }
+      ]
+    },
+    {
+      "merge": "0440b9d7a6d35a5b093c1491a7a91c53d0d9bb7f",
+      "base": "c7357e0abf88c7023f0acd919e55f602197be87b",
+      "head": "abeab45f9e1260c9fddcd19862d8ab9a0115e2ac",
+      "before": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 10915,
+          "locking": 10871,
+          "package": 1014,
+          "review": 1014
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 619,
+        "targeted_test_files": 4,
+        "analysis_seconds": 34.638914500013925,
+        "reused_analysis_seconds": null
+      },
+      "after": {
+        "flags": {
+          "current": false,
+          "locking": true,
+          "package": false,
+          "review": false
+        },
+        "reason_counts": {
+          "current": 0,
+          "locking": 1,
+          "package": 0,
+          "review": 0
+        },
+        "main_workflow_jobs": 6,
+        "current_shards_per_python": 3,
+        "selected_test_files": 352,
+        "targeted_test_files": 353,
+        "analysis_seconds": 21.337811100005638,
+        "reused_analysis_seconds": 6.940195800008951
+      },
+      "remaining_full_reasons": []
+    },
+    {
+      "merge": "1a4619dfb228c7d75714500ca414d8c113fe2e8d",
+      "base": "da65c26aebb5c453e71ed9e8007810bda8fac8c7",
+      "head": "9b15ce8617221ea6d83f4ec9f7570ff213cb7ca9",
+      "before": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 153741,
+          "locking": 152916,
+          "package": 21648,
+          "review": 21648
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 600,
+        "targeted_test_files": 2,
+        "analysis_seconds": 38.914176399994176,
+        "reused_analysis_seconds": null
+      },
+      "after": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 1,
+          "locking": 1,
+          "package": 1,
+          "review": 1
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 600,
+        "targeted_test_files": 209,
+        "analysis_seconds": 19.802934200008167,
+        "reused_analysis_seconds": 4.898839699977543
+      },
+      "remaining_full_reasons": [
+        {
+          "path": "MANIFEST.in",
+          "rule": "dependencies-or-packaging"
+        }
+      ]
+    },
+    {
+      "merge": "d725a40203c710d471c4d660d8d021233ddefd50",
+      "base": "7fcfdfc456c784204dff8f872ddeffa2f11a7c83",
+      "head": "66dd77f450ffc3565d1dfb42ab5e384c1942dad9",
+      "before": {
+        "flags": {
+          "current": true,
+          "locking": true,
+          "package": true,
+          "review": true
+        },
+        "reason_counts": {
+          "current": 6555,
+          "locking": 6525,
+          "package": 728,
+          "review": 728
+        },
+        "main_workflow_jobs": 15,
+        "current_shards_per_python": 3,
+        "selected_test_files": 607,
+        "targeted_test_files": 4,
+        "analysis_seconds": 34.07043469999917,
+        "reused_analysis_seconds": null
+      },
+      "after": {
+        "flags": {
+          "current": false,
+          "locking": true,
+          "package": false,
+          "review": false
+        },
+        "reason_counts": {
+          "current": 0,
+          "locking": 2,
+          "package": 0,
+          "review": 0
+        },
+        "main_workflow_jobs": 6,
+        "current_shards_per_python": 3,
+        "selected_test_files": 607,
+        "targeted_test_files": 608,
+        "analysis_seconds": 21.087157599977218,
+        "reused_analysis_seconds": 6.238156900013564
+      },
+      "remaining_full_reasons": []
+    }
+  ]
+}
