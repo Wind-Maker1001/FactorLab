@@ -121,7 +121,7 @@ def build(plan, *, measurement_only=False):
                 raise ValueError('unsupported targeted runner environment')
             matrix.append(dict(python=row['python'], os=row['os'], arch=row['arch'],
                                runner=runners[environment]))
-        if bool(selection['targets']) != bool(matrix):
+        if selection['scope'] == 'targeted' and selection['targets'] and not matrix:
             raise ValueError('targeted selection has no matching execution environments')
         result['targeted_matrix'] = matrix
         result['targeted'] = bool(matrix)

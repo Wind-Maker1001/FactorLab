@@ -120,6 +120,22 @@ def test_full_inventory_with_empty_targets_is_not_empty_selection():
     assert result['execution']
 
 
+def test_full_targets_are_explanatory_not_an_extra_targeted_job():
+    source = plan(['pyproject.toml'], current=True, targets=['tests/test_a.py'])
+    source['selection'] = dict(scope='full', targets=['tests/test_a.py'], capabilities=[], matrix=[
+        dict(scope='full', python=version, os='windows-latest', arch='x64', targets=['tests/test_a.py'])
+        for version in ('3.13', '3.14')])
+    result = build(source)
+    assert result['current'] and not result['targeted']
+    assert result['targeted_matrix'] == []
+    assert result['tasks'] == ['fast', 'current']
+    source['selection']['matrix'].append(dict(scope='targeted', python='3.13', os='ubuntu-24.04',
+                                             arch='x64', targets=['tests/test_a.py']))
+    result = build(source)
+    assert result['current'] and result['targeted']
+    assert result['targeted_matrix'] == [dict(python='3.13', os='ubuntu-24.04', arch='x64', runner='ubuntu-24.04')]
+
+
 def test_empty_selection_cannot_hide_requirements():
     source = plan(['README.md'])
     source['selection'] = dict(scope='none', targets=[], matrix=[], capabilities=[])
