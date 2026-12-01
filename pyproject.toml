@@ -63,6 +63,10 @@ monte-carlo-native = [
 factorlab = "factorlab.cli:main"
 factorlab-demo = "factorlab.integrations.binance_futures_trading.demo_cli:main"
 factorlab-research = "factorlab.experiments.research_batch:main"
+factorlab-maintenance = "factorlab.experiments.maintenance_cli:main"
+
+[project.entry-points."factorlab.maintenance"]
+ridge = "factorlab.experiments.maintenance_ridge:provider"
 
 [tool.setuptools.packages.find]
 where = ["src"]

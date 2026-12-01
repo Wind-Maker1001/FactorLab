@@ -4,12 +4,13 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 
-RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc')
+RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
+    'v179_v182_ridge': {'target_month', 'generated_at', 'end', 'omit_sndk', 'build_packages', 'account_id', 'capital', 'migration'},
     'gbm': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'static_grid': {'paths', 'batch_size', 'seed'},
@@ -145,6 +146,9 @@ def validate_manifest(manifest, root=None):
         if task['entry'] in {'strategy_replay', 'tier2_mc'}:
             from factorlab.experiments.strategy_workloads import validate_strategy_parameters
             validate_strategy_parameters(task['entry'], params)
+        if task['entry'] == 'v179_v182_ridge':
+            from factorlab.experiments.ridge_workloads import validate_ridge_parameters
+            validate_ridge_parameters(params)
         if task['entry'] == 'benchmark':
             if params.get('benchmark') not in BENCHMARKS:
                 raise ValueError('Unregistered benchmark configuration')
@@ -162,7 +166,11 @@ def validate_manifest(manifest, root=None):
         inputs = task['inputs']
         if not isinstance(inputs, dict):
             raise ValueError('Inputs must be a named mapping')
-        if task['entry'] in {'factor_research', 'alpha_discovery'}:
+        if task['entry'] == 'v179_v182_ridge':
+            from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
+            if set(inputs) != RIDGE_INPUTS or any(Path(value).suffix.lower() != '.parquet' for value in inputs.values()):
+                raise ValueError('Ridge requires eight original symbol parquet inputs and ^SP500TR benchmark')
+        elif task['entry'] in {'factor_research', 'alpha_discovery'}:
             trees = ('data',) if task['entry'] == 'factor_research' else ('data', 'terminal_funding', 'study')
             allowed_names = {'definition', 'config', *trees}
             if any(not isinstance(key, str) or (key not in allowed_names and not any(key.startswith(tree + '_') for tree in trees)) for key in inputs):

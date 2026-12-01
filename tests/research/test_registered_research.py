@@ -23,13 +23,20 @@ def submission(entry, inputs, parameters=None):
 
 
 @pytest.mark.parametrize('entry', tasks.RESEARCH_ENTRIES)
-def test_four_registered_entries_validate_and_reject_gpu(tmp_path, entry):
+def test_registered_entries_validate_and_reject_gpu(tmp_path, entry):
     for name in ('definition.json', 'qualification_manifest.json', 'config.json'):
         (tmp_path/name).write_text('{}')
     inputs = (dict(definition='definition.json', data='qualification_manifest.json')
         if entry == 'factor_research' else dict(config='config.json', data='qualification_manifest.json')
         if entry == 'alpha_discovery' else dict(definition='definition.json', data='definition.json'))
-    manifest = submission(entry, inputs, dict(stage='freeze') if entry == 'alpha_discovery' else {})
+    parameters = dict(stage='freeze') if entry == 'alpha_discovery' else {}
+    if entry == 'v179_v182_ridge':
+        from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
+        inputs = {name: f'input-{index}.parquet' for index, name in enumerate(sorted(RIDGE_INPUTS))}
+        for path in inputs.values():
+            (tmp_path/path).touch()
+        parameters = dict(target_month='2026-12', generated_at='2026-12-01T21:01:00+00:00')
+    manifest = submission(entry, inputs, parameters)
     assert tasks.validate_manifest(manifest, tmp_path) is manifest
     for device in ('local_gpu', 'colab'):
         rejected = deepcopy(manifest)

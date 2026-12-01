@@ -65,7 +65,13 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
     started = monotonic()
-    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
+    if task['entry'] == 'v179_v182_ridge':
+        if device != 'cpu':
+            raise ValueError('Ridge training is CPU-only')
+        from factorlab.experiments.ridge_workloads import run_registered_ridge
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        report = run_registered_ridge(params, inputs, output, commit)
+    elif task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
         if device != 'cpu':
             raise ValueError('This registered research engine is CPU-only')
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
