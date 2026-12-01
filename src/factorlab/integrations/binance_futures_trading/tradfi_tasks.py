@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from decimal import Decimal
 import json
+import os
 from pathlib import Path
 import sqlite3
 
@@ -41,10 +42,12 @@ class PortfolioTask:
             if not self.weights or any(symbol_name(symbol) != symbol for symbol in self.weights):
                 raise ValueError('explicit Demo USDT symbol targets required')
         values = [self.equity_usdt, *self.weights.values()]
-        if any(not isinstance(v, Decimal) or not v.is_finite() or v < 0 for v in values):
-            raise ValueError('finite nonnegative Decimal allocation values required')
-        if self.equity_usdt == 0 or sum(self.weights.values()) > 1:
-            raise ValueError('positive equity and unlevered weights required')
+        if any(not isinstance(v, Decimal) or not v.is_finite() for v in values):
+            raise ValueError('finite Decimal allocation values required')
+        if self.allocation_id == TEST_ALLOCATION and any(v < 0 for v in self.weights.values()):
+            raise ValueError('legacy allocation requires nonnegative weights')
+        if self.equity_usdt <= 0 or sum(abs(v) for v in self.weights.values()) > 1:
+            raise ValueError('positive equity and unlevered gross weights required')
         observed, expires = utc_instant(self.observed_at), utc_instant(self.valid_until)
         if observed >= expires:
             raise ValueError('task must expire after its price observation')
@@ -105,6 +108,14 @@ class TaskMailbox:
     """
     def __init__(self, path, *, event_writer_factory=None):
         self.path = Path(path)
+        if str(self.path) != ':memory:':
+            try:
+                descriptor = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+            except FileExistsError:
+                pass
+            else:
+                # Closing a separate descriptor for an existing DB releases SQLite's POSIX locks.
+                os.close(descriptor)
         self.db = sqlite3.connect(self.path, timeout=5)
         self.db.execute('PRAGMA journal_mode=WAL')
         self.db.execute('''CREATE TABLE IF NOT EXISTS portfolio_tasks (

@@ -209,6 +209,37 @@ class CapitalPolicy:
                 return
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
+    def amend_budget(self, *, account_id, event_id, expected_budget, budget,
+                     event_writer=None):
+        """Revise internal authorization only; no cash or allocation is posted."""
+        from .storage import dumps
+        decimal_value(expected_budget, 'previous account budget', positive=True)
+        decimal_value(budget, 'account budget', positive=True)
+        if not event_id or budget <= expected_budget:
+            raise ValueError('budget amendment identity and an increased budget required')
+        identity = dumps(['capital-budget', account_id, event_id])
+        request = dict(account_id=account_id, previous_budget=str(expected_budget), budget=str(budget))
+        if event_writer is not None:
+            event_writer.resume()
+        with (nullcontext() if self.store.db.in_transaction else self.store.transaction()):
+            saved = self.store.db.execute('SELECT payload FROM events WHERE id=?', (identity,)).fetchone()
+            if saved is not None:
+                if decode(json.loads(saved[0])) != request:
+                    raise ValueError('budget amendment identity conflicts with original request')
+                return request
+            current = self.store.db.execute('SELECT budget FROM capital_accounts WHERE account=?',
+                                             (account_id,)).fetchone()
+            if current is None or Decimal(current[0]) != expected_budget:
+                raise ValueError('account budget does not match amendment predecessor')
+            event = dict(event_id=identity, targets=['portfolio'], kind='CAPITAL_BUDGET_AMENDED',
+                         metadata=dumps(request), **request)
+            if event_writer is None:
+                self._require_unreplicated_policy_write()
+                reduce_capital_event(self.store.db, event)
+                return request
+        event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
+        return request
+
     def _orders(self, account_id):
         for owner, payload in self.store.db.execute(
                 'SELECT p.strategy,o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
@@ -366,9 +397,17 @@ class CapitalPolicy:
 
     equity_margin_allowance = equity_margin_policy
 
+    def futures_margin_policy(self, account_id, strategy_id):
+        config = self.store.portfolio_risk.config(account_id)
+        return None if config is None else (config[0].futures_margin or {}).get(strategy_id)
+
+    def signed_policy(self, account_id, strategy_id):
+        return (self.equity_margin_policy(account_id, strategy_id)
+                or self.futures_margin_policy(account_id, strategy_id))
+
     def validate_orders(self, account, strategy_id, *, include_id=None, risk_now=None,
                         risk_ids=None, official_equity=None, apply_portfolio=True,
-                        _prepared_events=None, candidate_orders=()):
+                        _prepared_events=None, funding_adjustment=ZERO, candidate_orders=()):
         """Check real reservations plus unregistered candidates in the outbox transaction."""
         from .control import RiskRejected, exposure_limit_reason, inventory_effect
         from .contracts import RiskDecision, TERMINAL
@@ -418,6 +457,8 @@ class CapitalPolicy:
             if effect == 'REVERSE':
                 raise ValueError('orders exceed instance owned inventory')
             reducing = effect in ('REDUCE', 'CLOSE')
+            if account.market is Market.BINANCE_USDM and intent.reduce_only and not reducing:
+                raise ValueError('reduce-only order must reduce confirmed owned inventory')
             if reducing:
                 key = (owner, symbol)
                 reductions[key] = reductions.get(key, ZERO) + quantity
@@ -445,6 +486,11 @@ class CapitalPolicy:
                 symbol = order.intent.instrument_id
                 symbols[symbol] = symbols.get(symbol, ZERO) + amount
                 account_exposure += amount
+        futures_policy = self.futures_margin_policy(account_id, strategy_id)
+        if futures_policy is not None:
+            self._validate_futures(account, strategy_id, futures_policy, orders,
+                                   funding_adjustment=funding_adjustment,
+                                   increasing=any(increasing for _, _, increasing in pending))
         shared = self.mode(account_id) == CapitalPolicyMode.SHARED_SAME_DIRECTION
         for symbol, amount, increasing in pending:
             if shared:
@@ -480,6 +526,82 @@ class CapitalPolicy:
                     reason = self.store.portfolio_risk.reason(config[0], snapshot, opening)
                     if reason:
                         raise PortfolioRiskRejected(reason)
+
+    def _validate_futures(self, account, strategy_id, policy, orders, *,
+                          funding_adjustment, increasing):
+        from .contracts import Side, TERMINAL
+        from .control import inventory_effect
+        from .portfolio_risk import PortfolioRiskRejected
+
+        if account.market is not Market.BINANCE_USDM:
+            raise ValueError('futures policy requires a USD-M account')
+        if not increasing:
+            return
+        if (not account.reconciled or account.official_equity is None
+                or account.official_available is None or account.initial_margin is None
+                or account.maintenance_margin is None):
+            raise PortfolioRiskRejected('FUTURES_OFFICIAL_MARGIN_REQUIRED')
+        if account.official_equity <= account.maintenance_margin:
+            raise PortfolioRiskRejected('FUTURES_MAINTENANCE_RISK')
+        owned = self.store.holdings(account.account_id, strategy_id)
+        marks = {position.instrument_id: position.mark_price for position in account.positions}
+        nav = self.store.cash(account.account_id, strategy_id, reserve=False) + funding_adjustment
+        gross = initial = maintenance = reserve = ZERO
+        for symbol, quantity in owned.items():
+            if not quantity:
+                continue
+            if symbol not in marks or symbol not in (account.maintenance_requirements or {}):
+                raise PortfolioRiskRejected('FUTURES_POSITION_MARGIN_REQUIRED')
+            amount = abs(quantity) * marks[symbol]
+            nav += quantity * marks[symbol]
+            gross += amount
+            initial += amount * max(policy.initial_rate,
+                (account.initial_requirements or {}).get(symbol, ZERO))
+            maintenance += amount * max(policy.maintenance_rate, account.maintenance_requirements[symbol])
+            reserve += amount * policy.reserve_rate
+        fee_rate = Decimal(self.store.db.execute(
+            'SELECT fee_rate FROM capital_accounts WHERE account=?', (account.account_id,)).fetchone()[0])
+        official_ids = set(account.official_order_ids or ())
+        local_margin = ZERO
+        for owner, order in orders:
+            snapshot = order['record'].snapshot
+            intent = snapshot.intent
+            if snapshot.status in TERMINAL and not order['uncertain']:
+                continue
+            remaining = intent.quantity - snapshot.cumulative_filled_quantity
+            held = self.store.holdings(account.account_id, owner).get(intent.instrument_id, ZERO)
+            effect = inventory_effect(intent.side, remaining, held)
+            if intent.reduce_only and effect not in {'REDUCE', 'CLOSE'}:
+                raise PortfolioRiskRejected('FUTURES_REDUCE_ONLY_OWNERSHIP')
+            fee = remaining * order['reservation_price'] * fee_rate
+            local_margin += fee
+            if owner == strategy_id:
+                reserve += fee
+            if effect in {'REDUCE', 'CLOSE'}:
+                continue
+            configured = self.futures_margin_policy(account.account_id, owner)
+            rate = Decimal(1) if configured is None else configured.initial_rate
+            amount = remaining * order['reservation_price']
+            requirement = amount * max(rate,
+                (account.initial_requirements or {}).get(intent.instrument_id, ZERO))
+            if intent.client_order_id not in official_ids:
+                local_margin += requirement
+            if owner == strategy_id:
+                if intent.side is Side.SELL and not policy.allow_short:
+                    raise PortfolioRiskRejected('FUTURES_SHORT_NOT_AUTHORIZED')
+                gross += amount
+                initial += requirement
+                maintenance += amount * max(policy.maintenance_rate,
+                    (account.maintenance_requirements or {}).get(intent.instrument_id, ZERO))
+                reserve += amount * policy.reserve_rate
+        if gross > policy.max_gross_exposure or gross > max(ZERO, nav) * policy.max_leverage:
+            raise PortfolioRiskRejected('FUTURES_STRATEGY_EXPOSURE_LIMIT')
+        if initial > policy.max_initial_margin or initial + reserve > nav:
+            raise PortfolioRiskRejected('FUTURES_STRATEGY_MARGIN_LIMIT')
+        if maintenance > policy.max_maintenance_margin or maintenance + reserve >= nav:
+            raise PortfolioRiskRejected('FUTURES_STRATEGY_MAINTENANCE_LIMIT')
+        if local_margin > account.official_available:
+            raise PortfolioRiskRejected('FUTURES_AVAILABLE_MARGIN_LIMIT')
 
     def qualify(self, spec, binding, allocation=None):
         """Atomically reserve exclusive symbols for an explicitly funded instance."""
@@ -847,5 +969,24 @@ class CapitalPolicy:
             raise KeyError((account_id, strategy_id))
         cash = self.store.cash(account_id, strategy_id, reserve=False)
         available = self.store.cash(account_id, strategy_id)
+        reserved = cash - available
+        if self.futures_margin_policy(account_id, strategy_id) is not None:
+            from .control import inventory_effect
+            from .contracts import TERMINAL
+            holdings = self.store.holdings(account_id, strategy_id)
+            fee_rate = Decimal(self.store.db.execute(
+                'SELECT fee_rate FROM capital_accounts WHERE account=?', (account_id,)).fetchone()[0])
+            reserved = ZERO
+            for owner, order in self.store.active_orders(account_id):
+                if owner != strategy_id:
+                    continue
+                snapshot = order['record'].snapshot
+                if snapshot.status in TERMINAL and not order['uncertain']:
+                    continue
+                intent = snapshot.intent
+                remaining = intent.quantity - snapshot.cumulative_filled_quantity
+                amount = remaining * order['reservation_price']
+                effect = inventory_effect(intent.side, remaining, holdings.get(intent.instrument_id, ZERO))
+                reserved += amount * (fee_rate if effect in {'REDUCE', 'CLOSE'} else 1 + fee_rate)
         return CapitalSnapshot(account_id, strategy_id, allocation['allocation_id'],
-                               allocation['capital'], cash, cash - available, bool(row[0]))
+                               allocation['capital'], cash, reserved, bool(row[0]))

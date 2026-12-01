@@ -72,7 +72,11 @@ def test_production_v2_matches_p05_assignments(count):
             'seconds': max(60.0, max(weights.values())), 'status': 'UNMEASURED'}
 
 
-def test_production_v2_complete_synthetic_receipts(trusted_shards, shard_count):
+def test_production_v2_complete_synthetic_receipts(trusted_shards, shard_count, monkeypatch, tmp_path):
+    from tools.ci import platform_contract
+
+    monkeypatch.setattr(platform_contract, '__file__',
+                        str(tmp_path / 'archived-base/tools/ci/platform_contract.py'))
     root, output, identity, original_spec = trusted_shards
     spec = sharding.build_spec(WEIGHTS.read_bytes(), original_spec['identity'], shard_count)
     nodes = read('target-inventory.json')['current']

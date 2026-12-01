@@ -167,7 +167,9 @@ class PaperBroker:
             policy_reason = self.margin_policy_reason()
             if policy_reason is not None:
                 raise InsufficientCollateral(policy_reason)
-        if self._insufficient_collateral(account) and not (deficit_reduction or reducing_submission):
+        futures_reduction = self.state.market == Market.BINANCE_USDM and reducing
+        if self._insufficient_collateral(account) and not (
+                deficit_reduction or reducing_submission or futures_reduction):
             raise InsufficientCollateral("insufficient collateral at simulated fill price")
         return True
 
