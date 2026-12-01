@@ -1,0 +1,11 @@
+{
+  "profile": "locking",
+  "python": "3.13.18 (main, Nov 24 2026, 17:01:48) [MSC v.1944 64 bit (AMD64)]",
+  "produce_seconds": 12.369075599999633,
+  "archive_seconds": 0.14179860000149347,
+  "restore_seconds": 0.17898329999297857,
+  "install_and_check_seconds": 45.73743770000874,
+  "archive_bytes": 74321920,
+  "network_transfer_included": false,
+  "wheelhouse_bytes": 74287875
+}
