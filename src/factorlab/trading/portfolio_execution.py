@@ -370,6 +370,15 @@ class PortfolioStore(PaperStore):
         return [decode(json.loads(row[0])) for row in self.db.execute(
             'SELECT payload FROM portfolio_orders WHERE plan=? ORDER BY id', (identity,))]
 
+    def confirmations(self, identity):
+        """Return a plan's original confirmation events in admitted journal order."""
+        plan = self.plan(identity)
+        ids = {child['record'].snapshot.intent.client_order_id for child in self.orders(identity)}
+        events = (decode(json.loads(payload)) for payload, in self.db.execute(
+            'SELECT payload FROM portfolio_confirmations WHERE account=? ORDER BY rowid',
+            (plan['request']['account'],)))
+        return tuple(event for event in events if event.client_order_id in ids)
+
     def portfolio_order(self, client_order_id, *, plan_id=None):
         """Read an existing original order, optionally scoped to its owning plan."""
         query = 'SELECT payload FROM portfolio_orders WHERE id=?'
