@@ -71,6 +71,15 @@ P16-01定位原Alpaca退出78的实际原因：官方FILL side=`sell_short`投�
 
 ## 后续自然事件与金融观测
 
+本专项功能冻结；以下事项移交P16-01及常规运行维护，不在P11-02重复实现，也不作为本PR工程合并前置条件：
+
+- V179/V182的12月冻结Ridge工件生产、因果时序验证、发布及兼容部署。模型训练在研究端完成，不占用Azure执行节点资源；缺少合法信号月份工件时严格拒绝对应决策，不静默使用旧模型。
+- 下一次合法自然调仓及官方成交观测。
+- V69报价过期及未完成调仓的后续观察，保留GE/STALE_QUOTE与ABANDONED_REBALANCE事实。
+- 共享账户资金、费用归属及长期策略绩效核算。
+
+验收结论独立保留：工程状态仅在最新HEAD的可信FactorLab trusted merge gate通过后标记`ENGINEERING_ACCEPTED / READY_TO_MERGE`；V69为`OFFICIAL_FILL_ACCEPTED`且同时保留`ABANDONED_REBALANCE`，V179/V182为`PENDING_NATURAL_EVENT`，金融有效性为`FINANCIAL_EVIDENCE_INSUFFICIENT`。
+
 后续原owner事件由P16-01和长期绩效观测继续记录：V179/V182原自然event/session/cutoff、模型月与工件、原计划及订单；先卖后买、碎股/最小订单、现金竞争、预留与释放、共享持仓、风险约束、TQQQ三倍敞口，以及实际成交、费用、成本、权重偏差和同期基准收益。真实无信号、合法零目标及风险拒绝仅按原决策回执分类。
 
 V69已取得自然决策、官方AAPL成交、归属、当日账户对账和成交后恢复实证；其策略级完整成本与相对基准绩效仍需连续经济观测。TODO：沿原官方活动与费用合同补全跨策略日终舍入归属，不将零执行费用字段解释为全部经济成本为零。自然事件尚未发生的项目保留PENDING_NATURAL_EVENT，不构造信号、改参数、扩大资金或强制下单，不以其无限阻塞本PR工程收尾。
