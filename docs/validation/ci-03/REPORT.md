@@ -35,11 +35,17 @@
 
 本机另有从 01:56 开始的独立研究计算与测试重叠，本轮不是机器独占样本，不作为成功加速成绩。串行失败阻断了自动串接的 2/4 worker；已释放 CI 协调测量窗口给慢测试优化测量，期间继续平台合同整合及轻量验证。
 
+## Fast 独立收集
+
+在 `10244f0f` 独立执行各 Fast 套件的 pytest collection：core 455、cross-market 277、financial-gates 561、configuration 65、locking 99。同一提交的 current collection 共收集 11336 个节点，五个 Fast 套件的实际节点均完全包含于 current，集合差为空。相较首轮串行库存增加的五个节点全部来自新增的耗时采样器测试。此证据仅用于核对实际节点，不等同于依赖和执行条件已证明一致，不据此移除 Fast。
+
 ## TODO
 
 - 可信 worker 事件汇聚、异常退出/skip/失败传播已通过 282 项定向回归，耗时 119.25 秒。
 - 已完成两次近期成功 CI 的真实耗时提取与权重刷新。
 - 已整合 PR #327 的单一平台适用合同，并补充线程环境收据字段；平台/并行可信入口及三/四分片合同回归 159 passed，137.47 秒。
 - 新增真实耗时采样器回归，验证完整成功来源、JUnit 精确覆盖，并拒绝缺失分片、重复启动与 skipped 阶段。
+- 2 worker 完整 current 实测完成：11336/11336 测试通过，但可信收据为 FAIL（validation inputs 在运行中变化），因此不作为成功性能样本。Job wall 4675.09 秒，CPU user 3525.39 + kernel 6002.27 秒，峰值 job commit 5,572,108,288 字节，11472 个进程，退出时无残留。唯一变化已定位为测量期间更新本报告，不是测试源码变化；后续测量期间冻结仓库输入。
+- 静默 2 worker 重测：validation_inputs_unchanged=true，11334 passed、2 failed，无 skipped；两个 worker 均正常结束，无 collection/report errors。Job wall 3668.554 秒，CPU user 2433.453125、kernel 5762.578125 秒，峰值 job commit 5,595,828,224 字节，11473 个进程，退出时无残留。两次失败均在分区数据集发布目录的 `os.rename`，Windows 返回 WinError 5。资源采样线程此时仍遍历 staging；修复将发布移至 `_Guard` 退出并 join 线程后，不增加重试或排除。整个分区数据集模块在 2 worker 下验证：21 passed，57.72 秒；4 worker 完整测量未启动。本轮不是成功性能样本，后续 serial/2/4 必须使用同一修复后候选比较。
 - TODO: 完成同 subject 配置 A/B，记录覆盖、墙钟、CPU/Runner 时间、峰值内存和队列影响，再选择默认配置。
 - TODO: 与 CI-06 协调最小工作流接线，提交并创建独立 Draft PR。
