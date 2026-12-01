@@ -227,6 +227,7 @@ class AccountSnapshot:
     margin_multiplier: Decimal | None = None
     shorting_enabled: bool | None = None
     maintenance_requirements: dict[str, Decimal] | None = None
+    initial_requirements: dict[str, Decimal] | None = None
 
     def __post_init__(self):
         utc(self.observed_at)
