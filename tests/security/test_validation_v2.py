@@ -121,7 +121,7 @@ def test_new_modules_are_unmeasured_but_never_omitted(measured):
     nodes = [module + '::test_' + str(i) for module in modules for i in range(2)]
     weights = {'existing.py': 205.881} if measured else {}
     plan = sharding.module_plan(nodes, weights)
-    assert all(p == dict(seconds=205.881 if measured else 60.0, status='UNMEASURED')
+    assert all(p == dict(seconds=2.0, status='UNMEASURED')
                for p in plan.values())
     shards = sharding.partition(nodes, weights)
     assert shards == sharding.partition(list(nodes), dict(weights))
@@ -130,7 +130,7 @@ def test_new_modules_are_unmeasured_but_never_omitted(measured):
     assert all(not (set(shards[i]) & set(shards[j])) for i in range(3) for j in range(i))
     assert sharding.module_plan(['existing.py::test'], weights)['existing.py'] == (
         dict(seconds=205.881, status='MEASURED') if measured else
-        dict(seconds=60.0, status='UNMEASURED'))
+        dict(seconds=1.0, status='UNMEASURED'))
 
 
 @pytest.mark.parametrize('modules', [1, 2])

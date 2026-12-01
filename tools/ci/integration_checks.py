@@ -66,9 +66,10 @@ def summary(path):
     return counts
 
 
-def run(suite, output, shard=None, risk_plan=None, shard_count=3, shard_plan=None):
+def run(suite, output, shard=None, risk_plan=None, shard_count=3, shard_plan=None, workers=0,
+        split_modules=(), dependencies=None, validation_before=None):
     output.mkdir(parents=True, exist_ok=False)
-    before = validation_inputs()
+    before = validation_inputs() if validation_before is None else validation_before
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     if suite == 'targeted':
         from targeted_validation import validate_plan
@@ -108,9 +109,16 @@ def run(suite, output, shard=None, risk_plan=None, shard_count=3, shard_plan=Non
         command += ['--historical-only']
     if shard is not None:
         command += ['--current-shard='+str(shard), '--current-shard-count='+str(shard_count), '--durations=30']
-    env = dict(os.environ, MPLBACKEND='Agg', PYTHONUTF8='1', PYTHONHASHSEED='0', TZ='UTC')
+    if workers:
+        command += ['-n', str(workers), '--dist=loadscope', '--max-worker-restart=0']
+        command += ['--current-split-module=' + module for module in split_modules]
+    env = dict(os.environ, MPLBACKEND='Agg', PYTHONUTF8='1', PYTHONHASHSEED='0', TZ='UTC',
+               OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1',
+               NUMEXPR_NUM_THREADS='1', NUMEXPR_MAX_THREADS='1', VECLIB_MAXIMUM_THREADS='1',
+               BLIS_NUM_THREADS='1')
     env.pop('PYTHONPATH', None)
-    dependencies = subprocess.check_output([sys.executable, '-m', 'pip', 'freeze', '--all'], text=True)
+    if dependencies is None:
+        dependencies = subprocess.check_output([sys.executable, '-m', 'pip', 'freeze', '--all'], text=True)
     (output/'dependencies.txt').write_text(dependencies, encoding='utf-8')
     started = time.perf_counter()
     print('Running:', subprocess.list2cmdline(command), flush=True)
@@ -137,7 +145,20 @@ def run(suite, output, shard=None, risk_plan=None, shard_count=3, shard_plan=Non
             observed = False
             execution = None
             evidence_error = dict(type=type(error).__name__, message=str(error))
+    if suite == 'current':
+        from collections import Counter
+        execution = json.loads((output/'execution.json').read_bytes())
+        inventory = json.loads((output/'selection.json').read_bytes())
+        expected = inventory['selected']
+        observed = (code == execution['exit_code'] == 0
+                    and not execution['collection_errors'] and not execution['report_errors']
+                    and Counter(execution['started']) == Counter(expected)
+                    and Counter(execution['completed']) == Counter(expected)
+                    and set(execution['reports']) == set(expected)
+                    and all(phases == dict(setup='passed', call='passed', teardown='passed')
+                            for phases in execution['reports'].values()))
     receipt = dict(schema='FACTORLAB_INCREMENTAL_CI_V1', suite=suite, shard=shard, shard_count=shard_count,
+                   workers=workers,
                    scope='FULL_PROJECT_REGRESSION' if suite == 'legacy' else 'DECLARED_INCREMENTAL_SCOPE',
                    status='PASS' if (code == 0 or suite == 'targeted') and unchanged and observed else 'FAIL',
                    exit_code=code, subject_sha=head,
@@ -148,7 +169,10 @@ def run(suite, output, shard=None, risk_plan=None, shard_count=3, shard_plan=Non
                    github_run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT'),
                    python=sys.version, platform=platform.platform(), command=command,
                    dependencies_sha256=hashlib.sha256(dependencies.encode()).hexdigest(),
-                   environment={k: env[k] for k in ('MPLBACKEND', 'PYTHONUTF8', 'PYTHONHASHSEED', 'TZ')},
+                   environment={k: env[k] for k in ('MPLBACKEND', 'PYTHONUTF8', 'PYTHONHASHSEED', 'TZ',
+                       'OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
+                       'NUMEXPR_NUM_THREADS', 'NUMEXPR_MAX_THREADS',
+                       'VECLIB_MAXIMUM_THREADS', 'BLIS_NUM_THREADS')},
                    targets=targets, counts=summary(output/'tests.xml'),
                    validation_inputs_unchanged=unchanged, validation_input_sha256=after,
                    required_execution_observed=observed,
@@ -190,7 +214,13 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--shard', type=int, choices=range(4))
     parser.add_argument('--shard-count', type=int, choices=(3, 4), default=3)
+    parser.add_argument('--workers', type=int, choices=(0, 2, 4), default=0)
+    parser.add_argument('--split-module', action='append', default=[])
     args = parser.parse_args()
+    if args.split_module and not args.workers:
+        parser.error('--split-module requires --workers')
+    if args.workers and args.suite != 'current':
+        parser.error('--workers currently requires --suite current')
     if args.shard is not None and args.shard >= args.shard_count:
         parser.error('--shard must be less than --shard-count')
     if args.shard is not None and args.suite != 'current':
@@ -216,7 +246,10 @@ def main():
         shard_plan = args.risk_plan.resolve()
     output = args.output.resolve()
     selected = ['core', 'cross-market', 'financial-gates'] if args.suite == 'incremental' else [args.suite]
-    codes = [run(suite, output/suite, args.shard, risk_plan, args.shard_count, shard_plan)
+    dependencies = subprocess.check_output([sys.executable, '-m', 'pip', 'freeze', '--all'], text=True)
+    validation_before = validation_inputs()
+    codes = [run(suite, output/suite, args.shard, risk_plan, args.shard_count, shard_plan, args.workers,
+                 args.split_module, dependencies, validation_before)
              for suite in selected]
     return max(codes)
 

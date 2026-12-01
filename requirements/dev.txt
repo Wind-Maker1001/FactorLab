@@ -2,6 +2,7 @@ statsmodels>=0.14.4,<0.15
 z3-solver>=4.13,<5
 py7zr==1.1.4
 pytest==8.4.2
+-r ci-parallel-test.txt
 ziglang==0.15.2
 websockets>=15,<17
 pytest-cov==7.0.0

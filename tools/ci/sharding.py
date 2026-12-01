@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+from statistics import median
 import xml.etree.ElementTree as ET
 
 from .validation_v2 import outcomes
@@ -17,7 +18,7 @@ SHARDS = 3
 VERSIONS = ('3.13', '3.14')
 WEIGHTS_PATH = 'tools/ci/current_module_timings.json'
 PLAN_SCHEMA = 'FACTORLAB_TRUSTED_SHARD_PLAN_V1'
-ALGORITHM = 'MODULE_LPT_V1'
+ALGORITHM = 'MODULE_LPT_NODE_ESTIMATE_V2'
 
 
 def unique_object(pairs):
@@ -126,12 +127,19 @@ def verify_artifacts(pages, run_id, shard_count):
 
 
 def module_plan(nodes, weights):
-    """Unknown modules reserve at least the slowest measured module's cost."""
-    modules = sorted({node.split('::')[0] for node in nodes})
-    estimate = max(60.0, max(weights.values(), default=0.0))
-    return {module: dict(seconds=weights[module] if module in weights else estimate,
-                         status='MEASURED' if module in weights else 'UNMEASURED')
-            for module in modules}
+    """Estimate unseen modules from nearby measured per-node costs, not a maximum."""
+    counts = Counter(node.split('::')[0] for node in nodes)
+    rates = {module: weights[module] / count for module, count in counts.items()
+             if module in weights}
+    global_rate = median(rates.values()) if rates else 1.0
+    plan = {}
+    for module, count in sorted(counts.items()):
+        family = Path(module).parent
+        peers = [rate for name, rate in rates.items() if Path(name).parent == family]
+        estimate = max(0.001, median(peers) if peers else global_rate) * count
+        plan[module] = dict(seconds=weights[module] if module in weights else estimate,
+                            status='MEASURED' if module in weights else 'UNMEASURED')
+    return plan
 
 
 def partition(nodes, weights, shard_count=SHARDS):
@@ -166,6 +174,18 @@ def verify_execution(inventory, execution, observed, expected):
         raise ValueError('actual JUnit coverage or outcomes differ')
     if execution['exit_code'] != 0 or execution['collection_errors']:
         raise ValueError('pytest execution or collection failed')
+    if execution.get('worker_count', 0):
+        workers = execution['workers']
+        count = execution['worker_count']
+        if (count not in (2, 4) or len(workers) != count
+                or any(worker['status'] != 'FINISHED' or worker['error'] is not None
+                       for worker in workers.values())
+                or set(execution['worker_collections']) != set(workers)
+                or any(nodes != expected for nodes in execution['worker_collections'].values())
+                or set(execution['node_workers']) != set(expected)
+                or not set(execution['node_workers'].values()) <= set(workers)
+                or execution['report_errors']):
+            raise ValueError('incomplete or inconsistent parallel worker execution')
 
 
 def aggregate_pr(root, output, identity, shard_count=SHARDS, spec=None):
@@ -224,7 +244,16 @@ def aggregate(folders, output, python_version, shard_count=SHARDS, spec=None):
         if inventories and any(inventory[k] != inventories[0][k] for k in
                                ('current', 'historical_collected', 'historical_collection_errors')):
             raise ValueError('full collection differs between shards')
-        expected = partition(inventory['current'], weights, shard_count)[index]
+        from .platform_contract import current_platform_scope
+        excluded = set()
+        if spec is not None or 'platform_excluded' in inventory:
+            excluded = current_platform_scope(inventory['current'])
+            if not excluded.issubset(inventory['current']):
+                raise ValueError('current platform contract nodes missing from collection')
+            if inventory.get('platform_excluded') != sorted(excluded):
+                raise ValueError('Windows current platform exclusions differ from trusted contract')
+        expected = [node for node in partition(inventory['current'], weights, shard_count)[index]
+                    if node not in excluded]
         if inventory['module_plan'] != module_plan(inventory['current'], weights):
             raise ValueError('measured/unmeasured module plan differs')
         if spec is not None:
@@ -238,6 +267,8 @@ def aggregate(folders, output, python_version, shard_count=SHARDS, spec=None):
                     for phases in reports.values()) or execution['report_errors']:
                 raise ValueError('actual passing test phases differ from expected execution')
         observed = outcomes(folder / 'tests.xml', inventory['current'])
+        if receipt.get('workers', 0) != execution.get('worker_count', 0):
+            raise ValueError('receipt worker count differs from execution')
         verify_execution(inventory, execution, observed, expected)
         if spec is not None or shard_count == 4:
             counts = dict(tests=len(expected), passed=len(expected), failures=0, errors=0, skipped=0)
@@ -261,13 +292,14 @@ def aggregate(folders, output, python_version, shard_count=SHARDS, spec=None):
         executions.append(execution)
         root = ET.parse(folder / 'tests.xml').getroot()
         junit.extend([root] if root.tag == 'testsuite' else list(root))
-    if set(combined) != set(inventories[0]['current']):
+    if set(combined) != set(inventories[0]['current']) - excluded:
         raise ValueError('actual shard union differs from complete nonhistorical inventory')
     output.mkdir(parents=True, exist_ok=False)
     ET.ElementTree(junit).write(output / 'tests.xml', encoding='utf-8', xml_declaration=True)
     (output / 'selection.json').write_text(json.dumps(inventories[0], indent=2) + '\n', encoding='utf-8')
     receipt = dict(receipts[0], shard=None, counts=dict(tests=len(combined), passed=len(combined),
-                   failures=0, errors=0, skipped=0), scope='COMPLETE_NONHISTORICAL_SHARDED',
+                   failures=0, errors=0, skipped=0), scope='PLATFORM_APPLICABLE_NONHISTORICAL_SHARDED',
+                   platform_excluded=sorted(excluded),
                    elapsed_seconds=max(r['elapsed_seconds'] for r in receipts),
                    shard_elapsed_seconds=[r['elapsed_seconds'] for r in receipts])
     (output / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
@@ -275,7 +307,8 @@ def aggregate(folders, output, python_version, shard_count=SHARDS, spec=None):
         schema=('FACTORLAB_THREE_SHARD_COVERAGE_V1' if shard_count == 3 else
                 'FACTORLAB_FOUR_SHARD_COVERAGE_V1'), shard_count=shard_count, status='PASS', python=python_version,
         subject_sha=receipt['subject_sha'], count=len(combined),
-        actual_disjoint=True, actual_union_equals_full_inventory=True,
+        actual_disjoint=True, actual_union_equals_full_inventory=not excluded,
+        actual_union_equals_applicable_inventory=True, platform_excluded=sorted(excluded),
         shards=[dict(shard=i, count=len(e['completed']), elapsed_seconds=receipts[i]['elapsed_seconds'])
                 for i, e in enumerate(executions)]), indent=2) + '\n', encoding='utf-8')
     with (output / 'tests.log').open('wb') as log:
