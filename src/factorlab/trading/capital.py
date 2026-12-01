@@ -792,7 +792,8 @@ class CapitalPolicy:
                     inventory = self.store.holdings(account_id, owner)
                     marks = {p.instrument_id: p.mark_price for p in account.positions}
                     initial = sum((abs(quantity) * marks[symbol] *
-                        equity_policy.equity_initial_rate(quantity < ZERO)
+                        max(equity_policy.equity_initial_rate(quantity < ZERO),
+                            (account.initial_requirements or {}).get(symbol, ZERO))
                         for symbol, quantity in inventory.items() if quantity), ZERO)
                     occupied = initial
                     if equity_policy.initial_margin_basis == 'broker_equity':

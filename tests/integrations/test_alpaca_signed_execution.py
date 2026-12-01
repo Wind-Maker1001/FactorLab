@@ -249,6 +249,24 @@ def test_broker_equity_basis_funds_thousand_dollar_owner_without_nav_deduction(t
         store.close()
 
 
+def test_nonmarginable_confirmed_holding_keeps_full_initial_equity_requirement(tmp_path):
+    broker, store, executor = setup_engine(tmp_path,
+        policy_changes={'initial_margin_basis': 'broker_equity'})
+    try:
+        identity = decision(executor, {'SPY': D('.5')})
+        run(executor, identity)
+        run(executor, identity)
+        read_account = broker.read_account
+        broker.read_account = lambda: replace(read_account(), initial_requirements={'SPY': D(1)})
+        snapshot = executor.capital_policy.risk_snapshot(executor, 'paper', official_equity=D(10000))
+        assert snapshot.strategies[0].occupied == D(500)
+        limits, _ = store.portfolio_risk.config('paper')
+        risk, _ = store.portfolio_risk.observe(broker.read_account(), 'USD', NOW, store.portfolio_risk.config('paper'))
+        assert risk.equity_margin_usage['alpha']['initial'] == D(500)
+    finally:
+        store.close()
+
+
 def test_persisted_legacy_order_rate_converts_only_in_opted_in_policy(tmp_path):
     broker, store, executor = setup_engine(tmp_path,
         policy_changes={'initial_margin_basis': 'broker_equity'})

@@ -67,6 +67,14 @@ def maintenance_rate(price, *, short, asset_requirement):
     return max(requirement, floor)
 
 
+def opening_maintenance_per_share(price, *, short, asset_requirement):
+    """Reserve the greatest maintenance over prices executable within a limit."""
+    amount = price * maintenance_rate(price, short=short, asset_requirement=asset_requirement)
+    if short:
+        return amount
+    return max(amount, min(price, D('2.50')), min(price, D(6)) * D('.5'))
+
+
 def order_parameters(intent, asset):
     if intent.market != Market.ALPACA_US_EQUITY:
         raise ValueError("Alpaca market identity required")

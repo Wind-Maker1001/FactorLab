@@ -31,6 +31,7 @@ class Instrument:
     marginable: bool = True
     shortable: bool = True
     maintenance_requirement: Decimal | None = None
+    economic_multiplier: Decimal = Decimal(1)
 
     def __post_init__(self):
         if not self.instrument_id or self.quote_currency not in {"USD", "USDT"}:
@@ -162,6 +163,10 @@ class PaperBroker:
                              (reducing or event.status in {S.CANCELED, S.REJECTED}))
         reducing_submission = (previous_available is not None and event.status == S.SUBMITTED and
                                self.is_reduction(intent, include_pending=False))
+        if self.state.equity_margin is not None and delta and not reducing:
+            policy_reason = self.margin_policy_reason()
+            if policy_reason is not None:
+                raise InsufficientCollateral(policy_reason)
         if self._insufficient_collateral(account) and not (deficit_reduction or reducing_submission):
             raise InsufficientCollateral("insufficient collateral at simulated fill price")
         return True
@@ -334,8 +339,86 @@ class PaperBroker:
         """Gross original sale proceeds still restricted by outstanding short shares."""
         return sum(self.state.short_proceeds.values(), ZERO)
 
+    def margin_policy_reason(self, candidate=None, price=None):
+        """Project confirmed holdings and non-netted pending opening legs."""
+        from factorlab.integrations.alpaca.models import maintenance_rate, opening_maintenance_per_share
+
+        policy = self.state.equity_margin
+        account = self.read_account()
+        gross = effective = initial = maintenance = buying = ZERO
+        longs = {}
+        closable = {p.instrument_id: abs(p.quantity) for p in account.positions}
+
+        def add(symbol, quantity, mark, short, pending=False):
+            nonlocal gross, effective, initial, maintenance
+            instrument = self.state.instruments[symbol]
+            nominal = quantity * mark
+            gross += nominal
+            effective += nominal * instrument.economic_multiplier
+            initial += nominal * max(policy.equity_initial_rate(short),
+                ZERO if instrument.marginable else Decimal(1))
+            requirement = max(instrument.maintenance_requirement or ZERO,
+                policy.short_maintenance_rate if short else policy.long_maintenance_rate,
+                ZERO if instrument.marginable else Decimal(1))
+            maintenance += quantity * (opening_maintenance_per_share(mark, short=short, asset_requirement=requirement * 100)
+                if pending else mark * maintenance_rate(mark, short=short, asset_requirement=requirement * 100))
+            if not short:
+                longs[symbol] = longs.get(symbol, ZERO) + nominal
+
+        for position in account.positions:
+            add(position.instrument_id, abs(position.quantity), position.mark_price, position.quantity < ZERO)
+        pending = [(r.snapshot.intent, r.snapshot.intent.quantity - r.snapshot.cumulative_filled_quantity,
+                    r.reservation_price) for r in self.state.orders.values() if r.snapshot.status not in TERMINAL]
+        if candidate is not None:
+            pending.append((candidate, candidate.quantity, price))
+        for intent, remaining, mark in pending:
+            held = self.state.positions.get(intent.instrument_id)
+            opposite = held is not None and ((intent.side == Side.BUY) != (held.quantity > ZERO))
+            closing = min(remaining, closable[intent.instrument_id]) if opposite else ZERO
+            if closing:
+                closable[intent.instrument_id] -= closing
+            opening = remaining - closing
+            short = intent.side == Side.SELL
+            if opening:
+                add(intent.instrument_id, opening, mark, short, pending=True)
+            buying += remaining * mark if not short else opening * mark * policy.equity_initial_rate(True)
+        for reason, value, ceiling in (
+                ('GROSS', gross, policy.max_gross_exposure),
+                ('EFFECTIVE_GROSS', effective, policy.max_effective_gross_exposure),
+                ('INITIAL_MARGIN', initial, policy.max_initial_margin),
+                ('MAINTENANCE_MARGIN', maintenance, policy.max_maintenance_margin),
+                ('BUYING_POWER', buying, policy.max_buying_power)):
+            if ceiling is not None and value > ceiling:
+                return 'EQUITY_POLICY_' + reason + '_LIMIT'
+        if policy.max_long_symbol_weight is not None and any(
+                value > account.official_equity * policy.max_long_symbol_weight for value in longs.values()):
+            return 'EQUITY_POLICY_LONG_SYMBOL_WEIGHT_LIMIT'
+        if policy.initial_margin_basis == 'broker_equity' and account.official_equity < Decimal(2000):
+            quantities = {p.instrument_id: p.quantity for p in account.positions}
+            cash = account.official_cash
+            if candidate is not None:
+                signed = candidate.quantity if candidate.side == Side.BUY else -candidate.quantity
+                quantities[candidate.instrument_id] = quantities.get(candidate.instrument_id, ZERO) + signed
+                cash -= signed * price + candidate.quantity * price * self.state.fee_rate
+            if cash < ZERO or any(q < ZERO for q in quantities.values()):
+                return 'MINIMUM_MARGIN_EQUITY'
+            sellable = {symbol: max(ZERO, quantity) for symbol, quantity in quantities.items()}
+            for intent, remaining, mark in pending:
+                if intent is candidate:
+                    continue
+                if intent.side == Side.BUY:
+                    cash -= remaining * mark * (1 + self.state.fee_rate)
+                else:
+                    owned = sellable.get(intent.instrument_id, ZERO)
+                    if remaining > owned:
+                        return 'MINIMUM_MARGIN_EQUITY'
+                    sellable[intent.instrument_id] = owned - remaining
+            if cash < ZERO:
+                return 'MINIMUM_MARGIN_EQUITY'
+        return None
+
     def _margin_account(self, exclude_order_id):
-        from factorlab.integrations.alpaca.models import maintenance_rate
+        from factorlab.integrations.alpaca.models import maintenance_rate, opening_maintenance_per_share
 
         policy = self.state.equity_margin
         positions = tuple(self.state.positions[k] for k in sorted(self.state.positions))
@@ -376,7 +459,7 @@ class PaperBroker:
             if policy.initial_margin_basis == "broker_equity":
                 requirement = max(instrument.maintenance_requirement or ZERO,
                     policy.short_maintenance_rate if short else policy.long_maintenance_rate)
-                rate = max(rate, maintenance_rate(record.reservation_price, short=short, asset_requirement=requirement * 100))
+                rate = max(rate, opening_maintenance_per_share(record.reservation_price, short=short, asset_requirement=requirement * 100) / record.reservation_price)
             rate += policy.short_reserve_rate if short else policy.long_reserve_rate
             pending += record.reservation_price * (opening * rate + remaining * self.state.fee_rate)
         available = equity - max(initial, maintenance) - reserve - pending
@@ -389,7 +472,8 @@ class PaperBroker:
             cumulative_external_cash_flow=ZERO, buying_power=buying_power,
             regt_buying_power=buying_power, non_marginable_buying_power=max(ZERO, available),
             maintenance_margin=maintenance, margin_multiplier=1 / policy.long_initial_rate,
-            shorting_enabled=policy.allow_short, maintenance_requirements=requirements)
+            shorting_enabled=policy.allow_short, maintenance_requirements=requirements,
+            initial_requirements={p.instrument_id: (Decimal(".5") if self.state.instruments[p.instrument_id].marginable else Decimal(1)) for p in positions})
 
     def read_account(self, *, exclude_order_id=None) -> AccountSnapshot:
         """Project collateral; fill admission may release its own pending reservation."""

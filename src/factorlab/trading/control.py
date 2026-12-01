@@ -169,19 +169,16 @@ class TradingController:
             instrument = state.instruments[intent.instrument_id]
             if opening and intent.side == Side.SELL and not instrument.shortable:
                 return result("NOT_SHORTABLE")
-            if opening and policy.initial_margin_basis == "broker_equity" and account.official_equity < Decimal(2000):
-                projected_gross = sum((abs(p.quantity) * p.mark_price for p in account.positions), ZERO)
-                projected_gross += sum(((o.intent.quantity - o.cumulative_filled_quantity) *
-                    state.orders[o.intent.client_order_id].reservation_price for o in account.open_orders), ZERO)
-                projected_gross += opening * price
-                if intent.side == Side.SELL or projected_gross > account.official_equity:
-                    return result("MINIMUM_MARGIN_EQUITY")
+            if not reduction:
+                policy_reason = b.margin_policy_reason(intent, price)
+                if policy_reason is not None:
+                    return result(policy_reason)
             rate = max(policy.equity_initial_rate(intent.side == Side.SELL), ZERO if instrument.marginable else Decimal(1))
             if policy.initial_margin_basis == "broker_equity":
-                from factorlab.integrations.alpaca.models import maintenance_rate
+                from factorlab.integrations.alpaca.models import opening_maintenance_per_share
                 maintenance = max(instrument.maintenance_requirement or ZERO,
                     policy.short_maintenance_rate if intent.side == Side.SELL else policy.long_maintenance_rate)
-                rate = max(rate, maintenance_rate(price, short=intent.side == Side.SELL, asset_requirement=maintenance * 100))
+                rate = max(rate, opening_maintenance_per_share(price, short=intent.side == Side.SELL, asset_requirement=maintenance * 100) / price)
             rate += policy.short_reserve_rate if intent.side == Side.SELL else policy.long_reserve_rate
             required = price * (opening * rate + intent.quantity * state.fee_rate)
             if not reduction and required > account.official_available:

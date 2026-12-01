@@ -555,7 +555,8 @@ class PortfolioRisk:
                 nominal = abs(quantity) * positions[symbol].mark_price
                 usage['gross'] += nominal
                 usage['effective'] += nominal * multipliers.get(symbol, ONE)
-                usage['initial'] += nominal * policy.equity_initial_rate(quantity < ZERO)
+                usage['initial'] += nominal * max(policy.equity_initial_rate(quantity < ZERO),
+                    (account.initial_requirements or {}).get(symbol, ZERO))
                 usage['reserve'] += nominal * (policy.short_reserve_rate if quantity < ZERO else policy.long_reserve_rate)
                 official_rate = required_maintenance(positions[symbol].mark_price, quantity < ZERO,
                     (account.maintenance_requirements or {}).get(symbol))
@@ -602,7 +603,9 @@ class PortfolioRisk:
                     policy.long_maintenance_rate if intent.side is Side.BUY else policy.short_maintenance_rate,
                     required_maintenance(price, intent.side is Side.SELL, official_rate))
                 initial = ZERO if reducing else nominal * initial_rate
-                maintenance = ZERO if reducing else nominal * maintenance_rate
+                from factorlab.integrations.alpaca.models import opening_maintenance_per_share
+                maintenance = ZERO if reducing else quantity * opening_maintenance_per_share(
+                    price, short=intent.side is Side.SELL, asset_requirement=maintenance_rate * 100)
                 buying = nominal if intent.side is Side.BUY else initial
                 usage['buying_power'] += buying
                 usage['initial'] += initial

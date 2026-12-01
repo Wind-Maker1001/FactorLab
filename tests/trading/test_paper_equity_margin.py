@@ -344,7 +344,6 @@ def test_subminimum_account_pending_longs_cannot_finance_combined_holdings(tmp_p
         if key == 'first':
             control.submit(intent)
         else:
-            # Each order costs600<cash1000, but their total would finance1200.
             with pytest.raises(RiskRejected, match='MINIMUM_MARGIN_EQUITY'):
                 control.submit(intent)
     control.fill('first', D(6))
@@ -370,4 +369,111 @@ def test_corrected_minimum_equity_and_unshortable_asset(tmp_path):
         store.save(b.state)
     with pytest.raises(RiskRejected, match='NOT_SHORTABLE'):
         control.submit(intent)
+    store.close()
+
+
+@pytest.mark.parametrize('changes,reason', [
+    ({'max_gross_exposure': D(100)}, 'GROSS'),
+    ({'max_initial_margin': D(50)}, 'INITIAL_MARGIN'),
+    ({'max_maintenance_margin': D(30)}, 'MAINTENANCE_MARGIN'),
+    ({'max_effective_gross_exposure': D(100)}, 'EFFECTIVE_GROSS'),
+    ({'max_long_symbol_weight': D('.05')}, 'LONG_SYMBOL_WEIGHT'),
+    ({'max_buying_power': D(100)}, 'BUYING_POWER'),
+])
+def test_paper_controller_enforces_projected_policy_ceilings(tmp_path, changes, reason):
+    from dataclasses import replace
+    b = broker(policy=replace(POLICY, initial_margin_basis='broker_equity', **changes))
+    b.state.cash['USD'] = D(2000)
+    store = PaperStore(tmp_path / 'ceilings.sqlite')
+    control = TradingController(b, store, limits=LIMITS, clock=lambda: NOW)
+    intent = OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', Side.BUY,
+                         OrderType.MARKET, D(2), None, 'oversized')
+    with pytest.raises(RiskRejected, match=reason):
+        control.submit(intent)
+    assert not b.state.orders
+    store.close()
+
+
+def test_subminimum_pending_buy_cannot_collateralize_short_sale(tmp_path):
+    from dataclasses import replace
+    b = broker(policy=replace(POLICY, initial_margin_basis='broker_equity'))
+    store = PaperStore(tmp_path / 'opposing.sqlite')
+    control = TradingController(b, store, limits=LIMITS, clock=lambda: NOW)
+    buy = OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', Side.BUY,
+                      OrderType.MARKET, D(10), None, 'buy')
+    sell = OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', Side.SELL,
+                       OrderType.MARKET, D(10), None, 'sell')
+    control.submit(buy)
+    with pytest.raises(RiskRejected, match='MINIMUM_MARGIN_EQUITY'):
+        control.submit(sell)
+    assert 'sell' not in b.state.orders
+    # An order admitted before equity declines must also be checked at execution.
+    b.state.cash['USD'] = D(2000)
+    with store.transaction():
+        store.save(b.state)
+    control.submit(sell)
+    b.state.cash['USD'] = D(1000)
+    with store.transaction():
+        store.save(b.state)
+    with pytest.raises(InsufficientCollateral, match='MINIMUM_MARGIN_EQUITY'):
+        control.fill('sell', D(10))
+    assert b.state.cash['USD'] == D(1000)
+    assert not b.state.positions
+    control.fill('buy', D(10))
+    control.fill('sell', D(10))
+    assert not b.state.positions
+    assert b.state.cash['USD'] == D(1000)
+    store.close()
+
+
+def test_subminimum_financed_actual_fill_rolls_back(tmp_path):
+    from dataclasses import replace
+    b = broker(policy=replace(POLICY, initial_margin_basis='broker_equity'))
+    store = PaperStore(tmp_path / 'fill-minimum.sqlite')
+    control = TradingController(b, store, limits=LIMITS, clock=lambda: NOW)
+    intent = OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', Side.BUY,
+                         OrderType.MARKET, D(10), None, 'cash-long')
+    control.submit(intent)
+    with pytest.raises(InsufficientCollateral, match='MINIMUM_MARGIN_EQUITY'):
+        control.fill('cash-long', D(10), D(110))
+    assert b.state.cash['USD'] == D(1000)
+    assert not b.state.positions
+    control.fill('cash-long', D(10), D(100))
+    assert b.state.cash['USD'] == 0
+    store.close()
+
+
+def test_crosszero_cash_funded_long_below_minimum_executes(tmp_path):
+    from dataclasses import replace
+    b = broker(policy=replace(POLICY, initial_margin_basis='broker_equity'))
+    b.state.cash['USD'] = D(2000)
+    store = PaperStore(tmp_path / 'crosszero-minimum.sqlite')
+    control = TradingController(b, store, limits=LIMITS, clock=lambda: NOW)
+    short = OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', Side.SELL,
+                        OrderType.MARKET, D(10), None, 'short')
+    control.submit(short)
+    control.fill('short', D(10))
+    control.quote(Quote('TEST', D(150), NOW))
+    buy = OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', Side.BUY,
+                      OrderType.MARKET, D(20), None, 'cross')
+    control.submit(buy)
+    control.fill('cross', D(20))
+    assert b.state.cash['USD'] == 0
+    assert b.state.positions['TEST'].quantity == D(10)
+    assert b.read_account().official_equity == D(1500)
+    store.close()
+
+
+def test_low_price_better_limit_fill_reserves_maintenance_discontinuity(tmp_path):
+    from dataclasses import replace
+    b = broker(policy=replace(POLICY, initial_margin_basis='broker_equity'))
+    b.state.cash['USD'] = D(2000)
+    store = PaperStore(tmp_path / 'price-boundary.sqlite')
+    control = TradingController(b, store, limits=LIMITS, clock=lambda: NOW)
+    control.quote(Quote('TEST', D('2.49'), NOW))
+    intent = OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', Side.BUY,
+                         OrderType.LIMIT, D(1000), D('2.50'), 'low')
+    with pytest.raises(RiskRejected, match='INSUFFICIENT_BALANCE'):
+        control.submit(intent)
+    assert not b.state.orders
     store.close()
