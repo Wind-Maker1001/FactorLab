@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timedelta
 import json
+import os
 from pathlib import Path
 import resource
 import sqlite3
@@ -41,7 +42,7 @@ class Window:
 '''
 
 
-def measure(database, output, *, resume_checkpoint=None):
+def measure(database, output, *, resume_checkpoint=None, replay_rounds=1):
     output.mkdir(parents=True, exist_ok=False)
     source = output / 'window.py'
     source.write_text(SOURCE, encoding='utf-8')
@@ -59,6 +60,7 @@ def measure(database, output, *, resume_checkpoint=None):
     strategy = LoadedStrategy(source, trusted=True, class_name='Window', version='1',
                               parameters={'symbols': symbols}, timeout=60)
     state, events, receipts = {}, 0, []
+    round_samples = []
     if resume_checkpoint is not None:
         previous = sqlite3.connect(f'file:{resume_checkpoint.resolve().as_posix()}?mode=ro', uri=True)
         state = decode(json.loads(previous.execute('SELECT payload FROM state WHERE id=1').fetchone()[0]))
@@ -71,7 +73,8 @@ def measure(database, output, *, resume_checkpoint=None):
                         'not Funding Carry computation, account execution or live incremental acquisition',
                    symbols=symbols, network_requests=0, warmup_bars=1440,
                    batch_bars=1 if resume_checkpoint else 24,
-                   mode='held-out final-hour incremental replay' if resume_checkpoint else 'cold Worker warmup')
+                   mode='held-out final-hour incremental replay' if resume_checkpoint else 'cold Worker warmup',
+                   replay_rounds=replay_rounds)
     try:
         while cursor < boundary:
             end = min(boundary, cursor + timedelta(hours=24))
@@ -100,6 +103,15 @@ def measure(database, output, *, resume_checkpoint=None):
             receipts.append(strategy.last_worker_receipt)
             events += 1
             cursor = end
+            if resume_checkpoint is not None:
+                resident_pages = int(Path('/proc/self/statm').read_text().split()[1])
+                round_samples.append(dict(round=events, elapsed_seconds=monotonic()-started,
+                    parent_resident_bytes=resident_pages * os.sysconf('SC_PAGE_SIZE'),
+                    checkpoint_bytes=len(payload.encode())))
+                if events < replay_rounds:
+                    # Each round replays the same held-out bar, not invented future market data.
+                    state = {'bars': {symbol: state['bars'][symbol][:-1] for symbol in symbols}}
+                    cursor = boundary - timedelta(hours=1)
         if any(len(state['bars'][symbol]) != 1440 for symbol in symbols):
             raise ValueError('incomplete Worker checkpoint')
         summary.update(status='complete', batches=events, checkpoint_bytes=len(payload.encode()),
@@ -111,7 +123,8 @@ def measure(database, output, *, resume_checkpoint=None):
         strategy.close()
         db.close()
         checkpoint.close()
-        summary.update(elapsed_seconds=monotonic()-started, parent_cpu_seconds=process_time()-cpu,
+        summary.update(round_samples=round_samples,
+                       elapsed_seconds=monotonic()-started, parent_cpu_seconds=process_time()-cpu,
                        parent_peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
                        child_peak_rss_kib=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
                        child_cpu_seconds=resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
@@ -126,5 +139,9 @@ if __name__ == '__main__':
     parser.add_argument('--database', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--resume-checkpoint', type=Path)
+    parser.add_argument('--replay-rounds', type=int, default=1)
     args = parser.parse_args()
-    measure(args.database, args.output, resume_checkpoint=args.resume_checkpoint)
+    if args.replay_rounds < 1 or (args.replay_rounds != 1 and args.resume_checkpoint is None):
+        parser.error('positive replay rounds require a resume checkpoint')
+    measure(args.database, args.output, resume_checkpoint=args.resume_checkpoint,
+            replay_rounds=args.replay_rounds)
