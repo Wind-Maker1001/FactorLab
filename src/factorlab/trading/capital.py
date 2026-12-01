@@ -368,8 +368,8 @@ class CapitalPolicy:
 
     def validate_orders(self, account, strategy_id, *, include_id=None, risk_now=None,
                         risk_ids=None, official_equity=None, apply_portfolio=True,
-                        _prepared_events=None):
-        """Check instance, gross symbol and account projections in the outbox transaction."""
+                        _prepared_events=None, candidate_orders=()):
+        """Check real reservations plus unregistered candidates in the outbox transaction."""
         from .control import RiskRejected, exposure_limit_reason, inventory_effect
         from .contracts import RiskDecision, TERMINAL
         account_id = account.account_id
@@ -401,8 +401,8 @@ class CapitalPolicy:
         account_exposure = sum(symbols.values(), ZERO)
         pending, local_ids, reductions = [], set(), {}
         holdings = {strategy_id: owned}
-        orders = (tuple(self.store.active_orders(account_id)) if config is not None
-                  else self._orders(account_id))
+        orders = tuple(self.store.active_orders(account_id) if config is not None
+                       else self._orders(account_id)) + tuple(candidate_orders)
         for owner, order in orders:
             snapshot = order['record'].snapshot
             intent = snapshot.intent
