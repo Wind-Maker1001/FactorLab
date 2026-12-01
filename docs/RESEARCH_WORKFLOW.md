@@ -237,6 +237,69 @@ For measured comparisons, use `tools/research/benchmark_research_feature_cache.p
 
 Alpaca research continues to use `MarketDataService.history/query/prepare_history` and `MarketCache.update`, with explicit instrument mapping, feed, adjustment and calendar identities. Raw updates revalidate the configured tail; adjusted histories require full-window refresh. Do not relabel single-exchange IEX volume as consolidated market volume or acquisition timestamps as verified historical knowledge times.
 
+## Frozen research to a V2 strategy package
+
+`tools/strategies/research_package.py` exports an explicitly supported research
+strategy through the existing content-addressed StrategyPackage. The first
+adapter is the P14-04 `negative_funding_sum_168` control; other research runners
+are not implicitly executable strategies.
+
+Supply the original frozen contract and artifact receipts. A receipt file maps
+logical names to `{"path": "...", "sha256": "..."}`. Relative paths are resolved
+against that receipt file. P14-04's `config_sha256` hashes the original JSON
+bytes: include those bytes as the `research-config` receipt, not a reformatted
+copy. Include the completed account result and a `research-audit` receipt whose
+JSON maps `negative_funding_sum_168` to an object with `"passed": true`.
+Alternatively, bind a successful Tracker run with the exact frozen parameters.
+Audit success means accounting integrity, not financial qualification. Local
+paths are consumed during construction, not embedded in the portable evidence.
+
+```sh
+python -I tools/strategies/research_package.py --contract '<FROZEN_CONTRACT_JSON>' --artifacts '<RECEIPTS_JSON>' --strategy-id negative_funding_sum_168 --strategy-version 1 --account-id '<INDEPENDENT_ACCOUNT_ID>' --code-commit '<IMPLEMENTATION_COMMIT>' --output '<NEW_PACKAGE_ZIP>' --install-root '<RELEASES_DIRECTORY>'
+```
+
+The package binds research and implementation commits separately, the original
+configuration and consumed-input identities, and verified result artifacts.
+Optional `--tracker` and `--run-id` additionally bind an existing successful run
+with identical research parameters. A completed negative financial result is
+valid software evidence, not a promotion. Building or installing grants no
+account authorization or capital allocation.
+
+The Funding Carry adapter preserves signed multi-asset targets, the frozen
+eligibility and rebalance rules, and bounded causal warm-up state. Shared
+research source bytes are included in the package inventory and checked against
+the installed runtime before loading the bundled adapter. NumPy and pandas
+versions are pinned; use the existing numeric-strategy environment rather than
+assuming the minimal Binance execution installation contains them.
+
+For a signal-only Shadow, consume observations through the installed package's
+isolated Worker and retain its explicit JSON state and decision receipts. The
+local `PaperStrategyExecution` adapter can exercise execution and recovery with
+an independent persistent PaperBroker. Its `injected_quote_full_fill` model is
+not the frozen research account model: it does not establish equivalence to the
+research participation, adverse-slippage or reserve assumptions. Do not merge
+these accounts' returns into a single financial series.
+
+`tools/strategies/compare_execution.py --input '<COMPARISON_JSON>' --output
+'<NEW_REPORT_JSON>'` compares explicitly identified research and execution
+sources over a common causal window. It separates signal, target-portfolio and
+ledger returns, costs, funding and execution diagnostics. Unknown quantities
+remain null. Optional Tracker arguments append the report as a new immutable
+run; the existing strict research `compare` compatibility rules are unchanged.
+For account-replay CSVs, explicitly set `time_column="timestamp"` and
+`fee_column="fees"` in the `daily_csv` source specification. Declare
+`timestamp_position="start"` or `"end"` and `period_seconds` from that export's
+valuation clock; column names alone do not establish interval semantics.
+
+To onboard another research strategy, implement the existing V2 interface using
+its shared research kernel, declare its causal data and state requirements, and
+register an explicit handoff builder. Bind its immutable configuration, research
+artifacts and execution qualification; then compare direct research decisions
+with installed Worker decisions before execution admission. Keep account
+binding, allocation and adapter qualification in the existing host. Do not
+interpret an arbitrary research runner or successful package installation as
+execution authorization.
+
 ## Financial meaning
 
 Reports distinguish net-cost price returns, unavailable total returns, descriptive statistics, simulated execution and formal admission. `TOTAL_RETURN_UNAVAILABLE / null` is neither zero nor a failed engineering run. In particular, bounded P6-E01 dividend entitlements are not added to NAV or reinterpreted as annual total return. Completing this workflow does not resolve PIT/HFQ evidence gaps or authorize live money.

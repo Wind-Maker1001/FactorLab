@@ -426,6 +426,37 @@ keys and the pending-switch unique index are instance-scoped. Restarting a
 migration cannot create duplicate default instances or discard history. Public
 nonlegacy consumers use methods, not SQL against legacy tables.
 
+## Research package handoff and local execution
+
+`factorlab.strategies.research_handoff.build_research_package` converts an
+explicitly supported frozen research identity into this existing package format.
+The Funding Carry adapter uses `target_weights`, declares shorting, and keeps
+causal warm-up in its versioned JSON state. Construction verifies original
+configuration and artifact receipts; it neither grants allocation rights nor
+routes a promotion. See [the research workflow](RESEARCH_WORKFLOW.md#frozen-research-to-a-v2-strategy-package)
+for the build/install command.
+
+A signal-only Shadow calls the installed strategy through the same Worker and
+persists its event, input identity and returned state without an execution
+adapter. `factorlab.trading.paper_strategy_execution.PaperStrategyExecution`
+can instead consume `InstanceDecisionRuntime` receipts on a dedicated local
+PaperBroker account. The host supplies its immutable binding, quantity steps,
+capital cap and simulated quote callback. Receipt/fill persistence is atomic;
+missing targets preserve inventory, explicit zeros close it, and no terminal
+liquidation is inferred.
+
+This local model is `injected_quote_full_fill`. It is not the research engine's
+fee/slippage/capacity/reserve model and is not an official exchange fill. Keep
+its execution results separate from frozen research returns. Confirmed
+`FundingEvent` accounting is also separate from settlement observations used by
+the signal.
+
+Binance's existing V2 Demo execution adapter rejects shorting under its
+cash-funded PortfolioExecutor. A signed declaration passing the protocol does
+not override that capability check. Alpaca account/asset shorting checks likewise
+remain authoritative; equity financing is not perpetual funding. Software
+validation and an experimental Shadow do not confer financial qualification.
+
 ## Champion routing
 
 V2 promotion schema: `FACTORLAB_CHAMPION_PROMOTION_V2`.
