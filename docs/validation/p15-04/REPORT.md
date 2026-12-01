@@ -1,6 +1,61 @@
 # Research-to-execution integration
 
-Baseline: `345dde2014e595e13bfc0ad2071e3e61253c1846`.
+Latest integrated main baseline: `0440b9d7a6d35a5b093c1491a7a91c53d0d9bb7f` (#308).
+
+## Final acceptance on the margin-accounting baseline
+
+The main merge completed without textual conflicts. Public margin accounting,
+factor computation, portfolio construction and research orchestration remain
+on main's implementations. The trading-core delta against main is limited to
+the research-to-V2 Paper handoff adapter; no removed accounting implementation
+was restored. The frozen parameters and 30-asset research universe are unchanged.
+
+Shared P15 factor, portfolio, registry and research-orchestration regressions
+passed 201 tests on Python 3.13 in 61.26 seconds. Each Python 3.13/3.14 expanded
+finance, V2 package/Worker, S03 migration, Paper recovery and lightweight-dependency
+batch completed with 868 passes and four subprocess recovery failures (973.91 /
+973.31 seconds). The child interpreters imported an older editable installation
+from a different checkout, rejecting the new `cumulative_filled_notional` field.
+With the current checkout's `src` explicitly supplied through `PYTHONPATH`, both
+complete affected realtime/simulation modules passed: 59 tests on Python 3.13
+(4.17 seconds) and 59 on Python 3.14 (3.45 seconds). No assertions or runtime
+accounting were changed. These reruns resolve the observed local source-selection
+failure, not the separately unconfirmed S03 intermittent failure. The real-data June–August 2025 differential passed
+with warmup from April 2: 152 eligibility comparisons, 152 funding-score
+comparisons, identical target-emission dates and final portfolio continuation,
+zero maximum absolute target-weight difference, and 1,880 explicit zero targets.
+State peaks remain 1,440 bars and 23 funding records per asset; the frozen
+research universe remains 30 assets and execution qualification retains 27.
+The initial invocation used the dataset's parent directory and failed before
+loading data; the completed run used its qualified `binance_public_mainnet` root.
+Historical bar-close/settlement publication remains an assumption, not evidence
+of recorded network receipts. Results below from older baselines remain
+historical evidence, not results for this merge.
+
+### Public integration dependencies
+
+- #313 is draft and not merged. Its public contract retains `warmup_bars=1440`,
+  `warmup_batch_bars=24` and state-only `historical` events. Funding readiness,
+  missing-bar acquisition, bounded retention and independent receipt timestamps
+  are host-side additions. No temporary cross-branch public patch is included
+  in #306. Formal integration regression awaits the contract's merge to main.
+- #312 retains the V2 decision interface. Signed execution requires an
+  instance-bound `FuturesMarginPolicy`; explicit zero closes and omission keeps
+  the existing target. Reversals close before opening the opposite direction.
+  Public margin and funding accounting remain #308's responsibility. #306
+  supplies the package, decisions, checkpoint and handoff, not futures execution.
+- Official Demo deployment belongs to P16-04.
+
+The S03 activation diagnostics from `a3d1951c` and all financial/execution
+assertions are retained. The original intermittent failure's root cause remains
+unconfirmed; a passing rerun does not establish a fix.
+
+CI for the preceding head `467c86af` has passed both Python-version offline
+matrices, lightweight mailbox and dual-runtime checks; extended Python 3.13
+shard 2 was still running at the last observation. New-head CI remains pending
+publication of this integration. No new Codex review has been requested.
+
+Original research-to-execution baseline: `345dde2014e595e13bfc0ad2071e3e61253c1846`.
 
 ## Final P15 integration
 
