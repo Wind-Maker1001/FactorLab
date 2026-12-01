@@ -1,0 +1,23 @@
+{
+  "python": "3.13.18 (main, Nov 24 2026, 17:01:48) [MSC v.1944 64 bit (AMD64)]",
+  "run_id": null,
+  "results": [
+    {
+      "mode": "isolated",
+      "seconds": 44.04119799999171,
+      "artifacts": {
+        "factorlab-0.1.0.dev0-py3-none-any.whl": 2442365,
+        "factorlab-0.1.0.dev0.tar.gz": 6285530
+      }
+    },
+    {
+      "mode": "controlled",
+      "seconds": 34.58965340000577,
+      "artifacts": {
+        "factorlab-0.1.0.dev0-py3-none-any.whl": 2442365,
+        "factorlab-0.1.0.dev0.tar.gz": 6285586
+      }
+    }
+  ],
+  "controlled_requires": "requirements/ci-package.txt"
+}

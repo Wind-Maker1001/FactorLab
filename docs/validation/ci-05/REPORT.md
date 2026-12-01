@@ -45,6 +45,47 @@ Candidate PR jobs must use `actions/cache/restore` only. Main-scoped writes must
 
 The hosted benchmark matrix covers Windows/Linux with Python 3.13/3.14. Raw records and actual module-test JUnit/logs are uploaded together per runner. Performance results and build/cache experiments will be added after those executions finish.
 
+## Initial hosted installer measurements
+
+Linux Python 3.13, run `46706875207`, seconds including venv creation, dependency installation and `pip check`:
+
+| Environment | pip cold | pip hot | uv cold | uv hot |
+| --- | ---: | ---: | ---: | ---: |
+| Complete original dependency set | 50.71 | 35.18 | 10.69 | 2.59 |
+| Current without lint/coverage/build | 43.89 | 34.57 | 10.93 | 2.89 |
+| Package build tools | 3.41 | 3.19 | 2.20 | 2.13 |
+
+The same initial run measured the following complete-environment paths across all four runner combinations:
+
+| Runner / Python | pip cold | pip hot | uv cold | uv hot |
+| --- | ---: | ---: | ---: | ---: |
+| Windows / 3.13 | 61.60 | 52.44 | 19.93 | 6.79 |
+| Windows / 3.14 | 51.46 | 47.43 | 15.92 | 5.81 |
+| Linux / 3.13 | 50.71 | 35.18 | 10.69 | 2.59 |
+| Linux / 3.14 | 54.86 | 48.30 | 13.66 | 3.72 |
+
+Thus uv cold preparation reduces the same full dependency baseline by 67.6–78.9%, without requiring any cache restore. These are environment-preparation measurements, not whole-workflow speedups. Complete/Current installs and their selected real module tests pass. The original Fast/Locking profiles failed real test collection and their timings are not used as acceptable-environment results. Download-cache restoration, archive transfer and uv bootstrap are excluded from this table. Linux cold uv is already fast enough that restoring a large archive may erase its cache benefit; cache adoption awaits the archive experiment rather than assuming every hit is useful.
+
+## Corrected Windows measurements and cache decision
+
+Windows Python 3.13, fresh environments; all installations, dependency checks and the Locking module tests pass:
+
+| Environment | pip cold | pip hot | uv cold | uv hot |
+| --- | ---: | ---: | ---: | ---: |
+| Locking | 53.04 | 52.73 | 22.80 | 10.15 |
+| Package build tools | 14.52 | 11.78 | 9.36 | 7.77 |
+
+Local gzip-level-1 cache archives show why caching must be conditional:
+
+| Environment / installer | Archive MB | Save seconds | Restore seconds | Hot preparation + restore |
+| --- | ---: | ---: | ---: | ---: |
+| Locking / pip | 74.83 | 2.54 | 1.63 | 54.36 |
+| Locking / uv | 85.14 | 14.10 | 30.26 | 40.41 |
+| Package / pip | 1.68 | 0.11 | 0.38 | 12.16 |
+| Package / uv | 1.83 | 0.76 | 2.07 | 9.84 |
+
+These are local archive costs, not GitHub zstd cache/network measurements. Even without network transfer, restoring Locking's expanded uv cache loses against its 22.80-second cold install. Package uv restoration also loses against cold installation. **Do not enable those archive restores on this evidence.** Prefer uv cold installation for these small profiles; the helper still exposes keys for profiles/platforms where end-to-end restoration proves beneficial. Compared with pip cold installation of the same sufficient Locking environment, uv cold reduces preparation by 57.0%; Package's smaller environment has less installer overhead to remove. Raw records: `corrected-windows-py313.json`.
+
 ## Build and package validation
 
 On Windows Python 3.13, building wheel and sdist with normal isolation took 44.04 seconds; using explicitly installed `ci-package` build tools and `--no-isolation` took 34.59 seconds (21.5% less). This comparison runs isolated first and controlled second, so it includes an order/warm-cache effect and is not by itself a cold-cache speedup estimate. Explicit pinned build dependencies are already needed by the minimal Package environment. Raw results: `build-windows-py313.json`.
@@ -53,7 +94,7 @@ Both resulting distribution kinds passed independent clean-environment installat
 
 ## Wheelhouse experiment
 
-On Windows Python 3.13, producing the Locking wheelhouse from an empty pip cache took 11.24 seconds. Its uncompressed transfer archive was 26.57 MB; local archive creation/restoration took 0.086/0.114 seconds. Fresh offline pip installation plus `pip check` took 23.70 seconds. Thus producer + archive + local restoration + consumer installation already costs 35.14 seconds before artifact upload/download and venv creation. This is not adopted as a shared artifact path; comparison with the measured ordinary installer hot path remains necessary. Raw measurement: `wheelhouse-windows-py313.json`.
+On Windows Python 3.13, producing the corrected sufficient Locking wheelhouse from an empty pip cache took 12.37 seconds. Its uncompressed transfer archive was 74.32 MB; local archive creation/restoration took 0.142/0.179 seconds. Fresh offline pip installation plus `pip check` took 45.74 seconds. Thus producer + archive + local restoration + consumer installation already costs 58.43 seconds before artifact upload/download and venv creation. This is not adopted as a shared artifact path; comparison with the measured ordinary installer hot path remains necessary. Raw measurement: `wheelhouse-windows-py313.json`.
 
 ## Validation status
 
