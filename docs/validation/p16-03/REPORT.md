@@ -20,7 +20,8 @@ Base revision: `a230ced8`.
 - The instance submission entry accepts one-way MARKET and LIMIT without changing the legacy entry. Focused admission tests preserve owner/capability checks and confirm that MARKET mapping contains neither price nor timeInForce. These tests and existing capability/session recovery regressions passed **19 tests in 5.33 seconds**. Portfolio capital admission remains a separate integration dependency.
 - TODO: Complete funding/index-price provenance, execution-adapter capability audit and order recovery validation.
 - TODO: Record official public-data responses and owner-executed Demo order evidence.
-- TODO: Measure cold 30-symbol/1,440-hour warmup and steady-state resources under 2 vCPU/1 GiB.
+- `tools/measure_p16_demo_market.py` provides credential-free public acquisition measurement on Linux, reusing the official public capture helper and production `read_closed_bars` parser. It uses a new output directory, persists raw responses and parsed bars in SQLite, retains one page at a time, and records wall/CPU time, peak process RSS, endpoint request counts and database size. The fixed cold acquisition needs 152 GETs: 90 Kline pages, 30 premium-index, 30 funding-history, one time and one exchange-info request. It is sequential to avoid competing with the account owner. Admission stops at 160 requests or 600 seconds; an already-started HTTP request has a 15-second timeout. Funding responses are captured as evidence, not treated as account income or asserted complete history.
+- TODO: Run the cold acquisition measurement under the owner's 2 vCPU/1 GiB resource boundary; separately measure Worker warmup and steady-state resources. The acquisition tool does not measure a running strategy or impose cgroup limits itself.
 
 ## Official Demo validation
 
