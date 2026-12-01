@@ -931,10 +931,21 @@ class CapitalPolicy:
                         occupied = max(initial, maintenance) + reserve
                     gross = sum((abs(quantity) * marks[symbol]
                                  for symbol, quantity in inventory.items() if quantity), ZERO)
-                    remaining = min(equity_policy.max_gross_exposure - gross - capital.reserved,
-                                    equity_policy.max_initial_margin - initial - capital.reserved)
-                    if equity_policy.initial_margin_basis == 'broker_equity':
-                        remaining = min(remaining, nav - occupied - capital.reserved)
+                    nav = self.store.portfolio_risk.owner_economic_nav(account, owner, currency)
+                    multipliers, _ = self.store.portfolio_risk._multipliers(
+                        account_id, self.store.portfolio_risk.config(account_id)[1])
+                    effective = sum((abs(quantity) * marks[symbol] *
+                        multipliers.get(symbol, Decimal(1))
+                        for symbol, quantity in inventory.items() if quantity), ZERO)
+                    rooms = []
+                    for name, ceiling in equity_policy.exposure_limits(nav):
+                        if ceiling is not None:
+                            rooms.append(ceiling - (gross if name == 'GROSS' else effective) - capital.reserved)
+                    if equity_policy.max_initial_margin is not None:
+                        rooms.append(equity_policy.max_initial_margin - initial - capital.reserved)
+                    if equity_policy.initial_margin_basis == 'broker_equity' or not rooms:
+                        rooms.append(nav - occupied - capital.reserved)
+                    remaining = min(rooms)
                 strategies.append(StrategyRiskSnapshot(capital, occupied, basis,
                     report.realized_pnl, report.unrealized_pnl, report.execution_fees,
                     payment, nav, remaining, tuple(report.positions), complete, wallet, report.corporate_cash_flow))

@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import datetime, timezone
 from decimal import Decimal as D
 
@@ -29,6 +30,20 @@ def trade(b, key, side, quantity, price=None):
     b.submit_order(OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', side,
                               OrderType.MARKET, D(quantity), None, key))
     return b.fill(key, D(quantity), None if price is None else D(price))
+
+
+def test_dynamic_account_policy_tracks_equity_without_initial_capital_clamp():
+    dynamic = replace(POLICY, max_gross_exposure=None, max_initial_margin=None,
+                      max_maintenance_margin=None, max_gross_nav_ratio=D('1.85'))
+    b = broker(policy=dynamic)
+    trade(b, 'long', Side.BUY, '15')
+    b.set_quote(Quote('TEST', D(200), NOW))
+    candidate = OrderIntent(Market.ALPACA_US_EQUITY, 'TEST', Side.BUY,
+                            OrderType.MARKET, D(5), None, 'more')
+    assert b.read_account().official_equity == D(2500)
+    assert b.margin_policy_reason(candidate, D(200)) is None
+    b.set_quote(Quote('TEST', D(80), NOW))
+    assert b.margin_policy_reason(candidate, D(80)) == 'EQUITY_POLICY_GROSS_LIMIT'
 
 
 def test_financed_long_keeps_actual_cash_and_dynamic_nav():

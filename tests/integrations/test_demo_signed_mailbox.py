@@ -38,6 +38,39 @@ def test_mailbox_creates_private_database_with_public_umask(tmp_path):
         os.umask(previous)
 
 
+@pytest.mark.skipif(__import__('os').name == 'nt', reason='POSIX SQLite file locks')
+def test_reopening_mailbox_preserves_existing_sqlite_locks(tmp_path):
+    import subprocess
+    import sys
+
+    probe = '''import sqlite3, sys
+connection = sqlite3.connect(sys.argv[1], timeout=0)
+connection.execute('PRAGMA locking_mode=EXCLUSIVE')
+try:
+    connection.execute('SELECT * FROM portfolio_tasks').fetchall()
+except sqlite3.OperationalError as error:
+    if str(error) != 'database is locked':
+        raise
+    print('LOCKED')
+else:
+    print('EXCLUSIVE')
+finally:
+    connection.close()
+'''
+    path = tmp_path / 'mailbox.sqlite3'
+    mailbox = TaskMailbox(path)
+    try:
+        for reopen in (False, True):
+            if reopen:
+                other = TaskMailbox(path)
+                other.close()
+            result = subprocess.run([sys.executable, '-c', probe, str(path)],
+                                    check=True, capture_output=True, text=True)
+            assert result.stdout.strip() == 'LOCKED'
+    finally:
+        mailbox.close()
+
+
 def test_signed_mailbox_gross_budget_and_legacy_boundary():
     assert task().payload()['weights'] == {'NVDAUSDT': '-0.6'}
     with pytest.raises(ValueError, match='gross'):
