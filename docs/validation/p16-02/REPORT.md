@@ -23,7 +23,7 @@ A further migration/dynamic-capital/futures combination was started before main 
 
 ## Official Demo execution evidence
 
-**Not yet executed.** P16-01's existing Binance owner reports its duplicate equivalent FILLED projection fix has passed 67 regressions and both installed-package exact probes, but is not yet deployed. The first original-lock migration found an existing automatic ROLLBACK (`wait_flat/WAIT_OLD_POSITIONS`) with the committed FILLED as watermark, rather than an unconfirmed order. The owner is repairing recovery through its existing transition API while preserving original positions/package/checkpoint. Its failed candidate path restarted the original owner; no candidate switch has been admitted. No competing owner or standalone REST writer is introduced. Existing DOGE/XRP inventory cannot be borrowed for this validation.
+**Short round trip not yet executed.** P16-01 deployed its original-owner terminal-confirmation repair at **2026-12-01 11:22:03 UTC**, after exact admission of both original packages. At 11:22:53 UTC funding was RUNNING, XRP READY, pending/outstanding empty and UNKNOWN zero. Original DOGE 104 inventory and the original XRP NEW order were preserved; cumulative POST remained seven. The original automatic rollback was closed through its recorded recovery path. These are recovery facts, not P16-02 short-trade evidence. The owner is now performing network/restart fault validation, so new short execution must not overlap that window. P16-02 capability changes have not been deployed/admitted to that owner; its feature deployment and existing-owner admission must follow before the minimal official short round trip. No competing owner or standalone REST writer is introduced. Existing DOGE/XRP inventory cannot be borrowed for this validation.
 
 The official entry is the existing `DemoInstanceOwner.execution` V2 adapter and `DemoInstanceOwner.poll()` scheduler. Use an already funded validation allocation with explicit futures policy and shorting declaration; preserve other risk limits. Select a symbol without another owner's position or live order. Record fresh rules, executable quotes, official account facts and remaining original authorization, then choose the minimum compliant negative target quantity. After confirmed opening fill and reconciled ownership, submit a separate zero target; its closing child must be BUY/reduce-only. UNKNOWN outcomes must be recovered under the original identity.
 
@@ -61,7 +61,7 @@ Known owned fills support ordinary close accounting. Unexplained external positi
 
 ## Remaining actual blockers
 
-- P16-01 must deploy/admit its existing-owner terminal-confirmation repair before official minimal short-open/close reconciliation.
+- P16-01 must finish its network/restart fault window, then deploy/admit the P16-02 feature on the existing owner before official minimal short-open/close reconciliation; its original terminal-confirmation repair is already deployed.
 - P16-03 must finish verified liquidation/ADL marker classification and protocol-format offline recovery evidence.
 - Collect outstanding regressions and constrained Worker measurement; complete individual Worker peak and stable long-run coexistence evidence before declaring full resource acceptance.
 
