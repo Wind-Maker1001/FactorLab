@@ -1576,6 +1576,7 @@ class PortfolioExecutor:
         if pending_symbols and not self._shared_policy(request['account']):
             return []
         eligible, prices, steps = set(), {}, {}
+        intervention_facts = None
         for symbol in request['owned']:
             if futures and request.get('quantity_deltas') is None and symbol not in request['weights']:
                 plan['targets'].setdefault(symbol, owned[symbol])
@@ -1590,6 +1591,14 @@ class PortfolioExecutor:
             actual = position.quantity if position else ZERO
             if actual != total_owned[symbol]:
                 plan['reasons'][symbol] = 'POSITION_OWNERSHIP_MISMATCH'
+                interventions = getattr(self.adapter, 'exchange_intervention_facts', None)
+                if futures and interventions is not None:
+                    if intervention_facts is None:
+                        intervention_facts = interventions()
+                    evidence = [asdict(fact) for fact in intervention_facts
+                                if fact.account_id == account.account_id and fact.symbol == symbol]
+                    # Evidence identifies exchange reports, not the cause of this discrepancy or a fill.
+                    plan.setdefault('position_intervention_evidence', {})[symbol] = evidence
                 continue
             reason = self._order_conflict(account, symbol, exclude_ids=own_ids)
             if reason:
