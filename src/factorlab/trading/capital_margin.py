@@ -44,7 +44,9 @@ def attribute_margin(store, account_id, margin):
     for detail in margin.position_details():
         row = dict(detail)
         position_margin = row['position_initial_margin']
-        if (position_margin is None
+        if position_margin is None and row['quantity'] == ZERO:
+            position_margin = ZERO
+        elif (position_margin is None
                 and row['open_order_initial_margin'] in (None, ZERO)
                 and not any(order['symbol'] == row['symbol'] for order in margin.open_orders)):
             position_margin = row['initial_margin']
