@@ -26,6 +26,40 @@ def evidence():
             dict(current=nodes,historical_collected=['archive'],historical_collection_errors=[]))
 
 
+def test_aggregation_cli_has_no_pytest_dependency():
+    result = subprocess.run([sys.executable, '-S', '-m', 'tools.ci.sharding', '--help'],
+                            cwd=sharding.ROOT, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize('attack', [None, 'extra_exclusion', 'missing_execution', 'linux', 'lost_test'])
+def test_independent_review_uses_exact_windows_applicable_inventory(attack):
+    from tools.ci.platform_contract import POSIX_NODES
+    from tools.ci.validation_v2 import applicable_inventory
+    excluded = sorted(POSIX_NODES)
+    inventory = dict(current=['tests/a.py::test_ok', *excluded], platform_excluded=excluded.copy())
+    execution = dict(status='PASS', actual_disjoint=True, count=1,
+                     actual_union_equals_full_inventory=False,
+                     actual_union_equals_applicable_inventory=True, platform_excluded=excluded.copy())
+    receipt = dict(platform='Windows-2025Server', platform_excluded=excluded.copy())
+    current = {'tests/a.py::test_ok': 'PASS'}
+    if attack == 'extra_exclusion':
+        inventory['platform_excluded'].append('tests/a.py::test_ok')
+    elif attack == 'missing_execution':
+        execution['platform_excluded'].pop()
+    elif attack == 'linux':
+        receipt['platform'] = 'Linux-6'
+    elif attack == 'lost_test':
+        current.clear()
+    if attack:
+        with pytest.raises(ValueError, match='platform'):
+            applicable_inventory(inventory, execution, receipt, current)
+    else:
+        applicable = applicable_inventory(inventory, execution, receipt, current)
+        assert applicable['current'] == ['tests/a.py::test_ok']
+        assert len(inventory['current']) == 3
+
+
 def test_complete_independent_comparison(evidence):
     assert comparison_pass(compare(*evidence))
 
@@ -364,7 +398,9 @@ raise SystemExit(pytest.main([sys.argv[1], '-q', '-o', 'addopts=', '-c', str(Pat
 
 @pytest.mark.parametrize('count', [3, 4])
 def test_collection_partitions_full_inventory_before_sharding(tmp_path, monkeypatch, count):
+    from tools.ci.targeted_validation import POSIX_NODES
     nodes = [f'tests/{module}.py::test_{i}' for i, module in enumerate('abcd'[:count])]
+    nodes += sorted(POSIX_NODES)
     monkeypatch.setattr(validation_layers, 'historical_nodes', lambda: {'old.py::test_old', 'broken.py'})
     weights = tmp_path / 'weights.json'
     weights.write_text(json.dumps(timings_v1({n.split('::')[0]: i+1 for i, n in enumerate(nodes)})))
