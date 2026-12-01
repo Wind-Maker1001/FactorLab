@@ -5,7 +5,7 @@ import json
 import pytest
 
 from factorlab.errors import DataQualityError
-from factorlab.integrations.binance.client import PublicClient, Response
+from factorlab.integrations.binance.client import PublicClient, Response, SpotPublicClient
 
 
 def test_retry_after_backoff_disconnect_and_receipts(tmp_path):
@@ -93,6 +93,23 @@ def test_cache_rejects_dynamic_or_unclosed_klines():
         ('fundingRate', {'symbol': 'NVDAUSDT', 'endTime': 100_001})]:
         with pytest.raises(ValueError):
             client.get(endpoint, params, cache=True)
+
+
+def test_spot_transport_and_raw_receipt_are_not_futures(tmp_path):
+    urls = []
+    def transport(url, timeout):
+        urls.append(url)
+        return Response(200, {}, b'[]')
+    client = SpotPublicClient(transport=transport, retries=0)
+    client.get('klines', {'symbol': 'BTCUSDT', 'interval': '1h',
+                        'startTime': 0, 'endTime': 3599999, 'limit': 1000}, archive=tmp_path)
+    assert urls[0].startswith('https://api.binance.com/api/v3/klines?')
+    receipt = json.loads(next((tmp_path / 'requests').glob('*.json')).read_text())
+    assert receipt['url'] == urls[0]
+    for endpoint in ('fundingRate', 'premiumIndex', 'order'):
+        with pytest.raises(ValueError, match='allowlisted'):
+            client.get(endpoint)
+    assert len(urls) == 1
 
 
 def test_cached_raw_integrity(tmp_path):

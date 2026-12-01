@@ -184,7 +184,7 @@ class TradingController:
             if not reduction and required > account.official_available:
                 return result("INSUFFICIENT_BALANCE")
         else:
-            if state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY} and intent.side == Side.SELL and not reduction:
+            if state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY, Market.BINANCE_SPOT} and intent.side == Side.SELL and not reduction:
                 return result("INSUFFICIENT_INVENTORY")
             required = ZERO if reduction else amount * (1 + state.fee_rate)
             if required > asset.available:
