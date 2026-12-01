@@ -70,10 +70,9 @@ def test_targeted_consumes_trusted_plan_and_runner():
     assert job['runs-on'] == '${{ matrix.runner }}'
     assert job['defaults']['run']['shell'] == 'pwsh'
     assert '${{ matrix.os }}' in job['name']
-    cache = next(step['with'] for step in job['steps']
-                 if step.get('uses', '').startswith('actions/cache/restore@'))
-    assert cache['path'] == "${{ runner.os == 'Windows' && '~/AppData/Local/pip/Cache' || '~/.cache/pip' }}"
-    assert 'factorlab-pip-${{ runner.os }}-${{ matrix.python }}-' in cache['key']
+    assert not any(step.get('uses', '').startswith('actions/cache') for step in job['steps'])
+    assert any('--profile targeted --installer uv --install' in step.get('run', '')
+               for step in job['steps'])
     artifacts = [step['with']['name'] for step in job['steps']
                  if step.get('uses', '').startswith('actions/upload-artifact@')]
     assert artifacts == ['targeted-pr-receipts-${{ matrix.python }}-${{ matrix.os }}-${{ matrix.arch }}']

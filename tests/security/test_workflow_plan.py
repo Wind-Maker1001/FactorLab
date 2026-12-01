@@ -221,6 +221,23 @@ def test_draft_lifecycle_selects_lightweight_or_formal_validation(draft):
     assert any('trusted/tools/ci/pr_merge_ref.py' in command for command in commands[:-1])
 
 
+@pytest.mark.parametrize('job_name,profile', [('fast', 'fast'), ('targeted', 'targeted'),
+    ('current', 'current'), ('locking', 'locking'), ('package', 'package')])
+def test_minimal_profiles_install_after_identity_without_restoring_bulk_cache(job_name, profile):
+    workflow = yaml.load((ROOT / '.github/workflows/pr-validation-task.yml').read_text(), Loader=yaml.BaseLoader)
+    steps = workflow['jobs'][job_name]['steps']
+    commands = [step.get('run', '') for step in steps]
+    verify = next(index for index, command in enumerate(commands) if 'pr_identity.py verify' in command)
+    bootstrap = next(index for index, command in enumerate(commands) if 'pip install uv==0.9.5' in command)
+    install = next(index for index, command in enumerate(commands)
+                   if f'--profile {profile} --installer uv --install' in command)
+    assert verify < bootstrap < install
+    assert not any(step.get('uses', '').startswith('actions/cache') for step in steps)
+    if job_name == 'package':
+        assert any('build --no-isolation' in command for command in commands)
+        assert any('packaging_ci.py' in command and '--uv uv' in command for command in commands)
+
+
 def test_optional_jobs_and_specialties_are_part_of_single_publisher(monkeypatch):
     workflow = yaml.load((ROOT / '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     jobs = workflow['jobs']
