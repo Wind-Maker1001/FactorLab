@@ -111,6 +111,94 @@ def test_noncausal_input_is_rejected_before_private_code(monkeypatch):
         runtime.decide(event, {})
 
 
+@pytest.mark.parametrize('position,amount,direction,weight,expected', [
+    ('5', '2', 'SELL', 0.5, '-20'),
+    ('-5', '2', 'BUY', -0.5, '20'),
+    ('0', '3', 'BUY', 0.5, '30'),
+    ('5', '5', 'SELL', 0, '-50'),
+    ('-5', '5', 'BUY', 0, '50'),
+])
+def test_split_signal_snapshot_and_execution_units(monkeypatch, position, amount, direction, weight, expected):
+    import copy
+    import json
+
+    runtime, event = fixture()
+    runtime.configuration['raw_quantity_step'] = '1'
+    event['context'].update(execution_session='2024-07-15', coverage_start='2024-07-11',
+        coverage_end='2024-07-15', calendar=[dict(date=day, open='09:30', close='16:00')
+            for day in ['2024-07-11', '2024-07-12', '2024-07-15']])
+    event['event_time'] = '2024-07-15T13:30:00Z'
+    price = Decimal('1700.6700134277344')
+    # This total-return factor deliberately differs from the explicit split ratio.
+    factor = Decimal('0.125')
+    event['context']['factors'] = {'NEW': str(factor)}
+    for envelope in [*event['symbols'].values(), *event['references'].values()]:
+        for day, row in zip(['2024-07-11', '2024-07-12'], envelope['history']['closed_bar']):
+            row.update(observed_at=day+'T20:00:00Z', effective_at=day+'T20:00:00Z')
+            row['payload'].update(session=day, adjusted_close=float(price * factor))
+    for day, row in zip(['2024-07-11', '2024-07-12'],
+                        event['context']['benchmark']['SYNTHETIC_TOTAL_RETURN']['history']):
+        row.update(observed_at=day+'T20:00:00Z', effective_at=day+'T20:00:00Z')
+        row['payload']['session'] = day
+    signal_account = dict(cash='100000', positions={'NEW': position},
+                          nav_adjustment='12.5', margin_call=False)
+    event['allocation'] = dict(signal_account, positions={'NEW': str(Decimal(position) * 10)},
+                               cash='99990', margin_call=True)
+    event['context'].update(signal_allocation=copy.deepcopy(signal_account),
+                            execution_quantity_ratios={'NEW': '10'})
+    expected_nav = float(Decimal('100012.5') + Decimal(position) * price)
+
+    def signal(*args):
+        assert args[6]['OLD'] == float(Decimal(position) / factor)
+        assert args[7] == pytest.approx(expected_nav)
+        assert args[8]['peak'] == pytest.approx(expected_nav)
+        assert args[8]['margin_call'] is False
+        quantity = abs(args[6]['OLD']) if weight == 0 else float(Decimal(amount) / factor)
+        return dict(target_weights={'OLD': weight},
+            orders=[dict(ticker='OLD', amount=quantity, direction=direction)],
+            state=args[8], market_state={}, signal_time=args[9], execution_time=args[10])
+
+    monkeypatch.setattr(runtime, '_signal', lambda: signal)
+    first = runtime.decide(event, {})
+    assert first.targets == {'NEW': Decimal(expected)}
+    resumed = runtime.decide(event, json.loads(json.dumps(first.state)))
+    assert resumed.targets == first.targets
+    assert resumed.state['checkpoint'] == first.state['checkpoint']
+    assert event['allocation']['positions']['NEW'] == str(Decimal(position) * 10)
+
+    event['context']['signal_allocation']['cash'] = '90000'
+
+    def next_signal(*args):
+        assert args[7] == pytest.approx(expected_nav - 10000)
+        assert args[8]['peak'] == pytest.approx(expected_nav)
+        assert 1 - args[7] / args[8]['peak'] == pytest.approx(10000 / expected_nav)
+        return dict(target_weights=None, orders=[], state=args[8], market_state={},
+                    signal_time=args[9], execution_time=args[10])
+
+    monkeypatch.setattr(runtime, '_signal', lambda: next_signal)
+    after_loss = runtime.decide(event, json.loads(json.dumps(resumed.state)))
+    assert after_loss.state['checkpoint']['peak'] == resumed.state['checkpoint']['peak']
+
+
+def test_explicit_same_basis_snapshot_preserves_no_action_decision(monkeypatch):
+    import copy
+
+    runtime, event = fixture()
+
+    def signal(*args):
+        return dict(target_weights={'OLD': 0.5},
+            orders=[dict(ticker='OLD', amount=1.25, direction='BUY')],
+            state=args[8], market_state={}, signal_time=args[9], execution_time=args[10])
+
+    monkeypatch.setattr(runtime, '_signal', lambda: signal)
+    baseline = runtime.decide(event, {})
+    event['context'].update(signal_allocation=copy.deepcopy(event['allocation']),
+                            execution_quantity_ratios={})
+    explicit = runtime.decide(event, {})
+    assert explicit.targets == baseline.targets
+    assert explicit.state == baseline.state
+
+
 @pytest.mark.parametrize('layout', ['top_level', 'nested_regular', 'nested_namespace'])
 def test_packages_with_same_private_module_names_use_fresh_workers(tmp_path, layout):
     from factorlab.strategies.loader import LoadedStrategy
