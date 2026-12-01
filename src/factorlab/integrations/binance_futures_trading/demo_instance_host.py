@@ -57,6 +57,8 @@ class DemoInstanceHost:
         self.owner.execution.store.db.execute('CREATE TABLE IF NOT EXISTS demo_instance_order_cursors ('
             'instance_id TEXT NOT NULL, package_id TEXT NOT NULL, cursor INTEGER NOT NULL, '
             'PRIMARY KEY(instance_id,package_id))')
+        from .demo_history_warmup import DemoHistoryWarmup
+        self.warmup = DemoHistoryWarmup(self)
         self.refresh()
 
     def _bar_history(self, symbol, bar, limit, *, require_full=False):
@@ -72,7 +74,7 @@ class DemoInstanceHost:
             return []
         return history
 
-    def _references(self, declarations, bar):
+    def _references(self, declarations, bar, *, at=None):
         from factorlab.strategies.events import ReferenceUnavailable
 
         result = {}
@@ -82,12 +84,12 @@ class DemoInstanceHost:
                 limit = requirement['history_limit']
                 if kind == 'closed_bar':
                     bars = self._bar_history(symbol, bar, limit, require_full=True)
-                    history = [dict(observed_at=value['closed_at'], effective_at=value['closed_at'],
+                    history = [dict(observed_at=value.get('available_at') or value['closed_at'], effective_at=value['closed_at'],
                                     source=SOURCE, payload=dict(value, price_basis='raw'))
                                for value in bars]
                 else:
                     history = [value for _, value in self.context.history(
-                        symbol, kind, at=bar.closed_at, history_limit=limit, source=requirement['source'])]
+                        symbol, kind, at=at or bar.closed_at, history_limit=limit, source=requirement['source'])]
                 if len(history) != limit:
                     raise ReferenceUnavailable(f'INCOMPLETE_REFERENCE:{symbol}:{kind}')
                 histories[kind] = history
@@ -110,6 +112,7 @@ class DemoInstanceHost:
     def closed_bar(self, bar, *, historical=False):
         from dataclasses import asdict
         from datetime import timedelta
+        from factorlab.trading.strategy import ClosedBar
         from factorlab.strategies.protocol import V2
         from factorlab.trading.storage import dumps
         from factorlab.trading.realtime import PersistenceConflict, identity
@@ -126,13 +129,24 @@ class DemoInstanceHost:
                 'WHERE symbol=? AND interval_seconds=? AND closed_at=?', key).fetchone()
             if row is None:
                 store.db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)', (*key, dumps(payload)))
-            elif decode(json.loads(row[0])) != payload:
-                raise PersistenceConflict('closed bar identity changed')
+            else:
+                saved = asdict(ClosedBar(**decode(json.loads(row[0]))))
+                if not bar.same_market_data(ClosedBar(**saved)):
+                    raise PersistenceConflict('closed bar identity changed')
+                enriched = dict(saved)
+                for field in ('quote_volume', 'exchange_closed_at', 'available_at', 'received_at'):
+                    if enriched[field] is None:
+                        enriched[field] = payload[field]
+                if enriched != saved:
+                    store.db.execute('UPDATE demo_instance_bars SET payload=? '
+                        'WHERE symbol=? AND interval_seconds=? AND closed_at=?', (dumps(enriched), *key))
         results = {}
         if historical or self.session._now() - bar.closed_at >= timedelta(seconds=bar.interval_seconds):
             return results
         for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
             spec = runtime.strategy.spec
+            if spec.data.get('warmup_bars', 0) and not self.warmup.ready(instance_id, runtime):
+                continue
             references = spec.data.get('references', {})
             reference_bar = 'closed_bar' in references.get(bar.symbol, {})
             if (bar.symbol not in spec.symbols and not reference_bar
@@ -146,6 +160,8 @@ class DemoInstanceHost:
                 (instance_id, runtime.package_id, event_id)).fetchone()
             if frozen is not None:
                 results[instance_id] = self.deliver(instance_id, decode(json.loads(frozen[0])))
+                if results[instance_id] is not None and spec.data.get('warmup_bars', 0):
+                    self.warmup.acknowledge_live(instance_id, runtime, bar.closed_at)
                 continue
             symbols = {}
             for symbol in spec.symbols:
@@ -153,19 +169,20 @@ class DemoInstanceHost:
                                             require_full=bool(references or runtime.strategy.binding.get('model')))
                 if not history:
                     break
-                observations = [dict(observed_at=value['closed_at'], effective_at=value['closed_at'],
+                observations = [dict(observed_at=value.get('available_at') or value['closed_at'], effective_at=value['closed_at'],
                     source=SOURCE, payload=value) for value in history]
                 symbols[symbol] = dict(watermark=mark, observations={'closed_bar': observations[-1]},
                     history={'closed_bar': observations})
             if len(symbols) != len(spec.symbols):
                 continue
+            event_time = self.session._now()
             try:
-                reference_inputs = self._references(references, bar)
+                reference_inputs = self._references(references, bar, at=event_time)
             except StrategyInputUnavailable as error:
                 self.instance_status[instance_id] = dict(state='WAITING_DATA', reason=str(error))
                 continue
             declared = set(spec.data['data_types']) - {'closed_bar'}
-            supplemental = self.context.symbols(spec.symbols, at=bar.closed_at,
+            supplemental = self.context.symbols(spec.symbols, at=event_time,
                 history_limit=spec.data['history_limit'], data_types=declared)
             for symbol, context in symbols.items():
                 extra = supplemental[symbol]
@@ -176,7 +193,7 @@ class DemoInstanceHost:
             binding = runtime.store.binding()
             event = dict(protocol=V2, binding=binding,
                 event_id=event_id,
-                event_time=bar.closed_at, data_type='closed_bar', symbols=symbols,
+                event_time=event_time, data_type='closed_bar', symbols=symbols,
                 account=self.session.status(), allocation=self._allocation(binding, spec))
             if references:
                 event['references'] = reference_inputs
@@ -187,6 +204,8 @@ class DemoInstanceHost:
                     continue
                 event['context'] = context
             results[instance_id] = self.deliver(instance_id, event)
+            if results[instance_id] is not None and spec.data.get('warmup_bars', 0):
+                self.warmup.acknowledge_live(instance_id, runtime, bar.closed_at)
         return results
 
     def deliver(self, instance_id, event):
@@ -431,8 +450,9 @@ class DemoInstanceHost:
             references = spec.data.get('references', {})
             for symbol in spec.symbols:
                 key = symbol, seconds
-                requirements[key] = max(requirements.get(key, 0), spec.data['history_limit'])
-                if references or runtime.strategy.binding.get('model'):
+                requirements[key] = max(requirements.get(key, 0), spec.data['history_limit'],
+                                        spec.data.get('warmup_bars', 0))
+                if references or spec.data.get('warmup_bars', 0) or runtime.strategy.binding.get('model'):
                     full_history.add(key)
             for symbol, streams in references.items():
                 if 'closed_bar' in streams:
@@ -462,6 +482,9 @@ class DemoInstanceHost:
                     self.closed_bar(bar)
             elif latest is not None:
                 self.closed_bar(latest)
+        for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
+            if runtime.strategy.spec.data.get('warmup_bars', 0):
+                self.warmup.step(instance_id, runtime)
 
     def step(self):
         if durable_control_state(self.runtime) is not None or self.control.desired() != 'RUNNING':

@@ -28,12 +28,14 @@ def parse(value, received):
     return result
 
 
-def closed_kline(value, received, *, interval_seconds):
+def closed_kline(value, received, *, interval_seconds, symbol='NVDAUSDT'):
     """Normalize only exchange-confirmed closed UTC buckets; no trade synthesis."""
     from factorlab.trading.strategy import ClosedBar
     value = value.get('data', value)
     kline = value['k']
-    if value['e'] != 'kline' or value['s'] != 'NVDAUSDT' or kline['s'] != 'NVDAUSDT':
+    from factorlab.integrations.binance.market import symbol_name
+    symbol_name(symbol)
+    if value['e'] != 'kline' or value['s'] != symbol or kline['s'] != symbol:
         raise ValueError('unexpected kline identity')
     if type(kline['x']) is not bool:
         raise ValueError('explicit close confirmation required')
@@ -52,9 +54,12 @@ def closed_kline(value, received, *, interval_seconds):
     emitted = datetime.fromtimestamp(value['E'] / 1000, timezone.utc)
     if not end <= emitted <= received or (received - emitted).total_seconds() > 5:
         raise ValueError('future or stale closed kline')
-    return ClosedBar('NVDAUSDT', datetime.fromtimestamp(kline['t'] / 1000, timezone.utc), end,
+    return ClosedBar(symbol, datetime.fromtimestamp(kline['t'] / 1000, timezone.utc), end,
         *(Decimal(kline[key]) for key in ('o', 'h', 'l', 'c', 'v')),
-        interval_seconds, 'BINANCE_USDM_PUBLIC_REST')
+        interval_seconds, 'BINANCE_USDM_PUBLIC_REST',
+        quote_volume=Decimal(kline['q']) if 'q' in kline else None,
+        available_at=emitted, received_at=received,
+        exchange_closed_at=datetime.fromtimestamp(kline['T'] / 1000, timezone.utc))
 
 
 def strategy_stream_url(interval_seconds):

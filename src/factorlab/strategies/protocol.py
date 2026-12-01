@@ -94,12 +94,19 @@ MAX_EVENT_OBSERVATIONS = 20000
 
 
 def _validate_inputs(data, symbols):
+    warmup = data.get('warmup_bars', 0)
+    batch = data.get('warmup_batch_bars', 24)
+    if (type(warmup) is not int or not 0 <= warmup <= 100000
+            or type(batch) is not int or not 1 <= batch <= 1000
+            or warmup and (not data['historical_observations'] or 'closed_bar' not in data['data_types'])):
+        raise ValueError('invalid historical warmup requirements')
     references = data.get('references', {})
     if not isinstance(references, dict) or set(references) & set(symbols):
         raise ValueError('reference symbols must be separate from trading symbols')
     if references and data['data_types'][0] != 'closed_bar':
         raise ValueError('reference data requires a closed-bar decision event')
-    total_history = len(symbols) * len(data['data_types']) * (data['history_limit'] + 1)
+    history_limit = max(data['history_limit'], batch) if warmup else data['history_limit']
+    total_history = len(symbols) * len(data['data_types']) * (history_limit + 1)
     reference_history = 0
     for symbol, streams in references.items():
         if (not isinstance(symbol, str) or not symbol.strip() or not isinstance(streams, dict)

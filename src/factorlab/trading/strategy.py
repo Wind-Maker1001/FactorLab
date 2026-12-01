@@ -1,5 +1,5 @@
 """Causal strategy signals; execution and account ownership remain in trading."""
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Protocol
@@ -20,10 +20,25 @@ class ClosedBar:
     interval_seconds: int
     source: str
     complete: bool = True
+    quote_volume: Decimal | None = None
+    available_at: datetime | None = field(default=None, compare=False)
+    received_at: datetime | None = field(default=None, compare=False)
+    exchange_closed_at: datetime | None = None
 
     def __post_init__(self):
         utc(self.opened_at)
         utc(self.closed_at)
+        if self.quote_volume is not None and (not isinstance(self.quote_volume, Decimal)
+                or not self.quote_volume.is_finite() or self.quote_volume < 0):
+            raise ValueError('finite nonnegative Decimal quote volume required')
+        for value in (self.available_at, self.received_at, self.exchange_closed_at):
+            if value is not None:
+                utc(value)
+        if (self.available_at is not None and self.available_at < self.closed_at
+                or self.received_at is not None and self.received_at < (self.available_at or self.closed_at)
+                or self.exchange_closed_at is not None
+                and self.exchange_closed_at + timedelta(milliseconds=1) != self.closed_at):
+            raise ValueError('invalid bar availability or exchange close time')
         if (not self.symbol or not self.source or type(self.complete) is not bool
                 or type(self.interval_seconds) is not int or self.interval_seconds <= 0
                 or self.closed_at - self.opened_at != timedelta(seconds=self.interval_seconds)):
@@ -35,6 +50,15 @@ class ClosedBar:
                 or self.high < max(self.open, self.close, self.low)
                 or self.low > min(self.open, self.close, self.high)):
             raise ValueError('invalid OHLCV')
+
+    def same_market_data(self, other):
+        """Match immutable bar facts, allowing unknown legacy optional fields."""
+        fields = ('symbol', 'opened_at', 'closed_at', 'open', 'high', 'low', 'close',
+                  'volume', 'interval_seconds', 'source', 'complete')
+        return (all(getattr(self, name) == getattr(other, name) for name in fields)
+                and all(getattr(self, name) is None or getattr(other, name) is None
+                        or getattr(self, name) == getattr(other, name)
+                        for name in ('quote_volume', 'exchange_closed_at')))
 
 
 @dataclass(frozen=True)

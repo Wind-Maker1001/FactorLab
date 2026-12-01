@@ -111,6 +111,13 @@ host binding, not baked into reusable strategy source.
 - `data`: `data_types: list[str]`, `history_limit: int`,
   `historical_observations: bool`. Types are `closed_bar`, `quote`, `order_event`,
   `funding_forecast`, `funding_settlement`, `volatility`.
+  Optional `warmup_bars` declares an initial state-building window independently
+  of the live `history_limit`; it requires historical observations and closed
+  bars. `warmup_batch_bars` defaults to 24 and bounds each historical batch.
+  A historical event has `historical: true`: update checkpoint state, but return
+  no targets, orders, or cancellations. The runtime rejects execution proposals
+  and does not dispatch historical receipts, including after recovery. Observation
+  availability remains the actual acquisition time, not the historical bar close.
 - `schedule`: exactly one of
   `{"kind": "interval", "interval_seconds": int}` or
   `{"kind": "calendar", "calendar_id": str, "timezone": str, "event": str}`.

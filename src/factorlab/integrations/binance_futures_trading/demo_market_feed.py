@@ -78,7 +78,10 @@ def read_closed_bars(client, *, symbol, interval, start, page_boundary, server, 
             raise FeedPaused('DECIMAL_STRINGS_REQUIRED')
         try:
             bars.append(ClosedBar(symbol, timestamp(opened), timestamp(closed + 1),
-                *(Decimal(value) for value in row[1:6]), seconds, SOURCE))
+                *(Decimal(value) for value in row[1:6]), seconds, SOURCE,
+                quote_volume=Decimal(row[7]) if len(row) > 7 else None,
+                available_at=received_at, received_at=received_at,
+                exchange_closed_at=timestamp(closed)))
         except (ValueError, InvalidOperation) as error:
             raise FeedPaused('INVALID_OHLCV') from error
     if len(bars) != count:

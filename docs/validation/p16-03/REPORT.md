@@ -1,0 +1,28 @@
+# P16-03 — Market data and exchange execution
+
+## Data contracts
+
+`ClosedBar.quote_volume` preserves exchange-reported quote volume; missing legacy values remain unknown. `closed_at` is the exclusive bucket boundary; `exchange_closed_at` preserves the inclusive exchange timestamp. `available_at` and `received_at` record acquisition availability and receipt rather than pretending the historical bar was received at its close.
+
+The shared Demo acquisition path projects these fields through the persisted bar payload into V2 observations. Decision time is the actual decision boundary, independent of the historical bar's effective time.
+
+## Implementation and evidence
+
+Base revision: `a230ced8`.
+
+- The underlying order parameter mapper already omits `timeInForce` for MARKET, includes it for LIMIT, and maps one-way reduce-only. Exchange filter validation already covers quantity grids, tick sizes and minimum notional.
+- Initial shared bar acquisition now pages the declared historical window, rather than truncating it to 1,000 bars. Market history/funding jobs share four executor workers instead of creating an executor per symbol/stream.
+- Focused quote-volume, 1,440-hour pagination/incremental, feed restart, V2 host/context, symbol-context and futures trading regressions: **121 passed in 12.44 seconds** (`python -m pytest tests/integrations/test_p16_market_data.py tests/integrations/test_demo_market_feed.py tests/integrations/test_demo_symbol_collections.py tests/integrations/test_demo_instance_host.py tests/integrations/test_demo_strategy_context.py tests/integrations/test_demo_portfolio_symbol_context.py tests/integrations/test_binance_futures_trading.py -q`).
+- Receipt timestamps do not participate in ClosedBar equality, preserving identity-based replay deduplication across later observations of the same exchange bar.
+- TODO: Complete full V2 field propagation coverage, legacy journal replay compatibility, bounded retention and multi-symbol incremental validation.
+- V2 now accepts optional `data.warmup_bars` and `data.warmup_batch_bars` (default 24). Historical events carry `historical: true`; the runtime rejects any targets/orders/cancellations before committing them and never calls the execution adapter for historical receipts, including recovery. `DemoHistoryWarmup` persists per-instance/package cursors and advances them after durable decision acknowledgement over shared bars. Live bar decisions wait for warmup readiness. A 30-symbol × 1,440-hour state-only projection test covers 60 bounded batches, cursor reconstruction and subsequent gap recovery; real isolated-Worker tests cover checkpoint replay and rejected execution proposals. The focused V2/warmup/package batch passed **46 tests in 30.02 seconds**. The legacy realtime/V1/feed/warmup batch subsequently passed **135 tests in 42.33 seconds**.
+- PR #306 declares `history_limit=1` and accumulates 1,440 hours in its strategy checkpoint. Its separate consumer adaptation must declare the warmup window and return state-only decisions for historical events; downloading 1,440 bars alone does not activate that consumer behavior.
+- TODO: Complete funding/index-price provenance, execution-adapter capability audit and order recovery validation.
+- TODO: Record official public-data responses and owner-executed Demo order evidence.
+- TODO: Measure cold 30-symbol/1,440-hour warmup and steady-state resources under 2 vCPU/1 GiB.
+
+## Official Demo validation
+
+Official writes must use the existing account owner and execution path after account recovery, UNKNOWN reconciliation, budgets and campaign authorization have been established. No official order evidence has been collected for this report yet.
+
+Offline regression results, official public-market responses, and official account/order evidence will be recorded separately.
