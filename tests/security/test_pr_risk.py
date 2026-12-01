@@ -365,17 +365,17 @@ def test_targeted_consumes_trusted_plan_and_runner():
     assert 'needs' not in job
     assert job['if'] == "${{ inputs.task == 'targeted' }}"
     assert job['strategy'] == {
-        'fail-fast': 'true', 'matrix': {'os': ['windows-latest', 'ubuntu-latest']}}
-    assert job['runs-on'] == '${{ matrix.os }}'
+        'fail-fast': 'true', 'matrix': {'include': '${{ fromJSON(inputs.targeted_matrix) }}'}}
+    assert job['runs-on'] == '${{ matrix.runner }}'
     assert job['defaults']['run']['shell'] == 'pwsh'
     assert '${{ matrix.os }}' in job['name']
     cache = next(step['with'] for step in job['steps']
                  if step.get('uses', '').startswith('actions/cache/restore@'))
     assert cache['path'] == "${{ runner.os == 'Windows' && '~/AppData/Local/pip/Cache' || '~/.cache/pip' }}"
-    assert 'factorlab-pip-${{ runner.os }}-3.13-' in cache['key']
+    assert 'factorlab-pip-${{ runner.os }}-${{ matrix.python }}-' in cache['key']
     artifacts = [step['with']['name'] for step in job['steps']
                  if step.get('uses', '').startswith('actions/upload-artifact@')]
-    assert artifacts == ['targeted-pr-receipts-${{ matrix.os }}']
+    assert artifacts == ['targeted-pr-receipts-${{ matrix.python }}-${{ matrix.os }}-${{ matrix.arch }}']
     assert any(step.get('with', {}).get('name') == 'pr-risk' and
                step.get('uses', '').startswith('actions/download-artifact@') for step in job['steps'])
     targeted_step = next(step for step in job['steps'] if '--suite targeted' in step.get('run', ''))

@@ -102,8 +102,30 @@ def build(plan, *, measurement_only=False):
             result[output] = capability in capabilities
         result['cloud'] = any(result[key] for key in CAPABILITIES.values() if key.startswith('cloud_'))
         result['selection_source'] = 'precise'
-    # Existing full-coverage verifiers still bind the two-version shard inventory.
-    # TODO(CI-03): Consume the precise environment matrix with its coverage verifier.
+    if selection is None:
+        result['targeted_matrix'] = [dict(python='3.13', os=system, arch='x64', runner=system)
+                                     for system in ('windows-latest', 'ubuntu-latest')
+                                     if result['targeted']]
+    else:
+        runners = {('windows-latest', 'x64'): 'windows-latest',
+                   ('ubuntu-24.04', 'x64'): 'ubuntu-24.04',
+                   ('ubuntu-24.04', 'arm64'): 'ubuntu-24.04-arm'}
+        matrix = []
+        for row in selection['matrix']:
+            if row['scope'] != 'targeted' or not row['targets']:
+                continue
+            if row['python'] not in ('3.13', '3.14'):
+                raise ValueError('unsupported targeted Python')
+            environment = row['os'], row['arch']
+            if environment not in runners:
+                raise ValueError('unsupported targeted runner environment')
+            matrix.append(dict(python=row['python'], os=row['os'], arch=row['arch'],
+                               runner=runners[environment]))
+        if bool(selection['targets']) != bool(matrix):
+            raise ValueError('targeted selection has no matching execution environments')
+        result['targeted_matrix'] = matrix
+        result['targeted'] = bool(matrix)
+    # Full coverage retains the independently verified two-version Windows inventory.
     result.update({key: plan[key] for key in ('current', 'locking', 'package', 'review')})
     if selection is not None and selection['scope'] == 'none' and any(
             result[key] for key in ('current', 'locking', 'package', 'review')):
@@ -133,8 +155,8 @@ def main():
         for key, value in plan['workflow'].items():
             if type(value) is bool:
                 stream.write(f'{key}={str(value).lower()}\n')
-            elif key == 'tasks':
-                stream.write('tasks=' + json.dumps(value, separators=(',', ':')) + '\n')
+            elif key in ('tasks', 'targeted_matrix'):
+                stream.write(key + '=' + json.dumps(value, separators=(',', ':')) + '\n')
 
 
 if __name__ == '__main__':

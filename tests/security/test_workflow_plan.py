@@ -74,7 +74,8 @@ def test_legacy_specialty_trigger_coverage_preserved(path, expected):
 def test_precise_capabilities_replace_legacy_directory_filters():
     source = plan(['src/factorlab/strategies/example.py'], targets=['tests/test_example.py'])
     source['selection'] = dict(scope='targeted', targets=['tests/test_example.py'],
-                               matrix=[dict(os='windows-latest', python='3.13')],
+                               matrix=[dict(os='windows-latest', python='3.13', arch='x64', scope='targeted',
+                                            targets=['tests/test_example.py'])],
                                capabilities=['cloud-systemd', 'grid-economics'])
     result = build(source)
     assert result['cloud'] and result['cloud_systemd'] and result['grid']
@@ -82,9 +83,37 @@ def test_precise_capabilities_replace_legacy_directory_filters():
     assert result['selection_source'] == 'precise'
 
 
+def test_targeted_matrix_preserves_only_selected_environments():
+    source = plan(['src/factorlab/example.py'], targets=['tests/test_a.py', 'tests/test_b.py'])
+    source['selection'] = dict(scope='targeted', targets=source['targeted_tests'], capabilities=[], matrix=[
+        dict(scope='targeted', python='3.13', os='windows-latest', arch='x64', targets=['tests/test_a.py']),
+        dict(scope='targeted', python='3.14', os='ubuntu-24.04', arch='arm64', targets=['tests/test_b.py']),
+        dict(scope='targeted', python='3.13', os='ubuntu-24.04', arch='x64', targets=[]),
+    ])
+    result = build(source)
+    assert result['targeted_matrix'] == [
+        dict(python='3.13', os='windows-latest', arch='x64', runner='windows-latest'),
+        dict(python='3.14', os='ubuntu-24.04', arch='arm64', runner='ubuntu-24.04-arm'),
+    ]
+    assert result['targeted']
+    source['selection']['matrix'] = []
+    with pytest.raises(ValueError, match='no matching'):
+        build(source)
+
+
+@pytest.mark.parametrize('field,value', [('python', '3.12'), ('arch', 'unknown'), ('os', 'unknown')])
+def test_unsupported_targeted_environment_cannot_silently_drop_tests(field, value):
+    row = dict(scope='targeted', python='3.13', os='windows-latest', arch='x64', targets=['tests/test_a.py'])
+    row[field] = value
+    source = plan(targets=['tests/test_a.py'])
+    source['selection'] = dict(scope='targeted', targets=source['targeted_tests'], capabilities=[], matrix=[row])
+    with pytest.raises(ValueError, match='unsupported targeted'):
+        build(source)
+
+
 def test_full_inventory_with_empty_targets_is_not_empty_selection():
     source = plan(['pyproject.toml'], current=True, package=True)
-    source['selection'] = dict(scope='full', targets=[], matrix=[dict(targets=[])], capabilities=[])
+    source['selection'] = dict(scope='full', targets=[], matrix=[dict(scope='full', targets=[])], capabilities=[])
     result = build(source)
     assert result['fast'] and result['current'] and result['package']
     assert result['tasks'] == ['fast', 'current', 'package']

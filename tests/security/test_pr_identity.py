@@ -201,10 +201,10 @@ def test_workflow_pins_all_candidate_jobs_before_execution():
     assert steps[index - 2]['with']['path'] == 'trusted'
     assert steps[index - 2]['with']['ref'] == '${{ inputs.trusted_base }}'
     assert steps[index - 1]['with'] == dict(name='pr-risk', path='trusted-risk')
-    assert steps[-1]['with']['name'] == 'targeted-pr-receipts-${{ matrix.os }}'
+    assert steps[-1]['with']['name'] == 'targeted-pr-receipts-${{ matrix.python }}-${{ matrix.os }}-${{ matrix.arch }}'
     assert jobs['targeted']['strategy'] == {
-        'fail-fast': True, 'matrix': {'os': ['windows-latest', 'ubuntu-latest']}}
-    assert jobs['targeted']['runs-on'] == '${{ matrix.os }}'
+        'fail-fast': True, 'matrix': {'include': '${{ fromJSON(inputs.targeted_matrix) }}'}}
+    assert jobs['targeted']['runs-on'] == '${{ matrix.runner }}'
 
 
 def test_issue_and_seal_cli(subject, tmp_path):

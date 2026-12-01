@@ -36,6 +36,7 @@ jobs:
       review: ${{ steps.select.outputs.review }}
       fast: ${{ steps.schedule.outputs.fast }}
       targeted: ${{ steps.schedule.outputs.targeted }}
+      targeted_matrix: ${{ steps.schedule.outputs.targeted_matrix }}
       cloud: ${{ steps.schedule.outputs.cloud }}
       cloud_software: ${{ steps.schedule.outputs.cloud_software }}
       cloud_systemd: ${{ steps.schedule.outputs.cloud_systemd }}
@@ -114,6 +115,7 @@ jobs:
     uses: ./.github/workflows/pr-validation-task.yml
     with:
       task: ${{ matrix.task }}
+      targeted_matrix: ${{ needs.risk.outputs.targeted_matrix }}
       trusted_base: ${{ github.event.pull_request.base.sha || github.sha }}
       subject: ${{ needs.risk.outputs.subject }}
       risk_sha256: ${{ needs.risk.outputs.risk_sha256 }}
