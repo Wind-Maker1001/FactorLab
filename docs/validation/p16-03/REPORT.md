@@ -36,6 +36,21 @@ Base revision: `a230ced8`. Delivery: Draft PR [#313](https://github.com/Wind-Mak
 - `tools/measure_p16_demo_market.py` provides credential-free public acquisition measurement on Linux, reusing the official public capture helper and production `read_closed_bars` parser. It uses a new output directory, persists raw responses and parsed bars in SQLite, retains one page at a time, and records wall/CPU time, peak process RSS, endpoint request counts and database size. The fixed cold acquisition needs 152 GETs: 90 Kline pages, 30 premium-index, 30 funding-history, one time and one exchange-info request. It is sequential to avoid competing with the account owner. Admission stops at 160 requests or 600 seconds; an already-started HTTP request has a 15-second timeout. Funding responses are captured as evidence, not treated as account income or asserted complete history.
 - TODO: Run the cold acquisition measurement under the owner's 2 vCPU/1 GiB resource boundary; separately measure Worker warmup and steady-state resources. The acquisition tool does not measure a running strategy or impose cgroup limits itself.
 
+## Order capability matrix
+
+The fixed official [TradeApi contract](https://github.com/binance/binance-connector-java/blob/fdc94693df6eb46b804aeefaecf5090729d4d4de/clients/derivatives-trading-usds-futures/src/main/java/com/binance/connector/client/derivatives_trading_usds_futures/rest/api/TradeApi.java) requires quantity for MARKET and quantity/price/timeInForce for LIMIT. The production contract remains deliberately narrower than the exchange's full catalog.
+
+| Capability | Current execution contract | Evidence boundary |
+|---|---|---|
+| MARKET | One-way BOTH; quantity and explicit reduceOnly; no price or timeInForce on the wire | Owner-authorized instance admission and mapper regressions; official owner execution pending |
+| LIMIT | One-way BOTH; quantity, price and GTC | Existing shared OrderIntent admits GTC only for Binance; no unverified IOC/FOK/GTX/GTD expansion |
+| Current symbol eligibility | TRADING, USDT quote/margin, current orderTypes and observed filters/brackets | Admission uses observed rules; stale or missing rules do not authorize execution |
+| Quantity/price/notional | LOT_SIZE and MARKET_LOT_SIZE intersection for MARKET; applicable quantity, tick and notional checks for LIMIT | Existing rule regressions; no fabricated historical rule claims |
+| Query/recovery | Known original exchange orderId, otherwise original clientOrderId; response identity retained | Unknown submission is reconciled, never resent |
+| Cancellation | Existing original clientOrderId through owner authorization | Partial cumulative execution remains attached after cancellation; cancellation timeout reconciles competing fills |
+| Execution economics | Actual cumulative quantity/notional and actual trade fees through existing evidence/recovery | Neither public funding nor forced-order snapshots fabricate fills or fees |
+| Forced orders | Explicit LIQUIDATION/ADL interval snapshots, independent insurance income | Durable evidence and refresh are available; portfolio ownership mismatch remains frozen until actual execution reconciliation |
+
 ## Official Demo validation
 
 Official writes must use the existing account owner and execution path after account recovery, UNKNOWN reconciliation, budgets and campaign authorization have been established. No official order evidence has been collected for this report yet.
