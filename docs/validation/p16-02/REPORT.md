@@ -19,7 +19,7 @@ P16-03's isolated MARKET gate (`695d561e`) and immutable intervention facts (`59
 - Zero-target owned exits succeed with incomplete funding coverage; nonzero weighted sizing and opening admission retain their funding reconciliation requirement.
 - New capacity workload exercises 30 signed symbols through ten alternating rebalances with SQLite reopen after each first execution turn, checking final holdings, official margin and wallet independently.
 
-A further migration/dynamic-capital/futures combination was started before main integration and remains running; it must be collected separately. Final warmup/capacity regression passed **8 tests in 75.89 s**. The post-main constrained run including real V2 Workers passed **30 tests in 56.86 s**.
+The further pre-main migration/dynamic-capital/futures combination also completed: **61 passed in 1256.61 s**. All previously pending migration runs are now collected. Final warmup/capacity regression passed **8 tests in 75.89 s**. The post-main constrained run including real V2 Workers passed **30 tests in 56.86 s**.
 
 ## Official Demo execution evidence
 
@@ -57,12 +57,16 @@ No services were stopped or restarted for these observations. Azure offline repr
 
 `exchange_intervention_facts()` persists immutable `INSURANCE_CLEAR` income evidence and is forwarded by the portfolio adapter. Account/type/transaction identity conflicts fail rather than overwrite evidence. Facts retain amount/asset, exchange time/source and raw-evidence linkage; absent order association stays absent. These records are not fills or funding and do not by themselves prove liquidation or ADL.
 
-Known owned fills support ordinary close accounting. Unexplained external position changes retain the ownership-mismatch freeze; they are not assigned invented order IDs. Verified exchange-marker classification and real-protocol-format offline liquidation/ADL recovery fixtures remain with P16-03. Its Azure documentation acquisition returned HTTP 202 with `x-amzn-waf-action: challenge` and a challenge page, not the ORDER_TRADE_UPDATE schema. That response is not usable protocol evidence; no markers or expanded TIF are enabled from it. No official liquidation/ADL event has been evidenced, and none will be deliberately induced.
+Known owned fills support ordinary close accounting. Unexplained external position changes retain the ownership-mismatch freeze; they are not assigned invented order IDs. P16-03's minimal `3f2a8446` classification/acquisition increment is integrated. The official connector's `force_orders` contract explicitly distinguishes `autoCloseType=LIQUIDATION` and `ADL`; no client-ID prefix inference is needed. Sources: [official endpoint/query contract](https://github.com/binance/binance-futures-connector-python/blob/a6bfbbf10fe2c1b4eb76fc24ffb82eb94bf9df89/binance/um_futures/account.py), [official USD-M response model](https://github.com/binance/binance-connector-python/blob/da0538e188d5d367cbe947dc49aa23aa5781fef5/clients/derivatives_trading_usds_futures/src/binance_sdk_derivatives_trading_usds_futures/rest_api/models/users_force_orders_response_inner.py).
+
+`force_orders_window(*, start_time, end_time, symbol=None, max_requests=256)` acquires both categories over explicit inclusive UTC/epoch-ms bounds. Saturated 100-row windows are bisected; saturated milliseconds or request exhaustion fail without declaring coverage. Facts and completed leaves persist atomically, allowing restart over unfinished ranges. Official order ID, client ID, query class and raw response are retained; forced-order amount/asset remain absent, not invented income. Protocol-format offline classification/paging/conflict/restart tests plus signed execution/V2/MARKET regression: **34 passed in 14.48 s**. Coverage currently records acquired snapshots, not a guarantee that later revisions of an already covered order will be fetched; public coverage inspection and explicit refresh semantics are being coordinated with P16-03.
+
+Normal owned close fills remain normal close accounting; typed forced-order facts identify liquidation/ADL, while unassociated external changes remain unclassified. Classification alone does not book a fill or fee. No official liquidation/ADL event has been evidenced, and none will be deliberately induced. The earlier WAF-blocked documentation page is not cited as protocol evidence.
 
 ## Remaining actual blockers
 
 - P16-01 must finish its network/restart fault window, then deploy/admit the P16-02 feature on the existing owner before official minimal short-open/close reconciliation; its original terminal-confirmation repair is already deployed.
-- P16-03 must finish verified liquidation/ADL marker classification and protocol-format offline recovery evidence.
-- Collect outstanding regressions and constrained Worker measurement; complete individual Worker peak and stable long-run coexistence evidence before declaring full resource acceptance.
+- Finish public forced-order coverage inspection and explicit snapshot refresh semantics with P16-03; official liquidation/ADL occurrence is not claimed.
+- Complete individual Worker peak and stable long-run coexistence evidence before declaring full resource acceptance. Previously pending migrations and constrained Worker runs have completed.
 
 Keep PR #312 draft until these acceptance gaps are resolved; do not merge automatically.

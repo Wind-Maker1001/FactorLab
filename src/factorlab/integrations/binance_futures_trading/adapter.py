@@ -612,6 +612,12 @@ class FuturesAdapter:
                 self.db.execute('INSERT INTO futures_interventions VALUES(?,?,?)',
                                 (fact.event_id, fact.event_time.isoformat(), payload))
 
+    def force_orders_window(self, *, start_time, end_time, symbol=None, max_requests=256):
+        """Acquire classified official order evidence over explicit inclusive bounds."""
+        from .force_orders import collect_force_orders
+        return collect_force_orders(self, start_ms=_to_ms(start_time), end_ms=_to_ms(end_time),
+                                    symbol=symbol, max_requests=max_requests)
+
     def exchange_intervention_facts(self):
         """Return acquired exchange evidence, not inferred liquidation or synthetic fills."""
         from .intervention import ExchangeInterventionFact
