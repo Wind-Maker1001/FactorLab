@@ -19,15 +19,8 @@ _platform_spec = importlib.util.spec_from_file_location(
 _platform_contract = importlib.util.module_from_spec(_platform_spec)
 _platform_spec.loader.exec_module(_platform_contract)
 POSIX_NODES = _platform_contract.POSIX_NODES
-
-
-def platform_scope(targets):
-    return {node for node in POSIX_NODES
-            if any(matches_target(node, target) for target in targets)}
-
-
-def platform_exclusions(targets):
-    return platform_scope(targets) if platform.system() == 'Windows' else set()
+platform_scope = _platform_contract.platform_scope
+platform_exclusions = _platform_contract.platform_exclusions
 
 
 
