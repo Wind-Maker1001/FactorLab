@@ -1,0 +1,68 @@
+# P16-01 云端恢复与长期运行
+
+## 当前调查
+
+2026-12-01 10:17 UTC 通过已有 SSH 管理入口登录现有 Azure 主机，确认两个执行服务当前均已退出：
+
+| 服务 | 当前状态 | 退出码 | 最后拒绝时间 UTC | 已有错误记录 |
+| --- | --- | --- | --- | --- |
+| Binance Execute | failed | 78/CONFIG | 2026-11-29 17:36:09 | STATE_OR_CONFIGURATION_ERROR |
+| Alpaca Paper | failed | 78/CONFIG | 2026-11-30 14:41:02 | ValueError |
+
+上述分类还不是根因；后续需定位具体异常及触发状态。两个服务均设置 RestartPreventExitStatus=78，因此该退出不会由 systemd 自动恢复。
+
+Binance 实际启动解释器来自 `p10-12-reset-margin`，PYTHONPATH 指向 `p11-01-binance-c5a54b2-rotation/source/src`，实际状态根为 `/var/lib/factorlab-demo/execute-state-reset-20261128`。Alpaca 当前发布为 `97d029a419105203141c6b3a385ff03f28ae52ff`，状态根为 `/var/lib/factorlab-alpaca-paper/r01-return`，使用其中 `p11-01/instances.json`。不得把父目录的旧账本或恢复隔离标记当作当前运行根处理。
+
+主机启动已持续 8 天 18 小时；内核为 Ubuntu 24.04 Azure x86_64。初始内存观测：总量 887 MiB、已用 376 MiB、available 510 MiB；Swap 总量 2047 MiB、已用 322 MiB。系统盘 61 GiB，已用 53 GiB、剩余 8.4 GiB。此快照是在两个交易服务已退出时取得，不代表双市场运行资源占用。
+
+## Alpaca 根因与修复
+
+使用原发布、原状态根、原实例配置及 systemd LoadCredential，通过互斥的限时诊断 owner 复现：`AlpacaPortfolioAdapter._project_order` 对官方成交活动的 `sell_short` 执行 `Side('SELL_SHORT')`，抛出 ValueError，沿账户恢复链路传播到顶层并退出 78。该故障并非无成交；具体成交归属和账户结果仍需完成恢复后核算。
+
+[官方 Account Activities API](https://docs.alpaca.markets/reference/getaccountactivities-2) 的 FILL side 枚举为 `buy`、`sell`、`sell_short`，明确 sell_short 表示卖空成交。修复在成交事件投影边界将 sell_short 解释为内部 SELL；原始活动、订单 ID、证券校验及累计成交核算均保留。错误方向仍拒绝，不通过忽略成交或重新提交修复。
+
+已实现对应修改及 sell/sell_short 原订单恢复回归；Alpaca portfolio 定向回归 9 passed（1.20 秒）。基于原发布仅回补该修改的候选发布 `cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1` 已安装，轻量依赖检查通过；普通运行时迁移因 sources 改变拒绝准入，current 未切换。
+
+现有精确迁移工具新增仅限该 portfolio 源码对的恢复模式：策略计算导入闭包必须完全不变，包、依赖、解释器及其他源码仍受正常兼容门约束；原实例总体、cash-only 授权、冻结事件排空及所有实例先验证后准入规则保留。相关准入回归 63 passed（2.36 秒）。云端已使用原状态根及 owner 锁完成四个原实例（V69_CAUSAL、P10-12-V179、P10-12-V182、P11-01-LONG-SHORT）的实际双解释器验证，全部通过后写入四份准入记录；源代码对、计算闭包、依赖和解释器检查均通过。2026-12-01 10:37:06 UTC 已原子切换 current 至该候选，同步原 ExecStart 的 revision 并启动原 Alpaca Paper 服务，PID 2297091，启动返回 active/running。原发布保留用于代码回滚。原 runtime.sqlite3 于 10:37:46.378600 UTC 写入 RECOVERED/reconciled=true；原 portfolio 账本已将 F 卖空单恢复为 FILLED，数量 1、成交名义金额 12.16 USD，归属原 P11-01-LONG-SHORT，持仓为 -1。原 V69 AAPL 成交持仓 12.256240064 亦保留。随后新发布已写入官方账户报告：equity 99931.48 USD、cash 95623.47 USD；官方 AAPL 12.256240064、F -1，与两实例持仓一致。V69 状态 WAITING_NEXT_WEEK，其余三个实例 WAITING_SESSION，blocked_instances 为空，执行总体 RUNNING。10:39:03 首轮完整恢复尚未完成时 trade_stream=STARTING；后续用于故障测试的 10:50:17 基线已确认行情和交易流均 CONNECTED，account_recovered=true、healthy=true，无实例阻塞。融资历史中有两段 HISTORICAL_EXECUTION_OR_CAPITAL_BOUNDARY_REQUIRED 及两项未分类活动，未将它们当作零费用。
+
+## 恢复与验证
+
+Binance 原入口诊断运行 180 秒后由 systemd RuntimeMaxSec 正常发送终止信号，主进程退出 0；systemd 结果 timeout 是本次主动限时，不是重现历史退出。既有持续授权自动创建 Campaign，到期时间为 2026-12-01T13:21:42.475591Z，保留全局已用订单数和名义本金。原 V2 调度恢复并产生一笔真实 POST，全局已用订单从 6 增为 7、名义本金从 35.533310 增为 41.510750；不是人工注入信号。期间 RUNNING 与 RECONCILE_REQUIRED 暂停交替，不能据此认定持续健康。该进程 cgroup 峰值 117.7M、swap 峰值 4.1M，CPU 消耗 24.254 秒。随后已启动原持久 systemd Binance Execute 服务。
+
+Binance funding 实例只读重放已定位另一项真实故障：原 DOGE 买单的 FILLED 104 确认，先由 binance-rest-recovery 提交并更新 checkpoint，随后由 binance-rest 使用不同 event_id 再次投递。两事件的原订单 ID、交易所 ID、状态、成交数量、价格、时间、费用及累计名义金额完全一致；Grid 已移除终态买单并生成反向卖单，因此第二次投递被误判为 GridConfirmationConflict，卡住原事件游标。修复需要基于已提交原决策证明终态等价并幂等确认，不能清空 checkpoint 或无条件忽略未知确认。已实现基于原已提交决策的终态确认索引：按决策 rowid 增量投影到 SQLite，重启从原决策核对凭证，不将全部历史保留在内存。完全等价重放通过原决策提交/执行确认链路记录空订单接收，保留 checkpoint；经济字段变化仍拒绝。终态重放及共享策略恢复回归 67 passed（67.91 秒）。首次定向测试发现索引初始化早于原资本账本存在性拒绝，已将初始化移至原 owner 成功打开后，保留缺失账本时的 fail-fast 行为。该修改未部署。准备云端精确迁移时还发现原 Binance 冻结事件枚举使用固定 journal/controller.sqlite3，而实际 controller 位于原账户 journal_id 子目录；已改为复用既有 journal_id(account_id)，相应回归使用真实目录布局。该检查修复尚在回归，后续准入不能利用旧路径遗漏跳过冻结事件。该复现尚不能证明它就是历史 Binance 78 的顶层退出原因。历史 Binance 78 的具体异常仍需定位。官方账户完整对账、Alpaca 策略恢复、故障注入及双市场运行资源测量尚未完成。首次诊断命令中 transient unit 的 `%d` 环境路径未展开，导致凭据路径拒绝；改为读取 systemd 提供的 CREDENTIALS_DIRECTORY 后，Alpaca 成功复现上述业务异常。该诊断配置问题不作为历史故障根因。
+
+2026-12-01 11:01:53 UTC 对原 Alpaca 主进程发送 SIGKILL。systemd 于 11:02:08 自动启动新进程 PID 2308137，NRestarts 从 0 增为 1；11:02:38.606059 账户恢复完成。既有 systemd 一次性采集于 11:04:09 取得的心跳为 11:03:50：account_recovered=true、执行 RUNNING、blocked_instances=[]，原四实例回到 WAITING_SESSION/WAITING_NEXT_WEEK，行情 CONNECTED。该时点交易流仍 STARTING，因此 healthy=false，进程自动恢复已得到证明，交易流恢复及无重复提交尚需后续事件证据。
+
+后续 11:10:44.837210 UTC 心跳确认 Alpaca trade_stream=CONNECTED、healthy=true、account_recovered=true、error=null，进程仍为自动重启后的 PID 2308137，NRestarts=1。
+
+Binance 精确恢复迁移新增冻结事件只读预验证：所有实例先完成源码/计算闭包兼容与原决策等价证明，再以原提交/确认 API 写入不改变 checkpoint 的空订单接收，之后重新执行冻结事件排空检查和准入。不存在原凭证、经济字段变化、非终态或未处理行情事件均拒绝；定向恢复迁移与终态重放回归 12 passed（0.90 秒）。原安装源码已通过只读 SSH 取得，最小候选安装于 p16-01-binance-terminal；两个原包的实际双源码探测均通过，原 runtime ee0436e7… → 候选 a6c67ebd…，策略包、依赖与解释器不变。首次锁内迁移被 stable fully acknowledged instance 门拒绝，未写入准入、未切换源码，异常路径已重新启动原 owner。进一步只读检查显示 funding 实例存在第 7 号自动 ROLLBACK，原因 WAIT_OLD_POSITIONS；无未确认决策和 activation callback。原始事件已确认是 STRATEGY_FAILED:StrategyWorkerError，自动回滚 watermark 对应原已提交终态。恢复工具只允许在原包仍为 active/stable、目标仍为原 previous、无人工 selection、原触发记录完全匹配且冻结事件能证明相同终态时，使用现有 transition API 将该自动回滚记为 FAILED/P16_01_EQUIVALENT_TERMINAL_RECOVERY，再记录等价确认；其他切换仍拒绝。新增定向回归 21 passed（1.04 秒）。第二次迁移因工具错误嵌套 DeploymentStore.atomic 被 SQLite 拒绝，事务回滚且原 owner 已恢复，源码仍未切换；已去除外层嵌套，复用各现有 API 自身事务，并补充真实 SQLite 事务回归。
+
+冻结事件路径修复的完整迁移回归首轮为 68 passed、5 failed；五项真实双解释器探测均被 runtime_migration 全模块审计身份门拒绝，原因是修复后源码尚未登记精确身份。已将该路径修复的规范 AST 身份加入既有审计列表，未放宽源码匹配或计算闭包检查，重跑相关回归中。
+
+2026-12-01 11:22:03 UTC 已完成 Binance 原 owner 精确迁移和源码路径原子切换，原 systemd 服务启动为 PID 2317765。两原策略包全部验证后准入：funding 实例记录 1 个经原已提交决策证明的等价终态接收，XRP 实例 0 个；随后冻结事件排空检查通过。原包 ID、资本、持仓、checkpoint 和订单 ID 不变，原源码路径及 systemd 配置副本保留用于回滚。包含真实 SQLite 提交/确认事务、自动回滚限制与终态重放的回归 23 passed（1.19 秒）。11:22:53 取得启动后证据：funding 实例 RUNNING，原事件 watermark 已推进至先前卡住的 order:ed9b250d…；XRP 实例 READY；pending switch 和 outstanding receipt 均为空，第 7 号自动回滚保留为带恢复原因的 FAILED 记录。11:22:45.740336 官方账户对账完成、11:22:47.130 行情水位有效，account_recovered=true、unknown_count=0、last_exception=null。官方 DOGE 104 与原 funding claim 一致，原 XRP BUY 6.3 订单 di01356a…/3554389922 仍 NEW、成交 0；全局累计 POST 7、名义金额 41.510750 未增加。wallet 4999.98753456、equity 5000.20801560、position initial margin 0.30856806、open-order initial margin 0.29887201。Alpaca 原 AAPL 12.256240064 和 F -1 的 claim 继续保留。研究观察摘要仍有旧时间戳及 rolling_loss 缺失，不将其当成当前完整风险观测。
+
+## 后续故障验证
+
+兼容与迁移完整回归修正旧测试对新增精确计算闭包的预期后为 43 passed（594.19 秒）；Campaign 到期/缺失窗口、全局消费保留及原订单 ID 网络恢复的已有回归 90 passed（11.39 秒）。
+
+开机恢复前置检查发现原公共 observer 服务 disabled；已启用原 factorlab-demo-tradfi-observer.service 开机启动，不另建 observer。两个交易服务原本均 enabled。
+
+11:25:34 UTC 为 Binance 服务设置临时 IPAddressDeny=any，并先安排 90 秒后的原属性恢复及中途一次性证据采集。但取得的 MainPID=0 表明进程已提前退出；journal 明确退出时间为 11:25:02.323 UTC，比网络注入早约 32 秒，退出 78/STATE_OR_CONFIGURATION_ERROR。最后账户对账为 11:24:50，恢复原因 RATE_LIMIT、累计 POST 仍 7、unknown=0。该注入未覆盖运行中的 owner，不能作为网络恢复通过证据。原锁限时诊断已复现顶层 ValueError：matching reconciled official account required。具体调用链为 GridSupervisorRuntime.before_poll → owner.poll → 原 direct-order plan 的 executor.run_once；owner 推进早于 consumer.before_poll 的账户恢复。RATE_LIMIT 断开后 adapter/gateway 尚未恢复 reconciled，读取新账户事实不足以完成原账本对账，执行器正确拒绝并使顶层退出 78。修复将现有 consumer.before_poll 恢复放在 portfolio/owner 调度之前，并让后续调度处于原 ExchangeError/FeedPaused 处理范围内；不降低执行器账户约束。新增恢复顺序及限流期间不得推进、恢复后继续推进的回归；首轮测试夹具错误地赋值只读 bridge 属性，修正夹具后 supervisor 完整回归 50 passed（17.38 秒）。云端 IPAddressDeny 已确认清空。最小安装基线回补的普通兼容检查按预期拒绝 supervisor 源码变化；只读差异诊断确认仅 demo_grid_supervisor 一个源码身份改变，策略计算闭包无增删。现有 P16-01 迁移入口新增精确账户恢复模式，只接受该安装基线源码对、完全不变的计算闭包和其他运行身份，并要求所有原实例稳定、冻结事件排空后才写入准入，不接受终态接收补写或自动回滚退休。相关迁移及终态确认回归 29 passed（1.14 秒）。云端两个原包已全部验证并创建准入，equivalent_terminal_receipts 均为 0；候选发布为 p16-01-binance-account-recovery，原 systemd 配置将保留用于回滚，11:41:28 UTC 已切换原 systemd 源码路径并启动持久 owner，PID 2323350、IPAddressDeny 为空。11:42:12 采集确认 Binance RUNNING、account_recovered=true、unknown=0，官方对账为 11:42:06.186990，累计 POST 7 与名义金额 41.510750 均未增加；Alpaca 同时 healthy=true、trade_stream=CONNECTED、无实例阻塞。补充两种迁移模式的所有实例先预验证后写入回归后，相关迁移/终态确认共 31 passed（1.07 秒）。11:43:09 对运行中的同一 Binance PID 设置 IPAddressDeny=any；事先安排 90 秒后自动清空限制、40 秒断网证据及 135 秒恢复证据，11:43:49 断网快照确认同一 PID 仍 active、未重启，状态 PAUSED/TRANSPORT_ERROR、account_recovered=false、unknown=1，累计 POST 仍为 7。同一断网采集时 Alpaca healthy=false，但 account_recovered=true、trade_stream=CONNECTED、执行 RUNNING 且无 error；11:45:39 已恢复 healthy=true，不能把中间采样记作全程健康。11:45:39 定时快照仍处恢复退避，未恢复对账；随后确认 IPAddressDeny 已清空。网络属性实际于 11:44:39 自动清空；随后还经历一次 R13_QUOTE_GAP 及原有恢复退避。11:47:25.408466 恢复成功；11:48:21 采集确认同一 PID 2323350、NRestarts=0，状态 RUNNING、账户已对账、UNKNOWN 从 1 回到 0，累计 POST 7、名义金额 41.510750 未变，Alpaca 同时健康。末次官方对账为 11:48:09.589281。此次证明运行中断网保持暂停、恢复后继续原账户且未重复 POST；从解除限制到完整恢复约 166 秒，包含报价间隙检测及退避，不等同于纯网络请求延迟。11:49:37.781973 对 Binance 原 PID 2323350 发送 SIGKILL；systemd 自动重启为 PID 2326821、NRestarts=1。11:50:02.700298 官方账户对账完成，11:50:05.781444 取得新心跳：RUNNING、account_recovered=true、unknown=0，累计 POST 7、名义金额 41.510750 未变。故障至完整恢复约 28 秒；Alpaca 同时保持健康。共享策略 supervisor、Alpaca portfolio 和恢复准入定向回归另有 35 passed（10.58 秒）。公开批量行情采集、VM 重启和新能力官方写验证均后置以隔离该真实故障。
+
+11:50:50 UTC 已确认两个交易服务、原 observer、Binance health/daily-report timer 均 enabled，并安排 5 秒后 VM 整机重启。重启前 boot_id 为 f12d54c1-4413-416f-9df9-f07ea9fefd39；11:53:09 新 boot_id e18a1bfe-bc81-48a7-8993-08743e76abc6，原 Binance/Alpaca/observer 分别自动启动为 PID 688/687/689，均 active/running，原 health/daily/backup 定时器恢复。重启清除了 /tmp 临时取证脚本，重新上传只读取证工具后，11:53:37 确认 Binance RUNNING、官方对账为 11:53:28.554131、UNKNOWN=0，POST 7 与名义金额 41.510750 不变；原 DOGE 104、XRP 未成交原订单、两原策略包和 watermark 保留，pending/outstanding 均为空。Alpaca 原四实例资本和 AAPL 12.256240064/F -1 claim、原订单 ID 保留，但该时点 health 仍为 account_recovered=false、trade_stream=STOPPED、InterruptedError，尚不能认定双市场开机恢复完成，正在核对新进程启动。
+
+### Azure 可用性告警关联
+
+Azure Monitor 于 2026-12-01 11:54 UTC 触发 factorlab-vm-unavailable，最近五分钟 VmAvailabilityMetric 平均值 0.833333（告警通知提供）。该窗口覆盖 11:50:55 的计划内整机重启；主机新启动时间为 11:51:42，三个原服务均于 11:51:51 自动进入 active。新 boot_id 与重启前不同，时间线与本次故障验证一致，不另行重启或关闭 Azure 告警。
+
+Alpaca 11:53:37 读到的是重启前 InterruptedError 终止快照；新 PID 687 的 11:53:43 心跳已恢复账户、行情 CONNECTED，交易流 STARTING。11:55:15 双市场均完成恢复，Alpaca healthy=true、trade_stream=CONNECTED。12:01:13 再次核对三个服务仍为原开机 PID 688/687/689、NRestarts 均为 0：Binance RUNNING、UNKNOWN=0、官方对账 12:00:59.151816、有效行情水位 12:01:04.602、批次年龄 2.602 秒；累计 POST 仍 7、名义金额 41.510750，原 DOGE 104、XRP 原未成交订单和原策略包均保留，pending/outstanding 为空。Alpaca healthy=true、账户已恢复、行情及交易流 CONNECTED，最后 REST 观测 12:00:32.219125；当前休市（clock_open=false），不要求休市时存在新成交或新鲜交易报价。原 AAPL 12.256240064、F -1 及原订单 ID 保留，无新增订单记录。此次可用性告警归入计划内重启证据。
+
+Binance 开机后仍出现可恢复的 RATE_LIMIT（11:54:53）及 STALE_OR_FUTURE_QUOTE（12:00:45），分别通过原恢复流程继续运行，未退出或增加 POST；这些事件须保留在观察窗口中，不能将进程恢复解释为全程无故障。
+
+## 资源观测
+
+11:29:26 UTC 通过 Azure IMDS 确认主机为 Standard_B2ats_v2、MalaysiaWest、Linux，未升级 VM。托管身份调用 Azure Monitor 的 CPU Credits Remaining/Consumed 返回 HTTP 403，因此本次未取得 CPU 积分；不能以本机 CPU 使用率代替。主机存在已用 swap，现有 minute 采样在 Worker 退出后显示 worker=0 不能证明 Worker 实际峰值。长期资源结论需使用恢复后窗口，不能把此前包含服务退出的历史共存采样算作新窗口通过。
+
+## 持续观察
+
+恢复后首个 24 小时采集窗口定为 2026-12-01 12:01:13 UTC 至 2026-12-02 12:01:13 UTC，起点为整机重启后双市场账户、行情、原订单与预算核对完成时刻。既有 health timer、monitor、capacity 和 daily-report 继续采集；此为采集开始而非窗口通过。记录不健康样本、缺失区间、恢复事件和各 PID 的计数边界；Binance 当前 PID 688、Alpaca PID 687，累计 Binance POST 起点为 7。后续 72 小时窗口须先评估这 24 小时事件再开始，不预先宣称通过或覆盖。

@@ -154,9 +154,10 @@ def test_binance_frozen_inputs_come_from_controller_journal(tmp_path):
     import sqlite3
     from factorlab.strategies.runtime_migration import _events
     from factorlab.trading.storage import dumps
-    binding = {'instance_id': 'one'}
+    from factorlab.integrations.binance_futures_trading.demo_runtime import journal_id
+    binding = {'instance_id': 'one', 'account_id': 'original-demo-account'}
     event = {'binding': binding, 'event_id': 'frozen'}
-    path = tmp_path / 'journal/controller.sqlite3'
+    path = tmp_path / journal_id(binding['account_id']) / 'controller.sqlite3'
     path.parent.mkdir()
     with sqlite3.connect(path) as db:
         db.execute('CREATE TABLE demo_instance_inputs(instance_id,package_id,event_id,payload)')
@@ -524,6 +525,7 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
             assert shared_math in current_closure - qualified_closure
             assert shared_math not in qualified['sources']
             assert replacement['sources'][shared_math]
+        assert 'factorlab.strategies.confirmation_replay' in current_closure - qualified_closure
         assert current_closure - baseline_closure - {'factorlab._filesystem'}
         with pytest.raises(ValueError, match='^unsupported compute closure transition$'):
             stability.qualify(baseline, replacement, manifest, baseline_closure,

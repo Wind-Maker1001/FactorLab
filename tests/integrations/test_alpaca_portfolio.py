@@ -206,6 +206,35 @@ def test_activity_symbol_identity_is_enforced(tmp_path):
     store.close()
 
 
+@pytest.mark.parametrize('activity_side', ['sell', 'sell_short'])
+def test_short_fill_activity_recovers_as_original_sell_order(activity_side):
+    from factorlab.integrations.alpaca.portfolio import AlpacaPortfolioAdapter
+    from factorlab.trading.contracts import Side
+
+    intent = SimpleNamespace(instrument_id='AAPL', side=Side.SELL)
+    snapshot = SimpleNamespace(intent=intent, cumulative_filled_quantity=D(0))
+    store = SimpleNamespace(portfolio_order=lambda _: {
+        'record': SimpleNamespace(snapshot=snapshot), 'filled_notional': D(0)})
+    adapter = Adapter()
+    adapter.details['short-order'] = dict(client_order_id='short-order',
+        exchange_order_id='official-short', status=S.FILLED,
+        filled_quantity=D(2), observed_at=NOW)
+    adapter.activities['short-order'] = [dict(id='short-fill', order_id='official-short',
+        symbol='AAPL', side=activity_side, qty='2', price='10.1234')]
+    bridge = AlpacaPortfolioAdapter(adapter, store, order_not_found=Missing)
+
+    event = bridge.query_order('short-order')
+    assert event.status == S.FILLED
+    assert event.cumulative_filled_quantity == D(2)
+    assert event.fill_price == D('10.1234')
+    assert event.cumulative_filled_notional == D('20.2468')
+    assert not adapter.posts
+
+    adapter.activities['short-order'][0]['side'] = 'buy'
+    with pytest.raises(ValueError, match='another instrument or order'):
+        bridge.query_order('short-order')
+
+
 def test_market_data_binding_keeps_invalid_symbol_isolated():
     from datetime import timedelta
     from factorlab.integrations.alpaca.portfolio import portfolio_quote

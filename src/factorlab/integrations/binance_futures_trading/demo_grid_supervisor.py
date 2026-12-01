@@ -638,19 +638,19 @@ class GridSupervisorRuntime:
         if self._stop_if_requested():
             return
         self.account_recovered = False
-        if self.execute and self._effective_desired() == 'RUNNING':
-            from .demo_portfolio_consumer import DemoPortfolioConsumer
-            DemoPortfolioConsumer(self.bridge.session, self.runtime, self.directory).poll()
-            if self.bridge.session.instance_owner is not None:
-                owner = self.bridge.session.instance_owner
-                if owner.market_sources is None:
-                    from .demo_market_collection import DemoSymbolCollections
-                    owner.market_sources = self.stack.enter_context(closing(DemoSymbolCollections(
-                        self.bridge.session.client, self.requests, MarketClient,
-                        poll_seconds=self.args.poll_seconds)))
-                owner.poll()
         try:
             self.consumer.before_poll()
+            if self.execute and self._effective_desired() == 'RUNNING':
+                from .demo_portfolio_consumer import DemoPortfolioConsumer
+                DemoPortfolioConsumer(self.bridge.session, self.runtime, self.directory).poll()
+                if self.bridge.session.instance_owner is not None:
+                    owner = self.bridge.session.instance_owner
+                    if owner.market_sources is None:
+                        from .demo_market_collection import DemoSymbolCollections
+                        owner.market_sources = self.stack.enter_context(closing(DemoSymbolCollections(
+                            self.bridge.session.client, self.requests, MarketClient,
+                            poll_seconds=self.args.poll_seconds)))
+                    owner.poll()
             if (self.execute and self._effective_desired() == 'PAUSED'
                     and self.bridge.session.instance_owner is not None):
                 self.bridge.session.instance_owner.reconcile()
