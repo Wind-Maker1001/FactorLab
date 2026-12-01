@@ -52,8 +52,9 @@ def worker(args):
         from factorlab.research.cross_sectional_data import load_public_panel
 
         contract = read_json(args.study/'contract.json')
-        spec = importlib.util.spec_from_file_location(
-            'retained_alpha_driver', args.source/'tools/research/run_alpha_discovery.py')
+        workflow = args.source/'src/factorlab/research/alpha_workflow.py'
+        driver = workflow if workflow.is_file() else args.source/'tools/research/run_alpha_discovery.py'
+        spec = importlib.util.spec_from_file_location('retained_alpha_driver', driver)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         panel = load_public_panel(Path(contract['data_root']))

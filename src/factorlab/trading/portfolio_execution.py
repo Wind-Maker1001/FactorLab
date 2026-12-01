@@ -196,6 +196,51 @@ class PortfolioStore(PaperStore):
             result[symbol] = result.get(symbol, ZERO) + D(quantity)
         return result
 
+    def restricted_short_proceeds(self, account_id, strategy_id):
+        """Replay gross outstanding sale proceeds, independent of marked liability and fees."""
+        from collections.abc import Mapping
+        from .portfolio_accounting import corporate_action_timeline, short_sale_proceeds
+
+        quantities, proceeds = {}, {}
+        for symbol, quantity, price in self.db.execute(
+                'SELECT symbol,initial_quantity,entry_price FROM portfolio_claims WHERE account=? AND strategy=? '
+                'UNION ALL SELECT symbol,initial_quantity,entry_price FROM portfolio_claim_history '
+                'WHERE account=? AND strategy=?', (account_id, strategy_id, account_id, strategy_id)):
+            quantities[symbol] = D(quantity)
+            proceeds[symbol] = max(ZERO, -D(quantity) * D(price))
+        intents = {order['record'].snapshot.intent.client_order_id: order['record'].snapshot.intent
+                   for owner, order in self.account_orders(account_id) if owner == strategy_id}
+        events = [decode(json.loads(payload)) for payload, in self.db.execute(
+            'SELECT payload FROM portfolio_confirmations WHERE account=? ORDER BY rowid', (account_id,))]
+        events = [event for event in events if event.client_order_id in intents]
+        actions = [decode(json.loads(payload)) for payload, in self.db.execute(
+            'SELECT payload FROM portfolio_corporate_actions WHERE account=? AND strategy=? ORDER BY rowid',
+            (account_id, strategy_id))]
+        cumulative, notionals, seen = {}, {}, set()
+        for event in corporate_action_timeline(events, actions):
+            if isinstance(event, Mapping):
+                symbol = event['symbol']
+                quantities[symbol] = quantities.get(symbol, ZERO) * event['quantity_ratio']
+                continue
+            if event.event_id in seen:
+                continue
+            seen.add(event.event_id)
+            intent = intents[event.client_order_id]
+            previous = cumulative.get(event.client_order_id, ZERO)
+            quantity = event.cumulative_filled_quantity - previous
+            if not quantity:
+                continue
+            amount = (quantity * event.fill_price if event.cumulative_filled_notional is None else
+                      event.cumulative_filled_notional - notionals.get(event.client_order_id, ZERO))
+            signed = quantity if intent.side is Side.BUY else -quantity
+            symbol = intent.instrument_id
+            held = quantities.get(symbol, ZERO)
+            proceeds[symbol] = short_sale_proceeds(held, proceeds.get(symbol, ZERO), signed, amount / quantity)
+            quantities[symbol] = held + signed
+            cumulative[event.client_order_id] = event.cumulative_filled_quantity
+            notionals[event.client_order_id] = notionals.get(event.client_order_id, ZERO) + amount
+        return sum(proceeds.values(), ZERO)
+
     def account_orders(self, account_id):
         """Return journaled orders with their immutable instance owner."""
         return [(strategy, decode(json.loads(payload))) for strategy, payload in self.db.execute(
@@ -324,6 +369,15 @@ class PortfolioStore(PaperStore):
     def orders(self, identity):
         return [decode(json.loads(row[0])) for row in self.db.execute(
             'SELECT payload FROM portfolio_orders WHERE plan=? ORDER BY id', (identity,))]
+
+    def confirmations(self, identity):
+        """Return a plan's original confirmation events in admitted journal order."""
+        plan = self.plan(identity)
+        ids = {child['record'].snapshot.intent.client_order_id for child in self.orders(identity)}
+        events = (decode(json.loads(payload)) for payload, in self.db.execute(
+            'SELECT payload FROM portfolio_confirmations WHERE account=? ORDER BY rowid',
+            (plan['request']['account'],)))
+        return tuple(event for event in events if event.client_order_id in ids)
 
     def portfolio_order(self, client_order_id, *, plan_id=None):
         """Read an existing original order, optionally scoped to its owning plan."""
@@ -1661,7 +1715,8 @@ class PortfolioExecutor:
                     from factorlab.integrations.alpaca.models import maintenance_rate
                     order['maintenance_margin_rate'] = maintenance_rate(
                         price, short=short, asset_requirement=rate)
-                order['initial_margin_rate'] = D('1.5') if short else D('.5')
+                order['initial_margin_rate'] = D('1.5') if short else (D('.5') if rules[symbol].marginable else D(1))
+                order['initial_margin_basis'] = 'total_collateral'
             self.store.db.execute('INSERT INTO portfolio_orders (id,plan,payload) VALUES (?,?,?)',
                                   (client_id, plan['id'], dumps(order)))
             prepared.append(client_id)

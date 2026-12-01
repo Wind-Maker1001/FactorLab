@@ -69,13 +69,16 @@ def _joint_control(previous, target, exposure, threshold, adjustment):
 
 def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
                       rebalance_days=1, exit_buffer=0, minimum_holding_days=0,
-                      weight_change_threshold=0., max_adjustment=1.):
+                      weight_change_threshold=0., max_adjustment=1.,
+                      initial_state=None, return_state=False):
     """Construct exclusive buffered sides with hard contemporaneous neutrality.
 
     Shortage reduces both counts and scales budgets by feasible K / requested K.
     Mandatory legality exits and their risk-reducing neutrality adjustment take
     precedence over holding, scheduling, thresholds and adjustment limits.
     Beta inputs are the supplied causal estimates, not forecast replacements.
+    Neutral methods accept JSON-serializable initial_state from return_state=True
+    to continue the same calendar and holding controls across event batches.
     """
     if method not in METHODS or k < 1 or not 0 < gross <= 1:
         raise ValueError('invalid portfolio definition')
@@ -84,6 +87,8 @@ def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
     if not 0 <= weight_change_threshold <= 1 or not 0 < max_adjustment <= 1:
         raise ValueError('invalid target adjustment controls')
     if method not in ('notional_neutral', 'beta_neutral', 'risk_budget'):
+        if initial_state is not None or return_state:
+            raise ValueError('portfolio continuation requires a neutral method')
         return _frozen_targets(
             scores, volatility, beta, method=method, k=k, gross=gross,
             rebalance_days=rebalance_days, exit_buffer=exit_buffer,
@@ -98,10 +103,11 @@ def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
     betas = beta.reindex_like(canonical).to_numpy(dtype=float)
     times = scores.index.as_unit('ns').asi8
     day = pd.Timedelta(days=1).value
-    previous = np.zeros(len(columns))
-    entered = np.zeros(len(columns), dtype=np.int64)
+    continuation = initial_state or {}
+    previous = np.asarray([continuation.get('previous', {}).get(s, 0.) for s in columns])
+    entered = np.asarray([continuation.get('entered', {}).get(s, 0) for s in columns], dtype=np.int64)
     rows = np.empty_like(values)
-    last_rebalance = None
+    last_rebalance = continuation.get('last_rebalance')
     for i, score in enumerate(values):
         usable = np.isfinite(score)
         if method == 'risk_budget':
@@ -150,4 +156,9 @@ def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
         entered[opened] = times[i]
         previous = target
         rows[i] = target
-    return pd.DataFrame(rows, index=scores.index, columns=columns).reindex(columns=scores.columns)
+    result = pd.DataFrame(rows, index=scores.index, columns=columns).reindex(columns=scores.columns)
+    if return_state:
+        return result, dict(previous=dict(zip(columns, previous.tolist())),
+                            entered=dict(zip(columns, entered.tolist())),
+                            last_rebalance=int(last_rebalance) if last_rebalance is not None else None)
+    return result

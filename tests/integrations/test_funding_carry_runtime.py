@@ -1,0 +1,139 @@
+"""Event-state and shared-kernel equivalence for the fixed funding control."""
+from copy import deepcopy
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from factorlab.research.alpha_discovery import signed_targets
+from factorlab.strategies.funding_carry_runtime import FundingCarryStrategy
+
+
+@pytest.fixture
+def config():
+    return json.loads((Path(__file__).parents[2] / 'configs/research/p14_04_alpha_discovery.json').read_text())
+
+
+def test_frozen_spec_and_parameters(config):
+    strategy = FundingCarryStrategy('paper', config)
+    spec = strategy.describe()
+    assert spec.decision_kind == 'target_weights'
+    assert spec.data['warmup_bars'] == 1440
+    assert spec.data['warmup_batch_bars'] == 24
+    assert len(spec.symbols) * 2 * (spec.data['history_limit'] + 1) <= 20000
+    config['portfolio']['k'] = 6
+    with pytest.raises(ValueError, match='frozen'):
+        FundingCarryStrategy('paper', config)
+
+
+@pytest.mark.parametrize('reverse_columns', [False, True])
+def test_signed_targets_continuation_matches_batch(reverse_columns):
+    index = pd.date_range('2025-01-01T23:00Z', periods=12, freq='D')
+    scores = pd.DataFrame(np.random.default_rng(4).normal(size=(12, 20)), index=index)
+    scores.columns = [f'S{i:02d}' for i in (reversed(range(20)) if reverse_columns else range(20))]
+    scores.iloc[5, :8] = np.nan
+    scores.iloc[8] = np.nan
+    unused = scores * np.nan
+    settings = dict(minimum_distinct_scores=3, method='notional_neutral', k=5, gross=.8, rebalance_days=3)
+    expected = signed_targets(scores, unused, unused, settings)
+    state, rows = None, []
+    for i in range(len(scores)):
+        result, state = signed_targets(scores.iloc[[i]], unused.iloc[[i]], unused.iloc[[i]],
+                                       settings, initial_state=state, return_state=True)
+        state = json.loads(json.dumps(state))
+        rows.append(result)
+    pd.testing.assert_frame_equal(pd.concat(rows), expected)
+
+
+def test_warmup_forecast_and_replay(config):
+    strategy = FundingCarryStrategy('paper', config)
+    now = pd.Timestamp('2025-01-02T00:00Z')
+    symbol = strategy.describe().symbols[0]
+    event = dict(event_time=now, data_type='closed_bar', symbols={symbol: dict(history={
+        'closed_bar': [dict(effective_at=now, observed_at=now, payload=dict(
+            opened_at=now-pd.Timedelta(hours=1), close='100', quote_volume='10000000'))],
+        'funding_forecast': [dict(effective_at=now, observed_at=now, payload=dict(funding_rate='999'))],
+        'funding_settlement': [dict(effective_at=now, observed_at=now, payload=dict(
+            event_id='settled', funding_rate='.001', mark_price='100'))]})})
+    result = strategy.decide(event, {})
+    assert all(value == 0 for value in result.targets.values())
+    assert len(result.targets) == 30
+    state = json.loads(json.dumps(result.state))
+    replay = strategy.decide(event, state)
+    assert replay.targets == {}
+    assert replay.state == state
+    assert len(state['funding'][symbol]) == 1
+    assert strategy.migrate_state(deepcopy(state), '1') == state
+
+
+@pytest.mark.parametrize('existing_portfolio', [False, True])
+def test_historical_batches_only_update_observations(config, existing_portfolio):
+    strategy = FundingCarryStrategy('paper', config)
+    now = pd.Timestamp('2025-03-02T00:00Z')
+    symbol = strategy.describe().symbols[0]
+    state = strategy.decide(dict(event_time=now, data_type='funding_settlement', symbols={}), {}).state
+    if existing_portfolio:
+        state['portfolio'] = {'preserved': 'position'}
+        state['last_decision'] = (now-pd.Timedelta(days=2)).isoformat()
+        state['signal'] = {'preserved': 'signal'}
+    original = deepcopy(state)
+    for batch in range(2):
+        hours = pd.date_range(now-pd.Timedelta(hours=48-batch*24), periods=24, freq='h')
+        event = dict(event_time=now, data_type='closed_bar', historical=True, symbols={symbol: dict(history={
+            'closed_bar': [dict(effective_at=hour+pd.Timedelta(hours=1), observed_at=now,
+                payload=dict(opened_at=hour, close='100', quote_volume='10000000')) for hour in hours],
+            'funding_settlement': [dict(effective_at=hours[0], observed_at=now, payload=dict(
+                event_id=str(batch), funding_rate='.001', mark_price='100'))]})})
+        result = strategy.decide(event, state)
+        assert result.targets == {}
+        assert result.orders == ()
+        assert result.cancellations == ()
+        assert result.state['portfolio'] == original['portfolio']
+        assert result.state['last_decision'] == original['last_decision']
+        assert result.state.get('signal') == original.get('signal')
+        assert state == (original if batch == 0 else previous)
+        state = json.loads(json.dumps(result.state))
+        assert strategy.decide(event, state).state == state
+        previous = deepcopy(state)
+    assert len(state['bars'][symbol]) == 48
+    assert len(state['funding'][symbol]) == 2
+    if not existing_portfolio:
+        live = strategy.decide(dict(event_time=now, data_type='closed_bar', symbols={}), state)
+        assert len(live.targets) == len(strategy.describe().symbols)
+        assert live.state['last_decision'] == (now-pd.Timedelta(hours=1)).isoformat()
+
+
+def test_same_open_settlement_is_excluded_and_state_is_bounded(config):
+    strategy = FundingCarryStrategy('paper', config)
+    now = pd.Timestamp('2025-03-02T00:00Z')
+    blank = dict(event_time=now, data_type='funding_settlement', symbols={})
+    state = strategy.decide(blank, {}).state
+    hours = pd.date_range(now-pd.Timedelta(hours=1441), periods=1441, freq='h')
+    for i, symbol in enumerate(strategy.describe().symbols):
+        state['bars'][symbol] = {time.isoformat(): [100., 10000000.,
+            (time+pd.Timedelta(hours=1)).value] for time in hours}
+        times = pd.date_range(now-pd.Timedelta(hours=176), now-pd.Timedelta(hours=8), freq='8h')
+        state['funding'][symbol] = {str(j): dict(effective_at=time.isoformat(),
+            observed_at=time.isoformat(), rate=(i-15)*.00001, mark=100.)
+            for j, time in enumerate(times)}
+    event = dict(event_time=now, data_type='closed_bar', symbols={})
+    expected = strategy.decide(event, state)
+    injected = deepcopy(event)
+    for symbol in strategy.describe().symbols:
+        injected['symbols'][symbol] = dict(history={'funding_settlement': [dict(
+            effective_at=now, observed_at=now, payload=dict(event_id='opening',
+                funding_rate='999', mark_price='100'))]})
+    actual = strategy.decide(injected, json.loads(json.dumps(state)))
+    assert actual.targets == expected.targets
+    assert float(sum(abs(value) for value in actual.targets.values())) == pytest.approx(.8)
+    assert sum(actual.targets.values()) == 0
+    assert max(map(len, actual.state['bars'].values())) == 1440
+    assert max(map(len, actual.state['funding'].values())) <= 24
+    from factorlab.strategies.protocol import decision_payload
+    from factorlab.trading.storage import dumps
+    assert len(dumps(decision_payload(actual)).encode('utf-8')) < 4 * 1024 * 1024
+    replay = strategy.decide(injected, json.loads(json.dumps(actual.state)))
+    assert replay.targets == {}
+    assert replay.state == actual.state

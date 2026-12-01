@@ -65,6 +65,16 @@ def encode(value):
     return value
 
 
+def _decode_type(name, values):
+    if name == "PaperState" and "short_proceeds" not in values:
+        values["short_proceeds"] = {symbol: -p.quantity * p.entry_price
+            for symbol, p in values["positions"].items() if p.quantity < 0}
+    if name == "EquityMarginPolicy":
+        from .portfolio_risk import EquityMarginPolicy
+        return EquityMarginPolicy(**values)
+    return _TYPES[name](**values)
+
+
 def decode(value):
     t = type(value)
     if t is dict:
@@ -78,7 +88,7 @@ def decode(value):
                 return {k: decode(v) for k, v in value["map"]}
         elif n == 2:
             if "type" in value and "fields" in value:
-                return _TYPES[value["type"]](**{k: decode(v) for k, v in value["fields"].items()})
+                return _decode_type(value["type"], {k: decode(v) for k, v in value["fields"].items()})
             if "enum" in value and "value" in value:
                 return _ENUMS[value["enum"]](value["value"])
         if "map" in value:
@@ -90,7 +100,7 @@ def decode(value):
         if "utc" in value:
             return datetime.fromisoformat(value["utc"])
         if "type" in value:
-            return _TYPES[value["type"]](**{k: decode(v) for k, v in value["fields"].items()})
+            return _decode_type(value["type"], {k: decode(v) for k, v in value["fields"].items()})
         return {k: decode(v) for k, v in value.items()}
     if t is list:
         return [decode(v) for v in value]
@@ -175,6 +185,8 @@ def _clone_paper_state(state: PaperState) -> PaperState:
         runtime=_clone_runtime(state.runtime),
         funding=dict(state.funding),
         funding_events=funding_events,
+        equity_margin=state.equity_margin,
+        short_proceeds=dict(state.short_proceeds),
     )
 
 
@@ -306,6 +318,7 @@ class PaperStore:
             '"account_id":' + enc(encode(state.account_id)) + ','
             '"cash":' + enc(encode(state.cash)) + ','
             '"confirmations":{"map":[' + ",".join(conf_parts) + ']},'
+            '"equity_margin":' + enc(encode(state.equity_margin)) + ','
             '"fee_rate":' + enc(encode(state.fee_rate)) + ','
             '"funding":' + enc(encode(state.funding)) + ','
             '"funding_events":{"map":[' + ",".join(fund_parts) + ']},'
@@ -318,6 +331,7 @@ class PaperStore:
             '"reconciled":' + enc(encode(state.reconciled)) + ','
             '"runtime":' + enc(encode(state.runtime)) + ','
             '"sequence":' + enc(encode(state.sequence)) + ','
+            '"short_proceeds":' + enc(encode(state.short_proceeds)) + ','
             '"submissions":' + enc(encode(state.submissions)) +
             '},"type":"PaperState"}'
         )

@@ -14,6 +14,7 @@ ZERO = Decimal("0")
 
 class Market(StrEnum):
     BINANCE_USDM = "BINANCE_USDM"
+    BINANCE_SPOT = "BINANCE_SPOT"
     BINANCE_EQUITY = "BINANCE_EQUITY"
     ALPACA_US_EQUITY = "ALPACA_US_EQUITY"
 
@@ -226,6 +227,7 @@ class AccountSnapshot:
     margin_multiplier: Decimal | None = None
     shorting_enabled: bool | None = None
     maintenance_requirements: dict[str, Decimal] | None = None
+    initial_requirements: dict[str, Decimal] | None = None
 
     def __post_init__(self):
         utc(self.observed_at)

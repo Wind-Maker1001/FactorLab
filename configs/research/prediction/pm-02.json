@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "case_id": "synthetic-complement-with-refund",
+      "source_kind": "SYNTHETIC",
+      "semantic_status": "UNCONFIRMED",
+      "rule_refs": [{"kind": "SYNTHETIC", "text": "Index close exceeds 10; otherwise NO. On cancellation both legs refund entry price."}],
+      "expressions": [
+        {"operator": ">", "value": "10", "observation": {"subject": "index", "action": "close", "source": "synthetic", "criterion": "published value", "mode": "snapshot", "start": "2026-01-01T00:00:00+00:00", "end": "2026-01-01T00:00:00+00:00"}},
+        {"operator": "<=", "value": "10", "observation": {"subject": "index", "action": "close", "source": "synthetic", "criterion": "published value", "mode": "snapshot", "start": "2026-01-01T00:00:00+00:00", "end": "2026-01-01T00:00:00+00:00"}}
+      ],
+      "relations": ["Complementary", "MutuallyExclusive", "Exhaustive", "Partition"],
+      "legs": [
+        {"leg_id": "fixture:YES", "market_id": "fixture", "platform": "synthetic", "outcome": "YES", "expression_index": 0},
+        {"leg_id": "fixture:NO", "market_id": "fixture", "platform": "synthetic", "outcome": "NO", "expression_index": 0}
+      ],
+      "settlement_scenarios": {
+        "complete": true,
+        "assumptions": ["The synthetic contract permits only normal settlement or a joint full refund."],
+        "scenarios": [
+          {"scenario_id": "normal", "settlements": {"fixture:YES": {"status": "normal"}, "fixture:NO": {"status": "normal"}}},
+          {"scenario_id": "cancel", "settlements": {"fixture:YES": {"status": "refund", "fixed_payout": "0", "refund_cost_fraction": "1"}, "fixture:NO": {"status": "refund", "fixed_payout": "0", "refund_cost_fraction": "1"}}}
+        ]
+      },
+      "portfolio": {"entry_costs": ["0.4", "0.4"], "budget": "8", "maximum_quantities": ["20", "20"]}
+    }
+  ]
+}

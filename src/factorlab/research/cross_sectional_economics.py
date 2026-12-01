@@ -28,6 +28,9 @@ def replay_window(bars, funding, rules, targets, window, definition, case, *, ca
     portfolio = definition['contract']['portfolio']
     # Start each paired fold with the same cash and no inherited inventory.
     requested = targets.loc[(targets.index >= start-pd.Timedelta(hours=1)) & (targets.index < end)]
+    wallet_options = ({'spot_symbols': portfolio['spot_symbols'],
+                       'spot_capital': portfolio['spot_initial_capital_usdt']}
+                      if 'spot_symbols' in portfolio else {})
     return replay(bars, requested, funding, rules, start, end-pd.Timedelta(hours=1),
         capital=portfolio['initial_capital_usdt'],
         fee_rate=cost['fee_rate']*case['fee_multiplier'],
@@ -37,7 +40,8 @@ def replay_window(bars, funding, rules, targets, window, definition, case, *, ca
         allow_short=True, allow_missing=True, capture_details=capture_details, output_level=output_level,
         adverse_hourly_rate_shift=case.get('adverse_hourly_rate_shift', 0.),
         reserve_policy=dict(trigger=portfolio['reserve_trigger_initial_capital_fraction'],
-                            restore=portfolio['reserve_restore_initial_capital_fraction']))
+                            restore=portfolio['reserve_restore_initial_capital_fraction']),
+        **wallet_options)
 
 
 def economic_summary(result):

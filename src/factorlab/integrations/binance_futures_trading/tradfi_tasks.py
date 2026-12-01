@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from decimal import Decimal
 import json
+import os
 from pathlib import Path
 import sqlite3
 
@@ -105,6 +106,14 @@ class TaskMailbox:
     """
     def __init__(self, path, *, event_writer_factory=None):
         self.path = Path(path)
+        if str(self.path) != ':memory:':
+            try:
+                descriptor = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+            except FileExistsError:
+                pass
+            else:
+                # Closing a separate descriptor for an existing DB releases SQLite's POSIX locks.
+                os.close(descriptor)
         self.db = sqlite3.connect(self.path, timeout=5)
         self.db.execute('PRAGMA journal_mode=WAL')
         self.db.execute('''CREATE TABLE IF NOT EXISTS portfolio_tasks (

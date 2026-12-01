@@ -75,6 +75,7 @@ class TradingController:
         self._admitted_cancel_id = None
         utc(clock())
         broker.clock, broker.record_event = clock, store.record_event
+        broker.record_metadata = store.record_metadata
         broker.fill_admission = fill_admission
         with store.transaction():
             restored = store.load()
@@ -82,8 +83,8 @@ class TradingController:
                 if validate_restore is not None:
                     validate_restore(restored)
                 expected = broker.state
-                if (restored.market, restored.account_id, restored.instruments, restored.fee_rate) != (
-                    expected.market, expected.account_id, expected.instruments, expected.fee_rate
+                if (restored.market, restored.account_id, restored.instruments, restored.fee_rate, restored.equity_margin) != (
+                    expected.market, expected.account_id, expected.instruments, expected.fee_rate, expected.equity_margin
                 ):
                     raise ValueError("persisted paper account configuration mismatch")
                 broker.state = restored
@@ -152,11 +153,42 @@ class TradingController:
         currency = state.instruments[intent.instrument_id].quote_currency
         account = b.read_account()
         asset = next(a for a in account.assets if a.currency == currency)
-        if state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY} and intent.side == Side.SELL and not reduction:
-            return result("INSUFFICIENT_INVENTORY")
-        required = ZERO if reduction else amount * (1 + state.fee_rate)
-        if required > asset.available:
-            return result("INSUFFICIENT_BALANCE")
+        if state.equity_margin is not None:
+            policy = state.equity_margin
+            position = state.positions.get(intent.instrument_id)
+            opposite = position is not None and ((intent.side == Side.BUY) != (position.quantity > ZERO))
+            closing = ZERO
+            if opposite:
+                pending = sum((o.intent.quantity - o.cumulative_filled_quantity
+                               for o in account.open_orders
+                               if o.intent.instrument_id == intent.instrument_id and o.intent.side == intent.side), ZERO)
+                closing = min(intent.quantity, max(ZERO, abs(position.quantity) - pending))
+            opening = intent.quantity - closing
+            if opening and intent.side == Side.SELL and not policy.allow_short:
+                return result("INSUFFICIENT_INVENTORY")
+            instrument = state.instruments[intent.instrument_id]
+            if opening and intent.side == Side.SELL and not instrument.shortable:
+                return result("NOT_SHORTABLE")
+            if not reduction:
+                policy_reason = b.margin_policy_reason(intent, price)
+                if policy_reason is not None:
+                    return result(policy_reason)
+            rate = max(policy.equity_initial_rate(intent.side == Side.SELL), ZERO if instrument.marginable else Decimal(1))
+            if policy.initial_margin_basis == "broker_equity":
+                from factorlab.integrations.alpaca.models import opening_maintenance_per_share
+                maintenance = max(instrument.maintenance_requirement or ZERO,
+                    policy.short_maintenance_rate if intent.side == Side.SELL else policy.long_maintenance_rate)
+                rate = max(rate, opening_maintenance_per_share(price, short=intent.side == Side.SELL, asset_requirement=maintenance * 100) / price)
+            rate += policy.short_reserve_rate if intent.side == Side.SELL else policy.long_reserve_rate
+            required = price * (opening * rate + intent.quantity * state.fee_rate)
+            if not reduction and required > account.official_available:
+                return result("INSUFFICIENT_BALANCE")
+        else:
+            if state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY, Market.BINANCE_SPOT} and intent.side == Side.SELL and not reduction:
+                return result("INSUFFICIENT_INVENTORY")
+            required = ZERO if reduction else amount * (1 + state.fee_rate)
+            if required > asset.available:
+                return result("INSUFFICIENT_BALANCE")
         if not (intent.reduce_only and reduction):
             relevant = {p.instrument_id for p in account.positions}
             relevant.update(o.intent.instrument_id for o in account.open_orders)
@@ -237,6 +269,13 @@ class TradingController:
             finally:
                 self._admitted_cancel_id = None
         return operation()
+
+    def record_corporate_action(self, *, event_id, symbol, quantity_ratio, basis_ratio,
+                                cash_flow, evidence):
+        """Atomically journal confirmed physical equity shares, basis and signed cash."""
+        return self._atomic(lambda: self.broker.record_corporate_action(
+            event_id=event_id, symbol=symbol, quantity_ratio=quantity_ratio,
+            basis_ratio=basis_ratio, cash_flow=cash_flow, evidence=evidence))
 
     def fill(self, order_id, quantity, price=None):
         return self._atomic(lambda: self.broker.fill(order_id, quantity, price))

@@ -14,6 +14,40 @@ def sample():
     return scores, vol, beta
 
 
+@pytest.mark.parametrize('method', ['notional_neutral', 'beta_neutral', 'risk_budget'])
+def test_incremental_restore_preserves_shared_portfolio_controls(method):
+    import json
+
+    index = pd.date_range('2025-01-01', periods=15, tz='UTC')
+    rng = np.random.default_rng(31)
+    columns = list('HGFEDCBA')
+    scores = pd.DataFrame(rng.normal(size=(15, 8)), index=index, columns=columns)
+    scores.iloc[4, :3] = np.nan
+    scores.iloc[9] = np.nan
+    vol = pd.DataFrame(rng.uniform(.1, .5, (15, 8)), index=index, columns=columns)
+    beta = pd.DataFrame(rng.uniform(.5, 2., (15, 8)), index=index, columns=columns)
+    settings = dict(method=method, k=3, rebalance_days=3, exit_buffer=1,
+                    minimum_holding_days=2, weight_change_threshold=.01, max_adjustment=.07)
+    expected, expected_state = construct_targets(scores, vol, beta, **settings, return_state=True)
+    state, chunks = None, []
+    for row in range(len(scores)):
+        target, state = construct_targets(
+            scores.iloc[[row]], vol.iloc[[row]], beta.iloc[[row]],
+            **settings, initial_state=state, return_state=True)
+        state = json.loads(json.dumps(state))
+        chunks.append(target)
+    pd.testing.assert_frame_equal(pd.concat(chunks), expected)
+    assert state == expected_state
+
+
+def test_frozen_method_does_not_silently_discard_continuation():
+    scores, vol, beta = sample()
+    with pytest.raises(ValueError, match='neutral method'):
+        construct_targets(scores, vol, beta, method='equal', k=2, initial_state={})
+    with pytest.raises(ValueError, match='neutral method'):
+        construct_targets(scores, vol, beta, method='equal', k=2, return_state=True)
+
+
 def test_beta_neutral_budgets_are_not_assumed_dollar_neutral():
     scores, vol, beta = sample()
     target = construct_targets(scores, vol, beta, method='beta_neutral', k=2)

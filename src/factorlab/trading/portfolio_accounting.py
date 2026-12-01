@@ -55,6 +55,16 @@ def corporate_action_timeline(events, corporate_actions):
         (item['effective_at'], 0) if isinstance(item, Mapping) else (item.event_time, 1))
 
 
+def short_sale_proceeds(old_quantity, proceeds, signed_fill, price):
+    """Outstanding gross sale proceeds, released proportionally on covers."""
+    if old_quantity < ZERO and signed_fill > ZERO:
+        return proceeds * max(ZERO, -old_quantity - signed_fill) / -old_quantity
+    if signed_fill < ZERO:
+        opened = max(ZERO, -signed_fill - max(ZERO, old_quantity))
+        return proceeds + opened * price
+    return proceeds
+
+
 @dataclass(frozen=True)
 class OwnedPosition:
     """Signed strategy inventory and basis; opening fees enter basis by default."""
@@ -160,6 +170,13 @@ class PortfolioReport:
     tracking_error: Decimal
     initial_capital: Decimal | None
     corporate_cash_flow: Decimal = ZERO
+
+
+def economic_nav(equity, adjustments=()):
+    """Value non-cash recognized assets and charges without funding cash balances."""
+    if len({item.adjustment_id for item in adjustments}) != len(adjustments):
+        raise ValueError("duplicate research adjustment")
+    return equity + sum((item.amount for item in adjustments), ZERO)
 
 
 def build_portfolio_report(
@@ -313,14 +330,13 @@ def build_portfolio_report(
     available = settlement[0].available if settlement else ZERO
     signed_decimal_value(cash, "report cash")
     signed_decimal_value(available, "report available cash")
-    if len({item.adjustment_id for item in adjustments}) != len(adjustments):
-        raise ValueError("duplicate research adjustment")
-    adjustment = sum((item.amount for item in adjustments), ZERO)
+    nav = economic_nav(official_equity, adjustments)
+    adjustment = nav - official_equity
     notional = sum((fill.notional for fill in fills), ZERO)
     return PortfolioReport(
         official_equity, cash, available, cash / official_equity,
         Decimal(1) - sum(target_weights.values(), ZERO), tuple(adjustments), adjustment,
-        official_equity + adjustment, tuple(rows), tuple(fills),
+        nav, tuple(rows), tuple(fills),
         sum((row.realized_pnl for row in rows), ZERO),
         sum((row.unrealized_pnl for row in rows), ZERO),
         sum((fill.fee for fill in fills), ZERO), sum((fill.slippage_cost for fill in fills), ZERO),
