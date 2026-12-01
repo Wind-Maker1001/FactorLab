@@ -20,6 +20,12 @@ Full validation includes the cloud, recovery and Grid execution units for period
 
 Removed: `.github/workflows/factorlab.yml`, a manual wrapper that only called full validation. The same operation is available directly through `factorlab-full.yml`. Removed automatic specialty PR triggers and obsolete development-branch push triggers. No historical diagnostic executable has been deleted in this initial change.
 
+## Hosted failure propagation
+
+Replacement run `46714587825` reached real execution. Fast failed because the fixed independent verifier and its test fixture still required the deleted `factorlab.yml` wrapper. Current's six shards and unfinished cloud/Grid work were cancelled by the shared family matrix; the coverage verifier was also cancelled. This is failure-propagation evidence, not successful full coverage or a paired performance sample.
+
+The verifier's source inventory now includes the entire workflow directory instead of the retired wrapper. Tampering contracts target the live PR workflow and reusable task executor; no historical anchor is locally reissued. Focused security validation and cancellation timing analysis are in progress.
+
 ## Observed baseline
 
 For candidate `745ed4777ec7f01bfbc518490125dfc10c882db7`, the following executions were independently started:
