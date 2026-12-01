@@ -3,9 +3,11 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 
-def parse(value, received):
+def parse(value, received, *, symbol='NVDAUSDT'):
+    from factorlab.integrations.binance.market import symbol_name
+    symbol_name(symbol)
     value = value.get('data', value)
-    if value['s'] != 'NVDAUSDT':
+    if value['s'] != symbol:
         raise ValueError('unexpected futures symbol')
     kind = {'aggTrade': 'trade', 'markPriceUpdate': 'mark'}[value['e']]
     source_ms = value['T'] if kind == 'trade' else value['E']
@@ -18,7 +20,7 @@ def parse(value, received):
     price = Decimal(value['p'])
     if not price.is_finite() or price <= 0:
         raise ValueError('invalid public price')
-    result = dict(kind=kind, symbol='NVDAUSDT', price=str(price), time=source,
+    result = dict(kind=kind, symbol=symbol, price=str(price), time=source,
                   received=received, emitted=emitted)
     if kind == 'trade':
         quantity = Decimal(value['q'])
@@ -62,11 +64,16 @@ def closed_kline(value, received, *, interval_seconds, symbol='NVDAUSDT'):
         exchange_closed_at=datetime.fromtimestamp(kline['T'] / 1000, timezone.utc))
 
 
-def strategy_stream_url(interval_seconds):
+def strategy_stream_url(interval_seconds, *, symbol='NVDAUSDT'):
+    from factorlab.integrations.binance.market import symbol_name
+    symbol_name(symbol)
+    stream = symbol.lower()
     intervals = {60: '1m', 180: '3m', 300: '5m', 900: '15m', 1800: '30m',
                  3600: '1h', 7200: '2h', 14400: '4h', 21600: '6h',
                  28800: '8h', 43200: '12h', 86400: '1d'}
-    return URL + '/nvdausdt@kline_' + intervals[interval_seconds]
+    return ('wss://fstream.binance.com/market/stream?streams='
+            + stream + '@aggTrade/' + stream + '@markPrice@1s/'
+            + stream + '@kline_' + intervals[interval_seconds])
 
 
 URL = 'wss://fstream.binance.com/market/stream?streams=nvdausdt@aggTrade/nvdausdt@markPrice@1s'
