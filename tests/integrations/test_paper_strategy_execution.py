@@ -23,10 +23,10 @@ SPEC = StrategySpecV2('signed', '1', 'BINANCE_USDM', 'paper-local', ['A', 'B'],
          fractional_quantities=True, reduce_only=True))
 
 
-def setup(path, budget=D(100), fee_rate=D(0)):
+def setup(path, budget=D(100), fee_rate=D(0), cash=D(100)):
     store = PaperStore(path)
     broker = PaperBroker(Market.BINANCE_USDM, 'paper-local',
-        (Instrument('A', 'USDT'), Instrument('B', 'USDT')), {'USDT': D(100)}, fee_rate=fee_rate)
+        (Instrument('A', 'USDT'), Instrument('B', 'USDT')), {'USDT': cash}, fee_rate=fee_rate)
     controller = TradingController(broker, store, clock=lambda: NOW,
         limits=RiskLimits(D(100), D(100), budget, 100))
     adapter = PaperStrategyExecution(controller, binding=BINDING,
@@ -95,6 +95,36 @@ def test_controller_budget_rejection_is_atomic(tmp_path):
     assert not positions(c)
     assert not c.broker.state.orders
     c.store.close()
+
+
+def test_omitted_holdings_consume_host_cap_atomically(tmp_path):
+    c, adapter = setup(str(tmp_path / 'host-cap.sqlite'), budget=D(200), cash=D(200))
+    try:
+        adapter.execute(receipt('first', {'B': D(1)}))
+        with pytest.raises(ValueError, match='paper capital limit'):
+            adapter.execute(receipt('second', {'A': D(1)}))
+        assert positions(c) == {'B': D(10)}
+        assert len(c.broker.state.orders) == 1
+        adapter.execute(receipt('second', {'B': D(0)}))
+        assert positions(c) == {}
+    finally:
+        c.store.close()
+
+
+def test_zero_target_closes_underwater_short(tmp_path):
+    c, adapter = setup(str(tmp_path / 'underwater.sqlite'))
+    try:
+        adapter.execute(receipt('open', {'A': D('-.05')}))
+        assert positions(c) == {'A': D('-.5')}
+        adapter.quotes = lambda _: [Quote('A', D(400), NOW)]
+        adapter.execute(receipt('close', {'A': D(0)}))
+        assert positions(c) == {}
+        assert c.broker.state.cash['USDT'] == D(-95)
+        orders = list(c.broker.state.orders.values())
+        assert len(orders) == 2
+        assert orders[-1].snapshot.intent.reduce_only
+    finally:
+        c.store.close()
 
 
 def test_receipt_identity_conflict(tmp_path):

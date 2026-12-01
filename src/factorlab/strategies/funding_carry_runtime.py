@@ -91,9 +91,8 @@ class FundingCarryStrategy:
                     funding[key] = value
             funding_cutoff = now - pd.Timedelta(hours=169)
             old = [key for key, value in funding.items()
-                   if max(_time(value['effective_at']), _time(value['observed_at'])) < funding_cutoff]
-            predecessor = max(old, key=lambda key: max(_time(funding[key]['effective_at']),
-                _time(funding[key]['observed_at']))) if old else None
+                   if _time(value['effective_at']) < funding_cutoff]
+            predecessor = max(old, key=lambda key: _time(funding[key]['effective_at'])) if old else None
             next_state['funding'][symbol] = {key: value for key, value in funding.items()
                 if key not in old or key == predecessor}
         if event.get('historical') or event['data_type'] != 'closed_bar':
@@ -113,8 +112,7 @@ class FundingCarryStrategy:
                 if field not in frame:
                     frame[field] = np.nan
             bars[symbol] = frame
-            rows = [dict(timestamp=max(_time(value['effective_at']),
-                         _time(value['observed_at'])-pd.Timedelta(nanoseconds=1)),
+            rows = [dict(timestamp=_time(value['effective_at']),
                          rate=value['rate'], mark=value['mark'])
                     for value in next_state['funding'][symbol].values()]
             funding[symbol] = pd.DataFrame(rows, columns=['timestamp', 'rate', 'mark'])

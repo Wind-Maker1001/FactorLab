@@ -144,6 +144,7 @@ def daily_csv_source(path, *, identity, window, role, period_seconds=None, initi
     if timestamp_position not in ('start', 'end'):
         raise ValueError('timestamp_position must be start or end')
     previous = _number(initial_equity)
+    previous_end = None
     rows = []
     with Path(path).open(newline='', encoding='utf-8-sig') as stream:
         for raw in csv.DictReader(stream):
@@ -157,8 +158,11 @@ def daily_csv_source(path, *, identity, window, role, period_seconds=None, initi
                 equity = _number(raw['equity'])
                 if previous == 0:
                     raise ValueError('Cannot calculate return from zero equity')
-                value = None if previous is None or equity is None else equity / previous - 1
+                value = (None if previous is None or equity is None
+                         or (previous_end is not None and start != previous_end)
+                         else equity / previous - 1)
                 previous = equity
+                previous_end = start + timedelta(seconds=period_seconds)
             row[{'signal': 'signal_return', 'target': 'target_return', 'execution': 'actual_net_return'}[role]] = value
             if role == 'execution':
                 for target, column in (('fees', fee_column), ('slippage', 'slippage'), ('funding', 'funding')):
