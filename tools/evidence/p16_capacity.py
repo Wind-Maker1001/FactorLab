@@ -74,6 +74,10 @@ def main():
         'tests/integrations/test_p16_instance_market.py',
         'tests/integrations/test_p16_intervention_facts.py',
         'tests/integrations/test_strategy_management_v2.py::test_two_instances_load_decide_and_recover_independently']
+    if '--soak' in sys.argv[1:]:
+        command = [sys.executable, '-m', 'tools.evidence.p16_soak']
+        os.environ['PYTHONPATH'] = os.pathsep.join(os.path.abspath(path) for path in
+            ('src', 'tests/integrations', 'tests/trading'))
     result = subprocess.run(command, env=dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'))
     if not kernel.QueryInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits), None):
         raise ctypes.WinError(ctypes.get_last_error())

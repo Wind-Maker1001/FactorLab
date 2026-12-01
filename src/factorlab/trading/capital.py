@@ -209,6 +209,37 @@ class CapitalPolicy:
                 return
         event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
 
+    def amend_budget(self, *, account_id, event_id, expected_budget, budget,
+                     event_writer=None):
+        """Revise internal authorization only; no cash or allocation is posted."""
+        from .storage import dumps
+        decimal_value(expected_budget, 'previous account budget', positive=True)
+        decimal_value(budget, 'account budget', positive=True)
+        if not event_id or budget <= expected_budget:
+            raise ValueError('budget amendment identity and an increased budget required')
+        identity = dumps(['capital-budget', account_id, event_id])
+        request = dict(account_id=account_id, previous_budget=str(expected_budget), budget=str(budget))
+        if event_writer is not None:
+            event_writer.resume()
+        with (nullcontext() if self.store.db.in_transaction else self.store.transaction()):
+            saved = self.store.db.execute('SELECT payload FROM events WHERE id=?', (identity,)).fetchone()
+            if saved is not None:
+                if decode(json.loads(saved[0])) != request:
+                    raise ValueError('budget amendment identity conflicts with original request')
+                return request
+            current = self.store.db.execute('SELECT budget FROM capital_accounts WHERE account=?',
+                                             (account_id,)).fetchone()
+            if current is None or Decimal(current[0]) != expected_budget:
+                raise ValueError('account budget does not match amendment predecessor')
+            event = dict(event_id=identity, targets=['portfolio'], kind='CAPITAL_BUDGET_AMENDED',
+                         metadata=dumps(request), **request)
+            if event_writer is None:
+                self._require_unreplicated_policy_write()
+                reduce_capital_event(self.store.db, event)
+                return request
+        event_writer.submit(event, committed_at=datetime.now(timezone.utc).isoformat())
+        return request
+
     def _orders(self, account_id):
         for owner, payload in self.store.db.execute(
                 'SELECT p.strategy,o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '

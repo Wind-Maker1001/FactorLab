@@ -265,8 +265,10 @@ class DemoInstanceHost:
             'SELECT strategy FROM portfolio_allocations WHERE account=?', (account,))]
         total = sum(amounts, Decimal(0))
         if self.fresh_capital is not None:
-            if total > self.fresh_capital['declaration']['capital']:
-                raise SafetyBlocked('funded instances exceed independent fresh capital')
+            budget, = store.db.execute('SELECT budget FROM capital_accounts WHERE account=?',
+                                       (account,)).fetchone()
+            if total > Decimal(budget):
+                raise SafetyBlocked('funded instances exceed authorized account capital')
         else:
             if total > Decimal(27):
                 raise SafetyBlocked('funded instances exceed original 7/20 USDT account capital')

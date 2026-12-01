@@ -145,6 +145,11 @@ def reduce_capital_event(db, event):
         db.execute('INSERT INTO capital_origins VALUES (?,?,?)',
                    (account, event['strategy_id'], event['observed_at']))
         return
+    if kind == 'CAPITAL_BUDGET_AMENDED':
+        db.execute('UPDATE capital_accounts SET budget=? WHERE account=?',
+                   (event['budget'], account))
+        db.execute('INSERT INTO events VALUES (?,?)', (event['event_id'], event['metadata']))
+        return
     if kind == 'CAPITAL_ACCOUNT_CONFIGURED':
         for symbol in event.get('explicit_symbols', ()):
             db.execute('INSERT OR IGNORE INTO capital_explicit_symbol_limits VALUES (?,?)',
@@ -390,6 +395,11 @@ class CapitalManagement:
                 'SELECT payload FROM capital_events WHERE account=? ORDER BY rowid', (account_id,)):
             entry = decode(json.loads(payload))
             yield dict(operation=entry['operation'], result=CapitalChange(**entry['result']))
+
+    def amend_budget(self, *, account_id, event_id, expected_budget, budget):
+        """Apply an explicit internal-budget authorization on the account owner."""
+        return self.executor.capital_policy.amend_budget(account_id=account_id, event_id=event_id,
+            expected_budget=expected_budget, budget=budget, event_writer=self.event_writer)
 
     def change(self, *, account_id, event_id, source, destination, amount, mode='EXACT'):
         """Allocate, withdraw or transfer. A None endpoint refers to the public pool.

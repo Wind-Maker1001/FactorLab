@@ -49,11 +49,10 @@ class DemoPortfolioConsumer:
     def _poll(self):
         self.active_mailbox_task = None
         from .demo_fresh_capital import legacy_disabled
-        if legacy_disabled(self.session):
-            return
+        disabled = legacy_disabled(self.session)
         if durable_control_state(self.runtime) is not None:
             return
-        requests = [p for p in sorted(self.directory.glob('*.json'))
+        requests = [] if disabled else [p for p in sorted(self.directory.glob('*.json'))
             if self.session.controller.store.event_payload('portfolio-result:' + identity(
                 json.loads(p.read_text())['task_id'])) is None]
         if requests:
@@ -82,6 +81,8 @@ class DemoPortfolioConsumer:
                     raise SafetyBlocked('dynamic task requires the shared instance execution owner')
                 status, detail = self.session.instance_owner.accept_task(task_payload)
                 self.receipt(status, detail)
+                return
+            if disabled:
                 return
             from factorlab.trading.contracts import TERMINAL
             from factorlab.trading.storage import decode
