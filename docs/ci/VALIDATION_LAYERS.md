@@ -15,11 +15,13 @@ override. Its actual historical FAIL/ERROR, collection errors, JUnit and exit
 code remain observable. The two network tests retain their original offline
 exclusion. The old matrix and original failure observations are not rewritten.
 
-Use `review_validation_boundary.py --full <legacy output> --current <current
-output> --output <report.json>` to compare all node outcomes and frozen input
-identities independently of the selection algorithm. This detects missing
-software tests, historical status drift, source changes and divergent outcomes.
-This is an independently implemented comparison, not an external human review.
+Use `python tools/ci/validation_v2.py --historical-only --full <historical
+output> --current <verified-current output> --additional-current
+<verified-other-python output> --output <new output directory>` for the Full
+workflow's partitioned evidence. Omit `--historical-only` when `--full` contains
+an actual complete legacy run. The comparator checks original coverage,
+historical outcomes and executed inputs independently of selection; its result
+is not human approval or historical certification.
 
 Current-software validation and historical certification are separate contracts.
 Replaying genuine archives or an approved append-only migration is required for
