@@ -96,6 +96,15 @@ def test_reject_target_paths(repository, target):
         validation.validate_plan(repository, plan(repository, [target]))
 
 
+def test_full_environment_cannot_be_executed_as_empty_targeted_scope():
+    environment = ('3.13', 'windows-latest', 'x64')
+    selection = dict(scope='full', targets=[], capabilities=[], matrix=[
+        dict(python=environment[0], os=environment[1], arch=environment[2],
+             scope='full', targets=[], capabilities=[])])
+    with pytest.raises(ValueError, match='current inventory'):
+        validation.environment_targets(selection, environment)
+
+
 def test_reject_tracked_symlink_mode(repository):
     blob = subprocess.check_output(['git', 'hash-object', 'tests/test_one.py'],
                                    cwd=repository, text=True).strip()
@@ -168,8 +177,7 @@ def historical_controller(tmp_path):
     trusted = tmp_path / 'trusted'
     scripts = trusted / 'tools/ci'
     scripts.mkdir(parents=True)
-    for name in ('targeted_validation.py', 'validation_layers.py', 'integration_checks.py',
-                 'platform_contract.py'):
+    for name in ('targeted_validation.py', 'platform_contract.py', 'validation_layers.py', 'integration_checks.py'):
         shutil.copyfile(TRUSTED / name, scripts / name)
     matrix = trusted / 'docs/ci/CI_BASELINE_FAILURE_MATRIX.csv'
     matrix.parent.mkdir(parents=True)
@@ -330,6 +338,55 @@ def test_runner_preserves_receipt_when_evidence_unavailable(
     assert receipt['historical_matrix_sha256'] is None
 
 
+def selected_plan(repository, targets):
+    result = plan(repository)
+    result['selection'] = dict(scope='targeted', targets=targets, capabilities=[], matrix=[
+        dict(python='3.14', os='windows-latest', arch='x64', scope='targeted',
+             targets=targets, capabilities=[])])
+    return result
+
+
+def test_node_plan_is_bound_to_environment_and_tracked_file(repository):
+    target = 'tests/test_one.py::test_ok'
+    result = selected_plan(repository, [target])
+    assert validation.validate_plan(repository, result, ('3.14', 'windows-latest', 'x64')) == [target]
+    with pytest.raises(ValueError, match='not selected'):
+        validation.validate_plan(repository, result, ('3.13', 'windows-latest', 'x64'))
+    result['selection']['matrix'][0]['targets'] = ['tests/test_one.py::test_other']
+    with pytest.raises(ValueError, match='global target union'):
+        validation.validate_plan(repository, result, ('3.14', 'windows-latest', 'x64'))
+
+
+@pytest.mark.parametrize('target', ['tests/test_one.py::-q', 'tests/test_one.py::',
+                                  'tests/test_one.py::test_ok\n', 'tests/test_one.py:stream'])
+def test_invalid_selected_nodes_are_rejected(repository, target):
+    with pytest.raises(ValueError):
+        validation.validate_plan(repository, selected_plan(repository, [target]),
+                                 ('3.14', 'windows-latest', 'x64'))
+
+
+def test_real_node_selection_executes_only_selected_test(repository, tmp_path):
+    (repository / 'tests/test_one.py').write_text(
+        'import pytest\n@pytest.mark.parametrize("value", [1, 2])\n'
+        'def test_ok(value): assert value > 0\ndef test_unrelated(): assert False\n', encoding='utf-8')
+    evidence = tmp_path / 'nodes.json'
+    target = 'tests/test_one.py::test_ok'
+    result = subprocess.run([sys.executable, '-I', str(TRUSTED / 'targeted_validation.py'),
+                            '--execution-inventory', str(evidence), '--target-file', target,
+                            target, '-q'], cwd=repository, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert validation.evidence_passed(evidence, [target])
+    assert not validation.evidence_passed(evidence, [target, 'tests/test_one.py::test_unrelated'])
+    observed = json.loads(evidence.read_text())
+    assert observed['collected'] == [target + '[1]', target + '[2]']
+
+
+def test_empty_scope_cannot_hide_execution_requirements():
+    selection = dict(scope='none', targets=['tests/test_one.py'], matrix=[], capabilities=[])
+    with pytest.raises(ValueError, match='empty scope'):
+        validation.environment_targets(selection)
+
+
 def test_runner_records_history_without_claiming_historical_pass(repository, tmp_path, historical_controller):
     (repository / 'tests/test_one.py').write_text(
         'def test_historical():\n    assert False\ndef test_current():\n    pass\n', encoding='utf-8')
@@ -344,3 +401,12 @@ def test_runner_records_history_without_claiming_historical_pass(repository, tmp
     assert receipt['status'] == 'PASS'
     assert receipt['historical_status'] == 'BLOCKED'
     assert receipt['historical_blocked'] == ['tests/test_one.py::test_historical']
+
+
+def test_platform_scope_respects_exact_node_selection():
+    selected, other = sorted(validation.POSIX_NODES)
+    file = selected.split('::')[0]
+    assert validation.platform_scope([file]) == validation.POSIX_NODES
+    assert validation.platform_scope([selected]) == {selected}
+    assert validation.platform_scope([file + '::test_portable']) == set()
+    assert other not in validation.platform_scope([selected])
