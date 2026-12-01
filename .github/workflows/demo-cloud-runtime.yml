@@ -35,6 +35,9 @@ on:
       - 'src/factorlab/experiments/grid_funding_adaptive.py'
       - '.github/workflows/demo-cloud-runtime.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 permissions:
   contents: read
 jobs:
