@@ -67,6 +67,8 @@ def main():
     command = [sys.executable, '-m', 'pytest', '-q',
         'tests/trading/test_futures_capacity.py',
         'tests/trading/test_futures_signed_portfolio.py',
+        'tests/trading/test_futures_intervention_reconciliation.py',
+        'tests/integrations/test_p16_force_orders.py',
         'tests/integrations/test_demo_signed_portfolio.py',
         'tests/integrations/test_demo_market_capital_budget.py',
         'tests/integrations/test_p16_instance_market.py',
