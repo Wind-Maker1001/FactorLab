@@ -1,0 +1,997 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "NATURAL_EXECUTION_READ_ONLY",
+  "capture_started_at": "2026-11-29T10:59:06.924812+00:00",
+  "health": {
+    "account_recovered": true,
+    "error": null,
+    "execution": {
+      "blocked_instances": [],
+      "enabled": true,
+      "state": "RUNNING"
+    },
+    "healthy": true,
+    "heartbeat": "2026-11-29T10:58:24.879077+00:00",
+    "last_recovery_at": "2026-11-29T10:57:56.566118+00:00",
+    "market": {
+      "error": null,
+      "last_event_at": null,
+      "last_rest_at": "2026-11-29T10:57:58.890749+00:00",
+      "recoveries": 102,
+      "state": "CONNECTED"
+    },
+    "market_available": true,
+    "market_rest": {
+      "clock_open": false,
+      "feed": "iex",
+      "fresh_quotes": false,
+      "missing_symbols": [],
+      "received_at": "2026-11-29T10:58:02.371798+00:00"
+    },
+    "mode": "EXECUTE",
+    "pid": 1810457,
+    "revision": "97d029a419105203141c6b3a385ff03f28ae52ff",
+    "schedule": {
+      "due": false,
+      "execution_session": "2026-11-23",
+      "market_open": false,
+      "next_open": "2026-11-30T14:30:00+00:00",
+      "signal_cutoff": "2026-11-20",
+      "week": "2026-11-23"
+    },
+    "started_at": "2026-11-29T09:40:56.513633+00:00",
+    "starts": 45,
+    "strategy": {
+      "financing": {
+        "actual": [],
+        "pending": [],
+        "pending_intervals": [],
+        "simulated": [],
+        "snapshot_id": "financing-basis:f71c8781251cd602f9cd11ae0f088493ed6840003ebe0197d194f0a37c9c633c:2026-11-29T10:58:06.773048+00:00",
+        "unclassified": []
+      },
+      "instances": {
+        "P10-12-V179": {
+          "instance_id": "P10-12-V179",
+          "state": "WAITING_SESSION"
+        },
+        "P10-12-V182": {
+          "instance_id": "P10-12-V182",
+          "state": "WAITING_SESSION"
+        },
+        "P11-01-LONG-SHORT": {
+          "instance_id": "P11-01-LONG-SHORT",
+          "state": "WAITING_SESSION"
+        },
+        "V69_CAUSAL": {
+          "frequency": "natural-week",
+          "name": "v69-original",
+          "reason": null,
+          "state": "WAITING_NEXT_WEEK"
+        }
+      },
+      "state": "RUNNING"
+    },
+    "trade_stream": "CONNECTED"
+  },
+  "journals": {
+    "portfolio.sqlite3": {
+      "capital_accounts": [
+        {
+          "currency": "USD",
+          "budget": "100000",
+          "fee_rate": "0",
+          "mode": "SHARED_SAME_DIRECTION"
+        }
+      ],
+      "portfolio_allocations": [
+        {
+          "strategy": "V69_CAUSAL",
+          "allocation": "v69-original",
+          "capital": "99900",
+          "initial_cash": "99900"
+        },
+        {
+          "strategy": "P10-12-V179",
+          "allocation": "p10-12-v179",
+          "capital": "50",
+          "initial_cash": "50"
+        },
+        {
+          "strategy": "P10-12-V182",
+          "allocation": "p10-12-v182",
+          "capital": "50",
+          "initial_cash": "50"
+        },
+        {
+          "strategy": "P11-01-LONG-SHORT",
+          "allocation": "p11-01-test-usd",
+          "capital": "20",
+          "initial_cash": "20"
+        }
+      ],
+      "capital_balances": [
+        {
+          "strategy": "P10-12-V179",
+          "budget_delta": "0",
+          "cash_in": "2",
+          "cash_out": "2",
+          "retired": 0
+        },
+        {
+          "strategy": "P10-12-V182",
+          "budget_delta": "0",
+          "cash_in": "1",
+          "cash_out": "1",
+          "retired": 0
+        },
+        {
+          "strategy": "V69_CAUSAL",
+          "budget_delta": "-20",
+          "cash_in": "80",
+          "cash_out": "100",
+          "retired": 0
+        }
+      ],
+      "capital_origins": [
+        {
+          "strategy": "V69_CAUSAL",
+          "started_at": "2026-11-28T12:26:10.598565+00:00"
+        },
+        {
+          "strategy": "P10-12-V179",
+          "started_at": "2026-11-28T12:26:18.017436+00:00"
+        },
+        {
+          "strategy": "P10-12-V182",
+          "started_at": "2026-11-28T12:26:34.106246+00:00"
+        },
+        {
+          "strategy": "P11-01-LONG-SHORT",
+          "started_at": "2026-11-28T21:42:28.213250+00:00"
+        }
+      ],
+      "capital_instances": [
+        {
+          "strategy": "V69_CAUSAL",
+          "instance": "V69_CAUSAL",
+          "allocation": "v69-original",
+          "logical_strategy": "V69_CAUSAL",
+          "paused": 0
+        },
+        {
+          "strategy": "P10-12-V179",
+          "instance": "P10-12-V179",
+          "allocation": "p10-12-v179",
+          "logical_strategy": "V179_TREND_BLEND",
+          "paused": 0
+        },
+        {
+          "strategy": "P10-12-V182",
+          "instance": "P10-12-V182",
+          "allocation": "p10-12-v182",
+          "logical_strategy": "V182_RECOVERY_BLEND",
+          "paused": 0
+        },
+        {
+          "strategy": "P11-01-LONG-SHORT",
+          "instance": "P11-01-LONG-SHORT",
+          "allocation": "p11-01-test-usd",
+          "logical_strategy": "alpaca-paper-lifecycle",
+          "paused": 0
+        }
+      ],
+      "capital_limits": [],
+      "capital_symbol_limits": [
+        {
+          "symbol": "AAPL",
+          "max_exposure": "99900"
+        },
+        {
+          "symbol": "SNDK",
+          "max_exposure": "99900"
+        },
+        {
+          "symbol": "BA",
+          "max_exposure": "99900"
+        },
+        {
+          "symbol": "C",
+          "max_exposure": "99900"
+        },
+        {
+          "symbol": "JPM",
+          "max_exposure": "99900"
+        },
+        {
+          "symbol": "GE",
+          "max_exposure": "99900"
+        },
+        {
+          "symbol": "TQQQ",
+          "max_exposure": "99900"
+        },
+        {
+          "symbol": "QQQ",
+          "max_exposure": "99900"
+        },
+        {
+          "symbol": "F",
+          "max_exposure": "20"
+        }
+      ],
+      "capital_events": [
+        {
+          "event": "p10-12-online-flat-withdraw",
+          "request": "p10-12-online-flat-withdraw",
+          "payload": {
+            "operation": {
+              "kind": "EXACT",
+              "source": "P10-12-V179",
+              "destination": null,
+              "amount": "1"
+            },
+            "result": {
+              "event_id": "p10-12-online-flat-withdraw",
+              "request_id": "p10-12-online-flat-withdraw",
+              "source": "P10-12-V179",
+              "destination": null,
+              "observed_at": "2026-11-28 12:29:30.745535+00:00",
+              "requested": "1",
+              "applied": "1",
+              "released_budget": "1",
+              "remaining": "0",
+              "executable": "1",
+              "status": "COMPLETE",
+              "source_equity": "50",
+              "destination_equity": null
+            }
+          }
+        },
+        {
+          "event": "p10-12-online-flat-add-back",
+          "request": "p10-12-online-flat-add-back",
+          "payload": {
+            "operation": {
+              "kind": "EXACT",
+              "source": null,
+              "destination": "P10-12-V179",
+              "amount": "1"
+            },
+            "result": {
+              "event_id": "p10-12-online-flat-add-back",
+              "request_id": "p10-12-online-flat-add-back",
+              "source": null,
+              "destination": "P10-12-V179",
+              "observed_at": "2026-11-28 12:30:57.425546+00:00",
+              "requested": "1",
+              "applied": "1",
+              "released_budget": "1",
+              "remaining": "0",
+              "executable": "1",
+              "status": "COMPLETE",
+              "source_equity": null,
+              "destination_equity": "49"
+            }
+          }
+        },
+        {
+          "event": "p10-12-online-flat-transfer",
+          "request": "p10-12-online-flat-transfer",
+          "payload": {
+            "operation": {
+              "kind": "EXACT",
+              "source": "P10-12-V179",
+              "destination": "P10-12-V182",
+              "amount": "1"
+            },
+            "result": {
+              "event_id": "p10-12-online-flat-transfer",
+              "request_id": "p10-12-online-flat-transfer",
+              "source": "P10-12-V179",
+              "destination": "P10-12-V182",
+              "observed_at": "2026-11-28 12:31:39.351879+00:00",
+              "requested": "1",
+              "applied": "1",
+              "released_budget": "1",
+              "remaining": "0",
+              "executable": "1",
+              "status": "COMPLETE",
+              "source_equity": "50",
+              "destination_equity": "50"
+            }
+          }
+        },
+        {
+          "event": "p10-12-online-flat-transfer-back",
+          "request": "p10-12-online-flat-transfer-back",
+          "payload": {
+            "operation": {
+              "kind": "EXACT",
+              "source": "P10-12-V182",
+              "destination": "P10-12-V179",
+              "amount": "1"
+            },
+            "result": {
+              "event_id": "p10-12-online-flat-transfer-back",
+              "request_id": "p10-12-online-flat-transfer-back",
+              "source": "P10-12-V182",
+              "destination": "P10-12-V179",
+              "observed_at": "2026-11-28 12:32:10.010426+00:00",
+              "requested": "1",
+              "applied": "1",
+              "released_budget": "1",
+              "remaining": "0",
+              "executable": "1",
+              "status": "COMPLETE",
+              "source_equity": "51",
+              "destination_equity": "49"
+            }
+          }
+        },
+        {
+          "event": "p10-12-reject-unfunded-add",
+          "request": "p10-12-reject-unfunded-add",
+          "payload": {
+            "operation": {
+              "kind": "EXACT",
+              "source": null,
+              "destination": "P10-12-V179",
+              "amount": "1"
+            },
+            "result": {
+              "event_id": "p10-12-reject-unfunded-add",
+              "request_id": "p10-12-reject-unfunded-add",
+              "source": null,
+              "destination": "P10-12-V179",
+              "observed_at": "2026-11-28 12:35:09.633436+00:00",
+              "requested": "1",
+              "applied": "0",
+              "released_budget": "0",
+              "remaining": "1",
+              "executable": "0",
+              "status": "INSUFFICIENT_CAPITAL",
+              "source_equity": null,
+              "destination_equity": "50"
+            }
+          }
+        },
+        {
+          "event": "p10-12-reject-excess-withdraw",
+          "request": "p10-12-reject-excess-withdraw",
+          "payload": {
+            "operation": {
+              "kind": "EXACT",
+              "source": "P10-12-V179",
+              "destination": null,
+              "amount": "51"
+            },
+            "result": {
+              "event_id": "p10-12-reject-excess-withdraw",
+              "request_id": "p10-12-reject-excess-withdraw",
+              "source": "P10-12-V179",
+              "destination": null,
+              "observed_at": "2026-11-28 12:35:55.316672+00:00",
+              "requested": "51",
+              "applied": "0",
+              "released_budget": "0",
+              "remaining": "51",
+              "executable": "50",
+              "status": "INSUFFICIENT_CAPITAL",
+              "source_equity": "50",
+              "destination_equity": null
+            }
+          }
+        },
+        {
+          "event": "p11-01-test-pool-100",
+          "request": "p11-01-test-pool-100",
+          "payload": {
+            "operation": {
+              "kind": "EXACT",
+              "source": "V69_CAUSAL",
+              "destination": null,
+              "amount": "100"
+            },
+            "result": {
+              "event_id": "p11-01-test-pool-100",
+              "request_id": "p11-01-test-pool-100",
+              "source": "V69_CAUSAL",
+              "destination": null,
+              "observed_at": "2026-11-28 20:45:59.036590+00:00",
+              "requested": "100",
+              "applied": "100",
+              "released_budget": "100",
+              "remaining": "0",
+              "executable": "100",
+              "status": "COMPLETE",
+              "source_equity": "99900",
+              "destination_equity": null
+            }
+          }
+        },
+        {
+          "event": "p11-01-return-surplus-80",
+          "request": "p11-01-return-surplus-80",
+          "payload": {
+            "operation": {
+              "kind": "EXACT",
+              "source": null,
+              "destination": "V69_CAUSAL",
+              "amount": "80"
+            },
+            "result": {
+              "event_id": "p11-01-return-surplus-80",
+              "request_id": "p11-01-return-surplus-80",
+              "source": null,
+              "destination": "V69_CAUSAL",
+              "observed_at": "2026-11-28 20:47:26.490113+00:00",
+              "requested": "80",
+              "applied": "80",
+              "released_budget": "80",
+              "remaining": "0",
+              "executable": "80",
+              "status": "COMPLETE",
+              "source_equity": null,
+              "destination_equity": "99800"
+            }
+          }
+        }
+      ],
+      "portfolio_claims": [
+        {
+          "symbol": "AAPL",
+          "strategy": "V69_CAUSAL",
+          "quantity": "0E-9",
+          "initial_quantity": "0",
+          "entry_price": "0"
+        },
+        {
+          "symbol": "QQQ",
+          "strategy": "V69_CAUSAL",
+          "quantity": "0E-9",
+          "initial_quantity": "0",
+          "entry_price": "0"
+        }
+      ],
+      "portfolio_plans": [],
+      "portfolio_orders": [],
+      "portfolio_corporate_actions": [],
+      "portfolio_risk_config": [
+        {
+          "payload": {
+            "limits": {
+              "max_gross_exposure": "100000",
+              "max_symbol_exposure": null,
+              "max_strategy_exposure": null,
+              "max_symbol_concentration": null,
+              "max_margin": "100000",
+              "min_available_cash": null,
+              "max_drawdown": null,
+              "max_daily_loss": null,
+              "max_rolling_loss": null,
+              "max_order_notional": null,
+              "max_account_age_seconds": null,
+              "rolling_loss_hours": 168,
+              "stop_new_risk": false,
+              "paused_strategies": [],
+              "paused_symbols": [],
+              "cancel_open_on_breach": false,
+              "emergency_reduction_reasons": [],
+              "equity_margin": {
+                "P11-01-LONG-SHORT": {
+                  "max_gross_exposure": "40",
+                  "max_initial_margin": "20",
+                  "max_maintenance_margin": "20",
+                  "long_initial_rate": "0.50",
+                  "short_initial_rate": "1.50",
+                  "long_maintenance_rate": "0.30",
+                  "short_maintenance_rate": "0.30",
+                  "allow_short": true,
+                  "max_effective_gross_exposure": null,
+                  "max_long_symbol_weight": null,
+                  "max_buying_power": "40"
+                }
+              }
+            },
+            "multipliers": {}
+          }
+        }
+      ],
+      "portfolio_risk_nav": []
+    },
+    "deployments.sqlite3": {
+      "instance_deployment": [
+        {
+          "instance_id": "V69_CAUSAL",
+          "id": 1,
+          "active": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+          "stable": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+          "previous": null,
+          "checkpoint": {
+            "checkpoint": {}
+          },
+          "watermark": "0"
+        },
+        {
+          "instance_id": "P10-12-V179",
+          "id": 1,
+          "active": "a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d",
+          "stable": "a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d",
+          "previous": null,
+          "checkpoint": {},
+          "watermark": "0"
+        },
+        {
+          "instance_id": "P10-12-V182",
+          "id": 1,
+          "active": "125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1",
+          "stable": "125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1",
+          "previous": null,
+          "checkpoint": {},
+          "watermark": "0"
+        },
+        {
+          "instance_id": "P11-01-LONG-SHORT",
+          "id": 1,
+          "active": "0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782",
+          "stable": "0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782",
+          "previous": null,
+          "checkpoint": {},
+          "watermark": "0"
+        }
+      ],
+      "instance_decisions": [],
+      "instance_dispatches": [],
+      "instance_runtime_bindings": [
+        {
+          "instance_id": "V69_CAUSAL",
+          "package_id": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+          "binding": {
+            "protocol": "FACTORLAB_DECISION_V2",
+            "package_id": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+            "code_commit": "12335ebd56fda7a2d0e709176806d96e3e7b7b67",
+            "spec": {
+              "strategy_id": "V69_CAUSAL",
+              "version": "69.2",
+              "market": "ALPACA_US_EQUITY",
+              "symbols": [
+                "AAPL",
+                "SNDK",
+                "BA",
+                "C",
+                "JPM",
+                "GE",
+                "TQQQ",
+                "QQQ"
+              ],
+              "decision_kind": "quantity_deltas",
+              "data": {
+                "data_types": [
+                  "closed_bar",
+                  "quote"
+                ],
+                "history_limit": 252,
+                "historical_observations": false
+              },
+              "schedule": {
+                "kind": "calendar",
+                "calendar_id": "alpaca",
+                "timezone": "America/New_York",
+                "event": "natural_week_open"
+              },
+              "state": {
+                "version": "v69-native-1",
+                "migration": "preserve",
+                "from_versions": []
+              },
+              "capital": {
+                "currency": "USD",
+                "requested": "0"
+              },
+              "execution": {
+                "order_types": [
+                  "LIMIT"
+                ],
+                "time_in_force": [
+                  "DAY"
+                ],
+                "shorting": false,
+                "fractional_quantities": true,
+                "reduce_only": false
+              },
+              "protocol": "FACTORLAB_DECISION_V2"
+            },
+            "configuration": {},
+            "code_sha256": "f6b3a01947b6c18f3e353f4433e842b832dfbdfb02bfd8a119de4dc5260e8934",
+            "entrypoint": "strategy:Strategy",
+            "runtime_sha256": "762369d8098312e886d799c8cde3e235a998abf319617a049cbb21c555781600",
+            "evidence_sha256": "e5713c943927160bf1e656676d21fd06660a123213584bf3278cc27e79683268"
+          }
+        },
+        {
+          "instance_id": "P10-12-V179",
+          "package_id": "a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d",
+          "binding": {
+            "protocol": "FACTORLAB_DECISION_V2",
+            "package_id": "a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d",
+            "code_commit": "2e02729157b1e6a9c277506533d1af1fc1a6a1a0",
+            "spec": {
+              "strategy_id": "V179_TREND_BLEND",
+              "version": "179.1",
+              "market": "ALPACA_US_EQUITY",
+              "symbols": [
+                "AAPL",
+                "SNDK",
+                "BA",
+                "C",
+                "JPM",
+                "GE",
+                "TQQQ",
+                "QQQ"
+              ],
+              "decision_kind": "quantity_deltas",
+              "data": {
+                "data_types": [
+                  "closed_bar",
+                  "quote"
+                ],
+                "history_limit": 252,
+                "historical_observations": false,
+                "adjustment_basis": "yahoo_ratio",
+                "benchmark_series": "^SP500TR",
+                "allow_partial_symbol_history": [
+                  "SNDK"
+                ]
+              },
+              "schedule": {
+                "kind": "calendar",
+                "calendar_id": "alpaca",
+                "timezone": "America/New_York",
+                "event": "natural_week_open"
+              },
+              "state": {
+                "version": "v179-native-1",
+                "migration": "preserve",
+                "from_versions": []
+              },
+              "capital": {
+                "currency": "USD",
+                "requested": "50"
+              },
+              "execution": {
+                "order_types": [
+                  "LIMIT"
+                ],
+                "time_in_force": [
+                  "DAY"
+                ],
+                "shorting": false,
+                "fractional_quantities": true,
+                "reduce_only": false,
+                "economic_multipliers": {
+                  "TQQQ": "3"
+                }
+              },
+              "protocol": "FACTORLAB_DECISION_V2"
+            },
+            "configuration": {
+              "capital": "50",
+              "feed": null,
+              "history_limit": 252,
+              "omit_sndk": false,
+              "strict_model_month": true
+            },
+            "code_sha256": "9e353514b4f66e5f54d361ad1c95608de8f7700976bcbb5e2323e14bd95eeeb1",
+            "entrypoint": "strategy:Strategy",
+            "runtime_sha256": "2f6bbe99e06ef297ecc1fcc134d8e11a4df25f31ee29fc9e9afba903c907f335",
+            "evidence_sha256": "6685850e8c506b54bcecebbb3e7f15096e0624d54b81574a8ffb8c49be4b47ef"
+          }
+        },
+        {
+          "instance_id": "P10-12-V182",
+          "package_id": "125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1",
+          "binding": {
+            "protocol": "FACTORLAB_DECISION_V2",
+            "package_id": "125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1",
+            "code_commit": "2e02729157b1e6a9c277506533d1af1fc1a6a1a0",
+            "spec": {
+              "strategy_id": "V182_RECOVERY_BLEND",
+              "version": "182.1",
+              "market": "ALPACA_US_EQUITY",
+              "symbols": [
+                "AAPL",
+                "SNDK",
+                "BA",
+                "C",
+                "JPM",
+                "GE",
+                "TQQQ",
+                "QQQ"
+              ],
+              "decision_kind": "quantity_deltas",
+              "data": {
+                "data_types": [
+                  "closed_bar",
+                  "quote"
+                ],
+                "history_limit": 252,
+                "historical_observations": false,
+                "adjustment_basis": "yahoo_ratio",
+                "benchmark_series": "^SP500TR",
+                "allow_partial_symbol_history": [
+                  "SNDK"
+                ]
+              },
+              "schedule": {
+                "kind": "calendar",
+                "calendar_id": "alpaca",
+                "timezone": "America/New_York",
+                "event": "natural_week_open"
+              },
+              "state": {
+                "version": "v182-native-1",
+                "migration": "preserve",
+                "from_versions": []
+              },
+              "capital": {
+                "currency": "USD",
+                "requested": "50"
+              },
+              "execution": {
+                "order_types": [
+                  "LIMIT"
+                ],
+                "time_in_force": [
+                  "DAY"
+                ],
+                "shorting": false,
+                "fractional_quantities": true,
+                "reduce_only": false,
+                "economic_multipliers": {
+                  "TQQQ": "3"
+                }
+              },
+              "protocol": "FACTORLAB_DECISION_V2"
+            },
+            "configuration": {
+              "capital": "50",
+              "feed": null,
+              "history_limit": 252,
+              "omit_sndk": false,
+              "strict_model_month": true
+            },
+            "code_sha256": "f36467bd9e6285fff8857c4547fb087c636042aa9f4654e6131935fdb1f95521",
+            "entrypoint": "strategy:Strategy",
+            "runtime_sha256": "2f6bbe99e06ef297ecc1fcc134d8e11a4df25f31ee29fc9e9afba903c907f335",
+            "evidence_sha256": "6685850e8c506b54bcecebbb3e7f15096e0624d54b81574a8ffb8c49be4b47ef"
+          }
+        },
+        {
+          "instance_id": "P11-01-LONG-SHORT",
+          "package_id": "0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782",
+          "binding": {
+            "protocol": "FACTORLAB_DECISION_V2",
+            "package_id": "0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782",
+            "code_commit": "17f0c3f41966943bb3a415d1e9a486e10066dfea",
+            "spec": {
+              "strategy_id": "alpaca-paper-lifecycle",
+              "version": "1",
+              "market": "ALPACA_US_EQUITY",
+              "symbols": [
+                "F"
+              ],
+              "decision_kind": "target_weights",
+              "data": {
+                "data_types": [
+                  "closed_bar"
+                ],
+                "history_limit": 1,
+                "historical_observations": false
+              },
+              "schedule": {
+                "kind": "interval",
+                "interval_seconds": 60
+              },
+              "state": {
+                "version": "1",
+                "migration": "preserve",
+                "from_versions": []
+              },
+              "capital": {
+                "currency": "USD",
+                "requested": "20"
+              },
+              "execution": {
+                "order_types": [
+                  "LIMIT"
+                ],
+                "time_in_force": [
+                  "DAY"
+                ],
+                "shorting": true,
+                "fractional_quantities": false,
+                "reduce_only": false,
+                "economic_multipliers": {}
+              },
+              "protocol": "FACTORLAB_DECISION_V2"
+            },
+            "configuration": {
+              "capital": "20",
+              "symbol": "F"
+            },
+            "code_sha256": "7267a5137bbe9d5726c04c533c39ba7f7d4ccd9bd88cb66bc17dbcb189483b4f",
+            "entrypoint": "strategy:PaperLifecycle",
+            "runtime_sha256": "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916",
+            "evidence_sha256": "bcaaa1e5e146c7cf3463c24196300ec4f22adbdf78a39aebf311b84767e69c21"
+          }
+        }
+      ],
+      "instance_runtime_admissions": [
+        {
+          "instance_id": "V69_CAUSAL",
+          "package_id": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+          "runtime_sha256": "16f97f24013fb6664cbccf8fd022808ada81f1a219364cf48b99b6c83885e83b",
+          "previous_runtime_sha256": "762369d8098312e886d799c8cde3e235a998abf319617a049cbb21c555781600",
+          "admitted_at": 1795806555.0011933
+        },
+        {
+          "instance_id": "V69_CAUSAL",
+          "package_id": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+          "runtime_sha256": "48b8ce8d36665c9dca39f3336ff26a9b09c7aef307faba1658afad9bb60a441e",
+          "previous_runtime_sha256": "16f97f24013fb6664cbccf8fd022808ada81f1a219364cf48b99b6c83885e83b",
+          "admitted_at": 1795863612.8693478
+        },
+        {
+          "instance_id": "V69_CAUSAL",
+          "package_id": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+          "runtime_sha256": "6ef90c4a5bdce7d846a9c65b49540cfd408506a69737e26e791055c882866cc1",
+          "previous_runtime_sha256": "48b8ce8d36665c9dca39f3336ff26a9b09c7aef307faba1658afad9bb60a441e",
+          "admitted_at": 1795867102.311955
+        },
+        {
+          "instance_id": "V69_CAUSAL",
+          "package_id": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+          "runtime_sha256": "2f6bbe99e06ef297ecc1fcc134d8e11a4df25f31ee29fc9e9afba903c907f335",
+          "previous_runtime_sha256": "6ef90c4a5bdce7d846a9c65b49540cfd408506a69737e26e791055c882866cc1",
+          "admitted_at": 1795868385.8933513
+        },
+        {
+          "instance_id": "P10-12-V179",
+          "package_id": "a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d",
+          "runtime_sha256": "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916",
+          "previous_runtime_sha256": "2f6bbe99e06ef297ecc1fcc134d8e11a4df25f31ee29fc9e9afba903c907f335",
+          "admitted_at": 1795902113.1036131
+        },
+        {
+          "instance_id": "P10-12-V182",
+          "package_id": "125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1",
+          "runtime_sha256": "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916",
+          "previous_runtime_sha256": "2f6bbe99e06ef297ecc1fcc134d8e11a4df25f31ee29fc9e9afba903c907f335",
+          "admitted_at": 1795902113.1219573
+        },
+        {
+          "instance_id": "V69_CAUSAL",
+          "package_id": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+          "runtime_sha256": "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916",
+          "previous_runtime_sha256": "2f6bbe99e06ef297ecc1fcc134d8e11a4df25f31ee29fc9e9afba903c907f335",
+          "admitted_at": 1795902113.146079
+        },
+        {
+          "instance_id": "P10-12-V179",
+          "package_id": "a61f6938cdb1225302e072424e23ce271b0d54aa7ba70a32442f4d046da86a6d",
+          "runtime_sha256": "0fe15405f87133df561a7740e93295d23f108fa7f707e2cc12b6be12f35da2c2",
+          "previous_runtime_sha256": "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916",
+          "admitted_at": 1795945217.7854826
+        },
+        {
+          "instance_id": "P10-12-V182",
+          "package_id": "125dcb6414ad6b2e5e9d3e6eb0dfb3af17b3e1655b01b6ba0a9f464e6371d2c1",
+          "runtime_sha256": "0fe15405f87133df561a7740e93295d23f108fa7f707e2cc12b6be12f35da2c2",
+          "previous_runtime_sha256": "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916",
+          "admitted_at": 1795945217.8144858
+        },
+        {
+          "instance_id": "P11-01-LONG-SHORT",
+          "package_id": "0876e9c2cc3eb6bf5d54f656c6e4cd8b26102a828ad29340fc7fc1e0e54ef782",
+          "runtime_sha256": "0fe15405f87133df561a7740e93295d23f108fa7f707e2cc12b6be12f35da2c2",
+          "previous_runtime_sha256": "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916",
+          "admitted_at": 1795945217.822224
+        },
+        {
+          "instance_id": "V69_CAUSAL",
+          "package_id": "d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5",
+          "runtime_sha256": "0fe15405f87133df561a7740e93295d23f108fa7f707e2cc12b6be12f35da2c2",
+          "previous_runtime_sha256": "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916",
+          "admitted_at": 1795945217.8306174
+        }
+      ]
+    }
+  },
+  "capital": [
+    {
+      "strategy": "P10-12-V179",
+      "initial_capital": "50",
+      "allocated_capital": "50",
+      "capital_in": "2",
+      "capital_out": "2",
+      "cash": "50",
+      "buy_reserved": "0",
+      "cash_after_buy_reservations": "50",
+      "holdings": {},
+      "execution_fees": "0",
+      "orders": []
+    },
+    {
+      "strategy": "P10-12-V182",
+      "initial_capital": "50",
+      "allocated_capital": "50",
+      "capital_in": "1",
+      "capital_out": "1",
+      "cash": "50",
+      "buy_reserved": "0",
+      "cash_after_buy_reservations": "50",
+      "holdings": {},
+      "execution_fees": "0",
+      "orders": []
+    },
+    {
+      "strategy": "P11-01-LONG-SHORT",
+      "initial_capital": "20",
+      "allocated_capital": "20",
+      "capital_in": "0",
+      "capital_out": "0",
+      "cash": "20",
+      "buy_reserved": "0",
+      "cash_after_buy_reservations": "20",
+      "holdings": {},
+      "execution_fees": "0",
+      "orders": []
+    },
+    {
+      "strategy": "V69_CAUSAL",
+      "initial_capital": "99900",
+      "allocated_capital": "99880",
+      "capital_in": "80",
+      "capital_out": "100",
+      "cash": "99880",
+      "buy_reserved": "0",
+      "cash_after_buy_reservations": "99880",
+      "holdings": {
+        "AAPL": "0E-9",
+        "QQQ": "0E-9"
+      },
+      "execution_fees": "0",
+      "orders": []
+    }
+  ],
+  "capture_completed_at": "2026-11-29T10:59:06.943441+00:00",
+  "snapshot_scope": "one read transaction per journal; health and journals have separate observation times",
+  "journal_counts": {
+    "portfolio.sqlite3": {
+      "capital_accounts": 1,
+      "portfolio_allocations": 4,
+      "capital_balances": 3,
+      "capital_origins": 4,
+      "capital_instances": 4,
+      "capital_limits": 0,
+      "capital_symbol_limits": 9,
+      "capital_events": 8,
+      "portfolio_claims": 2,
+      "portfolio_plans": 6,
+      "portfolio_orders": 12,
+      "portfolio_confirmations": 13,
+      "portfolio_corporate_actions": 0,
+      "portfolio_risk_config": 1,
+      "portfolio_risk_nav": 0
+    },
+    "deployments.sqlite3": {
+      "instance_deployment": 4,
+      "instance_decisions": 0,
+      "instance_dispatches": 0,
+      "instance_runtime_bindings": 4,
+      "instance_runtime_admissions": 11
+    }
+  },
+  "historical_filter": "12 orders and 6 plans belonging to prior ALP-E03 TEST are excluded from current-strategy evidence; 13 account confirmations are not claimed as current fills"
+}
