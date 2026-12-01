@@ -1,91 +1,90 @@
 # CI-02 — Runtime impact selection
 
-Baseline: `f67751d25dc48d6760b3d1c290a8be2924219d91`.
-
-## Replay baseline
-
-The original analyzer was replayed against the original merge-parent pairs, rather than synthetic changes or today's checkout. Counts below are risk reasons, not executed tests.
-
-| PR | Merge | Current | Locking | Package | Review | Analysis seconds |
-|---|---|---:|---:|---:|---:|---:|
-| #315 | a08b5b1a | 8035 | 7999 | 872 | 872 | 43.791 |
-| #322 | f67751d2 | 4230 | 4212 | 414 | 414 | 40.460 |
-| #282 | 9038a24e | 437 | 435 | 63 | 63 | 41.518 |
-| #319 | 07bd0a1b | 35 | 35 | 3 | 3 | 40.736 |
-| #314 | c16500c9 | 9010 | 8974 | 896 | 896 | 40.619 |
-| #308 | 0440b9d7 | 10915 | 10871 | 1014 | 1014 | 39.580 |
-| #296 | 1a4619df | 153741 | 152916 | 21648 | 21648 | 43.720 |
-| #303 | d725a402 | 6555 | 6525 | 728 | 728 | 37.953 |
-
-The #315 replay reproduces the reported 8035/7999/872/872 amplification exactly.
+Baseline analyzer: `f67751d25dc48d6760b3d1c290a8be2924219d91`.
+First-round analyzer: `ec3b4236`. Second-round analyzer: `1874a178`.
 
 ## Runtime dependency selection
 
-Runtime read/execute sinks now replace arbitrary string/basename/substring references. Before/after graphs are unioned before traversal. Ordinary documentation, log text and write-only report destinations do not create input edges. Git blob reads, syntax and path-dependent facts are reused within a trusted analyzer process. Targeted selection can represent test nodes and environment-specific capability targets.
+Read/execute sinks replace arbitrary string, basename and substring references. Before/after dependency graphs are unioned, preserving deleted and renamed dependencies. Git blobs, syntax and path-dependent facts are reused within a trusted analyzer process. Ordinary documentation, serialized records without consumers, and write-only report destinations do not independently request software regression.
 
-Trusted targeted executor regression: 48 tests passed, including actual parametrized-node execution, environment binding, and rejection of full rows misrouted to the targeted executor.
+Unknown executable-source loaders no longer receive an unconditional edge from every repository Python file. Actual imported calls, source paths, literal source, parameter/default bindings, and module arguments still create dependencies. A loader's physical directory is not a user-plugin boundary. Coverage falls back through direct targets, module contracts and actual imported package contracts before unclassified executable changes require full regression.
 
-Direct selector regression: 61 tests passed after indexed sink routing, named compiled-source handling, bounded import-name adapter propagation, and mandatory POSIX execution for full plans, including reader defaults, callable reexports, `joinpath`, keyword input paths, cross-directory dynamic module arguments, and same-file test callers. The preceding combined run passed 111 tests and exposed two dynamic-loader fixtures that imported but never called their loader; those fixtures now exercise actual calls and pass.
+The targeted runner binds the trusted Git candidate, environment and V3 execution evidence, verifies actual test phases, and applies the shared `tools/ci/platform_contract.py` applicability contract. Full Windows x64 rows on Python 3.13/3.14 mean complete non-historical execution even when their target list is empty; the targeted executor rejects those rows. Linux/ARM capability rows remain targeted. Full plans retain Linux execution of the POSIX mailbox nodes when their feature exists in either tree; deletion cannot waive them.
 
-Full regression rows retain Windows x64 on Python 3.13 and 3.14. Empty targets on a full row mean the complete non-historical inventory, not zero execution. The targeted executor rejects a full row so a dispatch error cannot turn that requirement into an empty successful run. Linux/ARM capability rows are targeted acceptance environments, not additional full-regression requirements. Full plans require Ubuntu 3.13 x64 execution of the two POSIX mailbox nodes whenever their file exists in the trusted base or candidate, independently of changed-path consumers. Deleting an existing file cannot remove that requirement; if neither tree has introduced the feature, no such row is required. Lock acceptance uses Python 3.13 to match its existing execution environment.
+The graph reaches the original Grid capacity tests from all ten trading/strategy/funding/native entrypoints. Their three 2004-point profiles (`C`, `ATR`, `B`) remain intact.
 
-The dependency graph reaches `tests/research/test_grid_batch_dynamic.py` from all ten capacity entrypoints: trading storage/control/paper, Grid strategy/execution, funding adaptation, and grid simulation paper/native/inputs/kernel. Selecting that file preserves all three original 2004-point capacity profiles (`C`, `ATR`, `B`); no duplicate manual dependency edges are needed.
+## Executable-source and configuration audit
 
-Workflow consumer integration: PR #326, commit `85cd2314`. Cross-module validation passed: 22 workflow-plan tests and direct environment-target checks cover Windows full rows alongside Linux x64 node targets and ARM parameterized-node targets. Full rows are rejected by the targeted executor. These are dispatch contracts, not hosted execution or additional business-test results.
+The reviewed executable sources have different contracts:
 
-An intermediate same-Python replay exposed a cold-analysis regression: the first four cases took 100–131 seconds versus 29–36 seconds for the original analyzer. That run was stopped rather than treated as final evidence. Redundant eager helper-body traversal has been removed in favor of the existing symbolic call-routing machinery. Profiling then identified approximately 4.88 million recursive routing calls; routing now follows only functions that can reach parameterized read/execute sinks, with per-owner call/read indexes. Named literal source passed through `compile` is parsed statically rather than treated as unrestricted execution.
+- **User/release code:** `strategies/custom.py` reads the configured strategy file; `signal_runtime.py` loads the selected private signal package; Binance `strategy_worker.py` loads a verified release-manifest entrypoint. These sources may be outside the loader directory.
+- **Named verified files:** preservation/research security scripts load pinned checker bytes; fixture-equivalence tests load specified test source; migration evidence tests load frozen verifiers; Alpaca/Binance preparation tests load named tools and generated releases; current execution and lock probes load named sibling/control files.
+- **Historical code:** research boundary, preflight and benchmark tools load specific Git revision/path pairs or retained external snapshots. Unresolved historical bytes do not imply execution of every current repository module.
+- **Generated/AST code:** migration tests extract functions from the imported runtime probe; model equivalence uses literal callers; signal/Colab tests generate source; the stochastic baseline extracts an inspected function; security tests execute selected workflow scalars. Imported constants and AST transformations retain their source-module provenance.
+- **Package-wide loading:** `tools/migration/installed_smoke.py` intentionally imports the installed `factorlab` distribution. Its provider scope is `src/factorlab/`, not all tools and tests.
 
-The revised Alpaca replay measured 20.124 seconds cold and 5.179 seconds with process-local cache reuse, with identical plans. A dependency-chain trace identifies remaining conservative research selection through unresolved executable-source loaders, rather than basename/string matching. Unresolved loader inputs are not bounded by the loader's physical directory. Import-name adapters retain their declared mapping and parameter fallback instead of becoming wholly unknown loaders.
+Transition constants and literal pytest parameter rows bind actual file-read sinks. Runtime qualification consumes `source_pairs`, package identities and closure restrictions; those operational integrity reads remain dependencies. Historical Binance transition records without proven runtime consumers no longer force an unrelated Alpaca/ML/Grid full regression merely because they are JSON.
 
-## Same-interpreter replay
+Research specifications are distinguished from runtime configuration. `p16_liquidity_carry.freeze(protocol_path)` consumes its supplied protocol and `original_config`; textual links are not executable edges. Temporary-protocol behavioral tests do not prove that a tracked specification is consumed.
 
-Exact merge/base/head identities and reason counts are in `replay.json`. Reproduce with Python 3.13:
+The three audited strategy report writers (`dual_ma_cli`, `exploratory_real`, `real_comparison`) emit package source-hash inventories as output metadata. Only their reviewed `source_sha256` comprehensions and `dual_ma_cli.code_hashes` assignment are excluded from operational input edges. Source reads used in actual hash comparisons remain dependencies.
+
+The standalone `tools/p11_02_input_evidence.py` has no directory-domain contract. Its fallback now follows actual imported Alpaca market-data and frozen-strategy contracts, rather than requiring full regression for an unclassified top-level tool. Its historical case still selects all eligible test files through the resulting consumer graph; removing the full flag does not establish minimum test coverage.
+
+## Eight original merge-parent replays
+
+`replay.json` records the exact merge/base/head identities and three analyzer versions. Original and first-round results were reused from the committed first-round evidence after checking baseline revision, merge parents, Python version string, file-counting model and shard model. They were **not rerun** during recovery and their timings are historical observations, not newly paired measurements.
+
+| PR | Merge | Files: original → round one → round two | Modeled jobs: original → round one → round two | Cold seconds: original / round one / round two | Round-two reused seconds |
+|---|---|---|---|---|---|
+| #315 | a08b5b1a | 626 → 626 → 238 | 15 → 13 → 4 | 39.049 / 20.665 / 22.673 | not retained |
+| #322 | f67751d2 | 635 → 351 → 340 | 15 → 6 → 4 | 40.368 / 16.657 / 15.182 | not retained |
+| #282 | 9038a24e | 633 → 221 → 633 | 15 → 6 → 6 | 41.160 / 21.113 / 17.967 | not retained |
+| #319 | 07bd0a1b | 632 → 632 → 632 | 15 → 15 → 15 | 34.847 / 13.686 / 16.828 | not retained |
+| #314 | c16500c9 | 627 → 627 → 367 | 15 → 13 → 4 | 31.749 / 24.841 / 28.371¹ | 3.968 |
+| #308 | 0440b9d7 | 619 → 352 → 333 | 15 → 6 → 4 | 34.639 / 21.338 / 22.071 | 4.700 |
+| #296 | 1a4619df | 600 → 600 → 600 | 15 → 15 → 13 | 38.914 / 19.803 / 17.900 | 3.513 |
+| #303 | d725a402 | 607 → 607 → 607 | 15 → 6 → 6 | 34.070 / 21.087 / 12.568 | 2.550 |
+
+¹ #314 cold analysis was run under `cProfile`; profiler overhead makes it unsuitable for a speedup comparison. All round-two timings used one replay worker on a shared host, not an isolated performance environment. The cold-analysis target of 10 seconds was not reached.
+
+File counts are tracked `test_*.py` files minus whole-file historical collection blockers, not actual collected parametrized cases. Job counts use the original workflow's explicit three-shard model: four fixed jobs, full current shards/coverage, locking, package and review. They are not integrated hosted job totals. File/node distinctions are represented separately in the JSON; actual collected-node counts are `null`, not inferred from file inventories. The resumed four cases have zero explicit node selectors; that does not mean zero tests.
+
+The first four completed round-two cases were recovered from the legacy runner's stdout without rerunning them. Their millisecond-rounded cold times, file/job counts and identities are preserved. Detailed target lists and warm durations were not written by that runner and cannot be recovered from the output. The legacy runner prints a completed case only after cold/warm plan equality succeeds. The remaining four cases retain complete plans, reasons, stage timings and equality evidence in the checkpoint.
+
+Workflow-control changes retain full regression for #319. `MANIFEST.in` retains full regression and packaging/review coverage for #296. The migration/research JSON blanket full reasons are removed for #315/#314. #282 and #303 still reach all eligible files despite not requiring full current execution; their broad actual/static consumer closure remains visible rather than being relabeled as a precision success.
+
+## Replay bottleneck and recovery
+
+The interrupted replay was CPU-bound rather than blocked in Git: at the diagnostic snapshot it had approximately 316 CPU seconds over 335 elapsed seconds, with no child process. It repeatedly ran the unchanged original and first-round analyzers and persisted nothing until all eight cases finished. Four completed cases were captured before stopping it.
+
+The revised replay:
+
+- reuses the committed original/round-one summaries with identity and counting-model checks;
+- emits inventory, cold/warm, graph, and Git subprocess stage timings;
+- atomically saves every completed case and resumes only missing cases;
+- supports one or two independent worker processes, defaulting to one;
+- requires a single worker for a profile and labels concurrent runs as accuracy evidence, not serial performance measurements.
+
+Only one worker was used because another validation workload held the exclusive performance window. No parallel business tests or remote CI were started.
+
+The single #314 profile recorded 68.37 million calls in 28.358 seconds: dependency graphs 26.935 seconds, SourceFacts construction 11.303 seconds, AST parsing 6.277 seconds, symbolic routing 3.501 seconds, and wildcard matching 1.985 seconds (nested times overlap). All six Git subprocess calls, including blob batches, totaled 1.000 seconds. The resumed stage counter initially covered only `check_output` calls (0.442 seconds for #314); the final runner also instruments batch `subprocess.run` reads. Python graph work dominates. No isolated low-cost change accounts for the gap to 10 seconds; further analyzer optimization is deferred rather than blocking delivery.
+
+Reproduce or resume using the same output path:
 
 ```sh
-python tools/ci/replay_pr_impact.py --repository . --baseline-revision f67751d25dc48d6760b3d1c290a8be2924219d91 --output replay.json
+python tools/ci/replay_pr_impact.py --repository . \
+  --baseline-revision f67751d25dc48d6760b3d1c290a8be2924219d91 \
+  --historical-evidence docs/validation/ci-02/replay.json \
+  --output replay-checkpoint.json --workers 1
 ```
 
-| PR | Main-workflow modeled jobs | Selected files | Cold seconds, before → after | Reused seconds |
-|---|---|---|---|---:|
-| #315 | 15 → 13 | 626 → 626 | 39.049 → 20.665 | 4.940 |
-| #322 | 15 → 6 | 635 → 351 | 40.368 → 16.657 | 2.937 |
-| #282 | 15 → 6 | 633 → 221 | 41.160 → 21.113 | 3.476 |
-| #319 | 15 → 15 | 632 → 632 | 34.847 → 13.686 | 4.202 |
-| #314 | 15 → 13 | 627 → 627 | 31.749 → 24.841 | 4.780 |
-| #308 | 15 → 6 | 619 → 352 | 34.639 → 21.338 | 6.940 |
-| #296 | 15 → 15 | 600 → 600 | 38.914 → 19.803 | 4.899 |
-| #303 | 15 → 6 | 607 → 607 | 34.070 → 21.087 | 6.238 |
+An existing checkpoint skips completed merge-parent identities. Use a new output path for a fresh current-analyzer measurement. Historical timings remain labeled as reused measurements.
 
-The replay snapshot precedes the mandatory Linux POSIX-row addition; its cold/warm timings measure dependency analysis, not that subsequent dispatch rule. Jobs model the baseline main workflow with three shards per Python, not hosted execution or specialized-workflow totals. Files are tracked test files minus whole-file historical blockers, not collected cases. Whole-file historical blockers are excluded from both baseline and targeted file counts; selection of such a file does not count as execution. Reused plans equal cold plans.
+## Validation and integration
 
-Four historical PRs no longer require full current execution. P16-01 retains full regression because two migration transition JSON files have no proven test consumer; the research configuration PR retains it for two configuration inputs. Workflow control changes and MANIFEST changes retain their required full coverage. Unresolved executable-source loaders still conservatively connect providers across domains: the replay demonstrates reduced amplification, not minimum possible selection for those cases.
+The final selector suite passed 72 tests in 34.82 seconds. Earlier combined selector/targeted execution validation passed 121 tests; trusted risk/gate validation passed 11 tests. Five replay-specific tests passed in 8.61 seconds, exercising interruption persistence, completed-case skipping, historical parent mismatch rejection, reuse of first-round rather than previous-current results, and timing of direct Git batches as well as `check_output` calls. Business regressions were not repeated for the replay-only changes.
 
-The shared platform applicability mapping comes from PR #327, commit `131a2cc0`; the selector imports its stdlib-only contract rather than maintaining duplicate POSIX node constants.
+Local pytest used the existing test environment; replay and profiling used dedicated CPython 3.13.9 Windows x64. Historical Python version strings match. Host contention is not controlled across historical and current runs.
 
-Platform-evidence integration retains node-aware applicability and V3 execution evidence from the shared platform contract. The first-round combined targeted-runner and workflow-gate regression passed all 68 tests, including actual subprocess execution and exact platform exclusions.
-
-## Executable-source and input audit
-
-The second round distinguishes executable provenance from an unresolved loader's existence. An unresolved loader no longer creates an edge from every tracked Python file. Actual imported-call arguments, parameter/default bindings, literal source, and file-source paths still create edges; unknown arguments at an actual call retain their open scope. Loader-directory location is not a plugin boundary.
-
-The audited sources fall into these contracts:
-
-- User/release code: `strategies/custom.py` reads the configured strategy file; `signal_runtime.py` loads the selected private signal package; Binance `strategy_worker.py` loads the verified release manifest entrypoint. These inputs can be outside the loader directory.
-- Current verified files: preservation/research security scripts load pinned checker bytes; fixture-equivalence checks load the specified test source; migration evidence tests load their frozen verifier; Alpaca/Binance preparation tests load their tools and generated release; current execution and lock probes load named sibling/control files.
-- Historical sources: research boundary, preflight and benchmark tools load specified Git revision/path pairs or retained external snapshots. Their unresolved historical bytes do not imply that every current repository module is executed.
-- Generated/AST sources: migration admission tests extract functions from the imported runtime probe; model equivalence uses literal frozen callers; signal/Colab tests use generated test sources; stochastic baseline extracts an inspected function; security tests execute selected workflow scalars. Imported constants and AST transformations retain their source module provenance.
-- Package-wide loading: `tools/migration/installed_smoke.py` deliberately imports the installed `factorlab` distribution. Its explicit provider scope includes `src/factorlab/`, not repository tools or tests.
-
-Transition-file constants and literal pytest parameter rows now bind real read sinks. In particular, recovery tests reading imported transition paths select those exact input files, rather than relying on a filename association. Runtime migration qualification consumes `source_pairs`, package identity and closure restrictions; these operational identity checks remain inputs. A serialized file without an executable/configuration consumer no longer independently forces current, locking, packaging or manual-review acceptance.
-
-Research specifications are not interchangeable with runtime configuration. `p16_liquidity_carry.freeze(protocol_path)` reads its supplied protocol and `original_config`; textual links in specifications do not constitute executable edges. Temporary-protocol behavioral tests do not by themselves prove that a tracked protocol is consumed.
-
-Local second-round validation: 121 selector/targeted-executor tests passed in 121.95 seconds before the final four provenance regressions; the expanded selector suite passed all 67 tests in 34.15 seconds. The dedicated Python 3.13 runtime has no pytest installation, so these local pytest runs used the existing test environment; historical analyzer timings use the dedicated Python 3.13 interpreter.
-
-The three audited strategy report writers (`dual_ma_cli`, `exploratory_real`, `real_comparison`) emit package source-hash inventories as report metadata. Their specific `source_sha256` comprehensions and `dual_ma_cli.code_hashes` assignment no longer imply execution of every enumerated business module. Actual source reads in operational hash comparisons remain dependency sinks. This adapter is restricted to the audited report expressions, not all hashing or enumeration.
-
-A standalone tool without a directory-domain contract falls back to the tests of its actual imported package contracts before full regression. This resolves the #282 `tools/p11_02_input_evidence.py` unclassified-code fallback; the evidence collector imports Alpaca market-data and frozen-strategy contracts rather than an unbounded cross-domain runtime.
-
-TODO: Fast/Targeted execution de-duplication requires successful same-candidate, Python/OS/architecture, dependency and thread-condition evidence. Workflow integration has not enabled subtraction while the collection/condition receipts are incomplete. Windows Fast cannot discharge Linux-only node requirements.
-
-TODO: Replace the baseline workflow job model with the integrated dispatch model once its execution-receipt contract is available. Historical file counts and explicit node target counts are not actual parametrized pytest collection counts.
+Workflow integration consumes the unchanged selection interface and shared platform mapping. TODO: Enable Fast/Targeted subtraction only after successful same-candidate, Python/OS/architecture, dependency and thread-condition receipts establish equivalent actual execution. Static inventory overlap is insufficient; Windows Fast cannot discharge Linux-only nodes. TODO: Replace the baseline modeled job count with integrated dispatch counts when that execution-receipt contract is available.
