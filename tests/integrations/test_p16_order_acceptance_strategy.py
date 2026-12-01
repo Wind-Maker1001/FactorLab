@@ -4,6 +4,7 @@ from pathlib import Path
 from decimal import Decimal as D
 
 from factorlab.trading import OrderType, Side
+from factorlab.trading.contracts import OrderStatus
 
 
 loader = importlib.util.spec_from_file_location('p16_acceptance', Path(__file__).parents[2]/'tools/p16_order_acceptance_strategy.py')
@@ -39,7 +40,7 @@ def test_market_open_close_then_real_limit_cancel_state_machine():
     waiting = s.decide(event(closing.state, 'FILLED', '.04'), closing.state)
     resting = s.decide(event(), waiting.state)
     assert resting.orders[0].order_type is OrderType.LIMIT
-    cancellation = s.decide(event(resting.state, 'NEW'), resting.state)
+    cancellation = s.decide(event(resting.state, OrderStatus.SUBMITTED), resting.state)
     assert cancellation.cancellations == ({'symbol': 'NVDAUSDT', 'client_order_id': 'exchange-client'},)
     assert not s.decide(event(), cancellation.state).cancellations
     done = s.decide(event(cancellation.state, 'CANCELED'), cancellation.state)

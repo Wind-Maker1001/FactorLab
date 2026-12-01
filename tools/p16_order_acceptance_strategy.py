@@ -51,7 +51,7 @@ class Acceptance:
             elif phase in {'OPEN', 'CLOSE'} and status in {'REJECTED', 'CANCELED', 'EXPIRED'}:
                 # A failed acceptance turn must be handled by the operator, not silently retried.
                 state.update(phase='STOPPED', failure=status)
-            elif phase == 'LIMIT' and status in {'NEW', 'PARTIALLY_FILLED'}:
+            elif phase == 'LIMIT' and status in {'SUBMITTED', 'PARTIALLY_FILLED'}:
                 state.update(phase='CANCEL', filled=str(filled))
                 return DecisionV2('orders', cancellations=({'symbol': self.symbol,
                     'client_order_id': report['client_order_id']},), state=state)
