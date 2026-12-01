@@ -5,7 +5,6 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-import resource
 import sqlite3
 from time import monotonic, process_time
 import urllib.parse
@@ -64,6 +63,7 @@ class CaptureReader:
 
 
 def measure(output, symbols):
+    import resource
     symbols = [symbol_name(symbol) for symbol in symbols]
     if len(symbols) != 30 or len(set(symbols)) != 30:
         raise ValueError('exactly 30 distinct symbols required')
