@@ -730,6 +730,45 @@ def calibrated_worker(network_grid, monkeypatch):
     return run, state, fake, requests
 
 
+@pytest.mark.parametrize('recovery_fails', [False, True])
+def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recovery_fails):
+    from factorlab.integrations.binance_futures_trading.demo_grid_supervisor import GridSupervisorRuntime
+    from factorlab.integrations.binance_futures_trading.demo_portfolio_consumer import DemoPortfolioConsumer
+
+    calls = []
+    account = dict(reconciled=False, unknown=[])
+
+    def recover():
+        calls.append('recover')
+        if recovery_fails:
+            raise FeedPaused('RATE_LIMIT')
+        account['reconciled'] = True
+
+    def advance():
+        assert account['reconciled']
+        calls.append('advance')
+
+    owner = SimpleNamespace(market_sources=object(), poll=advance)
+    runtime = GridSupervisorRuntime.__new__(GridSupervisorRuntime)
+    runtime.execute = True
+    runtime.directory = tmp_path
+    runtime.runtime = object()
+    runtime._effective_desired = lambda: 'RUNNING'
+    runtime.consumer = SimpleNamespace(before_poll=recover, bridge=SimpleNamespace(
+        session=SimpleNamespace(instance_owner=owner, status=lambda: account)))
+    monkeypatch.setattr(DemoPortfolioConsumer, 'poll', lambda self: calls.append('portfolio'))
+
+    if recovery_fails:
+        with pytest.raises(FeedPaused, match='RATE_LIMIT'):
+            runtime.before_poll()
+        assert calls == ['recover']
+        assert not runtime.account_recovered
+        recovery_fails = False
+    runtime.before_poll()
+    assert calls[-3:] == ['recover', 'portfolio', 'advance']
+    assert runtime.account_recovered
+
+
 def test_paused_worker_reconciles_instances_without_market_acquisition_or_dispatch(calibrated_worker, monkeypatch, tmp_path):
     from factorlab.trading.portfolio_execution import PortfolioStore
     from factorlab.integrations.binance_futures_trading.demo_instance_owner import DemoInstanceOwner

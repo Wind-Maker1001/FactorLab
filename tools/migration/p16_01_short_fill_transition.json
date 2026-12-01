@@ -1,0 +1,9 @@
+{
+  "qualification": "Official FILL sell_short projects to SELL while retaining original order, instrument, quantity and notional validation; strategy compute and all other runtime sources remain unchanged.",
+  "source_pairs": {
+    "factorlab.integrations.alpaca.portfolio": {
+      "previous": "6e15afbf16f66814398caed84308f97a947d7ffa1efdfdc4c8563be8e4159e84",
+      "replacement": "20b1a2c3192ef19f31bc37648370164833f9dedcaff79fe87514a1d4bf8ba2c7"
+    }
+  }
+}

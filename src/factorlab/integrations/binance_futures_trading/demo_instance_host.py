@@ -36,6 +36,8 @@ class DemoInstanceHost:
         capital = stack.enter_context(closing(PortfolioStore(path)))
         self.owner = DemoInstanceOwner.open(session, capital,
             capability=DemoInstanceCapability(session, runtime, dispatch_gate=self.dispatch_gate))
+        from factorlab.strategies.confirmation_replay import ConfirmationReplayIndex
+        self.confirmations = ConfirmationReplayIndex(session.controller.store)
         from .demo_fresh_capital import source
         self.fresh_capital = source(session, capital)
         if self.fresh_capital is None:
@@ -228,7 +230,9 @@ class DemoInstanceHost:
                 from factorlab.strategies.identity import content_identity
                 return runtime.store.decision(runtime.package_id, event['event_id'], content_identity(event))
         try:
-            result = runtime.decide(event)
+            replay = (self.confirmations.replay_of(runtime.store, runtime.package_id, event)
+                      if runtime.strategy.spec.decision_kind == 'orders' else None)
+            result = runtime.decide(event, replay_of=replay) if replay is not None else runtime.decide(event)
         except (StrategyInputUnavailable, ModelNotEffective) as error:
             self.instance_status[instance_id] = dict(state='WAITING_DATA', reason=str(error))
             return None

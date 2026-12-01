@@ -131,7 +131,7 @@ def test_paper_lifecycle_advances_only_after_confirmed_owned_positions():
         nonlocal state
         event = dict(allocation=dict(positions={'F': D(quantity)}, cash=D(cash)),
                      account=dict(cash=D('100000')))
-        output = strategy.decide(event, state)
+        output = strategy.decide(event, state).validate(strategy.describe())
         state = output.state
         return output.targets['F']
     assert decide('0', '20') == D('-.7')
@@ -141,10 +141,68 @@ def test_paper_lifecycle_advances_only_after_confirmed_owned_positions():
     assert decide('0', '20') == D('1.5')
     assert decide('0', '20') == D('1.5')
     assert decide('2', '-6') == D(0)
-    assert state['leveraged_sleeve_cash'] == D(-6)
+    assert state['leveraged_sleeve_cash'] == '-6'
+    assert state['official_cash'] == '100000'
     assert decide('0', '20') == D(0)
     assert state['phase'] == 'DONE'
     assert decide('0', '20') == D(0)
+
+
+def test_lifecycle_worker_restart_uses_persisted_json_checkpoint(tmp_path):
+    import json
+    source = Path(__file__).resolve().parents[2] / 'examples/alpaca_long_short/strategy.py'
+    checkpoint_path = tmp_path / 'checkpoint.json'
+    from factorlab.strategies.protocol import V2
+    event = dict(protocol=V2, event_id='bar:4', event_time=NOW, data_type='closed_bar',
+                 binding=dict(market='ALPACA_US_EQUITY', account_id='paper',
+                              strategy_id='alpaca-paper-lifecycle', instance_id='lifecycle',
+                              allocation_id='lifecycle-usd'),
+                 symbols={'F': dict(watermark='bar:4', observations={}, history={})},
+                 allocation=dict(positions={'F': D(2)}, cash=D('-4.37')),
+                 account=dict(cash=D('95586.94')))
+    with closing(LoadedStrategy(source, trusted=True, class_name='PaperLifecycle',
+                               version='1', parameters={'account_id': 'paper', 'capital': '20'})) as worker:
+        decision = worker.decide(event, {'events': 3, 'phase': 'LONG'})
+        checkpoint_path.write_text(json.dumps(decision.state))
+        assert decision.targets == {'F': D(0)}
+    with closing(LoadedStrategy(source, trusted=True, class_name='PaperLifecycle',
+                               version='1', parameters={'account_id': 'paper', 'capital': '20'})) as restarted:
+        checkpoint = json.loads(checkpoint_path.read_text())
+        assert D(checkpoint['leveraged_sleeve_cash']) == D('-4.37')
+        assert D(checkpoint['official_cash']) == D('95586.94')
+        waiting = restarted.decide(event, checkpoint)
+        assert waiting.state['phase'] == 'FLAT'
+        event['allocation']['positions']['F'] = D(0)
+        done = restarted.decide(event, waiting.state)
+        assert done.state['phase'] == 'DONE'
+        assert done.targets == {'F': D(0)}
+
+
+@pytest.mark.parametrize('official_cash', [None, D('95586.940000000000000000001')])
+def test_lifecycle_long_checkpoint_preserves_exact_cash_across_json_restart(official_cash):
+    import json
+    from examples.alpaca_long_short.strategy import PaperLifecycle
+    strategy = PaperLifecycle('paper', '20')
+    cash = D('-4.370000000000000000001')
+    event = dict(allocation=dict(positions={'F': D(2)}, cash=cash),
+                 account=dict(cash=official_cash))
+    decision = strategy.decide(event, dict(events=3, phase='LONG')).validate(strategy.describe())
+    checkpoint = json.loads(json.dumps(decision.state, allow_nan=False))
+    assert checkpoint['phase'] == 'FLAT'
+    assert checkpoint['events'] == 4
+    assert D(checkpoint['leveraged_sleeve_cash']) == cash
+    assert (checkpoint['official_cash'] is None if official_cash is None
+            else D(checkpoint['official_cash']) == official_cash)
+    assert decision.targets == {'F': D(0)}
+    restarted = PaperLifecycle('paper', '20')
+    waiting = restarted.decide(event, checkpoint).validate(restarted.describe())
+    assert waiting.state['phase'] == 'FLAT'
+    assert waiting.targets == {'F': D(0)}
+    event['allocation']['positions']['F'] = D(0)
+    done = restarted.decide(event, waiting.state).validate(restarted.describe())
+    assert done.state['phase'] == 'DONE'
+    assert done.targets == {'F': D(0)}
+    assert done.state['leveraged_sleeve_cash'] == checkpoint['leveraged_sleeve_cash']
 
 
 def admission(broker, store, executor, *, shorting=True, fractional=False, details=None, asset=None):

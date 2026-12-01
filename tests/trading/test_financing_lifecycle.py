@@ -198,6 +198,49 @@ def test_pending_official_receipt_replays_after_cursor_advance(store):
     assert store.cash('account', 'A') == D('-1001')
 
 
+@pytest.mark.parametrize('side', ['BUY', 'SELL'])
+@pytest.mark.parametrize('unconfirmed_field', [None, 'quantity', 'fee', 'notional'])
+def test_zero_structure_history_requires_complete_execution_economics(store, monkeypatch, side, unconfirmed_field):
+    from factorlab.trading.contracts import Side
+    from factorlab.trading.storage import dumps
+
+    holdings, orders = [{}], []
+    monkeypatch.setattr(store, 'holdings', lambda *_: holdings[0])
+    monkeypatch.setattr(store, 'account_orders', lambda *_: orders)
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    first = lifecycle.tick(account(), START)
+    identity = first['snapshot_id']
+    import json
+    from factorlab.trading.storage import decode
+    original = decode(json.loads(store.event_payload(identity)))
+    original.pop('capital_cut')
+    original.pop('corporate_ids')
+    store.db.execute('UPDATE events SET payload=? WHERE id=?', (dumps(original), identity))
+    archived = store.event_payload(identity)
+    holdings[0] = {'AAPL': D(0), 'F': D(0)}
+    intent = SimpleNamespace(client_order_id='zero', instrument_id='F', side=Side[side])
+    snapshot = SimpleNamespace(intent=intent, cumulative_filled_quantity=D(0), cumulative_fee=D(0))
+    order = {'record': SimpleNamespace(snapshot=snapshot), 'filled_notional': D(0)}
+    if unconfirmed_field == 'quantity':
+        snapshot.cumulative_filled_quantity = D(1)
+    elif unconfirmed_field == 'fee':
+        snapshot.cumulative_fee = D('.01')
+    elif unconfirmed_field == 'notional':
+        order['filled_notional'] = D(1)
+    orders.append(('A', order))
+    tomorrow = START + timedelta(days=1)
+    result = lifecycle.tick(account(), tomorrow)
+    if unconfirmed_field is None:
+        assert not result['pending_intervals']
+        assert [charge['amount'] for charge in result['simulated']] == [D(1)]
+        assert not lifecycle.tick(account(), tomorrow)['simulated']
+    else:
+        assert result['pending_intervals']
+        assert not result['simulated']
+    assert store.event_payload(identity) == archived
+    assert store.cash('account', 'A') == D('-1000')
+
+
 def test_execution_chronology_splits_offline_interval(store, monkeypatch):
     from factorlab.trading.contracts import OrderEvent, OrderStatus, Side
     from factorlab.trading.storage import dumps

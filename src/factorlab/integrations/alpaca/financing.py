@@ -468,7 +468,11 @@ class FinancingLifecycle:
         def economic(sleeves):
             return {owner: dict(basis, holdings={symbol: qty for symbol, qty in basis['holdings'].items() if qty})
                     for owner, basis in sleeves.items()}
-        if dumps(economic(state['sleeves'])) != dumps(economic(following['sleeves'])):
+        def economic_executions(executions):
+            return {identity: value for identity, value in executions.items()
+                    if any(value[field] for field in ('quantity', 'fee', 'notional'))}
+        if (dumps(economic(state['sleeves'])) != dumps(economic(following['sleeves']))
+                or dumps(economic_executions(orders)) != dumps(economic_executions(following['executions']))):
             # Missing historical economics remain pending; current balances are not evidence.
             return [(previous, following)]
         if state['at'] < following['at']:
