@@ -74,11 +74,11 @@ class PaperState:
 class PaperBroker:
     """Inject into TradingController; the controller owns transactions.
 
-    Equity defaults to cash purchases and owned-inventory sales. Explicit
-    equity_margin enables signed Alpaca USD inventory with policy margin rates.
-    USD-M uses linear,
-    one-way positions with 100% entry-notional collateral, no leverage,
-    liquidation, funding, settlement conversion or exchange fee claims.
+    Equity and crypto spot default to cash purchases and owned-inventory sales.
+    Explicit equity_margin enables signed Alpaca USD inventory with policy margin rates.
+    USD-M uses linear one-way positions with 100% entry-notional collateral
+    and explicit funding settlements, without leverage, liquidation,
+    settlement conversion or exchange fee claims.
     """
     def __init__(self, market: Market, account_id: str, instruments: tuple[Instrument, ...],
                  balances: dict[str, Decimal], *, fee_rate: Decimal = Decimal("0.001"),
@@ -177,6 +177,8 @@ class PaperBroker:
         """Book a confirmed funding settlement without altering fills, fees or positions."""
         if not isinstance(event, FundingEvent):
             raise ValueError("FundingEvent required")
+        if self.state.market == Market.BINANCE_SPOT:
+            raise DataQualityError("crypto spot has no perpetual funding settlements")
         if event.account_id != self.state.account_id:
             raise DataQualityError("funding event account mismatch")
         if event.asset not in self.state.cash:
@@ -249,10 +251,10 @@ class PaperBroker:
                 old.quantity, self.state.short_proceeds.get(symbol, ZERO), signed, price)
         if intent.reduce_only and (old.quantity * signed >= 0 or abs(signed) > abs(old.quantity)):
             raise ValueError("reduce-only fill would increase risk")
-        if self.state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY}:
+        if self.state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY, Market.BINANCE_SPOT}:
             if new_quantity < 0 and (self.state.equity_margin is None or
                     (not self.state.equity_margin.allow_short and new_quantity < min(ZERO, old.quantity))):
-                raise ValueError("paper equity does not support short sales")
+                raise ValueError("cash-funded paper inventory does not support short sales")
             self.state.cash[currency] -= signed * price + fee
         else:
             realized = ZERO

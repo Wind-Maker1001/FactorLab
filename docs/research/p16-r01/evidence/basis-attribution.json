@@ -1,0 +1,1517 @@
+{
+  "accounts": [
+    {
+      "actual_funding_usdt": 302.5129792959174,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "base",
+      "fees_usdt": 149.4985841813,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1062.1924020000004,
+      "mean_gross": 0.27712886572936496,
+      "mean_signed_net": 0.07713351580775935,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -588.2449394853829,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 300.8341588802477,
+        "0.05": 501.40364647969227
+      },
+      "realized_price_pnl_usdt": -741.2593345999999,
+      "side_attribution": {
+        "long": {
+          "fees": 101.4348794293,
+          "funding": 0.0,
+          "realized": 1995.5130994,
+          "realized_net": 1894.0782199707
+        },
+        "short": {
+          "fees": 48.063704752,
+          "funding": 302.5129792959174,
+          "realized": -2736.772434,
+          "realized_net": -2482.3231594560825
+        }
+      },
+      "variant": "candidate",
+      "wallets": {
+        "perpetual": {
+          "available": 2517.6768405439175,
+          "cash": 2517.6768405439175,
+          "entry_collateral": 0.0,
+          "equity": 2517.6768405439175,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 6894.0782199707,
+          "cash": 6894.0782199707,
+          "entry_collateral": 0.0,
+          "equity": 6894.0782199707,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "research"
+    },
+    {
+      "actual_funding_usdt": 297.1034686098947,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "double_cost",
+      "fees_usdt": 295.1871227314,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1047.6827500000009,
+      "mean_gross": 0.27652164925856687,
+      "mean_signed_net": 0.07790322961923384,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -816.7193531215053,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 300.8341588802477,
+        "0.05": 501.40364647969227
+      },
+      "realized_price_pnl_usdt": -818.6356990000002,
+      "side_attribution": {
+        "long": {
+          "fees": 200.3809251084,
+          "funding": 0.0,
+          "realized": 1936.698342,
+          "realized_net": 1736.3174168916
+        },
+        "short": {
+          "fees": 94.806197623,
+          "funding": 297.1034686098947,
+          "realized": -2755.334041,
+          "realized_net": -2553.036770013105
+        }
+      },
+      "variant": "candidate",
+      "wallets": {
+        "perpetual": {
+          "available": 2446.963229986895,
+          "cash": 2446.963229986895,
+          "entry_collateral": 0.0,
+          "equity": 2446.963229986895,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 6736.3174168916,
+          "cash": 6736.3174168916,
+          "entry_collateral": 0.0,
+          "equity": 6736.3174168916,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "research"
+    },
+    {
+      "actual_funding_usdt": 295.7594211123617,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "execution_stress",
+      "fees_usdt": 294.909848962,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1089.2702129999998,
+      "mean_gross": 0.27947078886879734,
+      "mean_signed_net": 0.07949736649781312,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -736.4004250496382,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 300.8341588802477,
+        "0.05": 501.40364647969227
+      },
+      "realized_price_pnl_usdt": -737.2499971999998,
+      "side_attribution": {
+        "long": {
+          "fees": 199.97910276,
+          "funding": 0.0,
+          "realized": 1960.1484868,
+          "realized_net": 1760.16938404
+        },
+        "short": {
+          "fees": 94.930746202,
+          "funding": 295.7594211123617,
+          "realized": -2697.398484,
+          "realized_net": -2496.5698090896385
+        }
+      },
+      "variant": "candidate",
+      "wallets": {
+        "perpetual": {
+          "available": 2503.4301909103615,
+          "cash": 2503.4301909103615,
+          "entry_collateral": 0.0,
+          "equity": 2503.4301909103615,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 6760.16938404,
+          "cash": 6760.16938404,
+          "entry_collateral": 0.0,
+          "equity": 6760.16938404,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "research"
+    },
+    {
+      "actual_funding_usdt": 333.1548102467753,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "base",
+      "fees_usdt": 250.04560416925,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1098.0582539999996,
+      "mean_gross": 0.5103024327014197,
+      "mean_signed_net": 0.1845205858416959,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -440.6193280224743,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 300.8341588802477,
+        "0.05": 501.40364647969227
+      },
+      "realized_price_pnl_usdt": -523.7285340999997,
+      "side_attribution": {
+        "long": {
+          "fees": 177.80726169875,
+          "funding": 0.0,
+          "realized": 2408.1524389,
+          "realized_net": 2230.34517720125
+        },
+        "short": {
+          "fees": 72.2383424705,
+          "funding": 333.1548102467753,
+          "realized": -2931.880973,
+          "realized_net": -2670.9645052237247
+        }
+      },
+      "variant": "funding_only",
+      "wallets": {
+        "perpetual": {
+          "available": 2329.0354947762753,
+          "cash": 2329.0354947762753,
+          "entry_collateral": 0.0,
+          "equity": 2329.0354947762753,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 7230.34517720125,
+          "cash": 7230.34517720125,
+          "entry_collateral": 0.0,
+          "equity": 7230.34517720125,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "research"
+    },
+    {
+      "actual_funding_usdt": 327.92523530908323,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "double_cost",
+      "fees_usdt": 488.3776725819,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1089.3410000000001,
+      "mean_gross": 0.5086094120867136,
+      "mean_signed_net": 0.18650970993062907,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -825.0899953728167,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 300.8341588802477,
+        "0.05": 501.40364647969227
+      },
+      "realized_price_pnl_usdt": -664.6375581000002,
+      "side_attribution": {
+        "long": {
+          "fees": 348.7174680489,
+          "funding": 0.0,
+          "realized": 2300.7959189,
+          "realized_net": 1952.0784508511
+        },
+        "short": {
+          "fees": 139.660204533,
+          "funding": 327.92523530908323,
+          "realized": -2965.433477,
+          "realized_net": -2777.168446223917
+        }
+      },
+      "variant": "funding_only",
+      "wallets": {
+        "perpetual": {
+          "available": 2222.831553776083,
+          "cash": 2222.831553776083,
+          "entry_collateral": 0.0,
+          "equity": 2222.831553776083,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 6952.0784508511,
+          "cash": 6952.0784508511,
+          "entry_collateral": 0.0,
+          "equity": 6952.0784508511,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "research"
+    },
+    {
+      "actual_funding_usdt": 316.3087672543526,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "execution_stress",
+      "fees_usdt": 472.7243032515,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1119.4059970000003,
+      "mean_gross": 0.5021889877609661,
+      "mean_signed_net": 0.19048753690294887,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -924.2765536971474,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 300.8341588802477,
+        "0.05": 501.40364647969227
+      },
+      "realized_price_pnl_usdt": -767.8610177,
+      "side_attribution": {
+        "long": {
+          "fees": 339.9212930615,
+          "funding": 0.0,
+          "realized": 2259.2760663,
+          "realized_net": 1919.3547732385
+        },
+        "short": {
+          "fees": 132.80301019,
+          "funding": 316.3087672543526,
+          "realized": -3027.137084,
+          "realized_net": -2843.6313269356474
+        }
+      },
+      "variant": "funding_only",
+      "wallets": {
+        "perpetual": {
+          "available": 2156.3686730643526,
+          "cash": 2156.3686730643526,
+          "entry_collateral": 0.0,
+          "equity": 2156.3686730643526,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 6919.3547732385,
+          "cash": 6919.3547732385,
+          "entry_collateral": 0.0,
+          "equity": 6919.3547732385,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "research"
+    },
+    {
+      "actual_funding_usdt": 280.85884911983186,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "base",
+      "fees_usdt": 304.5308657678,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1096.5250000000003,
+      "mean_gross": 0.32265617967399324,
+      "mean_signed_net": 0.07650420461804558,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -247.94836524796847,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 300.8341588802477,
+        "0.05": 501.40364647969227
+      },
+      "realized_price_pnl_usdt": -224.2763486,
+      "side_attribution": {
+        "long": {
+          "fees": 187.7297351393,
+          "funding": 0.0,
+          "realized": 1015.1631584,
+          "realized_net": 827.4334232607
+        },
+        "short": {
+          "fees": 116.8011306285,
+          "funding": 280.85884911983186,
+          "realized": -1239.439507,
+          "realized_net": -1075.3817885086683
+        }
+      },
+      "variant": "basis_only",
+      "wallets": {
+        "perpetual": {
+          "available": 3924.6182114913317,
+          "cash": 3924.6182114913317,
+          "entry_collateral": 0.0,
+          "equity": 3924.6182114913317,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 5827.4334232607,
+          "cash": 5827.4334232607,
+          "entry_collateral": 0.0,
+          "equity": 5827.4334232607,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "research"
+    },
+    {
+      "actual_funding_usdt": 271.4324090491683,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "double_cost",
+      "fees_usdt": 592.18279543,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1078.8252,
+      "mean_gross": 0.3214025419507672,
+      "mean_signed_net": 0.07813551556899533,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -721.1960207808315,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 300.8341588802477,
+        "0.05": 501.40364647969227
+      },
+      "realized_price_pnl_usdt": -400.4456344,
+      "side_attribution": {
+        "long": {
+          "fees": 366.750663463,
+          "funding": 0.0,
+          "realized": 938.6759646,
+          "realized_net": 571.925301137
+        },
+        "short": {
+          "fees": 225.432131967,
+          "funding": 271.4324090491683,
+          "realized": -1339.121599,
+          "realized_net": -1293.1213219178317
+        }
+      },
+      "variant": "basis_only",
+      "wallets": {
+        "perpetual": {
+          "available": 3706.8786780821683,
+          "cash": 3706.8786780821683,
+          "entry_collateral": 0.0,
+          "equity": 3706.8786780821683,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 5571.925301137,
+          "cash": 5571.925301137,
+          "entry_collateral": 0.0,
+          "equity": 5571.925301137,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "research"
+    },
+    {
+      "actual_funding_usdt": 267.7787689850365,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "execution_stress",
+      "fees_usdt": 595.8513751619,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1100.2569600000002,
+      "mean_gross": 0.3217929527023094,
+      "mean_signed_net": 0.08331465365740802,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -492.36208447686295,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 300.8341588802477,
+        "0.05": 501.40364647969227
+      },
+      "realized_price_pnl_usdt": -164.28947829999993,
+      "side_attribution": {
+        "long": {
+          "fees": 372.8716826559,
+          "funding": 0.0,
+          "realized": 1317.6499517,
+          "realized_net": 944.7782690441
+        },
+        "short": {
+          "fees": 222.979692506,
+          "funding": 267.7787689850365,
+          "realized": -1481.93943,
+          "realized_net": -1437.1403535209636
+        }
+      },
+      "variant": "basis_only",
+      "wallets": {
+        "perpetual": {
+          "available": 3562.8596464790367,
+          "cash": 3562.8596464790367,
+          "entry_collateral": 0.0,
+          "equity": 3562.8596464790367,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 5944.7782690441,
+          "cash": 5944.7782690441,
+          "entry_collateral": 0.0,
+          "equity": 5944.7782690441,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "research"
+    },
+    {
+      "actual_funding_usdt": 87.0161148457332,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "base",
+      "fees_usdt": 67.1609326862,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 935.64,
+      "mean_gross": 0.18877291280248337,
+      "mean_signed_net": 0.021028890960634566,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -0.8650650404670159,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 141.9079219439201,
+        "0.05": 235.31469693303552
+      },
+      "realized_price_pnl_usdt": -20.720247200000017,
+      "side_attribution": {
+        "long": {
+          "fees": 37.8128223757,
+          "funding": 0.0,
+          "realized": 900.1956078,
+          "realized_net": 862.3827854243
+        },
+        "short": {
+          "fees": 29.3481103105,
+          "funding": 87.0161148457332,
+          "realized": -920.915855,
+          "realized_net": -863.2478504647668
+        }
+      },
+      "variant": "candidate",
+      "wallets": {
+        "perpetual": {
+          "available": 4136.752149535233,
+          "cash": 4136.752149535233,
+          "entry_collateral": 0.0,
+          "equity": 4136.752149535233,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 5862.3827854243,
+          "cash": 5862.3827854243,
+          "entry_collateral": 0.0,
+          "equity": 5862.3827854243,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "validation"
+    },
+    {
+      "actual_funding_usdt": 86.5840045732867,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "double_cost",
+      "fees_usdt": 133.5193589388,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 931.06751,
+      "mean_gross": 0.18870254076292084,
+      "mean_signed_net": 0.02121573463173616,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -110.06008996551282,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 141.9079219439201,
+        "0.05": 235.31469693303552
+      },
+      "realized_price_pnl_usdt": -63.12473560000001,
+      "side_attribution": {
+        "long": {
+          "fees": 75.2662370888,
+          "funding": 0.0,
+          "realized": 879.6187624,
+          "realized_net": 804.3525253112
+        },
+        "short": {
+          "fees": 58.25312185,
+          "funding": 86.5840045732867,
+          "realized": -942.743498,
+          "realized_net": -914.4126152767133
+        }
+      },
+      "variant": "candidate",
+      "wallets": {
+        "perpetual": {
+          "available": 4085.5873847232865,
+          "cash": 4085.5873847232865,
+          "entry_collateral": 0.0,
+          "equity": 4085.5873847232865,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 5804.3525253112,
+          "cash": 5804.3525253112,
+          "entry_collateral": 0.0,
+          "equity": 5804.3525253112,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "validation"
+    },
+    {
+      "actual_funding_usdt": 84.75368294599849,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "execution_stress",
+      "fees_usdt": 131.1915339548,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 923.3393400000001,
+      "mean_gross": 0.19673722103041777,
+      "mean_signed_net": 0.027682747378517624,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -250.6246662088015,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 141.9079219439201,
+        "0.05": 235.31469693303552
+      },
+      "realized_price_pnl_usdt": -204.18681519999996,
+      "side_attribution": {
+        "long": {
+          "fees": 76.6550363018,
+          "funding": 0.0,
+          "realized": 1038.3844178,
+          "realized_net": 961.7293814982
+        },
+        "short": {
+          "fees": 54.536497653,
+          "funding": 84.75368294599849,
+          "realized": -1242.571233,
+          "realized_net": -1212.3540477070014
+        }
+      },
+      "variant": "candidate",
+      "wallets": {
+        "perpetual": {
+          "available": 3787.6459522929986,
+          "cash": 3787.6459522929986,
+          "entry_collateral": 0.0,
+          "equity": 3787.6459522929986,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 5961.7293814982,
+          "cash": 5961.7293814982,
+          "entry_collateral": 0.0,
+          "equity": 5961.7293814982,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "validation"
+    },
+    {
+      "actual_funding_usdt": 119.87116153304103,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "base",
+      "fees_usdt": 159.8998167775,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 957.25119,
+      "mean_gross": 0.5993239294096533,
+      "mean_signed_net": 0.14566788215419835,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -637.0169464444589,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 141.9079219439201,
+        "0.05": 235.31469693303552
+      },
+      "realized_price_pnl_usdt": -596.9882912,
+      "side_attribution": {
+        "long": {
+          "fees": 98.9271869685,
+          "funding": 0.0,
+          "realized": 1168.4627348,
+          "realized_net": 1069.5355478315
+        },
+        "short": {
+          "fees": 60.972629809,
+          "funding": 119.87116153304103,
+          "realized": -1765.451026,
+          "realized_net": -1706.552494275959
+        }
+      },
+      "variant": "funding_only",
+      "wallets": {
+        "perpetual": {
+          "available": 3293.447505724041,
+          "cash": 3293.447505724041,
+          "entry_collateral": 0.0,
+          "equity": 3293.447505724041,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 6069.5355478315,
+          "cash": 6069.5355478315,
+          "entry_collateral": 0.0,
+          "equity": 6069.5355478315,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "validation"
+    },
+    {
+      "actual_funding_usdt": 118.5354022843046,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "double_cost",
+      "fees_usdt": 314.9675531405,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 949.2323100000001,
+      "mean_gross": 0.5975672179760083,
+      "mean_signed_net": 0.14774740176101303,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -877.9733565561946,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 141.9079219439201,
+        "0.05": 235.31469693303552
+      },
+      "realized_price_pnl_usdt": -681.5412056999999,
+      "side_attribution": {
+        "long": {
+          "fees": 195.3961542275,
+          "funding": 0.0,
+          "realized": 1121.0346133,
+          "realized_net": 925.6384590725
+        },
+        "short": {
+          "fees": 119.571398913,
+          "funding": 118.5354022843046,
+          "realized": -1802.575819,
+          "realized_net": -1803.6118156286955
+        }
+      },
+      "variant": "funding_only",
+      "wallets": {
+        "perpetual": {
+          "available": 3196.3881843713048,
+          "cash": 3196.3881843713048,
+          "entry_collateral": 0.0,
+          "equity": 3196.3881843713048,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 5925.6384590725,
+          "cash": 5925.6384590725,
+          "entry_collateral": 0.0,
+          "equity": 5925.6384590725,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "validation"
+    },
+    {
+      "actual_funding_usdt": 113.71360042569998,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "execution_stress",
+      "fees_usdt": 306.0904341872,
+      "fully_flat": false,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 944.0921874999999,
+      "mean_gross": 0.5941407488570309,
+      "mean_signed_net": 0.1675336379396618,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -912.9233399615005,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 141.9079219439201,
+        "0.05": 235.31469693303552
+      },
+      "realized_price_pnl_usdt": -714.4626379075901,
+      "side_attribution": {
+        "long": {
+          "fees": 195.2541747242,
+          "funding": 0.0,
+          "realized": 1285.3189530924099,
+          "realized_net": 1090.0647783682098
+        },
+        "short": {
+          "fees": 110.836259463,
+          "funding": 113.71360042569998,
+          "realized": -1999.781591,
+          "realized_net": -1996.9042500373
+        }
+      },
+      "variant": "funding_only",
+      "wallets": {
+        "perpetual": {
+          "available": 3003.0957499626998,
+          "cash": 3003.0957499626998,
+          "entry_collateral": 0.0,
+          "equity": 3003.0957499626998,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 6025.0208000758,
+          "cash": 6025.0208000758,
+          "entry_collateral": 0.0,
+          "equity": 6083.9809100758,
+          "initial_capital": 5000.0,
+          "inventory_value": 58.96011,
+          "unrealized": -6.083868292409881
+        }
+      },
+      "window": "validation"
+    },
+    {
+      "actual_funding_usdt": 56.63143379280196,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "base",
+      "fees_usdt": 83.4354249894,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1170.4256,
+      "mean_gross": 0.17084480103410307,
+      "mean_signed_net": 0.03894270231905459,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -347.79817359659864,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 141.9079219439201,
+        "0.05": 235.31469693303552
+      },
+      "realized_price_pnl_usdt": -320.9941824,
+      "side_attribution": {
+        "long": {
+          "fees": 51.8668850989,
+          "funding": 0.0,
+          "realized": 1625.8893566,
+          "realized_net": 1574.0224715011
+        },
+        "short": {
+          "fees": 31.5685398905,
+          "funding": 56.63143379280196,
+          "realized": -1946.883539,
+          "realized_net": -1921.820645097698
+        }
+      },
+      "variant": "basis_only",
+      "wallets": {
+        "perpetual": {
+          "available": 3078.179354902302,
+          "cash": 3078.179354902302,
+          "entry_collateral": 0.0,
+          "equity": 3078.179354902302,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 6574.0224715011,
+          "cash": 6574.0224715011,
+          "entry_collateral": 0.0,
+          "equity": 6574.0224715011,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "validation"
+    },
+    {
+      "actual_funding_usdt": 56.246992112022724,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "double_cost",
+      "fees_usdt": 165.743026954,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1167.70654,
+      "mean_gross": 0.17078226890601036,
+      "mean_signed_net": 0.039144322964166436,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -477.014850841977,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 141.9079219439201,
+        "0.05": 235.31469693303552
+      },
+      "realized_price_pnl_usdt": -367.5188159999998,
+      "side_attribution": {
+        "long": {
+          "fees": 103.083801285,
+          "funding": 0.0,
+          "realized": 1591.925885,
+          "realized_net": 1488.842083715
+        },
+        "short": {
+          "fees": 62.659225669,
+          "funding": 56.246992112022724,
+          "realized": -1959.444701,
+          "realized_net": -1965.8569345569772
+        }
+      },
+      "variant": "basis_only",
+      "wallets": {
+        "perpetual": {
+          "available": 3034.143065443023,
+          "cash": 3034.143065443023,
+          "entry_collateral": 0.0,
+          "equity": 3034.143065443023,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 6488.842083715,
+          "cash": 6488.842083715,
+          "entry_collateral": 0.0,
+          "equity": 6488.842083715,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "validation"
+    },
+    {
+      "actual_funding_usdt": 55.77859074006972,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "execution_stress",
+      "fees_usdt": 180.742345821,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1420.05528,
+      "mean_gross": 0.1756786753312323,
+      "mean_signed_net": 0.049161815502894356,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": 269.53430991907044,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 141.9079219439201,
+        "0.05": 235.31469693303552
+      },
+      "realized_price_pnl_usdt": 394.4980650000002,
+      "side_attribution": {
+        "long": {
+          "fees": 117.098829513,
+          "funding": 0.0,
+          "realized": 2458.344203,
+          "realized_net": 2341.245373487
+        },
+        "short": {
+          "fees": 63.643516308,
+          "funding": 55.77859074006972,
+          "realized": -2063.846138,
+          "realized_net": -2071.71106356793
+        }
+      },
+      "variant": "basis_only",
+      "wallets": {
+        "perpetual": {
+          "available": 2928.28893643207,
+          "cash": 2928.28893643207,
+          "entry_collateral": 0.0,
+          "equity": 2928.28893643207,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 7341.245373487,
+          "cash": 7341.245373487,
+          "entry_collateral": 0.0,
+          "equity": 7341.245373487,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "validation"
+    },
+    {
+      "actual_funding_usdt": 12.945152970331273,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "base",
+      "fees_usdt": 38.3957645814,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 932.00808,
+      "mean_gross": 0.021026078151240295,
+      "mean_signed_net": -0.00018238964293741552,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -38.97824101106926,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 448.70335391682613,
+        "0.05": 751.3910370055665
+      },
+      "realized_price_pnl_usdt": -13.527629400000023,
+      "side_attribution": {
+        "long": {
+          "fees": 19.0266279029,
+          "funding": 0.0,
+          "realized": -431.3919784,
+          "realized_net": -450.4186063029
+        },
+        "short": {
+          "fees": 19.3691366785,
+          "funding": 12.945152970331273,
+          "realized": 417.864349,
+          "realized_net": 411.44036529183126
+        }
+      },
+      "variant": "candidate",
+      "wallets": {
+        "perpetual": {
+          "available": 5411.440365291831,
+          "cash": 5411.440365291831,
+          "entry_collateral": 0.0,
+          "equity": 5411.440365291831,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 4549.5813936971,
+          "cash": 4549.5813936971,
+          "entry_collateral": 0.0,
+          "equity": 4549.5813936971,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "test"
+    },
+    {
+      "actual_funding_usdt": 12.915499380185242,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "double_cost",
+      "fees_usdt": 76.5583779932,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 928.52316,
+      "mean_gross": 0.021029084203499953,
+      "mean_signed_net": -0.0001975551379400686,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -101.36982901301417,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 448.70335391682613,
+        "0.05": 751.3910370055665
+      },
+      "realized_price_pnl_usdt": -37.72695040000002,
+      "side_attribution": {
+        "long": {
+          "fees": 37.9125632882,
+          "funding": 0.0,
+          "realized": -440.9805834,
+          "realized_net": -478.8931466882
+        },
+        "short": {
+          "fees": 38.645814705,
+          "funding": 12.915499380185242,
+          "realized": 403.253633,
+          "realized_net": 377.52331767518524
+        }
+      },
+      "variant": "candidate",
+      "wallets": {
+        "perpetual": {
+          "available": 5377.523317675185,
+          "cash": 5377.523317675185,
+          "entry_collateral": 0.0,
+          "equity": 5377.523317675185,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 4521.1068533118,
+          "cash": 4521.1068533118,
+          "entry_collateral": 0.0,
+          "equity": 4521.1068533118,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "test"
+    },
+    {
+      "actual_funding_usdt": 13.089972823459666,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "execution_stress",
+      "fees_usdt": 76.3239976038,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 929.3486400000002,
+      "mean_gross": 0.020997779097174867,
+      "mean_signed_net": -0.0002662020174090771,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -81.70819958034008,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 448.70335391682613,
+        "0.05": 751.3910370055665
+      },
+      "realized_price_pnl_usdt": -18.474174799999957,
+      "side_attribution": {
+        "long": {
+          "fees": 37.5226639958,
+          "funding": 0.0,
+          "realized": -476.0998628,
+          "realized_net": -513.6225267958
+        },
+        "short": {
+          "fees": 38.801333608,
+          "funding": 13.089972823459666,
+          "realized": 457.625688,
+          "realized_net": 431.91432721545965
+        }
+      },
+      "variant": "candidate",
+      "wallets": {
+        "perpetual": {
+          "available": 5431.91432721546,
+          "cash": 5431.91432721546,
+          "entry_collateral": 0.0,
+          "equity": 5431.91432721546,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 4486.3774732042,
+          "cash": 4486.3774732042,
+          "entry_collateral": 0.0,
+          "equity": 4486.3774732042,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "test"
+    },
+    {
+      "actual_funding_usdt": 240.54668930522632,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "base",
+      "fees_usdt": 416.78995079195,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 953.9139960000001,
+      "mean_gross": 0.5727370303110473,
+      "mean_signed_net": -0.17881685247468843,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -1473.3933583867238,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 448.70335391682613,
+        "0.05": 751.3910370055665
+      },
+      "realized_price_pnl_usdt": -1297.1500969,
+      "side_attribution": {
+        "long": {
+          "fees": 147.21996433995,
+          "funding": 0.0,
+          "realized": -3210.7124389,
+          "realized_net": -3357.93240323995
+        },
+        "short": {
+          "fees": 269.569986452,
+          "funding": 240.54668930522632,
+          "realized": 1913.562342,
+          "realized_net": 1884.5390448532264
+        }
+      },
+      "variant": "funding_only",
+      "wallets": {
+        "perpetual": {
+          "available": 6884.539044853226,
+          "cash": 6884.539044853226,
+          "entry_collateral": 0.0,
+          "equity": 6884.539044853226,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 1642.06759676005,
+          "cash": 1642.06759676005,
+          "entry_collateral": 0.0,
+          "equity": 1642.06759676005,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "test"
+    },
+    {
+      "actual_funding_usdt": 231.08398277423908,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "double_cost",
+      "fees_usdt": 802.9268346089,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 947.3596350000001,
+      "mean_gross": 0.5698593401472197,
+      "mean_signed_net": -0.18021456205884753,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -2009.678469134661,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 448.70335391682613,
+        "0.05": 751.3910370055665
+      },
+      "realized_price_pnl_usdt": -1437.8356173,
+      "side_attribution": {
+        "long": {
+          "fees": 284.0325045349,
+          "funding": 0.0,
+          "realized": -3134.3564793,
+          "realized_net": -3418.3889838349
+        },
+        "short": {
+          "fees": 518.894330074,
+          "funding": 231.08398277423908,
+          "realized": 1696.520862,
+          "realized_net": 1408.7105147002392
+        }
+      },
+      "variant": "funding_only",
+      "wallets": {
+        "perpetual": {
+          "available": 6408.710514700239,
+          "cash": 6408.710514700239,
+          "entry_collateral": 0.0,
+          "equity": 6408.710514700239,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 1581.6110161651,
+          "cash": 1581.6110161651,
+          "entry_collateral": 0.0,
+          "equity": 1581.6110161651,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "test"
+    },
+    {
+      "actual_funding_usdt": 194.40258383040967,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "execution_stress",
+      "fees_usdt": 801.4458614551,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 1059.4848599999996,
+      "mean_gross": 0.6206185992426572,
+      "mean_signed_net": -0.07416070193574881,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -3165.6231451246904,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 448.70335391682613,
+        "0.05": 751.3910370055665
+      },
+      "realized_price_pnl_usdt": -2558.5798675,
+      "side_attribution": {
+        "long": {
+          "fees": 356.6885827241,
+          "funding": 0.0,
+          "realized": -2615.3591505,
+          "realized_net": -2972.0477332241
+        },
+        "short": {
+          "fees": 444.757278731,
+          "funding": 194.40258383040967,
+          "realized": 56.779283,
+          "realized_net": -193.57541190059032
+        }
+      },
+      "variant": "funding_only",
+      "wallets": {
+        "perpetual": {
+          "available": 4806.424588099409,
+          "cash": 4806.424588099409,
+          "entry_collateral": 0.0,
+          "equity": 4806.424588099409,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 2027.9522667759,
+          "cash": 2027.9522667759,
+          "entry_collateral": 0.0,
+          "equity": 2027.9522667759,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "test"
+    },
+    {
+      "actual_funding_usdt": 18.345922139369954,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "base",
+      "fees_usdt": 47.57391043,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 932.3496,
+      "mean_gross": 0.029640335581134304,
+      "mean_signed_net": -3.940777893812885e-05,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -5.927812290630754,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 448.70335391682613,
+        "0.05": 751.3910370055665
+      },
+      "realized_price_pnl_usdt": 23.30017600000002,
+      "side_attribution": {
+        "long": {
+          "fees": 23.6464465015,
+          "funding": 0.0,
+          "realized": -428.718097,
+          "realized_net": -452.3645435015
+        },
+        "short": {
+          "fees": 23.9274639285,
+          "funding": 18.345922139369954,
+          "realized": 452.018273,
+          "realized_net": 446.43673121086994
+        }
+      },
+      "variant": "basis_only",
+      "wallets": {
+        "perpetual": {
+          "available": 5446.43673121087,
+          "cash": 5446.43673121087,
+          "entry_collateral": 0.0,
+          "equity": 5446.43673121087,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 4547.6354564985,
+          "cash": 4547.6354564985,
+          "entry_collateral": 0.0,
+          "equity": 4547.6354564985,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "test"
+    },
+    {
+      "actual_funding_usdt": 18.277514007316384,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "double_cost",
+      "fees_usdt": 94.7608070092,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 928.8647799999999,
+      "mean_gross": 0.029631831971958858,
+      "mean_signed_net": -4.217748627126981e-05,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -80.62529340188303,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 448.70335391682613,
+        "0.05": 751.3910370055665
+      },
+      "realized_price_pnl_usdt": -4.142000399999972,
+      "side_attribution": {
+        "long": {
+          "fees": 47.0936933572,
+          "funding": 0.0,
+          "realized": -439.7444084,
+          "realized_net": -486.8381017572
+        },
+        "short": {
+          "fees": 47.667113652,
+          "funding": 18.277514007316384,
+          "realized": 435.602408,
+          "realized_net": 406.2128083553164
+        }
+      },
+      "variant": "basis_only",
+      "wallets": {
+        "perpetual": {
+          "available": 5406.212808355316,
+          "cash": 5406.212808355316,
+          "entry_collateral": 0.0,
+          "equity": 5406.212808355316,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 4513.1618982428,
+          "cash": 4513.1618982428,
+          "entry_collateral": 0.0,
+          "equity": 4513.1618982428,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "test"
+    },
+    {
+      "actual_funding_usdt": 18.265964458190474,
+      "borrowing_cost_usdt": 0,
+      "borrowing_policy": "NO_BORROWING_OR_TRANSFERS",
+      "case": "execution_stress",
+      "fees_usdt": 94.9841527876,
+      "fully_flat": true,
+      "maximum_after_fill_asset_mismatch_notional_usdt": 930.03552,
+      "mean_gross": 0.029886779346869834,
+      "mean_signed_net": -6.980744880264108e-05,
+      "mismatch_measure": "SEQUENTIAL_FILL_EVENT_NOT_SIMULTANEOUS_EXECUTION_GUARANTEE",
+      "net_pnl_usdt": -87.5964019294097,
+      "opportunity_cost_status": "SENSITIVITY_NOT_OBSERVED_FINANCING_CHARGE",
+      "opportunity_cost_usdt_by_external_cash_hurdle": {
+        "0.0": 0.0,
+        "0.03": 448.70335391682613,
+        "0.05": 751.3910370055665
+      },
+      "realized_price_pnl_usdt": -10.878213600000038,
+      "side_attribution": {
+        "long": {
+          "fees": 47.0685980196,
+          "funding": 0.0,
+          "realized": -421.9164956,
+          "realized_net": -468.9850936196
+        },
+        "short": {
+          "fees": 47.915554768,
+          "funding": 18.265964458190474,
+          "realized": 411.038282,
+          "realized_net": 381.38869169019046
+        }
+      },
+      "variant": "basis_only",
+      "wallets": {
+        "perpetual": {
+          "available": 5381.38869169019,
+          "cash": 5381.38869169019,
+          "entry_collateral": 0.0,
+          "equity": 5381.38869169019,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        },
+        "spot": {
+          "available": 4531.0149063804,
+          "cash": 4531.0149063804,
+          "entry_collateral": 0.0,
+          "equity": 4531.0149063804,
+          "initial_capital": 5000.0,
+          "inventory_value": 0.0,
+          "unrealized": 0.0
+        }
+      },
+      "window": "test"
+    }
+  ],
+  "automatic_promotion": false
+}

@@ -192,11 +192,12 @@ def mark(row, symbol):
     return frame
 
 
-def paginate(client, endpoint, *, symbol, start, end, archive, interval=None):
+def paginate(client, endpoint, *, symbol, start, end, archive, interval=None,
+             kline_limit=1500):
     """Inclusive Binance endTime is derived from our exclusive end boundary."""
     cursor, output = start, []
     key = 'fundingTime' if endpoint == 'fundingRate' else 0
-    limit = 1500 if endpoint == 'klines' else 1000
+    limit = kline_limit if endpoint == 'klines' else 1000
     while cursor < end:
         identity_key = 'pair' if endpoint == 'indexPriceKlines' else 'symbol'
         params = {identity_key: symbol, 'startTime': cursor, 'endTime': end - 1, 'limit': limit}
