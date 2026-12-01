@@ -66,6 +66,10 @@ TODO(CI-05): Connect minimal dependency profiles and cache identities in both tr
 
 TODO(CI-06): Complete same-candidate, comparable-environment A/B executions and report wallclock P50/P95, queue, first effective failure, job count, runner seconds, duplicate/unrelated test reductions, cache/install time, slowest shard/load balance, coverage and failure propagation. The initial consolidation has no measured claim of a 50% runner reduction or attainment of the target latency bands.
 
-TODO(CI-06): Integrate early decisive failure publication and cancellation without introducing another publisher, and optimize aggregation/download overhead against the final execution matrix.
+PR and Full shard aggregation now perform one pattern download per aggregation instead of six/eight separately enumerated downloads, retaining the exact artifact-manifest and coverage checks. Aggregation does not allocate a runner after its required shard matrix has already failed or been cancelled; the existing final gate still rejects missing required coverage.
+
+The initial PR run `46708840295` failed during immutable event-merge construction against base `5f68108f82427b2585023f9826f2a57a6cdff477`; this is recorded as a real failure, not an optimization sample. The merged platform-execution change must be integrated before a comparable candidate run.
+
+TODO(CI-06): Integrate early decisive failure publication and cancellation without introducing another publisher; finish non-authoritative same-candidate measurement and remaining aggregation overhead against the final execution matrix.
 
 CI control approval remains restricted to changes classified as CI control risk. The ordinary business path does not use that environment. Any eventual protection or environment-setting change must retain the existing App-bound required status and be recorded here with its actual outcome.

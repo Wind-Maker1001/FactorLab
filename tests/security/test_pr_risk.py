@@ -400,6 +400,10 @@ def test_risk_binds_exact_event_parents(monkeypatch, tmp_path, parents, is_pr, s
 
 
 
+def aggregate_download_count(job):
+    return sum(step.get('run', '').count('gh run download') for step in job['steps'])
+
+
 def test_pr_shards_and_coverage_use_one_trusted_subject():
     from pathlib import Path
     import yaml
@@ -428,7 +432,9 @@ def test_pr_shards_and_coverage_use_one_trusted_subject():
     assert 'local-ci/extended/*/dependencies.txt' in artifact['path']
     coverage = jobs['current-coverage']
     assert coverage['needs'] == ['risk', 'current']
-    assert 'always()' in coverage['if'] and "needs.risk.outputs.current == 'true'" in coverage['if']
+    assert "needs.current.result == 'success'" in coverage['if']
+    assert "needs.risk.outputs.current == 'true'" in coverage['if']
+    assert aggregate_download_count(coverage) == 1
     assert coverage['steps'][0]['with']['ref'] == '${{ github.event.pull_request.base.sha || github.sha }}'
     assert any('test "$RESULT" = success' in step.get('run', '') for step in coverage['steps'])
     aggregate = next(step['run'] for step in coverage['steps'] if '--pr-shards' in step.get('run', ''))
@@ -469,7 +475,8 @@ def test_full_isolates_historical_diagnostics_from_release_acceptance():
         'python': ['3.14', '3.13'], 'shard': ['0', '1', '2']}
     assert full['jobs']['incremental']['strategy']['fail-fast'] == 'false'
     assert 'current-coverage' in full['jobs']['release-gate']['needs']
-    assert full['jobs']['current-coverage']['if'] == 'always()'
+    assert "needs.incremental.result == 'success'" in full['jobs']['current-coverage']['if']
+    assert aggregate_download_count(full['jobs']['current-coverage']) == 1
     assert full['jobs']['current-coverage']['needs'] == 'incremental'
     assert any('test "$RESULT" = success' in s.get('run', '')
                for s in full['jobs']['current-coverage']['steps'])

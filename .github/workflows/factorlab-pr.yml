@@ -331,7 +331,7 @@ jobs:
   current-coverage:
     name: Verify PR actual sharded coverage
     needs: [risk, current]
-    if: ${{ always() && needs.risk.result == 'success' && needs.risk.outputs.current == 'true' }}
+    if: ${{ !cancelled() && needs.risk.result == 'success' && needs.current.result == 'success' && needs.risk.outputs.current == 'true' }}
     permissions:
       contents: read
       actions: read
@@ -367,10 +367,12 @@ jobs:
           set -euo pipefail
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > shard-artifacts.json
           python -m tools.ci.sharding --verify-artifacts shard-artifacts.json --run-id "$GITHUB_RUN_ID" --shard-count "$SHARD_COUNT"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'extended-*-shard-*' --dir local-ci/downloaded-shards
           for version in 3.13 3.14; do
+            mkdir -p "local-ci/shards/$version"
             for ((shard=0; shard<SHARD_COUNT; shard++)); do
-              gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-                --name "extended-$version-shard-$shard" --dir "local-ci/shards/$version/$shard"
+              mv "local-ci/downloaded-shards/extended-$version-shard-$shard" "local-ci/shards/$version/$shard"
             done
           done
           python -m tools.ci.sharding --pr-shards local-ci/shards --shard-count "$SHARD_COUNT" --output local-ci/verified-current \

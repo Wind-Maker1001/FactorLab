@@ -145,7 +145,7 @@ jobs:
   current-coverage:
     name: Verify actual three-shard coverage
     needs: incremental
-    if: always()
+    if: ${{ !cancelled() && needs.incremental.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -165,10 +165,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'current-windows-*-shard-*' --dir local-ci/downloaded-shards
           for version in 3.13 3.14; do
+            mkdir -p "local-ci/shards/$version"
             for shard in 0 1 2; do
-              gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-                --name "current-windows-$version-shard-$shard" --dir "local-ci/shards/$version/$shard"
+              mv "local-ci/downloaded-shards/current-windows-$version-shard-$shard" "local-ci/shards/$version/$shard"
             done
             python -m tools.ci.sharding --python "$version" --shards \
               "local-ci/shards/$version/0/current" "local-ci/shards/$version/1/current" \
