@@ -27,6 +27,9 @@ class DemoPortfolioAdapter:
     def risk_account(self, account):
         return self.session.adapter.risk_account(account)
 
+    def exchange_intervention_facts(self):
+        return self.session.adapter.exchange_intervention_facts()
+
     def funding_events(self):
         events = self.session.adapter.funding_events()
         if self.funding_since is None:
