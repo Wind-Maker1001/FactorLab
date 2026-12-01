@@ -233,7 +233,14 @@ class ExecutionEngine:
             if signal_at >= self.adapter.calendar.at(next_day, 'open'):
                 raise ContractError('noncausal target execution')
             orders[next_day] = group.set_index('instrument_id').target_weight.to_dict()
-        groups = {d: f.set_index('instrument_id') for d, f in bars.groupby('date')}
+        groups = {d: f.set_index('instrument_id') for d, f in bars.loc[bars.date.isin(sessions.index)].groupby('date')}
+
+        def valid_marks(prices, iid):
+            if iid not in prices.index:
+                return False
+            marks = np.array([prices.at[iid, 'raw_open'], prices.at[iid, 'raw_close']], dtype=float)
+            return np.isfinite(marks).all() and (marks > 0).all()
+
         nav, positions = [], []
         for day in sessions.index:
             self.settle(day)
@@ -243,14 +250,14 @@ class ExecutionEngine:
             self.apply_actions(day, prices)
             held = [iid for iid in self.lots if self.quantity(iid) > 1e-10]
             for iid in held:
-                if iid not in prices.index or not np.isfinite(prices.loc[iid, ['raw_open', 'raw_close']].astype(float)).all() or (prices.loc[iid, ['raw_open', 'raw_close']].astype(float) <= 0).any():
+                if not valid_marks(prices, iid):
                     raise ContractError('held instrument valuation missing; no stale-price invention: ' + iid)
             receivable = sum(p['amount'] for p in self.receivables)
             open_nav = self.cash + receivable + sum(self.quantity(iid) * prices.loc[iid, 'raw_open'] for iid in held)
             if day in orders:
                 weights = orders[day]
                 for iid in weights:
-                    if iid not in prices.index or not np.isfinite(prices.loc[iid, ['raw_open','raw_close']].astype(float)).all() or (prices.loc[iid, ['raw_open','raw_close']].astype(float) <= 0).any():
+                    if not valid_marks(prices, iid):
                         raise ContractError('target instrument valuation missing: ' + iid)
                 eligible = self.adapter.universe.members(day, self.adapter.calendar.at(day, 'open')).set_index('instrument_id')
                 desired = {}

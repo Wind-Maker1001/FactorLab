@@ -2,11 +2,15 @@
 import argparse
 import cProfile
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+import platform
+import sys
 import json
 from pathlib import Path
 import pstats
 import tempfile
-from time import perf_counter
+from time import perf_counter, process_time
 
 import numpy as np
 
@@ -40,6 +44,68 @@ def replay(job):
                 'result': artifacts['result']}
 
 
+def capacity_profile(output, profile, backend, repeats, profiled):
+    from factorlab.experiments.grid_funding_adaptive import FundingPolicy, VolatilityPolicy
+    from factorlab.research.grid_simulation.inputs import BatchMarketInputs
+    import psutil
+
+    prices = np.full((1, 2004), 100.)
+    grid = GridConfig(lower=80, upper=120, levels=4, initial_cash=1000,
+        initial_inventory=0, initial_price=100, quantity=10, max_inventory=100,
+        max_cash_committed=1000, breakout='rebuild', order_ttl=1,
+        min_rebuild_interval=1, fee_bps=4, slippage_bps=6)
+    config = BatchGridConfig(grid,
+        GridRules(D('.1'), D('.1'), D('.01'), D('.1'), D('5')), capacity=D('1'))
+    anchor = datetime(2026, 1, 1, 0, 59, 59, 999999, tzinfo=timezone.utc)
+    times = [anchor + timedelta(hours=i) for i in range(prices.shape[1])]
+    options = {}
+    if profile == 'ATR':
+        prices[0] = 100. + np.arange(prices.shape[1]) % 2
+        config = replace(config, grid=replace(grid, mode='atr', atr_window=1,
+            atr_multiplier=2., rebuild_threshold=.01))
+        options = dict(highs=prices + 2, lows=prices - 2)
+    elif profile == 'C':
+        config = replace(config, grid=replace(grid, levels=1, lower=98, upper=102),
+            volatility_policy=VolatilityPolicy(vol_window_hours=3,
+                reference_vol_1h=.004, min_rebuild_interval=1))
+        options = dict(warmup_closes=[100.])
+    else:
+        config = replace(config, funding_policy=FundingPolicy(entry_max_bps_h=1.,
+            min_net_margin_bps=0., exit_mode='none'))
+        settlement = times[0] - timedelta(hours=1)
+        options = dict(funding_times=[settlement], funding_rates=[D('0')],
+            funding_marks=[D('100')], expected_funding_times=[settlement])
+    market = BatchMarketInputs(times, **options)
+    process = psutil.Process()
+    measurements = []
+    for repetition in range(repeats):
+        profiler = cProfile.Profile() if profiled else None
+        before_io = process.io_counters()
+        wall, cpu = perf_counter(), process_time()
+        if profiler is not None:
+            profiler.enable()
+        result = simulate(prices, config, market=market, backend=backend, trace=True)
+        if profiler is not None:
+            profiler.disable()
+        elapsed, cpu_elapsed = perf_counter() - wall, process_time() - cpu
+        after_io = process.io_counters()
+        measurements.append(dict(wall_seconds=elapsed, cpu_seconds=cpu_elapsed,
+            memory=process.memory_info()._asdict(), io_delta={
+                key: getattr(after_io, key) - getattr(before_io, key) for key in before_io._fields}))
+        np.savez(output / f'{backend}-{profile}-{repetition}.npz',
+            terminal=result.terminal, trace=result.trace, fills=result.fills[0], events=result.events[0])
+        if profiler is not None:
+            profiler.dump_stats(str(output / f'{repetition}.prof'))
+            with (output / f'{repetition}.txt').open('w') as stream:
+                pstats.Stats(profiler, stream=stream).strip_dirs().sort_stats('cumulative').print_stats(60)
+        print(json.dumps(measurements[-1]), flush=True)
+    report = dict(python=sys.version, platform=platform.platform(), cpu=platform.processor(),
+        logical_cpus=psutil.cpu_count(), physical_cpus=psutil.cpu_count(logical=False),
+        memory_bytes=psutil.virtual_memory().total, profile=profile, backend=backend,
+        observations=prices.shape[1], profiled=profiled, measurements=measurements)
+    (output / 'profile.json').write_text(json.dumps(report, indent=2) + '\n')
+
+
 def main():
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument('--definition', type=Path, default=Path('configs/mc05_grid_tail.json'))
@@ -47,8 +113,15 @@ def main():
     parser.add_argument('--paths', type=int, default=8)
     parser.add_argument('--path-kind', choices=('gbm', 'oscillating'), default='gbm')
     parser.add_argument('--batch-backends', action='store_true')
+    parser.add_argument('--capacity-profile', choices=('ATR', 'B', 'C'))
+    parser.add_argument('--backend', choices=('paper', 'cpu'), default='paper')
+    parser.add_argument('--repeats', type=int, default=3)
+    parser.add_argument('--cprofile', action='store_true')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
+    if args.capacity_profile:
+        capacity_profile(args.output, args.capacity_profile, args.backend, args.repeats, args.cprofile)
+        return
     definition = json.loads(args.definition.read_text())
     generator = np.random.default_rng(1729)
     data = definition['dataset']
