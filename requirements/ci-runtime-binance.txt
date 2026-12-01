@@ -1,0 +1,2 @@
+-r execution-binance.txt
+-r ci-test.txt

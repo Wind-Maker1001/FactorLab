@@ -13,9 +13,9 @@ Research artifacts require separate redistribution review and remain local.
 LICENSE and NOTICE are retained. The separately installed optional
 `exchange-calendars==4.13.2` has an Apache-2.0 license; its source is not bundled.
 
-CI runs on PRs to main and manual dispatch. Windows Python 3.14 is primary,
-with 3.13 as independent compatibility. Linux/macOS are outside this matrix.
-PR receipts record the actual executed merge SHA and the distinct PR head SHA.
+Software validation and historical certification are distinct contracts; see
+[validation layers](VALIDATION_LAYERS.md). Platform-specific runtime acceptance
+does not certify historical financial evidence.
 
 | Layer | Scope |
 |---|---|
@@ -25,11 +25,10 @@ PR receipts record the actual executed merge SHA and the distinct PR head SHA.
 | Financial gates | V1 attacks, real-data qualification rejection, forward activation/policy and scenario consumer rejection |
 | Full legacy | complete configured project collection; the existing two network cases remain excluded |
 
-Incremental success applies only to its declared domains. Full legacy failures
-keep their job red and remain merge blockers. There is no continue-on-error,
-xfail conversion, additional deselection or exit-code override. JUnit, logs,
-process status, subject SHA and input hashes are uploaded even after failure.
-Artifact upload success does not mean tests passed.
+Incremental success applies only to its declared domains. Historical failures
+retain their real exit status in Full validation; they are not ordinary PR merge
+gates. They do block the Full release gate. Artifact upload success does not mean
+tests passed, and current-software success does not certify historical evidence.
 Uploads select receipts, dependency snapshots, JUnit/logs and the built
 wheel/sdist. Temporary test trees and installed environments are excluded.
 

@@ -64,6 +64,14 @@ def pytest_collection_modifyitems(config, items):
             nodes = set(partition(inventory['current'], weights, shard_count)[shard])
             config.hook.pytest_deselected(items=[item for item in items if item.nodeid not in nodes])
             items[:] = [item for item in items if item.nodeid in nodes]
+        from .platform_contract import current_platform_scope, platform_exclusions
+        required = current_platform_scope(inventory['current'])
+        if not required.issubset(inventory['current']):
+            raise pytest.UsageError('current platform contract nodes missing from collection')
+        excluded = platform_exclusions({node.split('::')[0] for node in required})
+        inventory['platform_excluded'] = sorted(excluded)
+        config.hook.pytest_deselected(items=[item for item in items if item.nodeid in excluded])
+        items[:] = [item for item in items if item.nodeid not in excluded]
         inventory.update(shard=shard, shard_count=shard_count)
     inventory['selected'] = [item.nodeid for item in items]
     destination.write_text(json.dumps(inventory, indent=2) + '\n', encoding='utf-8')

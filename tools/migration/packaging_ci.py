@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 import venv
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -29,22 +30,27 @@ def main():
         artifact=next(args.distributions.resolve().glob('*'+suffix))
         kind='wheel' if suffix=='.whl' else 'sdist'
         environment=output/kind
+        started=time.perf_counter()
         venv.EnvBuilder(with_pip=True).create(environment)
+        creation_seconds=time.perf_counter()-started
         binary=environment/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
         installer=([str(args.uv.resolve()),'pip','install','--python',str(binary)] if args.uv else
                    [str(binary),'-m','pip','install'])
         commands=[
-            installer+['-r',str(ROOT/'requirements/py314-core.txt')],
-            installer+['--no-deps',str(artifact)],
+            installer+['-r',str(ROOT/'requirements/ci-package-smoke.txt'),str(artifact)],
             [str(binary),'-m','pip','check'],
             [str(binary),'-I',str(ROOT/'tools/migration/installed_smoke.py'),str(output/(kind+'-smoke.json'))],
             [str(binary),'-I','-m','factorlab.cli','--help'],
             [str(binary),'-I','-m','factorlab.cli','demo','--output',str(output/(kind+'-demo'))],
         ]
+        stages=[]
         with (output/(kind+'.log')).open('w',encoding='utf-8') as log:
             for command in commands:
+                started=time.perf_counter()
                 subprocess.run(command,cwd=ROOT.parent,stdout=log,stderr=subprocess.STDOUT,check=True)
-        reports.append({'kind':kind,'artifact':artifact.name,'status':'PASS'})
+                stages.append({'command':command,'seconds':time.perf_counter()-started})
+        reports.append({'kind':kind,'artifact':artifact.name,'status':'PASS',
+                        'venv_seconds':creation_seconds,'stages':stages})
     subprocess.run([sys.executable,str(ROOT/'tools/migration/scan_distribution.py'),
                     str(args.distributions.resolve()),str(output/'publication-scan.json')],check=True,cwd=ROOT.parent)
     after=script_hashes()
