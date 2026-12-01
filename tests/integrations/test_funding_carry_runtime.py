@@ -20,6 +20,8 @@ def test_frozen_spec_and_parameters(config):
     strategy = FundingCarryStrategy('paper', config)
     spec = strategy.describe()
     assert spec.decision_kind == 'target_weights'
+    assert spec.data['warmup_bars'] == 1440
+    assert spec.data['warmup_batch_bars'] == 24
     assert len(spec.symbols) * 2 * (spec.data['history_limit'] + 1) <= 20000
     config['portfolio']['k'] = 6
     with pytest.raises(ValueError, match='frozen'):
@@ -64,6 +66,43 @@ def test_warmup_forecast_and_replay(config):
     assert replay.state == state
     assert len(state['funding'][symbol]) == 1
     assert strategy.migrate_state(deepcopy(state), '1') == state
+
+
+@pytest.mark.parametrize('existing_portfolio', [False, True])
+def test_historical_batches_only_update_observations(config, existing_portfolio):
+    strategy = FundingCarryStrategy('paper', config)
+    now = pd.Timestamp('2025-03-02T00:00Z')
+    symbol = strategy.describe().symbols[0]
+    state = strategy.decide(dict(event_time=now, data_type='funding_settlement', symbols={}), {}).state
+    if existing_portfolio:
+        state['portfolio'] = {'preserved': 'position'}
+        state['last_decision'] = (now-pd.Timedelta(days=2)).isoformat()
+        state['signal'] = {'preserved': 'signal'}
+    original = deepcopy(state)
+    for batch in range(2):
+        hours = pd.date_range(now-pd.Timedelta(hours=48-batch*24), periods=24, freq='h')
+        event = dict(event_time=now, data_type='closed_bar', historical=True, symbols={symbol: dict(history={
+            'closed_bar': [dict(effective_at=hour+pd.Timedelta(hours=1), observed_at=now,
+                payload=dict(opened_at=hour, close='100', quote_volume='10000000')) for hour in hours],
+            'funding_settlement': [dict(effective_at=hours[0], observed_at=now, payload=dict(
+                event_id=str(batch), funding_rate='.001', mark_price='100'))]})})
+        result = strategy.decide(event, state)
+        assert result.targets == {}
+        assert result.orders == ()
+        assert result.cancellations == ()
+        assert result.state['portfolio'] == original['portfolio']
+        assert result.state['last_decision'] == original['last_decision']
+        assert result.state.get('signal') == original.get('signal')
+        assert state == (original if batch == 0 else previous)
+        state = json.loads(json.dumps(result.state))
+        assert strategy.decide(event, state).state == state
+        previous = deepcopy(state)
+    assert len(state['bars'][symbol]) == 48
+    assert len(state['funding'][symbol]) == 2
+    if not existing_portfolio:
+        live = strategy.decide(dict(event_time=now, data_type='closed_bar', symbols={}), state)
+        assert len(live.targets) == len(strategy.describe().symbols)
+        assert live.state['last_decision'] == (now-pd.Timedelta(hours=1)).isoformat()
 
 
 def test_same_open_settlement_is_excluded_and_state_is_bounded(config):

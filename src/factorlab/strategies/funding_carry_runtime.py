@@ -34,7 +34,7 @@ class FundingCarryStrategy:
             market='BINANCE_USDM', account_id=account_id,
             symbols=list(self.config['data']['symbols']), decision_kind='target_weights',
             data=dict(data_types=['closed_bar', 'funding_settlement'], history_limit=1,
-                      historical_observations=True),
+                      historical_observations=True, warmup_bars=1440, warmup_batch_bars=24),
             schedule=dict(kind='interval', interval_seconds=3600),
             state=dict(version='1', migration='preserve', from_versions=[]),
             capital=dict(currency='USDT', requested=Decimal(str(self.config['portfolio']['capital_usdt']))),
@@ -96,7 +96,7 @@ class FundingCarryStrategy:
                 _time(funding[key]['observed_at']))) if old else None
             next_state['funding'][symbol] = {key: value for key, value in funding.items()
                 if key not in old or key == predecessor}
-        if event['data_type'] != 'closed_bar':
+        if event.get('historical') or event['data_type'] != 'closed_bar':
             return DecisionV2('target_weights', state=next_state)
         decision = now.floor('h') - pd.Timedelta(hours=1)
         if decision.hour != self.config['decision_hour_utc'] or (
