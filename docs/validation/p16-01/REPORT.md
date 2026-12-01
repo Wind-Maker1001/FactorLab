@@ -149,6 +149,14 @@ P16-03 后续报告第二次 Binance 维护为 14:16:39.610654→14:16:44.216526
 
 现有capacity连续新增至14:45:33.115349；14:44:33之前156样本，最大间隔332.930秒，parent PID段687/68388/73977。14:45最新parent RSS97200 KiB、VmHWM136132 KiB，available512788 KiB、swap375780 KiB、分钟CPU busy0.07270、OOM增量0；Worker观测仍0，不能用parent VmHWM替代。窗口market-stream库至14:44已增长127991808 bytes，14:45库1100521472 bytes、WAL4173592 bytes、该分钟增长5521408 bytes；portfolio窗口增长761856 bytes、account4096、runtime12288，开盘流量增长仍需长期观察。原Alpaca health timer最近14:45:31、下一14:46:31；Binance health及daily-report/backup timer仍排程，采集未因本轮取证重建或停用。CPU积分仍UNKNOWN，保留原权限缺口。所有观察独立记录，不作为其他专项门禁。
 
+### LONG-SHORT checkpoint 合同修复
+
+2026-12-01 14:58:52 UTC，使用原 deployments.sqlite3 的 SQLite 在线备份和原安装包隔离复现。副本 checkpoint 为 events=3/phase=LONG，水位 closed-bar:2026-12-01T14:36:00+00:00:60；输入 F2、袖套现金−4.37及官方现金95586.94时，两个现金诊断字段均成为 Decimal，正式 DecisionV2.validate 报 TypeError: Object of type Decimal is not JSON serializable，原 checkpoint 未改变。正式合同对 state 使用普通 JSON 校验、对 targets 明确允许 Decimal；责任在策略包现金诊断字段，不在公共金融传输编码。
+
+策略修复将两个现金诊断字段保存为精确十进制字符串，官方现金缺失仍为None；保留Decimal计算/目标及SHORT→COVER→LONG→FLAT→DONE。精确包资格、事务恢复及Alpaca准入针对性回归46项通过，包括实际子进程Worker读取持久JSON checkpoint后继续FLAT/DONE。部署恢复仅适用于无备用包的原失败回滚，保留其历史及checkpoint/水位，不扩展普通带仓升级政策。
+
+进一步使用线上已冻结的实际14:41闭合bar输入、原包及deployments一致性副本，通过真实Worker再次复现原异常；仅在副本接入修复包后得到events4/FLAT、leveraged_sleeve_cash='-4.37'、official_cash='95586.94'。新Worker重启后在原F2输入下仍请求零目标并保持FLAT，未把目标为零当作已经成交。此轮隔离包使用临时构建标识，仅用于复现，不是线上发布身份。尚未迁移线上包或推进原水位；原失败回滚及F2保留，恢复不得清空checkpoint或通过强制平仓绕过。
+
 ## 持续观察
 
 恢复后首个 24 小时采集窗口定为 2026-12-01 12:01:13 UTC 至 2026-12-02 12:01:13 UTC，起点为整机重启后双市场账户、行情、原订单与预算核对完成时刻。既有 health timer、monitor、capacity 和 daily-report 继续采集；此为采集开始而非窗口通过。记录不健康样本、缺失区间、恢复事件和各 PID 的计数边界；Binance 当前 PID 688、Alpaca PID 687，累计 Binance POST 起点为 7。后续 72 小时窗口须先评估这 24 小时事件再开始，不预先宣称通过或覆盖。

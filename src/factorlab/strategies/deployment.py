@@ -612,6 +612,74 @@ class DeploymentStore:
                             (self.instance_id, switch['id'], identity, encoded(migrated).decode()))
         return migrated
 
+    def recover_compatible_package(self, manifest, runtime_binding, qualification, *,
+                                   expected, facts, verify, boot='unknown'):
+        """Recover a qualified no-fallback failure without changing financial state or watermark."""
+        if self.legacy:
+            raise ValueError('package recovery requires a registered V2 instance')
+        validate_manifest(manifest, qualify=self.qualify)
+        from .package import manifest_spec
+        manifest_spec(manifest).require_binding(self.binding())
+        qualification = json_value(qualification)
+        selection = qualification['selection_id']
+        identity = content_identity(dict(manifest=manifest, runtime_binding=runtime_binding,
+                                         qualification=qualification, expected=expected, facts=facts))
+        with self.atomic():
+            self._require_unreplicated_decision_write()
+            prior = self._rows('switches', 'selection=?', (selection,)).fetchone()
+            if prior is not None:
+                event = self._rows('switch_events', "switch_id=? AND event='RECOVERY_COMPLETE'",
+                                   (prior['id'],)).fetchone()
+                if event is None or json.loads(event['payload'])['identity'] != identity:
+                    raise ValueError('package recovery identity conflict')
+                return self.snapshot()
+            state = self.snapshot()
+            switch = self.pending()
+            if state != expected:
+                raise ValueError('package recovery baseline changed')
+            if (switch is None or switch['phase'] != 'ROLLBACK' or switch['new'] is not None
+                    or switch['old'] != state['active'] or state['stable'] != state['active']
+                    or state['previous'] is not None):
+                raise ValueError('package recovery requires a no-fallback active failure')
+            if (self.activation_callback() is not None or self.outstanding(state['active'])
+                    or not facts['reconciled'] or facts['unknown']
+                    or any(order['status'] not in {'FILLED', 'CANCELED', 'REJECTED', 'EXPIRED'}
+                           for order in facts['orders'])
+                    or facts['untracked_orders'] or facts['pending_cancellations']):
+                raise ValueError('package recovery requires reconciled drained execution')
+            if manifest['package_id'] == state['active']:
+                raise ValueError('package recovery requires a replacement package')
+            original = self._runtime_binding(state['active'])
+            if original is None:
+                raise ValueError('original instance runtime binding required')
+            baseline = decode(json.loads(original['binding']))
+            normalized = dict(runtime_binding, **{key: baseline[key]
+                              for key in ('package_id', 'code_commit', 'code_sha256')})
+            self._require_runtime_binding(state['active'], normalized, original)
+            if verify(self.manifest(state['active']), manifest, self.binding(),
+                      runtime_binding, qualification) is False:
+                raise ValueError('package recovery qualification rejected')
+            self.db.execute('INSERT OR IGNORE INTO packages VALUES(?,?)',
+                            (manifest['package_id'], encoded(manifest).decode()))
+            self._update('switches', dict(phase='FAILED', reason='SUPERSEDED_BY_COMPATIBLE_RECOVERY',
+                                         updated=time()), 'id=?', (switch['id'],))
+            now = time()
+            recovery = self._insert('switches', dict(selection=selection, old=state['active'],
+                new=manifest['package_id'], phase='SUCCEEDED', mode='hot', policy='compatible_recovery',
+                watermark=state['watermark'], boot=str(boot), created=now, updated=now))
+            self.event(switch['id'], 'RECOVERY_SUPERSEDED', recovery_switch_id=recovery.lastrowid)
+            self.db.execute('INSERT INTO instance_checkpoints VALUES(?,?,?) ON CONFLICT(instance_id,package_id) '
+                            'DO UPDATE SET checkpoint=excluded.checkpoint',
+                            (self.instance_id, state['active'], encoded(state['checkpoint']).decode()))
+            self._insert('runtime_bindings', dict(package_id=manifest['package_id'], binding=dumps(runtime_binding)))
+            self._update('deployment', dict(active=manifest['package_id'], stable=manifest['package_id']))
+            self.event(recovery.lastrowid, 'RECOVERY_COMPLETE', identity=identity,
+                       superseded_switch_id=switch['id'], qualification=qualification,
+                       old=state['active'], new=manifest['package_id'], watermark=state['watermark'], facts=facts)
+            self.db.execute('INSERT INTO activation_callbacks VALUES(?,?,?,NULL)',
+                            (self.instance_id, recovery.lastrowid, manifest['package_id']))
+            return self.snapshot()
+
     def activate(self, switch, checkpoint, watermark, facts, boot):
         with self.atomic():
             if not self.is_current(switch):
