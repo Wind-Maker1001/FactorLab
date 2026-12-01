@@ -51,8 +51,11 @@ class DemoStrategyContext:
             'ON demo_strategy_observations(symbol, kind, observed_at)')
 
 
-    def observe(self, symbol, kind, *, event_id, observed_at, effective_at, source, payload):
+    def observe(self, symbol, kind, *, event_id, observed_at, effective_at, source, payload,
+                received_at=None):
         utc(observed_at)
+        if received_at is not None:
+            utc(received_at)
         utc(effective_at)
         if kind not in TYPES or not event_id or not source:
             raise ValueError('identified strategy observation required')
@@ -60,6 +63,8 @@ class DemoStrategyContext:
             raise SafetyBlocked('realized observation cannot precede its effective time')
         observation = dict(observed_at=observed_at, effective_at=effective_at,
                            source=source, payload=payload)
+        if received_at is not None:
+            observation['received_at'] = received_at
         key = identity((symbol, kind, event_id))
         encoded = dumps(observation)
         with self.store.transaction():
@@ -67,8 +72,15 @@ class DemoStrategyContext:
             if existing is not None:
                 saved = decode(json.loads(existing[0]))
                 repeated = dict(observation, observed_at=saved['observed_at'])
-                if saved != repeated or observed_at < saved['observed_at']:
+                repeated.pop('received_at', None)
+                immutable = dict(saved)
+                immutable.pop('received_at', None)
+                if immutable != repeated or observed_at < saved['observed_at']:
                     raise SafetyBlocked('strategy observation identity conflict')
+                if 'received_at' not in saved and received_at is not None:
+                    saved['received_at'] = received_at
+                    self.store.db.execute('UPDATE demo_strategy_observations SET payload=? WHERE id=?',
+                                          (dumps(saved), key))
                 return False
             self.store.db.execute('INSERT INTO demo_strategy_observations VALUES(?,?,?,?,?)',
                 (key, symbol, kind, observed_at.isoformat(), encoded))

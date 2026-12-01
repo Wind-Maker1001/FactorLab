@@ -270,6 +270,7 @@ class DemoSymbolCollections:
 
     @staticmethod
     def _read_funding(reader, symbol, after, kinds, limit):
+        from datetime import datetime, timezone
         from .demo_market_feed import SOURCE, timestamp
 
         rows, forecast = [], None
@@ -278,10 +279,12 @@ class DemoSymbolCollections:
             if after is not None:
                 params['startTime'] = after
             rows = reader.request('GET', '/fapi/v1/fundingRate', params, signed=False)
+            settlement_received = datetime.now(timezone.utc)
             if not isinstance(rows, list) or len(rows) > limit:
                 raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
         if 'funding_forecast' in kinds:
             forecast = reader.request('GET', '/fapi/v1/premiumIndex', dict(symbol=symbol), signed=False)
+            forecast_received = datetime.now(timezone.utc)
             if not isinstance(forecast, dict):
                 raise FeedPaused('INVALID_FUNDING_FORECAST')
         reading = reader.demo_time(min_valid_seconds=5)
@@ -300,7 +303,8 @@ class DemoSymbolCollections:
             previous = effective_at
             event_id = symbol + ':' + str(row['fundingTime'])
             observations.append(dict(kind='funding_settlement', event_id=event_id,
-                observed_at=observed_at, effective_at=effective_at, source=SOURCE,
+                observed_at=observed_at, received_at=settlement_received,
+                effective_at=effective_at, source=SOURCE,
                 payload=dict(event_id=event_id, funding_rate=rate, mark_price=mark,
                     source_endpoint='/fapi/v1/fundingRate',
                     settlement_time=effective_at, income_type=None)))
@@ -316,6 +320,7 @@ class DemoSymbolCollections:
                 raise FeedPaused('INVALID_INDEX_PRICE')
             observations.append(dict(kind='funding_forecast',
                 event_id=symbol + ':' + str(forecast['time']), observed_at=observed_at,
+                received_at=forecast_received,
                 effective_at=timestamp(forecast['nextFundingTime']), source=SOURCE,
                 payload=dict(funding_rate=rate, mark_price=mark, index_price=index,
                     source_endpoint='/fapi/v1/premiumIndex',
