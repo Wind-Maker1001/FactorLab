@@ -53,8 +53,9 @@ class PaperLifecycle(LongShortPortfolio):
         elif phase == 'LONG':
             weight = Decimal('1.5')
             if quantity > 0:
-                next_state['leveraged_sleeve_cash'] = event['allocation']['cash']
-                next_state['official_cash'] = event['account'].get('cash')
+                next_state['leveraged_sleeve_cash'] = str(event['allocation']['cash'])
+                official_cash = event['account'].get('cash')
+                next_state['official_cash'] = None if official_cash is None else str(official_cash)
                 phase, weight = 'FLAT', Decimal(0)
         else:
             weight = Decimal(0)

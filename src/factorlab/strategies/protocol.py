@@ -218,6 +218,7 @@ class DecisionV2:
     orders: tuple[OrderIntent, ...] = ()
     cancellations: tuple[dict, ...] = ()
     state: dict = field(default_factory=dict)
+    order_sequence: tuple[str, ...] | None = None
 
     def validate(self, spec, symbol=None):
         if not isinstance(spec, StrategySpecV2) or self.kind != spec.decision_kind:
@@ -228,6 +229,11 @@ class DecisionV2:
         if (not isinstance(self.targets, dict) or not set(self.targets) <= set(spec.symbols)
                 or len(self.targets) > 1000 or self.kind == 'target_weight' and len(self.targets) > 1):
             raise ValueError('invalid target symbols')
+        if self.order_sequence is not None and (
+                self.kind not in {'quantity_deltas', 'target_quantities'}
+                or len(self.order_sequence) != len(set(self.order_sequence))
+                or set(self.order_sequence) != set(self.targets)):
+            raise ValueError('order sequence must identify every quantity target exactly once')
         for value in self.targets.values():
             if not isinstance(value, Decimal) or not value.is_finite():
                 raise ValueError('targets must be finite Decimals')
@@ -266,8 +272,11 @@ class UnifiedStrategyV2(Protocol):
 
 def decision_payload(decision):
     if isinstance(decision, DecisionV2):
-        return dict(protocol=V2, kind=decision.kind, targets=decision.targets,
-                    orders=list(decision.orders), cancellations=list(decision.cancellations), state=decision.state)
+        payload = dict(protocol=V2, kind=decision.kind, targets=decision.targets,
+                       orders=list(decision.orders), cancellations=list(decision.cancellations), state=decision.state)
+        if decision.order_sequence is not None:
+            payload['order_sequence'] = list(decision.order_sequence)
+        return payload
     return dict(target_weight=decision.target_weight, orders=list(decision.orders),
                 cancellations=list(decision.cancellations), state=decision.state)
 

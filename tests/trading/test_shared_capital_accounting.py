@@ -134,6 +134,38 @@ def test_position_risk_margin_completes_account_v3_with_open_exit(tmp_path, orde
     store.close()
 
 
+@pytest.mark.parametrize('position_margin', [None, '0'])
+def test_zero_position_open_order_margin_is_not_position_occupancy(tmp_path, position_margin):
+    store = shared_store(tmp_path / 'zero-position.sqlite3')
+    facts = margin_facts()
+    empty = dict(symbol='XRPUSDT', positionSide='BOTH', positionAmt='0.0',
+                 initialMargin='.29887201', entryPrice='0', unrealizedProfit='0')
+    if position_margin is not None:
+        empty['positionInitialMargin'] = position_margin
+    facts = replace(facts, positions=(*facts.positions, empty),
+                    risk=(*facts.risk, empty), open_orders=({'symbol': 'XRPUSDT'},))
+    result = attribute_margin(store, 'paper', facts)
+    assert result.complete
+    assert result.unattributed_symbols == ()
+    assert dict(result.amounts) == {'one': D(4), 'two': D(6)}
+    assert tuple(row.symbol for row in result.allocations) == ('BTCUSDT',)
+    assert facts.position_details()[1]['initial_margin'] == D('.29887201')
+
+    contradictory = dict(empty, positionInitialMargin='.1')
+    result = attribute_margin(store, 'paper', replace(facts,
+        positions=(*facts.positions[:1], contradictory)))
+    assert not result.complete
+    assert result.unattributed_symbols == ('XRPUSDT',)
+
+    with store.transaction():
+        store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
+                         ('paper', 'XRPUSDT', 'one', '1', '1', '1'))
+    result = attribute_margin(store, 'paper', facts)
+    assert not result.complete
+    assert result.unattributed_symbols == ('XRPUSDT',)
+    store.close()
+
+
 def test_settlement_aggregation_ignores_ambient_decimal_precision(tmp_path):
     store = shared_store(tmp_path / 'precision.sqlite3')
     facts = margin_facts()

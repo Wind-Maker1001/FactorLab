@@ -30,7 +30,8 @@ def adjusted_order_deltas(orders, *, adjustment_ratios):
 def create_strategy_plan(executor, *, decision, adjustment_ratios, signal_inputs,
                          account_id, strategy_id, strategy_version, trading_session,
                          owned_symbols, now, initial_inventory=None,
-                         economic_multipliers=None, rebalance_id=None):
+                         economic_multipliers=None, rebalance_id=None,
+                         allocation_policy='legacy'):
     """Persist native strategy orders and its checkpoint in one execution plan.
 
     A suppressed weekly decision (weights=None) produces no new execution plan.
@@ -48,4 +49,6 @@ def create_strategy_plan(executor, *, decision, adjustment_ratios, signal_inputs
         economic_multipliers=economic_multipliers, rebalance_id=rebalance_id,
         quantity_deltas=adjusted_order_deltas(decision['orders'],
                                             adjustment_ratios=adjustment_ratios),
-        signal_inputs=inputs)
+        signal_inputs=inputs, allocation_policy=allocation_policy,
+        order_sequence=(tuple(order['symbol'] for order in decision['orders'])
+                        if allocation_policy == 'original_order' else None))

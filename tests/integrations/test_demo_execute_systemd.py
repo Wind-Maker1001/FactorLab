@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sqlite3
 import sys
+from threading import Timer
 from time import time
 from types import SimpleNamespace
 from urllib.parse import parse_qs
@@ -17,6 +18,7 @@ from factorlab.integrations.binance_futures_trading import demo_cloud_runtime as
 from factorlab.integrations.binance_futures_trading import demo_cloud_handoff as handoff
 from factorlab.integrations.binance_futures_trading import demo_grid_supervisor as grid_mod
 from factorlab.integrations.binance_futures_trading import demo_strategy_supervisor as strat_mod
+from factorlab.integrations.binance_futures_trading import demo_supervisor as supervisor_mod
 from factorlab.integrations.binance_futures_trading import network, protocol
 from factorlab.integrations.binance_futures_trading.demo_cli import open_session, parse_args
 from factorlab.integrations.binance_futures_trading.demo_cloud_storage import atomic_json
@@ -120,7 +122,16 @@ def execute_harness(network_grid, monkeypatch):
                 self.stop()
 
         self.report = wrapped_report
-        return original_supervisor_run(self, seconds=seconds)
+        if seconds is not None:
+            return original_supervisor_run(self, seconds=seconds)
+        watchdog = Timer(120, self.stop)
+        watchdog.start()
+        try:
+            result = original_supervisor_run(self)
+            assert state.polls == state.stop_after_polls, 'report sequence did not complete within 120s'
+            return result
+        finally:
+            watchdog.cancel()
 
     monkeypatch.setattr(grid_mod.DemoSupervisor, 'run', controlled_run)
 
@@ -128,7 +139,7 @@ def execute_harness(network_grid, monkeypatch):
         args = parse_args([
             'grid-supervisor', 'start', '--execute',
             '--poll-seconds', str(poll_seconds),
-            '--seconds', str(seconds),
+            *(['--seconds', str(seconds)] if seconds is not None else []),
             '--min-free-bytes', '0',
             *extra,
         ])
@@ -549,7 +560,9 @@ def test_restart_preserves_budget_consumption_and_deployment(execute_harness):
     assert len(_writes(h.requests, 'POST')) == 1
 
 
-def test_execute_rotates_after_breakout_and_preserves_feed_budget_and_ledger(execute_harness, capsys, monkeypatch):
+@pytest.mark.parametrize('elapsed_after_second_report', [0, 21])
+def test_execute_rotates_after_breakout_and_preserves_feed_budget_and_ledger(
+        execute_harness, capsys, monkeypatch, elapsed_after_second_report):
     # The Actions runner can itself be a systemd service, separate from this Execute worker.
     monkeypatch.setattr(grid_mod, 'detect_systemd_unit', lambda: None)
     h = execute_harness
@@ -569,8 +582,12 @@ def test_execute_rotates_after_breakout_and_preserves_feed_budget_and_ledger(exe
         assert old.grid.closed_by_breakout
 
     trace = []
+    monotonic = supervisor_mod.monotonic
+    elapsed = 0
+    monkeypatch.setattr(supervisor_mod, 'monotonic', lambda: monotonic() + elapsed)
 
     def track(supervisor, raw, state):
+        nonlocal elapsed
         worker = supervisor.feed
         health = worker.health_snapshot()
         trace.append((worker.bridge.grid.deployment_id, worker.watermarks()[0],
@@ -583,6 +600,7 @@ def test_execute_rotates_after_breakout_and_preserves_feed_budget_and_ledger(exe
             assert len(_writes(h.requests, 'POST')) == 2
             if state.polls == 2:
                 h.fake.trade_update(sell.client_order_id, '.04', '154')
+                elapsed += elapsed_after_second_report
         elif state.polls == 3:
             assert worker.bridge.generation == 1
             assert not worker.consumer.live_bar
@@ -599,9 +617,8 @@ def test_execute_rotates_after_breakout_and_preserves_feed_budget_and_ledger(exe
     h.state.seconds = 59.2
     h.state.on_report = track
     h.state.stop_after_polls = 4
-    # The scenario terminates after four reports. Slow filesystem runners must
-    # not truncate that safety/recovery scenario at the default five-second wall deadline.
-    assert h.start_execute(seconds='20') == 0
+    # Completion is report-driven; the harness watchdog only bounds a stalled scenario.
+    assert h.start_execute(seconds=None) == 0
     new_id = old_id + '-00001'
     assert [row[0] for row in trace] == [old_id, old_id, new_id, new_id]
     assert trace[1][1] == trace[2][1]
@@ -632,7 +649,7 @@ def test_execute_rotates_after_breakout_and_preserves_feed_budget_and_ledger(exe
         assert decode(json.loads(saved_grid_deployment(journal)))['replaces'] == old_id
 
     h.state.on_report = resumed
-    assert h.start_execute() == 0
+    assert h.start_execute(seconds=None) == 0
     assert len(_writes(h.requests, 'POST')) == 3
     assert not _writes(h.requests, 'DELETE')
 

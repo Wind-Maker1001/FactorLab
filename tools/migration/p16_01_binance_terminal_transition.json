@@ -1,0 +1,17 @@
+{
+  "qualification": "Exact installed-baseline terminal confirmation recovery; original committed economics and checkpoint retained.",
+  "source_pairs": {
+    "factorlab.strategies.decision_runtime": {
+      "previous": "671fa11b2716f45f1c35a4a8e24c579a05577202102c6a064d7af2f6c45f22b3",
+      "replacement": "74cb2848f015a1e606e9ab76d1c30d4e3d8f2c7c9d9666b6216325240c487d68"
+    },
+    "factorlab.integrations.binance_futures_trading.demo_instance_host": {
+      "previous": "c09d7a549f7722f862a197e4740e6e9cdb6f16d3e822586e6cfc199f6b220b86",
+      "replacement": "95b738c084fdaff17f9bf2c5d4d9ac075e67c3d2dfa3512a5d21f2e21a6c232d"
+    },
+    "factorlab.strategies.confirmation_replay": {
+      "previous": null,
+      "replacement": "7f4df608a42498313f42ff021ae15eb004b464a7a17fe74ed7c904ac777d9a86"
+    }
+  }
+}

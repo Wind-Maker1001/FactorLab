@@ -20,6 +20,76 @@ from factorlab.strategies.decision_runtime import InstanceDecisionRuntime
 from test_strategy_management_v2 import package, binding, candidate, event, activate, Execution
 
 
+def recovery_setup(tmp_path):
+    from copy import deepcopy
+    manifest, release = package(tmp_path)
+    root = DeploymentStore(tmp_path / 'recovery.db')
+    view, strategy, adapter, controller = activate(root, manifest, release, 'one')
+    runtime = InstanceDecisionRuntime(strategy, view, Execution(), allocation={'currency': 'USD'})
+    runtime.decide(event('one'))
+    view.rollback('checkpoint serialization failure')
+    expected = view.snapshot()
+    replacement = deepcopy(manifest)
+    replacement['code_commit'] = 'b' * 40
+    replacement['package_id'] = digest({k: v for k, v in replacement.items() if k != 'package_id'})
+    new_binding = dict(strategy.binding, package_id=replacement['package_id'], code_commit='b' * 40)
+    facts = dict(reconciled=True, unknown=False, positions={'AAPL': '2'}, orders=[],
+                 untracked_orders=[], pending_cancellations=[])
+    return root, view, strategy, replacement, new_binding, expected, facts, adapter
+
+
+def test_compatible_package_recovery_preserves_checkpoint_and_failed_history(tmp_path):
+    root, view, strategy, manifest, runtime_binding, expected, facts, adapter = recovery_setup(tmp_path)
+    qualification = {'selection_id': 'repair-one', 'source_pair': ['old', 'new']}
+    with closing(root), closing(view), closing(strategy):
+        def verify(old, new, bound, runtime, receipt):
+            assert old['package_id'] == expected['active']
+            assert new == manifest and runtime == runtime_binding and receipt == qualification
+        saved = view.recover_compatible_package(manifest, runtime_binding, qualification,
+            expected=expected, facts=facts, verify=verify)
+        assert saved['checkpoint'] == expected['checkpoint']
+        assert saved['watermark'] == expected['watermark']
+        assert saved['previous'] is None
+        assert saved['active'] == saved['stable'] == manifest['package_id']
+        old = view._rows('switches', 'id=?', (expected['switch']['id'],)).fetchone()
+        assert old['phase'] == 'FAILED'
+        assert view.pending() is None
+        callback = view.activation_callback()
+        assert callback['package_id'] == manifest['package_id']
+        view.complete_activation_callback(callback)
+        with view.atomic():
+            view._update('deployment', dict(checkpoint='{"events":9}', watermark='bar:9'))
+        redelivery = view.recover_compatible_package(manifest, runtime_binding, qualification,
+            expected=expected, facts=facts, verify=verify)
+        assert redelivery['checkpoint'] == {'events': 9}
+        assert redelivery['watermark'] == 'bar:9'
+
+
+@pytest.mark.parametrize('failure', ['verification', 'write', 'stale', 'orders', 'runtime'])
+def test_compatible_package_recovery_rejects_without_partial_mutation(tmp_path, monkeypatch, failure):
+    root, view, strategy, manifest, runtime_binding, expected, facts, _ = recovery_setup(tmp_path)
+    with closing(root), closing(view), closing(strategy):
+        def verify(*args):
+            if failure == 'verification':
+                raise ValueError('rejected source')
+        if failure == 'write':
+            monkeypatch.setattr(view, 'event', lambda *args, **kwargs: (_ for _ in ()).throw(ValueError('write failed')))
+        elif failure == 'stale':
+            expected = dict(expected, watermark='stale')
+        elif failure == 'orders':
+            facts['orders'] = [dict(client_id='open-order', status='NEW')]
+        elif failure == 'runtime':
+            runtime_binding = dict(runtime_binding, runtime_sha256='f' * 64)
+        before = view.snapshot()
+        with pytest.raises(ValueError):
+            view.recover_compatible_package(manifest, runtime_binding, {'selection_id': 'repair'},
+                expected=expected, facts=facts, verify=verify)
+        assert view.snapshot() == before
+        assert view.activation_callback() is None
+        assert view._runtime_binding(manifest['package_id']) is None
+        assert view.db.execute('SELECT 1 FROM packages WHERE id=?', (manifest['package_id'],)).fetchone() is None
+
+
 @pytest.mark.parametrize('acknowledged', [False, True])
 def test_upgrade_reidentifies_existing_v2_receipts(tmp_path, acknowledged):
     manifest, release = package(tmp_path)
