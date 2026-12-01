@@ -127,7 +127,7 @@ class InstanceDecisionRuntime:
             self.adapter.execute(receipt)
             self.store.acknowledge(receipt)
 
-    def decide(self, event):
+    def decide(self, event, *, replay_of=None):
         from .events import validate_event
         validate_event(event, self.strategy.spec)
         if event['binding'] != self.store.binding():
@@ -144,11 +144,24 @@ class InstanceDecisionRuntime:
             self.store.require_new_model_event(event)
         snapshot = self.store.snapshot()
         checkpoint = snapshot['checkpoint']
-        try:
-            decision = self.strategy.decide(event, checkpoint)
-        except Exception as error:
-            self.store.rollback('STRATEGY_FAILED:' + type(error).__name__, expected_active=self.package_id)
-            raise
+        if replay_of is not None:
+            from .confirmation_replay import terminal_confirmation
+            from .protocol import DecisionV2
+            confirmation = terminal_confirmation(event)
+            if (self.strategy.spec.decision_kind != 'orders' or confirmation is None
+                    or replay_of['binding'] != event['binding']
+                    or replay_of['package_id'] != self.package_id
+                    or terminal_confirmation(replay_of['event']) != confirmation
+                    or self.store.decision(self.package_id, replay_of['event_id'],
+                                           replay_of['input_identity']) != replay_of):
+                raise ValueError('committed equivalent terminal confirmation required')
+            decision = DecisionV2('orders', state=checkpoint)
+        else:
+            try:
+                decision = self.strategy.decide(event, checkpoint)
+            except Exception as error:
+                self.store.rollback('STRATEGY_FAILED:' + type(error).__name__, expected_active=self.package_id)
+                raise
         receipt = self.store.commit_decision(self.package_id, event['event_id'], input_identity,
             decision_payload(decision), event=event, expected_checkpoint=checkpoint,
             expected_watermark=snapshot['watermark'], model=model)

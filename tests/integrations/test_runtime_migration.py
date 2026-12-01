@@ -154,9 +154,10 @@ def test_binance_frozen_inputs_come_from_controller_journal(tmp_path):
     import sqlite3
     from factorlab.strategies.runtime_migration import _events
     from factorlab.trading.storage import dumps
-    binding = {'instance_id': 'one'}
+    from factorlab.integrations.binance_futures_trading.demo_runtime import journal_id
+    binding = {'instance_id': 'one', 'account_id': 'original-demo-account'}
     event = {'binding': binding, 'event_id': 'frozen'}
-    path = tmp_path / 'journal/controller.sqlite3'
+    path = tmp_path / journal_id(binding['account_id']) / 'controller.sqlite3'
     path.parent.mkdir()
     with sqlite3.connect(path) as db:
         db.execute('CREATE TABLE demo_instance_inputs(instance_id,package_id,event_id,payload)')
@@ -521,14 +522,16 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
         current_closure = probes[-1][1]
         if variant in ('v69', 'v179', 'v182'):
             shared_math = 'factorlab.strategies.target_math'
-            assert current_closure - qualified_closure == {shared_math}
+            assert current_closure - qualified_closure == {
+                shared_math, 'factorlab.strategies.confirmation_replay'}
             assert qualified_closure - current_closure == set()
             assert shared_math not in qualified['sources']
             assert replacement['sources'][shared_math]
             rejection = '^unsupported compute closure transition$'
         else:
-            assert current_closure == qualified_closure
-            rejection = '^unsupported exact source pair:'
+            assert current_closure - qualified_closure == {'factorlab.strategies.confirmation_replay'}
+            assert qualified_closure - current_closure == set()
+            rejection = '^unsupported compute closure transition$'
         with pytest.raises(ValueError, match=rejection):
             stability.qualify(baseline, replacement, manifest, baseline_closure,
                               current_closure, transition, runtime_stability=True)

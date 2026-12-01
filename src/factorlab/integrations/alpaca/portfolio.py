@@ -82,9 +82,12 @@ class AlpacaPortfolioAdapter:
             identity = execution['id']
             if identity in unique and unique[identity] != execution:
                 raise ValueError('Alpaca execution identity changed')
+            side = execution['side'].upper()
+            if side == 'SELL_SHORT':
+                side = 'SELL'
             if (execution['order_id'] != details['exchange_order_id']
                     or execution['symbol'] != intent.instrument_id
-                    or Side(execution['side'].upper()) != intent.side):
+                    or Side(side) != intent.side):
                 raise ValueError('Alpaca execution belongs to another instrument or order')
             unique[identity] = execution
         quantity = sum((D(row['qty']) for row in unique.values()), D(0))

@@ -1,0 +1,9 @@
+{
+  "qualification": "Exact installed-baseline account recovery before owner advancement; unchanged strategy compute closure.",
+  "source_pairs": {
+    "factorlab.integrations.binance_futures_trading.demo_grid_supervisor": {
+      "previous": "ab4ce159699caf11e1b48bd990537c11bdd729e0c341e6bb1a9cfdd66aa3b9ba",
+      "replacement": "81cfa0eca445e2a0a31d98dc90f5055eeb6dcfbb1b4c9857c9754aa9a8c4d1df"
+    }
+  }
+}
