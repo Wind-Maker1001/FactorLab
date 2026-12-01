@@ -40,6 +40,8 @@ def test_true_quote_volume_and_receipt_survive_serialization():
     payload = decode(json.loads(dumps(asdict(bar))))
     assert payload['quote_volume'] == D('31.25') != bar.close * bar.volume
     assert payload['volume'] == D(3)
+    assert payload['acquisition_channel'] == 'REST:/fapi/v1/klines'
+    assert replace(bar, acquisition_channel='WEBSOCKET:btcusdt@kline_1h').same_market_data(bar)
     assert payload['exchange_closed_at'] == at(3599999)
     assert payload['closed_at'] == at(3600000)
     assert payload['available_at'] == payload['received_at'] == receipt == received
@@ -68,6 +70,7 @@ def test_closed_websocket_bar_keeps_real_quote_volume_and_symbol():
                o='10', h='12', l='9', c='11', v='3', q='31.25'))
     bar = closed_kline(payload, at(3600200), interval_seconds=3600, symbol='BTCUSDT')
     assert bar.symbol == 'BTCUSDT'
+    assert bar.acquisition_channel == 'WEBSOCKET:btcusdt@kline_1h'
     assert bar.quote_volume == D('31.25')
     assert bar.available_at == at(3600100)
     assert bar.received_at == at(3600200)

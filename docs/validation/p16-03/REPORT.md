@@ -4,6 +4,8 @@
 
 `ClosedBar.quote_volume` preserves exchange-reported quote volume; missing legacy values remain unknown. `closed_at` is the exclusive bucket boundary; `exchange_closed_at` preserves the inclusive exchange timestamp. `available_at` and `received_at` record acquisition availability and receipt rather than pretending the historical bar was received at its close.
 
+`ClosedBar.acquisition_channel` records the actual `REST:/fapi/v1/klines` or symbol/interval WebSocket stream independently of the legacy logical `source` used by deployment matching. Missing legacy channels remain unknown. Acquisition channel, like receipt time, does not change immutable market-bar identity. REST/WebSocket provenance, isolated Worker/checkpoint, feed/public-symbol and legacy realtime regressions passed **98 tests in 6.55 seconds**.
+
 The shared Demo acquisition path projects these fields through the persisted bar payload into V2 observations. Decision time is the actual decision boundary, independent of the historical bar's effective time.
 
 ## Implementation and evidence

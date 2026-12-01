@@ -81,7 +81,8 @@ def read_closed_bars(client, *, symbol, interval, start, page_boundary, server, 
                 *(Decimal(value) for value in row[1:6]), seconds, SOURCE,
                 quote_volume=Decimal(row[7]) if len(row) > 7 else None,
                 available_at=received_at, received_at=received_at,
-                exchange_closed_at=timestamp(closed)))
+                exchange_closed_at=timestamp(closed),
+                acquisition_channel='REST:/fapi/v1/klines'))
         except (ValueError, InvalidOperation) as error:
             raise FeedPaused('INVALID_OHLCV') from error
     if len(bars) != count:

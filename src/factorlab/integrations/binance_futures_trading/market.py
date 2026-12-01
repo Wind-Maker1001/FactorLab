@@ -61,7 +61,8 @@ def closed_kline(value, received, *, interval_seconds, symbol='NVDAUSDT'):
         interval_seconds, 'BINANCE_USDM_PUBLIC_REST',
         quote_volume=Decimal(kline['q']) if 'q' in kline else None,
         available_at=emitted, received_at=received,
-        exchange_closed_at=datetime.fromtimestamp(kline['T'] / 1000, timezone.utc))
+        exchange_closed_at=datetime.fromtimestamp(kline['T'] / 1000, timezone.utc),
+        acquisition_channel='WEBSOCKET:' + symbol.lower() + '@kline_' + kline['i'])
 
 
 def strategy_stream_url(interval_seconds, *, symbol='NVDAUSDT'):

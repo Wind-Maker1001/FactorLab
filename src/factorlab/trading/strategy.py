@@ -24,6 +24,7 @@ class ClosedBar:
     available_at: datetime | None = field(default=None, compare=False)
     received_at: datetime | None = field(default=None, compare=False)
     exchange_closed_at: datetime | None = None
+    acquisition_channel: str | None = field(default=None, compare=False)
 
     def __post_init__(self):
         utc(self.opened_at)
