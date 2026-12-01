@@ -54,6 +54,7 @@ def compare_targets(old, new, beta, *, k, signed, windows):
 
 
 def _binding(data, definition_path, factor_root, original_root):
+    from factorlab.portfolio import construction
     from factorlab.research import cross_sectional_portfolios, cross_sectional_portfolios_frozen
     source = Path(__file__).parent
     paths = [Path(definition_path), Path(factor_root)/'validation-locks.json',
@@ -68,7 +69,8 @@ def _binding(data, definition_path, factor_root, original_root):
                  'cross_sectional_economic_data.py', 'cross_sectional_data.py',
                  'cross_sectional_factors.py', 'cross_sectional_remediation.py'):
         paths.append(source/name)
-    paths.extend([Path(cross_sectional_portfolios.__file__), Path(cross_sectional_portfolios_frozen.__file__)])
+    paths.extend([Path(construction.__file__), Path(cross_sectional_portfolios.__file__),
+                  Path(cross_sectional_portfolios_frozen.__file__)])
     paths.extend(sorted(Path(original_root).glob('*/validation-*.jsonl')))
     paths.extend(sorted(Path(original_root).glob('*/economic-validation-lock.json')))
     paths.extend(sorted(Path(original_root).glob('*/parallel-task-manifest.json')))
@@ -98,7 +100,7 @@ def run_impact(data, definition_path, factor_root, original_root, output, *, res
     from factorlab.research.cross_sectional_data import load_public_panel, eligibility
     from factorlab.research.cross_sectional_factors import forward_labels
     from factorlab.research.cross_sectional_combinations import combine_scores
-    from factorlab.research.cross_sectional_portfolios import construct_targets
+    from factorlab.portfolio.construction import construct_targets
     from factorlab.research.cross_sectional_portfolios_frozen import construct_targets as original_targets
     output, factor_root, original_root = map(Path, (output, factor_root, original_root))
     roots = [Path(data).resolve(), factor_root.resolve(), original_root.resolve()]

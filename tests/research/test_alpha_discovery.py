@@ -79,13 +79,10 @@ def test_screen_pays_opening_funding_before_exiting_and_terminal_costs():
 
 
 def test_fixed_window_pipeline_produces_net_cost_and_corrected_inference(tmp_path):
-    import importlib.util
     import json
     from pathlib import Path
+    from factorlab.research import alpha_workflow as runner
     root = Path(__file__).resolve().parents[2]
-    spec = importlib.util.spec_from_file_location('p14_runner', root/'tools/research/run_alpha_discovery.py')
-    runner = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(runner)
     panel = synthetic_panel(hours=24*150+1, assets=20)
     index = next(iter(panel.bars.values())).index
     eligible = pd.DataFrame(True, index=index, columns=sorted(panel.bars))

@@ -21,6 +21,8 @@ _SOURCE_MODULES = (
     'factorlab.research.cross_sectional_portfolios_frozen',
     'factorlab.portfolio.construction',
     'factorlab.factors.preprocess',
+    'factorlab.factors.market',
+    'factorlab.compute.operators',
 )
 
 

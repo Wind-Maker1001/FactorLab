@@ -2,9 +2,11 @@
 import numpy as np
 import pandas as pd
 
-from factorlab.research.cross_sectional_data import settled_funding
-from factorlab.research.cross_sectional_factors import definitions, factors, funding_sum
-from factorlab.research.cross_sectional_portfolios import construct_targets
+from factorlab.compute.operators import beta as market_beta, residual_returns, returns as price_returns
+from factorlab.factors.market import funding_sum
+from factorlab.research.cross_sectional_data import settled_funding, PreparedMarketPanel
+from factorlab.research.cross_sectional_factors import definitions, factors
+from factorlab.portfolio.construction import construct_targets
 
 
 def mechanism_scores(panel, eligible):
@@ -14,12 +16,12 @@ def mechanism_scores(panel, eligible):
     one hour earlier. Funding ranks and breadth are cross-sectional observations
     at the decision, not regimes fitted to subsequent returns.
     """
+    panel = PreparedMarketPanel(panel, ('close', 'quote_volume', 'volume', 'high', 'low'))
     close = panel.field('close').reindex_like(eligible)
-    returns = close.pct_change(fill_method=None)
+    returns = price_returns(close)
     market = returns.where(eligible).mean(axis=1)
-    beta = returns.rolling(720).cov(market).div(
-        market.rolling(720).var().replace(0, np.nan), axis=0)
-    residual = returns - beta.shift(1).mul(market, axis=0)
+    beta = market_beta(returns, market, 720)
+    residual = residual_returns(returns, market, beta, lag=1)
     residual_vol = residual.rolling(720).std().replace(0, np.nan)
     residual_week = residual.rolling(168).sum()
     continuation = residual.shift(24).rolling(144).sum() / (residual_vol * np.sqrt(144))
@@ -44,8 +46,7 @@ def mechanism_scores(panel, eligible):
     }
     controls = {'skip_momentum_168', 'funding_sum_168', 'funding_momentum_168', 'residual_reversal_24'}
     output.update(factors(panel, eligible, [spec for spec in definitions() if spec['id'] in controls]))
-    output.pop('funding_sum_168')
-    output['negative_funding_sum_168'] = funding_carry_scores(panel, eligible)
+    output['negative_funding_sum_168'] = -output.pop('funding_sum_168')
     return ({key: value.replace([np.inf, -np.inf], np.nan).where(eligible)
              for key, value in output.items()}, returns.rolling(720).std(), beta, breadth)
 

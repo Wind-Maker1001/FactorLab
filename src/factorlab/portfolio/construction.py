@@ -77,6 +77,8 @@ def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
     Mandatory legality exits and their risk-reducing neutrality adjustment take
     precedence over holding, scheduling, thresholds and adjustment limits.
     Beta inputs are the supplied causal estimates, not forecast replacements.
+    Neutral methods accept JSON-serializable initial_state from return_state=True
+    to continue the same calendar and holding controls across event batches.
     """
     if method not in METHODS or k < 1 or not 0 < gross <= 1:
         raise ValueError('invalid portfolio definition')
@@ -85,6 +87,8 @@ def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
     if not 0 <= weight_change_threshold <= 1 or not 0 < max_adjustment <= 1:
         raise ValueError('invalid target adjustment controls')
     if method not in ('notional_neutral', 'beta_neutral', 'risk_budget'):
+        if initial_state is not None or return_state:
+            raise ValueError('portfolio continuation requires a neutral method')
         return _frozen_targets(
             scores, volatility, beta, method=method, k=k, gross=gross,
             rebalance_days=rebalance_days, exit_buffer=exit_buffer,

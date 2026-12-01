@@ -54,6 +54,9 @@ def test_build_install_and_isolated_describe(handoff, tmp_path):
     assert first['package_id'] == second['package_id']
     assert first['requirements']['execution']['shorting'] is True
     assert 'runtime.py' in first['files']
+    for module in ('factorlab.factors.market', 'factorlab.compute.operators'):
+        assert module in first['evidence']['runtime_sources']
+        assert 'research_sources/' + module.replace('.', '/') + '.py' in first['files']
     installed, _ = install_package(tmp_path / 'first.zip', tmp_path / 'releases')
     strategy = LoadedStrategy.from_strategy_package(installed, trusted=True)
     try:

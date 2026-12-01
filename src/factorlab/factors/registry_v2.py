@@ -124,7 +124,7 @@ class FactorDefinition:
     kind: str
     implementation: str
     input_fields: tuple[str, ...]
-    lookback: int
+    lookback: int | None
     price_basis: tuple[str, ...]
     dependencies: tuple[FactorRef, ...] = ()
     expression_json: str = ""
@@ -140,25 +140,30 @@ class FactorDefinition:
             raise ConfigurationError("Invalid/reserved factor ID")
         if type(self.version) is not str or not _VERSION.fullmatch(self.version):
             raise ConfigurationError("Invalid explicit factor version")
+        market = self.kind == 'market'
+        allowed_fields = ('close', 'volume', 'quote_volume', 'high', 'low', 'eligible', 'known', 'cumulative') if market else _MARKET_FIELDS
         if (type(self.input_fields) is not tuple
-                or any(type(name) is not str or name not in _MARKET_FIELDS
+                or any(type(name) is not str or name not in allowed_fields
                        for name in self.input_fields)
                 or tuple(sorted(set(self.input_fields))) != self.input_fields):
             raise ConfigurationError("Input fields must be sorted, unique market fields")
-        if type(self.lookback) is not int or not 0 <= self.lookback <= 130:
+        if not (market and self.lookback is None) and (
+                type(self.lookback) is not int or not 0 <= self.lookback <= (2162 if market else 130)):
             raise ConfigurationError("Invalid prior-session lookback")
         if (type(self.price_basis) is not tuple
-                or self.price_basis not in ((), ("RAW",), ("HFQ",), ("HFQ", "RAW"))):
+                or self.price_basis not in ((('RAW_USDT',),) if market else
+                                           ((), ('RAW',), ('HFQ',), ('HFQ', 'RAW')))):
             raise ConfigurationError("Invalid explicit price basis")
         if (type(self.dependencies) is not tuple
                 or any(type(ref) is not FactorRef for ref in self.dependencies)
                 or len(set(self.dependencies)) != len(self.dependencies)):
             raise ConfigurationError("Dependencies must be unique immutable FactorRefs")
-        if (self.kind not in ("builtin", "expression", "alias")
+        if (self.kind not in ("builtin", "expression", "alias", "market")
                 or type(self.implementation) is not str
                 or type(self.expression_json) is not str
-                or self.frequency != "1d" or self.availability != "SESSION_CLOSE"
-                or self.window_policy != "EXPLICIT_CALENDAR_NO_FILL"):
+                or self.frequency != ('1h' if market else '1d')
+                or self.availability != ('CLOSED_BAR_SETTLEMENT_STRICT_BEFORE_DECISION' if market else 'SESSION_CLOSE')
+                or self.window_policy != ('COMPLETE_UNIVERSE_NO_FILL' if market else 'EXPLICIT_CALENDAR_NO_FILL')):
             raise ConfigurationError("Unsupported factor execution contract")
         payload = {key: value for key, value in vars(self).items()
                    if key not in ("factor_id", "version", "definition_hash", "dependencies")}
@@ -167,7 +172,12 @@ class FactorDefinition:
 
     @property
     def consumption_requirements(self):
-        """Field-scoped research semantics; units must be declared by the consumer."""
+        """Field-scoped semantics, including the hourly market family's source units."""
+        if self.kind == 'market':
+            return {'close': 'RAW_USDT', 'high': 'RAW_USDT', 'low': 'RAW_USDT',
+                    'volume': 'BASE_ASSET', 'quote_volume': 'USDT',
+                    'eligible': 'DECISION_TIME_BOOLEAN', 'known': 'PUBLISHED_FUNDING_RATE',
+                    'cumulative': 'STRICTLY_AVAILABLE_SETTLEMENT_CUMSUM'}
         return {name: ("RAW_FACTOR" if name.startswith("raw_") else
                        "ADJUSTED_FACTOR" if name.startswith("adj_") else "UNIT_FACTOR")
                 for name in self.input_fields
@@ -189,6 +199,21 @@ class FactorDefinition:
         basis = ("HFQ",) if "adj_close" in fields else ()
         return cls(factor_id or name, version, "builtin", "phase1-v1:" + name,
                    fields, prior, basis)
+
+    @classmethod
+    def market(cls, name, *, version='1', factor_id=None):
+        """Pinned hourly raw-USDT formula from the frozen 42-factor family."""
+        from .market import definitions, _lookback
+        matches = [spec for spec in definitions() if spec['id'] == name]
+        if not matches:
+            raise ConfigurationError('Unknown hourly market factor')
+        spec = matches[0]
+        return cls(factor_id or name, version, 'market', 'cross_sectional_v1:' + name,
+                   tuple(sorted(('close', 'volume', 'quote_volume', 'high', 'low',
+                                 'eligible', 'known', 'cumulative'))),
+                   _lookback(spec), ('RAW_USDT',), expression_json=_json(spec),
+                   frequency='1h', availability='CLOSED_BAR_SETTLEMENT_STRICT_BEFORE_DECISION',
+                   window_policy='COMPLETE_UNIVERSE_NO_FILL')
 
     @classmethod
     def from_expression(cls, factor_id, version, compiled):
@@ -214,6 +239,10 @@ def _validate_definition(definition):
     if definition.kind == "builtin":
         expected = FactorDefinition.builtin(
             definition.implementation.removeprefix("phase1-v1:"),
+            version=definition.version, factor_id=definition.factor_id)
+    elif definition.kind == 'market':
+        expected = FactorDefinition.market(
+            definition.implementation.removeprefix('cross_sectional_v1:'),
             version=definition.version, factor_id=definition.factor_id)
     elif definition.kind == "expression":
         expected = FactorDefinition.from_expression(
@@ -350,6 +379,8 @@ class FactorRegistrySnapshot:
         expected_context = FactorDataContext(context.data_source, context.availability_evidence)
         if context != expected_context:
             raise ConfigurationError("Run context cannot override financial status")
+        if any(d.kind == 'market' for d in definitions):
+            raise ConfigurationError('Hourly market factors require compute_market')
         panel, positions, keys = _prepare_panel(bars, definitions, calendar)
         values, engine = {}, None
         for definition in definitions:
@@ -379,11 +410,45 @@ class FactorRegistrySnapshot:
         }
         return output
 
+    def compute_market(self, inputs, refs, *, cache=None):
+        """Compute a complete aligned hourly universe, never security shards."""
+        from factorlab.research.feature_cache import FeatureSession
+        from .market import _calculate_factors
+        refs = tuple(refs)
+        definitions = self.resolve(refs)
+        if not refs or any(d.kind != 'market' for d in definitions):
+            raise ConfigurationError('Explicit hourly market definitions required')
+        if set(inputs) != set(definitions[0].input_fields):
+            raise ConfigurationError('Hourly market inputs must match the declared contract')
+        session = cache.session(inputs) if cache else FeatureSession(inputs)
+        if (str(session.index.tz) != 'UTC' or
+                (len(session.index) > 1 and not (session.index[1:] - session.index[:-1] == pd.Timedelta(hours=1)).all())):
+            raise ConfigurationError('Hourly market inputs require a complete UTC hourly calendar')
+        if any(dtype != bool for dtype in session.inputs['eligible'].dtypes):
+            raise ConfigurationError('Eligibility must be a decision-time boolean mask')
+        if cache is None:
+            specs = [json.loads(d.expression_json) for d in definitions]
+            result = _calculate_factors(session.inputs, specs, {})
+            return {d.factor_id: result[json.loads(d.expression_json)['id']] for d in definitions}
+        memo = {}
+        values = {}
+        for definition in definitions:
+            spec = json.loads(definition.expression_json)
+            def compute(data, spec=spec):
+                workspace = memo.setdefault(data['close'].index[0], {})
+                return _calculate_factors(data, [spec], workspace)[spec['id']]
+            values[definition.ref] = session.get(
+                definition.implementation, spec, compute, lookback=definition.lookback)
+        return {ref.factor_id: values[ref] for ref in refs}
+
     def compute_chunked(self, bars, refs, *, calendar, output_dir,
                         context=FactorDataContext(), config=None):
         """Persist raw factors using independent full-history security groups."""
         from factorlab.dataset.partitioned import build_partitioned
-        return build_partitioned(self, tuple(refs), bars, calendar, output_dir,
+        refs = tuple(refs)
+        if any(d.kind == 'market' for d in self.resolve(refs)):
+            raise ConfigurationError('Hourly complete-universe factors cannot use security shards')
+        return build_partitioned(self, refs, bars, calendar, output_dir,
                                  context=context, config=config)
 
 

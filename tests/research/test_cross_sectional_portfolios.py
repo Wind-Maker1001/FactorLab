@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab.research.cross_sectional_portfolios import construct_targets
+from factorlab.portfolio.construction import construct_targets
 from factorlab.research.cross_sectional_portfolios_frozen import construct_targets as frozen_targets
 
 
@@ -12,6 +12,40 @@ def sample():
     vol = scores*0+.2
     beta = pd.DataFrame([[2., 2., 1., 1.]]*4, index=index, columns=scores.columns)
     return scores, vol, beta
+
+
+@pytest.mark.parametrize('method', ['notional_neutral', 'beta_neutral', 'risk_budget'])
+def test_incremental_restore_preserves_shared_portfolio_controls(method):
+    import json
+
+    index = pd.date_range('2025-01-01', periods=15, tz='UTC')
+    rng = np.random.default_rng(31)
+    columns = list('HGFEDCBA')
+    scores = pd.DataFrame(rng.normal(size=(15, 8)), index=index, columns=columns)
+    scores.iloc[4, :3] = np.nan
+    scores.iloc[9] = np.nan
+    vol = pd.DataFrame(rng.uniform(.1, .5, (15, 8)), index=index, columns=columns)
+    beta = pd.DataFrame(rng.uniform(.5, 2., (15, 8)), index=index, columns=columns)
+    settings = dict(method=method, k=3, rebalance_days=3, exit_buffer=1,
+                    minimum_holding_days=2, weight_change_threshold=.01, max_adjustment=.07)
+    expected, expected_state = construct_targets(scores, vol, beta, **settings, return_state=True)
+    state, chunks = None, []
+    for row in range(len(scores)):
+        target, state = construct_targets(
+            scores.iloc[[row]], vol.iloc[[row]], beta.iloc[[row]],
+            **settings, initial_state=state, return_state=True)
+        state = json.loads(json.dumps(state))
+        chunks.append(target)
+    pd.testing.assert_frame_equal(pd.concat(chunks), expected)
+    assert state == expected_state
+
+
+def test_frozen_method_does_not_silently_discard_continuation():
+    scores, vol, beta = sample()
+    with pytest.raises(ValueError, match='neutral method'):
+        construct_targets(scores, vol, beta, method='equal', k=2, initial_state={})
+    with pytest.raises(ValueError, match='neutral method'):
+        construct_targets(scores, vol, beta, method='equal', k=2, return_state=True)
 
 
 def test_beta_neutral_budgets_are_not_assumed_dollar_neutral():
@@ -235,3 +269,34 @@ def test_long_only_paths_preserve_frozen_behavior(method):
                   max_adjustment=.1, weight_change_threshold=.05)
     pd.testing.assert_frame_equal(construct_targets(scores, vol, beta, **kwargs),
                                   frozen_targets(scores, vol, beta, **kwargs))
+
+
+@pytest.mark.parametrize('method', ['equal', 'risk_adjusted', 'inverse_volatility', 'rank_buffer'])
+def test_sparse_long_only_migration_keeps_exact_frozen_arithmetic(method):
+    scores, vol, beta = sample()
+    scores = scores[list('DCAB')]
+    scores.iloc[1, 0] = np.nan
+    scores.iloc[2] = [1., 1., 1., 1.]
+    scores.iloc[3] = np.nan
+    vol.loc[:, 'A'] = .13
+    vol.loc[:, 'B'] = .37
+    kwargs = dict(method=method, k=2, rebalance_days=3, exit_buffer=2,
+                  minimum_holding_days=2, max_adjustment=.13,
+                  weight_change_threshold=.07)
+    actual = construct_targets(scores, vol, beta, **kwargs)
+    expected = frozen_targets(scores, vol, beta, **kwargs)
+    pd.testing.assert_frame_equal(actual, expected, check_exact=True)
+
+
+def test_signed_target_consumer_keeps_sparse_signal_rows():
+    from factorlab.research.alpha_discovery import signed_targets
+
+    scores, vol, beta = sample()
+    scores.iloc[2] = np.nan
+    settings = dict(method='notional_neutral', k=1, gross=.8,
+                    rebalance_days=3, minimum_distinct_scores=2)
+    actual = signed_targets(scores, vol, beta, settings)
+    expected = pd.DataFrame([[.4, 0., 0., -.4], [0., 0., 0., 0.],
+                             [.4, 0., 0., -.4]],
+                            index=scores.index[[0, 2, 3]], columns=scores.columns)
+    pd.testing.assert_frame_equal(actual, expected, check_exact=True)

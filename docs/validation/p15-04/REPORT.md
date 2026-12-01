@@ -2,6 +2,38 @@
 
 Baseline: `345dde2014e595e13bfc0ad2071e3e61253c1846`.
 
+## Final P15 integration
+
+Integrated `origin/main` at `d725a402` after P15-01,
+P15-02 and P15-03 merged. Shared factor registration and portfolio construction
+remain the financial implementations; Funding Carry adds incremental portfolio
+continuation and reuses the shared settlement-window primitive. The original
+cloud offline acceptance combination passed all 306 tests on both Windows
+Python 3.13.9 (53,069.11 seconds) and 3.14.0 (53,079.42 seconds).
+The integrated historical/runtime differential passed
+for 2025-06-01–2025-09-01 with warm-up from 2025-04-02: 152 eligibility and
+152 score comparisons, identical emission dates and final continuation, zero
+maximum target-weight difference, and 1,880 explicit zero targets. All 30 frozen
+research assets remain inputs; execution qualification retains its 27 assets.
+Peak state is 1,440 bars and 23 funding records per asset. The first merged
+Python 3.13.9 finance/runtime/package batch passed 88 tests in 128.16 seconds.
+The retained-target validator initially failed before computation because its
+old CLI-module entry no longer exports `make_targets` after P15-01. It now loads
+the extracted alpha workflow when present, while retaining support for the
+explicit pre-extraction baseline source tree. All ten retained target paths
+reconstructed exactly, including Funding Carry, the three mechanisms, matched
+controls and dynamic benchmarks.
+The integrated Python 3.14.0 P15 finance/workflow/V2/Paper/S03 batch passed
+504 tests in 179.54 seconds, with three empty-input numerical warnings in the
+risk primitive tests. Follow-up portfolio/source-inventory checks passed 48 tests
+on Python 3.13.9 and 53 on Python 3.14.0. The first expanded Python 3.13.9
+batch had 508 passes and one package source-identity failure: portfolio source
+was edited between package construction and Worker loading. The stable-source rerun passed 510 tests in 184.59 seconds with the same three
+empty-input numerical warnings; the failed run is not acceptance evidence.
+The S03 failure
+diagnostics from `a3d1951c` remain in place; the original intermittent CI failure
+has not yet been attributed to a confirmed runtime defect.
+
 The supported research adapter is the frozen P14-04
 `negative_funding_sum_168` control. Its financial parameters and historical
 qualification remain unchanged. The independent financial study and forward

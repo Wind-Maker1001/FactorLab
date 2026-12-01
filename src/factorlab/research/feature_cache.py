@@ -150,23 +150,56 @@ class FeatureSession:
                     raise ValueError('feature kernel changed calendar identity')
                 computed_rows = len(computed)
                 result = pd.concat([prefix, computed.loc[self.index[boundary:]]]) if boundary else computed
-            filename = key + '.parquet'
-            payload = result.to_parquet()
-            temporary = directory / ('.' + key + '-' + uuid.uuid4().hex)
-            with temporary.open('xb') as stream:
-                stream.write(payload)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary, directory / filename)
-            receipt = seal(dict(binding=binding, file=filename,
-                                sha256=hashlib.sha256(payload).hexdigest(),
+            partitions, pending = [], []
+            written_bytes = 0
+            old_parts = {part['month']: part for part in previous.get('partitions', [])} if previous else {}
+            for month in dict.fromkeys(self._months):
+                selected = self._months == month
+                stop = self.index.searchsorted(self.index[selected][-1], side='right')
+                if stop <= boundary and month in old_parts:
+                    cache.stats['reused_partitions'] += 1
+                    partitions.append(old_parts[month])
+                else:
+                    pending.append((month, result.loc[selected]))
+            if pending:
+                import pyarrow as pa
+                import pyarrow.parquet as pq
+                buffer = io.BytesIO()
+                table = pa.Table.from_pandas(result, preserve_index=True)
+                with pq.ParquetWriter(buffer, table.schema) as writer:
+                    for _, frame in pending:
+                        start = result.index.get_loc(frame.index[0])
+                        writer.write_table(table.slice(start, len(frame)), row_group_size=len(frame))
+                payload = buffer.getvalue()
+                digest = hashlib.sha256(payload).hexdigest()
+                filename = digest + '.parquet'
+                destination = directory / filename
+                if not destination.exists():
+                    temporary = directory / ('.' + key + '-' + uuid.uuid4().hex)
+                    with temporary.open('xb') as stream:
+                        stream.write(payload)
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                    os.replace(temporary, destination)
+                    written_bytes = len(payload)
+                    cache.stats['written_partitions'] += len(pending)
+                    cache.stats['written_artifacts'] += 1
+                for group, (month, frame) in enumerate(pending):
+                    partitions.append(dict(month=month, file=filename, sha256=digest,
+                                           row_group=group, rows=len(frame),
+                                           first=frame.index[0].isoformat(),
+                                           last=frame.index[-1].isoformat()))
+            receipt = seal(dict(binding=binding, storage_protocol='MONTHLY_FEATURE_PARTITIONS_V2',
+                                partitions=partitions,
+                                object_columns=[column for column in result.columns
+                                                if result[column].dtype == object],
                                 reused_rows=boundary, computed_rows=computed_rows, reason=reason))
             _publish_json(receipt_path, receipt)
             _publish_json(head, dict(key=key))
             cache.stats['misses'] += 1
             cache.stats['computed_rows'] += computed_rows
             cache.stats['reused_rows'] += boundary
-            cache.stats['written_bytes'] += len(payload)
+            cache.stats['written_bytes'] += written_bytes
             cache.events.append(dict(name=definition['name'], reason=reason,
                                      rows=computed_rows, reused_rows=boundary))
             return result
@@ -181,19 +214,45 @@ class FeatureSession:
             if before != after:
                 break
             common += 1
-        if not common or lookback is None:
+        if not common:
             return empty, 0, 'INPUT_REVISION' if old else 'COLD_MISS'
         end = pd.Timestamp(self._blocks[common - 1]['last'])
         boundary = self.index.searchsorted(end, side='right')
         # Extending/revising an existing month recomputes that month; no claim
         # of byte-identical prefixes is inferred from a dataset version name.
-        old_frame = self._read(directory, previous)
+        old_frame = self._read(directory, previous, end=end)
         prefix = old_frame.reindex(self.index[:boundary])
-        start = max(0, boundary - lookback)
+        start = 0 if lookback is None else max(0, boundary - lookback)
         reason = 'VERIFIED_PARTITION_REUSE' if common == len(old) else 'REVISED_PARTITION_RECOMPUTE'
         return prefix, start, reason
 
-    def _read(self, directory, receipt):
+    def _read(self, directory, receipt, *, end=None):
+        if 'partitions' in receipt:
+            grouped = {}
+            for part in receipt['partitions']:
+                if end is None or pd.Timestamp(part['first']) <= end:
+                    grouped.setdefault((part['file'], part['sha256']), []).append(part)
+            frames = []
+            for parts in grouped.values():
+                if 'row_group' not in parts[0]:
+                    frames.extend(self._read(directory, part) for part in parts)
+                    continue
+                import pyarrow.parquet as pq
+                payload = self._payload(directory, parts[0])
+                frame = pq.ParquetFile(io.BytesIO(payload)).read_row_groups(
+                    [part['row_group'] for part in parts]).to_pandas()
+                self.cache.stats['read_partitions'] += len(parts)
+                self.cache.stats['decoded_rows'] += len(frame)
+                frames.append(frame)
+            result = pd.concat(frames)
+            return result.astype({column: object for column in receipt.get('object_columns', [])})
+        payload = self._payload(directory, receipt)
+        result = pd.read_parquet(io.BytesIO(payload))
+        self.cache.stats['read_partitions'] += 1
+        self.cache.stats['decoded_rows'] += len(result)
+        return result
+
+    def _payload(self, directory, receipt):
         filename = receipt['file']
         if Path(filename).name != filename:
             raise ValueError('invalid feature cache artifact path')
@@ -201,4 +260,4 @@ class FeatureSession:
         if hashlib.sha256(payload).hexdigest() != receipt['sha256']:
             raise ValueError('feature cache artifact checksum mismatch')
         self.cache.stats['read_bytes'] += len(payload)
-        return pd.read_parquet(io.BytesIO(payload))
+        return payload

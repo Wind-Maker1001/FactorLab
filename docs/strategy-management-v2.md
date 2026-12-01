@@ -229,6 +229,36 @@ instance, switch, source/target package, schema versions and input state. The
 result is committed once and reused across recovery; switching away and back
 creates a new switch and does not reuse an older source state.
 
+## Reusable mathematical decisions
+
+Strategy reuse does not make a target independent of account state. A shared
+mathematical decision consumes causal market features and the calling allocation's
+holdings; it returns target weights without moving cash, placing orders or
+acknowledging fills. Entry/stay bands, new-position confirmation and defensive
+entry sizing must be evaluated separately when allocations have different fills.
+Only features with identical universe, omission, adjustment, benchmark and model
+maturity semantics may be shared across those evaluations.
+
+The native V69/V179/V182 classes remain the strategy entry points. Their ordered
+float64 mathematical primitives are also used by Python research simulation.
+Compiled account backends implement the same declared predicates, caps and
+reduction order independently and are checked against complete target/account
+traces. A compiled backend is not an alternative strategy registration or an
+execution authority. Its independent implementation is retained to avoid Python
+callbacks inside the account loop.
+
+For a new strategy, the minimum research boundary is causal feature input,
+explicit allocation-held state and target output. The existing provider/planner
+owns timing and conversion to orders; deployment still implements the existing
+`describe`/`decide` protocol and declares its state and execution requirements.
+There is no additional strategy lifecycle interface.
+
+Portfolio construction must identify whether its state means previous requested
+targets or actual executed holdings. Neutrality, gross budget, cash reserve and
+turnover constraints are financial policies, not interchangeable normalizations.
+A frozen research policy remains a separate reference when repaired eligibility
+or neutrality would change the original economic experiment.
+
 ## Packages
 
 Public module: `factorlab.strategies.package`.

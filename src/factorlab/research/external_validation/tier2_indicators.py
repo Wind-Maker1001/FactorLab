@@ -1,39 +1,10 @@
 """Array-only indicator preparation using the financial reference's rolling kernels."""
-from functools import lru_cache
 import math
 
 import numpy as np
-from pandas._libs.window import aggregations
 
 
-@lru_cache(maxsize=64)
-def _bounds(length, window):
-    end = np.arange(1, length + 1, dtype=np.int64)
-    start = np.maximum(end - window, 0)
-    return start, end
-
-
-def rolling(values, window, operation, minimum=None):
-    values = np.asarray(values, dtype=np.float64)
-    prepared = np.where(np.isfinite(values), values, np.nan)
-    start, end = _bounds(len(values), window)
-    minimum = window if minimum is None else minimum
-    function = getattr(aggregations, 'roll_' + operation)
-    if values.ndim == 1:
-        return function(prepared, start, end, minimum)
-    return np.column_stack([function(prepared[:, i], start, end, minimum)
-                            for i in range(values.shape[1])])
-
-
-def covariance(values, market, window):
-    # Pairwise preparation excludes either member's missing observation before
-    # each individual mean, matching flex_binary_moment/prep_binary.
-    x = values + 0 * market[:, None]
-    y = market[:, None] + 0 * values
-    count = rolling((~np.isnan(x + y)).astype(np.float64), window, 'sum', 0)
-    with np.errstate(all='ignore'):
-        return (rolling(x * y, window, 'mean') -
-                rolling(x, window, 'mean') * rolling(y, window, 'mean')) * (count / (count - 1))
+from factorlab.compute.rolling import rolling, covariance
 
 
 def _std(values, window):

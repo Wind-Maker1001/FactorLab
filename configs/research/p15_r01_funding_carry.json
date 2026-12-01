@@ -1,0 +1,63 @@
+{
+  "study": "P15-R01",
+  "strategy": "negative_funding_sum_168",
+  "baseline_commit": "345dde2014e595e13bfc0ad2071e3e61253c1846",
+  "original_config": "configs/research/p14_04_alpha_discovery.json",
+  "original_config_sha256": "263e953dc28cebf881dda144602044771622c9010f64a3a7389a75c7b8ccb924",
+  "original_execution_commit": "0244403a50f26094f0ab150659f265832b06c85d",
+  "original_sample_status": "HISTORICAL_REUSE_NOT_FRESH_OOS",
+  "shadow_account_id": "p15-r01-funding-carry-shadow-v1",
+  "capital_usdt": 10000,
+  "strategy_parameters": "INHERIT_ORIGINAL_CONFIG_AND_SOURCE_WITHOUT_RETUNING",
+  "independent_start": "FIRST_EXECUTABLE_DECISION_AFTER_IMMUTABLE_FREEZE_AND_ACCOUNT_ACTIVATION",
+  "warmup": "KNOWN_HISTORY_ALLOWED_FOR_SIGNALS_EXCLUDED_FROM_RETURN_SAMPLE",
+  "prior_november_data": "NOT_INDEPENDENT_PROSPECTIVE_EVIDENCE",
+  "comparators": [
+    {"id": "low_funding_long_04", "gross_target": 0.4},
+    {"id": "high_funding_short_04", "gross_target": 0.4},
+    {"id": "funding_beta_neutral_08", "gross_target": 0.8},
+    {"id": "DYNAMIC_EQUAL_WEIGHT", "gross_target": 0.8},
+    {"id": "DYNAMIC_INVERSE_VOLATILITY", "gross_target": 0.8},
+    {"id": "CASH", "gross_target": 0}
+  ],
+  "primary_family": {
+    "metrics": ["net_daily_return", "daily_excess_over_dynamic_equal_weight", "daily_excess_over_dynamic_inverse_volatility"],
+    "size": 3,
+    "alternative": "GREATER_THAN_ZERO",
+    "adjustment": "HOLM",
+    "p_max": 0.05
+  },
+  "inference": {
+    "hac_lags": 20,
+    "bootstrap_block_days": 20,
+    "bootstrap_repetitions": 2000,
+    "random_seed": 1501,
+    "confidence_level": 0.95,
+    "annualization_days": 365,
+    "min_valid_days": 60
+  },
+  "candidate_gate": {
+    "minimum_fresh_complete_days": 120,
+    "net_return_min_exclusive": 0,
+    "primary_mean_returns_min_exclusive": 0,
+    "all_primary_holm_p_max": 0.05,
+    "default_allowed": false,
+    "missing_held_mark_allowed": false,
+    "automatic_deployment": false,
+    "risk_and_cost_review_required": true
+  },
+  "risk_and_cost": {
+    "cost_cases": "INHERIT_THREE_ORIGINAL_ACCOUNT_CASES",
+    "gross_target_max": 0.8,
+    "reserve_trigger": 0.1,
+    "reserve_restore": 0.2,
+    "current_rules": "CONDITIONAL_EXECUTION_ASSUMPTIONS_NOT_HISTORICAL_CERTIFICATION",
+    "missing_funding": "NOT_ZERO",
+    "account_failure": "RETAIN_FAILURE_NEVER_DROP_OR_ZERO_FILL",
+    "official_demo": "SEPARATE_EXPERIMENTAL_AUTHORIZATION_AND_CAPACITY_REQUIRED",
+    "real_money": false
+  },
+  "parameter_search": false,
+  "capacity_diagnostic_capitals_usdt": [10000, 100000, 1000000],
+  "capacity_status": "HISTORICAL_EXPLORATION_NOT_NEW_ALPHA_SELECTION"
+}

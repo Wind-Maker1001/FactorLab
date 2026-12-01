@@ -136,6 +136,7 @@ def test_breadth_excludes_missing_ineligible_assets_and_uses_only_past(tmp_path)
     p.bars['B'].iloc[100, :] = np.nan
     actual = market_breadth(p, eligible, cache=cache(tmp_path))
     assert_frame_equal(actual, market_breadth(p, eligible))
+    assert_frame_equal(actual, market_breadth(p, eligible, cache=cache(tmp_path)))
     ret = p.field('close').pct_change(fill_method=None)
     assert actual.iloc[100, 0] == float(ret.iloc[100, 0] > 0)
     assert_frame_equal(actual.iloc[:500], market_breadth(subset(p, 500), eligible.iloc[:500]))

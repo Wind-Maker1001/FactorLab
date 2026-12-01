@@ -205,6 +205,34 @@ def test_empty_request_coverage_prevents_all_http(tmp_path, monkeypatch):
     assert repeated['version_id'] == original
 
 
+def test_collect_merges_saved_lists_with_new_tuple_ranges(tmp_path, monkeypatch):
+    from argparse import Namespace
+    script = Path(__file__).resolve().parents[2] / 'tools/research/update_research_data.py'
+    monkeypatch.syspath_prepend(str(script.parent))
+    spec = importlib.util.spec_from_file_location('update_research_append', script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    store = DataVersionStore(tmp_path / 'store')
+    root = source(tmp_path, 'a', [])
+    start = module.milliseconds('2025-01-01')
+    middle = module.milliseconds('2025-01-02')
+    end = module.milliseconds('2025-01-03')
+    report = json.loads((root / 'qualification_manifest.json').read_text())
+    report['request_coverage'] = {f'BTCUSDT/{d}': [[start, middle]] for d in ['bars_1h', 'funding']}
+    (root / 'qualification_manifest.json').write_text(json.dumps(report))
+    store.update(root)
+    requested = []
+    def empty_request(client, endpoint, **kwargs):
+        requested.append((endpoint, kwargs['start'], kwargs['end']))
+    monkeypatch.setattr(module, 'paginate', empty_request)
+    args = Namespace(start='2025-01-01', end='2025-01-03', parent=None, receipts=None,
+        max_requests=2, max_seconds=90, replay_only=False, revise=False, symbols=['BTCUSDT'])
+    acquired = module.collect(args, store)
+    coverage = json.loads((acquired / 'qualification_manifest.json').read_text())['request_coverage']
+    assert coverage == {f'BTCUSDT/{d}': [[start, end]] for d in ['bars_1h', 'funding']}
+    assert requested == [('klines', middle, end), ('fundingRate', middle, end)]
+
+
 def test_cross_month_missing_coverage_and_prepend(tmp_path):
     store = DataVersionStore(tmp_path / 'store')
     first = store.update(source(tmp_path, 'a', ['2025-01-31T23:00Z', '2025-03-01T00:00Z']))
