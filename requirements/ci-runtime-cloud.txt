@@ -1,0 +1,3 @@
+# Cloud lifecycle suites cover both Binance and Alpaca account runtimes.
+-r ci-runtime-binance.txt
+-r ci-runtime-alpaca.txt
