@@ -133,9 +133,6 @@ class PackageHandler:
         baseline = json.loads(baseline_path.read_text(encoding='utf-8'))
         from factorlab.strategies.qlib_blend_ridge import verify_ridge_artifact_compatibility
         verify_ridge_artifact_compatibility(baseline, artifact)
-        for month, model in baseline['models'].items():
-            if artifact['models'].get(month) != model:
-                raise ValueError('Historical Ridge month changed: ' + month)
         params = work.parameters
         destination = directory / 'package.zip'
         builder = build_v179_package if params['strategy'] == 'v179' else build_v182_package

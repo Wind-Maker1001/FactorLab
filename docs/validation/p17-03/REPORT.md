@@ -18,6 +18,8 @@ V179/V182 使用同一训练工件，保留八证券、`^SP500TR`、508 交易�
 
 研究端已注册 `FactorLab-P17-03-Maintenance` 持久任务（每 7 分钟，IgnoreNew、StartWhenAvailable）；实际首次 tick 在首交易日收盘前未产生训练任务。
 
-已安装 wheel 的实测发现旧 Runner 环境检查对所有 CPU 任务也要求 NVIDIA benchmark 依赖，导致 Ridge worker 在训练前拒绝。已改为按 Ridge 实际所需依赖检查，保留原 benchmark 检查；不安装无关 GPU 工具绕过。相关定向测试通过，正在重新验证已安装 worker。
+已安装 wheel 的实测发现旧 Runner 环境检查对所有 CPU 任务也要求 NVIDIA benchmark 依赖，导致 Ridge worker 在训练前拒绝。已改为按 Ridge 实际所需依赖检查，保留原 benchmark 检查；不安装无关 GPU 工具绕过。相关定向测试 74 passed。修正后的 commit-pinned wheel `4a2a75ed9b0e1bc1fda78098a94b79372d38f05c` 已在隔离安装环境完成实际 Runner 训练，worker exit_code=0、state=SUCCEEDED（3.07s），Tracker 保留 start/terminal 与产物收据。179 个月重算结果通过原 `verify_ridge_artifact_compatibility`；历史系数约 1e-16 级浮点差异由既有数值兼容合同处理，不增加逐字相等限制。
+
+已观察常驻任务实际执行 LastTaskResult=0，下一次触发正常登记；这不是 12 月训练成功的证据。
 
 真实快照、训练任务、共享工件、包发布及实例切换结果待合法收盘及完整行情到达后记录。
