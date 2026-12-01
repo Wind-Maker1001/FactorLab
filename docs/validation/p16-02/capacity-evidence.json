@@ -1,0 +1,41 @@
+{
+  "measured_on": "2026-12-01",
+  "local_job": {
+    "scope": "offline Windows Job Object, including V2 strategy subprocesses",
+    "cpu_affinity": [0, 1],
+    "aggregate_memory_limit_bytes": 1073741824,
+    "passed": 30,
+    "pytest_seconds": 48.12,
+    "elapsed_seconds": 48.61537379999936,
+    "user_cpu_seconds": 32.875,
+    "kernel_cpu_seconds": 8.796875,
+    "total_processes": 6,
+    "peak_process_commit_bytes": 47296512,
+    "peak_job_commit_bytes": 78413824,
+    "coordinator_rss_before_bytes": 22188032,
+    "coordinator_rss_after_bytes": 22478848
+  },
+  "azure_coexistence": {
+    "logical_cpus": 2,
+    "visible_memory_mib": 887,
+    "binance_cgroup_current_bytes": 87445504,
+    "alpaca_cgroup_current_bytes": 79855616,
+    "observer_cgroup_current_bytes": 25952256,
+    "binance_cgroup_peak_bytes": 115195904,
+    "alpaca_cgroup_peak_bytes": 244043776,
+    "observer_cgroup_peak_bytes": 114028544,
+    "retained_samples": 2890,
+    "from_utc": "2026-11-28T21:49:26.309964+00:00",
+    "through_utc": "2026-12-01T11:12:48.446967+00:00",
+    "host_cpu_busy_mean": 0.043422697264992066,
+    "host_cpu_busy_max": 0.2953636750319013,
+    "minimum_available_kib": 365556,
+    "oom_counter_delta": 0,
+    "sampled_worker_count": 0,
+    "growth_segment_seconds": 40122.38936543465,
+    "growth_segment_rss_first_kib": 75928,
+    "growth_segment_rss_last_kib": 117468,
+    "growth_segment_rss_max_kib": 125876,
+    "stable_long_run_acceptance": false
+  }
+}

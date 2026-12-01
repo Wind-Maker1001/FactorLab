@@ -32,6 +32,13 @@ class ExtendedLimits(ctypes.Structure):
                 ('peak_process_memory', ctypes.c_size_t), ('peak_job_memory', ctypes.c_size_t)]
 
 
+class Accounting(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_longlong) for name in
+                ('user_time', 'kernel_time', 'period_user_time', 'period_kernel_time')] + [
+                (name, W.DWORD) for name in
+                ('page_faults', 'total_processes', 'active_processes', 'terminated_processes')]
+
+
 def main():
     if sys.platform != 'win32':
         raise SystemExit('Use Linux cgroup MemoryMax=1G and AllowedCPUs for this workload on Linux')
@@ -68,7 +75,13 @@ def main():
     result = subprocess.run(command, env=dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'))
     if not kernel.QueryInformationJobObject(job, 9, ctypes.byref(limits), ctypes.sizeof(limits), None):
         raise ctypes.WinError(ctypes.get_last_error())
+    accounting = Accounting()
+    if not kernel.QueryInformationJobObject(job, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None):
+        raise ctypes.WinError(ctypes.get_last_error())
     print(json.dumps(dict(scope='offline_windows_job_not_cloud_coexistence', cpus=cpus,
+        user_cpu_seconds=accounting.user_time / 10_000_000,
+        kernel_cpu_seconds=accounting.kernel_time / 10_000_000,
+        total_processes=accounting.total_processes,
         memory_limit_bytes=limits.job_memory, peak_process_commit_bytes=limits.peak_process_memory,
         peak_job_commit_bytes=limits.peak_job_memory, coordinator_rss_before_bytes=before,
         coordinator_rss_after_bytes=psutil.Process().memory_info().rss,

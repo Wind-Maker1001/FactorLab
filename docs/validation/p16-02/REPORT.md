@@ -2,7 +2,7 @@
 
 ## Core implementation
 
-The existing draft PR #312 contains the Binance increments. Latest `origin/main`, including merged shared accounting PR #308 (`0440b9d7`), is integrated without conflicts. Its accounting implementation is reused, not reimplemented. PR #306's state-only historical warmup correction `467c86af8f1c0c49ae8c8c1dbfd5a7b58535e400` is also integrated; final subsequent upstream revisions remain subject to coordination.
+The existing draft PR #312 contains the Binance increments. Latest `origin/main`, including merged shared accounting PR #308 (`0440b9d7`), is integrated without conflicts. Its accounting implementation is reused, not reimplemented. PR #306's state-only historical warmup correction `467c86af8f1c0c49ae8c8c1dbfd5a7b58535e400` is also integrated. Its owner confirmed the later main synchronization changes no consumer code. The remaining diff against main includes the still-unmerged #306 dependency, not a duplicate copy of #308 accounting.
 
 Signed planning, phased confirmed-close reversals, fill accounting, SQLite recovery, capital allocation and risk admission reuse `PortfolioExecutor`, `PortfolioStore`, `CapitalPolicy` and the existing V2 protocol. The opt-in futures policy is distinct from equity short collateral. Official equity/available/initial/maintenance margin remain exchange facts; sleeve margin attribution, static capital budgets and independent reserves remain internal estimates. Exchange leverage does not automatically enlarge funded gross exposure.
 
@@ -12,8 +12,7 @@ P16-03's isolated MARKET gate (`695d561e`) and immutable intervention facts (`59
 
 ## Offline engineering acceptance
 
-- Shared execution, allocation and equity-margin regression: **149 passed**, 14.02 s.
-- Existing Demo fresh-capital, pending rejection, budget migration, instance/exit and strategy budgets: **50 passed**, 9.31 s.
+- Post-main shared execution/allocation/equity-margin and existing Demo fresh-capital/pending rejection/budget migration/instance/exit/strategy-budget regression: **199 passed**, 25.41 s.
 - Integrated intervention/signed futures/V2/MARKET regression: **28 passed**, 4.95 s.
 - Previously pending MARKET/instance/migration combination: **56 passed**, 1212.29 s. Its completion notification is now collected, rather than inferred from partial progress output.
 - Independent exchange arithmetic covers wallet, signed mark PnL, realized PnL, actual fees, positive/negative funding deduplication, margin occupancy and confirmed release. No short-sale notional is credited to the futures wallet.
@@ -35,6 +34,8 @@ Retain original client/exchange order IDs, actual quantities/fees, before/after 
 ### Local hard-constrained measurement
 
 `python -m tools.evidence.p16_capacity` uses a Windows Job Object with affinity CPUs 0/1 and an aggregate committed-memory hard limit of **1,073,741,824 bytes**, inherited by subprocesses. The first run included signed/V2/MARKET/intervention tests and the 30-symbol/ten-rebalance recovery workload: **29 passed in 51.50 s**; wall time **51.982 s**; peak process commit **41,291,776 bytes**; peak aggregate job commit **52,031,488 bytes**. Coordinator RSS changed from **21,893,120** to **22,175,744 bytes**. These are offline Job measurements, not cloud coexistence or a long-duration service leak verdict. The post-main follow-up includes the actual two-instance V2 strategy Worker load/decision/recovery test under the same hard limits: **30 passed in 56.86 s**, wall time **57.369 s**, peak individual process commit across the job **47,198,208 bytes**, peak aggregate job commit **78,098,432 bytes**. Coordinator RSS changed from **21,929,984** to **22,212,608 bytes**. This captures short-lived Workers inside the aggregate job even when minute-scale cloud sampling misses them; the process maximum is not an attributed Worker-only RSS.
+
+A final run adds Job accounting of aggregate CPU across **6 processes**: **30 passed in 48.12 s**, wall **48.615 s**, user CPU **32.875 s**, kernel CPU **8.796875 s**, peak aggregate commit **78,413,824 bytes**, maximum process commit **47,296,512 bytes**. CPU consumption is about **0.857 CPU cores on average** across the measured wall interval. Machine-readable results are retained in `capacity-evidence.json`.
 
 ### Azure coexistence and retained growth evidence
 
