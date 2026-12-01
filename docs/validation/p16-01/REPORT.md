@@ -99,7 +99,7 @@ Binance 开机后仍出现可恢复的 RATE_LIMIT（11:54:53）及 STALE_OR_FUTU
 
 P16-03 部署协调方报告原 Binance service 于 2026-12-01 13:47:29.574 UTC 停止、13:47:30.023 UTC 恢复，PID 48889→60793；生产源码仍为 p16-02-zero-position-v1。此次窗口注册一次性 Demo 包 request 8，注册时未提交官方订单，原累计 POST 9/notional 54.1407500、验证 sleeve 现金 9.99082030/NVDA=0、总预算 30 均保持。部署方后续报告 request 8 于 13:47:41.199652 UTC 激活失败（ACTIVATION_FAILED:ValueError，继而 ROLLBACK/NO_FALLBACK_PACKAGE），未生成该包 decision、dispatch 或订单，未增加专项交易；原 DOGE/XRP 保留，UNKNOWN=0。该结果不是新包自然交易成功证据。部署方转入隔离账本副本诊断，尚未再次维护线上服务。此为部署方提供的实际维护边界，后续自动观测按新 PID 段统计，不将原进程段拼为不中断运行。
 
-P16-03 后续报告第二次 Binance 维护为 14:16:39.610654→14:16:44.216526 UTC，PID60793→74905，发布 p16-03-qualification-order-v1；只在 zero-position-v1 基础上修复资格 metadata binding 键顺序导致的语义幂等冲突。部署方报告 41 项回归及真实 owner 隔离副本 REAL_SESSION_PREPARED（GET19/POST0/DELETE0）。原 request8 经既有 transition 记 FAILED 并保留，同包 request9 排队；新累计 POST10/notional60.2391500，其中相对13:47新增一笔由部署方标记的自然交易，而非验收包（该包此前 dispatch=0）。capital_applied=false、原预算保持。此段为部署方证据，待后续实际订单回报，不将排队计为验收包成交。
+P16-03 后续报告第二次 Binance 维护为 14:16:39.610654→14:16:44.216526 UTC，PID60793→74905，发布 p16-03-qualification-order-v1；只在 zero-position-v1 基础上修复资格 metadata binding 键顺序导致的语义幂等冲突。部署方报告 41 项回归及真实 owner 隔离副本 REAL_SESSION_PREPARED（GET19/POST0/DELETE0）。原 request8 经既有 transition 记 FAILED 并保留，同包 request9 仍 REQUESTED；新累计 POST10/notional60.2391500，其中相对13:47新增一笔已由部署方对应原 XRP reduce-only SELL，非验收包。部署方随后更正：14:16:44 systemctl start 返回 active 后，原 Binance 服务以78/CONFIG退出，journal 为 STATE_OR_CONFIGURATION_ERROR；因此14:16:44仅为启动尝试结束，不是恢复运行边界。验收包仍零决策、零dispatch、零订单，capital_applied=false、原预算保持。部署方正在定位本地状态校验异常并恢复同一 owner；此段为部署方证据，不将排队或短暂 active 计为恢复或成交。
 
 ### 自动采集覆盖核对
 
