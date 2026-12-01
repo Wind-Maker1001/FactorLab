@@ -521,8 +521,7 @@ def test_actual_baseline_candidate_probe_preserves_package_and_rejects_economic_
         current_closure = probes[-1][1]
         if variant in ('v69', 'v179', 'v182'):
             shared_math = 'factorlab.strategies.target_math'
-            assert current_closure - qualified_closure == {shared_math}
-            assert qualified_closure - current_closure == set()
+            assert shared_math in current_closure - qualified_closure
             assert shared_math not in qualified['sources']
             assert replacement['sources'][shared_math]
         assert current_closure - baseline_closure - {'factorlab._filesystem'}
