@@ -334,8 +334,8 @@ class PortfolioStore(PaperStore):
             if not include_blocked_reductions and plan.get('blocked_reductions'):
                 continue
             request = plan['request']
-            if 'direct_orders' in request:
-                continue  # Intent and reservation were committed with the plan.
+            if 'direct_orders' in request or request.get('allocation_policy') == 'original_order':
+                continue  # Only allocated children reserve capital in ordered mode.
             deltas = request.get('quantity_deltas')
             if deltas is not None:
                 candidates = {symbol for symbol, delta in deltas.items() if delta > ZERO}
@@ -715,7 +715,7 @@ class PortfolioExecutor:
                economic_multipliers=None, rebalance_id=None, initial_capital=None,
                quantity_deltas=None, signal_inputs=None, direct_orders=None,
                concurrent_direct_orders=False, record_risk_rejection=False, emergency_only=False,
-               _prepared_events=None):
+               allocation_policy='legacy', order_sequence=None, _prepared_events=None):
         """Persist a complete target vector before any external order side effect.
 
         initial_inventory maps explicitly adopted symbols to (quantity, basis).
@@ -759,6 +759,16 @@ class PortfolioExecutor:
             for delta in deltas.values():
                 if not isinstance(delta, D) or not delta.is_finite():
                     raise ValueError('finite Decimal order quantity required')
+        if allocation_policy not in ('legacy', 'original_order'):
+            raise ValueError('unknown opening allocation policy')
+        if allocation_policy == 'original_order':
+            if direct_orders is not None or deltas is None or order_sequence is None:
+                raise ValueError('ordered allocation requires explicit quantity deltas and sequence')
+            order_sequence = tuple(order_sequence)
+            if len(set(order_sequence)) != len(order_sequence) or set(order_sequence) != set(deltas):
+                raise ValueError('order sequence must identify every original order exactly once')
+        elif order_sequence is not None:
+            raise ValueError('order sequence requires original_order allocation')
         signal_id = rebalance_id if rebalance_id is not None else trading_session
         if not signal_id:
             raise ValueError('nonempty rebalance identity required')
@@ -768,6 +778,9 @@ class PortfolioExecutor:
                        owned=sorted(owned_symbols), initial=initial, multipliers=multipliers,
                        initial_capital=initial_capital, quantity_deltas=deltas,
                        signal_inputs=signal_inputs)
+        if allocation_policy == 'original_order':
+            request['allocation_policy'] = allocation_policy
+            request['order_sequence'] = order_sequence
         if margin_policy is not None:
             request['equity_margin'] = True
         if direct_orders is not None:
@@ -1551,6 +1564,9 @@ class PortfolioExecutor:
             return []
         eligible, prices, steps = set(), {}, {}
         for symbol in request['owned']:
+            if symbol in plan.get('unallocated', {}):
+                plan['reasons'][symbol] = plan['unallocated'][symbol]
+                continue
             if symbol in pending_symbols:
                 plan['reasons'][symbol] = 'UNRESOLVED_ORDER_OUTCOME' if self._account_uncertain(
                     request['account'], {symbol}) else 'SYMBOL_ORDER_PENDING'
@@ -1624,9 +1640,13 @@ class PortfolioExecutor:
         if blocked_reductions and not reductions:
             plan['phase'] = 'BLOCKED'
             return []
-        pending_reductions = any(o['record'].snapshot.intent.side == Side.SELL
-                                 and (o['record'].snapshot.status not in TERMINAL or o['uncertain'])
-                                 for o in orders)
+        pending_reductions = any(
+            (o['record'].snapshot.status not in TERMINAL or o['uncertain'])
+            and (o['record'].snapshot.intent.side == Side.SELL
+                 or request.get('allocation_policy') == 'original_order'
+                 and owned[o['record'].snapshot.intent.instrument_id] < ZERO
+                 and o['record'].snapshot.intent.side == Side.BUY)
+            for o in orders)
         if pending_reductions and not reductions:
             plan['phase'] = 'WAITING'
             return []
@@ -1638,7 +1658,9 @@ class PortfolioExecutor:
             for symbol in eligible:
                 plan['reasons'][symbol] = cash_reason
             return []
-        candidates = reductions if reductions else sorted(eligible)
+        ordered = request.get('allocation_policy') == 'original_order'
+        candidates = (reductions if reductions else
+                      [s for s in request['order_sequence'] if s in eligible] if ordered else sorted(eligible))
         prepared = []
         for symbol in candidates:
             if symbol in attempted:
@@ -1708,6 +1730,20 @@ class PortfolioExecutor:
                         price, short=short, asset_requirement=rate)
                 order['initial_margin_rate'] = D('1.5') if short else (D('.5') if rules[symbol].marginable else D(1))
                 order['initial_margin_basis'] = 'total_collateral'
+            if ordered:
+                order['sequence'] = request['order_sequence'].index(symbol)
+            if ordered and phase == 'INCREASE':
+                order['requested_quantity'] = quantity
+                order, denial = self._allocate_opening(plan, account, equity, order, step)
+                if order is None:
+                    plan['reasons'][symbol] = denial
+                    plan.setdefault('unallocated', {})[symbol] = denial
+                    continue
+                quantity = order['record'].snapshot.intent.quantity
+                if quantity * price < rules[symbol].minimum_notional:
+                    plan['reasons'][symbol] = 'BELOW_MINIMUM_NOTIONAL'
+                    plan.setdefault('unallocated', {})[symbol] = 'BELOW_MINIMUM_NOTIONAL'
+                    continue
             self.store.db.execute('INSERT INTO portfolio_orders (id,plan,payload) VALUES (?,?,?)',
                                   (client_id, plan['id'], dumps(order)))
             prepared.append(client_id)
@@ -1715,11 +1751,38 @@ class PortfolioExecutor:
                 cash -= quantity * price
         if not prepared:
             resolved = all(
-                symbol in attempted or (
+                symbol in attempted or symbol in plan.get('unallocated', {}) or (
                     symbol in plan['targets'] and owned[symbol] == plan['targets'][symbol])
                 for symbol in request['owned'])
             plan['phase'] = 'COMPLETE' if resolved else 'BLOCKED'
         return prepared
+
+    def _allocate_opening(self, plan, account, equity, order, step):
+        """Find the largest quantity admitted by the real reservation projection."""
+        from .control import RiskRejected
+
+        request = plan['request']
+        record = order['record']
+        intent = record.snapshot.intent
+        low, high = 0, int(intent.quantity // step)
+        allocated, denial = None, ''
+        while low < high:
+            units = (low + high + 1) // 2
+            candidate_intent = replace(intent, quantity=step * units)
+            candidate = dict(order, record=replace(record, snapshot=replace(
+                record.snapshot, intent=candidate_intent)))
+            try:
+                self.capital_policy.validate_orders(
+                    account, request['strategy'], include_id=intent.client_order_id,
+                    risk_now=self.clock(), official_equity=equity,
+                    candidate_orders=((request['strategy'], candidate),))
+            except (PortfolioRiskRejected, RiskRejected) as error:
+                denial = str(error)
+                high = units - 1
+            else:
+                low = units
+                allocated = candidate
+        return allocated, denial
 
     @staticmethod
     def _equity_order_eligibility(account, policy, rule, current, delta):
@@ -1821,7 +1884,10 @@ class PortfolioExecutor:
         self.enforce_portfolio_risk(account.account_id, account=account, official_equity=equity)
         # Commit SUBMITTING before POST: a crash or an eventually-consistent 404
         # can never turn an attempted order back into an unattempted outbox entry.
-        identities = [o['record'].snapshot.intent.client_order_id for o in self.store.orders(identity)]
+        outbox = self.store.orders(identity)
+        if plan['request'].get('allocation_policy') == 'original_order':
+            outbox = sorted(outbox, key=lambda order: order['sequence'])
+        identities = [o['record'].snapshot.intent.client_order_id for o in outbox]
         late_admission = getattr(self.adapter, 'submit_risk_checked', None)
         for client_id in identities:
             send = False
