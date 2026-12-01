@@ -71,7 +71,7 @@ Binance 开机后仍出现可恢复的 RATE_LIMIT（11:54:53）及 STALE_OR_FUTU
 
 ### 历史融资账务调查
 
-只读原融资 receipt 查明两笔未分类活动均为 2026-11-30 的 FEE：一笔 activity_sub_type=REG、net_amount=-0.01 USD，原描述为针对 12.16 USD 卖出所得的 REG fee；另一笔 activity_sub_type=CAT、net_amount=-0.01 USD，原描述为针对 5 trades 的 CAT fee。两笔 status 均为 executed。它们不是由现有证据证明的借券或保证金融资费用，尚不向融资分类或某实例强制分摊；保留原 receipt 和未分类状态，继续核实官方语义及逐笔归属。
+只读原融资 receipt 查明两笔未分类活动均为 2026-11-30 的 FEE：一笔 activity_sub_type=REG、net_amount=-0.01 USD，原描述为针对 12.16 USD 卖出所得的 REG fee；另一笔 activity_sub_type=CAT、net_amount=-0.01 USD，原描述为针对 5 trades 的 CAT fee。两笔 status 均为 executed。[Alpaca 官方 Regulatory Fees 文档](https://docs.alpaca.markets/docs/regulatory-fees) 明确将股票 CAT 列为 Consolidated Audit Trail 监管交易费（买卖均适用），并说明费用日内累计、日终收取；该文档未证明此 REG subtype 的精确定义或两个 receipt 的逐策略归属。它们不是由现有证据证明的借券或保证金融资费用，尚不向融资分类或某实例强制分摊；保留原 receipt 和未分类状态，继续核实官方语义及逐笔归属。
 
 两个历史区间的 confirmation_cut 均为 13，models 均为空，旧快照没有 capital_cut。首个边界新增零持仓证券及 V69 AAPL 零成交订单，第二个边界新增 F 零持仓及 LONG-SHORT 零成交订单；这些结构变化使 economic_fingerprint 改变。该结果说明待调查项不等于已有融资欠费，也不能据当前持仓反写历史。尚未改账或清除 pending。
 
