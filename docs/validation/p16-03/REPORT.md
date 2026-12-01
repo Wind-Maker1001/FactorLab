@@ -85,4 +85,10 @@ Tool elapsed time was **66.110775689 seconds**, process CPU **5.242927803 second
 
 On the shared 930,168,832-byte VM, host available memory was 423,251,968 bytes before and 503,431,168 bytes after acquisition. Host swap use changed from 325,394,432 to 334,204,928 bytes while the collector's cgroup swap peak remained zero. These are whole-host endpoint observations, not exclusive collector usage or a continuously sampled host minimum. CPUQuota is an upper bound, not two reserved cores. Worker warmup and steady-state/incremental measurements remain separate from this completed cold-acquisition result.
 
+### Isolated Worker resource measurement
+
+`tools/measure_p16_worker.py` reads the captured official database without network access and exercises the production isolated `LoadedStrategy` boundary with 24-hour batches and SQLite checkpoint round-trips. Its state-only measurement strategy retains 1,440 `[opened_at, close, quote_volume]` rows per symbol; it is an IPC/checkpoint/window workload, not Funding Carry computation. The first run hit the 128 MiB cgroup ceiling and terminated with `oom-kill` after 23.025 seconds, consuming 20.484 seconds CPU; reported memory peak was 128 MiB and swap peak zero. No completed warmup result is claimed for that run. A second run uses a 256 MiB ceiling on the same shared VM, with no swap and the same two-CPU ceiling, to measure the combined parent/Worker/checkpoint workload rather than apply the collector-only footprint to it. TODO: Record the second run outcome and measure steady-state incremental cost separately.
+
+The inspected PR #306 consumer revision `61be45962b0e0f8ec773d22c2d8c66e03dde42d6` freezes a different research universe, including ICPUSDT, FTMUSDT, EOSUSDT and WAVESUSDT. The successful Demo sample must not be presented as complete real-data coverage of that frozen consumer universe or used to silently change its configuration.
+
 Offline regression results, official public-market responses, and official account/order evidence are recorded separately.
