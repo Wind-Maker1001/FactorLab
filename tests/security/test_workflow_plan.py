@@ -172,15 +172,37 @@ def test_measurement_cannot_disable_pr_publisher(event, measurement, publishes):
     expression = workflow['jobs']['merge-gate']['if'].removeprefix('${{ ').removesuffix(' }}')
     expression = expression.replace('!cancelled()', 'True')
     expression = expression.replace('github.event_name', repr(event))
+    expression = expression.replace('github.event.pull_request.draft', 'False')
     expression = expression.replace('inputs.measurement_only', repr(measurement))
     expression = expression.replace('&&', 'and').replace('!(', 'not (')
     assert eval(expression, {'__builtins__': {}}) is publishes
 
 
+@pytest.mark.parametrize('draft', [True, False])
+def test_draft_lifecycle_selects_lightweight_or_formal_validation(draft):
+    workflow = yaml.load((ROOT / '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
+    assert {'ready_for_review', 'converted_to_draft'} <= set(workflow['on']['pull_request_target']['types'])
+    for name, expected in [('draft', draft), ('risk', not draft), ('merge-gate', not draft)]:
+        expression = workflow['jobs'][name]['if'].removeprefix('${{ ').removesuffix(' }}')
+        expression = expression.replace('!cancelled()', 'True')
+        expression = expression.replace('github.event_name', repr('pull_request_target'))
+        expression = expression.replace('github.event.pull_request.draft', repr(draft))
+        expression = expression.replace('inputs.measurement_only', 'False')
+        expression = expression.replace('&&', ' and ').replace('||', ' or ').replace('!(', 'not (')
+        expression = expression.replace('!True', 'not True').replace('!False', 'not False')
+        assert eval(expression, {'__builtins__': {}}) is expected
+    job = workflow['jobs']['draft']
+    assert job['timeout-minutes'] == '2'
+    assert not any('secrets.' in str(step) or 'pip install' in step.get('run', '') for step in job['steps'])
+    commands = [step.get('run', '') for step in job['steps']]
+    assert commands[-1] == 'python -I -m compileall -q candidate/src candidate/tools candidate/tests'
+    assert any('trusted/tools/ci/pr_merge_ref.py' in command for command in commands[:-1])
+
+
 def test_optional_jobs_and_specialties_are_part_of_single_publisher(monkeypatch):
     workflow = yaml.load((ROOT / '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     jobs = workflow['jobs']
-    assert set(jobs) == {'risk', 'validation', 'merge-gate'}
+    assert set(jobs) == {'draft', 'risk', 'validation', 'merge-gate'}
     assert jobs['validation']['strategy']['fail-fast'] == 'true'
     assert jobs['validation']['permissions'] == {'contents': 'read', 'actions': 'read'}
     assert jobs['validation']['strategy']['matrix']['task'] == '${{ fromJSON(needs.risk.outputs.tasks) }}'

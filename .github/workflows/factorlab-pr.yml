@@ -7,6 +7,8 @@ name: FactorLab PR validation
     - opened
     - synchronize
     - reopened
+    - ready_for_review
+    - converted_to_draft
   workflow_dispatch:
     inputs:
       measurement_only:
@@ -23,8 +25,33 @@ env:
   PYTHONUTF8: '1'
   FACTORLAB_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 jobs:
+  draft:
+    name: Draft lightweight validation
+    if: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ github.event.pull_request.base.sha }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ github.event.pull_request.base.sha }}
+        path: candidate
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.13'
+    - name: Construct immutable event merge
+      run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate
+    - name: Check Python syntax without importing candidate code
+      run: python -I -m compileall -q candidate/src candidate/tools candidate/tests
   risk:
     name: Trusted risk selection
+    if: ${{ github.event_name != 'pull_request_target' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
@@ -130,7 +157,7 @@ jobs:
     needs:
     - risk
     - validation
-    if: ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.measurement_only) }}
+    if: ${{ !cancelled() && !(github.event_name == 'pull_request_target' && github.event.pull_request.draft) && !(github.event_name == 'workflow_dispatch' && inputs.measurement_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:

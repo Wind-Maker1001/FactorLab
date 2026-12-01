@@ -6,6 +6,16 @@ Baseline: `f67751d25dc48d6760b3d1c290a8be2924219d91`.
 
 The protected status is `FactorLab trusted merge gate`, published by GitHub App `5670895`. Repository ruleset `26809886` requires this status only. The PR workflow remains its sole publisher; the full-validation gate is not a substitute for that status. No repository settings have been changed.
 
+## Draft and formal validation lifecycle
+
+Draft PR events use one Ubuntu Python 3.13 lightweight job: reconstruct the immutable event merge with the trusted base tool, then compile Python sources without importing candidate code or installing project dependencies. Draft runs do not select full validation families, enter protected environments or publish a trusted success. `ready_for_review` triggers the existing formal risk-selected validation and sole App-bound publisher against the current PR head; subsequent ready-state synchronizations retain formal validation. `converted_to_draft` cancels superseded formal execution through the existing PR concurrency group and returns to lightweight validation. No approval step is added.
+
+The Draft/formal lifecycle contracts, risk contracts and candidate-identity wiring passed **108 tests**; Actionlint 1.7.12 passed all workflows with external shellcheck/pyflakes integrations disabled.
+
+The change takes effect for PR-target execution only after the workflow reaches the trusted base branch. Until then, development changes are validated locally and batched before push; manual dispatch remains an explicit diagnostic operation, not a per-commit substitute. Final ready-state HEAD must receive the existing trusted merge status from actual necessary acceptance.
+
+Run audit retains CI-06 manual run `46718572425`, the first unified acceptance run with the independent-control fix, and CI-05 `46717028443`, the final Fast/Current dependency validation. Earlier CI-06 manual runs are already completed or cancelled. Superseded Draft full run `46720447816` was selected for cancellation; it adds no unique acceptance beyond the retained diagnostic run. No equivalent replacement run is dispatched for lifecycle wiring.
+
 ## Initial consolidation
 
 CI-01's merged necessity audit (PR #324, main `c3e46e59`) is integrated. Its retired migration and diagnostic tools have no remaining workflow calls; retained packaging/archive validators remain in use.
@@ -80,7 +90,7 @@ TODO(CI-02): Integrate the final selector and environment-aware node validator c
 
 TODO(CI-03): Integrate measured worker/shard recommendations with the existing trusted inventory and exact-coverage verifier; remove fixed PR matrix expansion only together with its matching verifier contract.
 
-TODO(platform coverage): Integrate the pending current-platform evidence fix. Windows current must report the exact POSIX exclusions without claiming full execution. PR selection must require the corresponding Ubuntu targeted row whenever current is required, independently of changed targets. Full periodic/tag/manual validation must require its own `current-posix` Ubuntu 3.13 job and evidence, since it does not run the PR selector. The pending implementation preserves separate applicable-inventory and full-inventory union assertions; no skip relaxation substitutes for Linux execution.
+TODO(platform coverage): Integrate the pending current-platform evidence fix. Windows current must report the exact POSIX exclusions without claiming full execution. For versions that introduce the mapped mailbox feature, PR selection must require the corresponding Ubuntu targeted row whenever current is required, independently of changed targets. Presence in either base or candidate establishes that obligation; deleting an introduced file or mapped node must fail. If neither version contains the feature, no such execution obligation exists. Full periodic/tag/manual validation must require its own `current-posix` Ubuntu 3.13 job and evidence, since it does not run the PR selector; versions predating the feature explicitly report `NOT_APPLICABLE` with empty targets rather than claiming execution. The pending implementation preserves separate applicable-inventory and full-inventory union assertions; no skip relaxation substitutes for Linux execution.
 
 CI-04's classification retains related financial, conservation, checkpoint/migration and short-sequence Paper/native parity contracts on ordinary PRs. Historical duration alone is not an exclusion rule: native cold compilation can dominate first-call timings. The three continuous-history capacity parameters in `tests/research/test_grid_batch_dynamic.py` remain selected through CI-02's dependency closure when their production consumers change. No separate slow-test exclusion table or CI-04 capability is introduced.
 
