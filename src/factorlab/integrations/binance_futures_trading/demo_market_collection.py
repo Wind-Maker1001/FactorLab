@@ -217,8 +217,10 @@ class DemoBookCollection:
 
 class DemoSymbolCollections:
     """Dedicated unsigned readers; only the Execute owner drains their receipts."""
-    def __init__(self, session_client, requests, factory, *, poll_seconds):
+    def __init__(self, session_client, requests, factory, *, poll_seconds, quota_path=None):
         from contextlib import ExitStack
+        if quota_path is not None:
+            requests.market_admission.persist_funding(quota_path)
         self.session_client, self.requests, self.factory = session_client, requests, factory
         self.poll_seconds = poll_seconds
         self.collections = {}

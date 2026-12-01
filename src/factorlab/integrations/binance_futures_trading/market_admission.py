@@ -29,9 +29,38 @@ class PublicHistoryAdmission:
         self.header_names = {}
         self.windows = {}
         self.funding = deque()
+        self.funding_db = None
         self.pending = {}
         self.stopped = False
         self.exchange_offset = 0.0
+
+    def persist_funding(self, path):
+        """Bind the owner's shared IP funding quota before collection starts."""
+        import sqlite3
+        with self.condition:
+            self.funding_db = sqlite3.connect(path, check_same_thread=False)
+            self.funding_db.execute('CREATE TABLE IF NOT EXISTS funding_requests (reserved_at REAL NOT NULL)')
+            self.funding_db.execute('CREATE INDEX IF NOT EXISTS funding_requests_time '
+                                    'ON funding_requests(reserved_at)')
+            self.funding_db.commit()
+
+    def _reserve_funding(self, now):
+        if self.funding_db is None:
+            while self.funding and self.funding[0] <= now - 300:
+                self.funding.popleft()
+            if len(self.funding) >= 500:
+                return self.funding[0] + 300 - now
+            self.funding.append(now)
+            return 0.0
+        # DELETE opens the write transaction before reading available capacity.
+        with self.funding_db:
+            self.funding_db.execute('DELETE FROM funding_requests WHERE reserved_at<=?', (now - 300,))
+            count, first = self.funding_db.execute(
+                'SELECT count(*),min(reserved_at) FROM funding_requests').fetchone()
+            if count >= 500:
+                return first + 300 - now
+            self.funding_db.execute('INSERT INTO funding_requests VALUES(?)', (now,))
+        return 0.0
 
     def configure(self, info):
         units = {'SECOND': 1, 'MINUTE': 60, 'HOUR': 3600, 'DAY': 86400}
@@ -98,18 +127,16 @@ class PublicHistoryAdmission:
                 used = used if saved_epoch == epoch else 0
                 if used + weight > maximum:
                     delay = max(delay, (epoch + 1) * period - now)
-            while self.funding and self.funding[0] <= now - 300:
-                self.funding.popleft()
-            if path == '/fapi/v1/fundingRate' and len(self.funding) >= 500:
-                delay = max(delay, self.funding[0] + 300 - now)
             if delay:
                 return delay
+            if path == '/fapi/v1/fundingRate':
+                delay = self._reserve_funding(now)
+                if delay:
+                    return delay
             for period in self.limits:
                 epoch = int(now // period)
                 saved_epoch, used = self.windows.get(period, (epoch, 0))
                 self.windows[period] = (epoch, (used if saved_epoch == epoch else 0) + weight)
-            if path == '/fapi/v1/fundingRate':
-                self.funding.append(now)
             return 0.0
 
     def wait(self, path, params):
@@ -132,3 +159,5 @@ class PublicHistoryAdmission:
         with self.condition:
             self.stopped = True
             self.condition.notify_all()
+            if self.funding_db is not None:
+                self.funding_db.close()

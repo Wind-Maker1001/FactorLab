@@ -647,7 +647,8 @@ class GridSupervisorRuntime:
                     from .demo_market_collection import DemoSymbolCollections
                     owner.market_sources = self.stack.enter_context(closing(DemoSymbolCollections(
                         self.bridge.session.client, self.requests, MarketClient,
-                        poll_seconds=self.args.poll_seconds)))
+                        poll_seconds=self.args.poll_seconds,
+                        quota_path=self.directory / 'market-admission.sqlite3')))
                 owner.poll()
         try:
             self.consumer.before_poll()

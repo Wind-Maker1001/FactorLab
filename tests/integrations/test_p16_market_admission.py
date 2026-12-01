@@ -54,6 +54,48 @@ def test_funding_has_separate_shared_rolling_five_minute_budget():
     assert budget.reserve('/fapi/v1/fundingRate', {}, now=301) == 0
 
 
+def test_funding_reservation_commits_before_http_and_survives_restart(tmp_path):
+    import sqlite3
+    path = tmp_path / 'quota.sqlite3'
+    budget = PublicHistoryAdmission(clock=lambda: 1)
+    budget.configure(info())
+    budget.persist_funding(path)
+    with budget.funding_db:
+        budget.funding_db.executemany('INSERT INTO funding_requests VALUES(?)', [(1,)] * 499)
+    assert budget.reserve('/fapi/v1/fundingRate', {}) == 0
+    # A different connection sees the reservation before any HTTP response exists.
+    with sqlite3.connect(path) as observer:
+        assert observer.execute('SELECT count(*) FROM funding_requests').fetchone()[0] == 500
+    budget.close()
+    restarted = PublicHistoryAdmission(clock=lambda: 2)
+    restarted.configure(info())
+    restarted.persist_funding(path)
+    try:
+        assert restarted.reserve('/fapi/v1/fundingRate', {}) == 299
+        assert restarted.reserve('/fapi/v1/premiumIndex', {'symbol': 'BTCUSDT'}) == 0
+        assert restarted.reserve('/fapi/v1/fundingRate', {}, now=301) == 0
+        assert restarted.funding_db.execute('SELECT count(*) FROM funding_requests').fetchone()[0] == 1
+    finally:
+        restarted.close()
+
+
+def test_two_connections_cannot_reserve_same_last_funding_slot(tmp_path):
+    path = tmp_path / 'quota.sqlite3'
+    budgets = [PublicHistoryAdmission(clock=lambda: 1) for _ in range(2)]
+    for budget in budgets:
+        budget.configure(info())
+        budget.persist_funding(path)
+    with budgets[0].funding_db:
+        budgets[0].funding_db.executemany('INSERT INTO funding_requests VALUES(?)', [(1,)] * 499)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            results = list(executor.map(lambda budget: budget.reserve('/fapi/v1/fundingRate', {}), budgets))
+        assert sorted(results) == [0, 300]
+    finally:
+        for budget in budgets:
+            budget.close()
+
+
 def test_exchange_headers_and_outstanding_read_reservations_share_capacity():
     budget = PublicHistoryAdmission(clock=lambda: 1)
     budget.configure(info(10))
