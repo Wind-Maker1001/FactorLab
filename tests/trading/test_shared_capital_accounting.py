@@ -106,6 +106,34 @@ def test_margin_excludes_open_order_margin_and_rejects_conflicting_official_posi
     store.close()
 
 
+@pytest.mark.parametrize('order_margin', ['0', '5'])
+def test_position_risk_margin_completes_account_v3_with_open_exit(tmp_path, order_margin):
+    store = shared_store(tmp_path / 'risk-margin.sqlite3')
+    facts = margin_facts()
+    account = dict(facts.positions[0], initialMargin=str(D(10) + D(order_margin)))
+    risk = dict(account, positionInitialMargin='10', openOrderInitialMargin=order_margin)
+    facts = replace(facts, positions=(account,), risk=(risk,),
+                    open_orders=({'symbol': 'BTCUSDT', 'reduceOnly': True},))
+    result = attribute_margin(store, 'paper', facts)
+    assert result.complete
+    assert dict(result.amounts) == {'one': D(4), 'two': D(6)}
+    assert facts.position_details()[0]['open_order_initial_margin'] == D(order_margin)
+    for changed in (dict(risk, positionAmt='.2'), dict(risk, symbol='ETHUSDT'),
+                    dict(risk, positionSide='LONG')):
+        projected = replace(facts, risk=(changed,)).position_details()[0]
+        assert projected['position_initial_margin'] is None
+        assert projected['open_order_initial_margin'] is None
+    missing = dict(account)
+    del missing['positionAmt']
+    assert replace(facts, positions=(missing,), risk=(dict(risk, positionAmt=None),)
+                   ).position_details()[0]['position_initial_margin'] is None
+    authoritative = dict(account, positionInitialMargin='12', openOrderInitialMargin='3')
+    projected = replace(facts, positions=(authoritative,)).position_details()[0]
+    assert projected['position_initial_margin'] == D(12)
+    assert projected['open_order_initial_margin'] == D(3)
+    store.close()
+
+
 @pytest.mark.parametrize('position_margin', [None, '0'])
 def test_zero_position_open_order_margin_is_not_position_occupancy(tmp_path, position_margin):
     store = shared_store(tmp_path / 'zero-position.sqlite3')

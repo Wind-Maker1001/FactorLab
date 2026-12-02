@@ -94,13 +94,20 @@ class AccountFacts:
             # supplies it for the same symbol, side and observed position amount.
             if entry_price is None and quantity and number(risk, 'positionAmt') == quantity:
                 entry_price = number(risk, 'entryPrice')
+            position_margin = number(row, 'positionInitialMargin')
+            order_margin = number(row, 'openOrderInitialMargin')
+            if quantity is not None and number(risk, 'positionAmt') == quantity:
+                if position_margin is None:
+                    position_margin = number(risk, 'positionInitialMargin')
+                if order_margin is None:
+                    order_margin = number(risk, 'openOrderInitialMargin')
             rows.append({
                 'symbol': row.get('symbol'), 'position_side': row.get('positionSide'),
                 'quantity': quantity, 'entry_price': entry_price,
                 'unrealized_pnl': number(row, 'unrealizedProfit'),
                 'initial_margin': number(row, 'initialMargin'), 'maintenance_margin': number(row, 'maintMargin'),
-                'position_initial_margin': number(row, 'positionInitialMargin'),
-                'open_order_initial_margin': number(row, 'openOrderInitialMargin'),
+                'position_initial_margin': position_margin,
+                'open_order_initial_margin': order_margin,
                 'leverage': config.get('leverage'), 'margin_type': config.get('marginType'),
                 'isolated_margin': number(risk, 'isolatedMargin'),
                 'liquidation_price': number(risk, 'liquidationPrice'),
@@ -117,6 +124,7 @@ class AccountFacts:
         total, available = values['walletBalance'], values['availableBalance']
         assets = () if total is None or available is None else (AssetBalance('USDT', total, total - available),)
         positions = []
+        initial_requirements, maintenance_requirements = {}, {}
         complete = self.source_complete and bool(assets) and self.hedge_mode is False
         for row in self.position_details():
             quantity = row['quantity']
@@ -129,6 +137,12 @@ class AccountFacts:
                 complete = False
                 continue
             positions.append(Position(row['symbol'], quantity, row['entry_price'], row['mark_price'], 'USDT'))
+            notional = abs(quantity) * row['mark_price']
+            if notional:
+                if row['position_initial_margin'] is not None:
+                    initial_requirements[row['symbol']] = row['position_initial_margin'] / notional
+                if row['maintenance_margin'] is not None:
+                    maintenance_requirements[row['symbol']] = row['maintenance_margin'] / notional
         equity = values['marginBalance']
         unrealized = values['unrealizedProfit']
         if equity is None and total is not None and unrealized is not None:
@@ -136,5 +150,7 @@ class AccountFacts:
         return AccountSnapshot(Market.BINANCE_USDM, self.account_id, assets, tuple(positions), tuple(orders),
             self.observed_at, reconciled and complete, official_equity=equity, official_cash=total,
             official_available=available, initial_margin=values['initialMargin'],
+            maintenance_margin=values['maintMargin'], initial_requirements=initial_requirements,
+            maintenance_requirements=maintenance_requirements,
             unrealized_pnl=unrealized, official_order_ids=tuple(
                 row['clientOrderId'] for row in self.open_orders))

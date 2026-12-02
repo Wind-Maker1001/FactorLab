@@ -56,9 +56,17 @@ class DemoInstanceHost:
         self.owner.execution.store.db.execute('CREATE TABLE IF NOT EXISTS demo_instance_bars ('
             'symbol TEXT NOT NULL, interval_seconds INTEGER NOT NULL, closed_at TEXT NOT NULL, '
             'payload TEXT NOT NULL, PRIMARY KEY(symbol,interval_seconds,closed_at))')
+        self.owner.execution.store.db.execute('CREATE TABLE IF NOT EXISTS demo_instance_bar_revisions ('
+            'symbol TEXT NOT NULL, interval_seconds INTEGER NOT NULL, closed_at TEXT NOT NULL, '
+            'revision_id TEXT NOT NULL, payload TEXT NOT NULL, '
+            'PRIMARY KEY(symbol,interval_seconds,closed_at,revision_id))')
         self.owner.execution.store.db.execute('CREATE TABLE IF NOT EXISTS demo_instance_order_cursors ('
             'instance_id TEXT NOT NULL, package_id TEXT NOT NULL, cursor INTEGER NOT NULL, '
             'PRIMARY KEY(instance_id,package_id))')
+        self.owner.execution.store.db.execute('CREATE TABLE IF NOT EXISTS demo_instance_confirmation_cursors ('
+            'account_id TEXT PRIMARY KEY, cursor INTEGER NOT NULL)')
+        from .demo_history_warmup import DemoHistoryWarmup
+        self.warmup = DemoHistoryWarmup(self)
         self.refresh()
 
     def _bar_history(self, symbol, bar, limit, *, require_full=False):
@@ -74,7 +82,7 @@ class DemoInstanceHost:
             return []
         return history
 
-    def _references(self, declarations, bar):
+    def _references(self, declarations, bar, *, at=None, historical=False):
         from factorlab.strategies.events import ReferenceUnavailable
 
         result = {}
@@ -84,12 +92,17 @@ class DemoInstanceHost:
                 limit = requirement['history_limit']
                 if kind == 'closed_bar':
                     bars = self._bar_history(symbol, bar, limit, require_full=True)
-                    history = [dict(observed_at=value['closed_at'], effective_at=value['closed_at'],
+                    history = [dict(observed_at=value.get('available_at') or value['closed_at'], effective_at=value['closed_at'],
                                     source=SOURCE, payload=dict(value, price_basis='raw'))
                                for value in bars]
                 else:
+                    options = {}
+                    if historical:
+                        cutoff = 'forecast_through' if kind == 'funding_forecast' else 'effective_through'
+                        options[cutoff] = bar.closed_at
                     history = [value for _, value in self.context.history(
-                        symbol, kind, at=bar.closed_at, history_limit=limit, source=requirement['source'])]
+                        symbol, kind, at=at or bar.closed_at, history_limit=limit,
+                        source=requirement['source'], **options)]
                 if len(history) != limit:
                     raise ReferenceUnavailable(f'INCOMPLETE_REFERENCE:{symbol}:{kind}')
                 histories[kind] = history
@@ -109,32 +122,58 @@ class DemoInstanceHost:
             allocation['positions'] = store.holdings(account, owner)
         return allocation
 
-    def closed_bar(self, bar, *, historical=False):
+    def freeze_bar(self, bar):
+        """Replay the first observation; retain later economic revisions separately."""
         from dataclasses import asdict
-        from datetime import timedelta
-        from factorlab.strategies.protocol import V2
+        from factorlab.trading.strategy import ClosedBar
         from factorlab.trading.storage import dumps
-        from factorlab.trading.realtime import PersistenceConflict, identity
-        if self.control.desired() != 'RUNNING' or durable_control_state(self.runtime) is not None:
-            return {}
+        from factorlab.trading.realtime import identity
         if not bar.complete or bar.source != SOURCE or bar.closed_at > self.session._now():
             raise SafetyBlocked('confirmed causal Demo bar required')
         store = self.owner.execution.store
-        mark = bar.closed_at.isoformat()
-        key = (bar.symbol, bar.interval_seconds, mark)
+        key = (bar.symbol, bar.interval_seconds, bar.closed_at.isoformat())
         payload = asdict(bar)
         with store.transaction():
             row = store.db.execute('SELECT payload FROM demo_instance_bars '
                 'WHERE symbol=? AND interval_seconds=? AND closed_at=?', key).fetchone()
             if row is None:
                 store.db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)', (*key, dumps(payload)))
-            elif decode(json.loads(row[0])) != payload:
-                raise PersistenceConflict('closed bar identity changed')
+                return bar
+            original = ClosedBar(**decode(json.loads(row[0])))
+            saved = asdict(original)
+            if not bar.same_market_data(original):
+                economics = {name: value for name, value in payload.items()
+                             if name not in {'available_at', 'received_at', 'acquisition_channel'}}
+                evidence = dict(original=saved, revision=payload,
+                                observed_at=bar.received_at or self.session._now())
+                store.db.execute('INSERT OR IGNORE INTO demo_instance_bar_revisions VALUES(?,?,?,?,?)',
+                    (*key, identity(economics), dumps(evidence)))
+                return original
+            enriched = dict(saved)
+            for field in ('quote_volume', 'exchange_closed_at', 'available_at', 'received_at'):
+                if enriched[field] is None:
+                    enriched[field] = payload[field]
+            if enriched != saved:
+                store.db.execute('UPDATE demo_instance_bars SET payload=? '
+                    'WHERE symbol=? AND interval_seconds=? AND closed_at=?', (dumps(enriched), *key))
+            return ClosedBar(**enriched)
+
+    def closed_bar(self, bar, *, historical=False):
+        from datetime import timedelta
+        from factorlab.strategies.protocol import V2
+        from factorlab.trading.realtime import identity
+        if self.control.desired() != 'RUNNING' or durable_control_state(self.runtime) is not None:
+            return {}
+        bar = self.freeze_bar(bar)
+        store = self.owner.execution.store
+        mark = bar.closed_at.isoformat()
         results = {}
         if historical or self.session._now() - bar.closed_at >= timedelta(seconds=bar.interval_seconds):
             return results
         for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
             spec = runtime.strategy.spec
+            if spec.data.get('warmup_bars', 0) and not self.warmup.ready(instance_id, runtime):
+                continue
             references = spec.data.get('references', {})
             reference_bar = 'closed_bar' in references.get(bar.symbol, {})
             if (bar.symbol not in spec.symbols and not reference_bar
@@ -148,6 +187,8 @@ class DemoInstanceHost:
                 (instance_id, runtime.package_id, event_id)).fetchone()
             if frozen is not None:
                 results[instance_id] = self.deliver(instance_id, decode(json.loads(frozen[0])))
+                if results[instance_id] is not None and spec.data.get('warmup_bars', 0):
+                    self.warmup.acknowledge_live(instance_id, runtime, bar.closed_at)
                 continue
             symbols = {}
             for symbol in spec.symbols:
@@ -155,19 +196,20 @@ class DemoInstanceHost:
                                             require_full=bool(references or runtime.strategy.binding.get('model')))
                 if not history:
                     break
-                observations = [dict(observed_at=value['closed_at'], effective_at=value['closed_at'],
+                observations = [dict(observed_at=value.get('available_at') or value['closed_at'], effective_at=value['closed_at'],
                     source=SOURCE, payload=value) for value in history]
                 symbols[symbol] = dict(watermark=mark, observations={'closed_bar': observations[-1]},
                     history={'closed_bar': observations})
             if len(symbols) != len(spec.symbols):
                 continue
+            event_time = self.session._now()
             try:
-                reference_inputs = self._references(references, bar)
+                reference_inputs = self._references(references, bar, at=event_time)
             except StrategyInputUnavailable as error:
                 self.instance_status[instance_id] = dict(state='WAITING_DATA', reason=str(error))
                 continue
             declared = set(spec.data['data_types']) - {'closed_bar'}
-            supplemental = self.context.symbols(spec.symbols, at=bar.closed_at,
+            supplemental = self.context.symbols(spec.symbols, at=event_time,
                 history_limit=spec.data['history_limit'], data_types=declared)
             for symbol, context in symbols.items():
                 extra = supplemental[symbol]
@@ -178,7 +220,7 @@ class DemoInstanceHost:
             binding = runtime.store.binding()
             event = dict(protocol=V2, binding=binding,
                 event_id=event_id,
-                event_time=bar.closed_at, data_type='closed_bar', symbols=symbols,
+                event_time=event_time, data_type='closed_bar', symbols=symbols,
                 account=self.session.status(), allocation=self._allocation(binding, spec))
             if references:
                 event['references'] = reference_inputs
@@ -189,6 +231,8 @@ class DemoInstanceHost:
                     continue
                 event['context'] = context
             results[instance_id] = self.deliver(instance_id, event)
+            if results[instance_id] is not None and spec.data.get('warmup_bars', 0):
+                self.warmup.acknowledge_live(instance_id, runtime, bar.closed_at)
         return results
 
     def deliver(self, instance_id, event):
@@ -265,8 +309,10 @@ class DemoInstanceHost:
             'SELECT strategy FROM portfolio_allocations WHERE account=?', (account,))]
         total = sum(amounts, Decimal(0))
         if self.fresh_capital is not None:
-            if total > self.fresh_capital['declaration']['capital']:
-                raise SafetyBlocked('funded instances exceed independent fresh capital')
+            budget, = store.db.execute('SELECT budget FROM capital_accounts WHERE account=?',
+                                       (account,)).fetchone()
+            if total > Decimal(budget):
+                raise SafetyBlocked('funded instances exceed authorized account capital')
         else:
             if total > Decimal(27):
                 raise SafetyBlocked('funded instances exceed original 7/20 USDT account capital')
@@ -318,6 +364,7 @@ class DemoInstanceHost:
         if self.control.desired() != 'RUNNING' or durable_control_state(self.runtime) is not None:
             return
         store = self.owner.execution.store
+        self._collect_local_rejections()
         for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
             if 'order_event' not in runtime.strategy.spec.data['data_types']:
                 continue
@@ -365,7 +412,26 @@ class DemoInstanceHost:
                     'ON CONFLICT(instance_id,package_id) DO UPDATE SET cursor=excluded.cursor',
                     (*key, position))
 
+    def _collect_local_rejections(self):
+        store = self.owner.execution.store
+        capital = self.owner.execution.executor.store
+        account = self.session.adapter.account_id
+        saved = store.db.execute('SELECT cursor FROM demo_instance_confirmation_cursors '
+                                 'WHERE account_id=?', (account,)).fetchone()
+        cursor = 0 if saved is None else saved[0]
+        rows = capital.db.execute('SELECT rowid,payload FROM portfolio_confirmations '
+                                  'WHERE account=? AND rowid>? ORDER BY rowid', (account, cursor)).fetchall()
+        with store.transaction():
+            for position, raw in rows:
+                report = decode(json.loads(raw))
+                if (report.event_id.startswith('portfolio-risk-rejection:')
+                        and self.owner.execution.owners.owner(report.client_order_id) is not None):
+                    store.record_metadata(report.event_id, report)
+                store.db.execute('INSERT INTO demo_instance_confirmation_cursors VALUES(?,?) '
+                    'ON CONFLICT(account_id) DO UPDATE SET cursor=excluded.cursor', (account, position))
+
     def collect_funding(self):
+        from datetime import datetime, timezone
         from factorlab.errors import DataQualityError
         from .demo_market_feed import FeedPaused
         from .protocol import ExchangeError
@@ -374,10 +440,27 @@ class DemoInstanceHost:
         if sources is None:
             return
         funding_kinds = {'funding_settlement', 'funding_forecast'}
-        traded, references, settlement_limits = {}, {}, {}
-        for runtime, _ in self.owner.instances.values():
+        traded, references, settlement_limits, warmup_starts, warmup_ends = {}, {}, {}, {}, {}
+        now_ms = int(self.session._now().timestamp() * 1000)
+        for instance_id, (runtime, _) in self.owner.instances.items():
             spec = runtime.strategy.spec
             declared = funding_kinds.intersection(spec.data['data_types'])
+            if spec.data.get('warmup_bars', 0):
+                width_ms = spec.schedule['interval_seconds'] * 1000
+                start_ms = max(0, now_ms // width_ms * width_ms
+                               - spec.data['warmup_bars'] * width_ms)
+                pending = self.owner.execution.store.db.execute(
+                    'SELECT cursor_at FROM demo_history_warmup '
+                    'WHERE instance_id=? AND package_id=?',
+                    (instance_id, runtime.package_id)).fetchone()
+                if pending is not None:
+                    from datetime import datetime
+                    cursor_ms = round(datetime.fromisoformat(pending[0]).timestamp() * 1000)
+                    start_ms = min(start_ms, cursor_ms)
+                for symbol in set(spec.symbols) | set(spec.data.get('references', {})):
+                    warmup_starts[symbol] = min(warmup_starts.get(symbol, start_ms), start_ms)
+                    end_ms = now_ms // width_ms * width_ms
+                    warmup_ends[symbol] = max(warmup_ends.get(symbol, end_ms), end_ms)
             if declared:
                 for symbol in spec.symbols:
                     traded.setdefault(symbol, set()).update(declared)
@@ -394,14 +477,41 @@ class DemoInstanceHost:
                 "WHERE symbol=? AND kind='funding_settlement'", (symbol,))
             latest = max((decode(json.loads(raw))['effective_at'] for raw, in rows), default=None)
             after = None if latest is None else round(latest.timestamp() * 1000) + 1
+            required_start = warmup_starts.get(symbol)
+            required_kinds = references.get(symbol, set()) | traded.get(symbol, set())
+            kinds_covered = required_kinds <= self.warmup.funding_coverage_kinds.get(symbol, frozenset())
+            if required_start is not None and (
+                    not kinds_covered or symbol not in self.warmup.funding_starts
+                    or self.warmup.funding_starts[symbol] > required_start):
+                self.warmup.funding_ready.discard(symbol)
+                after = required_start
+            required_end = warmup_ends.get(symbol)
+            if required_end is not None and self.warmup.funding_ends.get(symbol, -1) < required_end:
+                self.warmup.funding_ready.discard(symbol)
+                if symbol in self.warmup.funding_ends:
+                    covered_end = self.warmup.funding_ends[symbol]
+                    after = covered_end if after is None else min(after, covered_end)
+            bootstrap_limit = settlement_limits.get(symbol, 0)
+            bootstrap_pending = (required_start is not None and bootstrap_limit and
+                len(self.context.history(symbol, 'funding_settlement', at=self.session._now(),
+                    history_limit=bootstrap_limit, source=SOURCE,
+                    effective_through=datetime.fromtimestamp(required_start / 1000, timezone.utc))) < bootstrap_limit)
+            forward_ready = (kinds_covered and required_start is not None and symbol in self.warmup.funding_starts
+                             and self.warmup.funding_starts[symbol] <= required_start
+                             and self.warmup.funding_ends.get(symbol, -1) >= required_end)
+            if bootstrap_pending:
+                self.warmup.funding_ready.discard(symbol)
             try:
-                if symbol in references:
+                if bootstrap_pending and forward_ready:
+                    observations = sources.funding(symbol, after=None, before=required_start,
+                        kinds={'funding_settlement'}, limit=bootstrap_limit)
+                elif symbol in references:
                     kinds = references[symbol] | traded.get(symbol, set())
-                    limit = 1000 if symbol in traded else settlement_limits.get(symbol, 1)
+                    limit = 1000 if symbol in traded or symbol in warmup_starts else settlement_limits.get(symbol, 1)
                     if 'funding_settlement' in kinds:
                         history = self.context.history(symbol, 'funding_settlement',
                             at=self.session._now(), history_limit=limit, source=SOURCE)
-                        if len(history) < limit:
+                        if len(history) < limit and symbol not in warmup_starts:
                             after = None
                     observations = sources.funding(symbol, after=after, kinds=kinds, limit=limit)
                 else:
@@ -415,6 +525,126 @@ class DemoInstanceHost:
             if observations is not None:
                 for observation in observations:
                     self.context.observe(symbol, **observation)
+                if required_start is not None:
+                    if (observations.before is None and observations.after is not None
+                            and required_kinds <= observations.kinds):
+                        acquired_start = observations.after
+                        if kinds_covered:
+                            self.warmup.funding_starts[symbol] = min(
+                                self.warmup.funding_starts[symbol], acquired_start)
+                            self.warmup.funding_ends[symbol] = max(
+                                self.warmup.funding_ends[symbol], observations.through)
+                        else:
+                            self.warmup.funding_starts[symbol] = acquired_start
+                            self.warmup.funding_ends[symbol] = observations.through
+                        self.warmup.funding_coverage_kinds[symbol] = frozenset(required_kinds)
+                        kinds_covered = True
+                    complete = (kinds_covered and symbol in self.warmup.funding_starts
+                                and self.warmup.funding_starts[symbol] <= required_start
+                                and self.warmup.funding_ends.get(symbol, -1) >= required_end)
+                    if bootstrap_limit:
+                        complete = complete and len(self.context.history(symbol, 'funding_settlement',
+                            at=self.session._now(), history_limit=bootstrap_limit, source=SOURCE,
+                            effective_through=datetime.fromtimestamp(required_start / 1000, timezone.utc))) >= bootstrap_limit
+                    if complete:
+                        self.warmup.funding_ready.add(symbol)
+                    else:
+                        self.warmup.funding_ready.discard(symbol)
+                else:
+                    self.warmup.funding_ready.add(symbol)
+
+    def _warmup_bar_windows(self):
+        from datetime import datetime, timedelta
+        windows = {}
+        now = self.session._now()
+        for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
+            spec = runtime.strategy.spec
+            count = spec.data.get('warmup_bars', 0)
+            if not count:
+                continue
+            seconds = spec.schedule['interval_seconds']
+            width = timedelta(seconds=seconds)
+            boundary = now - timedelta(seconds=now.timestamp() % seconds)
+            row = self.owner.execution.store.db.execute(
+                'SELECT cursor_at,end_at FROM demo_history_warmup '
+                'WHERE instance_id=? AND package_id=?', (instance_id, runtime.package_id)).fetchone()
+            if row is None:
+                cursor, end = boundary - count * width, boundary
+            else:
+                cursor, end = map(datetime.fromisoformat, row)
+                if cursor == end and end < boundary - width:
+                    end = boundary - width
+            if cursor == end:
+                continue
+            for symbol in spec.symbols:
+                windows.setdefault((symbol, seconds), []).append((cursor, end))
+            for symbol, streams in spec.data.get('references', {}).items():
+                if 'closed_bar' in streams:
+                    first = cursor - (streams['closed_bar']['history_limit'] - 1) * width
+                    windows.setdefault((symbol, seconds), []).append((first, end))
+        return windows
+
+    def _bar_request(self, symbol, seconds, latest, history_limit, *, require_full, windows=()):
+        from datetime import datetime, timedelta
+        width = timedelta(seconds=seconds)
+        for cursor, end in sorted(windows):
+            expected = cursor + width
+            rows = self.owner.execution.store.db.execute(
+                'SELECT closed_at FROM demo_instance_bars WHERE symbol=? AND interval_seconds=? '
+                'AND closed_at>? AND closed_at<=? ORDER BY closed_at',
+                (symbol, seconds, cursor.isoformat(), end.isoformat()))
+            for closed_at, in rows:
+                present = datetime.fromisoformat(closed_at)
+                if present != expected:
+                    count = min(history_limit, (present - expected) // width)
+                    return round((expected - width).timestamp() * 1000), count
+                expected += width
+            if expected <= end:
+                count = min(history_limit, (end - expected) // width + 1)
+                return round((expected - width).timestamp() * 1000), count
+        if latest is None:
+            return None, history_limit
+        after = round(latest.closed_at.timestamp() * 1000)
+        if not require_full:
+            return after, history_limit
+        width = timedelta(seconds=seconds)
+        first = latest.closed_at - (history_limit - 1) * width
+        rows = self.owner.execution.store.db.execute(
+            'SELECT closed_at FROM demo_instance_bars WHERE symbol=? AND interval_seconds=? '
+            'AND closed_at>=? AND closed_at<=?',
+            (symbol, seconds, first.isoformat(), latest.closed_at.isoformat()))
+        present = {closed_at for closed_at, in rows}
+        gap_start, gap_count = None, 0
+        for index in range(history_limit):
+            closed_at = first + index * width
+            if closed_at.isoformat() not in present:
+                if gap_start is None:
+                    gap_start = closed_at - width
+                gap_count += 1
+            elif gap_start is not None:
+                break
+        if gap_start is not None:
+            return round(gap_start.timestamp() * 1000), gap_count
+        return after, history_limit
+
+    def _prune_bar_history(self, requirements):
+        from datetime import datetime, timedelta
+        store = self.owner.execution.store
+        retained = self._warmup_bar_windows()
+        with store.transaction():
+            for (symbol, seconds), count in requirements.items():
+                row = store.db.execute('SELECT MAX(closed_at) FROM demo_instance_bars '
+                    'WHERE symbol=? AND interval_seconds=?', (symbol, seconds)).fetchone()
+                if row[0] is None:
+                    continue
+                first = datetime.fromisoformat(row[0]) - timedelta(seconds=seconds * (count - 1))
+                query = ('DELETE FROM demo_instance_bars WHERE symbol=? AND interval_seconds=? '
+                         'AND closed_at<?')
+                parameters = [symbol, seconds, first.isoformat()]
+                for cursor, end in retained.get((symbol, seconds), ()):
+                    query += ' AND NOT (closed_at>? AND closed_at<=?)'
+                    parameters.extend((cursor.isoformat(), end.isoformat()))
+                store.db.execute(query, parameters)
 
     def collect_bars(self):
         from factorlab.errors import DataQualityError
@@ -435,26 +665,28 @@ class DemoInstanceHost:
             references = spec.data.get('references', {})
             for symbol in spec.symbols:
                 key = symbol, seconds
-                requirements[key] = max(requirements.get(key, 0), spec.data['history_limit'])
-                if references or runtime.strategy.binding.get('model'):
+                requirements[key] = max(requirements.get(key, 0), spec.data['history_limit'],
+                                        spec.data.get('warmup_bars', 0))
+                if references or spec.data.get('warmup_bars', 0) or runtime.strategy.binding.get('model'):
                     full_history.add(key)
             for symbol, streams in references.items():
                 if 'closed_bar' in streams:
                     key = symbol, seconds
-                    requirements[key] = max(requirements.get(key, 0), streams['closed_bar']['history_limit'])
+                    requirements[key] = max(requirements.get(key, 0),
+                        streams['closed_bar']['history_limit'] + max(0, spec.data.get('warmup_bars', 0) - 1))
                     full_history.add(key)
         store = self.owner.execution.store
+        warmup_windows = self._warmup_bar_windows()
         for (symbol, seconds), history_limit in requirements.items():
             row = store.db.execute('SELECT payload FROM demo_instance_bars '
                 'WHERE symbol=? AND interval_seconds=? ORDER BY closed_at DESC LIMIT 1',
                 (symbol, seconds)).fetchone()
             latest = None if row is None else ClosedBar(**decode(json.loads(row[0])))
-            after = None
-            if latest is not None and ((symbol, seconds) not in full_history or self._bar_history(
-                    symbol, latest, history_limit, require_full=True)):
-                after = round(latest.closed_at.timestamp() * 1000)
+            after, request_limit = self._bar_request(symbol, seconds, latest, history_limit,
+                require_full=(symbol, seconds) in full_history,
+                windows=warmup_windows.get((symbol, seconds), ()))
             try:
-                bars = sources.bars(symbol, intervals[seconds], after=after, history_limit=history_limit)
+                bars = sources.bars(symbol, intervals[seconds], after=after, history_limit=request_limit)
             except ExchangeError as error:
                 if error.code != -1121:
                     raise
@@ -466,6 +698,10 @@ class DemoInstanceHost:
                     self.closed_bar(bar)
             elif latest is not None:
                 self.closed_bar(latest)
+        for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
+            if runtime.strategy.spec.data.get('warmup_bars', 0):
+                self.warmup.step(instance_id, runtime)
+        self._prune_bar_history(requirements)
 
     def step(self):
         if durable_control_state(self.runtime) is not None or self.control.desired() != 'RUNNING':

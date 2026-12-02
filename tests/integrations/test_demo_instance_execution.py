@@ -58,6 +58,44 @@ def test_cancel_accepted_unsubmitted_child_retires_original_public_order(tmp_pat
         adapter.store.close()
 
 
+def test_advance_refreshes_official_quote_before_submission(monkeypatch):
+    from datetime import timedelta
+    from test_binance_demo_execution import NOW
+    from factorlab.trading.portfolio_execution import ExecutionQuote
+    from factorlab.trading.storage import dumps
+
+    adapter, _, controller, _ = setup()
+    fresh_at = NOW + timedelta(seconds=8)
+    session = SimpleNamespace(adapter=adapter, controller=controller,
+        _fresh_book=lambda *, symbol: dict(bidPrice=D(101), askPrice=D(102), time_utc=fresh_at),
+        _now=lambda: fresh_at + timedelta(milliseconds=20))
+    quote = ExecutionQuote('NVDAUSDT', D(99), D(100), NOW, NOW, 'original', 'OFFICIAL_DEMO')
+    seen = []
+
+    def run_once(plan_id, **kwargs):
+        seen.append((plan_id, kwargs['quotes']['NVDAUSDT'], kwargs['refresh_quotes']()['NVDAUSDT']))
+        return SimpleNamespace(phase='WAITING')
+
+    execution = DemoInstanceExecutionAdapter(session, executor=SimpleNamespace(store=None, run_once=run_once))
+    monkeypatch.setattr(execution, '_prepare_or_reject', lambda *args, **kwargs: 'shared-plan')
+    try:
+        controller.store.db.execute('INSERT INTO demo_instance_outbox VALUES(?,?,0)',
+            ('decision', dumps(dict(receipt=dict(binding={}, event_id='frozen-event'), cancellations=[]))))
+        execution.advance('decision', equity=D(10), quotes={'NVDAUSDT': quote}, rules={}, now=NOW)
+        plan_id, original, refreshed = seen[0]
+        assert plan_id == 'shared-plan'
+        assert original.bid == D(99)
+        assert refreshed.bid == D(101)
+        assert refreshed.ask == D(102)
+        assert refreshed.event_at == fresh_at
+        assert refreshed.received_at == fresh_at + timedelta(milliseconds=20)
+        assert refreshed.session == original.session == 'frozen-event'
+        assert refreshed.source == quote.source
+    finally:
+        controller.store.close()
+        adapter.store.close()
+
+
 def test_quantity_delta_receipt_replay_keeps_original_intents():
     from factorlab.trading.portfolio_execution import PortfolioStore
     adapter, gateway, controller, _ = setup()
@@ -68,6 +106,7 @@ def test_quantity_delta_receipt_replay_keeps_original_intents():
         limit_price=lambda *args:D(100))
     admissions = []
     executor = SimpleNamespace(store=capital, capital_policy=SimpleNamespace(
+        futures_margin_policy=lambda *args: None,
         qualify=lambda *args: admissions.append(args) or
             dict(allocation_id='funded-one', capital=D(7), initial_cash=D(7))))
     execution = DemoInstanceExecutionAdapter(session, executor=executor)
@@ -80,6 +119,12 @@ def test_quantity_delta_receipt_replay_keeps_original_intents():
         DemoInstanceExecutionAdapter(session).qualify(spec, binding, allocation)
     execution.qualify(spec, binding, allocation)
     assert admissions == [(spec, binding, allocation)]
+    original = controller.store.event_payload('demo:instance:one')
+    execution.qualify(spec, dict(sorted(binding.items())), allocation)
+    assert controller.store.event_payload('demo:instance:one') == original
+    changed = SimpleNamespace(capital=spec.capital, symbols=['OTHERUSDT'], execution=spec.execution)
+    with pytest.raises(ValueError, match='qualification changed'):
+        execution.qualify(changed, binding, allocation)
     receipt = dict(binding=binding,package_id='package',event_id='bar:1',input_identity='input',
         event={},decision=dict(kind='quantity_deltas',targets={'NVDAUSDT':D('.05')},
             orders=[],cancellations=[],state={}))
@@ -118,8 +163,27 @@ def test_quantity_delta_receipt_replay_keeps_original_intents():
         assert calls[0] == calls[1]
         assert calls[0]['strategy_id'] == 'one'
         assert calls[0]['direct_orders'] == [(payload['intents'][0], D(100))]
-        execution.executor.run_once = lambda *args, **kwargs: SimpleNamespace(phase='WAITING')
-        execution.advance(decision_id, equity=D(5000), quotes={}, rules={}, now=now)
+        from dataclasses import replace
+        from datetime import timedelta
+        from factorlab.trading.portfolio_execution import ExecutionQuote
+        initial = ExecutionQuote('NVDAUSDT', D(99), D(100), now, now, 'original-session', 'OFFICIAL_DEMO')
+        fresh = replace(initial, event_at=now + timedelta(seconds=6),
+                        received_at=now + timedelta(seconds=6))
+
+        def run_once(*args, **kwargs):
+            assert kwargs['quotes']['NVDAUSDT'].session == receipt['event_id']
+            refreshed = kwargs['refresh_quotes']()['NVDAUSDT']
+            assert refreshed.session == receipt['event_id']
+            assert refreshed.event_at == fresh.event_at
+            assert refreshed.received_at == fresh.received_at
+            assert refreshed.bid == fresh.bid and refreshed.ask == fresh.ask
+            return SimpleNamespace(phase='WAITING')
+
+        session._fresh_book = lambda **kwargs: dict(bidPrice=fresh.bid, askPrice=fresh.ask,
+                                                   time_utc=fresh.event_at)
+        session._now = lambda: fresh.received_at
+        execution.executor.run_once = run_once
+        execution.advance(decision_id, equity=D(5000), quotes={'NVDAUSDT': initial}, rules={}, now=now)
         assert controller.store.db.execute('SELECT completed FROM demo_instance_outbox').fetchone()[0] == 0
         execution.executor.run_once = lambda *args, **kwargs: SimpleNamespace(phase='COMPLETE')
         execution.advance(decision_id, equity=D(5000), quotes={}, rules={}, now=now)

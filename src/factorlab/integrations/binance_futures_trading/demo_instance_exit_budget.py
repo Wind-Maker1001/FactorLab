@@ -12,10 +12,13 @@ class DemoInstanceExitBudget:
         self.session, self.runtime = session, runtime
         self.owners = DemoAllocations(session.controller)
 
-    def opening(self, intent, owner):
+    def opening(self, intent, owner, *, reservation_price=None):
         if self.owners.owner(intent.client_order_id) != owner:
             raise SafetyBlocked('exit reservation requires durable entry ownership')
-        return 'dx' + identity((owner, intent.client_order_id))[:30], intent.quantity * intent.limit_price
+        if reservation_price is None:
+            from .demo_instance_capability import capital_reference_price
+            reservation_price = capital_reference_price(self.session, intent)
+        return 'dx' + identity((owner, intent.client_order_id))[:30], intent.quantity * reservation_price
 
     def consumption(self, intent, owner):
         """FIFO is only budget attribution; confirmed inventory remains instance-owned.

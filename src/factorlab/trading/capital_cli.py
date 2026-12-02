@@ -67,7 +67,7 @@ def process_command(manager, account_id, *, operating_errors=()):
             manager.event_writer.resume()
             if command_result(manager.store, account_id, command)['status'] != 'PENDING':
                 return
-        if action not in {'snapshot', 'history', 'change', 'advance', 'release', 'performance'}:
+        if action not in {'snapshot', 'history', 'change', 'advance', 'release', 'performance', 'amend_budget'}:
             raise ValueError('unsupported capital command')
         if action in {'snapshot', 'history'}:
             data = getattr(manager, action)(account_id)
@@ -106,6 +106,10 @@ def main(argv=None):
     commands = parser.add_subparsers(dest='action', required=True)
     for action in ('result', 'snapshot', 'history'):
         commands.add_parser(action)
+    amendment = commands.add_parser('amend_budget')
+    amendment.add_argument('event_id')
+    amendment.add_argument('expected_budget', type=Decimal)
+    amendment.add_argument('budget', type=Decimal)
     change = commands.add_parser('change')
     change.add_argument('event_id')
     change.add_argument('amount', type=Decimal)

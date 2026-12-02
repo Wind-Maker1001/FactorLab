@@ -159,6 +159,11 @@ class FuturesAdapter:
             scope TEXT PRIMARY KEY, covered_from_ms INTEGER NOT NULL, covered_through_ms INTEGER NOT NULL,
             complete INTEGER NOT NULL, updated_at TEXT NOT NULL, detail TEXT NOT NULL
         )''')
+        self.db.execute('CREATE TABLE IF NOT EXISTS futures_interventions ('
+                        'id TEXT PRIMARY KEY, event_time TEXT NOT NULL, payload TEXT NOT NULL)')
+        self.db.execute('CREATE TABLE IF NOT EXISTS futures_force_order_coverage ('
+                        'kind TEXT NOT NULL, symbol TEXT NOT NULL, start_ms INTEGER NOT NULL, '
+                        'end_ms INTEGER NOT NULL, PRIMARY KEY(kind,symbol,start_ms,end_ms))')
         self.db.execute('CREATE TABLE IF NOT EXISTS futures_meta (id INTEGER PRIMARY KEY CHECK(id=1), account TEXT NOT NULL, reconciled INTEGER NOT NULL)')
         init_recovery_schema(self.db)
         with store.transaction():
@@ -331,9 +336,13 @@ class FuturesAdapter:
     def query_order(self, client_order_id):
         self._validate_network_identity()
         order = self.order(client_order_id)
+        parameters = dict(symbol=order.intent.instrument_id)
+        if order.exchange_order_id is None:
+            parameters['origClientOrderId'] = client_order_id
+        else:
+            parameters['orderId'] = order.exchange_order_id
         try:
-            row = self.client.request('GET', '/fapi/v1/order',
-                                      dict(symbol=order.intent.instrument_id, origClientOrderId=client_order_id))
+            row = self.client.request('GET', '/fapi/v1/order', parameters)
             return self._rest_order(row, client_order_id)
         except (DataQualityError, ValueError, KeyError, TypeError):
             self._uncertain(client_order_id)
@@ -534,6 +543,7 @@ class FuturesAdapter:
                     if tran_id in funding_ids:
                         raise DataQualityError(f'funding event identity conflict for tranId={tran_id}')
                     funding_ids.add(tran_id)
+            self._record_intervention_income(rows)
             collected.extend(rows)
             pages += page_count
 
@@ -589,6 +599,57 @@ class FuturesAdapter:
                 'updated_at=excluded.updated_at, detail=excluded.detail',
                 ('CAPITAL_TRANSFER', _to_ms(state['origin']), end_ms, 1, end.isoformat(), dumps(state)))
         return replace(account, cumulative_external_cash_flow=state['total'])
+
+    def _record_intervention_income(self, rows):
+        from dataclasses import asdict
+        from .intervention import insurance_clear_fact
+        context = nullcontext() if self.db.in_transaction else self.store.transaction()
+        with context:
+            for row in rows:
+                if row['incomeType'] != 'INSURANCE_CLEAR':
+                    continue
+                fact = insurance_clear_fact(self.account_id, row)
+                payload = dumps(asdict(fact))
+                saved = self.db.execute('SELECT payload FROM futures_interventions WHERE id=?',
+                                        (fact.event_id,)).fetchone()
+                if saved is not None:
+                    if saved[0] != payload:
+                        raise DataQualityError('exchange intervention identity conflict')
+                    continue
+                self.db.execute('INSERT INTO futures_interventions VALUES(?,?,?)',
+                                (fact.event_id, fact.event_time.isoformat(), payload))
+
+    def force_orders_window(self, *, start_time, end_time, symbol=None, max_requests=256,
+                            refresh=False):
+        """Acquire order snapshots; refresh=True re-reads covered creation-time intervals.
+
+        Historical coverage does not guarantee synchronization of later order revisions.
+        """
+        from .force_orders import collect_force_orders
+        return collect_force_orders(self, start_ms=_to_ms(start_time), end_ms=_to_ms(end_time),
+                                    symbol=symbol, max_requests=max_requests, refresh=refresh)
+
+    def force_orders_coverage(self, *, symbol=None):
+        """Return durable inclusive acquisition intervals, independently by query category.
+
+        None selects account-wide queries; symbol-specific coverage is not interchangeable.
+        """
+        scope = '' if symbol is None else symbol_name(symbol)
+        rows = self.db.execute('SELECT kind,start_ms,end_ms FROM futures_force_order_coverage '
+                               'WHERE symbol=? ORDER BY kind,start_ms,end_ms', (scope,))
+        return tuple(dict(kind=kind, symbol=symbol, start_ms=start, end_ms=end, complete=True)
+                     for kind, start, end in rows)
+
+    def exchange_intervention_facts(self):
+        """Return acquired exchange evidence, not inferred liquidation or synthetic fills."""
+        from .intervention import ExchangeInterventionFact
+        rows = self.db.execute('SELECT payload FROM futures_interventions ORDER BY event_time,id')
+        facts = []
+        for raw, in rows:
+            values = decode(json.loads(raw))
+            values['evidence'] = tuple(tuple(pair) for pair in values['evidence'])
+            facts.append(ExchangeInterventionFact(**values))
+        return tuple(facts)
 
     def funding_events(self):
         """Return persisted confirmed funding events ordered by exchange time and tranId."""

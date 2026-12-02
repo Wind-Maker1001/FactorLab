@@ -221,6 +221,10 @@ def execute(root, exchange, observer):
             session.controller._atomic(lambda: session.gateway.state.instruments.update(
                 BTCUSDT=Instrument('BTCUSDT', 'USDT')))
             consumer.poll()
+            assert status(box, legacy.task_id)['detail'] is not None, dict(
+                receipt=status(box, legacy.task_id),
+                outstanding=box.outstanding(),
+                consumer_result=json.loads(consumer.result.read_text()) if consumer.result.exists() else None)
             assert status(box, legacy.task_id)['detail']['reason'] == 'EXPIRED'
             consumer.poll()
             assert status(box, accepted)['status'] == 'RECONCILING', status(box, accepted)

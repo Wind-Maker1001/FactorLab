@@ -44,7 +44,8 @@ def timestamp(milliseconds):
         raise FeedPaused('INVALID_TIMESTAMP') from error
 
 
-def read_closed_bars(client, *, symbol, interval, start, page_boundary, server, receipt_clock):
+def read_closed_bars(client, *, symbol, interval, start, page_boundary, server, receipt_clock,
+                     availability_clock=None):
     """Validate one official page without accessing a feed cursor or trading store."""
     seconds = INTERVALS[interval]
     width = seconds * 1000
@@ -56,6 +57,7 @@ def read_closed_bars(client, *, symbol, interval, start, page_boundary, server, 
     if not isinstance(rows, list) or len(rows) > count + 1:
         raise FeedPaused('INVALID_KLINES')
     received_at = receipt_clock()
+    available_at = received_at if availability_clock is None else availability_clock()
     bars, previous = [], None
     for row in rows:
         if not isinstance(row, list) or len(row) < 7:
@@ -78,7 +80,11 @@ def read_closed_bars(client, *, symbol, interval, start, page_boundary, server, 
             raise FeedPaused('DECIMAL_STRINGS_REQUIRED')
         try:
             bars.append(ClosedBar(symbol, timestamp(opened), timestamp(closed + 1),
-                *(Decimal(value) for value in row[1:6]), seconds, SOURCE))
+                *(Decimal(value) for value in row[1:6]), seconds, SOURCE,
+                quote_volume=Decimal(row[7]) if len(row) > 7 else None,
+                available_at=available_at, received_at=received_at,
+                exchange_closed_at=timestamp(closed),
+                acquisition_channel='REST:/fapi/v1/klines'))
         except (ValueError, InvalidOperation) as error:
             raise FeedPaused('INVALID_OHLCV') from error
     if len(bars) != count:
@@ -198,7 +204,8 @@ class DemoMarketFeed:
 
     def _bars(self, start, page_boundary, server):
         return read_closed_bars(self.client, symbol=self.symbol, interval=self.interval,
-            start=start, page_boundary=page_boundary, server=server, receipt_clock=self.receipt_clock)
+            start=start, page_boundary=page_boundary, server=server, receipt_clock=self.receipt_clock,
+            availability_clock=lambda: timestamp(int(self.exchange_time(allow_refresh=False).lower_ms)))
 
     def _backfill(self, start, boundary, server, width):
         # Hold the newest closed bar for a fresh market batch. Every earlier

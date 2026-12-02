@@ -211,9 +211,16 @@ class OfflineDemoExchange:
                         self.timeout_next_post = False
                         return 'DROP', None
                     return 200, dict(self.orders[key])
-                if key not in self.orders:
+                if 'orderId' in p:
+                    row = next((order for order in self.orders.values()
+                                if str(order['orderId']) == p['orderId']
+                                and order['symbol'] == p['symbol']), None)
+                else:
+                    row = self.orders.get(key)
+                    if row is not None and row['symbol'] != p['symbol']:
+                        row = None
+                if row is None:
                     return 400, {'code': -2013}
-                row = self.orders[key]
                 if method == 'DELETE' and row['status'] != 'FILLED':
                     row['status'] = 'CANCELED'
                     row['updateTime'] = ms
@@ -851,6 +858,17 @@ print('\\n'.join(chunks))
         print(json.dumps(evidence, indent=2))
     finally:
         if os.environ.get('FACTORLAB_C04_EVIDENCE_OUT'):
+            if not evidence.get('all_passed'):
+                journal = run_cmd(['sudo', 'journalctl', '-u', EXEC_UNIT, '--no-pager', '-o', 'cat'],
+                                  check=False).stdout
+                snapshot = as_service([PYTHON, '-c',
+                    f"from pathlib import Path; p=Path('{ROOT}/cloud-health.json'); print(p.read_text() if p.exists() else 'null')"],
+                    check=False)
+                evidence['failure_diagnostics'] = dict(
+                    journal=journal.replace(KEY_SENTINEL, '<test-key>').replace(SECRET_SENTINEL, '<test-secret>'),
+                    health=json.loads(snapshot.stdout) if snapshot.returncode == 0 else None,
+                    exchange_orders=exchange.orders, post_count=exchange.post_count,
+                    delete_count=exchange.delete_count)
             Path(os.environ['FACTORLAB_C04_EVIDENCE_OUT']).write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
         server.shutdown()
         server.server_close()

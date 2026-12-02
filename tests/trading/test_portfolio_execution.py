@@ -947,6 +947,53 @@ def test_refresh_after_account_read_keeps_original_limit_and_quantity(setup):
     assert store.orders(identity)[0]['reference_price'] == 10
 
 
+@pytest.mark.parametrize('late_stale', [False, True])
+def test_late_admission_refreshes_after_adapter_preparation(setup, late_stale):
+    from factorlab.trading.portfolio_risk import PortfolioRiskLimits
+
+    broker, store, executor = setup
+    executor.capital_policy.configure(account_id='paper', currency='USD', budget=D(100), fee_rate=D(0))
+    executor.allocate(account_id='paper', strategy_id='test', allocation_id='test-capital',
+                      capital=D(100), initial_cash=D(100), official_equity=D(100))
+    executor.capital_policy.bind(account_id='paper', strategy_id='test',
+                                 instance_id='test', allocation_id='test-capital')
+    executor.configure_portfolio_risk('paper', PortfolioRiskLimits())
+    identity = create(executor, {'AAPL': D('.5')}, symbols={'AAPL'})
+    current = NOW
+    executor.clock = lambda: current
+    refreshes = []
+
+    def refresh():
+        refreshes.append(current)
+        observed = NOW if late_stale else current
+        return {'AAPL': ExecutionQuote('AAPL', D(11), D(11), observed, observed,
+                                      '2026-11-24', 'test')}
+
+    def submit(intent, admit):
+        nonlocal current
+        current = NOW + timedelta(seconds=6)
+        admit(broker.read_account())
+        return broker.submit_order(intent)
+
+    broker.submit_risk_checked = submit
+    result = run(executor, identity, prices={'AAPL': D(10)}, refresh_quotes=refresh)
+    assert refreshes == [NOW, NOW + timedelta(seconds=6)]
+    order = store.orders(identity)[0]
+    if late_stale:
+        assert not broker.posts
+        assert order['record'].snapshot.status == S.REJECTED
+        assert result.reasons['AAPL'] == 'STALE_QUOTE'
+    else:
+        assert broker.posts == [order['record'].snapshot.intent]
+        assert broker.posts[0].quantity == 5
+        assert broker.posts[0].limit_price == 10
+        assert order['reference_price'] == 10
+        executor.run_once(identity, equity=D(100), quotes=refresh(),
+            rules={'AAPL': InstrumentRules(D('.001'), D(1))}, now=current,
+            refresh_quotes=refresh)
+        assert len(broker.posts) == 1
+
+
 def test_cancel_cannot_touch_foreign_order(setup):
     broker, store, executor = setup
     identity = create(executor)

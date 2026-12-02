@@ -571,6 +571,24 @@ class PortfolioExecutor:
             raise ValueError('strategy capital allocation is paused')
         return bool(binding[0])
 
+    def _validate_orders(self, account, strategy_id, **options):
+        futures = self.capital_policy.futures_margin_policy(account.account_id, strategy_id)
+        if futures is not None:
+            from .control import inventory_effect
+            held = self.store.holdings(account.account_id, strategy_id)
+            increasing = any(owner == strategy_id and inventory_effect(
+                order['record'].snapshot.intent.side,
+                order['record'].snapshot.intent.quantity - order['record'].snapshot.cumulative_filled_quantity,
+                held.get(order['record'].snapshot.intent.instrument_id, ZERO)) not in {'REDUCE', 'CLOSE'}
+                for owner, order in self.store.active_orders(account.account_id)
+                if order['record'].snapshot.intent.quantity > order['record'].snapshot.cumulative_filled_quantity
+                and (order['record'].snapshot.intent.client_order_id == options.get('include_id')
+                     or not order['attempted'] and options.get('include_id') is None))
+            if increasing:
+                options['funding_adjustment'] = self._funding_adjustment(account, strategy_id)
+            options['risk_now'] = self.clock()
+        return self.capital_policy.validate_orders(account, strategy_id, **options)
+
     def _funding_adjustment(self, account, strategy_id):
         from .contracts import Market
         if account.market != Market.BINANCE_USDM or self.store.db.execute(
@@ -745,7 +763,7 @@ class PortfolioExecutor:
         owned_symbols = tuple(owned_symbols)
         if not all((account_id, strategy_id, strategy_version, trading_session)):
             raise ValueError('complete rebalance identity required')
-        margin_policy = self.capital_policy.equity_margin_policy(account_id, strategy_id)
+        margin_policy = self.capital_policy.signed_policy(account_id, strategy_id)
         for weight in weights.values():
             (signed_decimal_value if margin_policy is not None else decimal_value)(weight, 'weight')
         if (margin_policy is None and sum(weights.values(), ZERO) > 1) or set(weights) - set(owned_symbols):
@@ -791,7 +809,8 @@ class PortfolioExecutor:
             request['allocation_policy'] = allocation_policy
             request['order_sequence'] = order_sequence
         if margin_policy is not None:
-            request['equity_margin'] = True
+            from .portfolio_risk import FuturesMarginPolicy
+            request['futures_margin' if isinstance(margin_policy, FuturesMarginPolicy) else 'equity_margin'] = True
         if direct_orders is not None:
             if weights or deltas is not None:
                 raise ValueError('direct orders cannot mix with portfolio targets')
@@ -892,7 +911,7 @@ class PortfolioExecutor:
                     order = dict(record=OrderRecord(OrderSnapshot(intent), now, price),
                                  reference_price=price, reservation_price=price,
                                  attempted=False, uncertain=False)
-                    if margin_policy is not None:
+                    if request.get('equity_margin', False):
                         from factorlab.integrations.alpaca.models import maintenance_rate
                         asset = self.adapter.read_asset(intent.instrument_id)
                         requirement = asset.get('maintenance_margin_requirement')
@@ -947,7 +966,7 @@ class PortfolioExecutor:
                         raise DirectOrderCapitalRejected('direct orders exceed available account cash')
                 risk_ids = ids if len({intent.side for intent, _ in direct_orders}) == 1 else None
                 try:
-                    self.capital_policy.validate_orders(
+                    self._validate_orders(
                         account, strategy_id, risk_now=self.clock() if config and (risk_ids or margin_policy is not None) else None,
                         risk_ids=risk_ids, _prepared_events=_prepared_events)
                 except PortfolioRiskRejected as error:
@@ -1367,7 +1386,8 @@ class PortfolioExecutor:
                 'SELECT quantity FROM portfolio_claims WHERE account=? AND symbol=? AND strategy=?',
                 (account, intent.instrument_id, plan['request']['strategy'])).fetchone()
             quantity = D(row[0]) + (delta if intent.side == Side.BUY else -delta)
-            if quantity < 0 and not plan['request'].get('equity_margin', False):
+            if quantity < 0 and not (plan['request'].get('equity_margin', False)
+                                     or plan['request'].get('futures_margin', False)):
                 raise ValueError('broker fill exceeds strategy-owned inventory')
             claim = dict(quantity=str(quantity), symbol=intent.instrument_id)
         order['filled_notional'] = (event.cumulative_filled_notional
@@ -1532,17 +1552,28 @@ class PortfolioExecutor:
 
     def _prepare(self, plan, account, equity, quotes, rules, now, not_before):
         request = plan['request']
-        margin_policy = self.capital_policy.equity_margin_policy(request['account'], request['strategy'])
-        margin = account.market is Market.ALPACA_US_EQUITY and margin_policy is not None
+        margin_policy = self.capital_policy.signed_policy(request['account'], request['strategy'])
+        futures = request.get('futures_margin', False)
+        if futures and account.market is not Market.BINANCE_USDM:
+            raise ValueError('futures margin policy requires a USD-M account')
+        if request.get('equity_margin', False) and account.market is not Market.ALPACA_US_EQUITY:
+            raise ValueError('equity margin policy requires an equity account')
+        margin = margin_policy is not None
         if account.account_id != request['account'] or not account.reconciled:
             raise ValueError('matching reconciled official account required')
-        decimal_value(equity, 'official equity', positive=True)
+        if futures:
+            signed_decimal_value(equity, 'official equity')
+        else:
+            decimal_value(equity, 'official equity', positive=True)
         allocation = self.store.allocation(request['account'], request['strategy'])
         if plan['equity'] is None:
             if allocation is not None:
                 projected = self.projection(account, request['strategy'])
                 plan['equity'] = (self.store.cash(request['account'], request['strategy'], reserve=False)
                                   + sum((p.quantity * p.mark_price for p in projected.positions), ZERO))
+                if (futures and request.get('quantity_deltas') is None
+                        and any(request['weights'].values())):
+                    plan['equity'] += self._funding_adjustment(account, request['strategy'])
             else:
                 plan['equity'] = equity
             capital_key = 'portfolio-initial-capital:' + request['account']
@@ -1572,7 +1603,11 @@ class PortfolioExecutor:
         if pending_symbols and not self._shared_policy(request['account']):
             return []
         eligible, prices, steps = set(), {}, {}
+        intervention_facts = None
         for symbol in request['owned']:
+            if futures and request.get('quantity_deltas') is None and symbol not in request['weights']:
+                plan['targets'].setdefault(symbol, owned[symbol])
+                continue
             if symbol in plan.get('unallocated', {}):
                 plan['reasons'][symbol] = plan['unallocated'][symbol]
                 continue
@@ -1586,6 +1621,14 @@ class PortfolioExecutor:
             actual = position.quantity if position else ZERO
             if actual != total_owned[symbol]:
                 plan['reasons'][symbol] = 'POSITION_OWNERSHIP_MISMATCH'
+                interventions = getattr(self.adapter, 'exchange_intervention_facts', None)
+                if futures and interventions is not None:
+                    if intervention_facts is None:
+                        intervention_facts = interventions()
+                    evidence = [asdict(fact) for fact in intervention_facts
+                                if fact.account_id == account.account_id and fact.symbol == symbol]
+                    # Evidence identifies exchange reports, not the cause of this discrepancy or a fill.
+                    plan.setdefault('position_intervention_evidence', {})[symbol] = evidence
                 continue
             reason = self._order_conflict(account, symbol, exclude_ids=own_ids)
             if reason:
@@ -1612,7 +1655,11 @@ class PortfolioExecutor:
             if a.currency == self.quote_currency else a for a in account.assets),
             positions=tuple(replace(p, quantity=owned[p.instrument_id])
                             for p in account.positions if p.instrument_id in eligible))
-        legs = [] if request.get('quantity_deltas') is not None else plan_targets(account=planning, equity=plan['equity'],
+        flat_targets = futures and not any(request['weights'].values())
+        if flat_targets:
+            for symbol in eligible:
+                plan['targets'].setdefault(symbol, ZERO)
+        legs = [] if request.get('quantity_deltas') is not None or flat_targets else plan_targets(account=planning, equity=plan['equity'],
             weights={s: request['weights'].get(s, ZERO) for s in eligible},
             prices=prices, steps=steps, owned_symbols=eligible,
             economic_multipliers=request['multipliers'], quote_currency=self.quote_currency, margin=margin)
@@ -1651,7 +1698,8 @@ class PortfolioExecutor:
             return []
         pending_reductions = any(
             (o['record'].snapshot.status not in TERMINAL or o['uncertain'])
-            and (o['record'].snapshot.intent.side == Side.SELL
+            and (o['record'].snapshot.intent.reduce_only if futures else
+                 o['record'].snapshot.intent.side == Side.SELL
                  or request.get('allocation_policy') == 'original_order'
                  and owned[o['record'].snapshot.intent.instrument_id] < ZERO
                  and o['record'].snapshot.intent.side == Side.BUY)
@@ -1689,7 +1737,7 @@ class PortfolioExecutor:
             side = Side.SELL if delta < 0 else Side.BUY
             if phase == 'INCREASE' and side == Side.SELL and not margin:
                 continue
-            if margin:
+            if margin and not futures:
                 reason = self._equity_order_eligibility(account, margin_policy, rules[symbol],
                     current, delta)
                 if reason:
@@ -1724,13 +1772,15 @@ class PortfolioExecutor:
                 :32 if account.market is Market.BINANCE_USDM else 40]
             intent = OrderIntent(account.market, symbol, side, OrderType.LIMIT,
                 quantity, price, client_id, time_in_force=rules[symbol].time_in_force,
-                reduce_only=side is Side.SELL and account.market is Market.BINANCE_USDM
-                and self.store.portfolio_risk.config(account.account_id) is not None)
+                reduce_only=account.market is Market.BINANCE_USDM and (
+                    (current != ZERO and current * delta < ZERO) if futures else
+                    side is Side.SELL and self.store.portfolio_risk.config(account.account_id) is not None))
             order = dict(record=OrderRecord(OrderSnapshot(intent), now, price),
                          reference_price=reference, reservation_price=price,
                          attempted=False, uncertain=False)
             if margin:
                 order['closing_leg'] = closing_leg
+            if margin and not futures:
                 short = target < ZERO
                 rate = rules[symbol].maintenance_margin_requirement
                 if rate is not None:
@@ -1819,6 +1869,15 @@ class PortfolioExecutor:
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dr_replay_identity'").fetchone():
             raise PermissionError('replicated order execution requires complete account admission')
 
+    def _reserve_market_price(self, order, quote, account):
+        if quote is None:
+            return
+        symbol = order['record'].snapshot.intent.instrument_id
+        mark = next((position.mark_price for position in account.positions
+                     if position.instrument_id == symbol), ZERO)
+        order['reservation_price'] = max(order['reservation_price'], quote.ask, mark)
+        self.store.save_order(order)
+
     def run_once(self, identity, *, equity, quotes, rules, now, not_before=None,
                  refresh_quotes=None, emergency=False):
         """Reconcile original identities, prepare one phase, then submit its outbox.
@@ -1885,8 +1944,12 @@ class PortfolioExecutor:
                     for o in self.store.orders(identity)) else 'WAITING'
             else:
                 self._prepare(plan, account, equity, quotes, rules, now, not_before)
-            self.capital_policy.validate_orders(account, plan['request']['strategy'],
-                risk_now=self.clock() if self.capital_policy.equity_margin_policy(
+            for pending_order in self.store.orders(identity):
+                pending_intent = pending_order['record'].snapshot.intent
+                if pending_intent.order_type is OrderType.MARKET and not pending_order['attempted']:
+                    self._reserve_market_price(pending_order, quotes.get(pending_intent.instrument_id), account)
+            self._validate_orders(account, plan['request']['strategy'],
+                risk_now=self.clock() if self.capital_policy.signed_policy(
                     account.account_id, plan['request']['strategy']) is not None else None,
                 apply_portfolio=False)
             self.store.save_plan(plan)
@@ -1935,7 +1998,7 @@ class PortfolioExecutor:
                         plan['reasons'][intent.instrument_id] = 'ACCOUNT_RECONCILIATION_REQUIRED'
                         self.store.save_plan(plan)
                         continue
-                    margin = self.capital_policy.equity_margin_policy(request['account'], request['strategy']) is not None
+                    margin = self.capital_policy.signed_policy(request['account'], request['strategy']) is not None
                     if not margin and intent.side == Side.SELL and intent.quantity > self.store.available_inventory(
                             request['account'], request['strategy'], intent.instrument_id, exclude_id=client_id):
                         raise ValueError('sell exceeds owned inventory')
@@ -1980,7 +2043,7 @@ class PortfolioExecutor:
                         request = plan['request']
                         try:
                             self._capital_admission(request['account'], request['strategy'])
-                            self.capital_policy.validate_orders(
+                            self._validate_orders(
                                 account, request['strategy'], include_id=client_id,
                                 risk_now=self.clock(), official_equity=equity,
                                 apply_portfolio=late_admission is None)
@@ -2000,6 +2063,17 @@ class PortfolioExecutor:
                             (request['account'], intent.instrument_id, request['strategy'])).fetchone()[0])
                         if refresh_quotes is not None:
                             quotes = refresh_quotes()
+                        if intent.order_type is OrderType.MARKET:
+                            self._reserve_market_price(order, quotes.get(intent.instrument_id), account)
+                            try:
+                                self._validate_orders(account, request['strategy'], include_id=client_id,
+                                    risk_now=self.clock(), official_equity=equity)
+                            except (PortfolioRiskRejected, ValueError) as error:
+                                order['attempted'] = False
+                                plan['reasons'][intent.instrument_id] = str(error)
+                                self.store.save_order(order)
+                                self.store.save_plan(plan)
+                                continue
                         submission_now = self.clock()
                         utc(submission_now)
                         reason = self._quote_reason(intent.instrument_id, quotes.get(intent.instrument_id),
@@ -2009,7 +2083,7 @@ class PortfolioExecutor:
                             reason = 'MISSING_RULES' if rule is None else 'NOT_TRADABLE'
                         elif (intent.quantity % rule.quantity_step != ZERO
                               or intent.quantity * order.get('reservation_price', intent.limit_price) < rule.minimum_notional
-                              or intent.time_in_force != rule.time_in_force
+                              or (intent.order_type is OrderType.LIMIT and intent.time_in_force != rule.time_in_force)
                               or (intent.limit_price is not None and rule.price_tick is not None
                                   and intent.limit_price % rule.price_tick != ZERO)):
                             reason = 'ORDER_RULES_CHANGED'
@@ -2021,11 +2095,11 @@ class PortfolioExecutor:
                         elif not margin and intent.side == Side.SELL and intent.quantity > self.store.available_inventory(
                                 request['account'], request['strategy'], intent.instrument_id, exclude_id=client_id):
                             reason = 'INSUFFICIENT_INSTANCE_INVENTORY'
-                        elif margin and not reason:
-                            policy = self.capital_policy.equity_margin_policy(request['account'], request['strategy'])
+                        elif margin and not request.get('futures_margin', False) and not reason:
+                            policy = self.capital_policy.signed_policy(request['account'], request['strategy'])
                             reason = self._equity_order_eligibility(account, policy, rule, owned,
                                 intent.quantity if intent.side == Side.BUY else -intent.quantity)
-                        elif intent.side == Side.BUY and not reason:
+                        elif intent.side == Side.BUY and not margin and not reason:
                             cash, reason = self._available_cash(account, quotes, request, submission_now,
                                                                 not_before, exclude_id=client_id)
                             if cash < intent.quantity * order.get('reservation_price', intent.limit_price):
@@ -2052,16 +2126,17 @@ class PortfolioExecutor:
                                 try:
                                     if fresh_account.account_id != request['account'] or not fresh_account.reconciled:
                                         raise ValueError('ACCOUNT_RECONCILIATION_REQUIRED')
-                                    reason = self._quote_reason(intent.instrument_id, quotes.get(intent.instrument_id),
+                                    admission_quotes = refresh_quotes() if refresh_quotes is not None else quotes
+                                    reason = self._quote_reason(intent.instrument_id, admission_quotes.get(intent.instrument_id),
                                                                 request, self.clock(), not_before)
                                     if reason:
                                         raise ValueError(reason)
                                     if emergency and not self._emergency_allowed(fresh_account, config, equity):
                                         raise ValueError('EMERGENCY_BREACH_CLEARED')
-                                    self.capital_policy.validate_orders(
+                                    self._validate_orders(
                                         fresh_account, request['strategy'], include_id=client_id,
                                         risk_now=self.clock())
-                                    return self.capital_policy.equity_margin_policy(
+                                    return self.capital_policy.signed_policy(
                                         request['account'], request['strategy'])
                                 except ValueError as error:
                                     raise PortfolioRiskRejected(str(error)) from error

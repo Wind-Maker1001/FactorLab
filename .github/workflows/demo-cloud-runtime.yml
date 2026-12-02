@@ -95,7 +95,8 @@ jobs:
     - name: Platform, persistence and runtime regressions
       run: python -m pytest -q tests/integrations/test_demo_cloud_runtime.py tests/integrations/test_demo_cloud_monitor.py
         tests/integrations/test_demo_cloud_backup.py tests/integrations/test_demo_cloud_backup_systemd.py tests/integrations/test_demo_cloud_storage.py
-        tests/integrations/test_periodic_snapshot.py tests/integrations/test_alpaca_backup_evidence.py tests/integrations/test_runtime_migration.py
+        tests/integrations/test_demo_execute_exchange_fixture.py tests/integrations/test_demo_bar_revisions.py
+        tests/integrations/test_demo_signed_mailbox.py tests/integrations/test_periodic_snapshot.py tests/integrations/test_alpaca_backup_evidence.py tests/integrations/test_runtime_migration.py
         tests/integrations/test_p10_13_capacity.py tests/test_runtime_capacity.py tests/integrations/test_demo_cloud_credentials.py
         tests/integrations/test_demo_execute_systemd.py tests/integrations/test_binance_demo_runtime.py tests/integrations/test_demo_continuous_campaign.py
         tests/integrations/test_demo_grid_supervisor.py tests/integrations/test_demo_observability.py tests/integrations/test_strategy_deployment_s03.py
