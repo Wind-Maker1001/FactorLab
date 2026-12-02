@@ -29,7 +29,7 @@ def installed_commit(commit):
     return provenance
 
 
-def environment(device):
+def environment(device, *, extras=None):
     import numpy as np
     import scipy
     from packaging.requirements import Requirement
@@ -41,7 +41,8 @@ def environment(device):
         loaded['cupy-cuda13x'] = cp.__version__
     if platform.python_version() not in SpecifierSet(metadata.metadata('factorlab')['Requires-Python']):
         raise RuntimeError('Interpreter violates installed package requirements')
-    extras = ('monte-carlo-benchmark', 'monte-carlo-native') + (('monte-carlo-cuda',) if device == 'gpu' else ())
+    if extras is None:
+        extras = ('monte-carlo-benchmark', 'monte-carlo-native') + (('monte-carlo-cuda',) if device == 'gpu' else ())
     for text in metadata.requires('factorlab'):
         requirement = Requirement(text)
         if requirement.marker is None or any(requirement.marker.evaluate({'extra': extra}) for extra in extras):
@@ -65,7 +66,13 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
     started = monotonic()
-    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
+    if task['entry'] == 'v179_v182_ridge':
+        if device != 'cpu':
+            raise ValueError('Ridge training is CPU-only')
+        from factorlab.experiments.ridge_workloads import run_registered_ridge
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        report = run_registered_ridge(params, inputs, output, commit)
+    elif task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
         if device != 'cpu':
             raise ValueError('This registered research engine is CPU-only')
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
@@ -171,7 +178,10 @@ def worker(spec_path):
     spec = json.loads(Path(spec_path).read_text(encoding='utf-8'))
     output = Path(spec['output'])
     installed_commit(spec['commit'])
-    save(output/'environment.json', environment(spec['compute_device']))
+    extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
+    observed = (environment(spec['compute_device']) if extras is None else
+                environment(spec['compute_device'], extras=extras))
+    save(output/'environment.json', observed)
     execute_task(spec['task'], spec['compute_device'], output, Path(spec['input_root']), spec['commit'])
     for declared in spec['task']['outputs']:
         if not (output / declared).is_file():

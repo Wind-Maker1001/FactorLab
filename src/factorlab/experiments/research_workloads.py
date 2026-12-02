@@ -53,7 +53,7 @@ def execution_parameters(task):
 
 def admission_task(task, input_root):
     params = execution_parameters(task)
-    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
+    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge'}:
         from zipfile import ZipFile
         total = 0
         for value in task['inputs'].values():
