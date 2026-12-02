@@ -6,6 +6,68 @@ import pytest
 from factorlab.strategies.runtime_migration import require_compatible, require_drained, _PROBE
 
 
+@pytest.mark.parametrize('mutation', ['none', 'source', 'extra', 'dependency', 'closure', 'imported', 'binding', 'package'])
+@pytest.mark.parametrize('stage', ['consumer', 'warmup'])
+def test_funding_carry_transition_rejects_unproved_changes(mutation, stage):
+    from tools.migrate_p16_04_runtime import PACKAGES, SOURCE_PAIRS, WARMUP_SOURCE_PAIRS, qualify
+    pairs = SOURCE_PAIRS if stage == 'consumer' else WARMUP_SOURCE_PAIRS
+    introduced = next(name for name, pair in pairs.items() if pair[0] is None)
+    manifest = dict(package_id=next(iter(PACKAGES.values())))
+    previous = dict(manifest=manifest, binding=dict(runtime_sha256='old', package_id=manifest['package_id']),
+        sources={name: pair[0] for name, pair in pairs.items() if pair[0] is not None},
+        dependencies={'existing': 'original'}, interpreter={'python': 'same'})
+    replacement = deepcopy(previous)
+    replacement['binding']['runtime_sha256'] = 'new'
+    replacement['sources'].update({name: pair[1] for name, pair in pairs.items()})
+    old_closure = new_closure = {'factorlab.strategies.loader'}
+    if mutation == 'source':
+        replacement['sources'][next(iter(pairs))] = 'unreviewed'
+    elif mutation == 'extra':
+        replacement['sources']['factorlab.trading.execution'] = 'unreviewed'
+    elif mutation == 'dependency':
+        replacement['dependencies']['existing'] = 'changed'
+    elif mutation == 'closure':
+        new_closure = old_closure | {'factorlab.factors.market'}
+    elif mutation == 'imported':
+        old_closure = new_closure = old_closure | {introduced}
+    elif mutation == 'binding':
+        replacement['binding']['package_id'] = 'other'
+    elif mutation == 'package':
+        manifest['package_id'] = 'other'
+    if mutation == 'none':
+        qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
+    else:
+        with pytest.raises(ValueError):
+            qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
+
+
+@pytest.mark.parametrize('mutation', ['none', 'active', 'switch', 'reason', 'orders', 'nondeterministic'])
+def test_original_xrp_worker_retry_requires_exact_execution_free_replay(mutation):
+    from tools.recover_p16_04_worker import PACKAGE, qualify
+    snapshot = dict(active=PACKAGE, stable=PACKAGE, previous='fallback')
+    switch = dict(old=PACKAGE, new='fallback', phase='ROLLBACK', selection=None,
+                  policy='wait_flat', boot='', reason='WAIT_OLD_POSITIONS')
+    requested = dict(old=PACKAGE, new='fallback', failed_new=PACKAGE,
+                     reason='STRATEGY_FAILED:StrategyWorkerError')
+    first = dict(targets={}, orders=[], cancellations=[], state={'sequence': 1})
+    second = deepcopy(first)
+    if mutation == 'active':
+        snapshot['active'] = 'other'
+    elif mutation == 'switch':
+        switch['new'] = 'other'
+    elif mutation == 'reason':
+        requested['reason'] = 'UNRELATED_FAILURE'
+    elif mutation == 'orders':
+        first['orders'] = second['orders'] = ['BUY']
+    elif mutation == 'nondeterministic':
+        second['state']['sequence'] = 2
+    if mutation == 'none':
+        qualify(snapshot, switch, requested, first, second)
+    else:
+        with pytest.raises(ValueError):
+            qualify(snapshot, switch, requested, first, second)
+
+
 def test_probe_simulation_context_is_explicit(monkeypatch):
     from factorlab.strategies.runtime_migration import probe
     calls = []

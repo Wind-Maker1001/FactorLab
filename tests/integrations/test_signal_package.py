@@ -92,6 +92,31 @@ def test_allowlist_release_and_discovery_do_not_execute_private_source(tmp_path,
     sys.modules.pop('factorlab_selected_strategy.private_signal', None)
 
 
+def test_nested_release_creates_each_directory_with_private_mode(tmp_path, inputs, runtime, monkeypatch):
+    from pathlib import Path
+
+    root = inputs['private_source']
+    (root / 'nested').mkdir()
+    (root / 'nested' / '__init__.py').write_bytes(b'')
+    (root / 'nested' / 'entry.py').write_text('VALUE = 1\n', encoding='utf-8')
+    build_signal_package(**dict(inputs, source_files=['nested/__init__.py', 'nested/entry.py'],
+                               signal_module='nested.entry'))
+    mkdir = Path.mkdir
+    calls = []
+
+    def record(path, mode=0o777, parents=False, exist_ok=False):
+        calls.append((path, mode, parents))
+        return mkdir(path, mode=mode, parents=parents, exist_ok=exist_ok)
+
+    monkeypatch.setattr(Path, 'mkdir', record)
+    install_package(inputs['destination'], tmp_path / 'releases')
+    payload_directories = [(path.name, mode, parents) for path, mode, parents in calls
+                           if '.staging-' in str(path)]
+    assert ('private_signal', 0o700, False) in payload_directories
+    assert ('nested', 0o700, False) in payload_directories
+    assert all(mode == 0o700 and not parents for _, mode, parents in payload_directories)
+
+
 def test_explicit_callable_and_reproducible_archive(tmp_path, inputs, runtime):
     first = build_signal_package(**dict(inputs, signal_function='custom_signal'))
     other = tmp_path / 'other.zip'

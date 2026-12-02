@@ -1,0 +1,110 @@
+[
+  {
+    "instance_id": "p10-12-binance-one-reset-20261128",
+    "package_id": "472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0",
+    "source_pairs": {
+      "factorlab.factors.preprocess": {
+        "previous": "27ec34e423910d7f1cd407cbca05382ddac97ddd33cefa3959183c6038bcc3b5",
+        "replacement": "c18cc9c99d9509f96a5ae14981d8a345be92f36c2f25e2d67542c7442a4b279f"
+      },
+      "factorlab.strategies.funding_carry_runtime": {
+        "previous": null,
+        "replacement": "c72a96af870f2799a7ca5cd29c3e89d603fda99ff4be84e613346980be447913"
+      },
+      "factorlab.compute.operators": {
+        "previous": null,
+        "replacement": "2dd80c5b18bf37645a937289652c5f8d944da8010f0021f8917a4ba544178d87"
+      },
+      "factorlab.portfolio.construction": {
+        "previous": null,
+        "replacement": "c9cecfdf6d4cb25ca974c439ca5f467f619622c33ddeeb8b28e7eaea994dc550"
+      },
+      "factorlab.factors.market": {
+        "previous": null,
+        "replacement": "a3c7ca7f4c3a268cc825a2a6811f547008f570c9bc298aee285daf67a7b684e0"
+      },
+      "factorlab.strategies.research_handoff": {
+        "previous": null,
+        "replacement": "a0a21e10b2c9d51964f960b4d40a428e29b51b66319e58b679a7a4bf9c131467"
+      }
+    },
+    "unchanged_compute_closure": true,
+    "closure_additions": [],
+    "dependencies_equal": true,
+    "interpreter_equal": true,
+    "previous_runtime_sha256": "98be8bb47dd055292a8924cf6ac3c63e02c8970eba4e110821d409f2e5920bb3",
+    "runtime_sha256": "e9a491fe9e1568437fcf7a6fde20f58598b5ed89dbcea24851a6dc9d9ea602dd"
+  },
+  {
+    "instance_id": "p10-12-binance-two-reset-20261128",
+    "package_id": "9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d",
+    "source_pairs": {
+      "factorlab.factors.preprocess": {
+        "previous": "27ec34e423910d7f1cd407cbca05382ddac97ddd33cefa3959183c6038bcc3b5",
+        "replacement": "c18cc9c99d9509f96a5ae14981d8a345be92f36c2f25e2d67542c7442a4b279f"
+      },
+      "factorlab.strategies.funding_carry_runtime": {
+        "previous": null,
+        "replacement": "c72a96af870f2799a7ca5cd29c3e89d603fda99ff4be84e613346980be447913"
+      },
+      "factorlab.compute.operators": {
+        "previous": null,
+        "replacement": "2dd80c5b18bf37645a937289652c5f8d944da8010f0021f8917a4ba544178d87"
+      },
+      "factorlab.portfolio.construction": {
+        "previous": null,
+        "replacement": "c9cecfdf6d4cb25ca974c439ca5f467f619622c33ddeeb8b28e7eaea994dc550"
+      },
+      "factorlab.factors.market": {
+        "previous": null,
+        "replacement": "a3c7ca7f4c3a268cc825a2a6811f547008f570c9bc298aee285daf67a7b684e0"
+      },
+      "factorlab.strategies.research_handoff": {
+        "previous": null,
+        "replacement": "a0a21e10b2c9d51964f960b4d40a428e29b51b66319e58b679a7a4bf9c131467"
+      }
+    },
+    "unchanged_compute_closure": true,
+    "closure_additions": [],
+    "dependencies_equal": true,
+    "interpreter_equal": true,
+    "previous_runtime_sha256": "98be8bb47dd055292a8924cf6ac3c63e02c8970eba4e110821d409f2e5920bb3",
+    "runtime_sha256": "e9a491fe9e1568437fcf7a6fde20f58598b5ed89dbcea24851a6dc9d9ea602dd"
+  },
+  {
+    "instance_id": "p16-02-short-validation",
+    "package_id": "44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2",
+    "source_pairs": {
+      "factorlab.factors.preprocess": {
+        "previous": "27ec34e423910d7f1cd407cbca05382ddac97ddd33cefa3959183c6038bcc3b5",
+        "replacement": "c18cc9c99d9509f96a5ae14981d8a345be92f36c2f25e2d67542c7442a4b279f"
+      },
+      "factorlab.strategies.funding_carry_runtime": {
+        "previous": null,
+        "replacement": "c72a96af870f2799a7ca5cd29c3e89d603fda99ff4be84e613346980be447913"
+      },
+      "factorlab.compute.operators": {
+        "previous": null,
+        "replacement": "2dd80c5b18bf37645a937289652c5f8d944da8010f0021f8917a4ba544178d87"
+      },
+      "factorlab.portfolio.construction": {
+        "previous": null,
+        "replacement": "c9cecfdf6d4cb25ca974c439ca5f467f619622c33ddeeb8b28e7eaea994dc550"
+      },
+      "factorlab.factors.market": {
+        "previous": null,
+        "replacement": "a3c7ca7f4c3a268cc825a2a6811f547008f570c9bc298aee285daf67a7b684e0"
+      },
+      "factorlab.strategies.research_handoff": {
+        "previous": null,
+        "replacement": "a0a21e10b2c9d51964f960b4d40a428e29b51b66319e58b679a7a4bf9c131467"
+      }
+    },
+    "unchanged_compute_closure": true,
+    "closure_additions": [],
+    "dependencies_equal": true,
+    "interpreter_equal": true,
+    "previous_runtime_sha256": "98be8bb47dd055292a8924cf6ac3c63e02c8970eba4e110821d409f2e5920bb3",
+    "runtime_sha256": "e9a491fe9e1568437fcf7a6fde20f58598b5ed89dbcea24851a6dc9d9ea602dd"
+  }
+]
