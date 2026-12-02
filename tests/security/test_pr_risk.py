@@ -2,6 +2,16 @@
 import pytest
 
 
+def test_risk_cli_loads_platform_contract_in_isolated_mode(tmp_path):
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    script = Path(__file__).resolve().parents[2] / 'tools/ci/pr_risk.py'
+    subprocess.run([sys.executable, '-I', str(script), '--help'],
+                   cwd=tmp_path, capture_output=True, text=True, check=True)
+
+
 def test_merge_gate_rejects_failures_and_missing_extensions(monkeypatch):
     import json
     from pathlib import Path
