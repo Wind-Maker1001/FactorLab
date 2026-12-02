@@ -1,9 +1,0 @@
-name: FactorLab integration (manual compatibility entry)
-on:
-  workflow_dispatch:
-permissions:
-  contents: read
-  actions: read
-jobs:
-  full:
-    uses: ./.github/workflows/factorlab-full.yml

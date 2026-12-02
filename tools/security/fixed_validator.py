@@ -14,9 +14,9 @@ import stat
 PROTOCOL = "FACTORLAB_INDEPENDENT_SECURITY_V1"
 ANCHOR = "docs/security/v1/trust-anchor.json"
 DIRECTORIES = ("src/factorlab", "tests", "configs", "requirements", "tools/security", "tools/ci",
-               "tools/migration", "examples/research", ".github/scripts/ci", "docs/user")
+               "tools/migration", "examples/research", ".github/scripts/ci", ".github/workflows", "docs/user")
 TOP_FILES = ("pyproject.toml", "MANIFEST.in", ".gitattributes", "SECURITY.md", "LICENSE",
-             ".github/workflows/factorlab.yml", "README.md", "CONTRIBUTING.md", ".gitignore")
+             "README.md", "CONTRIBUTING.md", ".gitignore")
 
 
 class SecurityViolation(ValueError):
