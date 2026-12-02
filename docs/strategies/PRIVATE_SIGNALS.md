@@ -43,6 +43,23 @@ Each includes its own configuration, source allowlist, dependencies, evidence an
 destination. Source and destination paths are relative to the build-plan file.
 The result lists package identities and destinations; installation remains explicit.
 
+`configs/strategies/frozen_sleeves/{v11900,k11709,z7780,d12086}.json` are
+single-release build-plan templates for the four frozen entries. Copy them outside
+the checkout and replace source/destination paths and `FULL_40_CHARACTER_COMMIT`
+with the release's actual 40-character commit. Retain the supplied private parameter
+resource and explicit source closure. Their identity symbol mappings and
+`offline-validation` binding describe frozen-snapshot validation, not an approved
+broker deployment. Before deployment, supply the official asset mapping, account
+binding and authorized market/reference sources. Select `signal_parameters.pool_mode`
+as `expanded` or `native_pools`, and `case` as `normal` or `stress`; validate each
+selected combination against its corresponding reference, not another pool's targets.
+
+For another compatible version, add its private source and frozen parameter resource,
+copy a build-plan entry, and set its version, entry, closure, numerical dependencies,
+ordered inputs, trading subset and validated history/order policy. Run source parity
+first, then build, install and exercise the resulting ZIP with identical account and
+market inputs. No executor or registry extension is needed.
+
 `runtime-files.json` is an array of relative paths. Select every imported private
 module, required package initializer, file-relative JSON configuration and license.
 Exclude research data, ledgers, validation scripts, training and matching engines.
@@ -64,6 +81,22 @@ streams with adjusted daily bars; they cannot create execution intents. Aggregat
 reference history is bounded at 16,384 observations. The benchmark is supplied under
 its declared identity, independently of executable assets. A declared warmup is not
 proof of equivalence to the complete historical prefix.
+
+## Declarative source import
+
+`python tools/import_signal_source.py /private/import.json` stages an explicit
+source closure into a new directory without executing it. The recipe supplies
+`private_source`, `source_files`, `signal_module`, `destination` and optional
+`transformations`. Paths are relative to the recipe. Each transformation contains
+`file`, `old`, and `new`; the exact old text must occur once, including its newline
+encoding. Changed delivery layouts fail before the destination is created.
+
+Use these explicit edits for entry compatibility, such as exposing a pool
+constructor parameter or removing research-only process-environment assignments.
+Do not change signal formulas. Preserve the original delivery and validate the
+staged entry independently. Thread limits belong to the existing worker host
+environment; private imports cannot mutate it after isolation is installed.
+The resulting directory is the ordinary builder's `private_source`.
 
 ## Target-only sleeve entries
 
