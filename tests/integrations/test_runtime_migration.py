@@ -41,6 +41,33 @@ def test_funding_carry_transition_rejects_unproved_changes(mutation, stage):
             qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
 
 
+@pytest.mark.parametrize('mutation', ['none', 'source', 'closure', 'package', 'dependency'])
+def test_four_instance_history_boundary_requires_exact_transition(mutation):
+    from tools.migrate_p16_04_runtime import BOUNDARY_PACKAGES, BOUNDARY_SOURCE_PAIRS, qualify
+
+    manifest = dict(package_id=BOUNDARY_PACKAGES['p16-04-funding-carry'])
+    previous = dict(manifest=manifest, binding=dict(runtime_sha256='old', package_id=manifest['package_id']),
+        sources={name: pair[0] for name, pair in BOUNDARY_SOURCE_PAIRS.items()},
+        dependencies={'existing': 'original'}, interpreter={'python': 'same'})
+    replacement = deepcopy(previous)
+    replacement['binding']['runtime_sha256'] = 'new'
+    replacement['sources'] = {name: pair[1] for name, pair in BOUNDARY_SOURCE_PAIRS.items()}
+    old_closure = new_closure = {'factorlab.strategies.funding_carry_runtime'}
+    if mutation == 'source':
+        replacement['sources'][next(iter(BOUNDARY_SOURCE_PAIRS))] = 'unreviewed'
+    elif mutation == 'closure':
+        new_closure = old_closure | {'factorlab.integrations.binance_futures_trading.demo_instance_host'}
+    elif mutation == 'package':
+        manifest['package_id'] = 'other'
+    elif mutation == 'dependency':
+        replacement['dependencies']['existing'] = 'changed'
+    if mutation == 'none':
+        qualify(previous, replacement, manifest, old_closure, new_closure, stage='boundary')
+    else:
+        with pytest.raises(ValueError):
+            qualify(previous, replacement, manifest, old_closure, new_closure, stage='boundary')
+
+
 @pytest.mark.parametrize('mutation', ['none', 'active', 'switch', 'reason', 'orders', 'nondeterministic'])
 def test_original_xrp_worker_retry_requires_exact_execution_free_replay(mutation):
     from tools.recover_p16_04_worker import PACKAGE, qualify
@@ -66,6 +93,43 @@ def test_original_xrp_worker_retry_requires_exact_execution_free_replay(mutation
     else:
         with pytest.raises(ValueError):
             qualify(snapshot, switch, requested, first, second)
+
+
+@pytest.mark.parametrize('dependency', ['absent', 'present', 'unreviewed'])
+def test_frozen_boundary_probe_records_absence_without_ignoring_other_imports(tmp_path, dependency):
+    import ast
+    from importlib.util import resolve_name
+    from tools.migrate_p16_04_runtime import BOUNDARY_PACKAGES, boundary_probe_script
+
+    module = 'factorlab.research.cross_sectional_data'
+    source = tmp_path / 'cross_sectional_data.py'
+    source.write_text('def offline():\n    from .data_versions import read_partition\n')
+    modules = {module: source}
+    parent = tmp_path / '__init__.py'
+    parent.write_text('')
+    modules['factorlab.research'] = parent
+    if dependency == 'present':
+        path = tmp_path / 'data_versions.py'
+        path.write_text('def read_partition():\n    return 1\n')
+        modules['factorlab.research.data_versions'] = path
+    elif dependency == 'unreviewed':
+        source.write_text('def offline():\n    from .unknown_dependency import operation\n')
+    tree = ast.parse(boundary_probe_script(BOUNDARY_PACKAGES['p16-04-funding-carry']))
+    visit = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'visit')
+    namespace = dict(ast=ast, resolve_name=resolve_name, modules=modules, sources={},
+        visited=set(), framework=set(), ast_identity=ast_identity)
+    exec(compile(ast.Module(body=[visit], type_ignores=[]), '<boundary import proof>', 'exec'), namespace)
+    if dependency == 'unreviewed':
+        with pytest.raises(ValueError, match='unresolved runtime import'):
+            namespace['visit'](module)
+    else:
+        namespace['visit'](module)
+        if dependency == 'absent':
+            assert namespace['sources']['factorlab.research.data_versions.read_partition'] == (
+                'absent:frozen-offline-research-dependency')
+        else:
+            assert 'factorlab.research.data_versions' in namespace['sources']
+            assert 'factorlab.research.data_versions.read_partition' not in namespace['sources']
 
 
 def test_probe_simulation_context_is_explicit(monkeypatch):

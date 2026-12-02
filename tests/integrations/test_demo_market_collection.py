@@ -66,7 +66,7 @@ def test_ambiguous_future_quote_recalibrates_once_then_keeps_strict_bounds(
         updated_lower, updated_upper, accepted):
     from types import SimpleNamespace
     readings = iter([SimpleNamespace(lower_ms=995, upper_ms=1295),
-        SimpleNamespace(lower_ms=updated_lower, upper_ms=updated_upper)])
+        SimpleNamespace(lower_ms=updated_lower, upper_ms=updated_upper, observed_monotonic=1)])
     calibrations = []
     reader = SimpleNamespace(_calibrate_demo=lambda: calibrations.append('calibrated'))
     collection = DemoBookCollection(reader, poll_seconds=2,
@@ -86,20 +86,23 @@ def test_ambiguous_quote_does_not_suppress_calibration_failure():
         raise RuntimeError('clock calibration rejected')
 
     collection = DemoBookCollection(SimpleNamespace(_calibrate_demo=calibrate), poll_seconds=2,
-        exchange_time=lambda **_: SimpleNamespace(lower_ms=995, upper_ms=1295))
+        exchange_time=lambda **_: SimpleNamespace(lower_ms=995, upper_ms=1295, observed_monotonic=1))
     with pytest.raises(RuntimeError, match='clock calibration rejected'):
         collection._validate_time(1001)
 
 
 @pytest.mark.parametrize('market_ms', [1300, -5000])
-def test_proven_future_or_stale_quote_is_not_recalibrated(market_ms):
+def test_proven_future_or_stale_quote_is_not_recalibrated(market_ms, caplog):
     from types import SimpleNamespace
     def unexpected():
         raise AssertionError('unambiguous rejection must not recalibrate')
     collection = DemoBookCollection(SimpleNamespace(_calibrate_demo=unexpected), poll_seconds=2,
-        exchange_time=lambda **_: SimpleNamespace(lower_ms=995, upper_ms=1295))
-    with pytest.raises(FeedPaused, match='STALE_OR_FUTURE_QUOTE'):
+        exchange_time=lambda **_: SimpleNamespace(lower_ms=995, upper_ms=1295, observed_monotonic=1))
+    with pytest.raises(FeedPaused, match='STALE_OR_FUTURE_QUOTE') as rejected:
         collection._validate_time(market_ms)
+    assert rejected.value.details == dict(stage='book_collection', symbol='NVDAUSDT',
+        quote_ms=market_ms, lower_ms=995, upper_ms=1295, observed_monotonic=1, max_age_ms=5000)
+    assert 'market_data_rejected' in caplog.text
 
 
 def test_collection_has_no_owner_callbacks_and_joins():

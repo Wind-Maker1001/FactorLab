@@ -241,7 +241,9 @@ class DemoInstanceHost:
         from factorlab.trading.storage import dumps
         from factorlab.trading.realtime import PersistenceConflict
         self.dispatch_gate(event['binding'])
-        if not self.owner.before_decision(instance_id):
+        admitted = (self.owner.before_decision(instance_id, historical=True)
+                    if event.get('historical', False) else self.owner.before_decision(instance_id))
+        if not admitted:
             return None
         runtime, _ = self.owner.instances[instance_id]
         try:
@@ -646,7 +648,7 @@ class DemoInstanceHost:
                     parameters.extend((cursor.isoformat(), end.isoformat()))
                 store.db.execute(query, parameters)
 
-    def collect_bars(self):
+    def collect_bars(self, *, historical=False):
         from factorlab.errors import DataQualityError
         from factorlab.trading.strategy import ClosedBar
         from .demo_market_feed import FeedPaused
@@ -695,13 +697,20 @@ class DemoInstanceHost:
                 continue
             if bars:
                 for bar in bars:
-                    self.closed_bar(bar)
+                    self.closed_bar(bar, historical=historical)
             elif latest is not None:
-                self.closed_bar(latest)
+                self.closed_bar(latest, historical=historical)
         for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
             if runtime.strategy.spec.data.get('warmup_bars', 0):
                 self.warmup.step(instance_id, runtime)
         self._prune_bar_history(requirements)
+
+    def step_history(self):
+        """Advance state-only history without account or live execution recovery."""
+        if durable_control_state(self.runtime) is not None or self.control.desired() != 'RUNNING':
+            return
+        self.collect_funding()
+        self.collect_bars(historical=True)
 
     def step(self):
         if durable_control_state(self.runtime) is not None or self.control.desired() != 'RUNNING':

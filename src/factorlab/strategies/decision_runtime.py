@@ -119,11 +119,14 @@ class InstanceDecisionRuntime:
         adapter.qualify(strategy.spec, store.binding(), allocation)
         store.bind_runtime(self.package_id, strategy.binding)
 
-    def recover(self):
+    def recover(self, *, historical_only=False):
         if (self.store.pending() is not None or self.store.activation_callback() is not None
                 or self.store.snapshot()['active'] != self.package_id):
             raise ValueError('instance quiesced or runtime version is not active')
-        for receipt in self.store.outstanding(self.package_id):
+        outstanding = self.store.outstanding(self.package_id)
+        if historical_only and any(not receipt['event'].get('historical', False) for receipt in outstanding):
+            raise ValueError('recover outstanding live decisions before historical ingestion')
+        for receipt in outstanding:
             if not receipt['event'].get('historical', False):
                 self.adapter.execute(receipt)
             self.store.acknowledge(receipt)
@@ -133,7 +136,7 @@ class InstanceDecisionRuntime:
         validate_event(event, self.strategy.spec)
         if event['binding'] != self.store.binding():
             raise ValueError('event routed to the wrong instance/allocation')
-        self.recover()
+        self.recover(historical_only=event.get('historical', False))
         from .identity import content_identity
         input_identity = content_identity(event)
         saved = self.store.decision(self.package_id, event['event_id'], input_identity)

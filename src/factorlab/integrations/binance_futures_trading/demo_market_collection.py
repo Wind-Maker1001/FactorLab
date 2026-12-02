@@ -126,7 +126,10 @@ class DemoBookCollection:
                 self.reader._calibrate_demo()
                 reading = self.exchange_time(allow_refresh=False)
             if market_ms > reading.lower_ms or reading.upper_ms - market_ms > 5000:
-                raise FeedPaused('STALE_OR_FUTURE_QUOTE')
+                raise FeedPaused('STALE_OR_FUTURE_QUOTE', details=dict(
+                    stage='book_collection', symbol=self.symbol, quote_ms=market_ms,
+                    lower_ms=reading.lower_ms, upper_ms=reading.upper_ms,
+                    observed_monotonic=reading.observed_monotonic, max_age_ms=5000))
 
     def start(self):
         self._thread = Thread(target=self._run, name='demo-book-get')

@@ -1,10 +1,12 @@
 """Admit the exact Funding Carry source addition for existing Demo packages."""
 import argparse
+import ast
 from contextlib import closing
 from copy import deepcopy
 import json
 from pathlib import Path
 import sys
+import subprocess
 
 from factorlab.integrations.binance_futures_trading.demo_runtime import operator_lock
 from factorlab.strategies.deployment import DeploymentStore
@@ -63,10 +65,40 @@ WARMUP_SOURCE_PAIRS = {
 }
 
 
+BOUNDARY_PACKAGES = dict(PACKAGES, **{
+    'p16-04-funding-carry': '819be2118fc6ab5b6a6adc8bf9ebfdd0c17b2a801da6a5a1ddca1804750c8097',
+})
+BOUNDARY_SOURCE_PAIRS = {
+    'factorlab.integrations.binance_futures_trading.demo_instance_host':
+        ('edeae4c093e7f2914fa72bfbfb535d7c906e303df4083ef29636d0e4aed05720',
+         '15445267c63af23963fdfc5176029ee7efd37fcbf9053d4c2e38a04cb97a1043'),
+    'factorlab.integrations.binance_futures_trading.demo_instance_owner':
+        ('3729bb39cd850b9605a12e97095c904d71e33ab2d8e0275c5d19d18d979083af',
+         '03282f24a83458b4ccd7f011e57a6c3379f6f370673ba8d23f972e69395f3ff8'),
+    'factorlab.integrations.binance_futures_trading.demo_market_collection':
+        ('45e4d471874774d5b2d93f2275f7d1af350b505cea61a01c28e267072e86775a',
+         'baddc2853ee007becfbc7cf7134e606dab094b32644d7693461268bf1a8812bd'),
+    'factorlab.integrations.binance_futures_trading.demo_market_feed':
+        ('2a49bf6cc6ee998108ee069018b16a63f64324f2b6ba9208bcdc694c882d1d40',
+         'c43ad4c3f034a170f7b01c84dca808107855a72942329b9964c379b4e6440725'),
+    'factorlab.integrations.binance_futures_trading.demo_strategy_release':
+        ('f381aff388f86ce9937e746e9c13725cf695be0ca0429847fc23db4c8c475313',
+         'ec2d807659154b73447952af7190353174fdec5b813eb143b72487c4ece81b26'),
+    'factorlab.strategies.decision_runtime':
+        ('508a772f0932049af22c726d8a5246652914ba3ed644bae8caaa4bd931fd54f0',
+         '8c0f11569c788bd1e7c2494c826a09b5367ced172beed5873c7f8b0199b0037e'),
+    'factorlab.strategies.package':
+        ('bea5d96e65d84c178c33b844b055485c4702ef673d19a121f78d82040d8d2851',
+         '8077bbee0361c91e2345d2ff093dcd578fcdd04674d3914382e8818010057446'),
+}
+
+
 def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage='consumer'):
-    if manifest['package_id'] not in PACKAGES.values() or old_closure != new_closure:
+    packages = BOUNDARY_PACKAGES if stage == 'boundary' else PACKAGES
+    if manifest['package_id'] not in packages.values() or old_closure != new_closure:
         raise ValueError('original package and unchanged compute closure required')
-    pairs = {'consumer': SOURCE_PAIRS, 'warmup': WARMUP_SOURCE_PAIRS}[stage]
+    pairs = {'consumer': SOURCE_PAIRS, 'warmup': WARMUP_SOURCE_PAIRS,
+             'boundary': BOUNDARY_SOURCE_PAIRS}[stage]
     # Existing-module changes are exact reviewed pairs. New modules cannot enter
     # the old strategy's computation through either deployment stage.
     if {name for name, pair in pairs.items() if pair[0] is None} & old_closure:
@@ -86,11 +118,68 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage=
     require_compatible(previous, normalized, manifest)
 
 
+def boundary_probe_script(package_id):
+    """Audit the exact frozen wrapper; provenance copies are not executable roots."""
+    from factorlab.strategies.runtime_migration import _PROBE
+
+    if package_id != BOUNDARY_PACKAGES['p16-04-funding-carry']:
+        raise ValueError('exact frozen Funding Carry package required')
+    tree = ast.parse(_PROBE)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == 'framework' for target in node.targets):
+            node.value.elts.append(ast.Constant('factorlab_selected_strategy.strategy'))
+        if (isinstance(node, ast.For) and isinstance(node.target, ast.Name)
+                and node.target.id == 'path' and isinstance(node.iter, ast.Call)
+                and isinstance(node.iter.func, ast.Name) and node.iter.func.id == 'sorted'):
+            node.body.insert(0, ast.parse(
+                "if path.relative_to(package).parts[0] == 'research_sources':\n    continue\n").body[0])
+    visit = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'visit')
+    for node in ast.walk(visit):
+        if (isinstance(node, ast.If) and len(node.body) == 1
+                and isinstance(node.body[0], ast.Raise)
+                and isinstance(node.body[0].exc, ast.Call)
+                and node.body[0].exc.args
+                and isinstance(node.body[0].exc.args[0], ast.BinOp)
+                and isinstance(node.body[0].exc.args[0].left, ast.Constant)
+                and node.body[0].exc.args[0].left.value == 'unresolved runtime import '):
+            rejected = node.body
+            absence = ast.parse(
+                "if name == 'factorlab.research.cross_sectional_data' and target in {\n"
+                "    'factorlab.research.data_versions.read_partition',\n"
+                "    'factorlab.research.data_versions.DataVersionStore'}:\n"
+                "    sources[target] = 'absent:frozen-offline-research-dependency'\n").body[0]
+            absence.orelse = rejected
+            node.body = [absence]
+    verification = ast.parse(
+        "if strategy.package_manifest['package_id'] != " + repr(package_id) + ":\n"
+        "    raise ValueError('frozen package identity changed')\n")
+    position = next(i for i, node in enumerate(tree.body) if isinstance(node, ast.Assign)
+        and any(isinstance(target, ast.Name) and target.id == 'strategy' for target in node.targets))
+    tree.body[position + 1:position + 1] = verification.body
+    return ast.unparse(ast.fix_missing_locations(tree))
+
+
+def boundary_policy_probe(python, package, *, demo_validation, source_root):
+    from factorlab.strategies.runtime_migration import _AUDITED
+    from factorlab.trading.storage import decode
+
+    manifest = json.loads((Path(package) / 'manifest.json').read_text())
+    if manifest['package_id'] != BOUNDARY_PACKAGES['p16-04-funding-carry']:
+        return policy_probe(python, package, demo_validation=demo_validation, source_root=source_root)
+    script = ('import sys\nsys.path.insert(0, ' + repr(str(source_root)) + ')\n'
+              + boundary_probe_script(manifest['package_id']) + '\nprint(json.dumps(sorted(visited)))\n')
+    output = subprocess.check_output([str(python), '-I', '-c', script, str(package),
+        json.dumps(_AUDITED), 'demo' if demo_validation else 'default'], text=True, timeout=300)
+    result, closure = output.splitlines()
+    return decode(json.loads(result)), set(json.loads(closure))
+
+
 def migrate(root, previous_python, *, previous_source, check_only=False, stage='consumer'):
     root = Path(root).resolve(strict=True)
     with operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry:
         active = dict(registry.db.execute('SELECT instance_id,active FROM instance_deployment WHERE active IS NOT NULL'))
-        if active != PACKAGES:
+        if active != (BOUNDARY_PACKAGES if stage == 'boundary' else PACKAGES):
             raise ValueError('exact original active package population required')
         prepared = []
         for owner, package_id in sorted(active.items()):
@@ -100,9 +189,10 @@ def migrate(root, previous_python, *, previous_source, check_only=False, stage='
                 require_drained(view, package_id, _events(root, 'binance', view, package_id))
                 manifest = view.manifest(package_id)
                 options = dict(demo_validation=manifest.get('validation_scope') == 'DEMO_ONLY')
-                previous, old_closure = policy_probe(previous_python, root / 'strategy-releases' / package_id,
+                probe = boundary_policy_probe if stage == 'boundary' else policy_probe
+                previous, old_closure = probe(previous_python, root / 'strategy-releases' / package_id,
                     source_root=previous_source, **options)
-                replacement, new_closure = policy_probe(sys.executable, root / 'strategy-releases' / package_id,
+                replacement, new_closure = probe(sys.executable, root / 'strategy-releases' / package_id,
                     source_root=SOURCE_ROOT, **options)
                 qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
                 view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
@@ -123,7 +213,7 @@ if __name__ == '__main__':
     parser.add_argument('--previous-python', type=Path, required=True)
     parser.add_argument('--previous-source', type=Path, required=True)
     parser.add_argument('--check-only', action='store_true')
-    parser.add_argument('--stage', choices=('consumer', 'warmup'), default='consumer')
+    parser.add_argument('--stage', choices=('consumer', 'warmup', 'boundary'), default='consumer')
     args = parser.parse_args()
     print(json.dumps(migrate(args.state_root, args.previous_python,
         previous_source=args.previous_source, check_only=args.check_only, stage=args.stage), sort_keys=True))

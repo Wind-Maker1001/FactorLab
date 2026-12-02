@@ -81,6 +81,67 @@ def test_historical_worker_decision_never_reaches_execution(tmp_path, actions):
             assert execution.calls == 0
 
 
+def test_historical_recovery_preserves_outstanding_live_execution(tmp_path):
+    from factorlab.integrations.binance_futures_trading.demo_market_feed import FeedPaused
+
+    manifest, release = package(tmp_path)
+    with closing(DeploymentStore(tmp_path / 'deployment.sqlite3')) as store:
+        view, strategy, _, _ = activate(store, manifest, release, 'one')
+        with closing(view):
+            execution = Execution()
+            runtime = InstanceDecisionRuntime(strategy, view, execution, allocation={'currency': 'USD'})
+
+            def stale(_):
+                raise FeedPaused('STALE_OR_FUTURE_QUOTE')
+
+            execution.execute = stale
+            with pytest.raises(FeedPaused, match='STALE_OR_FUTURE_QUOTE'):
+                runtime.decide(event('one'))
+            pending = view.outstanding(runtime.package_id)
+            assert len(pending) == 1
+            historical = dict(event('one'), event_id='historical', historical=True)
+            with pytest.raises(ValueError, match='outstanding live decisions'):
+                runtime.decide(historical)
+            assert view.checkpoint() == {'count': 1}
+            assert view.outstanding(runtime.package_id) == pending
+            with pytest.raises(FeedPaused, match='STALE_OR_FUTURE_QUOTE'):
+                runtime.recover()
+            execution.execute = lambda receipt: None
+            runtime.recover()
+            execution.execute = stale
+            receipt = runtime.decide(historical)
+            assert receipt['decision']['state'] == {'count': 2}
+            runtime = InstanceDecisionRuntime(strategy, view, execution, allocation={'currency': 'USD'})
+            assert runtime.decide(historical) == receipt
+            assert view.checkpoint() == {'count': 2}
+            assert view.outstanding(runtime.package_id) == []
+
+
+@pytest.mark.parametrize('running,authorized', [(True, True), (False, True), (True, False)])
+def test_account_recovery_pause_only_advances_authorized_history(running, authorized):
+    from factorlab.integrations.binance_futures_trading.demo_instance_host import DemoInstanceHost
+    from factorlab.integrations.binance_futures_trading.demo_market_feed import FeedPaused
+    from factorlab.integrations.binance_futures_trading.demo_strategy_release import ReleaseConsumer
+
+    calls = []
+    host = SimpleNamespace(runtime=SimpleNamespace(continuous_authorization=lambda: None, _get=lambda key: None),
+        control=SimpleNamespace(desired=lambda: 'RUNNING' if running else 'STOPPED'),
+        collect_funding=lambda: calls.append('funding'),
+        collect_bars=lambda **kwargs: calls.append(('bars', kwargs)))
+    host.step_history = lambda: DemoInstanceHost.step_history(host)
+    failure = FeedPaused('STALE_OR_FUTURE_QUOTE')
+
+    def recover():
+        raise failure
+
+    consumer = SimpleNamespace(_before_poll=recover, instance_host=host,
+        base=SimpleNamespace(authority=lambda: authorized))
+    with pytest.raises(FeedPaused) as rejected:
+        ReleaseConsumer.before_poll(consumer)
+    assert rejected.value is failure
+    assert calls == (['funding', ('bars', {'historical': True})] if running and authorized else [])
+
+
 @pytest.mark.parametrize('reference', [False, True])
 def test_warmup_waits_for_completed_funding_acquisition(reference):
     now = datetime(2026, 12, 1, 12, 0, 5, tzinfo=timezone.utc)

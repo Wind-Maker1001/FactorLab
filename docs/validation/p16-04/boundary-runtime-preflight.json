@@ -1,0 +1,15 @@
+{
+  "source": "ACTUAL_VM_ISOLATED_POLICY_PROBES",
+  "previous_source": "/opt/factorlab/releases/p16-04-funding-carry-v2/src",
+  "replacement_source": "/opt/factorlab/releases/p16-04-funding-carry-v3/src",
+  "previous_runtime_sha256": "18ccf0d07a7010c36c59e8c372132fb18969bf4e144b2d5e5e6bf6a8de315d4a",
+  "runtime_sha256": "1bec07cc2aa353e56f906548e054d44eabe0dcfdf69bc4b04788b9125ad18c05",
+  "unchanged_compute_closure": true,
+  "instances": {
+    "p10-12-binance-one-reset-20261128": "472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0",
+    "p10-12-binance-two-reset-20261128": "9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d",
+    "p16-02-short-validation": "44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2",
+    "p16-04-funding-carry": "819be2118fc6ab5b6a6adc8bf9ebfdd0c17b2a801da6a5a1ddca1804750c8097"
+  },
+  "admission_applied": false
+}
