@@ -84,6 +84,11 @@ commit headroom applies only to that measured tree, not to production coexistenc
 
 ## Ubuntu and production resource acceptance
 
+The public `loader.py`, `worker.py` and `resource_measurement.py` used here match
+P17-01 PR #333 HEAD `1b7eff1bfa6f034799e322c1809188e7ad43af2a` exactly. The shared
+thread configuration, nested receipt observer and Linux resident measurements
+are reused; there is no portfolio-specific thread limiter or substitute solver.
+
 The first Ubuntu 24.04 x64 expanded-dynamic genuine budget-window replay passed
 with `cpu.max=200000 100000`, two-CPU affinity, `memory.max=1073741824` and
 `memory.swap.max=0`. Its three decisions took 7.20 seconds wall time and 6.77 seconds
@@ -178,6 +183,24 @@ USS rose from 81,408,000 bytes after the first window to 93,310,976 after the tw
 the validator retains all 60 detailed receipts, so this is not a bounded-report
 production host growth measurement. Final cgroup charges were 117,063,680 bytes
 with no remaining process, including cached file charges.
+
+The other three variants also completed twenty restored three-session windows each,
+using the same public worker revision and hard limits:
+
+| Configuration | Decisions | Cgroup peak bytes | Total wall seconds | Slowest decision seconds |
+| --- | ---: | ---: | ---: | ---: |
+| expanded_equal | 60 | 267,497,472 | 124.19 | 2.508 |
+| expanded_dynamic | 60 | 315,629,568 | 137.26 | 2.954 |
+| native_pools_equal | 60 | 198,987,776 | 75.52 | 1.237 |
+| native_pools_dynamic | 60 | 252,444,672 | 79.04 | 1.534 |
+
+Across all 240 decisions, each invocation used a fresh worker and only the serialized
+checkpoint from the preceding event. Each repetition restored the original genuine
+window checkpoint, rather than manufacturing later historical events. All four final
+states exactly matched their corresponding single-window Linux states. Every
+post-reap boundary had no child; every cgroup ended empty with zero memory-limit/OOM
+counters and zero swap usage. Detailed receipts remain retained by the measurement
+host, so the repeated-run peaks include diagnostic report retention.
 
 Linux resident snapshots now read a fixed, read-only `/proc/self/smaps_rollup`
 handle opened before the worker filesystem guard. Strategy access to that path
