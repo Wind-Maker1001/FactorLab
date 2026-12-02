@@ -35,6 +35,14 @@
 
 本机另有从 01:56 开始的独立研究计算与测试重叠，本轮不是机器独占样本，不作为成功加速成绩。串行失败阻断了自动串接的 2/4 worker；已释放 CI 协调测量窗口给慢测试优化测量，期间继续平台合同整合及轻量验证。
 
+## 修复后串行测量的外部中断
+
+候选 `29a4f790` 的完整串行结果为 11334 passed、2 failed，无 skipped，validation_inputs_unchanged=true；后续 2/4 worker 未启动。Job wall 42873.798 秒，CPU user 2371.421875、kernel 5660.859375 秒，峰值 job commit 4,757,217,280 字节，10318 个进程，退出时无残留。
+
+失败均来自 `test_protocol_cancel_outbox`：`test_retry_keeps_demo_authorization_guard` 记录 33766.442 秒后触发时间校准漂移，另一项策略子进程超时。Windows Power-Troubleshooter 记录睡眠自 2026-12-02 00:29:01.873 UTC 至 09:51:51.440 UTC（本地约 08:29–17:51）；Kernel-General 记录恢复时校时 33762908 ms，与异常测试间隔吻合。同日另有 2026-12-01 23:45:06.411 UTC 至 2026-12-02 00:11:30.402 UTC 的睡眠。受影响整个模块在未改源码情况下独立验证：20 passed，58.82 秒。
+
+本轮保留为外部环境中断的失败样本，不扣除睡眠时间计算收益，不放宽生产时钟或测试超时。后续同候选全量比较依赖连续唤醒窗口；尚未修改主机电源设置或启动新一轮全量测量。
+
 ## Fast 独立收集
 
 在 `10244f0f` 独立执行各 Fast 套件的 pytest collection：core 455、cross-market 277、financial-gates 561、configuration 65、locking 99。同一提交的 current collection 共收集 11336 个节点，五个 Fast 套件的实际节点均完全包含于 current，集合差为空。相较首轮串行库存增加的五个节点全部来自新增的耗时采样器测试。此证据仅用于核对实际节点，不等同于依赖和执行条件已证明一致，不据此移除 Fast。
