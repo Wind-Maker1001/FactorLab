@@ -43,9 +43,13 @@ def repository(tmp_path):
 
 @pytest.mark.parametrize('system', ['Windows', 'Linux'])
 @pytest.mark.parametrize('mutation', ['none', 'skip', 'missing', 'filtered'])
-def test_platform_scope_requires_real_applicable_execution(repository, tmp_path, monkeypatch, system, mutation):
-    target = 'tests/integrations/test_demo_signed_mailbox.py'
-    names = [node.split('::')[1] for node in sorted(validation.POSIX_NODES)]
+@pytest.mark.parametrize('required_system', ['Linux', 'Windows'])
+def test_platform_scope_requires_real_applicable_execution(repository, tmp_path, monkeypatch, system, mutation,
+                                                          required_system):
+    contract = validation._platform_contract
+    nodes = contract.POSIX_NODES if required_system == 'Linux' else contract.WINDOWS_NODES
+    target = sorted(nodes)[0].split('::')[0]
+    names = [node.split('::')[1] for node in sorted(nodes)]
     source = 'import pytest\n'
     for index, name in enumerate(names):
         if mutation == 'missing' and index == 0:
@@ -71,10 +75,10 @@ def test_platform_scope_requires_real_applicable_execution(repository, tmp_path,
                    cwd=repository, capture_output=True, text=True)
     monkeypatch.setattr(validation.platform, 'system', lambda: system)
     observed = json.loads(evidence.read_text(encoding='utf-8'))
-    passed = mutation == 'none' or mutation == 'skip' and system == 'Windows'
+    passed = mutation == 'none' or mutation == 'skip' and system != required_system
     assert validation.execution_passed(observed, [target]) is passed
     if passed:
-        expected = sorted(validation.POSIX_NODES) if system == 'Windows' else []
+        expected = sorted(nodes) if system != required_system else []
         assert observed['platform_excluded'] == expected
         assert set(observed['reports']) == set(observed['collected']) - set(expected)
         for key, value in [('platform', 'forged'), ('platform_excluded', ['forged']),

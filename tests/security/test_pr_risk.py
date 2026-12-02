@@ -31,7 +31,7 @@ def test_merge_gate_rejects_failures_and_missing_extensions(monkeypatch):
         monkeypatch.setenv(name, value)
     results = {name: {'result': 'success'} for name in (
         'risk', 'fast', 'targeted', 'control-review', 'current', 'current-coverage', 'locking', 'package')}
-    results['risk']['outputs'] = dict(current='true', locking='true', package='true', review='true')
+    results['risk']['outputs'] = dict(targeted='true', current='true', locking='true', package='true', review='true')
     for job in results:
         for status in ('failure', 'skipped', 'cancelled'):
             attack = json.loads(json.dumps(results))
@@ -58,6 +58,8 @@ def test_merge_gate_rejects_failures_and_missing_extensions(monkeypatch):
         passing = json.loads(json.dumps(results))
         if low_risk:
             passing['risk']['outputs'] = dict.fromkeys(('current', 'locking', 'package', 'review'), 'false')
+            passing['risk']['outputs']['targeted'] = 'false'
+            passing['targeted']['result'] = 'skipped'
             for job in ('control-review', 'current', 'current-coverage', 'locking', 'package'):
                 passing[job]['result'] = 'skipped'
         monkeypatch.setenv('RESULTS', json.dumps(passing))
@@ -67,6 +69,34 @@ def test_merge_gate_rejects_failures_and_missing_extensions(monkeypatch):
         assert json.loads(response.call_args.args[0].data)['state'] == 'success'
 
 
+@pytest.mark.parametrize('rows', [[], [
+    dict(scope='full', targets=['tests/full.py'], python='3.13', os='windows-latest', arch='x64'),
+    dict(scope='targeted', targets=[], python='3.14', os='ubuntu-latest', arch='x64'),
+], [
+    dict(scope='full', targets=['tests/full.py'], python='3.13', os='windows-latest', arch='x64'),
+    dict(scope='targeted', targets=['tests/local.py::test_case'], python='3.14', os='ubuntu-latest', arch='x64'),
+    dict(scope='targeted', targets=['tests/windows.py'], python='3.13', os='windows-latest', arch='x64'),
+]])
+def test_targeted_routes_only_nonempty_targeted_environments(monkeypatch, tmp_path, rows):
+    import json
+    from pathlib import Path
+    import yaml
+
+    workflow = yaml.load((Path(__file__).resolve().parents[2] /
+        '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
+    script = next(step['run'] for step in workflow['jobs']['risk']['steps']
+                  if step.get('id') == 'targeted')
+    (tmp_path / 'risk.json').write_text(json.dumps({'selection': {'matrix': rows}}))
+    output = tmp_path / 'output'
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv('GITHUB_OUTPUT', str(output))
+    exec(compile(script, '<targeted-routing>', 'exec'), {})
+    values = dict(line.split('=', 1) for line in output.read_text().splitlines())
+    expected = [row for row in rows if row['scope'] == 'targeted' and row['targets']]
+    assert values['required'] == str(bool(expected)).lower()
+    assert json.loads(values['matrix']) == {'include': expected}
+
+
 def test_targeted_consumes_trusted_plan_and_runner():
     from pathlib import Path
     import yaml
@@ -74,19 +104,19 @@ def test_targeted_consumes_trusted_plan_and_runner():
         '.github/workflows/factorlab-pr.yml').read_text(), Loader=yaml.BaseLoader)
     job = workflow['jobs']['targeted']
     assert job['needs'] == 'risk'
-    assert 'if' not in job
+    assert job['if'] == "${{ needs.risk.outputs.targeted == 'true' }}"
     assert job['strategy'] == {
-        'fail-fast': 'false', 'matrix': {'os': ['windows-latest', 'ubuntu-latest']}}
+        'fail-fast': 'false', 'matrix': '${{ fromJSON(needs.risk.outputs.targeted_matrix) }}'}
     assert job['runs-on'] == '${{ matrix.os }}'
     assert job['defaults']['run']['shell'] == 'pwsh'
     assert '${{ matrix.os }}' in job['name']
     cache = next(step['with'] for step in job['steps']
                  if step.get('uses', '').startswith('actions/cache/restore@'))
     assert cache['path'] == "${{ runner.os == 'Windows' && '~/AppData/Local/pip/Cache' || '~/.cache/pip' }}"
-    assert 'factorlab-pip-${{ runner.os }}-3.13-' in cache['key']
+    assert 'factorlab-pip-${{ runner.os }}-${{ matrix.python }}-' in cache['key']
     artifacts = [step['with']['name'] for step in job['steps']
                  if step.get('uses', '').startswith('actions/upload-artifact@')]
-    assert artifacts == ['targeted-pr-receipts-${{ matrix.os }}']
+    assert artifacts == ['targeted-pr-receipts-${{ matrix.python }}-${{ matrix.os }}-${{ matrix.arch }}']
     assert 'targeted' in workflow['jobs']['merge-gate']['needs']
     assert any(step.get('with', {}).get('name') == 'pr-risk' and
                step.get('uses', '').startswith('actions/download-artifact@') for step in job['steps'])
