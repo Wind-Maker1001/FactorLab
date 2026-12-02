@@ -1,6 +1,7 @@
 """Durable state-only historical batches over the account's shared bar store."""
 from datetime import timedelta
 import json
+from time import monotonic
 
 from factorlab.strategies.protocol import V2
 from factorlab.trading.storage import decode, dumps
@@ -25,7 +26,7 @@ class DemoHistoryWarmup:
             'stream_index INTEGER NOT NULL, after_rowid INTEGER NOT NULL, '
             'PRIMARY KEY(instance_id,package_id))')
 
-    def _supplemental(self, instance_id, runtime, event, cursor, batch_end):
+    def _supplemental(self, instance_id, runtime, event, cursor, batch_end, deadline):
         spec = runtime.strategy.spec
         kinds = sorted(set(spec.data['data_types']) - {'closed_bar'})
         if not kinds:
@@ -44,6 +45,8 @@ class DemoHistoryWarmup:
         streams = [(symbol, kind) for symbol in spec.symbols for kind in kinds]
         limit = max(spec.data['history_limit'], spec.data.get('warmup_batch_bars', 24))
         while stream_index < len(streams):
+            if monotonic() >= deadline:
+                return False
             symbol, kind = streams[stream_index]
             rows = self.store.db.execute('SELECT rowid,payload FROM demo_strategy_observations '
                 'WHERE symbol=? AND kind=? AND rowid>? AND rowid<=? AND observed_at<=? ORDER BY rowid',
@@ -71,7 +74,7 @@ class DemoHistoryWarmup:
                         'WHERE instance_id=? AND package_id=?', (after, *key))
                 self.host.instance_status[instance_id] = dict(state='WARMING_UP',
                     history_through=cursor.isoformat())
-                return False
+                continue
             stream_index += 1
             after = 0
             with self.store.transaction():
@@ -175,7 +178,10 @@ class DemoHistoryWarmup:
                 except StrategyInputUnavailable as error:
                     host.instance_status[instance_id] = dict(state='WAITING_DATA', reason=str(error))
                     return
-        if not self._supplemental(instance_id, runtime, event, cursor, batch_end):
+        deadline = monotonic() + 5
+        if not self._supplemental(instance_id, runtime, event, cursor, batch_end, deadline):
+            return
+        if monotonic() >= deadline:
             return
         if host.deliver(instance_id, event) is None:
             return

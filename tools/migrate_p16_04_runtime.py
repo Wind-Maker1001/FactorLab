@@ -93,12 +93,19 @@ BOUNDARY_SOURCE_PAIRS = {
 }
 
 
+SCHEDULING_SOURCE_PAIRS = {
+    'factorlab.integrations.binance_futures_trading.demo_history_warmup':
+        ('638217651b18778298efddb00ca1904c833681afb1ce81f69a781133dd90556e',
+         '7b4d1719aea93e04e933296dcd398f78a88b4bc36fb1ad9178ef5543b79807e1'),
+}
+
+
 def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage='consumer'):
-    packages = BOUNDARY_PACKAGES if stage == 'boundary' else PACKAGES
+    packages = BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling'} else PACKAGES
     if manifest['package_id'] not in packages.values() or old_closure != new_closure:
         raise ValueError('original package and unchanged compute closure required')
     pairs = {'consumer': SOURCE_PAIRS, 'warmup': WARMUP_SOURCE_PAIRS,
-             'boundary': BOUNDARY_SOURCE_PAIRS}[stage]
+             'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS}[stage]
     # Existing-module changes are exact reviewed pairs. New modules cannot enter
     # the old strategy's computation through either deployment stage.
     if {name for name, pair in pairs.items() if pair[0] is None} & old_closure:
@@ -179,7 +186,7 @@ def migrate(root, previous_python, *, previous_source, check_only=False, stage='
     root = Path(root).resolve(strict=True)
     with operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry:
         active = dict(registry.db.execute('SELECT instance_id,active FROM instance_deployment WHERE active IS NOT NULL'))
-        if active != (BOUNDARY_PACKAGES if stage == 'boundary' else PACKAGES):
+        if active != (BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling'} else PACKAGES):
             raise ValueError('exact original active package population required')
         prepared = []
         for owner, package_id in sorted(active.items()):
@@ -189,7 +196,7 @@ def migrate(root, previous_python, *, previous_source, check_only=False, stage='
                 require_drained(view, package_id, _events(root, 'binance', view, package_id))
                 manifest = view.manifest(package_id)
                 options = dict(demo_validation=manifest.get('validation_scope') == 'DEMO_ONLY')
-                probe = boundary_policy_probe if stage == 'boundary' else policy_probe
+                probe = boundary_policy_probe if stage in {'boundary', 'scheduling'} else policy_probe
                 previous, old_closure = probe(previous_python, root / 'strategy-releases' / package_id,
                     source_root=previous_source, **options)
                 replacement, new_closure = probe(sys.executable, root / 'strategy-releases' / package_id,
@@ -213,7 +220,7 @@ if __name__ == '__main__':
     parser.add_argument('--previous-python', type=Path, required=True)
     parser.add_argument('--previous-source', type=Path, required=True)
     parser.add_argument('--check-only', action='store_true')
-    parser.add_argument('--stage', choices=('consumer', 'warmup', 'boundary'), default='consumer')
+    parser.add_argument('--stage', choices=('consumer', 'warmup', 'boundary', 'scheduling'), default='consumer')
     args = parser.parse_args()
     print(json.dumps(migrate(args.state_root, args.previous_python,
         previous_source=args.previous_source, check_only=args.check_only, stage=args.stage), sort_keys=True))

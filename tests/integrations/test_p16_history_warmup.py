@@ -218,7 +218,12 @@ def test_historical_forecast_uses_exchange_knowledge_time_not_settlement_time():
         assert forecast['payload']['exchange_observed_at'] == start
 
 
-def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks():
+@pytest.mark.parametrize('decision_seconds', [0, 3, 6])
+def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks(monkeypatch, decision_seconds):
+    clock = [0]
+    monkeypatch.setattr(
+        'factorlab.integrations.binance_futures_trading.demo_history_warmup.monotonic',
+        lambda: clock[0])
     from factorlab.integrations.binance_futures_trading.demo_strategy_context import DemoStrategyContext
     from factorlab.trading.storage import decode
     import json
@@ -263,6 +268,7 @@ def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks():
         def deliver(_, value):
             validate_event(value, declaration)
             attempts.append(value)
+            clock[0] += decision_seconds
             event_id = value['event_id']
             if event_id in committed:
                 assert value == committed[event_id]
@@ -297,10 +303,20 @@ def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks():
             effective_at=start + timedelta(minutes=30), source=SOURCE, payload={'id': 'late'})
         warmup = DemoHistoryWarmup(host)
         warmup.funding_ready.add('A')
+        progress = db.execute('SELECT stream_index,after_rowid FROM demo_history_warmup_batches').fetchone()
+        rejected = []
+        host.deliver = lambda _, value: rejected.append(value)
+        warmup.step('one', runtime)
+        assert len(rejected) == 1
+        assert db.execute('SELECT stream_index,after_rowid FROM demo_history_warmup_batches').fetchone() == progress
+        host.deliver = deliver
         for _ in range(12):
             if warmup.ready('one', runtime):
                 break
+            before = len(attempts)
             warmup.step('one', runtime)
+            if decision_seconds:
+                assert len(attempts) - before <= (5 + decision_seconds - 1) // decision_seconds
         assert warmup.ready('one', runtime)
         assert attempts[0] == attempts[1] == frozen
         assert received == expected

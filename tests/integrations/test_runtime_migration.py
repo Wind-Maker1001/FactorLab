@@ -42,19 +42,22 @@ def test_funding_carry_transition_rejects_unproved_changes(mutation, stage):
 
 
 @pytest.mark.parametrize('mutation', ['none', 'source', 'closure', 'package', 'dependency'])
-def test_four_instance_history_boundary_requires_exact_transition(mutation):
-    from tools.migrate_p16_04_runtime import BOUNDARY_PACKAGES, BOUNDARY_SOURCE_PAIRS, qualify
+@pytest.mark.parametrize('stage', ['boundary', 'scheduling'])
+def test_four_instance_history_boundary_requires_exact_transition(mutation, stage):
+    from tools.migrate_p16_04_runtime import (
+        BOUNDARY_PACKAGES, BOUNDARY_SOURCE_PAIRS, SCHEDULING_SOURCE_PAIRS, qualify)
 
+    pairs = BOUNDARY_SOURCE_PAIRS if stage == 'boundary' else SCHEDULING_SOURCE_PAIRS
     manifest = dict(package_id=BOUNDARY_PACKAGES['p16-04-funding-carry'])
     previous = dict(manifest=manifest, binding=dict(runtime_sha256='old', package_id=manifest['package_id']),
-        sources={name: pair[0] for name, pair in BOUNDARY_SOURCE_PAIRS.items()},
+        sources={name: pair[0] for name, pair in pairs.items()},
         dependencies={'existing': 'original'}, interpreter={'python': 'same'})
     replacement = deepcopy(previous)
     replacement['binding']['runtime_sha256'] = 'new'
-    replacement['sources'] = {name: pair[1] for name, pair in BOUNDARY_SOURCE_PAIRS.items()}
+    replacement['sources'] = {name: pair[1] for name, pair in pairs.items()}
     old_closure = new_closure = {'factorlab.strategies.funding_carry_runtime'}
     if mutation == 'source':
-        replacement['sources'][next(iter(BOUNDARY_SOURCE_PAIRS))] = 'unreviewed'
+        replacement['sources'][next(iter(pairs))] = 'unreviewed'
     elif mutation == 'closure':
         new_closure = old_closure | {'factorlab.integrations.binance_futures_trading.demo_instance_host'}
     elif mutation == 'package':
@@ -62,10 +65,10 @@ def test_four_instance_history_boundary_requires_exact_transition(mutation):
     elif mutation == 'dependency':
         replacement['dependencies']['existing'] = 'changed'
     if mutation == 'none':
-        qualify(previous, replacement, manifest, old_closure, new_closure, stage='boundary')
+        qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
     else:
         with pytest.raises(ValueError):
-            qualify(previous, replacement, manifest, old_closure, new_closure, stage='boundary')
+            qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
 
 
 @pytest.mark.parametrize('mutation', ['none', 'active', 'switch', 'reason', 'orders', 'nondeterministic'])
