@@ -122,9 +122,13 @@ def recover(root, replacement, owner_report, *, previous_python, previous_source
         previous, candidate, old_closure, new_closure = prepared[OWNER]
         qualification, verify = funding_carry_recovery_verifier(
             root / 'strategy-releases' / expected['active'], replacement, candidate['binding'])
+        registered = view._runtime_binding(expected['active'])
+        view._require_runtime_binding(expected['active'], previous['binding'], registered)
+        registered_binding = decode(json.loads(registered['binding']))
         verify_runtime = turnover_recovery_verifier(previous, candidate,
-            view.manifest(expected['active']), old_closure, new_closure, binding)
-        verify_runtime(previous['binding'], binding)
+            view.manifest(expected['active']), old_closure, new_closure, binding,
+            registered_binding=registered_binding)
+        verify_runtime(registered_binding, binding)
         verify(view.manifest(expected['active']), manifest, view.binding(), binding, qualification)
         evidence = dict(qualification=qualification, event_id=event['event_id'],
             input_identity=content_identity(event), checkpoint_identity=content_identity(expected['checkpoint']),

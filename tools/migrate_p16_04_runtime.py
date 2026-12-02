@@ -148,10 +148,12 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage=
 
 
 def turnover_recovery_verifier(previous, replacement, manifest, old_closure, new_closure,
-                               replacement_binding):
+                               replacement_binding, *, registered_binding=None):
     """Bind combined recovery to an exact executor transition and package binding."""
     qualify(previous, replacement, manifest, old_closure, new_closure, stage='turnover')
-    baseline = deepcopy(previous['binding'])
+    baseline = deepcopy(previous['binding'] if registered_binding is None else registered_binding)
+    if dict(baseline, runtime_sha256=previous['binding']['runtime_sha256']) != previous['binding']:
+        raise ValueError('registered package binding differs from qualified previous runtime')
     candidate = deepcopy(replacement_binding)
     if replacement['binding']['runtime_sha256'] != candidate['runtime_sha256']:
         raise ValueError('replacement package must use the qualified runtime')

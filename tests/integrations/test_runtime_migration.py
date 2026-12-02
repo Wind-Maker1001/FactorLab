@@ -101,6 +101,15 @@ def test_combined_turnover_recovery_binds_exact_qualified_transition(mutation):
     verify = turnover_recovery_verifier(previous, replacement, manifest, closure, closure, candidate)
     baseline = deepcopy(previous['binding'])
     verify(baseline, candidate)
+    registered = dict(baseline, runtime_sha256='initial-registered-runtime')
+    admitted_verify = turnover_recovery_verifier(previous, replacement, manifest, closure, closure,
+        candidate, registered_binding=registered)
+    admitted_verify(registered, candidate)
+    with pytest.raises(ValueError, match='binding changed'):
+        admitted_verify(baseline, candidate)
+    with pytest.raises(ValueError, match='registered package binding'):
+        turnover_recovery_verifier(previous, replacement, manifest, closure, closure,
+            candidate, registered_binding=dict(registered, package_id='other'))
     if mutation == 'baseline':
         baseline['runtime_sha256'] = 'other-original'
     else:
