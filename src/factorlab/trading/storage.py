@@ -226,6 +226,8 @@ class PaperStore:
         self._encoded_orders_json = {}
         self._encoded_confirmations_json = {}
         self._encoded_funding_json = {}
+        self._record_cache = {}
+        self._records_loaded = False
         self.db = sqlite3.connect(path, isolation_level=None)
         if research_wal:
             self.db.execute("PRAGMA journal_mode=WAL")
@@ -233,12 +235,82 @@ class PaperStore:
         self.db.execute("CREATE TABLE IF NOT EXISTS snapshot (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL, payload TEXT NOT NULL)")
         self.db.execute("CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, payload TEXT NOT NULL)")
         capacity_key = 'paper-store:continuous-capacity'
-        if continuous_capacity:
-            self.record_metadata(capacity_key, True)
-        elif self.event_payload(capacity_key) is not None:
+        if not continuous_capacity and self.event_payload(capacity_key) is not None:
             self.continuous_capacity = True
             self.max_orders = None
             self.max_events = None
+        self._incremental = self.continuous_capacity
+        if self._incremental:
+            self._initialize_incremental_snapshot()
+
+    def _initialize_incremental_snapshot(self):
+        with self.transaction():
+            self.record_metadata('paper-store:continuous-capacity', True)
+            kind = self.db.execute("SELECT type FROM sqlite_master WHERE name='snapshot'").fetchone()[0]
+            if kind == 'view':
+                return
+            self._incremental = False
+            previous = self.load()
+            self._incremental = True
+            self.db.execute("ALTER TABLE snapshot RENAME TO snapshot_legacy")
+            self.db.execute("CREATE TABLE snapshot_core (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL, payload TEXT NOT NULL, revision INTEGER NOT NULL)")
+            self.db.execute("CREATE TABLE snapshot_records (kind TEXT NOT NULL, identity TEXT NOT NULL, ordinal INTEGER NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(kind,identity))")
+            self.db.execute("CREATE INDEX snapshot_record_order ON snapshot_records(kind,ordinal)")
+            self.db.execute("""CREATE VIEW snapshot AS SELECT id,version,
+                json_set(payload,
+                    '$.fields.orders.map', json((SELECT '[' || COALESCE(group_concat(payload,','),'') || ']' FROM (SELECT payload FROM snapshot_records WHERE kind='orders' ORDER BY ordinal))),
+                    '$.fields.confirmations.map', json((SELECT '[' || COALESCE(group_concat(payload,','),'') || ']' FROM (SELECT payload FROM snapshot_records WHERE kind='confirmations' ORDER BY ordinal)))) AS payload
+                FROM snapshot_core""")
+            self.db.execute("""CREATE TRIGGER snapshot_update INSTEAD OF UPDATE ON snapshot BEGIN
+                DELETE FROM snapshot_records;
+                INSERT INTO snapshot_records SELECT 'orders', json_extract(value,'$[0]'), CAST(key AS INTEGER), value FROM json_each(NEW.payload,'$.fields.orders.map');
+                INSERT INTO snapshot_records SELECT 'confirmations', json_extract(value,'$[0]'), CAST(key AS INTEGER), value FROM json_each(NEW.payload,'$.fields.confirmations.map');
+                UPDATE snapshot_core SET version=NEW.version,
+                    payload=json_set(NEW.payload,'$.fields.orders.map',json('[]'),'$.fields.confirmations.map',json('[]')),
+                    revision=revision+1 WHERE id=OLD.id;
+                END""")
+            if previous is not None:
+                self._save_incremental(previous)
+            self.db.execute("DROP TABLE snapshot_legacy")
+            self._cached_payload = self._cached_state = None
+
+    def _save_incremental(self, state):
+        row = self.db.execute("SELECT payload,revision FROM snapshot_core WHERE id=1").fetchone()
+        if row != self._cached_payload:
+            self._records_loaded = False
+        if not self._records_loaded:
+            self._record_cache.clear()
+            for kind, key, ordinal, payload in self.db.execute(
+                    "SELECT kind,identity,ordinal,payload FROM snapshot_records"):
+                self._record_cache.setdefault(kind, {})[key] = (None, ordinal, payload)
+            self._records_loaded = True
+        enc = _ENCODER.encode
+        changes = []
+        for kind, values in (('orders', state.orders), ('confirmations', state.confirmations)):
+            cache = self._record_cache.setdefault(kind, {})
+            removed = cache.keys() - values.keys()
+            self.db.executemany("DELETE FROM snapshot_records WHERE kind=? AND identity=?",
+                ((kind, key) for key in removed))
+            for key in removed:
+                del cache[key]
+            for ordinal, (key, value) in enumerate(values.items()):
+                prior = cache.get(key)
+                immutable = type(value) in (OrderRecord, contracts.OrderEvent)
+                if prior is not None and prior[0] is value and prior[1] == ordinal and immutable:
+                    continue
+                payload = enc([key, encode(value)])
+                if prior is None or prior[1:] != (ordinal, payload):
+                    changes.append((kind, key, ordinal, payload))
+                cache[key] = (value, ordinal, payload)
+        self.db.executemany("INSERT INTO snapshot_records VALUES(?,?,?,?) ON CONFLICT(kind,identity) DO UPDATE SET ordinal=excluded.ordinal,payload=excluded.payload", changes)
+        core = PaperState(**{f.name: getattr(state, f.name) for f in fields(PaperState)})
+        core.orders, core.confirmations = {}, {}
+        payload = self._dumps_paper_state(core)
+        self.db.execute("INSERT INTO snapshot_core VALUES(1,?,?,1) ON CONFLICT(id) DO UPDATE SET version=excluded.version,payload=excluded.payload,revision=revision+1",
+            (contracts.CONTRACT_VERSION, payload))
+        revision = self.db.execute("SELECT revision FROM snapshot_core WHERE id=1").fetchone()[0]
+        self._cached_payload = (payload, revision)
+        self._cached_state = _clone_paper_state(state)
 
     @contextmanager
     def transaction(self):
@@ -257,6 +329,8 @@ class PaperStore:
             self.db.execute("ROLLBACK")
             self._cached_payload = None
             self._cached_state = None
+            self._record_cache.clear()
+            self._records_loaded = False
             raise
         finally:
             self.transaction_count += 1
@@ -337,6 +411,35 @@ class PaperStore:
         )
 
     def load(self):
+        if self._incremental and not self.db.in_transaction:
+            self.db.execute("BEGIN")
+            try:
+                loaded = self.load()
+                self.db.execute("COMMIT")
+                return loaded
+            except BaseException:
+                self.db.execute("ROLLBACK")
+                raise
+        if self._incremental:
+            row = self.db.execute("SELECT version,payload,revision FROM snapshot_core WHERE id=1").fetchone()
+            if row is None:
+                return None
+            if row[0] != contracts.CONTRACT_VERSION:
+                raise ValueError("unsupported persisted contract version")
+            token = row[1:]
+            if self._cached_state is not None and token == self._cached_payload:
+                return _clone_paper_state(self._cached_state)
+            loaded = decode(json.loads(row[1]))
+            self._record_cache.clear()
+            for kind, key, ordinal, payload in self.db.execute(
+                    "SELECT kind,identity,ordinal,payload FROM snapshot_records ORDER BY kind,ordinal"):
+                _, value = decode(json.loads(payload))
+                getattr(loaded, kind)[key] = value
+                self._record_cache.setdefault(kind, {})[key] = (value, ordinal, payload)
+            self._records_loaded = True
+            self._cached_payload = token
+            self._cached_state = _clone_paper_state(loaded)
+            return loaded
         row = self.db.execute("SELECT version,payload FROM snapshot WHERE id=1").fetchone()
         if row is None:
             return None
@@ -352,8 +455,18 @@ class PaperStore:
         return loaded
 
     def save(self, state):
+        if not self.db.in_transaction:
+            with self.transaction():
+                return self.save(state)
+        if not self._incremental and self.event_payload('paper-store:continuous-capacity') is not None:
+            self.continuous_capacity = self._incremental = True
+            self.max_orders = self.max_events = None
+            self._cached_payload = self._cached_state = None
         if self.max_orders is not None and len(state.orders) > self.max_orders:
             raise ValueError("paper order storage budget exhausted")
+        if self._incremental and type(state) is PaperState:
+            self._save_incremental(state)
+            return
         payload = self._dumps_paper_state(state)
         if not self.continuous_capacity and len(payload.encode("utf-8")) > 32 * 1024 * 1024:
             raise ValueError("paper snapshot storage budget exhausted")
