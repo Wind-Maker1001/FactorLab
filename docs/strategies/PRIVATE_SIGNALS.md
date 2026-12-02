@@ -131,6 +131,28 @@ Use `--dependencies /private/dependencies.json` to declare an array of exact
 not belong in the signal environment. Dependency installation remains separate
 from immutable package installation.
 
+## Offline resource qualification
+
+Prepare real V2 event files using the existing storage JSON codec and an external
+plan containing `version`, `package` and `event` for each release. Paths are relative
+to that plan. Keep the plan, events, archives and results outside the checkout.
+`tools/measure_signal_resources.py --plan PLAN --output REPORT --workspace WORK --rounds 20`
+runs installed releases serially, persists/reopens checkpoints with SQLite and
+records worker receipts and post-reap process/cgroup memory. Its checkpoint replay
+assumes a single sleeve's same-week nondecision semantics; it is not a portfolio
+transition validator. The measurement host does not read Parquet or import the
+research numerical stack.
+
+On Linux with root or delegated cgroup v2 access, run the measurement command under
+`tools/run_resources_cgroup.py --output CGROUP_REPORT -- PYTHON VALIDATOR ARGS`.
+The fresh child group enforces 1 GiB memory, zero swap, a two-CPU quota and affinity;
+it includes the measurement host and all inherited workers. The wrapper records
+kernel peak/current memory and OOM counters after exit. Use an independent offline
+environment, not a running executor's service group. Worker stage receipts expose
+process high-water marks, not independent interval RSS peaks; Linux units are
+identified in `resources.max_rss_unit`. Windows stage snapshots separately name
+working-set and committed-memory counters. Failure frames omit local variables.
+
 ## Production data providers
 
 For Alpaca read-only references, declare `reference_source=ALPACA:<history feed>`
