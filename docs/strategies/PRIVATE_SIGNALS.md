@@ -232,6 +232,43 @@ discovery does not install private import hooks. Legacy absolute private imports
 are resolved inside that worker, not in the host process. Credentials are not
 passed to the strategy.
 
+## Independent shadow portfolios
+
+`build_signal_package(runtime="portfolio", ...)` selects the public
+`PortfolioSignalStrategy` runtime while retaining the same private source allowlist,
+V2 package, event and execution contracts. The default runtime remains `single`.
+The private entry is a `SleeveSignal` constructor. Each sleeve's `calculate` call
+receives its own adjusted-share holdings, NAV, peak, margin state and checkpoint.
+Only the composite's final signed target is converted to real-account orders.
+
+The configuration's `portfolio` mapping contains:
+
+- `variant`, `method`, and ordered `symbols` matching `trade_symbols`;
+- ordered `sleeves`, each containing `version`, `signal_parameters` and
+  `order_conversion` accepted by the single-strategy contract;
+- optional `account_policy` (`ShadowPolicy` fields) and `target_limits`
+  (`combine_targets` keyword parameters).
+
+`portfolio_configurations` produces independent expanded/native-pool and
+equal/dynamic configurations from these sleeve declarations. Pool selection is a
+constructor parameter, not an output filter. Portfolio budget changes weight
+signals; they do not transfer cash between independently compounding shadows.
+
+The composite checkpoint owns all shadow accounts and strategy states, latest
+valid targets, pending simulated instructions, completed-return history and budget
+watermarks. It commits atomically with the V2 decision receipt. Newly completed
+sessions settle before the next decision; execution-day returns never enter that
+decision's budget. A restart resumes from the saved accounting date, and an
+outstanding real receipt is dispatched without recomputing shadow activity.
+If downtime crosses an unplanned rebalance, private sessions advance in order and
+the latest valid composite target is converted once at the current executable
+session. Historical broker orders are not submitted.
+
+The research account policy is separate from official broker admission. Its
+opening gross/effective limits and close maintenance rule must not replace the
+broker's buying power, quantity rules or margin checks. Shadow fills never submit
+broker orders and are not rewritten using actual net inventory or actual fills.
+
 ## Frozen models and validation
 
 Train models only offline. Where compatible, reuse the existing causal monthly
