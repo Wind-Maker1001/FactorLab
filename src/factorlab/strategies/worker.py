@@ -23,26 +23,45 @@ _ENTRY_USAGE = resource.getrusage(resource.RUSAGE_SELF) if resource is not None 
 class _ResourceReceipt:
     def __init__(self):
         self.stages = []
+        self.failure = None
+
+    def record_failure(self, error):
+        frames = []
+        trace = error.__traceback__
+        while trace is not None:
+            code = trace.tb_frame.f_code
+            frames.append(dict(file=code.co_filename, line=trace.tb_lineno, function=code.co_name))
+            trace = trace.tb_next
+        self.failure = dict(type=type(error).__name__, message=str(error), frames=frames)
 
     @contextlib.contextmanager
     def stage(self, name):
         start_ns = time.monotonic_ns()
         start_utc = datetime.now(timezone.utc).isoformat()
+        start_usage = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
         try:
             yield
         finally:
             end_ns = time.monotonic_ns()
+            end_usage = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
             self.stages.append(dict(
                 name=name, start_utc=start_utc,
                 end_utc=datetime.now(timezone.utc).isoformat(),
                 start_monotonic_ns=start_ns, end_monotonic_ns=end_ns,
                 duration_ns=end_ns - start_ns,
+                process_high_water_rss_before=start_usage.ru_maxrss if start_usage is not None else None,
+                process_high_water_rss_after=end_usage.ru_maxrss if end_usage is not None else None,
+                cpu_user_seconds=(end_usage.ru_utime - start_usage.ru_utime)
+                if end_usage is not None else None,
+                cpu_system_seconds=(end_usage.ru_stime - start_usage.ru_stime)
+                if end_usage is not None else None,
             ))
 
     def payload(self):
         usage = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
         return dict(
             schema_version=1,
+            failure=self.failure,
             entry=dict(label='python_worker_after_stdlib_imports', timestamp_utc=_ENTRY_UTC,
                        monotonic_ns=_ENTRY_MONOTONIC_NS,
                        cpu_user_seconds=_ENTRY_USAGE.ru_utime if _ENTRY_USAGE is not None else None,
@@ -275,6 +294,7 @@ def main():
         with receipt.stage('prepare_runtime_dependencies'):
             _prepare_runtime(source_root, package, manifest)
     except Exception as error:
+        receipt.record_failure(error)
         _write_response(dict(error=type(error).__name__ + ': ' + str(error)), dumps, receipt)
         return
     try:
@@ -289,6 +309,7 @@ def main():
                 LinearModel=LinearModel,
             )
     except Exception as error:
+        receipt.record_failure(error)
         response = dict(error=type(error).__name__ + ': ' + str(error))
     _write_response(response, dumps, receipt)
 
