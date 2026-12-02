@@ -235,7 +235,8 @@ def test_minimal_profiles_install_after_identity_without_restoring_bulk_cache(jo
     assert not any(step.get('uses', '').startswith('actions/cache') for step in steps)
     if job_name == 'package':
         assert any('build --no-isolation' in command for command in commands)
-        assert any('packaging_ci.py' in command and '--uv uv' in command for command in commands)
+        assert any('packaging_ci.py' in command and '--uv (Get-Command uv).Source' in command
+                   for command in commands)
 
 
 def test_optional_jobs_and_specialties_are_part_of_single_publisher(monkeypatch):

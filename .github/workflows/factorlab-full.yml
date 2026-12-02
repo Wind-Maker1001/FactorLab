@@ -81,7 +81,7 @@ jobs:
       - name: Reject malformed and private distributions
         run: python tools/migration/check_distribution_rejections.py local-ci/distributions local-ci/archive-attacks
       - name: Validate wheel and sdist installs, imports, CLI and offline demo
-        run: python tools/migration/packaging_ci.py local-ci/distributions local-ci/packaging --uv uv
+        run: python tools/migration/packaging_ci.py local-ci/distributions local-ci/packaging --uv (Get-Command uv).Source
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

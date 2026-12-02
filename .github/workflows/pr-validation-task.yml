@@ -425,7 +425,7 @@ jobs:
     - run: python tools/ci/environment.py --profile package --installer uv --install
     - run: python -m build --no-isolation --outdir local-ci/distributions
     - run: python tools/migration/check_distribution_rejections.py local-ci/distributions local-ci/archive-attacks
-    - run: python tools/migration/packaging_ci.py local-ci/distributions local-ci/packaging --uv uv
+    - run: python tools/migration/packaging_ci.py local-ci/distributions local-ci/packaging --uv (Get-Command uv).Source
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
       if: ${{ !cancelled() }}
       with:
