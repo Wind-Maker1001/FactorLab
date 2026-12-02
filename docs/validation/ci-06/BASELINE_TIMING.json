@@ -1,0 +1,531 @@
+{
+  "schema": "FACTORLAB_WORKFLOW_METRICS_V1",
+  "samples": [
+    {
+      "arm": "baseline",
+      "candidate": "1545cf26b8ce64befc4e4a7c427c7beb64ee3d2c",
+      "runs": [
+        {
+          "id": 46693605288,
+          "name": "FactorLab PR validation",
+          "created": 1796143102.0,
+          "started": 1796143102.0,
+          "ended": 1796145913.0,
+          "conclusion": "success",
+          "queue_seconds": 0.0,
+          "wallclock_seconds": 2811.0
+        }
+      ],
+      "jobs": [
+        {
+          "run_id": 46693605288,
+          "id": 142807406334,
+          "name": "Trusted risk selection",
+          "conclusion": "success",
+          "runner_seconds": 64.0,
+          "queue_seconds": 2.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202516,
+          "name": "Extended lock windows-latest",
+          "conclusion": "success",
+          "runner_seconds": 155.0,
+          "queue_seconds": 284.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202545,
+          "name": "CI control review",
+          "conclusion": "success",
+          "runner_seconds": 4.0,
+          "queue_seconds": 999.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202566,
+          "name": "Extended lock ubuntu-latest",
+          "conclusion": "success",
+          "runner_seconds": 96.0,
+          "queue_seconds": 83.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202613,
+          "name": "Fast Python 3.13",
+          "conclusion": "success",
+          "runner_seconds": 405.0,
+          "queue_seconds": 343.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202636,
+          "name": "Targeted Python 3.13",
+          "conclusion": "success",
+          "runner_seconds": 177.0,
+          "queue_seconds": 340.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202736,
+          "name": "Extended package Python 3.14",
+          "conclusion": "success",
+          "runner_seconds": 520.0,
+          "queue_seconds": 441.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202971,
+          "name": "Extended software Python 3.13 shard 1",
+          "conclusion": "success",
+          "runner_seconds": 2141.0,
+          "queue_seconds": 520.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202974,
+          "name": "Extended software Python 3.13 shard 0",
+          "conclusion": "success",
+          "runner_seconds": 1909.0,
+          "queue_seconds": 437.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203001,
+          "name": "Extended software Python 3.14 shard 2",
+          "conclusion": "success",
+          "runner_seconds": 1410.0,
+          "queue_seconds": 516.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203142,
+          "name": "Extended software Python 3.14 shard 0",
+          "conclusion": "success",
+          "runner_seconds": 1732.0,
+          "queue_seconds": 519.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203262,
+          "name": "Extended software Python 3.13 shard 2",
+          "conclusion": "success",
+          "runner_seconds": 1105.0,
+          "queue_seconds": 584.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203270,
+          "name": "Extended software Python 3.14 shard 1",
+          "conclusion": "success",
+          "runner_seconds": 1506.0,
+          "queue_seconds": 673.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142840091895,
+          "name": "Verify PR actual sharded coverage",
+          "conclusion": "success",
+          "runner_seconds": 70.0,
+          "queue_seconds": 2.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142840928512,
+          "name": "FactorLab merge gate",
+          "conclusion": "success",
+          "runner_seconds": 5.0,
+          "queue_seconds": 5.0
+        }
+      ],
+      "wallclock_seconds": 2811.0,
+      "queue_seconds": {
+        "sample_count": 15,
+        "missing_count": 0,
+        "p50": 437.0,
+        "p95": 999.0
+      },
+      "dispatch_delay_seconds": {
+        "sample_count": 1,
+        "missing_count": 0,
+        "p50": 0.0,
+        "p95": 0.0
+      },
+      "runner_seconds": 11299.0,
+      "runner_seconds_complete": true,
+      "missing_data": [],
+      "observed_concurrency": {
+        "peak": 8,
+        "seconds_by_active_jobs": {
+          "1": 606.0,
+          "0": 195.0,
+          "2": 98.0,
+          "3": 168.0,
+          "4": 332.0,
+          "5": 239.0,
+          "6": 788.0,
+          "7": 306.0,
+          "8": 75.0
+        },
+        "missing_job_intervals": 0,
+        "complete": true
+      },
+      "first_effective_failure": null,
+      "failure_timing_complete": true,
+      "failure_observations": [],
+      "step_categories": {
+        "cache": [
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202613,
+            "name": "Run actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830",
+            "seconds": 0.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202636,
+            "name": "Run actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830",
+            "seconds": 0.0,
+            "conclusion": "success"
+          }
+        ],
+        "install": [
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202516,
+            "name": "Run python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt",
+            "seconds": 93.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202566,
+            "name": "Run python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt",
+            "seconds": 42.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202613,
+            "name": "Install controlled test dependencies",
+            "seconds": 90.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202613,
+            "name": "Install package and check dependency compatibility",
+            "seconds": 9.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202636,
+            "name": "Install controlled test dependencies",
+            "seconds": 108.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202636,
+            "name": "Install package and check dependency compatibility",
+            "seconds": 12.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202736,
+            "name": "Run python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt -r requirements/cross-market.txt",
+            "seconds": 93.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202971,
+            "name": "Install dependencies and package",
+            "seconds": 130.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808202974,
+            "name": "Install dependencies and package",
+            "seconds": 136.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808203001,
+            "name": "Install dependencies and package",
+            "seconds": 109.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808203142,
+            "name": "Install dependencies and package",
+            "seconds": 150.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808203262,
+            "name": "Install dependencies and package",
+            "seconds": 96.0,
+            "conclusion": "success"
+          },
+          {
+            "run_id": 46693605288,
+            "job_id": 142808203270,
+            "name": "Install dependencies and package",
+            "seconds": 118.0,
+            "conclusion": "success"
+          }
+        ],
+        "dependency": []
+      },
+      "step_category_totals": {
+        "cache": {
+          "observed_seconds": 0.0,
+          "durations": {
+            "sample_count": 2,
+            "missing_count": 0,
+            "p50": 0.0,
+            "p95": 0.0
+          }
+        },
+        "install": {
+          "observed_seconds": 1186.0,
+          "durations": {
+            "sample_count": 13,
+            "missing_count": 0,
+            "p50": 96.0,
+            "p95": 150.0
+          }
+        },
+        "dependency": {
+          "observed_seconds": 0,
+          "durations": {
+            "sample_count": 0,
+            "missing_count": 0,
+            "p50": null,
+            "p95": null
+          }
+        }
+      },
+      "slowest_jobs": [
+        {
+          "run_id": 46693605288,
+          "id": 142808202971,
+          "name": "Extended software Python 3.13 shard 1",
+          "conclusion": "success",
+          "runner_seconds": 2141.0,
+          "queue_seconds": 520.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202974,
+          "name": "Extended software Python 3.13 shard 0",
+          "conclusion": "success",
+          "runner_seconds": 1909.0,
+          "queue_seconds": 437.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203142,
+          "name": "Extended software Python 3.14 shard 0",
+          "conclusion": "success",
+          "runner_seconds": 1732.0,
+          "queue_seconds": 519.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203270,
+          "name": "Extended software Python 3.14 shard 1",
+          "conclusion": "success",
+          "runner_seconds": 1506.0,
+          "queue_seconds": 673.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203001,
+          "name": "Extended software Python 3.14 shard 2",
+          "conclusion": "success",
+          "runner_seconds": 1410.0,
+          "queue_seconds": 516.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203262,
+          "name": "Extended software Python 3.13 shard 2",
+          "conclusion": "success",
+          "runner_seconds": 1105.0,
+          "queue_seconds": 584.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202736,
+          "name": "Extended package Python 3.14",
+          "conclusion": "success",
+          "runner_seconds": 520.0,
+          "queue_seconds": 441.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202613,
+          "name": "Fast Python 3.13",
+          "conclusion": "success",
+          "runner_seconds": 405.0,
+          "queue_seconds": 343.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202636,
+          "name": "Targeted Python 3.13",
+          "conclusion": "success",
+          "runner_seconds": 177.0,
+          "queue_seconds": 340.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202516,
+          "name": "Extended lock windows-latest",
+          "conclusion": "success",
+          "runner_seconds": 155.0,
+          "queue_seconds": 284.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202566,
+          "name": "Extended lock ubuntu-latest",
+          "conclusion": "success",
+          "runner_seconds": 96.0,
+          "queue_seconds": 83.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142840091895,
+          "name": "Verify PR actual sharded coverage",
+          "conclusion": "success",
+          "runner_seconds": 70.0,
+          "queue_seconds": 2.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142807406334,
+          "name": "Trusted risk selection",
+          "conclusion": "success",
+          "runner_seconds": 64.0,
+          "queue_seconds": 2.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142840928512,
+          "name": "FactorLab merge gate",
+          "conclusion": "success",
+          "runner_seconds": 5.0,
+          "queue_seconds": 5.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202545,
+          "name": "CI control review",
+          "conclusion": "success",
+          "runner_seconds": 4.0,
+          "queue_seconds": 999.0
+        }
+      ],
+      "slowest_shards": [
+        {
+          "run_id": 46693605288,
+          "id": 142808202971,
+          "name": "Extended software Python 3.13 shard 1",
+          "conclusion": "success",
+          "runner_seconds": 2141.0,
+          "queue_seconds": 520.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808202974,
+          "name": "Extended software Python 3.13 shard 0",
+          "conclusion": "success",
+          "runner_seconds": 1909.0,
+          "queue_seconds": 437.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203142,
+          "name": "Extended software Python 3.14 shard 0",
+          "conclusion": "success",
+          "runner_seconds": 1732.0,
+          "queue_seconds": 519.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203270,
+          "name": "Extended software Python 3.14 shard 1",
+          "conclusion": "success",
+          "runner_seconds": 1506.0,
+          "queue_seconds": 673.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203001,
+          "name": "Extended software Python 3.14 shard 2",
+          "conclusion": "success",
+          "runner_seconds": 1410.0,
+          "queue_seconds": 516.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142808203262,
+          "name": "Extended software Python 3.13 shard 2",
+          "conclusion": "success",
+          "runner_seconds": 1105.0,
+          "queue_seconds": 584.0
+        },
+        {
+          "run_id": 46693605288,
+          "id": 142840091895,
+          "name": "Verify PR actual sharded coverage",
+          "conclusion": "success",
+          "runner_seconds": 70.0,
+          "queue_seconds": 2.0
+        }
+      ],
+      "load_balance_max_to_mean": 1.5179783247239946
+    }
+  ],
+  "groups": [
+    {
+      "arm": "baseline",
+      "candidate": "1545cf26b8ce64befc4e4a7c427c7beb64ee3d2c",
+      "sample_count": 1,
+      "wallclock_seconds": {
+        "sample_count": 1,
+        "missing_count": 0,
+        "p50": 2811.0,
+        "p95": 2811.0
+      },
+      "runner_seconds": {
+        "sample_count": 1,
+        "missing_count": 0,
+        "p50": 11299.0,
+        "p95": 11299.0
+      },
+      "queue_seconds": {
+        "sample_count": 15,
+        "missing_count": 0,
+        "p50": 437.0,
+        "p95": 999.0
+      },
+      "dispatch_delay_seconds": {
+        "sample_count": 1,
+        "missing_count": 0,
+        "p50": 0.0,
+        "p95": 0.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,2030 @@
+{
+  "groups": [
+    {
+      "arm": "unified-pre-integration",
+      "candidate": "973393b952e10f1e113520a97aaf975539a0d9a9",
+      "dispatch_delay_seconds": {
+        "missing_count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "sample_count": 1
+      },
+      "queue_seconds": {
+        "missing_count": 0,
+        "p50": 2.0,
+        "p95": 463.0,
+        "sample_count": 31
+      },
+      "runner_seconds": {
+        "missing_count": 0,
+        "p50": 13866.0,
+        "p95": 13866.0,
+        "sample_count": 1
+      },
+      "sample_count": 1,
+      "wallclock_seconds": {
+        "missing_count": 0,
+        "p50": 1826.0,
+        "p95": 1826.0,
+        "sample_count": 1
+      }
+    }
+  ],
+  "samples": [
+    {
+      "arm": "unified-pre-integration",
+      "cancellation_after_first_failure_seconds": {
+        "missing_count": 0,
+        "p50": null,
+        "p95": null,
+        "sample_count": 0
+      },
+      "candidate": "973393b952e10f1e113520a97aaf975539a0d9a9",
+      "dispatch_delay_seconds": {
+        "missing_count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "sample_count": 1
+      },
+      "failure_observations": [],
+      "failure_timing_complete": true,
+      "first_effective_failure": null,
+      "job_counts": {
+        "non_skipped": 31,
+        "skipped": 132,
+        "total": 163
+      },
+      "jobs": [
+        {
+          "conclusion": "success",
+          "id": 142897377419,
+          "name": "Trusted risk selection",
+          "queue_seconds": 28.0,
+          "run_id": 46718572425,
+          "runner_seconds": 51.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898279443,
+          "name": "Required cloud-software / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898279680,
+          "name": "Required cloud-software / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898279817,
+          "name": "Required grid / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898279831,
+          "name": "Required cloud-software / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280045,
+          "name": "Required grid / Required cloud capabilities",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280089,
+          "name": "Required cloud-recovery / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280135,
+          "name": "Required cloud-software / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280154,
+          "name": "Required cloud-recovery / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280266,
+          "name": "Required cloud-recovery / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280306,
+          "name": "Required grid / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280336,
+          "name": "Required grid / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280343,
+          "name": "Required cloud-software / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280415,
+          "name": "Required cloud-recovery / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280457,
+          "name": "Required grid / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898280463,
+          "name": "Required fast / Fast Python 3.13",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 496.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280472,
+          "name": "Required grid / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280532,
+          "name": "Required fast / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280615,
+          "name": "Required cloud-software / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280640,
+          "name": "Required fast / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280649,
+          "name": "Required grid / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280694,
+          "name": "Required cloud-systemd / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280736,
+          "name": "Required cloud-software / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280768,
+          "name": "Required cloud-software / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280820,
+          "name": "Required cloud-systemd / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280826,
+          "name": "Required cloud-systemd / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280864,
+          "name": "Required fast / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280922,
+          "name": "Required cloud-recovery / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280947,
+          "name": "Required fast / Required cloud capabilities",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280952,
+          "name": "Required fast / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280956,
+          "name": "Required targeted / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898280986,
+          "name": "Required fast / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281073,
+          "name": "Required cloud-recovery / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281181,
+          "name": "Required grid / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281194,
+          "name": "Required package / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281228,
+          "name": "Required targeted / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281333,
+          "name": "Required targeted / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281336,
+          "name": "Required package / Required cloud capabilities",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281360,
+          "name": "Required targeted / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281417,
+          "name": "Required targeted / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281450,
+          "name": "Required targeted / Required cloud capabilities",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281531,
+          "name": "Required package / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281542,
+          "name": "Required cloud-systemd / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281549,
+          "name": "Required cloud-systemd / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281598,
+          "name": "Required fast / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281620,
+          "name": "Required targeted / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281689,
+          "name": "Required cloud-systemd / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281772,
+          "name": "Required locking / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281777,
+          "name": "Required cloud-systemd / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898281806,
+          "name": "Required targeted / Targeted Python 3.13 windows-latest x64",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 260.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281823,
+          "name": "Required cloud-recovery / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281870,
+          "name": "Required targeted / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281957,
+          "name": "Required locking / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281965,
+          "name": "Required cloud-systemd / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898281977,
+          "name": "Required cloud-recovery / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898282040,
+          "name": "Required targeted / Targeted Python 3.13 ubuntu-latest x64",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 99.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282119,
+          "name": "Required fast / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282193,
+          "name": "Required locking / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282238,
+          "name": "Required locking / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898282329,
+          "name": "Required package / Extended package Python 3.14",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 407.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282422,
+          "name": "Required package / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282467,
+          "name": "Required package / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282523,
+          "name": "Required package / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282538,
+          "name": "Required locking / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898282743,
+          "name": "Required locking / Extended lock windows-latest",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 143.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282751,
+          "name": "Required recovery / Required cloud capabilities",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898282768,
+          "name": "Required locking / Extended lock ubuntu-latest",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 99.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282805,
+          "name": "Required recovery / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282903,
+          "name": "Required package / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282905,
+          "name": "Required recovery / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282937,
+          "name": "Required locking / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898282964,
+          "name": "Required recovery / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283028,
+          "name": "Required locking / Required cloud capabilities",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283094,
+          "name": "Required recovery / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283222,
+          "name": "Required current / Extended software Python 3.14 shard 1",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1501.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283249,
+          "name": "Required current / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283250,
+          "name": "Required current / Extended software Python 3.14 shard 2",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1367.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283255,
+          "name": "Required current / Extended software Python 3.13 shard 0",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 971.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283313,
+          "name": "Required current / Extended software Python 3.13 shard 1",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1655.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283324,
+          "name": "Required current / Extended software Python 3.13 shard 2",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1727.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283358,
+          "name": "Required current / Extended software Python 3.14 shard 0",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 794.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283437,
+          "name": "Required current / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283482,
+          "name": "Required locking / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283523,
+          "name": "Required recovery / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283528,
+          "name": "Required current / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283545,
+          "name": "Required package / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283576,
+          "name": "Required cloud-lightweight / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283809,
+          "name": "Required current / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283823,
+          "name": "Required current / Required cloud capabilities",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283849,
+          "name": "Required current / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283909,
+          "name": "Required cloud-lightweight / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898283995,
+          "name": "Required recovery / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898284325,
+          "name": "Required current / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898284351,
+          "name": "Required recovery / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898284369,
+          "name": "Required current / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898284499,
+          "name": "Required cloud-lightweight / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898284577,
+          "name": "Required cloud-lightweight / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284592,
+          "name": "Required grid / Required grid economic parity / parity (ubuntu-latest)",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 274.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284702,
+          "name": "Required cloud-recovery / Required cloud capabilities / Minimal dual runtime reliability (ubuntu-24.04)",
+          "queue_seconds": 107.0,
+          "run_id": 46718572425,
+          "runner_seconds": 291.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284728,
+          "name": "Required cloud-recovery / Required cloud capabilities / Minimal dual runtime reliability (ubuntu-24.04-arm)",
+          "queue_seconds": 106.0,
+          "run_id": 46718572425,
+          "runner_seconds": 357.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284854,
+          "name": "Required grid / Required grid economic parity / parity (windows-latest)",
+          "queue_seconds": 103.0,
+          "run_id": 46718572425,
+          "runner_seconds": 529.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898284902,
+          "name": "Required cloud-lightweight / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284907,
+          "name": "Required cloud-systemd / Required cloud capabilities / systemd (ubuntu-latest, 3.14)",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 283.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898284983,
+          "name": "Required cloud-lightweight / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285024,
+          "name": "Required cloud-systemd / Required cloud capabilities / systemd (ubuntu-latest, 3.13)",
+          "queue_seconds": 8.0,
+          "run_id": 46718572425,
+          "runner_seconds": 276.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898285054,
+          "name": "Required cloud-resources / Extended lock ${{ matrix.os }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898285214,
+          "name": "Required cloud-lightweight / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285247,
+          "name": "Required cloud-software / Required cloud capabilities / offline (ubuntu-latest, 3.14)",
+          "queue_seconds": 207.0,
+          "run_id": 46718572425,
+          "runner_seconds": 488.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285259,
+          "name": "Required cloud-software / Required cloud capabilities / offline (ubuntu-latest, 3.13)",
+          "queue_seconds": 264.0,
+          "run_id": 46718572425,
+          "runner_seconds": 372.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285276,
+          "name": "Required cloud-software / Required cloud capabilities / offline (windows-latest, 3.13)",
+          "queue_seconds": 453.0,
+          "run_id": 46718572425,
+          "runner_seconds": 499.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898285277,
+          "name": "Required cloud-resources / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285339,
+          "name": "Required cloud-software / Required cloud capabilities / offline (windows-latest, 3.14)",
+          "queue_seconds": 462.0,
+          "run_id": 46718572425,
+          "runner_seconds": 678.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898285364,
+          "name": "Required cloud-resources / Required cross-architecture recovery",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285646,
+          "name": "Required recovery / Required cross-architecture recovery / x64",
+          "queue_seconds": 147.0,
+          "run_id": 46718572425,
+          "runner_seconds": 59.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898285756,
+          "name": "Required cloud-resources / CI control review",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898285809,
+          "name": "Required cloud-resources / Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898285827,
+          "name": "Required cloud-lightweight / Fast Python 3.13",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898285980,
+          "name": "Required cloud-recovery / Required cloud capabilities / offline",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898286238,
+          "name": "Required cloud-resources / Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898286371,
+          "name": "Required cloud-recovery / Required cloud capabilities / Native runtime resource capacity (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898286393,
+          "name": "Required cloud-resources / Extended package Python 3.14",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898286443,
+          "name": "Required cloud-systemd / Required cloud capabilities / Native runtime resource capacity (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898286720,
+          "name": "Required cloud-lightweight / Required cloud capabilities / Lightweight Binance mailbox (ubuntu-24.04-arm)",
+          "queue_seconds": 463.0,
+          "run_id": 46718572425,
+          "runner_seconds": 42.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898286726,
+          "name": "Required cloud-recovery / Required cloud capabilities / Lightweight Binance mailbox (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898286750,
+          "name": "Required cloud-systemd / Required cloud capabilities / offline",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898286813,
+          "name": "Required cloud-lightweight / Required cloud capabilities / Lightweight Binance mailbox (ubuntu-24.04)",
+          "queue_seconds": 464.0,
+          "run_id": 46718572425,
+          "runner_seconds": 41.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898286889,
+          "name": "Required cloud-resources / Required grid economic parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142898286891,
+          "name": "Required cloud-resources / Required cloud capabilities / Native runtime resource capacity (ubuntu-24.04-arm)",
+          "queue_seconds": 457.0,
+          "run_id": 46718572425,
+          "runner_seconds": 25.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898286949,
+          "name": "Required cloud-resources / Required cloud capabilities / Native runtime resource capacity (ubuntu-24.04)",
+          "queue_seconds": 287.0,
+          "run_id": 46718572425,
+          "runner_seconds": 37.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898287176,
+          "name": "Required cloud-recovery / Required cloud capabilities / systemd",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898287448,
+          "name": "Required cloud-systemd / Required cloud capabilities / Lightweight Binance mailbox (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898287833,
+          "name": "Required cloud-systemd / Required cloud capabilities / Minimal dual runtime reliability (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898288094,
+          "name": "Required cloud-software / Required cloud capabilities / systemd",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898288458,
+          "name": "Required cloud-software / Required cloud capabilities / Minimal dual runtime reliability (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898288519,
+          "name": "Required cloud-software / Required cloud capabilities / Native runtime resource capacity (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898288526,
+          "name": "Required cloud-lightweight / Required cloud capabilities / Minimal dual runtime reliability (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898288746,
+          "name": "Required cloud-software / Required cloud capabilities / Lightweight Binance mailbox (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898289068,
+          "name": "Required cloud-lightweight / Required cloud capabilities / Native runtime resource capacity (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898289203,
+          "name": "Required cloud-lightweight / Required cloud capabilities / systemd",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898289848,
+          "name": "Required cloud-lightweight / Required cloud capabilities / offline",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898290236,
+          "name": "Required cloud-resources / Required cloud capabilities / Lightweight Binance mailbox (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898290327,
+          "name": "Required cloud-resources / Required cloud capabilities / offline",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898290459,
+          "name": "Required cloud-recovery / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898290508,
+          "name": "Required cloud-resources / Required cloud capabilities / systemd",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898290706,
+          "name": "Required cloud-resources / Required cloud capabilities / Minimal dual runtime reliability (${{ matrix.runner }})",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898290902,
+          "name": "Required fast / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898290931,
+          "name": "Required package / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898290934,
+          "name": "Required grid / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898291533,
+          "name": "Required targeted / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898291684,
+          "name": "Required cloud-recovery / Required cloud capabilities / Lightweight Binance mailbox parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898291837,
+          "name": "Required cloud-resources / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898291893,
+          "name": "Required cloud-software / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898292055,
+          "name": "Required cloud-lightweight / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898292233,
+          "name": "Required recovery / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898292695,
+          "name": "Required locking / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898292795,
+          "name": "Required cloud-systemd / Verify PR actual sharded coverage",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898292886,
+          "name": "Required cloud-systemd / Required cloud capabilities / Lightweight Binance mailbox parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898294192,
+          "name": "Required cloud-software / Required cloud capabilities / Lightweight Binance mailbox parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142898295272,
+          "name": "Required cloud-resources / Required cloud capabilities / Lightweight Binance mailbox parity",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        },
+        {
+          "conclusion": "success",
+          "id": 142900675508,
+          "name": "Required recovery / Required cross-architecture recovery / arm64",
+          "queue_seconds": 261.0,
+          "run_id": 46718572425,
+          "runner_seconds": 21.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142904093104,
+          "name": "Required cloud-lightweight / Required cloud capabilities / Lightweight Binance mailbox parity",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 11.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142918145232,
+          "name": "Required current / Verify PR actual sharded coverage",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 13.0
+        },
+        {
+          "conclusion": "skipped",
+          "id": 142918313325,
+          "name": "FactorLab merge gate",
+          "queue_seconds": null,
+          "run_id": 46718572425,
+          "runner_seconds": null
+        }
+      ],
+      "load_balance_max_to_mean": 1.2928259513412352,
+      "missing_data": [],
+      "observed_concurrency": {
+        "complete": true,
+        "missing_job_intervals": 0,
+        "peak": 16,
+        "seconds_by_active_jobs": {
+          "0": 4.0,
+          "1": 136.0,
+          "10": 4.0,
+          "11": 160.0,
+          "12": 26.0,
+          "13": 91.0,
+          "14": 58.0,
+          "15": 117.0,
+          "16": 178.0,
+          "2": 153.0,
+          "3": 134.0,
+          "4": 230.0,
+          "5": 167.0,
+          "6": 21.0,
+          "7": 156.0,
+          "8": 101.0,
+          "9": 59.0
+        }
+      },
+      "observed_runner_seconds_after_first_failure": null,
+      "queue_seconds": {
+        "missing_count": 0,
+        "p50": 2.0,
+        "p95": 463.0,
+        "sample_count": 31
+      },
+      "runner_seconds": 13866.0,
+      "runner_seconds_complete": true,
+      "runs": [
+        {
+          "conclusion": "success",
+          "created": 1796150764.0,
+          "ended": 1796152590.0,
+          "id": 46718572425,
+          "name": "FactorLab PR validation",
+          "queue_seconds": 0.0,
+          "started": 1796150764.0,
+          "wallclock_seconds": 1826.0
+        }
+      ],
+      "slowest_jobs": [
+        {
+          "conclusion": "success",
+          "id": 142898283324,
+          "name": "Required current / Extended software Python 3.13 shard 2",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1727.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283313,
+          "name": "Required current / Extended software Python 3.13 shard 1",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1655.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283222,
+          "name": "Required current / Extended software Python 3.14 shard 1",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1501.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283250,
+          "name": "Required current / Extended software Python 3.14 shard 2",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1367.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283255,
+          "name": "Required current / Extended software Python 3.13 shard 0",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 971.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283358,
+          "name": "Required current / Extended software Python 3.14 shard 0",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 794.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285339,
+          "name": "Required cloud-software / Required cloud capabilities / offline (windows-latest, 3.14)",
+          "queue_seconds": 462.0,
+          "run_id": 46718572425,
+          "runner_seconds": 678.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284854,
+          "name": "Required grid / Required grid economic parity / parity (windows-latest)",
+          "queue_seconds": 103.0,
+          "run_id": 46718572425,
+          "runner_seconds": 529.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285276,
+          "name": "Required cloud-software / Required cloud capabilities / offline (windows-latest, 3.13)",
+          "queue_seconds": 453.0,
+          "run_id": 46718572425,
+          "runner_seconds": 499.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898280463,
+          "name": "Required fast / Fast Python 3.13",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 496.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285247,
+          "name": "Required cloud-software / Required cloud capabilities / offline (ubuntu-latest, 3.14)",
+          "queue_seconds": 207.0,
+          "run_id": 46718572425,
+          "runner_seconds": 488.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898282329,
+          "name": "Required package / Extended package Python 3.14",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 407.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285259,
+          "name": "Required cloud-software / Required cloud capabilities / offline (ubuntu-latest, 3.13)",
+          "queue_seconds": 264.0,
+          "run_id": 46718572425,
+          "runner_seconds": 372.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284728,
+          "name": "Required cloud-recovery / Required cloud capabilities / Minimal dual runtime reliability (ubuntu-24.04-arm)",
+          "queue_seconds": 106.0,
+          "run_id": 46718572425,
+          "runner_seconds": 357.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284702,
+          "name": "Required cloud-recovery / Required cloud capabilities / Minimal dual runtime reliability (ubuntu-24.04)",
+          "queue_seconds": 107.0,
+          "run_id": 46718572425,
+          "runner_seconds": 291.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284907,
+          "name": "Required cloud-systemd / Required cloud capabilities / systemd (ubuntu-latest, 3.14)",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 283.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285024,
+          "name": "Required cloud-systemd / Required cloud capabilities / systemd (ubuntu-latest, 3.13)",
+          "queue_seconds": 8.0,
+          "run_id": 46718572425,
+          "runner_seconds": 276.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898284592,
+          "name": "Required grid / Required grid economic parity / parity (ubuntu-latest)",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 274.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898281806,
+          "name": "Required targeted / Targeted Python 3.13 windows-latest x64",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 260.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898282743,
+          "name": "Required locking / Extended lock windows-latest",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 143.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898282040,
+          "name": "Required targeted / Targeted Python 3.13 ubuntu-latest x64",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 99.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898282768,
+          "name": "Required locking / Extended lock ubuntu-latest",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 99.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898285646,
+          "name": "Required recovery / Required cross-architecture recovery / x64",
+          "queue_seconds": 147.0,
+          "run_id": 46718572425,
+          "runner_seconds": 59.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142897377419,
+          "name": "Trusted risk selection",
+          "queue_seconds": 28.0,
+          "run_id": 46718572425,
+          "runner_seconds": 51.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898286720,
+          "name": "Required cloud-lightweight / Required cloud capabilities / Lightweight Binance mailbox (ubuntu-24.04-arm)",
+          "queue_seconds": 463.0,
+          "run_id": 46718572425,
+          "runner_seconds": 42.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898286813,
+          "name": "Required cloud-lightweight / Required cloud capabilities / Lightweight Binance mailbox (ubuntu-24.04)",
+          "queue_seconds": 464.0,
+          "run_id": 46718572425,
+          "runner_seconds": 41.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898286949,
+          "name": "Required cloud-resources / Required cloud capabilities / Native runtime resource capacity (ubuntu-24.04)",
+          "queue_seconds": 287.0,
+          "run_id": 46718572425,
+          "runner_seconds": 37.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898286891,
+          "name": "Required cloud-resources / Required cloud capabilities / Native runtime resource capacity (ubuntu-24.04-arm)",
+          "queue_seconds": 457.0,
+          "run_id": 46718572425,
+          "runner_seconds": 25.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142900675508,
+          "name": "Required recovery / Required cross-architecture recovery / arm64",
+          "queue_seconds": 261.0,
+          "run_id": 46718572425,
+          "runner_seconds": 21.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142918145232,
+          "name": "Required current / Verify PR actual sharded coverage",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 13.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142904093104,
+          "name": "Required cloud-lightweight / Required cloud capabilities / Lightweight Binance mailbox parity",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 11.0
+        }
+      ],
+      "slowest_shards": [
+        {
+          "conclusion": "success",
+          "id": 142898283324,
+          "name": "Required current / Extended software Python 3.13 shard 2",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1727.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283313,
+          "name": "Required current / Extended software Python 3.13 shard 1",
+          "queue_seconds": 1.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1655.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283222,
+          "name": "Required current / Extended software Python 3.14 shard 1",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1501.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283250,
+          "name": "Required current / Extended software Python 3.14 shard 2",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 1367.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283255,
+          "name": "Required current / Extended software Python 3.13 shard 0",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 971.0
+        },
+        {
+          "conclusion": "success",
+          "id": 142898283358,
+          "name": "Required current / Extended software Python 3.14 shard 0",
+          "queue_seconds": 2.0,
+          "run_id": 46718572425,
+          "runner_seconds": 794.0
+        }
+      ],
+      "step_categories": {
+        "cache": [
+          {
+            "conclusion": "success",
+            "job_id": 142898280463,
+            "name": "Run actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830",
+            "run_id": 46718572425,
+            "seconds": 1.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898281806,
+            "name": "Run actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830",
+            "run_id": 46718572425,
+            "seconds": 0.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898282040,
+            "name": "Run actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830",
+            "run_id": 46718572425,
+            "seconds": 0.0
+          }
+        ],
+        "dependency": [],
+        "install": [
+          {
+            "conclusion": "success",
+            "job_id": 142898280463,
+            "name": "Install controlled test dependencies",
+            "run_id": 46718572425,
+            "seconds": 92.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898280463,
+            "name": "Install package and check dependency compatibility",
+            "run_id": 46718572425,
+            "seconds": 12.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898281806,
+            "name": "Install controlled test dependencies",
+            "run_id": 46718572425,
+            "seconds": 111.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898281806,
+            "name": "Install package and check dependency compatibility",
+            "run_id": 46718572425,
+            "seconds": 12.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898282040,
+            "name": "Install controlled test dependencies",
+            "run_id": 46718572425,
+            "seconds": 42.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898282040,
+            "name": "Install package and check dependency compatibility",
+            "run_id": 46718572425,
+            "seconds": 6.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898282329,
+            "name": "Run python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt -r requirements/cross-market.txt",
+            "run_id": 46718572425,
+            "seconds": 85.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898282743,
+            "name": "Run python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt",
+            "run_id": 46718572425,
+            "seconds": 82.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898282768,
+            "name": "Run python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt",
+            "run_id": 46718572425,
+            "seconds": 47.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898283222,
+            "name": "Install dependencies and package",
+            "run_id": 46718572425,
+            "seconds": 104.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898283250,
+            "name": "Install dependencies and package",
+            "run_id": 46718572425,
+            "seconds": 110.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898283255,
+            "name": "Install dependencies and package",
+            "run_id": 46718572425,
+            "seconds": 97.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898283313,
+            "name": "Install dependencies and package",
+            "run_id": 46718572425,
+            "seconds": 100.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898283324,
+            "name": "Install dependencies and package",
+            "run_id": 46718572425,
+            "seconds": 105.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898283358,
+            "name": "Install dependencies and package",
+            "run_id": 46718572425,
+            "seconds": 113.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898284592,
+            "name": "Install CPU and Paper dependencies",
+            "run_id": 46718572425,
+            "seconds": 38.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898284702,
+            "name": "Install only the dual-market execution profile and test runner",
+            "run_id": 46718572425,
+            "seconds": 11.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898284728,
+            "name": "Install only the dual-market execution profile and test runner",
+            "run_id": 46718572425,
+            "seconds": 12.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898284854,
+            "name": "Install CPU and Paper dependencies",
+            "run_id": 46718572425,
+            "seconds": 90.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898284907,
+            "name": "Run python -m pip install -r requirements/py314-core.txt pytest",
+            "run_id": 46718572425,
+            "seconds": 29.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898284907,
+            "name": "Run python -m pip install --no-deps .",
+            "run_id": 46718572425,
+            "seconds": 4.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898284907,
+            "name": "Install offline systemd acceptance unit",
+            "run_id": 46718572425,
+            "seconds": 34.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285024,
+            "name": "Run python -m pip install -r requirements/py314-core.txt pytest",
+            "run_id": 46718572425,
+            "seconds": 26.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285024,
+            "name": "Run python -m pip install --no-deps .",
+            "run_id": 46718572425,
+            "seconds": 4.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285024,
+            "name": "Install offline systemd acceptance unit",
+            "run_id": 46718572425,
+            "seconds": 31.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285247,
+            "name": "Run python -m pip install -r requirements/py314-core.txt pytest",
+            "run_id": 46718572425,
+            "seconds": 38.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285247,
+            "name": "Run python -m pip install --no-deps .",
+            "run_id": 46718572425,
+            "seconds": 5.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285259,
+            "name": "Run python -m pip install -r requirements/py314-core.txt pytest",
+            "run_id": 46718572425,
+            "seconds": 30.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285259,
+            "name": "Run python -m pip install --no-deps .",
+            "run_id": 46718572425,
+            "seconds": 4.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285276,
+            "name": "Run python -m pip install -r requirements/py314-core.txt pytest",
+            "run_id": 46718572425,
+            "seconds": 40.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285276,
+            "name": "Run python -m pip install --no-deps .",
+            "run_id": 46718572425,
+            "seconds": 8.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285339,
+            "name": "Run python -m pip install -r requirements/py314-core.txt pytest",
+            "run_id": 46718572425,
+            "seconds": 49.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285339,
+            "name": "Run python -m pip install --no-deps .",
+            "run_id": 46718572425,
+            "seconds": 12.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898285646,
+            "name": "Run python -m pip install -r requirements/py314-core.txt 'pytest>=8.3.5,<9' websockets==16.1.1",
+            "run_id": 46718572425,
+            "seconds": 28.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898286891,
+            "name": "Install only the dual-market execution profile and test runner",
+            "run_id": 46718572425,
+            "seconds": 12.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142898286949,
+            "name": "Install only the dual-market execution profile and test runner",
+            "run_id": 46718572425,
+            "seconds": 12.0
+          },
+          {
+            "conclusion": "success",
+            "job_id": 142900675508,
+            "name": "Run python -m pip install numpy==2.3.4 pandas==2.3.3 tzdata==2026.4",
+            "run_id": 46718572425,
+            "seconds": 10.0
+          }
+        ]
+      },
+      "step_category_totals": {
+        "cache": {
+          "durations": {
+            "missing_count": 0,
+            "p50": 0.0,
+            "p95": 1.0,
+            "sample_count": 3
+          },
+          "observed_seconds": 1.0
+        },
+        "dependency": {
+          "durations": {
+            "missing_count": 0,
+            "p50": null,
+            "p95": null,
+            "sample_count": 0
+          },
+          "observed_seconds": 0
+        },
+        "install": {
+          "durations": {
+            "missing_count": 0,
+            "p50": 31.0,
+            "p95": 111.0,
+            "sample_count": 37
+          },
+          "observed_seconds": 1645.0
+        }
+      },
+      "wallclock_seconds": 1826.0
+    }
+  ],
+  "schema": "FACTORLAB_WORKFLOW_METRICS_V1"
+}

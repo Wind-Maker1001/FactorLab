@@ -1,6 +1,7 @@
-"""Serial sharding and historical isolation over the frozen current selector."""
+"""Sharding and controller-owned execution evidence over the frozen selector."""
 import json
 from pathlib import Path
+import time
 
 import pytest
 from . import validation_layers
@@ -14,10 +15,21 @@ def pytest_addoption(parser):
     parser.addoption('--current-shard-count', type=int, choices=(3, 4), default=3)
     parser.addoption('--historical-only', action='store_true')
     parser.addoption('--execution-inventory', type=Path)
+    parser.addoption('--current-split-module', action='append', default=[])
 
 
 def pytest_configure(config):
+    if hasattr(config, 'workerinput'):
+        destination = config.getoption('--current-layer-inventory')
+        config.option.current_layer_inventory = destination.with_name(
+            destination.stem + '-' + config.workerinput['workerid'] + destination.suffix)
     config.pluginmanager.register(ExecutionInventory(config), 'factorlab-execution-inventory')
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_xdist_make_scheduler(config, log):
+    from .parallel_scheduler import ModuleScheduling
+    return ModuleScheduling(config, log)
 
 
 def pytest_ignore_collect(collection_path, config):
@@ -86,6 +98,38 @@ class ExecutionInventory:
         self.reports = {}
         self.report_errors = []
         self.selection = config.getoption('--current-layer-inventory')
+        self.config = config
+        self.durations = {}
+        self.workers = {}
+        self.node_workers = {}
+        self.worker_collections = {}
+        self.started_at = time.perf_counter()
+
+    @pytest.hookimpl(optionalhook=True)
+    def pytest_testnodeready(self, node):
+        self.workers[node.gateway.id] = dict(status='RUNNING')
+
+    @pytest.hookimpl(optionalhook=True)
+    def pytest_xdist_node_collection_finished(self, node, ids):
+        self.worker_collections[node.gateway.id] = list(ids)
+        if self.worker_collections and any(
+                value != list(ids) for value in self.worker_collections.values()):
+            self.report_errors.append('worker collection mismatch')
+
+    @pytest.hookimpl(optionalhook=True)
+    def pytest_testnodedown(self, node, error):
+        worker = node.gateway.id
+        self.workers[worker] = dict(status='FAILED' if error else 'FINISHED',
+                                  error=str(error) if error else None)
+        if error:
+            self.report_errors.append('worker exited abnormally: ' + worker)
+            return
+        inventory = node.workeroutput['factorlab_selection']
+        if self.selection.exists():
+            if json.loads(self.selection.read_bytes()) != inventory:
+                self.report_errors.append('worker selection mismatch')
+        else:
+            self.selection.write_text(json.dumps(inventory, indent=2) + '\n', encoding='utf-8')
 
     def pytest_runtest_logstart(self, nodeid, location):
         self.started.append(nodeid)
@@ -95,6 +139,11 @@ class ExecutionInventory:
         if report.when in phases:
             self.report_errors.append('duplicate execution phase: ' + report.nodeid)
         phases[report.when] = 'xfail' if hasattr(report, 'wasxfail') else report.outcome
+        self.durations.setdefault(report.nodeid, {})[report.when] = report.duration
+        worker = getattr(report, 'worker_id', 'serial')
+        previous = self.node_workers.setdefault(report.nodeid, worker)
+        if previous != worker:
+            self.report_errors.append('test moved between workers: ' + report.nodeid)
         if report.when == 'teardown':
             self.completed.append(report.nodeid)
 
@@ -103,9 +152,20 @@ class ExecutionInventory:
             self.collection_errors.append(report.nodeid)
 
     def pytest_sessionfinish(self, session, exitstatus):
+        if hasattr(self.config, 'workerinput'):
+            self.config.workeroutput['factorlab_selection'] = json.loads(self.selection.read_bytes())
+            return
+        worker_count = session.config.getoption('numprocesses', default=0) or 0
+        if worker_count and (len(self.workers) != worker_count or any(
+                worker['status'] != 'FINISHED' for worker in self.workers.values())):
+            self.report_errors.append('not all required workers finished')
         evidence = dict(schema='FACTORLAB_ACTUAL_TEST_EXECUTION_V1', started=self.started,
                         completed=self.completed, collection_errors=self.collection_errors,
-                        reports=self.reports, report_errors=self.report_errors, exit_code=int(exitstatus))
+                        reports=self.reports, report_errors=self.report_errors, exit_code=int(exitstatus),
+                        phase_seconds=self.durations, node_workers=self.node_workers,
+                        workers=self.workers, worker_count=worker_count,
+                        worker_collections=self.worker_collections,
+                        elapsed_seconds=time.perf_counter() - self.started_at)
         if self.selection.exists():
             inventory = json.loads(self.selection.read_bytes())
             if 'sharding' in inventory:

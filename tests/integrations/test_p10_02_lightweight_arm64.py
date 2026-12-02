@@ -398,7 +398,7 @@ def test_p2_close_race_before_spawn_and_during_execution_timeout_and_errors(tmp_
     now = datetime(2026, 6, 1, 0, 1, tzinfo=timezone.utc)
     strat_a = LoadedStrategy(_write_timed_strategy(tmp_path / 'a', 0), trusted=True, timeout=10)
     strat_b = LoadedStrategy(_write_timed_strategy(tmp_path / 'b', 1), trusted=True, timeout=10)
-    strat_fast = LoadedStrategy(_write_timed_strategy(tmp_path / 'c', 2), trusted=True, timeout=0.45)
+    strat_fast = LoadedStrategy(_write_timed_strategy(tmp_path / 'c', 2), trusted=True, timeout=10)
 
     spawn_count = 0
     orig_popen = loader_mod.subprocess.Popen
@@ -504,6 +504,7 @@ def test_p2_close_race_before_spawn_and_during_execution_timeout_and_errors(tmp_
         assert live_worker_pids() == ()
 
         # 2. Timeout must kill & reap child OS process and release capacity
+        strat_fast.timeout = 0.45
         with pytest.raises(StrategyWorkerError, match='timed out'):
             strat_fast.decide({'kind': 'closed_bar', 'symbol': 'NVDAUSDT', 'event_id': 'to1', 'now': now, 'sleep_sec': 3.0}, {})
         assert active_worker_count() == 0

@@ -1,5 +1,6 @@
 -r ci-research.txt
 -r ci-test.txt
+-r ci-parallel-test.txt
 -r cross-market.txt
 -r ci-baostock.txt
 requests==2.34.2
