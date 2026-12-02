@@ -1,5 +1,9 @@
 # P16-04 Funding Carry official Demo deployment
 
+## CI follow-up
+
+At HEAD `8abcf7fd`, Python 3.13 and 3.14 extended shard 0 both failed because the shared incremental test's `closed_bar` substitute did not accept the `historical` keyword forwarded by `collect_bars`. Python 3.13 recorded 3,785 passes and this single failure. The coverage job stopped at its upstream-result requirement (`RESULT=failure`), rather than reporting an independent coverage defect. The substitute now accepts the production method's keyword; the shared 30-symbol warmup/incremental regression passed locally (1 passed, 5.73 seconds). No runtime or execution-policy change is involved.
+
 ## Delivery state
 
 Investigation started on 2026-12-02 from main `71dc77ae6f6dd502a1aeaab0470220aef9ec6d74`, branch `feat/p16-04-funding-carry`. Engineering, deployment, official execution and merge readiness are not yet accepted. Financial evidence remains `FINANCIAL_EVIDENCE_INSUFFICIENT`.
