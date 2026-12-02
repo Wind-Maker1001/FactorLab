@@ -39,7 +39,8 @@ class FundingCarryStrategy:
             market='BINANCE_USDM', account_id=account_id,
             symbols=list(self.executable_symbols), decision_kind='target_weights',
             data=dict(data_types=['closed_bar', 'funding_settlement'], history_limit=1,
-                      historical_observations=True, warmup_bars=1440, warmup_batch_bars=24),
+                      historical_observations=True, warmup_bars=1440, warmup_batch_bars=24,
+                      required_bar_fields=['quote_volume']),
             schedule=dict(kind='interval', interval_seconds=3600),
             state=dict(version='1', migration='preserve', from_versions=[]),
             capital=dict(currency='USDT', requested=budget),
@@ -77,8 +78,9 @@ class FundingCarryStrategy:
                     _time(payload.get('closed_at', effective)) - pd.Timedelta(hours=1))))
                 if opened < cutoff:
                     continue
+                quote_volume = payload.get('quote_volume')
                 bars[opened.isoformat()] = [float(payload['close']),
-                    float(payload['quote_volume']), observed.value]
+                    None if quote_volume is None else float(quote_volume), observed.value]
             next_state['bars'][symbol] = {key: value for key, value in bars.items() if key >= cutoff_key}
             funding = next_state['funding'].setdefault(symbol, {})
             for observation in history.get('funding_settlement', []):
@@ -112,7 +114,7 @@ class FundingCarryStrategy:
             records = {_time(key): value[:2] for key, value in next_state['bars'][symbol].items()
                        if pd.Timestamp(value[2], tz='UTC') <= now}
             frame = pd.DataFrame.from_dict(records, orient='index',
-                                           columns=['close', 'quote_volume']).reindex(index)
+                                           columns=['close', 'quote_volume']).astype(float).reindex(index)
             for field in ('close', 'quote_volume'):
                 if field not in frame:
                     frame[field] = np.nan

@@ -74,6 +74,50 @@ def test_warmup_forecast_and_replay(config):
     assert strategy.migrate_state(deepcopy(state), '1') == state
 
 
+@pytest.mark.parametrize('explicit_null', [False, True])
+def test_missing_quote_volume_remains_null_and_fails_research_observation(config, explicit_null):
+    from factorlab.research.cross_sectional_data import ResearchPanel, eligibility
+
+    strategy = FundingCarryStrategy('paper', config)
+    now = pd.Timestamp('2025-03-02T00:00Z')
+    symbol = strategy.describe().symbols[0]
+    hours = pd.date_range(now-pd.Timedelta(hours=1440), periods=1440, freq='h')
+    observations = []
+    for i, hour in enumerate(hours):
+        payload = dict(opened_at=hour, close='100', quote_volume='10000000')
+        if i >= 1432:
+            if explicit_null:
+                payload['quote_volume'] = None
+            else:
+                del payload['quote_volume']
+        observations.append(dict(effective_at=hour+pd.Timedelta(hours=1), observed_at=now,
+                                 payload=payload))
+    event = dict(event_time=now, data_type='closed_bar', historical=True,
+                 symbols={symbol: dict(history={'closed_bar': observations})})
+    original = deepcopy(event)
+    result = strategy.decide(event, {})
+    assert not result.targets and not result.orders and not result.cancellations
+    state = json.loads(json.dumps(result.state, allow_nan=False))
+    assert event == original
+    assert [state['bars'][symbol][hour.isoformat()][1] for hour in hours[-8:]] == [None]*8
+    assert strategy.decide(event, state).state == state
+    records = {pd.Timestamp(key): value[:2] for key, value in state['bars'][symbol].items()}
+    actual = pd.DataFrame.from_dict(records, orient='index', columns=['close', 'quote_volume']).astype(float)
+    expected = pd.DataFrame({'close': 100., 'quote_volume': 10000000.}, index=hours)
+    expected.loc[hours[-8:], 'quote_volume'] = np.nan
+    pd.testing.assert_frame_equal(actual, expected, check_freq=False)
+    amount = actual.quote_volume
+    observed = actual.close.notna() & actual.close.gt(0) & amount.gt(0)
+    assert not observed.iloc[-8:].any()
+    assert observed.rolling(720).mean().iloc[-1] == pytest.approx(712/720)
+    assert amount.rolling(720, min_periods=713).sum().isna().iloc[-1]
+    panel = ResearchPanel({symbol: actual}, {}, {}, [])
+    assert not eligibility(panel, **config['universe']).iloc[-1, 0]
+    live = strategy.decide(dict(event_time=now, data_type='closed_bar', symbols={}), state)
+    assert live.state['signal']['eligible'][symbol] is False
+    json.dumps(live.state, allow_nan=False)
+
+
 @pytest.mark.parametrize('existing_portfolio', [False, True])
 def test_historical_batches_only_update_observations(config, existing_portfolio):
     strategy = FundingCarryStrategy('paper', config)

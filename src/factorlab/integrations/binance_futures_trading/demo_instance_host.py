@@ -586,6 +586,28 @@ class DemoInstanceHost:
                     windows.setdefault((symbol, seconds), []).append((first, end))
         return windows
 
+    def _bar_field_request(self, symbol, seconds, fields, windows):
+        from datetime import datetime, timedelta
+        from factorlab.strategies.identity import content_identity
+
+        store = self.owner.execution.store
+        for start, end in sorted(windows):
+            missing = ' OR '.join(
+                "NOT EXISTS (SELECT 1 FROM json_each(payload,'$.map') AS field "
+                "WHERE json_extract(field.value,'$[0]')=? "
+                "AND json_extract(field.value,'$[1]') IS NOT NULL)" for _ in fields)
+            rows = store.db.execute('SELECT closed_at,payload FROM demo_instance_bars '
+                'WHERE symbol=? AND interval_seconds=? AND closed_at>? AND closed_at<=? '
+                'AND (' + missing + ') ORDER BY closed_at',
+                (symbol, seconds, start.isoformat(), end.isoformat(), *fields))
+            for closed_at, raw in rows:
+                payload = decode(json.loads(raw))
+                receipt = 'bar-field-acquisition:' + content_identity((symbol, seconds, fields, payload))
+                if store.event_payload(receipt) is None:
+                    opened = datetime.fromisoformat(closed_at) - timedelta(seconds=seconds)
+                    return round(opened.timestamp()*1000), 1, receipt
+        return None
+
     def _bar_request(self, symbol, seconds, latest, history_limit, *, require_full, windows=()):
         from datetime import datetime, timedelta
         width = timedelta(seconds=seconds)
@@ -658,7 +680,7 @@ class DemoInstanceHost:
         if sources is None:
             return
         intervals = {seconds: interval for interval, seconds in INTERVALS.items()}
-        requirements, full_history = {}, set()
+        requirements, full_history, required_fields = {}, set(), {}
         for runtime, _ in tuple(self.owner.instances.values()):
             spec = runtime.strategy.spec
             if 'closed_bar' not in spec.data['data_types'] or spec.schedule['kind'] != 'interval':
@@ -667,6 +689,7 @@ class DemoInstanceHost:
             references = spec.data.get('references', {})
             for symbol in spec.symbols:
                 key = symbol, seconds
+                required_fields.setdefault(key, set()).update(spec.data.get('required_bar_fields', ()))
                 requirements[key] = max(requirements.get(key, 0), spec.data['history_limit'],
                                         spec.data.get('warmup_bars', 0))
                 if references or spec.data.get('warmup_bars', 0) or runtime.strategy.binding.get('model'):
@@ -687,6 +710,16 @@ class DemoInstanceHost:
             after, request_limit = self._bar_request(symbol, seconds, latest, history_limit,
                 require_full=(symbol, seconds) in full_history,
                 windows=warmup_windows.get((symbol, seconds), ()))
+            repair = None
+            fields = sorted(required_fields.get((symbol, seconds), ()))
+            if fields:
+                from datetime import timedelta
+                windows = list(warmup_windows.get((symbol, seconds), ()))
+                if latest is not None:
+                    windows.append((latest.closed_at - timedelta(seconds=seconds*history_limit), latest.closed_at))
+                repair = self._bar_field_request(symbol, seconds, fields, windows)
+                if repair is not None:
+                    after, request_limit, _ = repair
             try:
                 bars = sources.bars(symbol, intervals[seconds], after=after, history_limit=request_limit)
             except ExchangeError as error:
@@ -695,6 +728,9 @@ class DemoInstanceHost:
                 continue
             except (DataQualityError, FeedPaused, TimeoutError, ConnectionError):
                 continue
+            if repair is not None:
+                with store.transaction():
+                    store.record_metadata(repair[2], dict(after=after, limit=request_limit))
             if bars:
                 for bar in bars:
                     self.closed_bar(bar, historical=historical)

@@ -100,12 +100,34 @@ SCHEDULING_SOURCE_PAIRS = {
 }
 
 
+TURNOVER_SOURCE_PAIRS = {
+    'factorlab.strategies.deployment': (
+        'cb5f1c75f093c1f3141d6d341a05dbd64d83b40c2ee6a7c21cf192deb366ab03',
+        '43ed42e1b085995c2712239956ae496805c04b9aa5b1ba1a1343dcfb121584ac'),
+    'factorlab.strategies.funding_carry_runtime': (
+        'c72a96af870f2799a7ca5cd29c3e89d603fda99ff4be84e613346980be447913',
+        '66c6de1a3c1da62a4b1664b5d8c128581156bd3c83b3ac0512b5fc62350eeb08'),
+    'factorlab.strategies.package_recovery': (
+        None, 'e50f83280fee0033cc6cd5076fd5b56202e79c8f1b987f9bc60b768a7d40bd66'),
+    'factorlab.strategies.protocol': (
+        '0ad00f43713ab8f9ece6f10fb855f8f50e10025673b9d5fd8c44498802a3a2b8',
+        'd78c3f2dd71e30960b06c754112dcb2bc80e3abd50f76e3a41a6582e1d936dd3'),
+    'factorlab.integrations.binance_futures_trading.demo_history_warmup': (
+        '7b4d1719aea93e04e933296dcd398f78a88b4bc36fb1ad9178ef5543b79807e1',
+        '5901a56f87f223777cdcc050dd386e5f32c7c61b75805c7222899620cc1abf8d'),
+    'factorlab.integrations.binance_futures_trading.demo_instance_host': (
+        '15445267c63af23963fdfc5176029ee7efd37fcbf9053d4c2e38a04cb97a1043',
+        'f6d52e461ef918cd22af244bdaf8f1470b8b7f28eefe42651cbdf24cdfb22b63'),
+}
+
+
 def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage='consumer'):
-    packages = BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling'} else PACKAGES
+    packages = BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling', 'turnover'} else PACKAGES
     if manifest['package_id'] not in packages.values() or old_closure != new_closure:
         raise ValueError('original package and unchanged compute closure required')
     pairs = {'consumer': SOURCE_PAIRS, 'warmup': WARMUP_SOURCE_PAIRS,
-             'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS}[stage]
+             'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS,
+             'turnover': TURNOVER_SOURCE_PAIRS}[stage]
     # Existing-module changes are exact reviewed pairs. New modules cannot enter
     # the old strategy's computation through either deployment stage.
     if {name for name, pair in pairs.items() if pair[0] is None} & old_closure:
@@ -123,6 +145,22 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage=
         else:
             normalized['sources'][name] = pair[0]
     require_compatible(previous, normalized, manifest)
+
+
+def turnover_recovery_verifier(previous, replacement, manifest, old_closure, new_closure,
+                               replacement_binding):
+    """Bind combined recovery to an exact executor transition and package binding."""
+    qualify(previous, replacement, manifest, old_closure, new_closure, stage='turnover')
+    baseline = deepcopy(previous['binding'])
+    candidate = deepcopy(replacement_binding)
+    if replacement['binding']['runtime_sha256'] != candidate['runtime_sha256']:
+        raise ValueError('replacement package must use the qualified runtime')
+
+    def verify_runtime(original_binding, runtime_binding):
+        if original_binding != baseline or runtime_binding != candidate:
+            raise ValueError('combined recovery runtime binding changed')
+
+    return verify_runtime
 
 
 def boundary_probe_script(package_id):

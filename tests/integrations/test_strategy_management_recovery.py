@@ -65,6 +65,48 @@ def test_compatible_package_recovery_preserves_checkpoint_and_failed_history(tmp
         assert redelivery['watermark'] == 'bar:9'
 
 
+@pytest.mark.parametrize('qualified', [False, True])
+def test_compatible_recovery_requires_explicit_runtime_qualification(tmp_path, qualified):
+    root, view, strategy, manifest, runtime_binding, expected, facts, _ = recovery_setup(tmp_path)
+    with closing(root), closing(view), closing(strategy):
+        replacement = dict(runtime_binding, runtime_sha256='f' * 64)
+        def verify_runtime(previous, candidate):
+            assert previous == strategy.binding
+            assert candidate == replacement
+            return qualified
+        if qualified:
+            result = view.recover_compatible_package(manifest, replacement,
+                {'selection_id': 'repair-runtime'}, expected=expected, facts=facts,
+                verify=lambda *_: None, verify_runtime=verify_runtime)
+            assert result['checkpoint'] == expected['checkpoint']
+            assert result['watermark'] == expected['watermark']
+            view.bind_runtime(manifest['package_id'], replacement)
+        else:
+            with pytest.raises(ValueError, match='runtime qualification rejected'):
+                view.recover_compatible_package(manifest, replacement,
+                    {'selection_id': 'repair-runtime'}, expected=expected, facts=facts,
+                    verify=lambda *_: None, verify_runtime=verify_runtime)
+            assert view.snapshot() == expected
+
+
+def test_compatible_recovery_qualifies_changed_spec_before_committing(tmp_path):
+    from copy import deepcopy
+    root, view, strategy, manifest, runtime_binding, expected, facts, _ = recovery_setup(tmp_path)
+    with closing(root), closing(view), closing(strategy):
+        runtime_binding = deepcopy(runtime_binding)
+        runtime_binding['spec']['data']['required_bar_fields'] = ['quote_volume']
+        checked = []
+        def verify(old, new, bound, runtime, receipt):
+            checked.append(runtime['spec']['data']['required_bar_fields'])
+            raise ValueError('unqualified declaration change')
+        with pytest.raises(ValueError, match='unqualified declaration'):
+            view.recover_compatible_package(manifest, runtime_binding, {'selection_id': 'repair-spec'},
+                expected=expected, facts=facts, verify=verify)
+        assert checked == [['quote_volume']]
+        assert view.snapshot() == expected
+        assert view._runtime_binding(manifest['package_id']) is None
+
+
 @pytest.mark.parametrize('failure', ['verification', 'write', 'stale', 'orders', 'runtime'])
 def test_compatible_package_recovery_rejects_without_partial_mutation(tmp_path, monkeypatch, failure):
     root, view, strategy, manifest, runtime_binding, expected, facts, _ = recovery_setup(tmp_path)

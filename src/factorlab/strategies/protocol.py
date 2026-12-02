@@ -94,6 +94,11 @@ MAX_EVENT_OBSERVATIONS = 20000
 
 
 def _validate_inputs(data, symbols):
+    fields = data.get('required_bar_fields', [])
+    if (not isinstance(fields, list) or any(field != 'quote_volume' for field in fields)
+            or len(fields) != len(set(fields))
+            or fields and 'closed_bar' not in data['data_types']):
+        raise ValueError('invalid required bar fields')
     warmup = data.get('warmup_bars', 0)
     batch = data.get('warmup_batch_bars', 24)
     if (type(warmup) is not int or not 0 <= warmup <= 100000

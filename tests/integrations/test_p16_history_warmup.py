@@ -384,6 +384,102 @@ def test_long_recovery_keeps_the_first_unprocessed_bar():
             start + timedelta(hours=2)).isoformat()
 
 
+@pytest.mark.parametrize('fields,kinds,valid', [
+    (['quote_volume'], ['closed_bar'], True),
+    ([], ['funding_settlement'], True),
+    (['quote_volume'], ['funding_settlement'], False),
+    (['quote_volume', 'quote_volume'], ['closed_bar'], False),
+    (['volume'], ['closed_bar'], False),
+    ('quote_volume', ['closed_bar'], False),
+    (None, ['closed_bar'], False),
+])
+def test_required_bar_field_declaration(fields, kinds, valid):
+    from factorlab.strategies.protocol import _validate_inputs
+    data = dict(data_types=kinds, history_limit=1, historical_observations=True,
+                required_bar_fields=fields)
+    if valid:
+        _validate_inputs(data, ['A'])
+    else:
+        with pytest.raises(ValueError, match='invalid required bar fields'):
+            _validate_inputs(data, ['A'])
+
+
+@pytest.mark.parametrize('frozen', [False, True])
+def test_required_bar_fields_gate_new_inputs_but_preserve_frozen_batch(frozen):
+    now = datetime(2026, 12, 1, 12, 0, 5, tzinfo=timezone.utc)
+    end = now.replace(second=0)
+    start = end - timedelta(hours=1)
+    with sqlite3.connect(':memory:') as db:
+        db.execute('CREATE TABLE demo_instance_inputs(instance_id,package_id,event_id,payload)')
+        db.execute('CREATE TABLE demo_instance_bars(symbol,interval_seconds,closed_at,payload)')
+        declaration = SimpleNamespace(symbols=['A'], schedule={'interval_seconds': 3600},
+            data=dict(warmup_bars=1, warmup_batch_bars=1, data_types=['closed_bar'],
+                      required_bar_fields=['quote_volume']))
+        runtime = SimpleNamespace(package_id='replacement', strategy=SimpleNamespace(spec=declaration),
+            store=SimpleNamespace(binding=lambda: {}))
+        delivered = []
+        host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(
+            store=SimpleNamespace(db=db, transaction=lambda: db))),
+            session=SimpleNamespace(_now=lambda: now, status=lambda: {}), instance_status={},
+            _allocation=lambda *_: {}, deliver=lambda _, event: delivered.append(event) or {})
+        warmup = DemoHistoryWarmup(host)
+        bar = asdict(ClosedBar('A', start, end, D(10), D(10), D(10), D(10), D(1), 3600, SOURCE))
+        bar.pop('quote_volume')
+        db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)', ('A', 3600, end.isoformat(), dumps(bar)))
+        event = dict(event_id='original-frozen-identity', event_time=now, historical=True,
+                     data_type='closed_bar', symbols={'A': {'history': {'closed_bar': [bar]}}})
+        if frozen:
+            db.execute('INSERT INTO demo_history_warmup VALUES(?,?,?,?,?)',
+                ('one', 'original', start.isoformat(), end.isoformat(), start.isoformat()))
+            db.execute('INSERT INTO demo_history_warmup_batches VALUES(?,?,?,?,?,?,?)',
+                ('one', 'original', event['event_id'], dumps(event), 73, 0, 0))
+            warmup.preserve_compatible_progress('one', 'original', 'replacement')
+            warmup.preserve_compatible_progress('one', 'original', 'replacement')
+        warmup.step('one', runtime)
+        if frozen:
+            assert delivered == [event]
+            assert warmup.ready('one', runtime)
+            warmup.preserve_compatible_progress('one', 'original', 'replacement')
+            assert db.execute('SELECT package_id,event_id,max_rowid FROM demo_history_warmup_batches').fetchall() == [
+                ('original', event['event_id'], 73)]
+            assert db.execute('SELECT cursor_at FROM demo_history_warmup WHERE package_id=?',
+                              ('original',)).fetchone() == (start.isoformat(),)
+        else:
+            assert delivered == []
+            assert host.instance_status['one']['reason'] == 'WARMUP_BAR_FIELDS_PENDING'
+            assert not warmup.ready('one', runtime)
+
+
+def test_bar_field_acquisition_attempt_is_durable_and_payload_specific(tmp_path):
+    from factorlab.integrations.binance_futures_trading.demo_instance_host import DemoInstanceHost
+    path = tmp_path / 'bars.sqlite3'
+    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    end = start + timedelta(hours=2)
+    for restart in (False, True):
+        with sqlite3.connect(path) as db:
+            if not restart:
+                db.execute('CREATE TABLE demo_instance_bars(symbol,interval_seconds,closed_at,payload)')
+                db.execute('CREATE TABLE attempts(receipt PRIMARY KEY)')
+                for index in range(2):
+                    closed = start + timedelta(hours=index + 1)
+                    db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)',
+                        ('A', 3600, closed.isoformat(), dumps({'close': D(10), 'closed_at': closed})))
+            store = SimpleNamespace(db=db, event_payload=lambda receipt:
+                db.execute('SELECT receipt FROM attempts WHERE receipt=?', (receipt,)).fetchone())
+            host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(store=store)))
+            request = DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)])
+            assert request[:2] == (round((start + timedelta(hours=int(restart))).timestamp() * 1000), 1)
+            db.execute('INSERT INTO attempts VALUES(?)', (request[2],))
+            if restart:
+                assert DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)]) is None
+                db.execute('UPDATE demo_instance_bars SET payload=? WHERE closed_at=?',
+                    (dumps({'close': D(11)}), end.isoformat()))
+                revised = DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)])
+                assert revised[2] != request[2]
+                db.execute('UPDATE demo_instance_bars SET payload=?', (dumps({'close': D(11), 'quote_volume': D(100)}),))
+                assert DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)]) is None
+
+
 def test_30_symbol_warmup_is_bounded_causal_and_resumable(tmp_path):
     now = datetime(2026, 12, 1, 12, 0, 5, tzinfo=timezone.utc)
     end = now.replace(second=0)

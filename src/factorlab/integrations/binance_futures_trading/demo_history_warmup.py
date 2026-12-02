@@ -26,6 +26,20 @@ class DemoHistoryWarmup:
             'stream_index INTEGER NOT NULL, after_rowid INTEGER NOT NULL, '
             'PRIMARY KEY(instance_id,package_id))')
 
+    def preserve_compatible_progress(self, instance_id, previous, replacement):
+        """Copy a qualified package's cursor and pending batch without rewriting old receipts."""
+        with self.store.transaction():
+            if self.store.db.execute('SELECT 1 FROM demo_history_warmup '
+                    'WHERE instance_id=? AND package_id=?', (instance_id, replacement)).fetchone() is not None:
+                return
+            self.store.db.execute('INSERT INTO demo_history_warmup '
+                'SELECT instance_id,?,start_at,end_at,cursor_at FROM demo_history_warmup '
+                'WHERE instance_id=? AND package_id=?', (replacement, instance_id, previous))
+            self.store.db.execute('INSERT INTO demo_history_warmup_batches '
+                'SELECT instance_id,?,event_id,payload,max_rowid,stream_index,after_rowid '
+                'FROM demo_history_warmup_batches WHERE instance_id=? AND package_id=?',
+                (replacement, instance_id, previous))
+
     def _supplemental(self, instance_id, runtime, event, cursor, batch_end, deadline):
         spec = runtime.strategy.spec
         kinds = sorted(set(spec.data['data_types']) - {'closed_bar'})
@@ -143,7 +157,7 @@ class DemoHistoryWarmup:
         batch_end = min(end, cursor + spec.data.get('warmup_batch_bars', 24) * width)
         event_id = 'warmup:' + identity((runtime.package_id, cursor, batch_end))
         frozen = self.store.db.execute('SELECT payload FROM demo_history_warmup_batches '
-            'WHERE instance_id=? AND package_id=? AND event_id=?', (*key, event_id)).fetchone()
+            'WHERE instance_id=? AND package_id=?', key).fetchone()
         if frozen is None:
             frozen = self.store.db.execute('SELECT payload FROM demo_instance_inputs '
                 'WHERE instance_id=? AND package_id=? AND event_id=?', (*key, event_id)).fetchone()
@@ -160,6 +174,10 @@ class DemoHistoryWarmup:
                 if (len(bars) != (batch_end - cursor) // width
                         or any(bar['opened_at'] != cursor + i * width for i, bar in enumerate(bars))):
                     host.instance_status[instance_id] = dict(state='WAITING_DATA', reason='WARMUP_HISTORY_GAP')
+                    return
+                if any(bar.get(field) is None for bar in bars
+                       for field in spec.data.get('required_bar_fields', ())):
+                    host.instance_status[instance_id] = dict(state='WAITING_DATA', reason='WARMUP_BAR_FIELDS_PENDING')
                     return
                 observations = [dict(observed_at=bar.get('available_at') or bar['closed_at'],
                     effective_at=bar['closed_at'], source=SOURCE, payload=bar) for bar in bars]

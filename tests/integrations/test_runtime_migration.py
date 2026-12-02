@@ -42,15 +42,17 @@ def test_funding_carry_transition_rejects_unproved_changes(mutation, stage):
 
 
 @pytest.mark.parametrize('mutation', ['none', 'source', 'closure', 'package', 'dependency'])
-@pytest.mark.parametrize('stage', ['boundary', 'scheduling'])
+@pytest.mark.parametrize('stage', ['boundary', 'scheduling', 'turnover'])
 def test_four_instance_history_boundary_requires_exact_transition(mutation, stage):
     from tools.migrate_p16_04_runtime import (
-        BOUNDARY_PACKAGES, BOUNDARY_SOURCE_PAIRS, SCHEDULING_SOURCE_PAIRS, qualify)
+        BOUNDARY_PACKAGES, BOUNDARY_SOURCE_PAIRS, SCHEDULING_SOURCE_PAIRS,
+        TURNOVER_SOURCE_PAIRS, qualify)
 
-    pairs = BOUNDARY_SOURCE_PAIRS if stage == 'boundary' else SCHEDULING_SOURCE_PAIRS
+    pairs = {'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS,
+             'turnover': TURNOVER_SOURCE_PAIRS}[stage]
     manifest = dict(package_id=BOUNDARY_PACKAGES['p16-04-funding-carry'])
     previous = dict(manifest=manifest, binding=dict(runtime_sha256='old', package_id=manifest['package_id']),
-        sources={name: pair[0] for name, pair in pairs.items()},
+        sources={name: pair[0] for name, pair in pairs.items() if pair[0] is not None},
         dependencies={'existing': 'original'}, interpreter={'python': 'same'})
     replacement = deepcopy(previous)
     replacement['binding']['runtime_sha256'] = 'new'
@@ -69,6 +71,42 @@ def test_four_instance_history_boundary_requires_exact_transition(mutation, stag
     else:
         with pytest.raises(ValueError):
             qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
+
+
+@pytest.mark.parametrize('mutation', ['baseline', 'candidate', 'source', 'dependency', 'runtime'])
+def test_combined_turnover_recovery_binds_exact_qualified_transition(mutation):
+    from tools.migrate_p16_04_runtime import (
+        BOUNDARY_PACKAGES, TURNOVER_SOURCE_PAIRS, turnover_recovery_verifier)
+
+    manifest = dict(package_id=BOUNDARY_PACKAGES['p16-04-funding-carry'])
+    previous = dict(manifest=manifest,
+        binding=dict(runtime_sha256='old', package_id=manifest['package_id']),
+        sources={name: pair[0] for name, pair in TURNOVER_SOURCE_PAIRS.items() if pair[0] is not None},
+        dependencies={'existing': 'original'}, interpreter={'python': 'same'})
+    replacement = deepcopy(previous)
+    replacement['binding']['runtime_sha256'] = 'new'
+    replacement['sources'] = {name: pair[1] for name, pair in TURNOVER_SOURCE_PAIRS.items()}
+    candidate = dict(replacement['binding'], package_id='repaired-package')
+    closure = {'factorlab.strategies.funding_carry_runtime'}
+    if mutation in {'source', 'dependency', 'runtime'}:
+        if mutation == 'source':
+            replacement['sources'][next(iter(TURNOVER_SOURCE_PAIRS))] = 'unreviewed'
+        elif mutation == 'dependency':
+            replacement['dependencies']['existing'] = 'changed'
+        else:
+            candidate['runtime_sha256'] = 'unqualified'
+        with pytest.raises(ValueError):
+            turnover_recovery_verifier(previous, replacement, manifest, closure, closure, candidate)
+        return
+    verify = turnover_recovery_verifier(previous, replacement, manifest, closure, closure, candidate)
+    baseline = deepcopy(previous['binding'])
+    verify(baseline, candidate)
+    if mutation == 'baseline':
+        baseline['runtime_sha256'] = 'other-original'
+    else:
+        candidate['runtime_sha256'] = 'other-candidate'
+    with pytest.raises(ValueError, match='binding changed'):
+        verify(baseline, candidate)
 
 
 @pytest.mark.parametrize('mutation', ['none', 'active', 'switch', 'reason', 'orders', 'nondeterministic'])

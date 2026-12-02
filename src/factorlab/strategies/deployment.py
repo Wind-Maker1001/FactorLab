@@ -625,7 +625,7 @@ class DeploymentStore:
         return migrated
 
     def recover_compatible_package(self, manifest, runtime_binding, qualification, *,
-                                   expected, facts, verify, boot='unknown'):
+                                   expected, facts, verify, verify_runtime=None, boot='unknown'):
         """Recover a qualified no-fallback failure without changing financial state or watermark."""
         if self.legacy:
             raise ValueError('package recovery requires a registered V2 instance')
@@ -666,7 +666,11 @@ class DeploymentStore:
                 raise ValueError('original instance runtime binding required')
             baseline = decode(json.loads(original['binding']))
             normalized = dict(runtime_binding, **{key: baseline[key]
-                              for key in ('package_id', 'code_commit', 'code_sha256')})
+                              for key in ('package_id', 'code_commit', 'code_sha256', 'spec')})
+            if verify_runtime is not None:
+                if verify_runtime(baseline, runtime_binding) is False:
+                    raise ValueError('package recovery runtime qualification rejected')
+                normalized['runtime_sha256'] = baseline['runtime_sha256']
             self._require_runtime_binding(state['active'], normalized, original)
             if verify(self.manifest(state['active']), manifest, self.binding(),
                       runtime_binding, qualification) is False:
