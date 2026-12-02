@@ -30,6 +30,12 @@ Full validation includes the cloud, recovery and Grid execution units for period
 
 Removed: `.github/workflows/factorlab.yml`, a manual wrapper that only called full validation. The same operation is available directly through `factorlab-full.yml`. Removed automatic specialty PR triggers and obsolete development-branch push triggers. No historical diagnostic executable has been deleted in this initial change.
 
+## Trusted-base integration prerequisites
+
+Normal PR validation run [46885646292](https://github.com/Wind-Maker1001/FactorLab/actions/runs/46885646292) for candidate `2d17c9ce2909929446600fb7b630335a2456567e` exposed two remaining trusted-base incompatibilities after isolated selector import repair #330 reached main: the standalone Targeted job consumed a full environment row, and Linux execution included the Windows-only Credential Manager node. The latter produced 318 passed / 1 skipped, which correctly failed exact execution evidence.
+
+Narrow prerequisite [PR #332](https://github.com/Wind-Maker1001/FactorLab/pull/332), commit `605599c6`, routes only nonempty targeted environment rows and preserves Python/OS/architecture identity. Its exact Windows node contract excludes that node on Linux while retaining its Windows execution obligation and portable tests in the same file. The publisher accepts Targeted skipping only when the trusted plan explicitly requires none. Selector, platform evidence and gate regression tests passed **158 tests**; executable matrix routing cases passed **3 additional tests**. The prerequisite is published and awaiting main integration; normal final-candidate acceptance depends on that trusted-base update.
+
 ## Integrated candidate failure and repair
 
 PR run `46726766138` at `4ea9cfe8` failed Fast's financial-gates suite: 635 tests passed and two `test_production_v2_complete_synthetic_receipts` parameters failed. Their archived-inventory fixtures omitted the newly required Windows platform exclusions and generated execution for excluded POSIX nodes. The fixture now retains complete inventory/weight binding, records exact trusted exclusions, and emits execution/JUnit/counts only for applicable nodes. Production aggregation checks are unchanged. Python 3.13 validation of V2 weights, trusted shards and platform aggregation passed **253 tests**, including both failing parameters.
