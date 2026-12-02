@@ -52,6 +52,33 @@ def test_nested_decision_resource_stage(tmp_path):
     assert inner['process_memory_after'] is not None
 
 
+def test_linux_resident_memory_units_and_rewind():
+    from io import StringIO
+
+    stream = StringIO('1000-2000 ---p 00000000 00:00 0 [rollup]\n'
+                      'Rss: 100 kB\nPss: 75 kB\nPrivate_Clean: 12 kB\n'
+                      'Private_Dirty: 20 kB\nPrivate_Hugetlb: 16 kB\n')
+    expected = dict(rss_bytes=102400, pss_bytes=76800, uss_bytes=32768)
+    assert worker._linux_resident_memory(stream) == expected
+    assert worker._linux_resident_memory(stream) == expected
+
+
+@pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux proc accounting')
+def test_linux_accounting_does_not_allow_strategy_proc_access(tmp_path):
+    response = invoke(tmp_path, STRATEGY.replace(
+        "return Decision(state={'count': 1})",
+        "try:\n"
+        "            open('/proc/self/smaps_rollup').read()\n"
+        "        except PermissionError:\n"
+        "            return Decision(state={'denied': True})\n"
+        "        raise AssertionError('strategy obtained proc access')",
+    ))
+    assert response['value']['state'] == {'denied': True}
+    memory = response['telemetry']['stages'][-1]['process_memory_after']
+    assert memory['rss_bytes'] >= memory['pss_bytes'] >= memory['uss_bytes'] > 0
+    assert memory['peak_rss_bytes'] > 0
+
+
 def test_resource_observer_restores_after_failure():
     from factorlab.strategies.resource_measurement import observe, stage
 

@@ -39,6 +39,19 @@ if sys.platform == 'win32':
     _memory_api.restype = wintypes.BOOL
 
 
+# Open only this process's fixed read-only accounting file before installing the guard.
+_SMAPS = open('/proc/self/smaps_rollup', encoding='ascii') if sys.platform.startswith('linux') else None
+
+
+def _linux_resident_memory(stream):
+    stream.seek(0)
+    fields = {parts[0][:-1]: int(parts[1]) * 1024
+              for line in stream for parts in [line.split()] if parts[0].endswith(':')}
+    # Private hugetlb pages are excluded, matching Private_Clean + Private_Dirty USS.
+    return dict(rss_bytes=fields['Rss'], pss_bytes=fields['Pss'],
+                uss_bytes=fields['Private_Clean'] + fields['Private_Dirty'])
+
+
 def _process_memory():
     if sys.platform == 'win32':
         counters = _MemoryCounters()
@@ -51,7 +64,10 @@ def _process_memory():
                     peak_pagefile_bytes=counters.peak_pagefile)
     if resource is not None:
         peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        return dict(peak_rss_bytes=peak if sys.platform == 'darwin' else peak * 1024)
+        memory = dict(peak_rss_bytes=peak if sys.platform == 'darwin' else peak * 1024)
+        if _SMAPS is not None:
+            memory.update(_linux_resident_memory(_SMAPS))
+        return memory
     return None
 
 
