@@ -1,0 +1,76 @@
+{
+  "source_subject": "ad65580ab5e6dc704c452318ae60827f7d948a4f",
+  "method": "Sum observed serial setup/call/teardown under existing production assignments; additive estimate, not shard wall time",
+  "node_count": 11336,
+  "phase_total_seconds": 6845.670757800719,
+  "junit_total_seconds": 6845.393,
+  "plans": {
+    "3": {
+      "node_counts": [
+        3578,
+        4119,
+        3639
+      ],
+      "coverage_exact": true,
+      "mutually_exclusive": true,
+      "estimated_phase_seconds": [
+        2058.3078918988176,
+        2526.006036700739,
+        2261.3568292011623
+      ],
+      "maximum_mean_ratio": 1.1069796340215428
+    },
+    "4": {
+      "node_counts": [
+        2984,
+        2452,
+        2973,
+        2927
+      ],
+      "coverage_exact": true,
+      "mutually_exclusive": true,
+      "estimated_phase_seconds": [
+        1186.1541661005467,
+        2093.689658601361,
+        1931.1420482995745,
+        1634.684884799237
+      ],
+      "maximum_mean_ratio": 1.2233656760168186
+    }
+  },
+  "actual_benchmarks": {
+    "serial": {
+      "exit_code": 0,
+      "elapsed_seconds": 6906.404104200017,
+      "cpu_user_seconds": 2513.53125,
+      "cpu_kernel_seconds": 5156.859375,
+      "peak_job_commit_bytes": 4759138304,
+      "peak_process_commit_bytes": 1891192832,
+      "total_processes": 10323,
+      "active_processes_at_exit": 0,
+      "measurement": "Windows job accounting; peak memory is commit, not RSS"
+    },
+    "workers2": {
+      "exit_code": 0,
+      "elapsed_seconds": 4516.262709600007,
+      "cpu_user_seconds": 3556.953125,
+      "cpu_kernel_seconds": 5696.5,
+      "peak_job_commit_bytes": 5575847936,
+      "peak_process_commit_bytes": 1890971648,
+      "total_processes": 10326,
+      "active_processes_at_exit": 0,
+      "measurement": "Windows job accounting; peak memory is commit, not RSS"
+    },
+    "workers4": {
+      "exit_code": 0,
+      "elapsed_seconds": 3741.7757642000215,
+      "cpu_user_seconds": 3769.21875,
+      "cpu_kernel_seconds": 11365.328125,
+      "peak_job_commit_bytes": 6980227072,
+      "peak_process_commit_bytes": 1890906112,
+      "total_processes": 10336,
+      "active_processes_at_exit": 0,
+      "measurement": "Windows job accounting; peak memory is commit, not RSS"
+    }
+  }
+}
