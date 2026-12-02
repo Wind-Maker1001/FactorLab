@@ -7,6 +7,33 @@ from tools.ci.pr_risk import (AnalysisCache, FLAGS, affected_consumers, classify
                              contents, environment_selection, git, graph, select, tree)
 
 
+@pytest.mark.parametrize('selected_node', [None, 'test_portable',
+                                         'test_current_user_credential_available_in_independent_process'])
+def test_cloud_runtime_preserves_precise_windows_credential_obligation(selected_node):
+    from tools.ci.platform_contract import WINDOWS_NODES
+    file = 'tests/integrations/test_binance_demo_runtime.py'
+    targets = [file + '::' + selected_node] if selected_node else [file]
+    selection = environment_selection('targeted', targets, {file}, [file], {file: ''}, False)
+    rows = selection['matrix']
+    linux = next(row for row in rows if row['os'] == 'ubuntu-24.04')
+    windows = next(row for row in rows if row['os'] == 'windows-latest')
+    assert linux['targets'] == targets
+    assert set(windows['targets']) == set(targets)
+    if selected_node != 'test_portable':
+        assert 'cloud-software' in windows['capabilities']
+        assert WINDOWS_NODES <= set(windows['targets']) or windows['targets'] == [file]
+
+
+def test_capability_only_cloud_runtime_adds_windows_credential_execution():
+    from tools.ci.platform_contract import WINDOWS_NODES
+    file = 'tests/integrations/test_binance_demo_runtime.py'
+    selection = environment_selection('none', [], {file}, [file], {file: ''}, False)
+    windows = next(row for row in selection['matrix'] if row['os'] == 'windows-latest')
+    linux = next(row for row in selection['matrix'] if row['os'] == 'ubuntu-24.04')
+    assert set(windows['targets']) == WINDOWS_NODES
+    assert linux['targets'] == [file]
+
+
 def write(root, path, text):
     destination = root / path
     destination.parent.mkdir(parents=True, exist_ok=True)

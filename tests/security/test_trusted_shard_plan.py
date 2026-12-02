@@ -312,13 +312,20 @@ def test_trusted_execution_ignores_candidate_tools(weight_repository, tmp_path, 
         assert result.returncode == 0, result.stdout + result.stderr
     env.update(VALIDATION_SUBJECT=base, RISK_SHA256=hashlib.sha256(risk.read_bytes()).hexdigest())
     spec = json.loads(risk.read_bytes())['sharding']
+    version = f'{sys.version_info.major}.{sys.version_info.minor}'
+    nodes = [f'tests/{letter}.py::test_ok' for letter in 'abcdef']
+    partitions = sharding.partition(nodes, spec['weights']['versions'][version]['module_seconds'], count)
+    shard = next(index for index, selected in enumerate(partitions)
+                 if 'tests/a.py::test_ok' in selected)
     output = tmp_path / 'execution'
     result = subprocess.run(
         [sys.executable, '-I', str(destination / 'integration_checks.py'), '--repository', str(root),
          '--identity', str(signed), '--risk-plan', str(risk), '--suite', 'current',
-         '--shard', '0', '--shard-count', str(count), '--workers', str(workers), '--output', str(output)],
+         '--shard', str(shard), '--shard-count', str(count), '--workers', str(workers), '--output', str(output)],
         cwd=tmp_path, env=env, capture_output=True, text=True)
     if failure:
+        selection = json.loads((output / 'current/selection.json').read_bytes())
+        assert 'tests/a.py::test_ok' in selection['selected']
         assert result.returncode != 0, result.stdout + result.stderr
         receipt_path = output / 'current/receipt.json'
         if receipt_path.exists():
@@ -331,7 +338,7 @@ def test_trusted_execution_ignores_candidate_tools(weight_repository, tmp_path, 
     version = f'{sys.version_info.major}.{sys.version_info.minor}'
     assert risk.read_text() == 'candidate replaced mutable plan'
     expected = sharding.partition(selection['current'],
-                                  spec['weights']['versions'][version]['module_seconds'], count)[0]
+                                  spec['weights']['versions'][version]['module_seconds'], count)[shard]
     assert selection['selected'] == expected
     assert sorted(execution['started']) == sorted(execution['completed']) == sorted(expected)
     assert execution['worker_count'] == workers
