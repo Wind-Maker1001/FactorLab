@@ -9,14 +9,20 @@ POSIX_NODES = frozenset({
 })
 
 
-def platform_scope(targets):
-    return {node for node in POSIX_NODES
+WINDOWS_NODES = frozenset({
+    'tests/integrations/test_binance_demo_runtime.py::test_current_user_credential_available_in_independent_process',
+})
+
+
+def platform_scope(targets, nodes=POSIX_NODES | WINDOWS_NODES):
+    return {node for node in nodes
             if any(node == target or node.startswith(target + '::') or
                    node.startswith(target + '[') for target in targets)}
 
 
 def platform_exclusions(targets):
-    return platform_scope(targets) if platform.system() == 'Windows' else set()
+    nodes = POSIX_NODES if platform.system() == 'Windows' else WINDOWS_NODES
+    return platform_scope(targets, nodes)
 
 
 def current_platform_scope(nodes):
@@ -24,4 +30,4 @@ def current_platform_scope(nodes):
     files = {node.split('::')[0] for node in nodes}
     files.update(node.split('::')[0] for node in POSIX_NODES
                  if (trusted / node.split('::')[0]).is_file())
-    return platform_scope(files)
+    return platform_scope(files, POSIX_NODES)

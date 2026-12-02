@@ -3,15 +3,18 @@ import argparse
 import ast
 from dataclasses import dataclass, field
 import fnmatch
+import importlib.util
 import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
 
-if __package__:
-    from .platform_contract import POSIX_NODES
-else:
-    from platform_contract import POSIX_NODES
+_platform_spec = importlib.util.spec_from_file_location(
+    'trusted_platform_contract', Path(__file__).with_name('platform_contract.py'))
+_platform_contract = importlib.util.module_from_spec(_platform_spec)
+_platform_spec.loader.exec_module(_platform_contract)
+POSIX_NODES = _platform_contract.POSIX_NODES
+WINDOWS_NODES = _platform_contract.WINDOWS_NODES
 
 
 FLAGS = ('current', 'locking', 'package', 'review')
@@ -848,6 +851,10 @@ def environment_selection(scope, selected, affected, paths, entries, package, be
                  (valid_test_path(p) or p in SPECIAL_TESTS) and p in affected and p in entries]
         targets = [target for p in files for target in
                    ([t for t in selected if t.split('::')[0] == p] or [p])]
+        windows_required = _platform_contract.platform_scope(targets, WINDOWS_NODES)
+        if windows_required:
+            covered = _platform_contract.platform_scope(selected, WINDOWS_NODES)
+            add('3.13', 'windows-latest', 'x64', windows_required - covered, capability)
         for version, os, arch in CAPABILITY_ENVIRONMENTS[capability]:
             add(version, os, arch, targets, capability)
     matrix = [dict(row, targets=sorted(row['targets']), capabilities=sorted(row['capabilities']))
