@@ -37,6 +37,12 @@ python tools/build_signal_package.py \
   --destination /private/releases/strategy.zip
 ```
 
+For multiple releases, `python tools/build_signal_package.py --build-plan /private/releases.json`
+accepts a nonempty JSON array of `build_signal_package` keyword-argument mappings.
+Each includes its own configuration, source allowlist, dependencies, evidence and
+destination. Source and destination paths are relative to the build-plan file.
+The result lists package identities and destinations; installation remains explicit.
+
 `runtime-files.json` is an array of relative paths. Select every imported private
 module, required package initializer, file-relative JSON configuration and license.
 Exclude research data, ledgers, validation scripts, training and matching engines.
@@ -58,6 +64,39 @@ streams with adjusted daily bars; they cannot create execution intents. Aggregat
 reference history is bounded at 16,384 observations. The benchmark is supplied under
 its declared identity, independently of executable assets. A declared warmup is not
 proof of equivalence to the complete historical prefix.
+
+## Target-only sleeve entries
+
+Set `signal_interface` to `sleeve_signal` and select the class with
+`--signal-function SleeveSignal`. The constructor receives `(version, close,
+volume, benchmark, **signal_parameters)`; its `calculate` method receives
+`(signal_date, execution_date, quantities, nav, peak, margin_call, state)`.
+The result contains `target_weights`, `state`, `market_state`, `signal_time`,
+and `target_execution_time`. A decision must explicitly cover the trading pool;
+`None` is a nondecision, whereas an all-zero mapping requests liquidation.
+
+`order_conversion` supplies the frozen parent order policy to
+`target_weights_to_orders`: `factory_version`, `rebalance_band`, `positive_band`,
+`volume_fraction`, and `minimum_quantity`. Zero targets bypass the weight band
+but remain subject to prior-session volume participation. Only a resulting
+full-position order receives the exact execution-position close conversion.
+The V2 decision includes `order_sequence` in original research order.
+
+Composition adapters can override
+`ResearchSignalStrategy.calculate_signal(close, volume, opening, benchmark,
+holdings, nav, checkpoint, signal_date, execution)` and return the ordered-callable
+result shape. The enclosing `decide` retains causal input reconstruction, account
+valuation, split conversion, exact-close handling and V2 ordering. This hook does
+not change the target-only sleeve interface or transfer account execution authority.
+
+Constructor parameters must select the pool during feature construction and
+weight calculation. Filtering expanded targets after calculation does not
+implement native-pool semantics. Both paths require separate validation.
+
+Use `--dependencies /private/dependencies.json` to declare an array of exact
+`name==version` requirements. Research-only data readers and backtest engines do
+not belong in the signal environment. Dependency installation remains separate
+from immutable package installation.
 
 ## Production data providers
 
