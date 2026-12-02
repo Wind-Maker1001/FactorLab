@@ -37,6 +37,10 @@ if sys.platform == 'win32':
     _memory_api = ctypes.WinDLL('psapi', use_last_error=True).GetProcessMemoryInfo
     _memory_api.argtypes = (wintypes.HANDLE, ctypes.POINTER(_MemoryCounters), wintypes.DWORD)
     _memory_api.restype = wintypes.BOOL
+    _process_handle = _kernel.GetCurrentProcess()
+    _memory_api_address = ctypes.cast(_memory_api, ctypes.c_void_p).value
+
+_MEMORY_CALL_ACTIVE = False
 
 
 # Open only this process's fixed read-only accounting file before installing the guard.
@@ -53,10 +57,16 @@ def _linux_resident_memory(stream):
 
 
 def _process_memory():
+    global _MEMORY_CALL_ACTIVE
     if sys.platform == 'win32':
         counters = _MemoryCounters()
         counters.cb = ctypes.sizeof(counters)
-        if not _memory_api(_kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+        _MEMORY_CALL_ACTIVE = True
+        try:
+            measured = _memory_api(_process_handle, ctypes.byref(counters), counters.cb)
+        finally:
+            _MEMORY_CALL_ACTIVE = False
+        if not measured:
             raise ctypes.WinError(ctypes.get_last_error())
         return dict(working_set_bytes=counters.working_set,
                     peak_working_set_bytes=counters.peak_working_set,
@@ -219,6 +229,10 @@ def _warm_timezones(manifest: dict, *, pandas_module=None):
 
 def _install_guard(allowed):
     def guard(event, args):
+        # Python 3.14 audits native calls, including this worker's memory query.
+        if (event == 'ctypes.call_function' and _MEMORY_CALL_ACTIVE
+                and args[0] == _memory_api_address):
+            return
         if event == 'open':
             path, mode, flags = args
             if isinstance(path, int):

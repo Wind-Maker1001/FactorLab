@@ -36,6 +36,23 @@ def invoke(tmp_path, body, *, raw=None):
     return decode(json.loads(result.stdout))
 
 
+@pytest.mark.skipif(sys.platform != 'win32' or sys.version_info < (3, 14),
+                    reason='Windows Python 3.14 native-call audit events')
+def test_memory_receipts_do_not_allow_strategy_native_calls(tmp_path):
+    response = invoke(tmp_path, STRATEGY.replace(
+        "return Decision(state={'count': 1})",
+        "import sys\n"
+        "        worker = sys.modules['__main__']\n"
+        "        counters = worker._MemoryCounters()\n"
+        "        worker._memory_api(worker._process_handle, worker.ctypes.byref(counters), "
+        "worker.ctypes.sizeof(counters))",
+    ))
+    assert response['error'] == 'PermissionError: strategy external IO denied'
+    memory = response['telemetry']['stages'][-1]['process_memory_after']
+    assert memory['working_set_bytes'] > 0
+    assert memory['private_committed_bytes'] > 0
+
+
 def test_nested_decision_resource_stage(tmp_path):
     response = invoke(tmp_path, STRATEGY.replace(
         "return Decision(state={'count': 1})",
