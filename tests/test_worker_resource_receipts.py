@@ -36,6 +36,34 @@ def invoke(tmp_path, body, *, raw=None):
     return decode(json.loads(result.stdout))
 
 
+def test_nested_decision_resource_stage(tmp_path):
+    response = invoke(tmp_path, STRATEGY.replace(
+        "return Decision(state={'count': 1})",
+        "from factorlab.strategies.resource_measurement import stage\n"
+        "        with stage('synthetic_feature_construction'):\n"
+        "            return Decision(state={'count': 1})",
+    ))
+    assert response['value']['state'] == {'count': 1}
+    stages = {entry['name']: entry for entry in response['telemetry']['stages']}
+    outer = stages['execute_decision']
+    inner = stages['synthetic_feature_construction']
+    assert outer['start_monotonic_ns'] <= inner['start_monotonic_ns']
+    assert inner['end_monotonic_ns'] <= outer['end_monotonic_ns']
+    assert inner['process_memory_after'] is not None
+
+
+def test_resource_observer_restores_after_failure():
+    from factorlab.strategies.resource_measurement import observe, stage
+
+    receipt = worker._ResourceReceipt()
+    with pytest.raises(ValueError, match='synthetic failure'):
+        with observe(receipt), stage('failed_nested_stage'):
+            raise ValueError('synthetic failure')
+    with stage('outside_worker'):
+        pass
+    assert [entry['name'] for entry in receipt.stages] == ['failed_nested_stage']
+
+
 def check_receipt(response, names):
     receipt = response['telemetry']
     assert 'SECRET' not in json.dumps(receipt)

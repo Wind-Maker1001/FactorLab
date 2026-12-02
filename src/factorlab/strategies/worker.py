@@ -19,6 +19,41 @@ except ModuleNotFoundError:
     resource = None
 _ENTRY_USAGE = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
 
+if sys.platform == 'win32':
+    import ctypes
+    from ctypes import wintypes
+
+    class _MemoryCounters(ctypes.Structure):
+        _fields_ = [('cb', wintypes.DWORD), ('page_fault_count', wintypes.DWORD)] + [
+            (name, ctypes.c_size_t) for name in (
+                'peak_working_set', 'working_set', 'quota_peak_paged_pool', 'quota_paged_pool',
+                'quota_peak_nonpaged_pool', 'quota_nonpaged_pool', 'pagefile', 'peak_pagefile',
+                'private_usage',
+            )
+        ]
+
+    _kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    _kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    _memory_api = ctypes.WinDLL('psapi', use_last_error=True).GetProcessMemoryInfo
+    _memory_api.argtypes = (wintypes.HANDLE, ctypes.POINTER(_MemoryCounters), wintypes.DWORD)
+    _memory_api.restype = wintypes.BOOL
+
+
+def _process_memory():
+    if sys.platform == 'win32':
+        counters = _MemoryCounters()
+        counters.cb = ctypes.sizeof(counters)
+        if not _memory_api(_kernel.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return dict(working_set_bytes=counters.working_set,
+                    peak_working_set_bytes=counters.peak_working_set,
+                    private_committed_bytes=counters.private_usage,
+                    peak_pagefile_bytes=counters.peak_pagefile)
+    if resource is not None:
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return dict(peak_rss_bytes=peak if sys.platform == 'darwin' else peak * 1024)
+    return None
+
 
 class _ResourceReceipt:
     def __init__(self):
@@ -39,6 +74,7 @@ class _ResourceReceipt:
         start_ns = time.monotonic_ns()
         start_utc = datetime.now(timezone.utc).isoformat()
         start_usage = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
+        start_memory = _process_memory()
         try:
             yield
         finally:
@@ -49,6 +85,8 @@ class _ResourceReceipt:
                 end_utc=datetime.now(timezone.utc).isoformat(),
                 start_monotonic_ns=start_ns, end_monotonic_ns=end_ns,
                 duration_ns=end_ns - start_ns,
+                process_memory_before=start_memory,
+                process_memory_after=_process_memory(),
                 process_high_water_rss_before=start_usage.ru_maxrss if start_usage is not None else None,
                 process_high_water_rss_after=end_usage.ru_maxrss if end_usage is not None else None,
                 cpu_user_seconds=(end_usage.ru_utime - start_usage.ru_utime)
@@ -279,6 +317,7 @@ def main():
         )
         from factorlab.strategies.events import strategy_event, validate_event
         from factorlab.strategies.model import LinearModel
+        from factorlab.strategies.resource_measurement import observe
     protocol_types = (
         Decision, StrategySpec, DecisionV2, StrategySpecV2,
         decision_payload, spec_payload, json_value,
@@ -300,7 +339,7 @@ def main():
     try:
         with receipt.stage('package_module_load'):
             module = _load_strategy_module(package, manifest)
-        with receipt.stage('execute_decision'):
+        with observe(receipt), receipt.stage('execute_decision'):
             response = _execute_request(
                 module, package, manifest, request,
                 protocol_types=protocol_types,
