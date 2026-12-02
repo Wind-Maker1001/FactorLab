@@ -5,7 +5,7 @@ import pytest
 
 from factorlab.dataset.identity import file_hash, json_hash
 from factorlab.strategies.research_handoff import research_evidence, build_research_package
-from factorlab.strategies.package import install_package
+from factorlab.strategies.package import install_package, demo_validation_candidate
 from factorlab.strategies.loader import LoadedStrategy
 
 
@@ -45,10 +45,20 @@ def test_rejects_changed_configuration_and_artifacts(handoff):
         research_evidence(contract, artifacts=receipts)
 
 
-def test_build_install_and_isolated_describe(handoff, tmp_path):
+@pytest.mark.parametrize('budget', [None, '1000'])
+@pytest.mark.parametrize('qualified', [False, True])
+def test_build_install_and_isolated_describe(handoff, tmp_path, budget, qualified):
     contract, receipts = handoff
+    excluded = {'ICPUSDT', 'FTMUSDT', 'EOSUSDT', 'WAVESUSDT'} if qualified else set()
+    if qualified:
+        qualification = tmp_path / 'qualification.json'
+        qualification.write_text(json.dumps([
+            dict(symbol=symbol, status='UNAVAILABLE' if symbol in excluded else 'CONDITIONAL_EXECUTABLE')
+            for symbol in contract['config']['data']['symbols']]))
+        receipts['execution-qualification'] = dict(path=str(qualification), sha256=file_hash(qualification))
     arguments = dict(strategy_id='negative_funding_sum_168', strategy_version='1',
-        account_id='paper-carry', contract=contract, artifacts=receipts, code_commit='d' * 40)
+        account_id='paper-carry', contract=contract, artifacts=receipts, code_commit='d' * 40,
+        execution_budget_usdt=budget)
     first = build_research_package(**arguments, destination=tmp_path / 'first.zip')
     second = build_research_package(**arguments, destination=tmp_path / 'second.zip')
     assert first['package_id'] == second['package_id']
@@ -62,7 +72,40 @@ def test_build_install_and_isolated_describe(handoff, tmp_path):
     try:
         assert strategy.spec.strategy_id == 'negative_funding_sum_168'
         assert strategy.spec.decision_kind == 'target_weights'
-        assert strategy.spec.capital['requested'] == 10000
+        assert set(strategy.spec.symbols) == set(contract['config']['data']['symbols']) - excluded
+        assert strategy.spec.capital['requested'] == (10000 if budget is None else 1000)
+        assert first['configuration']['research_config'] == contract['config']
+        assert first['evidence']['configuration_sha256'] == json_hash(contract['config'])
+        assert first['requirements']['capital']['requested'] == str(strategy.spec.capital['requested'])
+        assert ('execution_budget_usdt' in first['configuration']) == (budget is not None)
+    finally:
+        strategy.close()
+
+
+@pytest.mark.parametrize('demo_only', [False, True])
+def test_demo_admission_preserves_experimental_evidence(handoff, tmp_path, demo_only):
+    contract, receipts = handoff
+    archive = tmp_path / 'carry.zip'
+    manifest = build_research_package(strategy_id='negative_funding_sum_168',
+        strategy_version='1', account_id='paper-carry', contract=contract,
+        artifacts=receipts, code_commit='d' * 40, destination=archive,
+        execution_budget_usdt='1000', demo_only=demo_only)
+    binding = dict(market=manifest['market'], account_id='paper-carry',
+        strategy_id=manifest['strategy_id'], instance_id='carry', allocation_id='carry-1000')
+    assert manifest['evidence']['execution_authorization'] is False
+    assert manifest['evidence']['qualification'] == 'EXPERIMENTAL_NOT_FINANCIALLY_QUALIFIED'
+    if not demo_only:
+        with pytest.raises(ValueError, match='Demo-only'):
+            demo_validation_candidate(binding, manifest, expected_active=None, selection_id='carry-demo')
+        return
+    candidate = demo_validation_candidate(binding, manifest,
+        expected_active=None, selection_id='carry-demo')
+    assert candidate['evidence']['champion_promotion'] is False
+    installed, _ = install_package(archive, tmp_path / 'releases')
+    strategy = LoadedStrategy.from_strategy_package(installed, trusted=True, demo_validation=True)
+    try:
+        strategy.spec.require_binding(binding)
+        assert strategy.spec.capital['requested'] == 1000
     finally:
         strategy.close()
 

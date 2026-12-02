@@ -28,6 +28,12 @@ def test_frozen_spec_and_parameters(config):
         FundingCarryStrategy('paper', config)
 
 
+@pytest.mark.parametrize('budget', ['0', '-1', 'NaN', 'Infinity', '-Infinity'])
+def test_rejects_invalid_execution_budget(config, budget):
+    with pytest.raises(ValueError, match='execution budget'):
+        FundingCarryStrategy('paper', config, execution_budget_usdt=budget)
+
+
 @pytest.mark.parametrize('reverse_columns', [False, True])
 def test_signed_targets_continuation_matches_batch(reverse_columns):
     index = pd.date_range('2025-01-01T23:00Z', periods=12, freq='D')
@@ -106,8 +112,10 @@ def test_historical_batches_only_update_observations(config, existing_portfolio)
 
 
 @pytest.mark.parametrize('late_acquisition', [False, True])
-def test_same_open_settlement_is_excluded_and_state_is_bounded(config, late_acquisition):
-    strategy = FundingCarryStrategy('paper', config)
+@pytest.mark.parametrize('excluded', [(), ('ICPUSDT', 'FTMUSDT', 'EOSUSDT', 'WAVESUSDT')])
+def test_same_open_settlement_is_excluded_and_state_is_bounded(config, late_acquisition, excluded):
+    executable = [symbol for symbol in config['data']['symbols'] if symbol not in excluded]
+    strategy = FundingCarryStrategy('paper', config, executable_symbols=executable)
     now = pd.Timestamp('2025-03-02T00:00Z')
     blank = dict(event_time=now, data_type='funding_settlement', symbols={})
     state = strategy.decide(blank, {}).state
@@ -121,6 +129,12 @@ def test_same_open_settlement_is_excluded_and_state_is_bounded(config, late_acqu
             for j, time in enumerate(times)}
     event = dict(event_time=now, data_type='closed_bar', symbols={})
     expected = strategy.decide(event, state)
+    funded = FundingCarryStrategy('paper', config, executable_symbols=executable,
+                                  execution_budget_usdt='1000')
+    funded_decision = funded.decide(event, deepcopy(state))
+    assert funded_decision == expected
+    assert funded.describe().capital['requested'] == 1000
+    assert funded.config == config
     timely = deepcopy(state)
     for records in timely['funding'].values():
         for record in records.values():
@@ -135,6 +149,11 @@ def test_same_open_settlement_is_excluded_and_state_is_bounded(config, late_acqu
                 funding_rate='999', mark_price='100'))]})
     actual = strategy.decide(injected, json.loads(json.dumps(state)))
     assert actual.targets == expected.targets
+    assert set(actual.targets) == set(executable)
+    assert set(actual.state['signal']['scores']) == set(config['data']['symbols'])
+    for symbol in excluded:
+        assert actual.state['signal']['eligible'][symbol] is False
+        assert actual.state['signal']['scores'][symbol] is None
     assert float(sum(abs(value) for value in actual.targets.values())) == pytest.approx(.8)
     assert sum(actual.targets.values()) == 0
     assert max(map(len, actual.state['bars'].values())) == 1440

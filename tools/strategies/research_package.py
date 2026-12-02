@@ -18,6 +18,10 @@ def main(argv=None):
     parser.add_argument('--strategy-id', required=True)
     parser.add_argument('--strategy-version', required=True)
     parser.add_argument('--account-id', required=True)
+    parser.add_argument('--execution-budget-usdt',
+                        help='Requested execution allocation; does not authorize capital or change research parameters')
+    parser.add_argument('--demo-only', action='store_true',
+                        help='Use existing Demo validation admission without champion promotion')
     parser.add_argument('--code-commit', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--tracker', type=Path)
@@ -35,7 +39,8 @@ def main(argv=None):
     manifest = build_research_package(strategy_id=args.strategy_id,
         strategy_version=args.strategy_version, account_id=args.account_id,
         contract=contract, artifacts=artifacts, code_commit=args.code_commit,
-        destination=args.output, tracker=args.tracker, run_id=args.run_id)
+        destination=args.output, tracker=args.tracker, run_id=args.run_id,
+        execution_budget_usdt=args.execution_budget_usdt, demo_only=args.demo_only)
     result = dict(package_id=manifest['package_id'], archive=str(args.output.resolve()))
     if args.install_root is not None:
         installed, _ = install_package(args.output, args.install_root)
