@@ -150,8 +150,14 @@ it includes the measurement host and all inherited workers. The wrapper records
 kernel peak/current memory and OOM counters after exit. Use an independent offline
 environment, not a running executor's service group. Worker stage receipts expose
 process high-water marks, not independent interval RSS peaks; Linux units are
-identified in `resources.max_rss_unit`. Windows stage snapshots separately name
-working-set and committed-memory counters. Failure frames omit local variables.
+identified in `resources.max_rss_unit`. Linux stage snapshots also expose current
+`rss_bytes`, `pss_bytes` and `uss_bytes` from the worker's fixed read-only
+`smaps_rollup` handle; USS is `Private_Clean + Private_Dirty`, excluding private
+hugetlb pages. This does not grant private strategy code access to `/proc`.
+Windows stage snapshots separately name working-set and committed-memory counters.
+Nested execution stages use `factorlab.strategies.resource_measurement.stage(name)`
+and share the current worker receipt; without an observer this is a no-op context.
+Failure frames omit local variables.
 
 ## Production data providers
 
