@@ -3,15 +3,17 @@ import argparse
 import ast
 from dataclasses import dataclass, field
 import fnmatch
+import importlib.util
 import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
 
-if __package__:
-    from .platform_contract import POSIX_NODES
-else:
-    from platform_contract import POSIX_NODES
+_platform_spec = importlib.util.spec_from_file_location(
+    'trusted_platform_contract', Path(__file__).with_name('platform_contract.py'))
+_platform_contract = importlib.util.module_from_spec(_platform_spec)
+_platform_spec.loader.exec_module(_platform_contract)
+POSIX_NODES = _platform_contract.POSIX_NODES
 
 
 FLAGS = ('current', 'locking', 'package', 'review')
