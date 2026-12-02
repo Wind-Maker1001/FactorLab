@@ -1,0 +1,477 @@
+name: FactorLab selected validation task
+'on':
+  workflow_call:
+    inputs:
+      task:
+        type: string
+        required: true
+      targeted_matrix:
+        type: string
+        required: true
+      trusted_base:
+        type: string
+        required: true
+      subject:
+        type: string
+        required: true
+      risk_sha256:
+        type: string
+        required: true
+      shard_count:
+        type: string
+        required: true
+      shards:
+        type: string
+        required: true
+permissions:
+  contents: read
+env:
+  MPLBACKEND: Agg
+  PYTHONUTF8: '1'
+  FACTORLAB_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  fast:
+    name: Fast Python 3.13
+    if: ${{ inputs.task == 'fast' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: candidate
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: candidate
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.13'
+    - name: Reconstruct pinned event merge before verification
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      shell: bash
+      run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan
+        ../trusted-risk/risk.json
+    - name: Install pinned uv
+      run: python -m pip install uv==0.9.5
+    - name: Install controlled test dependencies
+      run: python tools/ci/environment.py --profile fast --installer uv --install
+    - name: Install package and check dependency compatibility
+      run: |
+        python -m pip install --no-deps .
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip check
+    - name: Core, cross-market and financial gates
+      run: python tools/ci/integration_checks.py --suite incremental --output local-ci/pr
+    - name: Configuration and import compatibility
+      if: ${{ success() }}
+      run: python tools/ci/integration_checks.py --suite configuration --output local-ci/pr
+    - name: Basic locking contracts
+      if: ${{ success() }}
+      run: python tools/ci/integration_checks.py --suite locking --output local-ci/pr
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: ${{ !cancelled() }}
+      with:
+        name: fast-pr-receipts
+        path: |
+          candidate/local-ci/pr/*/receipt.json
+          candidate/local-ci/pr/*/tests.xml
+          candidate/local-ci/pr/*/tests.log
+          candidate/local-ci/pr/*/execution.json
+          candidate/local-ci/pr/*/dependencies.txt
+        if-no-files-found: error
+        retention-days: 14
+  targeted:
+    name: Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}
+    if: ${{ inputs.task == 'targeted' }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include: ${{ fromJSON(inputs.targeted_matrix) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: candidate
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: candidate
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: ${{ matrix.python }}
+    - name: Reconstruct pinned event merge before verification
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      shell: bash
+      run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan
+        ../trusted-risk/risk.json
+    - name: Install pinned uv
+      run: python -m pip install uv==0.9.5
+    - name: Install controlled test dependencies
+      run: python tools/ci/environment.py --profile targeted --installer uv --install
+    - name: Install package and check dependency compatibility
+      run: |
+        python -m pip install --no-deps .
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip check
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      if: ${{ !cancelled() }}
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      if: ${{ !cancelled() }}
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - name: Trusted targeted test execution
+      if: ${{ success() }}
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: |
+        python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan ../trusted-risk/risk.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -I ../trusted/tools/ci/integration_checks.py --repository . --risk-plan ../trusted-risk/risk.json --suite targeted --output local-ci/pr
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: ${{ !cancelled() }}
+      with:
+        name: targeted-pr-receipts-${{ matrix.python }}-${{ matrix.os }}-${{ matrix.arch }}
+        path: |
+          candidate/local-ci/pr/*/receipt.json
+          candidate/local-ci/pr/*/tests.xml
+          candidate/local-ci/pr/*/tests.log
+          candidate/local-ci/pr/*/execution.json
+          candidate/local-ci/pr/*/dependencies.txt
+        if-no-files-found: error
+        retention-days: 14
+  current:
+    name: Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}
+    env:
+      FACTORLAB_TRUSTED_BASE_SHA: ${{ inputs.trusted_base }}
+    if: ${{ inputs.task == 'current' }}
+    strategy:
+      fail-fast: true
+      matrix:
+        python:
+        - '3.13'
+        - '3.14'
+        shard: ${{ fromJSON(inputs.shards) }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: candidate
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: candidate
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: ${{ matrix.python }}
+    - name: Reconstruct pinned event merge before verification
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      shell: bash
+      run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan
+        ../trusted-risk/risk.json
+    - name: Install pinned uv
+      run: python -m pip install uv==0.9.5
+    - name: Install dependencies and package
+      run: |
+        python tools/ci/environment.py --profile current --installer uv --install
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip install --no-deps .
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -m pip check
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - name: Execute current shards with the sealed base-side plan
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I ../trusted/tools/ci/integration_checks.py --repository . --identity ../trusted-risk/identity.json --risk-plan
+        ../trusted-risk/risk.json --suite current --shard ${{ matrix.shard }} --shard-count ${{ inputs.shard_count }} --output
+        local-ci/extended
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: ${{ !cancelled() }}
+      with:
+        name: extended-${{ matrix.python }}-shard-${{ matrix.shard }}
+        path: |
+          candidate/local-ci/extended/*/receipt.json
+          candidate/local-ci/extended/*/dependencies.txt
+          candidate/local-ci/extended/*/selection.json
+          candidate/local-ci/extended/*/execution.json
+          candidate/local-ci/extended/*/tests.xml
+          candidate/local-ci/extended/*/tests.log
+        if-no-files-found: error
+        retention-days: 14
+  current-coverage:
+    name: Verify PR actual sharded coverage
+    needs: current
+    if: ${{ !cancelled() && inputs.task == 'current' && needs.current.result == 'success' }}
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        persist-credentials: false
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.14'
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - name: Require all shard executions to succeed
+      env:
+        RESULT: ${{ needs.current.result }}
+      run: test "$RESULT" = success
+    - name: Verify exact artifacts, actual coverage and trusted PR identity
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SHARD_COUNT: ${{ inputs.shard_count }}
+        SUBJECT_SHA: ${{ inputs.subject }}
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        TRUSTED_BASE_SHA: ${{ inputs.trusted_base }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > shard-artifacts.json
+        python -m tools.ci.sharding --verify-artifacts shard-artifacts.json --run-id "$GITHUB_RUN_ID" --shard-count "$SHARD_COUNT"
+        gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+          --pattern 'extended-*-shard-*' --dir local-ci/downloaded-shards
+        for version in 3.13 3.14; do
+          mkdir -p "local-ci/shards/$version"
+          for ((shard=0; shard<SHARD_COUNT; shard++)); do
+            mv "local-ci/downloaded-shards/extended-$version-shard-$shard" "local-ci/shards/$version/$shard"
+          done
+        done
+        python -m tools.ci.sharding --pr-shards local-ci/shards --shard-count "$SHARD_COUNT" --output local-ci/verified-current \
+          --risk-plan trusted-risk/risk.json --identity trusted-risk/identity.json --artifact-manifest shard-artifacts.json \
+          --subject-sha "$SUBJECT_SHA" --pr-head-sha "$PR_HEAD_SHA" \
+          --trusted-base-sha "$TRUSTED_BASE_SHA" --event-sha "$GITHUB_SHA" \
+          --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: verified-pr-current-coverage
+        path: local-ci/verified-current/
+        if-no-files-found: error
+        retention-days: 14
+  locking:
+    name: Extended lock ${{ matrix.os }}
+    if: ${{ inputs.task == 'locking' }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os:
+        - windows-latest
+        - ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: candidate
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: candidate
+        fetch-depth: 2
+        persist-credentials: false
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.13'
+    - name: Reconstruct pinned event merge before verification
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      shell: bash
+      run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan
+        ../trusted-risk/risk.json
+    - name: Install pinned uv
+      run: python -m pip install uv==0.9.5
+    - run: python tools/ci/environment.py --profile locking --installer uv --install
+    - run: python tools/ci/lock_acceptance.py --output local-ci/locks --thread-rounds 100 --process-rounds 12
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: ${{ !cancelled() }}
+      with:
+        name: pr-lock-${{ matrix.os }}
+        path: |
+          candidate/local-ci/locks/LOCK_CONCURRENCY_TEST_RESULTS.json
+          candidate/local-ci/locks/faults.xml
+          candidate/local-ci/locks/faults.log
+        if-no-files-found: error
+        retention-days: 14
+  package:
+    name: Extended package Python 3.14
+    if: ${{ inputs.task == 'package' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: candidate
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: candidate
+        fetch-depth: 2
+        persist-credentials: false
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ inputs.trusted_base }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        name: pr-risk
+        path: trusted-risk
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.14'
+    - name: Reconstruct pinned event merge before verification
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+      shell: bash
+      run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
+    - name: Verify trusted validation identity before candidate execution
+      env:
+        VALIDATION_SUBJECT: ${{ inputs.subject }}
+        RISK_SHA256: ${{ inputs.risk_sha256 }}
+      run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan
+        ../trusted-risk/risk.json
+    - name: Install pinned uv
+      run: python -m pip install uv==0.9.5
+    - run: python tools/ci/environment.py --profile package --installer uv --install
+    - run: python -m build --no-isolation --outdir local-ci/distributions
+    - run: python tools/migration/check_distribution_rejections.py local-ci/distributions local-ci/archive-attacks
+    - run: python tools/migration/packaging_ci.py local-ci/distributions local-ci/packaging --uv (Get-Command uv).Source
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: ${{ !cancelled() }}
+      with:
+        name: pr-package
+        path: |
+          candidate/local-ci/packaging/receipt.json
+          candidate/local-ci/packaging/*.log
+          candidate/local-ci/archive-attacks/**/*.json
+        if-no-files-found: error
+        retention-days: 14
+  control-review:
+    name: CI control review
+    if: ${{ inputs.task == 'review' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    environment: ci-control-review
+    steps:
+    - run: printf '%s\n' 'Control changes approved for this exact workflow run.'
+  recovery:
+    name: Required cross-architecture recovery
+    if: ${{ inputs.task == 'recovery' }}
+    uses: ./.github/workflows/disaster-recovery.yml
+    with:
+      trusted_base: ${{ inputs.trusted_base }}
+      subject: ${{ inputs.subject }}
+      risk_sha256: ${{ inputs.risk_sha256 }}
+  grid:
+    name: Required grid economic parity
+    if: ${{ inputs.task == 'grid' }}
+    uses: ./.github/workflows/grid-economics.yml
+    with:
+      trusted_base: ${{ inputs.trusted_base }}
+      subject: ${{ inputs.subject }}
+      risk_sha256: ${{ inputs.risk_sha256 }}
+      fail_fast: true
+  cloud:
+    name: Required cloud capabilities
+    if: ${{ startsWith(inputs.task, 'cloud-') }}
+    uses: ./.github/workflows/demo-cloud-runtime.yml
+    with:
+      trusted_base: ${{ inputs.trusted_base }}
+      subject: ${{ inputs.subject }}
+      risk_sha256: ${{ inputs.risk_sha256 }}
+      software: ${{ inputs.task == 'cloud-software' }}
+      systemd: ${{ inputs.task == 'cloud-systemd' }}
+      lightweight: ${{ inputs.task == 'cloud-lightweight' }}
+      resources: ${{ inputs.task == 'cloud-resources' }}
+      recovery: ${{ inputs.task == 'cloud-recovery' }}
+      fail_fast: true

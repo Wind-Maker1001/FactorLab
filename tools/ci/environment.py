@@ -11,11 +11,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = {
     name: (f'requirements/ci-{name}.txt',)
-    for name in ('fast', 'current', 'locking', 'package', 'package-smoke',
+    for name in ('fast', 'current', 'locking', 'grid', 'package', 'package-smoke',
                  'runtime-binance', 'runtime-alpaca', 'runtime-cloud', 'runtime-dr')
 }
 PROFILES['targeted'] = PROFILES['current']
-PROFILES['current-parallel'] = (*PROFILES['current'], 'requirements/ci-parallel-test.txt')
 PROFILES['full'] = tuple('requirements/' + name + '.txt' for name in (
     'py314-core', 'dev', 'suppliers', 'cross-market', 'scalable-compute'))
 

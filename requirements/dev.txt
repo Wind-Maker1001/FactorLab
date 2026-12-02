@@ -1,6 +1,7 @@
 -r ci-test.txt
 -r ci-build.txt
 -r ci-research-tools.txt
+-r ci-parallel-test.txt
 pytest-cov==7.0.0
 coverage==7.11.0
 black==25.9.0

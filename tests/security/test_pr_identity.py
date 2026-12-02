@@ -160,27 +160,33 @@ def test_workflow_pins_all_candidate_jobs_before_execution():
                    if 'pr_merge_ref.py' in step.get('run', ''))
     assert risk_steps[refresh]['run'] == 'python -I trusted/tools/ci/pr_merge_ref.py --repository candidate'
     assert 1 < refresh < positions['identity'] < positions['select'] < positions['seal']
+    call = jobs['validation']
+    assert call['needs'] == 'risk'
+    assert call['with']['trusted_base'] == '${{ github.event.pull_request.base.sha || github.sha }}'
+    for key in ('subject', 'risk_sha256'):
+        assert call['with'][key] == '${{ needs.risk.outputs.' + key + ' }}'
+    jobs = yaml.safe_load((TOOLS.parents[1] / '.github/workflows/pr-validation-task.yml').read_text())['jobs']
     for name in ('fast', 'targeted', 'current', 'locking', 'package'):
         steps = jobs[name]['steps']
-        assert steps[0]['with']['ref'] == '${{ github.event.pull_request.base.sha || github.sha }}'
+        assert steps[0]['with']['ref'] == '${{ inputs.trusted_base }}'
         assert steps[0]['with']['path'] == 'candidate'
         assert jobs[name]['defaults']['run']['working-directory'] == 'candidate'
         reconstruction = next(i for i, step in enumerate(steps)
                               if 'pr_merge_ref.py' in step.get('run', ''))
         assert '--expected-subject "$VALIDATION_SUBJECT"' in steps[reconstruction]['run']
         assert steps[reconstruction]['shell'] == 'bash'
-        assert steps[reconstruction]['env']['VALIDATION_SUBJECT'] == '${{ needs.risk.outputs.subject }}'
+        assert steps[reconstruction]['env']['VALIDATION_SUBJECT'] == '${{ inputs.subject }}'
         verification = next(i for i, step in enumerate(steps)
                             if 'pr_identity.py verify' in step.get('run', ''))
         installs = [i for i, step in enumerate(steps) if 'pip install' in step.get('run', '')]
         assert installs and reconstruction < verification < min(installs)
-        assert steps[verification]['env']['VALIDATION_SUBJECT'] == '${{ needs.risk.outputs.subject }}'
-        assert steps[verification]['env']['RISK_SHA256'] == '${{ needs.risk.outputs.risk_sha256 }}'
+        assert steps[verification]['env']['VALIDATION_SUBJECT'] == '${{ inputs.subject }}'
+        assert steps[verification]['env']['RISK_SHA256'] == '${{ inputs.risk_sha256 }}'
         downloads = [step['with'] for step in steps[:verification]
                      if step.get('uses', '').startswith('actions/download-artifact@')]
         assert downloads == [dict(name='pr-risk', path='trusted-risk')]
-        assert steps[1]['with']['ref'] == '${{ github.event.pull_request.base.sha || github.sha }}'
-    assert jobs['fast']['needs'] == jobs['targeted']['needs'] == 'risk'
+        assert steps[1]['with']['ref'] == '${{ inputs.trusted_base }}'
+        assert 'needs' not in jobs[name]
     assert jobs['fast']['timeout-minutes'] == 15
     assert jobs['targeted']['timeout-minutes'] == 30
     assert not any('--suite targeted' in step.get('run', '') for step in jobs['fast']['steps'])
@@ -193,14 +199,12 @@ def test_workflow_pins_all_candidate_jobs_before_execution():
     assert 'python -I ../trusted/tools/ci/integration_checks.py' in targeted['run']
     assert '--suite targeted' in targeted['run']
     assert steps[index - 2]['with']['path'] == 'trusted'
-    assert steps[index - 2]['with']['ref'] == '${{ github.event.pull_request.base.sha || github.sha }}'
+    assert steps[index - 2]['with']['ref'] == '${{ inputs.trusted_base }}'
     assert steps[index - 1]['with'] == dict(name='pr-risk', path='trusted-risk')
-    assert steps[-1]['with']['name'] == (
-        'targeted-pr-receipts-${{ matrix.python }}-${{ matrix.os }}-${{ matrix.arch }}')
+    assert steps[-1]['with']['name'] == 'targeted-pr-receipts-${{ matrix.python }}-${{ matrix.os }}-${{ matrix.arch }}'
     assert jobs['targeted']['strategy'] == {
-        'fail-fast': False, 'matrix': '${{ fromJSON(needs.risk.outputs.targeted_matrix) }}'}
-    assert jobs['targeted']['if'] == "${{ needs.risk.outputs.targeted == 'true' }}"
-    assert jobs['targeted']['runs-on'] == '${{ matrix.os }}'
+        'fail-fast': True, 'matrix': {'include': '${{ fromJSON(inputs.targeted_matrix) }}'}}
+    assert jobs['targeted']['runs-on'] == '${{ matrix.runner }}'
 
 
 def test_issue_and_seal_cli(subject, tmp_path):

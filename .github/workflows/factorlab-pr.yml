@@ -1,12 +1,20 @@
 name: FactorLab PR validation
-on:
+'on':
   pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened]
+    branches:
+    - main
+    types:
+    - opened
+    - synchronize
+    - reopened
+    - ready_for_review
+    - converted_to_draft
   workflow_dispatch:
-  # Bootstrap measurement only; the trusted target trigger takes over after merge.
-  push:
-    branches: [ci/fast-pr-full-validation]
+    inputs:
+      measurement_only:
+        description: Execute branch validation without approval or trusted status publication
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -17,536 +25,192 @@ env:
   PYTHONUTF8: '1'
   FACTORLAB_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 jobs:
+  draft:
+    name: Draft lightweight validation
+    if: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ github.event.pull_request.base.sha }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ github.event.pull_request.base.sha }}
+        path: candidate
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.13'
+    - name: Construct immutable event merge
+      run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate
+    - name: Check Python syntax without importing candidate code
+      run: python -I -m compileall -q candidate/src candidate/tools candidate/tests
   risk:
     name: Trusted risk selection
+    if: ${{ github.event_name != 'pull_request_target' || !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:
       shard_count: ${{ steps.shards.outputs.count }}
       shards: ${{ steps.shards.outputs.matrix }}
-      targeted: ${{ steps.targeted.outputs.required }}
-      targeted_matrix: ${{ steps.targeted.outputs.matrix }}
       current: ${{ steps.select.outputs.current }}
       locking: ${{ steps.select.outputs.locking }}
       package: ${{ steps.select.outputs.package }}
       review: ${{ steps.select.outputs.review }}
+      fast: ${{ steps.schedule.outputs.fast }}
+      targeted: ${{ steps.schedule.outputs.targeted }}
+      targeted_matrix: ${{ steps.schedule.outputs.targeted_matrix }}
+      cloud: ${{ steps.schedule.outputs.cloud }}
+      cloud_software: ${{ steps.schedule.outputs.cloud_software }}
+      cloud_systemd: ${{ steps.schedule.outputs.cloud_systemd }}
+      cloud_lightweight: ${{ steps.schedule.outputs.cloud_lightweight }}
+      cloud_resources: ${{ steps.schedule.outputs.cloud_resources }}
+      cloud_recovery: ${{ steps.schedule.outputs.cloud_recovery }}
+      recovery: ${{ steps.schedule.outputs.recovery }}
+      grid: ${{ steps.schedule.outputs.grid }}
       subject: ${{ steps.identity.outputs.subject }}
       risk_sha256: ${{ steps.seal.outputs.risk_sha256 }}
+      tasks: ${{ steps.schedule.outputs.tasks }}
+      execution: ${{ steps.schedule.outputs.execution }}
     steps:
-      - name: Select trusted shard trial configuration
-        id: shards
-        env:
-          SHARD_COUNT: ${{ vars.CI_PR_SHARD_COUNT || '3' }}
-        shell: bash
-        run: |
-          case "$SHARD_COUNT" in
-            3) matrix='[0,1,2]' ;;
-            4) matrix='[0,1,2,3]' ;;
-            *) exit 1 ;;
-          esac
-          printf '%s\n' "count=$SHARD_COUNT" "matrix=$matrix" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted
-          persist-credentials: false
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: candidate
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.13'
-      - name: Construct immutable event merge
-        run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate
-      - name: Bind candidate to event before risk selection
-        id: identity
-        run: python -I trusted/tools/ci/pr_identity.py issue --repository candidate --identity identity.json
-      - name: Select conservative extensions from trusted base
-        id: select
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
-        run: python -I trusted/tools/ci/pr_risk.py --repository candidate --base "$BASE" --head HEAD --output risk.json --github-output "$GITHUB_OUTPUT"
-      - name: Route precise targeted environments
-        id: targeted
-        shell: python {0}
-        run: |
-          import json, os
-          from pathlib import Path
-          plan = json.loads(Path('risk.json').read_text())
-          rows = [row for row in plan['selection']['matrix']
-                  if row['scope'] == 'targeted' and row['targets']]
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('required=' + str(bool(rows)).lower() + '\n')
-              output.write('matrix=' + json.dumps({'include': rows}, separators=(',', ':')) + '\n')
-      - name: Seal trusted risk plan
-        id: seal
-        run: python -I trusted/tools/ci/pr_identity.py seal --repository candidate --identity identity.json --risk-plan risk.json --shard-count ${{ steps.shards.outputs.count }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: pr-risk
-          path: |
-            risk.json
-            identity.json
-          retention-days: 14
-  fast:
-    name: Fast Python 3.13
-    needs: risk
-    runs-on: windows-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: candidate
-    steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: candidate
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: pr-risk
-          path: trusted-risk
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.13'
-      - name: Reconstruct pinned event merge before verification
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-        shell: bash
-        run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
-      - name: Verify trusted validation identity before candidate execution
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-          RISK_SHA256: ${{ needs.risk.outputs.risk_sha256 }}
-        run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan ../trusted-risk/risk.json
-      # Restore only: untrusted PR code must never save caches in the target/main scope.
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
-        with:
-          path: ~/AppData/Local/pip/Cache
-          key: factorlab-pip-Windows-3.13-${{ hashFiles('candidate/requirements/*.txt', 'candidate/pyproject.toml') }}
-      - name: Install controlled test dependencies
-        run: python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt -r requirements/suppliers.txt -r requirements/cross-market.txt -r requirements/scalable-compute.txt
-      - name: Install package and check dependency compatibility
-        run: |
-          python -m pip install --no-deps .
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip check
-      - name: Core, cross-market and financial gates
-        run: python tools/ci/integration_checks.py --suite incremental --output local-ci/pr
-      - name: Configuration and import compatibility
-        if: ${{ success() }}
-        run: python tools/ci/integration_checks.py --suite configuration --output local-ci/pr
-      - name: Basic locking contracts
-        if: ${{ success() }}
-        run: python tools/ci/integration_checks.py --suite locking --output local-ci/pr
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: ${{ !cancelled() }}
-        with:
-          name: fast-pr-receipts
-          path: |
-            candidate/local-ci/pr/*/receipt.json
-            candidate/local-ci/pr/*/tests.xml
-            candidate/local-ci/pr/*/tests.log
-            candidate/local-ci/pr/*/execution.json
-          if-no-files-found: error
-          retention-days: 14
-  targeted:
-    name: Targeted Python ${{ matrix.python }} ${{ matrix.os }} ${{ matrix.arch }}
-    needs: risk
-    if: ${{ needs.risk.outputs.targeted == 'true' }}
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.risk.outputs.targeted_matrix) }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    defaults:
-      run:
-        shell: pwsh
-        working-directory: candidate
-    steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: candidate
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: pr-risk
-          path: trusted-risk
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: ${{ matrix.python }}
-      - name: Reconstruct pinned event merge before verification
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-        shell: bash
-        run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
-      - name: Verify trusted validation identity before candidate execution
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-          RISK_SHA256: ${{ needs.risk.outputs.risk_sha256 }}
-        run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan ../trusted-risk/risk.json
-      # Restore only: untrusted PR code must never save caches in the target/main scope.
-      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
-        with:
-          path: ${{ runner.os == 'Windows' && '~/AppData/Local/pip/Cache' || '~/.cache/pip' }}
-          key: factorlab-pip-${{ runner.os }}-${{ matrix.python }}-${{ hashFiles('candidate/requirements/*.txt', 'candidate/pyproject.toml') }}
-      - name: Install controlled test dependencies
-        run: python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt -r requirements/suppliers.txt -r requirements/cross-market.txt -r requirements/scalable-compute.txt
-      - name: Install package and check dependency compatibility
-        run: |
-          python -m pip install --no-deps .
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip check
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        if: ${{ !cancelled() }}
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        if: ${{ !cancelled() }}
-        with:
-          name: pr-risk
-          path: trusted-risk
-      - name: Trusted targeted test execution
-        if: ${{ success() }}
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-          RISK_SHA256: ${{ needs.risk.outputs.risk_sha256 }}
-        run: |
-          python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan ../trusted-risk/risk.json
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I ../trusted/tools/ci/integration_checks.py --repository . --risk-plan ../trusted-risk/risk.json --suite targeted --output local-ci/pr
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: ${{ !cancelled() }}
-        with:
-          name: targeted-pr-receipts-${{ matrix.python }}-${{ matrix.os }}-${{ matrix.arch }}
-          path: |
-            candidate/local-ci/pr/*/receipt.json
-            candidate/local-ci/pr/*/tests.xml
-            candidate/local-ci/pr/*/tests.log
-            candidate/local-ci/pr/*/execution.json
-          if-no-files-found: error
-          retention-days: 14
-  control-review:
-    name: CI control review
-    needs: risk
-    if: needs.risk.outputs.review == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 1
-    environment: ci-control-review
-    steps:
-      - run: printf '%s\n' 'Control changes approved for this exact workflow run.'
-  current:
-    name: Extended software Python ${{ matrix.python }} shard ${{ matrix.shard }}
-    needs: risk
-    env:
-      FACTORLAB_TRUSTED_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
-    if: needs.risk.outputs.current == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ['3.13', '3.14']
-        shard: ${{ fromJSON(needs.risk.outputs.shards) }}
-    runs-on: windows-latest
-    timeout-minutes: 60
-    defaults:
-      run:
-        working-directory: candidate
-    steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: candidate
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: pr-risk
-          path: trusted-risk
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: ${{ matrix.python }}
-      - name: Reconstruct pinned event merge before verification
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-        shell: bash
-        run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
-      - name: Verify trusted validation identity before candidate execution
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-          RISK_SHA256: ${{ needs.risk.outputs.risk_sha256 }}
-        run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan ../trusted-risk/risk.json
-      - name: Install dependencies and package
-        run: |
-          python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt -r requirements/suppliers.txt -r requirements/cross-market.txt -r requirements/scalable-compute.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install --no-deps .
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip check
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: pr-risk
-          path: trusted-risk
-      - name: Execute current shards with the sealed base-side plan
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-          RISK_SHA256: ${{ needs.risk.outputs.risk_sha256 }}
-        run: python -I ../trusted/tools/ci/integration_checks.py --repository . --identity ../trusted-risk/identity.json --risk-plan ../trusted-risk/risk.json --suite current --shard ${{ matrix.shard }} --shard-count ${{ needs.risk.outputs.shard_count }} --output local-ci/extended
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: ${{ !cancelled() }}
-        with:
-          name: extended-${{ matrix.python }}-shard-${{ matrix.shard }}
-          path: |
-            candidate/local-ci/extended/*/receipt.json
-            candidate/local-ci/extended/*/dependencies.txt
-            candidate/local-ci/extended/*/selection.json
-            candidate/local-ci/extended/*/execution.json
-            candidate/local-ci/extended/*/tests.xml
-            candidate/local-ci/extended/*/tests.log
-          if-no-files-found: error
-          retention-days: 14
-  current-coverage:
-    name: Verify PR actual sharded coverage
-    needs: [risk, current]
-    if: ${{ always() && needs.risk.result == 'success' && needs.risk.outputs.current == 'true' }}
+    - name: Select trusted shard trial configuration
+      id: shards
+      env:
+        SHARD_COUNT: ${{ vars.CI_PR_SHARD_COUNT || '3' }}
+      shell: bash
+      run: |
+        case "$SHARD_COUNT" in
+          3) matrix='[0,1,2]' ;;
+          4) matrix='[0,1,2,3]' ;;
+          *) exit 1 ;;
+        esac
+        printf '%s\n' "count=$SHARD_COUNT" "matrix=$matrix" >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ github.event.pull_request.base.sha || github.sha }}
+        path: trusted
+        persist-credentials: false
+    - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+      with:
+        ref: ${{ github.event.pull_request.base.sha || github.sha }}
+        path: candidate
+        fetch-depth: 0
+        persist-credentials: false
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.13'
+    - name: Construct immutable event merge
+      run: python -I trusted/tools/ci/pr_merge_ref.py --repository candidate
+    - name: Bind candidate to event before risk selection
+      id: identity
+      run: python -I trusted/tools/ci/pr_identity.py issue --repository candidate --identity identity.json
+    - name: Select conservative extensions from trusted base
+      id: select
+      env:
+        BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+      run: python -I trusted/tools/ci/pr_risk.py --repository candidate --base "$BASE" --head HEAD --output risk.json --github-output
+        "$GITHUB_OUTPUT"
+    - name: Compile required workflow tasks before sealing
+      id: schedule
+      run: python -I trusted/tools/ci/workflow_plan.py --risk-plan risk.json --github-output "$GITHUB_OUTPUT" --measurement-only
+        "$MEASUREMENT_ONLY"
+      env:
+        MEASUREMENT_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.measurement_only }}
+    - name: Seal trusted risk plan
+      id: seal
+      run: python -I trusted/tools/ci/pr_identity.py seal --repository candidate --identity identity.json --risk-plan risk.json
+        --shard-count ${{ steps.shards.outputs.count }}
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: pr-risk
+        path: |
+          risk.json
+          identity.json
+        retention-days: 14
+  validation:
+    name: Required ${{ matrix.task }}
     permissions:
       contents: read
       actions: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.14'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: pr-risk
-          path: trusted-risk
-      - name: Require all shard executions to succeed
-        env:
-          RESULT: ${{ needs.current.result }}
-        run: test "$RESULT" = success
-      - name: Verify exact artifacts, actual coverage and trusted PR identity
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SHARD_COUNT: ${{ needs.risk.outputs.shard_count }}
-          SUBJECT_SHA: ${{ needs.risk.outputs.subject }}
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-          RISK_SHA256: ${{ needs.risk.outputs.risk_sha256 }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          TRUSTED_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > shard-artifacts.json
-          python -m tools.ci.sharding --verify-artifacts shard-artifacts.json --run-id "$GITHUB_RUN_ID" --shard-count "$SHARD_COUNT"
-          for version in 3.13 3.14; do
-            for ((shard=0; shard<SHARD_COUNT; shard++)); do
-              gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-                --name "extended-$version-shard-$shard" --dir "local-ci/shards/$version/$shard"
-            done
-          done
-          python -m tools.ci.sharding --pr-shards local-ci/shards --shard-count "$SHARD_COUNT" --output local-ci/verified-current \
-            --risk-plan trusted-risk/risk.json --identity trusted-risk/identity.json --artifact-manifest shard-artifacts.json \
-            --subject-sha "$SUBJECT_SHA" --pr-head-sha "$PR_HEAD_SHA" \
-            --trusted-base-sha "$TRUSTED_BASE_SHA" --event-sha "$GITHUB_SHA" \
-            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: verified-pr-current-coverage
-          path: local-ci/verified-current/
-          if-no-files-found: error
-          retention-days: 14
-  locking:
-    name: Extended lock ${{ matrix.os }}
     needs: risk
-    if: needs.risk.outputs.locking == 'true'
+    if: needs.risk.outputs.execution == 'true'
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: candidate
-    steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: candidate
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: pr-risk
-          path: trusted-risk
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.13'
-      - name: Reconstruct pinned event merge before verification
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-        shell: bash
-        run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
-      - name: Verify trusted validation identity before candidate execution
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-          RISK_SHA256: ${{ needs.risk.outputs.risk_sha256 }}
-        run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan ../trusted-risk/risk.json
-      - run: python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt
-      - run: python tools/ci/lock_acceptance.py --output local-ci/locks --thread-rounds 100 --process-rounds 12
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: ${{ !cancelled() }}
-        with:
-          name: pr-lock-${{ matrix.os }}
-          path: |
-            candidate/local-ci/locks/LOCK_CONCURRENCY_TEST_RESULTS.json
-            candidate/local-ci/locks/faults.xml
-            candidate/local-ci/locks/faults.log
-          if-no-files-found: error
-          retention-days: 14
-  package:
-    name: Extended package Python 3.14
-    needs: risk
-    if: needs.risk.outputs.package == 'true'
-    runs-on: windows-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: candidate
-    steps:
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: candidate
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          path: trusted
-          persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: pr-risk
-          path: trusted-risk
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
-        with:
-          python-version: '3.14'
-      - name: Reconstruct pinned event merge before verification
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-        shell: bash
-        run: python -I ../trusted/tools/ci/pr_merge_ref.py --repository . --expected-subject "$VALIDATION_SUBJECT"
-      - name: Verify trusted validation identity before candidate execution
-        env:
-          VALIDATION_SUBJECT: ${{ needs.risk.outputs.subject }}
-          RISK_SHA256: ${{ needs.risk.outputs.risk_sha256 }}
-        run: python -I ../trusted/tools/ci/pr_identity.py verify --repository . --identity ../trusted-risk/identity.json --risk-plan ../trusted-risk/risk.json
-      - run: python -m pip install -r requirements/py314-core.txt -r requirements/dev.txt -r requirements/cross-market.txt
-      - run: python -m build --outdir local-ci/distributions
-      - run: python tools/migration/inspect_distributions.py local-ci/distributions
-      - run: python tools/migration/check_distribution_rejections.py local-ci/distributions local-ci/archive-attacks
-      - run: python tools/migration/packaging_ci.py local-ci/distributions local-ci/packaging
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: ${{ !cancelled() }}
-        with:
-          name: pr-package
-          path: |
-            candidate/local-ci/packaging/receipt.json
-            candidate/local-ci/packaging/*.log
-            candidate/local-ci/archive-attacks/**/*.json
-          if-no-files-found: error
-          retention-days: 14
+        task: ${{ fromJSON(needs.risk.outputs.tasks) }}
+    uses: ./.github/workflows/pr-validation-task.yml
+    with:
+      task: ${{ matrix.task }}
+      targeted_matrix: ${{ needs.risk.outputs.targeted_matrix }}
+      trusted_base: ${{ github.event.pull_request.base.sha || github.sha }}
+      subject: ${{ needs.risk.outputs.subject }}
+      risk_sha256: ${{ needs.risk.outputs.risk_sha256 }}
+      shard_count: ${{ needs.risk.outputs.shard_count }}
+      shards: ${{ needs.risk.outputs.shards }}
   merge-gate:
     name: FactorLab merge gate
     environment: ci-merge-publisher
-    needs: [risk, fast, targeted, control-review, current, current-coverage, locking, package]
-    if: always()
+    needs:
+    - risk
+    - validation
+    if: ${{ !cancelled() && !(github.event_name == 'pull_request_target' && github.event.pull_request.draft) && !(github.event_name == 'workflow_dispatch' && inputs.measurement_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
-      - name: Require the protected status publisher App
-        env:
-          APP_ID: ${{ vars.CI_GATE_APP_ID }}
-        run: test "$APP_ID" = 5670895
-      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
-        id: publisher
-        with:
-          app-id: ${{ vars.CI_GATE_APP_ID }}
-          private-key: ${{ secrets.CI_GATE_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: FactorLab
-          permission-statuses: write
-      - name: Reject missing, failed or cancelled mandatory checks
-        env:
-          RESULTS: ${{ toJSON(needs) }}
-          GH_TOKEN: ${{ steps.publisher.outputs.token }}
-          STATUS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        shell: python {0}
-        run: |
-          import json, os, urllib.request
-          results = json.loads(os.environ['RESULTS'])
-          risk = results['risk']
-          required = ['risk', 'fast'] + [job for key, job in (
-              ('targeted', 'targeted'),
-              ('review', 'control-review'), ('current', 'current'), ('current', 'current-coverage'),
-              ('locking', 'locking'), ('package', 'package'))
-              if risk.get('outputs', {}).get(key) == 'true']
-          print(json.dumps(results, indent=2))
-          valid_risk = all(risk.get('outputs', {}).get(key) in ('true', 'false')
-                           for key in ('targeted', 'review', 'current', 'locking', 'package'))
-          targeted_skipped = (risk.get('outputs', {}).get('targeted') == 'false' and
-                              results.get('targeted', {}).get('result') == 'skipped')
-          valid_risk = valid_risk and (risk.get('outputs', {}).get('targeted') == 'true' or targeted_skipped)
-          failed = not valid_risk or any(results.get(job, {}).get('result') != 'success' for job in required)
-          payload = dict(state='failure' if failed else 'success',
-                         context='FactorLab trusted merge gate',
-                         description='Mandatory Fast, Targeted and risk extensions ' + ('failed' if failed else 'passed'),
-                         target_url=os.environ['GITHUB_SERVER_URL'] + '/' + os.environ['GITHUB_REPOSITORY'] +
-                                    '/actions/runs/' + os.environ['GITHUB_RUN_ID'])
-          request = urllib.request.Request(os.environ['GITHUB_API_URL'] + '/repos/' +
-              os.environ['GITHUB_REPOSITORY'] + '/statuses/' + os.environ['STATUS_SHA'],
-              data=json.dumps(payload).encode(), headers={
-                  'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
-                  'Accept': 'application/vnd.github+json'}, method='POST')
-          with urllib.request.urlopen(request) as response:
-              print(response.status)
-          raise SystemExit(failed)
+    - name: Require the protected status publisher App
+      env:
+        APP_ID: ${{ vars.CI_GATE_APP_ID }}
+      run: test "$APP_ID" = 5670895
+    - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+      id: publisher
+      with:
+        app-id: ${{ vars.CI_GATE_APP_ID }}
+        private-key: ${{ secrets.CI_GATE_PRIVATE_KEY }}
+        owner: ${{ github.repository_owner }}
+        repositories: FactorLab
+        permission-statuses: write
+    - name: Reject missing, failed or cancelled mandatory checks
+      env:
+        RESULTS: ${{ toJSON(needs) }}
+        GH_TOKEN: ${{ steps.publisher.outputs.token }}
+        STATUS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      shell: python {0}
+      run: |
+        import json, os, urllib.request
+        results = json.loads(os.environ['RESULTS'])
+        risk = results['risk']
+        print(json.dumps(results, indent=2))
+        outputs = risk.get('outputs', {})
+        cloud_flags = tuple('cloud_' + key for key in ('software', 'systemd', 'lightweight', 'resources', 'recovery'))
+        flags = ('fast', 'targeted', 'review', 'current', 'locking', 'package', 'cloud', 'recovery', 'grid', 'execution')
+        valid_risk = all(outputs.get(key) in ('true', 'false') for key in flags + cloud_flags)
+        valid_risk = valid_risk and outputs.get('cloud') == str(any(outputs.get(key) == 'true' for key in cloud_flags)).lower()
+        try:
+            tasks = json.loads(outputs.get('tasks', 'null'))
+        except ValueError:
+            tasks = None
+        expected = [key for key in ('fast', 'targeted', 'current', 'locking', 'package', 'review', 'recovery', 'grid')
+                    if outputs.get(key) == 'true']
+        expected += ['cloud-' + key for key in ('software', 'systemd', 'lightweight', 'resources', 'recovery')
+                     if outputs.get('cloud_' + key) == 'true']
+        valid_risk = valid_risk and tasks == expected
+        valid_risk = valid_risk and outputs.get('execution') == str(bool(expected)).lower()
+        failed = (not valid_risk or risk.get('result') != 'success' or
+                  results.get('validation', {}).get('result') != ('success' if expected else 'skipped'))
+        payload = dict(state='failure' if failed else 'success',
+                       context='FactorLab trusted merge gate',
+                       description='Selected mandatory coverage ' + ('failed' if failed else 'passed'),
+                       target_url=os.environ['GITHUB_SERVER_URL'] + '/' + os.environ['GITHUB_REPOSITORY'] +
+                                  '/actions/runs/' + os.environ['GITHUB_RUN_ID'])
+        request = urllib.request.Request(os.environ['GITHUB_API_URL'] + '/repos/' +
+            os.environ['GITHUB_REPOSITORY'] + '/statuses/' + os.environ['STATUS_SHA'],
+            data=json.dumps(payload).encode(), headers={
+                'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                'Accept': 'application/vnd.github+json'}, method='POST')
+        with urllib.request.urlopen(request) as response:
+            print(response.status)
+        raise SystemExit(failed)

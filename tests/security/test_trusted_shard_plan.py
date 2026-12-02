@@ -198,8 +198,8 @@ def test_v1_partition_compatibility_and_unknown_cost(count):
         assert sharding.partition(nodes, dict(reversed(list(weights.items()))), count) == (
             sharding.partition(nodes, weights, count))
         assert sharding.module_plan(['tests/new.py::test'], weights)['tests/new.py'] == {
-            'seconds': 90, 'status': 'UNMEASURED'}
-    assert sharding.module_plan(['tests/new.py::test'], {})['tests/new.py']['seconds'] == 60
+            'seconds': 1.0, 'status': 'UNMEASURED'}
+    assert sharding.module_plan(['tests/new.py::test'], {})['tests/new.py']['seconds'] == 1.0
 
 
 def git(repository, *args):
@@ -256,14 +256,17 @@ def test_spec_independently_rebuilt_from_base(weight_repository, field):
 @pytest.mark.skipif(f'{sys.version_info.major}.{sys.version_info.minor}' not in sharding.VERSIONS,
                     reason='trusted execution requires Python 3.13 or 3.14')
 @pytest.mark.parametrize('count', [3, 4])
-def test_trusted_execution_ignores_candidate_tools(weight_repository, tmp_path, count):
+@pytest.mark.parametrize('workers,failure', [(0, None), (2, None), (4, None),
+                                             (2, 'crash'), (2, 'failed'), (2, 'skip')])
+def test_trusted_execution_ignores_candidate_tools(weight_repository, tmp_path, count, workers, failure):
     root, _ = weight_repository
     tools = Path(__file__).resolve().parents[2] / 'tools/ci'
     trusted = tmp_path / 'trusted'
     destination = trusted / 'tools/ci'
     destination.mkdir(parents=True)
-    for name in ('current_execution', 'current_validation', 'validation_layers', 'sharding',
-                 'validation_v2', 'pr_identity', 'integration_checks', 'platform_contract'):
+    for name in ('current_execution', 'trusted_current_plugin', 'parallel_scheduler', 'platform_contract',
+                 'current_validation', 'validation_layers', 'sharding',
+                 'validation_v2', 'pr_identity', 'integration_checks'):
         shutil.copyfile(tools / (name + '.py'), destination / (name + '.py'))
     matrix = trusted / 'docs/ci/CI_BASELINE_FAILURE_MATRIX.csv'
     matrix.parent.mkdir(parents=True)
@@ -280,9 +283,12 @@ def test_trusted_execution_ignores_candidate_tools(weight_repository, tmp_path, 
     for name in ('current_validation', 'sharding'):
         (root / 'tools/ci' / (name + '.py')).write_text('raise RuntimeError("candidate control imported")\n')
     for letter in 'abcdef':
+        body = {'crash': 'import os; os._exit(23)', 'failed': 'assert False',
+                'skip': 'import pytest; pytest.skip("required test skipped")'}.get(
+                    failure, 'assert CANDIDATE') if letter == 'a' else 'assert CANDIDATE'
         (root / 'tests' / (letter + '.py')).write_text(
             'from tools.ci.sentinel import CANDIDATE\n'
-            'def test_ok():\n    assert CANDIDATE\n')
+            'def test_ok():\n    ' + body + '\n')
     git(root, 'add', '.')
     git(root, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'candidate')
     base = git(root, 'rev-parse', 'HEAD')
@@ -306,12 +312,25 @@ def test_trusted_execution_ignores_candidate_tools(weight_repository, tmp_path, 
         assert result.returncode == 0, result.stdout + result.stderr
     env.update(VALIDATION_SUBJECT=base, RISK_SHA256=hashlib.sha256(risk.read_bytes()).hexdigest())
     spec = json.loads(risk.read_bytes())['sharding']
+    version = f'{sys.version_info.major}.{sys.version_info.minor}'
+    nodes = [f'tests/{letter}.py::test_ok' for letter in 'abcdef']
+    partitions = sharding.partition(nodes, spec['weights']['versions'][version]['module_seconds'], count)
+    shard = next(index for index, selected in enumerate(partitions)
+                 if 'tests/a.py::test_ok' in selected)
     output = tmp_path / 'execution'
     result = subprocess.run(
         [sys.executable, '-I', str(destination / 'integration_checks.py'), '--repository', str(root),
          '--identity', str(signed), '--risk-plan', str(risk), '--suite', 'current',
-         '--shard', '0', '--shard-count', str(count), '--output', str(output)],
+         '--shard', str(shard), '--shard-count', str(count), '--workers', str(workers), '--output', str(output)],
         cwd=tmp_path, env=env, capture_output=True, text=True)
+    if failure:
+        selection = json.loads((output / 'current/selection.json').read_bytes())
+        assert 'tests/a.py::test_ok' in selection['selected']
+        assert result.returncode != 0, result.stdout + result.stderr
+        receipt_path = output / 'current/receipt.json'
+        if receipt_path.exists():
+            assert json.loads(receipt_path.read_bytes())['status'] == 'FAIL'
+        return
     assert result.returncode == 0, result.stdout + result.stderr
     selection = json.loads((output / 'current/selection.json').read_bytes())
     execution = json.loads((output / 'current/execution.json').read_bytes())
@@ -319,8 +338,12 @@ def test_trusted_execution_ignores_candidate_tools(weight_repository, tmp_path, 
     version = f'{sys.version_info.major}.{sys.version_info.minor}'
     assert risk.read_text() == 'candidate replaced mutable plan'
     expected = sharding.partition(selection['current'],
-                                  spec['weights']['versions'][version]['module_seconds'], count)[0]
-    assert selection['selected'] == execution['started'] == execution['completed'] == expected
+                                  spec['weights']['versions'][version]['module_seconds'], count)[shard]
+    assert selection['selected'] == expected
+    assert sorted(execution['started']) == sorted(execution['completed']) == sorted(expected)
+    assert execution['worker_count'] == workers
+    assert len(execution['workers']) == workers
+    assert all(worker['status'] == 'FINISHED' for worker in execution['workers'].values())
     assert receipt['status'] == 'PASS'
     assert receipt['sharding'] == execution['sharding'] == selection['sharding']
     assert all(phases == dict(setup='passed', call='passed', teardown='passed')

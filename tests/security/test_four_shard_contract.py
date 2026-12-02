@@ -79,16 +79,19 @@ def test_committed_synthetic_receipts_replay(tmp_path, monkeypatch):
 def test_trial_workflow_retains_full_defaults_and_publisher():
     root = Path(__file__).resolve().parents[2]
     workflow = (root / '.github/workflows/factorlab-pr.yml').read_text()
+    tasks = (root / '.github/workflows/pr-validation-task.yml').read_text()
     full = (root / '.github/workflows/factorlab-full.yml').read_text()
     assert "vars.CI_PR_SHARD_COUNT || '3'" in workflow
     assert "4) matrix='[0,1,2,3]'" in workflow
-    assert 'fromJSON(needs.risk.outputs.shards)' in workflow
-    assert '--shard-count ${{ needs.risk.outputs.shard_count }}' in workflow
-    assert '--shard-count "$SHARD_COUNT"' in workflow
-    assert 'for ((shard=0; shard<SHARD_COUNT; shard++))' in workflow
+    assert 'fromJSON(inputs.shards)' in tasks
+    assert '--shard-count ${{ inputs.shard_count }}' in tasks
+    assert '--shard-count "$SHARD_COUNT"' in tasks
+    assert 'for ((shard=0; shard<SHARD_COUNT; shard++))' in tasks
     assert 'environment: ci-merge-publisher' in workflow
-    assert 'environment: ci-control-review' in workflow
+    assert 'environment: ci-control-review' in tasks
     assert "test \"$APP_ID\" = 5670895" in workflow
     assert 'permission-statuses: write' in workflow
-    assert 'shard: [0, 1, 2]' in full
+    import yaml
+    parsed = yaml.load(full, Loader=yaml.BaseLoader)
+    assert parsed['jobs']['incremental']['strategy']['matrix']['shard'] == ['0', '1', '2']
     assert '--shard-count' not in full

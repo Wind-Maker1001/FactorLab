@@ -47,7 +47,7 @@ def test_integrity_is_never_an_approval(candidate):
 @pytest.mark.parametrize("name", ["src/factorlab/data/admission.py", "src/factorlab/data/market_qualification.py",
     "src/factorlab/cli.py", "src/factorlab/_identity.py", "src/factorlab/security/__init__.py",
     "src/factorlab/resources/csi500_5y.yaml", "tests/research/test_factor_metrics_golden.py",
-    "pyproject.toml", "MANIFEST.in", ".gitattributes", "LICENSE", ".github/workflows/factorlab.yml",
+    "pyproject.toml", "MANIFEST.in", ".gitattributes", "LICENSE", ".github/workflows/factorlab-pr.yml", ".github/workflows/pr-validation-task.yml",
     "tools/security/fixed_validator.py", "tools/ci/run_checks.py"])
 def test_source_config_test_and_control_tampering_rejected(candidate, name):
     root, _, _ = candidate
@@ -90,7 +90,7 @@ def test_resealing_independent_controls_never_authorizes(candidate, mutation):
         value["files"]["tools/security/fixed_validator.py"] = hashlib.sha256(p.read_bytes()).hexdigest()
         path.write_text(json.dumps(value))
         if mutation == "joint_reanchor":
-            (root / ".github/workflows/factorlab.yml").write_text("SELF_APPROVED_PIN: " + hashlib.sha256(path.read_bytes()).hexdigest())
+            (root / ".github/workflows/factorlab-pr.yml").write_text("SELF_APPROVED_PIN: " + hashlib.sha256(path.read_bytes()).hexdigest())
     with pytest.raises(fixed.SecurityViolation, match="CANDIDATE_ANCHOR_CHANGED|SOURCE_IDENTITY_CHANGED"):
         fixed.validate(*candidate)
 
