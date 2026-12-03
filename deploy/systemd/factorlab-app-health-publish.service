@@ -1,0 +1,22 @@
+[Unit]
+Description=Publish FactorLab application health to private Azure Blob Storage
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/factorlab-app-health/publisher.env
+Environment=PYTHONPATH=/opt/factorlab-app-health/src
+ExecStart=/usr/bin/env ${FACTORLAB_HEALTH_PYTHON} -m factorlab.integrations.app_health --node ${FACTORLAB_HEALTH_NODE} --role ${FACTORLAB_HEALTH_ROLE} --account ${FACTORLAB_HEALTH_ACCOUNT} --container ${FACTORLAB_HEALTH_CONTAINER}
+TimeoutStartSec=40
+UMask=0077
+NoNewPrivileges=true
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TemporaryFileSystem=/var/lib:ro
+InaccessiblePaths=-/etc/factorlab-demo -/etc/factorlab-alpaca -/run/credentials

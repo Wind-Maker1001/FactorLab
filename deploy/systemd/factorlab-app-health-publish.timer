@@ -1,0 +1,11 @@
+[Unit]
+Description=Publish FactorLab application health every minute on the standby node
+
+[Timer]
+OnBootSec=120
+OnUnitActiveSec=60
+AccuracySec=5
+Unit=factorlab-app-health-publish.service
+
+[Install]
+WantedBy=timers.target
