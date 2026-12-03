@@ -1,0 +1,29 @@
+{
+  "observed_at": "2026-12-03T01:16:41.290602+00:00",
+  "latest_inputs": [
+    {
+      "event_id": "bar:8531e3a01b62de021aee705aa3851724db62525aa73707f66208ea45b8d5f4cf",
+      "event_time": "2026-12-03 01:12:33.003587+00:00",
+      "data_type": "closed_bar",
+      "historical": null
+    },
+    {
+      "event_id": "warmup:3f8b77712cf60ab3649d66cd61fd1b0d0ab5395eec0bef089d0f51fc01043298",
+      "event_time": "2026-12-03 01:07:15.278607+00:00",
+      "data_type": "closed_bar",
+      "historical": true
+    },
+    {
+      "event_id": "warmup:3f8b77712cf60ab3649d66cd61fd1b0d0ab5395eec0bef089d0f51fc01043298:supplemental:6a1690798db9cf8b36983587be28a9eca76b3791bf755755743d613acbe8b5e9",
+      "event_time": "2026-12-03 01:07:15.278607+00:00",
+      "data_type": "funding_settlement",
+      "historical": true
+    },
+    {
+      "event_id": "warmup:3f8b77712cf60ab3649d66cd61fd1b0d0ab5395eec0bef089d0f51fc01043298:supplemental:311009f373bdaf3f666d32bf7578dad0b2200519b58961763931839c67e9c3b5",
+      "event_time": "2026-12-03 01:07:15.278607+00:00",
+      "data_type": "funding_settlement",
+      "historical": true
+    }
+  ]
+}

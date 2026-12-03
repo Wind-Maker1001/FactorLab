@@ -20,7 +20,8 @@ def _time(value):
 
 
 class FundingCarryStrategy:
-    def __init__(self, account_id, research_config, strategy_version='1', executable_symbols=None):
+    def __init__(self, account_id, research_config, strategy_version='1', executable_symbols=None,
+                 execution_budget_usdt=None):
         encoded = json.dumps(research_config, sort_keys=True, separators=(',', ':')).encode()
         if hashlib.sha256(encoded).hexdigest() != CONFIG_SHA256:
             raise ValueError('funding carry requires the frozen P14-04 configuration')
@@ -29,15 +30,21 @@ class FundingCarryStrategy:
                                    else list(executable_symbols))
         if not set(self.executable_symbols) <= set(self.config['data']['symbols']):
             raise ValueError('execution symbols must belong to the fixed research universe')
+        budget = Decimal(str(self.config['portfolio']['capital_usdt']
+                             if execution_budget_usdt is None else execution_budget_usdt))
+        if not budget.is_finite() or budget <= 0:
+            raise ValueError('execution budget must be finite and positive')
         self.spec = StrategySpecV2(
             strategy_id='negative_funding_sum_168', version=strategy_version,
             market='BINANCE_USDM', account_id=account_id,
-            symbols=list(self.config['data']['symbols']), decision_kind='target_weights',
+            symbols=list(self.executable_symbols), decision_kind='target_weights',
             data=dict(data_types=['closed_bar', 'funding_settlement'], history_limit=1,
-                      historical_observations=True, warmup_bars=1440, warmup_batch_bars=24),
+                      historical_observations=True, warmup_bars=1440, warmup_batch_bars=24,
+                      required_bar_fields=['quote_volume'],
+                      historical_nullable_bar_fields=['quote_volume']),
             schedule=dict(kind='interval', interval_seconds=3600),
             state=dict(version='1', migration='preserve', from_versions=[]),
-            capital=dict(currency='USDT', requested=Decimal(str(self.config['portfolio']['capital_usdt']))),
+            capital=dict(currency='USDT', requested=budget),
             execution=dict(order_types=['MARKET'], time_in_force=['GTC'], shorting=True,
                            fractional_quantities=True, reduce_only=False))
 
@@ -59,7 +66,7 @@ class FundingCarryStrategy:
             raise ValueError('funding carry state configuration changed')
         cutoff = now - pd.Timedelta(hours=1440)
         cutoff_key = cutoff.isoformat()
-        for symbol in self.spec.symbols:
+        for symbol in self.config['data']['symbols']:
             context = event['symbols'].get(symbol, {})
             history = context.get('history', {})
             bars = next_state['bars'].setdefault(symbol, {})
@@ -72,8 +79,9 @@ class FundingCarryStrategy:
                     _time(payload.get('closed_at', effective)) - pd.Timedelta(hours=1))))
                 if opened < cutoff:
                     continue
+                quote_volume = payload.get('quote_volume')
                 bars[opened.isoformat()] = [float(payload['close']),
-                    float(payload['quote_volume']), observed.value]
+                    None if quote_volume is None else float(quote_volume), observed.value]
             next_state['bars'][symbol] = {key: value for key, value in bars.items() if key >= cutoff_key}
             funding = next_state['funding'].setdefault(symbol, {})
             for observation in history.get('funding_settlement', []):
@@ -103,11 +111,11 @@ class FundingCarryStrategy:
             return DecisionV2('target_weights', state=next_state)
         index = pd.date_range(decision-pd.Timedelta(hours=1439), decision, freq='h')
         bars, funding = {}, {}
-        for symbol in self.spec.symbols:
+        for symbol in self.config['data']['symbols']:
             records = {_time(key): value[:2] for key, value in next_state['bars'][symbol].items()
                        if pd.Timestamp(value[2], tz='UTC') <= now}
             frame = pd.DataFrame.from_dict(records, orient='index',
-                                           columns=['close', 'quote_volume']).reindex(index)
+                                           columns=['close', 'quote_volume']).astype(float).reindex(index)
             for field in ('close', 'quote_volume'):
                 if field not in frame:
                     frame[field] = np.nan

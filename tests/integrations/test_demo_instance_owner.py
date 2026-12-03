@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from factorlab.integrations.binance_futures_trading.demo_instance_owner import DemoInstanceOwner
 from factorlab.trading.portfolio_execution import PortfolioExecutor, PortfolioStore
 
@@ -229,7 +231,8 @@ def test_poll_blocks_pending_execution_until_instance_activation_recovers(tmp_pa
         store.close()
 
 
-def test_activation_callback_is_retried_before_any_new_decision(tmp_path):
+@pytest.mark.parametrize('historical', [False, True])
+def test_activation_callback_is_retried_before_any_new_decision(tmp_path, historical):
     calls = []
     session = SimpleNamespace(adapter=SimpleNamespace(account_id='account'))
     capital = PortfolioStore(tmp_path / 'callback-capital.sqlite3')
@@ -244,6 +247,10 @@ def test_activation_callback_is_retried_before_any_new_decision(tmp_path):
     owner.attach(runtime, deployment)
     event = dict(binding=dict(instance_id='one'))
     try:
+        if historical:
+            assert not owner.before_decision('one', historical=True)
+            assert calls == []
+            return
         assert owner.decide('one', event) is None
         assert calls == ['step']
         view.activation_callback = lambda: None

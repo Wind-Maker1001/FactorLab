@@ -165,7 +165,7 @@ def test_hourly_funding_warmup_pages_entire_bounded_window():
     assert all(value['payload']['income_type'] is None for value in values)
 
 
-def test_completed_funding_job_retains_original_request_when_demand_expands():
+def test_completed_funding_job_retains_original_request_identity():
     from concurrent.futures import Future
     reader = FundingReader()
     kinds = frozenset({'funding_settlement'})
@@ -176,9 +176,10 @@ def test_completed_funding_job_retains_original_request_when_demand_expands():
     sources = DemoSymbolCollections.__new__(DemoSymbolCollections)
     key = ('BTCUSDT', 'funding')
     sources.bar_jobs = {key: job}
+    sources.bar_requests = {key: ('BTCUSDT', 1000 * 3600000, None, kinds, 1000)}
     sources.bar_readers = {key: (reader, SimpleNamespace(drain=lambda: None), None)}
     sources.funding_due = {}
-    result = sources.funding('BTCUSDT', after=0, kinds=kinds)
+    result = sources.funding('BTCUSDT', after=1000 * 3600000, kinds=kinds)
     assert result.after == 1000 * 3600000
     assert result.before is None
     assert result.kinds == kinds

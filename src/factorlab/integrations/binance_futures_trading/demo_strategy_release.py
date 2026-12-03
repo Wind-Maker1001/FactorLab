@@ -442,6 +442,10 @@ class ReleaseConsumer:
             self.base.reason = str(error)
             if self.store.pending() is None:
                 self.store.rollback(self.base.reason)
+        except (FeedPaused, SafetyBlocked):
+            if self.instance_host is not None and self.base.authority():
+                self.instance_host.step_history()
+            raise
 
     def _before_poll(self):
         if self.instance_host is None:

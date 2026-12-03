@@ -1,0 +1,10 @@
+{
+  "apply": true,
+  "checkpoint_identity": "6b263bed26decd761ed61027cc2b5f4391d6d66392a23a90abc2fd6766efefbe",
+  "event_id": "bar:abb80b35f6b928dc0c7080946211a9af2888c05d248734aefb5e68b166ebbd5e",
+  "execution_proposals": 0,
+  "independent_worker_replays": 2,
+  "input_identity": "a2d1c7e70ae6251402c4bc1daba1318de2cb6ccf599714da623253dde05d41ad",
+  "package_id": "9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d",
+  "replay_identity": "5a4dd4151efb35e91717a952ffe489754f6ba46b691e2e5c199b09a79b108c4d"
+}

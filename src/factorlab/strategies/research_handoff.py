@@ -102,7 +102,8 @@ def _source_payloads():
 
 
 def build_research_package(*, strategy_id, strategy_version, account_id, contract,
-                           artifacts, code_commit, destination, tracker=None, run_id=None):
+                           artifacts, code_commit, destination, tracker=None, run_id=None,
+                           execution_budget_usdt=None, demo_only=False):
     """Export one supported frozen strategy; account admission remains external."""
     if strategy_id != STRATEGY_ID:
         raise ValueError('unsupported research strategy: ' + strategy_id)
@@ -121,10 +122,16 @@ def build_research_package(*, strategy_id, strategy_version, account_id, contrac
         configuration['executable_symbols'] = [symbol for symbol in symbols if symbol in allowed]
         if not allowed:
             raise ValueError('no execution-qualified research symbols')
+    if execution_budget_usdt is not None:
+        configuration['execution_budget_usdt'] = str(execution_budget_usdt)
     declaration = FundingCarryStrategy(**configuration).describe()
+    if execution_budget_usdt is not None:
+        configuration['execution_budget_usdt'] = str(declaration.capital['requested'])
     fields = asdict(declaration)
     requirements = {key: fields[key] for key in ('data', 'schedule', 'state', 'capital', 'execution')}
     requirements['capital']['requested'] = str(declaration.capital['requested'])
+    if demo_only:
+        evidence['champion_promotion'] = False
     shared_sources = _source_payloads()
     fingerprints = {name: sha256(data).hexdigest() for name, data in shared_sources.items()}
     evidence['runtime_sources'] = fingerprints
@@ -156,6 +163,8 @@ class Strategy(FundingCarryStrategy):
         files={name: '' for name in payloads}, configuration=configuration,
         dependencies=[name + '==' + metadata.version(name) for name in ('numpy', 'pandas')],
         evidence=evidence, migration='wait_flat')
+    if demo_only:
+        manifest['validation_scope'] = 'DEMO_ONLY'
     with tempfile.TemporaryDirectory(prefix='factorlab-research-package-') as temporary:
         source = Path(temporary)
         for name, data in payloads.items():

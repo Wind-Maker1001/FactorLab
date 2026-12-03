@@ -1,0 +1,52 @@
+{
+  "count": 1575,
+  "historical": 1575,
+  "historical_proposals": {
+    "targets": 0,
+    "orders": 0,
+    "cancellations": 0
+  },
+  "live_count": 0,
+  "packages": {
+    "819be2118fc6ab5b6a6adc8bf9ebfdd0c17b2a801da6a5a1ddca1804750c8097": {
+      "historical": 1511,
+      "live": 0
+    },
+    "1c3f1328a1aff8b16ba3f070f3eff7b1cc5ca2a4496eb01d9d1c84e12393da74": {
+      "historical": 28,
+      "live": 0
+    },
+    "8e0d5f755d8c6698e7869c9f510756a40af21d777efcbbb1d27a965e8bb011e1": {
+      "historical": 36,
+      "live": 0
+    }
+  },
+  "deployment": [
+    [
+      "p16-04-funding-carry",
+      "8e0d5f755d8c6698e7869c9f510756a40af21d777efcbbb1d27a965e8bb011e1",
+      "8e0d5f755d8c6698e7869c9f510756a40af21d777efcbbb1d27a965e8bb011e1",
+      "warmup:cf80cc2d9594834cc773f78f34665f91d1abb280cb2926cbf637b2db361150de:supplemental:c5cbc917085cd3177963f712b9090bef4a2a08a3db50794968414504d60d69d8"
+    ]
+  ],
+  "health": {
+    "heartbeat_at": 1796259475.3239307,
+    "pid": 585199,
+    "reason": "STALE_OR_FUTURE_QUOTE",
+    "recovery": {
+      "consecutive_failures": 4,
+      "last_failure_at": "2026-12-03T00:57:54.952540+00:00",
+      "last_failure_reason": "STALE_OR_FUTURE_QUOTE",
+      "last_recovered_at": "2026-12-03T00:55:44.321531+00:00",
+      "recovery_attempts": 8,
+      "startup_recovered": true,
+      "state": "RECOVERING"
+    },
+    "requests": {
+      "DELETE": 0,
+      "GET": 929,
+      "POST": 0
+    },
+    "status": "PAUSED"
+  }
+}

@@ -126,7 +126,10 @@ class DemoBookCollection:
                 self.reader._calibrate_demo()
                 reading = self.exchange_time(allow_refresh=False)
             if market_ms > reading.lower_ms or reading.upper_ms - market_ms > 5000:
-                raise FeedPaused('STALE_OR_FUTURE_QUOTE')
+                raise FeedPaused('STALE_OR_FUTURE_QUOTE', details=dict(
+                    stage='book_collection', symbol=self.symbol, quote_ms=market_ms,
+                    lower_ms=reading.lower_ms, upper_ms=reading.upper_ms,
+                    observed_monotonic=reading.observed_monotonic, max_age_ms=5000))
 
     def start(self):
         self._thread = Thread(target=self._run, name='demo-book-get')
@@ -239,6 +242,7 @@ class DemoSymbolCollections:
         self.collections = {}
         self.telemetry = {}
         self.bar_readers, self.bar_jobs = {}, {}
+        self.bar_requests = {}
         self.funding_due = {}
         self.stack = ExitStack()
         from concurrent.futures import ThreadPoolExecutor
@@ -285,11 +289,18 @@ class DemoSymbolCollections:
         telemetry.drain()
         job = self.bar_jobs.get(key)
         if job is None:
+            self.bar_requests[key] = args
             self.bar_jobs[key] = executor.submit(self._read_admitted, read, reader, *args)
             return None
         if not job.done():
             return None
         del self.bar_jobs[key]
+        requested = self.bar_requests.pop(key)
+        if requested != args:
+            # A completed superseded range must never answer the current request.
+            self.bar_requests[key] = args
+            self.bar_jobs[key] = executor.submit(self._read_admitted, read, reader, *args)
+            return None
         return job.result()
 
     def _read_admitted(self, read, reader, *args):

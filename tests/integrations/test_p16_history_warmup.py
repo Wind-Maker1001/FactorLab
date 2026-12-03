@@ -20,6 +20,20 @@ from test_strategy_protocol_v2 import spec
 from test_strategy_management_v2 import activate, event, Execution
 
 
+@pytest.mark.parametrize('nullable,warmup,required', [
+    ('quote_volume', 24, ['quote_volume']),
+    (['quote_volume', 'quote_volume'], 24, ['quote_volume']),
+    (['close'], 24, ['quote_volume']),
+    ([{}], 24, ['quote_volume']),
+    (['quote_volume'], 0, ['quote_volume']),
+    (['quote_volume'], 24, [])])
+def test_historical_nullable_declaration_rejects_invalid_contract(nullable, warmup, required):
+    with pytest.raises(ValueError, match='historical nullable'):
+        spec('target_weights', data=dict(data_types=['closed_bar'], history_limit=1,
+            historical_observations=True, warmup_bars=warmup,
+            required_bar_fields=required, historical_nullable_bar_fields=nullable))
+
+
 def package(tmp_path, *, actions=False, echo_bar=False):
     declaration = spec('target_weights',
         data=dict(data_types=['closed_bar'], history_limit=1, historical_observations=True,
@@ -79,6 +93,67 @@ def test_historical_worker_decision_never_reaches_execution(tmp_path, actions):
                 assert runtime.decide(observation) == receipt
                 assert view.checkpoint() == {'count': 1}
             assert execution.calls == 0
+
+
+def test_historical_recovery_preserves_outstanding_live_execution(tmp_path):
+    from factorlab.integrations.binance_futures_trading.demo_market_feed import FeedPaused
+
+    manifest, release = package(tmp_path)
+    with closing(DeploymentStore(tmp_path / 'deployment.sqlite3')) as store:
+        view, strategy, _, _ = activate(store, manifest, release, 'one')
+        with closing(view):
+            execution = Execution()
+            runtime = InstanceDecisionRuntime(strategy, view, execution, allocation={'currency': 'USD'})
+
+            def stale(_):
+                raise FeedPaused('STALE_OR_FUTURE_QUOTE')
+
+            execution.execute = stale
+            with pytest.raises(FeedPaused, match='STALE_OR_FUTURE_QUOTE'):
+                runtime.decide(event('one'))
+            pending = view.outstanding(runtime.package_id)
+            assert len(pending) == 1
+            historical = dict(event('one'), event_id='historical', historical=True)
+            with pytest.raises(ValueError, match='outstanding live decisions'):
+                runtime.decide(historical)
+            assert view.checkpoint() == {'count': 1}
+            assert view.outstanding(runtime.package_id) == pending
+            with pytest.raises(FeedPaused, match='STALE_OR_FUTURE_QUOTE'):
+                runtime.recover()
+            execution.execute = lambda receipt: None
+            runtime.recover()
+            execution.execute = stale
+            receipt = runtime.decide(historical)
+            assert receipt['decision']['state'] == {'count': 2}
+            runtime = InstanceDecisionRuntime(strategy, view, execution, allocation={'currency': 'USD'})
+            assert runtime.decide(historical) == receipt
+            assert view.checkpoint() == {'count': 2}
+            assert view.outstanding(runtime.package_id) == []
+
+
+@pytest.mark.parametrize('running,authorized', [(True, True), (False, True), (True, False)])
+def test_account_recovery_pause_only_advances_authorized_history(running, authorized):
+    from factorlab.integrations.binance_futures_trading.demo_instance_host import DemoInstanceHost
+    from factorlab.integrations.binance_futures_trading.demo_market_feed import FeedPaused
+    from factorlab.integrations.binance_futures_trading.demo_strategy_release import ReleaseConsumer
+
+    calls = []
+    host = SimpleNamespace(runtime=SimpleNamespace(continuous_authorization=lambda: None, _get=lambda key: None),
+        control=SimpleNamespace(desired=lambda: 'RUNNING' if running else 'STOPPED'),
+        collect_funding=lambda: calls.append('funding'),
+        collect_bars=lambda **kwargs: calls.append(('bars', kwargs)))
+    host.step_history = lambda: DemoInstanceHost.step_history(host)
+    failure = FeedPaused('STALE_OR_FUTURE_QUOTE')
+
+    def recover():
+        raise failure
+
+    consumer = SimpleNamespace(_before_poll=recover, instance_host=host,
+        base=SimpleNamespace(authority=lambda: authorized))
+    with pytest.raises(FeedPaused) as rejected:
+        ReleaseConsumer.before_poll(consumer)
+    assert rejected.value is failure
+    assert calls == (['funding', ('bars', {'historical': True})] if running and authorized else [])
 
 
 @pytest.mark.parametrize('reference', [False, True])
@@ -157,7 +232,12 @@ def test_historical_forecast_uses_exchange_knowledge_time_not_settlement_time():
         assert forecast['payload']['exchange_observed_at'] == start
 
 
-def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks():
+@pytest.mark.parametrize('decision_seconds', [0, 3, 6])
+def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks(monkeypatch, decision_seconds):
+    clock = [0]
+    monkeypatch.setattr(
+        'factorlab.integrations.binance_futures_trading.demo_history_warmup.monotonic',
+        lambda: clock[0])
     from factorlab.integrations.binance_futures_trading.demo_strategy_context import DemoStrategyContext
     from factorlab.trading.storage import decode
     import json
@@ -202,6 +282,7 @@ def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks():
         def deliver(_, value):
             validate_event(value, declaration)
             attempts.append(value)
+            clock[0] += decision_seconds
             event_id = value['event_id']
             if event_id in committed:
                 assert value == committed[event_id]
@@ -236,10 +317,20 @@ def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks():
             effective_at=start + timedelta(minutes=30), source=SOURCE, payload={'id': 'late'})
         warmup = DemoHistoryWarmup(host)
         warmup.funding_ready.add('A')
+        progress = db.execute('SELECT stream_index,after_rowid FROM demo_history_warmup_batches').fetchone()
+        rejected = []
+        host.deliver = lambda _, value: rejected.append(value)
+        warmup.step('one', runtime)
+        assert len(rejected) == 1
+        assert db.execute('SELECT stream_index,after_rowid FROM demo_history_warmup_batches').fetchone() == progress
+        host.deliver = deliver
         for _ in range(12):
             if warmup.ready('one', runtime):
                 break
+            before = len(attempts)
             warmup.step('one', runtime)
+            if decision_seconds:
+                assert len(attempts) - before <= (5 + decision_seconds - 1) // decision_seconds
         assert warmup.ready('one', runtime)
         assert attempts[0] == attempts[1] == frozen
         assert received == expected
@@ -305,6 +396,116 @@ def test_long_recovery_keeps_the_first_unprocessed_bar():
         assert len(delivered) == 1
         assert db.execute('SELECT cursor_at FROM demo_history_warmup').fetchone()[0] == (
             start + timedelta(hours=2)).isoformat()
+
+
+@pytest.mark.parametrize('fields,kinds,valid', [
+    (['quote_volume'], ['closed_bar'], True),
+    ([], ['funding_settlement'], True),
+    (['quote_volume'], ['funding_settlement'], False),
+    (['quote_volume', 'quote_volume'], ['closed_bar'], False),
+    (['volume'], ['closed_bar'], False),
+    ('quote_volume', ['closed_bar'], False),
+    (None, ['closed_bar'], False),
+])
+def test_required_bar_field_declaration(fields, kinds, valid):
+    from factorlab.strategies.protocol import _validate_inputs
+    data = dict(data_types=kinds, history_limit=1, historical_observations=True,
+                required_bar_fields=fields)
+    if valid:
+        _validate_inputs(data, ['A'])
+    else:
+        with pytest.raises(ValueError, match='invalid required bar fields'):
+            _validate_inputs(data, ['A'])
+
+
+@pytest.mark.parametrize('frozen,nullable,confirmed', [
+    (False, False, False), (True, False, False),
+    (False, True, False), (False, True, True), (False, False, True)])
+def test_required_bar_fields_gate_new_inputs_but_preserve_frozen_batch(frozen, nullable, confirmed):
+    now = datetime(2026, 12, 1, 12, 0, 5, tzinfo=timezone.utc)
+    end = now.replace(second=0)
+    start = end - timedelta(hours=1)
+    with sqlite3.connect(':memory:') as db:
+        db.execute('CREATE TABLE demo_instance_inputs(instance_id,package_id,event_id,payload)')
+        db.execute('CREATE TABLE demo_instance_bars(symbol,interval_seconds,closed_at,payload)')
+        declaration = SimpleNamespace(symbols=['A'], schedule={'interval_seconds': 3600},
+            data=dict(warmup_bars=1, warmup_batch_bars=1, data_types=['closed_bar'],
+                      required_bar_fields=['quote_volume']))
+        if nullable:
+            declaration.data['historical_nullable_bar_fields'] = ['quote_volume']
+        runtime = SimpleNamespace(package_id='replacement', strategy=SimpleNamespace(spec=declaration),
+            store=SimpleNamespace(binding=lambda: {}))
+        delivered = []
+        host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(
+            store=SimpleNamespace(db=db, transaction=lambda: db))),
+            session=SimpleNamespace(_now=lambda: now, status=lambda: {}), instance_status={},
+            _allocation=lambda *_: {}, deliver=lambda _, event: delivered.append(event) or {},
+            historical_bar_field_unavailable=lambda *_: confirmed)
+        warmup = DemoHistoryWarmup(host)
+        bar = asdict(ClosedBar('A', start, end, D(10), D(10), D(10), D(10), D(1), 3600, SOURCE))
+        bar.pop('quote_volume')
+        db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)', ('A', 3600, end.isoformat(), dumps(bar)))
+        event = dict(event_id='original-frozen-identity', event_time=now, historical=True,
+                     data_type='closed_bar', symbols={'A': {'history': {'closed_bar': [bar]}}})
+        if frozen:
+            db.execute('INSERT INTO demo_history_warmup VALUES(?,?,?,?,?)',
+                ('one', 'original', start.isoformat(), end.isoformat(), start.isoformat()))
+            db.execute('INSERT INTO demo_history_warmup_batches VALUES(?,?,?,?,?,?,?)',
+                ('one', 'original', event['event_id'], dumps(event), 73, 0, 0))
+            warmup.preserve_compatible_progress('one', 'original', 'replacement')
+            warmup.preserve_compatible_progress('one', 'original', 'replacement')
+        warmup.step('one', runtime)
+        if frozen:
+            assert delivered == [event]
+            assert warmup.ready('one', runtime)
+            warmup.preserve_compatible_progress('one', 'original', 'replacement')
+            assert db.execute('SELECT package_id,event_id,max_rowid FROM demo_history_warmup_batches').fetchall() == [
+                ('original', event['event_id'], 73)]
+            assert db.execute('SELECT cursor_at FROM demo_history_warmup WHERE package_id=?',
+                              ('original',)).fetchone() == (start.isoformat(),)
+        elif nullable and confirmed:
+            assert len(delivered) == 1
+            assert delivered[0]['historical'] is True
+            observed = delivered[0]['symbols']['A']['history']['closed_bar'][0]
+            assert observed['payload'] == bar
+            assert observed['payload'].get('quote_volume') is None
+            assert warmup.ready('one', runtime)
+        else:
+            assert delivered == []
+            assert host.instance_status['one']['reason'] == 'WARMUP_BAR_FIELDS_PENDING'
+            assert not warmup.ready('one', runtime)
+
+
+def test_bar_field_acquisition_attempt_is_durable_and_payload_specific(tmp_path):
+    from factorlab.integrations.binance_futures_trading.demo_instance_host import DemoInstanceHost
+    path = tmp_path / 'bars.sqlite3'
+    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    end = start + timedelta(hours=2)
+    for restart in (False, True):
+        with sqlite3.connect(path) as db:
+            if not restart:
+                db.execute('CREATE TABLE demo_instance_bars(symbol,interval_seconds,closed_at,payload)')
+                db.execute('CREATE TABLE attempts(receipt PRIMARY KEY)')
+                for index in range(2):
+                    closed = start + timedelta(hours=index + 1)
+                    db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)',
+                        ('A', 3600, closed.isoformat(), dumps({'close': D(10), 'closed_at': closed})))
+            store = SimpleNamespace(db=db, event_payload=lambda receipt:
+                db.execute('SELECT receipt FROM attempts WHERE receipt=?', (receipt,)).fetchone())
+            host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(store=store)))
+            request = DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)])
+            if not restart:
+                assert request[:2] == (round(start.timestamp() * 1000), 2)
+                db.executemany('INSERT INTO attempts VALUES(?)', [(receipt,) for receipt in request[2]])
+            if restart:
+                assert request is None
+                assert DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)]) is None
+                db.execute('UPDATE demo_instance_bars SET payload=? WHERE closed_at=?',
+                    (dumps({'close': D(11)}), end.isoformat()))
+                revised = DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)])
+                assert revised[:2] == (round((end - timedelta(hours=1)).timestamp()*1000), 1)
+                db.execute('UPDATE demo_instance_bars SET payload=?', (dumps({'close': D(11), 'quote_volume': D(100)}),))
+                assert DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)]) is None
 
 
 def test_30_symbol_warmup_is_bounded_causal_and_resumable(tmp_path):

@@ -237,7 +237,10 @@ def install_package(archive, releases, *, qualify=None):
     try:
         for name, data in payload.items():
             path = temp / name
-            path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            parent = temp
+            for part in path.relative_to(temp).parts[:-1]:
+                parent = parent / part
+                parent.mkdir(exist_ok=True, mode=0o700)
             path.write_bytes(data)
             path.chmod(0o600)
         (temp / 'manifest.json').write_bytes(encoded(m))

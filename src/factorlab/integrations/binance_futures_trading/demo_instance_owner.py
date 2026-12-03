@@ -55,18 +55,25 @@ class DemoInstanceOwner:
             raise ValueError('instance already attached')
         self.instances[instance_id] = (runtime, deployment)
 
-    def before_decision(self, instance_id):
+    def before_decision(self, instance_id, *, historical=False):
         runtime, deployment = self.instances[instance_id]
         view = runtime.store
         binding = view.binding()
         if self.execution.executor.store.capital_balance(binding['account_id'], instance_id)[3]:
             return False
         if view.pending() is not None or view.activation_callback() is not None:
-            deployment.step()
+            if not historical:
+                deployment.step()
             return False
         if view.snapshot()['active'] != runtime.package_id:
             return False
-        runtime.recover()
+        if historical:
+            if any(not receipt['event'].get('historical', False)
+                   for receipt in view.outstanding(runtime.package_id)):
+                return False
+            runtime.recover(historical_only=True)
+        else:
+            runtime.recover()
         return True
 
     def require_dispatch(self, binding, *, method, intent):

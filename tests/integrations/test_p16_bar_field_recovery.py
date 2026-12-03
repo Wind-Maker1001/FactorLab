@@ -1,0 +1,122 @@
+from dataclasses import asdict, replace
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from types import SimpleNamespace
+from pathlib import Path
+import json
+
+import pytest
+
+from factorlab.errors import DataQualityError
+from factorlab.integrations.binance_futures_trading.demo_instance_host import DemoInstanceHost
+from factorlab.integrations.binance_futures_trading.demo_market_feed import SOURCE
+from factorlab.strategies.identity import content_identity
+from factorlab.trading.storage import PaperStore, decode, dumps
+from factorlab.trading.strategy import ClosedBar
+
+
+def host_for(store, now):
+    host = object.__new__(DemoInstanceHost)
+    host.owner = SimpleNamespace(execution=SimpleNamespace(store=store))
+    host.session = SimpleNamespace(_now=lambda: now)
+    return host
+
+
+def test_pending_legacy_attempt_restart_atomic_recovery_and_duplicate(tmp_path, monkeypatch):
+    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    end = start + timedelta(hours=2)
+    original = ClosedBar('DOGEUSDT', start, start + timedelta(hours=1),
+                         *[Decimal(1)]*5, 3600, SOURCE)
+    bars = [replace(original, opened_at=start + timedelta(hours=i),
+                    closed_at=start + timedelta(hours=i+1)) for i in range(2)]
+    path = tmp_path / 'repair.sqlite3'
+    store = PaperStore(path)
+    store.db.execute('CREATE TABLE demo_instance_bars(symbol,interval_seconds,closed_at,payload)')
+    store.db.execute('CREATE TABLE demo_instance_bar_revisions(symbol,interval_seconds,closed_at,identity,payload)')
+    old = []
+    with store.transaction():
+        for bar in bars:
+            payload = asdict(bar)
+            store.db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)',
+                             (bar.symbol, 3600, bar.closed_at.isoformat(), dumps(payload)))
+            receipt = 'bar-field-acquisition:' + content_identity((bar.symbol, 3600, ['quote_volume'], payload))
+            store.record_metadata(receipt, dict(after=round(bar.opened_at.timestamp()*1000), limit=1))
+            old.append(receipt)
+    host = host_for(store, end)
+    request = host._bar_field_request('DOGEUSDT', 3600, ['quote_volume'], [(start, end)])
+    assert request[:2] == (round(start.timestamp()*1000), 2)
+    host._complete_bar_field_request('DOGEUSDT', 3600, ['quote_volume'], request, None)
+    assert all(store.event_payload(receipt) is None for receipt in request[2])
+    completed = [replace(bar, quote_volume=Decimal(20)) for bar in bars]
+    real_record = store.record_metadata
+    def interrupted(receipt, value):
+        real_record(receipt, value)
+        raise ConnectionError('process interrupted before commit')
+    with monkeypatch.context() as patch:
+        patch.setattr(store, 'record_metadata', interrupted)
+        with pytest.raises(ConnectionError):
+            host._complete_bar_field_request('DOGEUSDT', 3600, ['quote_volume'], request, completed)
+    assert host._bar_field_request('DOGEUSDT', 3600, ['quote_volume'], [(start, end)]) == request
+    assert all(store.event_payload(receipt) is None for receipt in request[2])
+    store.close()
+    store = PaperStore(path)
+    try:
+        host = host_for(store, end)
+        assert host._bar_field_request('DOGEUSDT', 3600, ['quote_volume'], [(start, end)]) == request
+        for _ in range(2):
+            host._complete_bar_field_request('DOGEUSDT', 3600, ['quote_volume'], request, completed)
+        assert host._bar_field_request('DOGEUSDT', 3600, ['quote_volume'], [(start, end)]) is None
+        assert all(store.event_payload(receipt) is not None for receipt in old + list(request[2]))
+        assert store.db.execute('SELECT count(*) FROM demo_instance_bar_revisions').fetchone()[0] == 0
+        with pytest.raises(DataQualityError, match='request mismatch'):
+            host._complete_bar_field_request('DOGEUSDT', 3600, ['quote_volume'], request,
+                                             [replace(completed[0], symbol='XRPUSDT')])
+    finally:
+        store.close()
+
+
+CONFLICTS = json.loads((Path(__file__).parents[2] / 'docs/validation/p16-04/'
+                       'p16-04-official-conflicts.json').read_text())
+
+
+@pytest.mark.parametrize('record', CONFLICTS,
+    ids=lambda record: record['receipt_id'].split(':')[1][:12])
+def test_actual_official_conflict_requires_receipt_and_revision_without_mutation(tmp_path, record):
+    original = decode(record['original'])
+    store = PaperStore(tmp_path / 'conflict.sqlite3')
+    try:
+        store.db.execute('CREATE TABLE demo_instance_bar_revisions('
+                         'symbol,interval_seconds,closed_at,identity,payload)')
+        host = host_for(store, original['closed_at'])
+        fields = ['quote_volume']
+        assert original.get('quote_volume') is None
+        assert record['receipt_id'] == 'bar-field-acquisition-v2:' + content_identity(
+            (original['symbol'], original['interval_seconds'], fields, original))
+        assert not host.historical_bar_field_unavailable(original, fields, 'quote_volume')
+        store.record_metadata(record['receipt_id'], decode(record['receipt']))
+        assert not host.historical_bar_field_unavailable(original, fields, 'quote_volume')
+        for index, encoded in enumerate(record['revisions']):
+            store.db.execute('INSERT INTO demo_instance_bar_revisions VALUES(?,?,?,?,?)',
+                (original['symbol'], original['interval_seconds'],
+                 original['closed_at'].isoformat(), str(index), dumps(decode(encoded))))
+        before = store.db.execute('SELECT payload FROM demo_instance_bar_revisions').fetchall()
+        receipt = store.event_payload(record['receipt_id'])
+        for _ in range(2):
+            assert host.historical_bar_field_unavailable(original, fields, 'quote_volume')
+        assert store.db.execute('SELECT payload FROM demo_instance_bar_revisions').fetchall() == before
+        assert store.event_payload(record['receipt_id']) == receipt
+        assert original == decode(record['original'])
+    finally:
+        store.close()
+
+
+def test_official_empty_result_is_durable_without_fabricating_fields(tmp_path):
+    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    with_store = PaperStore(tmp_path / 'empty.sqlite3')
+    try:
+        host = host_for(with_store, start)
+        request = (round(start.timestamp()*1000), 1, ('confirmed-empty',))
+        host._complete_bar_field_request('DOGEUSDT', 3600, ['quote_volume'], request, [])
+        assert 'NO_DATA' in with_store.event_payload('confirmed-empty')
+    finally:
+        with_store.close()

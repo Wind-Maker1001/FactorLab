@@ -1,0 +1,212 @@
+[
+  {
+    "symbol": "BTCUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "ETHUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "SOLUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "BNBUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "XRPUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "DOGEUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "ADAUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "AVAXUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "LINKUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "DOTUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "LTCUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "BCHUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "TRXUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "ETCUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "ATOMUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "XLMUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "NEARUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "UNIUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "AAVEUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "FILUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "ICPUSDT",
+    "status": "UNAVAILABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "ABSENT"
+  },
+  {
+    "symbol": "APTUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "ARBUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "OPUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "SUIUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "INJUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "RUNEUSDT",
+    "status": "CONDITIONAL_EXECUTABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "TRADING"
+  },
+  {
+    "symbol": "FTMUSDT",
+    "status": "UNAVAILABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "SETTLING"
+  },
+  {
+    "symbol": "EOSUSDT",
+    "status": "UNAVAILABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "SETTLING"
+  },
+  {
+    "symbol": "WAVESUSDT",
+    "status": "UNAVAILABLE",
+    "source": "https://demo-fapi.binance.com",
+    "server_time": 1796205489475,
+    "contract_status": "SETTLING"
+  }
+]

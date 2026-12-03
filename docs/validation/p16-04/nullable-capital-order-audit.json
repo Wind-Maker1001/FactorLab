@@ -1,0 +1,224 @@
+{
+  "observed_at": "2026-12-03T01:00:32.497186+00:00",
+  "portfolio.sqlite3": {
+    "portfolio_allocations": [
+      {
+        "account": "DEMO:FactorLab-Demo:91f3abbe76b43d3fb3b7c83a881ddbac90109ff8ec1201a1dd0cf216660da077",
+        "strategy": "p10-12-binance-one-reset-20261128",
+        "allocation": "p10-12-binance-one-reset-20261128-new20",
+        "capital": "10",
+        "initial_cash": "10"
+      },
+      {
+        "account": "DEMO:FactorLab-Demo:91f3abbe76b43d3fb3b7c83a881ddbac90109ff8ec1201a1dd0cf216660da077",
+        "strategy": "p10-12-binance-two-reset-20261128",
+        "allocation": "p10-12-binance-two-reset-20261128-new20",
+        "capital": "10",
+        "initial_cash": "10"
+      },
+      {
+        "account": "DEMO:FactorLab-Demo:91f3abbe76b43d3fb3b7c83a881ddbac90109ff8ec1201a1dd0cf216660da077",
+        "strategy": "p16-02-short-validation",
+        "allocation": "p16-02-additional-10-v1",
+        "capital": "10",
+        "initial_cash": "10"
+      },
+      {
+        "account": "DEMO:FactorLab-Demo:91f3abbe76b43d3fb3b7c83a881ddbac90109ff8ec1201a1dd0cf216660da077",
+        "strategy": "p16-04-funding-carry",
+        "allocation": "p16-04-funding-carry-1000-v1",
+        "capital": "1000",
+        "initial_cash": "1000"
+      }
+    ],
+    "capital_accounts": [
+      {
+        "account": "DEMO:FactorLab-Demo:91f3abbe76b43d3fb3b7c83a881ddbac90109ff8ec1201a1dd0cf216660da077",
+        "currency": "USDT",
+        "budget": "1030",
+        "fee_rate": "0.001",
+        "mode": "SHARED_SAME_DIRECTION"
+      }
+    ],
+    "capital_instances": [
+      {
+        "account": "DEMO:FactorLab-Demo:91f3abbe76b43d3fb3b7c83a881ddbac90109ff8ec1201a1dd0cf216660da077",
+        "strategy": "p10-12-binance-one-reset-20261128",
+        "instance": "p10-12-binance-one-reset-20261128",
+        "allocation": "p10-12-binance-one-reset-20261128-new20",
+        "logical_strategy": "p10-12-bounded-one",
+        "paused": 0
+      },
+      {
+        "account": "DEMO:FactorLab-Demo:91f3abbe76b43d3fb3b7c83a881ddbac90109ff8ec1201a1dd0cf216660da077",
+        "strategy": "p10-12-binance-two-reset-20261128",
+        "instance": "p10-12-binance-two-reset-20261128",
+        "allocation": "p10-12-binance-two-reset-20261128-new20",
+        "logical_strategy": "p10-12-bounded-two",
+        "paused": 0
+      },
+      {
+        "account": "DEMO:FactorLab-Demo:91f3abbe76b43d3fb3b7c83a881ddbac90109ff8ec1201a1dd0cf216660da077",
+        "strategy": "p16-02-short-validation",
+        "instance": "p16-02-short-validation",
+        "allocation": "p16-02-additional-10-v1",
+        "logical_strategy": "p16-02-minimum-short",
+        "paused": 0
+      },
+      {
+        "account": "DEMO:FactorLab-Demo:91f3abbe76b43d3fb3b7c83a881ddbac90109ff8ec1201a1dd0cf216660da077",
+        "strategy": "p16-04-funding-carry",
+        "instance": "p16-04-funding-carry",
+        "allocation": "p16-04-funding-carry-1000-v1",
+        "logical_strategy": "negative_funding_sum_168",
+        "paused": 0
+      }
+    ],
+    "capital_limits": []
+  },
+  "strategy-deployment.sqlite3": {
+    "instance_strategy_orders": []
+  },
+  "eb66189ca89a5d1f8253a4e35c66bd12/controller.sqlite3": {
+    "demo_order_owners": [
+      {
+        "client_id": "di3228f3ef7b6ba0686b5c322c6f08a6",
+        "instance_id": "p10-12-binance-one-reset-20261128",
+        "allocation_id": "p10-12-binance-one-reset-20261128-new20",
+        "symbol": "DOGEUSDT"
+      },
+      {
+        "client_id": "di71d683298629c7be14414bc6588316",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "difd494835692911824b8086b7c86795",
+        "instance_id": "p10-12-binance-one-reset-20261128",
+        "allocation_id": "p10-12-binance-one-reset-20261128-new20",
+        "symbol": "DOGEUSDT"
+      },
+      {
+        "client_id": "did1696af0a82fc59197185923ce685d",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "di83008dba175458491ec25016f87af8",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "di162594240f95309b02a78d96895ced",
+        "instance_id": "p10-12-binance-one-reset-20261128",
+        "allocation_id": "p10-12-binance-one-reset-20261128-new20",
+        "symbol": "DOGEUSDT"
+      },
+      {
+        "client_id": "di9010b85d89da501c535825b907239f",
+        "instance_id": "p10-12-binance-one-reset-20261128",
+        "allocation_id": "p10-12-binance-one-reset-20261128-new20",
+        "symbol": "DOGEUSDT"
+      },
+      {
+        "client_id": "di01356a5b163f3b4ba8fc12793d7b34",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "flp-7214ec74ef8e3997aff25520a1c0e2bd",
+        "instance_id": "p16-02-short-validation",
+        "allocation_id": "p16-02-additional-10-v1",
+        "symbol": "NVDAUSDT"
+      },
+      {
+        "client_id": "flp-a1fa9f0fabab02548fb9a398684c03e6",
+        "instance_id": "p16-02-short-validation",
+        "allocation_id": "p16-02-additional-10-v1",
+        "symbol": "NVDAUSDT"
+      },
+      {
+        "client_id": "flp-d34ec47e784d7315d41c18a1eb7fd989",
+        "instance_id": "p16-02-short-validation",
+        "allocation_id": "p16-02-additional-10-v1",
+        "symbol": "NVDAUSDT"
+      },
+      {
+        "client_id": "di28632b31bc0793a994626589c6ac54",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "did101c2798199376247eedf15f4b2d3",
+        "instance_id": "p16-02-short-validation",
+        "allocation_id": "p16-02-additional-10-v1",
+        "symbol": "NVDAUSDT"
+      },
+      {
+        "client_id": "di62c98979d79c3f4098f741dce7abac",
+        "instance_id": "p16-02-short-validation",
+        "allocation_id": "p16-02-additional-10-v1",
+        "symbol": "NVDAUSDT"
+      },
+      {
+        "client_id": "dibe8fe6dde0012ef5d60600a7f174d1",
+        "instance_id": "p16-02-short-validation",
+        "allocation_id": "p16-02-additional-10-v1",
+        "symbol": "NVDAUSDT"
+      },
+      {
+        "client_id": "di9c3e480398ae09e17ad6c1973ae006",
+        "instance_id": "p16-02-short-validation",
+        "allocation_id": "p16-02-additional-10-v1",
+        "symbol": "NVDAUSDT"
+      },
+      {
+        "client_id": "di13bfa91b0a1a3564280d22bb75f56d",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "difaaed90f1718fdd4ba3ec393679c6a",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "di588755f9a905273899aad066c91ed0",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "dic747ffe90ab3da80a409bcec34f361",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "di70cd9b23e3dd969410bcaa3fd8a86e",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "dib4e9bf219c98648a75eb6ace506d4d",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      },
+      {
+        "client_id": "dif2f2dae6654dade2699d170fcede46",
+        "instance_id": "p10-12-binance-two-reset-20261128",
+        "allocation_id": "p10-12-binance-two-reset-20261128-new20",
+        "symbol": "XRPUSDT"
+      }
+    ]
+  }
+}

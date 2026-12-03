@@ -1,0 +1,20 @@
+{
+  "instance_id": "p16-04-funding-carry",
+  "allocation": {"allocation_id": "p16-04-funding-carry-1000-v1", "capital": "1000", "initial_cash": "1000"},
+  "original_allocations_unchanged": true,
+  "reconciled": true,
+  "unknown": [],
+  "official_funds": {
+    "walletBalance": "4999.96382857", "availableBalance": "4999.60009590",
+    "marginBalance": "5000.20733028", "unrealizedProfit": "0.24350171",
+    "initialMargin": "0.60496859", "maintMargin": "0.06665242",
+    "positionInitialMargin": "0.60496859", "openOrderInitialMargin": "0E-8"
+  },
+  "futures_margin": {
+    "max_gross_exposure": "1000", "max_initial_margin": "1000",
+    "max_maintenance_margin": "1000", "maintenance_rate": "0.01",
+    "initial_rate": "1", "reserve_rate": "0", "max_leverage": "1", "allow_short": true
+  },
+  "existing_symbol_ceilings_preserved": true,
+  "requests": {"GET": 30, "POST": 0, "DELETE": 0}
+}

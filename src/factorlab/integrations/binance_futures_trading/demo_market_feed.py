@@ -6,6 +6,8 @@ from time import perf_counter
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Protocol
+import json
+import logging
 import sqlite3
 
 from factorlab.trading.paper import Quote
@@ -24,6 +26,13 @@ MAX_QUOTE_GAP_SECONDS = 30
 
 class FeedPaused(ValueError):
     """Observed market data cannot safely advance the consumer."""
+
+    def __init__(self, reason, *, details=None):
+        super().__init__(reason)
+        self.details = details
+        if details is not None:
+            logging.getLogger(__name__).warning('market_data_rejected %s',
+                json.dumps(dict(reason=reason, **details), sort_keys=True))
 
 
 class FeedTimings(Protocol):
@@ -307,7 +316,11 @@ class DemoMarketFeed:
         except (KeyError, TypeError, ValueError, InvalidOperation) as error:
             raise FeedPaused('INVALID_BOOK') from error
         if symbol != self.symbol or raw['time'] < boundary:
-            raise FeedPaused('STALE_OR_FUTURE_QUOTE')
+            raise FeedPaused('STALE_OR_FUTURE_QUOTE', details=dict(
+                stage='feed_boundary', symbol=symbol, expected_symbol=self.symbol,
+                quote_ms=raw['time'], boundary_ms=boundary,
+                lower_ms=received.lower_ms, upper_ms=received.upper_ms,
+                observed_monotonic=received.observed_monotonic))
         self._validate_quote_age(raw['time'], received)
         if last_quote is not None and raw['time'] < last_quote:
             raise FeedPaused('QUOTE_TIME_REGRESSION')
@@ -358,4 +371,8 @@ class DemoMarketFeed:
     def _validate_quote_age(self, quote_ms, reading):
         if (quote_ms > reading.lower_ms
                 or ceil(reading.upper_ms) - quote_ms > self.max_quote_age * 1000):
-            raise FeedPaused('STALE_OR_FUTURE_QUOTE')
+            raise FeedPaused('STALE_OR_FUTURE_QUOTE', details=dict(
+                stage='feed_age', symbol=self.symbol, quote_ms=quote_ms,
+                lower_ms=reading.lower_ms, upper_ms=reading.upper_ms,
+                observed_monotonic=reading.observed_monotonic,
+                max_age_ms=self.max_quote_age * 1000))

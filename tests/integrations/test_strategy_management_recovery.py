@@ -38,6 +38,29 @@ def recovery_setup(tmp_path):
     return root, view, strategy, replacement, new_binding, expected, facts, adapter
 
 
+@pytest.mark.parametrize('nullable', [False, True])
+def test_stable_package_recovery_requires_explicit_historical_nullable_qualification(tmp_path, nullable):
+    root, view, strategy, manifest, runtime_binding, _, facts, _ = recovery_setup(tmp_path)
+    with closing(root), closing(view), closing(strategy):
+        pending = view.pending()
+        with view.atomic():
+            view._update('switches', dict(phase='FAILED'), 'id=?', (pending['id'],))
+        expected = view.snapshot()
+        qualification = dict(selection_id='stable-repair')
+        if nullable:
+            qualification['kind'] = 'P16_04_HISTORICAL_NULL_TURNOVER'
+            saved = view.recover_compatible_package(manifest, runtime_binding, qualification,
+                expected=expected, facts=facts, verify=lambda *_: None)
+            assert saved['checkpoint'] == expected['checkpoint']
+            assert saved['watermark'] == expected['watermark']
+            assert saved['active'] == manifest['package_id']
+        else:
+            with pytest.raises(ValueError, match='no-fallback'):
+                view.recover_compatible_package(manifest, runtime_binding, qualification,
+                    expected=expected, facts=facts, verify=lambda *_: None)
+            assert view.snapshot() == expected
+
+
 def test_compatible_package_recovery_preserves_checkpoint_and_failed_history(tmp_path):
     root, view, strategy, manifest, runtime_binding, expected, facts, adapter = recovery_setup(tmp_path)
     qualification = {'selection_id': 'repair-one', 'source_pair': ['old', 'new']}
@@ -63,6 +86,48 @@ def test_compatible_package_recovery_preserves_checkpoint_and_failed_history(tmp
             expected=expected, facts=facts, verify=verify)
         assert redelivery['checkpoint'] == {'events': 9}
         assert redelivery['watermark'] == 'bar:9'
+
+
+@pytest.mark.parametrize('qualified', [False, True])
+def test_compatible_recovery_requires_explicit_runtime_qualification(tmp_path, qualified):
+    root, view, strategy, manifest, runtime_binding, expected, facts, _ = recovery_setup(tmp_path)
+    with closing(root), closing(view), closing(strategy):
+        replacement = dict(runtime_binding, runtime_sha256='f' * 64)
+        def verify_runtime(previous, candidate):
+            assert previous == strategy.binding
+            assert candidate == replacement
+            return qualified
+        if qualified:
+            result = view.recover_compatible_package(manifest, replacement,
+                {'selection_id': 'repair-runtime'}, expected=expected, facts=facts,
+                verify=lambda *_: None, verify_runtime=verify_runtime)
+            assert result['checkpoint'] == expected['checkpoint']
+            assert result['watermark'] == expected['watermark']
+            view.bind_runtime(manifest['package_id'], replacement)
+        else:
+            with pytest.raises(ValueError, match='runtime qualification rejected'):
+                view.recover_compatible_package(manifest, replacement,
+                    {'selection_id': 'repair-runtime'}, expected=expected, facts=facts,
+                    verify=lambda *_: None, verify_runtime=verify_runtime)
+            assert view.snapshot() == expected
+
+
+def test_compatible_recovery_qualifies_changed_spec_before_committing(tmp_path):
+    from copy import deepcopy
+    root, view, strategy, manifest, runtime_binding, expected, facts, _ = recovery_setup(tmp_path)
+    with closing(root), closing(view), closing(strategy):
+        runtime_binding = deepcopy(runtime_binding)
+        runtime_binding['spec']['data']['required_bar_fields'] = ['quote_volume']
+        checked = []
+        def verify(old, new, bound, runtime, receipt):
+            checked.append(runtime['spec']['data']['required_bar_fields'])
+            raise ValueError('unqualified declaration change')
+        with pytest.raises(ValueError, match='unqualified declaration'):
+            view.recover_compatible_package(manifest, runtime_binding, {'selection_id': 'repair-spec'},
+                expected=expected, facts=facts, verify=verify)
+        assert checked == [['quote_volume']]
+        assert view.snapshot() == expected
+        assert view._runtime_binding(manifest['package_id']) is None
 
 
 @pytest.mark.parametrize('failure', ['verification', 'write', 'stale', 'orders', 'runtime'])
