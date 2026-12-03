@@ -136,11 +136,14 @@ def test_full_targets_are_explanatory_not_an_extra_targeted_job():
 
 
 @pytest.mark.parametrize('base_has_feature,head_has_feature', [(False, False), (False, True), (True, False), (True, True)])
-def test_integrated_full_selector_routes_platform_obligation_to_real_targeted_runner(base_has_feature, head_has_feature):
-    from tools.ci.platform_contract import POSIX_NODES
+@pytest.mark.parametrize('feature', ['tests/integrations/test_demo_signed_mailbox.py',
+                                   'tests/integrations/test_runtime_references.py',
+                                   'tests/integrations/test_runtime_preparation.py'])
+def test_integrated_full_selector_routes_platform_obligation_to_real_targeted_runner(base_has_feature, head_has_feature,
+                                                                                   feature):
+    from tools.ci.platform_contract import POSIX_NODES, platform_scope
     from tools.ci.pr_risk import environment_selection
     from tools.ci.targeted_validation import environment_targets
-    feature = next(iter(POSIX_NODES)).split('::')[0]
     selection = environment_selection('full', [], [], ['pyproject.toml'],
                                       {feature: None} if head_has_feature else {}, False,
                                       {feature: None} if base_has_feature else {})
@@ -152,7 +155,7 @@ def test_integrated_full_selector_routes_platform_obligation_to_real_targeted_ru
     assert result['targeted_matrix'] == ([dict(python='3.13', os='ubuntu-24.04', arch='x64',
                                                runner='ubuntu-24.04')] if required else [])
     if required:
-        assert set(environment_targets(selection, ('3.13', 'ubuntu-24.04', 'x64'))) == POSIX_NODES
+        assert set(environment_targets(selection, ('3.13', 'ubuntu-24.04', 'x64'))) == platform_scope([feature], POSIX_NODES)
     with pytest.raises(ValueError, match='full environment'):
         environment_targets(selection, ('3.13', 'windows-latest', 'x64'))
 

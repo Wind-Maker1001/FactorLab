@@ -56,6 +56,8 @@ def utc_now():
 
 
 def classify_backup_error(exc):
+    if isinstance(exc, subprocess.TimeoutExpired) and 'drill-restore' in exc.cmd:
+        return 'RESTORE_DRILL_TIMEOUT'
     message = str(exc).lower()
     if isinstance(exc, sqlite3.OperationalError) and ('locked' in message or 'busy' in message):
         return 'LOCK_CONTENTION'
@@ -1296,7 +1298,7 @@ def run_scheduled_backup(
             drill_proc = runner.run_python_module(
                 'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
                 ['drill-restore', '--backup', str(backup_dest)],
-                timeout=180,
+                timeout=600,
             )
             if drill_proc.returncode != 0:
                 detail = (drill_proc.stderr or drill_proc.stdout or '').strip()

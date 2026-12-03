@@ -96,7 +96,8 @@ def test_versions_use_distinct_base_weights(trusted_shards, shard_count):
         receipt = json.loads((output / version / 'receipt.json').read_bytes())
         execution = json.loads((output / version / 'execution.json').read_bytes())
         assert receipt['counts']['passed'] == 12
-        assert len(receipt['platform_excluded']) == 2
+        from tools.ci.platform_contract import POSIX_NODES
+        assert set(receipt['platform_excluded']) == POSIX_NODES
         assert execution['actual_union_equals_applicable_inventory']
         assert not execution['actual_union_equals_full_inventory']
 

@@ -38,6 +38,10 @@ READ_CALLS = {'open', 'read_text', 'read_bytes', 'read_csv', 'read_json', 'read_
 CAPABILITY_ENTRIES = {
     'cloud-software': ('tests/integrations/test_demo_cloud_runtime.py',
                        'tests/integrations/test_demo_cloud_monitor.py',
+                       'tests/integrations/test_demo_v2_execute_health.py',
+                       'tests/integrations/test_demo_native_order_projection.py',
+                       'tests/integrations/test_demo_acknowledged_bar_replay.py',
+                       'tests/integrations/test_p18_host_lifecycle_qualification.py',
                        'tests/integrations/test_demo_cloud_storage.py',
                        'tests/integrations/test_demo_cloud_credentials.py',
                        'tests/integrations/test_demo_cloud_backup.py',

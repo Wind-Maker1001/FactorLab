@@ -391,6 +391,7 @@ class _FakeRunner:
         self.backup_error = backup_error
         self.start_error = start_error
         self.events = []
+        self.timeouts = {}
 
     def is_unit_active(self, unit):
         return unit == self.currently_active
@@ -420,6 +421,7 @@ class _FakeRunner:
 
     def run_python_module(self, module, args, *, state_root=None, timeout=300, stdin_text=None):
         self.events.append(('module', module.rsplit('.', 1)[-1], args[0]))
+        self.timeouts[args[0]] = timeout
         if args[0] == 'backup' and self.fail_backup:
             return subprocess.CompletedProcess(args, 78, stdout='', stderr='simulated backup failure')
         if args[0] == 'backup' and self.backup_error is not None:
@@ -463,6 +465,35 @@ def _health_fixture(*, pid, desired='RUNNING', consumed_posts=2, consumed_notion
     }
 
 
+def test_scheduled_drill_timeout_preserves_verified_snapshot_and_recovered_owner(tmp_path, monkeypatch):
+    state = _seed_execute_state(tmp_path / 'execute-state')
+    backup_root = _make_private_dir(tmp_path / 'backups')
+    runner = _FakeRunner(
+        pre_health=_health_fixture(pid=1001),
+        post_health_sequence=[_health_fixture(pid=2002)],
+    )
+    run_module = runner.run_python_module
+
+    def run(module, args, **kwargs):
+        if args[0] == 'drill-restore':
+            raise subprocess.TimeoutExpired([sys.executable, '-m', module, *args], kwargs['timeout'])
+        return run_module(module, args, **kwargs)
+
+    monkeypatch.setattr(runner, 'run_python_module', run)
+    result = backup_mod.run_scheduled_backup(
+        state, backup_root, min_free_bytes=0, drill=True, runner=runner,
+        sleep_fn=lambda _: None,
+    )
+
+    assert result['status'] == 'FAILED'
+    assert result['error_category'] == 'RESTORE_DRILL_TIMEOUT'
+    assert result['verified'] is True
+    assert result['maintenance_window']['reconcile_verified'] is True
+    assert runner.currently_active == 'factorlab-demo-execute.service'
+    assert Path(result['backup_path']).is_dir()
+    assert not any(event == ('module', 'demo_cloud_backup', 'prune') for event in runner.events)
+
+
 def test_scheduled_backup_stops_restarts_reconciles_verifies_and_prunes(tmp_path):
     state = _seed_execute_state(tmp_path / 'execute-state')
     backup_root = _make_private_dir(tmp_path / 'backups')
@@ -502,6 +533,7 @@ def test_scheduled_backup_stops_restarts_reconciles_verifies_and_prunes(tmp_path
     assert result['verified'] is True
     assert result['database_count'] == 4
     assert result['drill_restore']['passed'] is True
+    assert runner.timeouts['drill-restore'] == 600
     assert result['maintenance_window']['interrupted_unit'] == 'factorlab-demo-execute.service'
     assert result['maintenance_window']['restart_succeeded'] is True
     assert result['maintenance_window']['downtime_seconds'] == 2.5
