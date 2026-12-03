@@ -249,6 +249,7 @@ def test_scheduled_backup_records_only_stop_to_resume_window(state, tmp_path, re
                 assert dr.main(args) == 0
                 return subprocess.CompletedProcess(args, 0, '{}', '')
             if args[0] == 'describe':
+                assert timeout == snapshot_timeout
                 storage.verify_snapshot(Path(args[-1]))
                 return subprocess.CompletedProcess(args, 0, '{}', '')
             assert calls == ['stop']

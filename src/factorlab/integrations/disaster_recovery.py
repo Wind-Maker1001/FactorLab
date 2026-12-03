@@ -213,7 +213,8 @@ def scheduled_alpaca_backup(state_root, backup_root, release, recovery_file, kee
         snapshot.check_returncode()
     finally:
         finish_alpaca_backup(recovery_file, state_root, runner)
-    verification = runner.run_python_module(MODULE, ['describe', '--backup', str(destination)])
+    verification = runner.run_python_module(MODULE, ['describe', '--backup', str(destination)],
+                                            timeout=snapshot_timeout)
     verification.check_returncode()
     backups = [(parsed, path) for path in backup_root.iterdir()
                if (parsed := parse_backup_timestamp(path.name)) is not None and path.is_dir()]
