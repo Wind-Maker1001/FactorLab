@@ -57,7 +57,7 @@ def test_independent_review_uses_exact_windows_applicable_inventory(attack):
     else:
         applicable = applicable_inventory(inventory, execution, receipt, current)
         assert applicable['current'] == ['tests/a.py::test_ok']
-        assert len(inventory['current']) == 3
+        assert len(inventory['current']) == 1 + len(POSIX_NODES)
 
 
 def test_complete_independent_comparison(evidence):

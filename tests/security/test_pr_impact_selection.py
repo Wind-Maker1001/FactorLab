@@ -213,6 +213,19 @@ def test_full_selection_requires_posix_execution_even_without_changed_consumers(
     assert all(row['scope'] == 'full' for row in selection['matrix'] if row['os'] == 'windows-latest')
 
 
+@pytest.mark.parametrize('base_exists,head_exists', [(True, False), (False, True), (True, True)])
+def test_full_selection_requires_exact_runtime_reference_linux_nodes(base_exists, head_exists):
+    module = 'tests/integrations/test_runtime_references.py'
+    selection = environment_selection('full', [], set(), [], {module} if head_exists else {},
+                                      False, {module} if base_exists else {})
+    linux = next(row for row in selection['matrix'] if row['os'] == 'ubuntu-24.04')
+    assert (linux['python'], linux['arch'], linux['scope']) == ('3.13', 'x64', 'targeted')
+    assert linux['targets'] == [
+        module + '::test_abandonment_excludes_active_operations_and_invalidates_saved_proof',
+        module + '::test_reference_publication_excludes_retention_contender']
+    assert set(selection['targets']) == set(linux['targets'])
+
+
 def test_full_selection_does_not_require_not_yet_introduced_posix_feature():
     selection = environment_selection('full', [], set(), [], {}, False, {})
     assert {row['os'] for row in selection['matrix']} == {'windows-latest'}
