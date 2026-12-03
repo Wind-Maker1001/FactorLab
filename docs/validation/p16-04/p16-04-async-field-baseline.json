@@ -1,0 +1,1967 @@
+{
+  "observed_at": "2026-12-03T00:04:41.050783+00:00",
+  "records": [
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-28T16:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:766eb9a70be621025d43f9a8437561ca4855376db17363dc534ce3020ad5b871",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795878000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:766eb9a70be621025d43f9a8437561ca4855376db17363dc534ce3020ad5b871"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-28T18:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:ca71d74cf98b437e60514b84722f361d6f3216dd1316b8fae081e42ba0ae66ec",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795885200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:ca71d74cf98b437e60514b84722f361d6f3216dd1316b8fae081e42ba0ae66ec"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-28T20:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:f8839f7c82f58228c7c7c44c6c60385257240c7c6d3edb55adf0cdab6e713b54",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795892400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:f8839f7c82f58228c7c7c44c6c60385257240c7c6d3edb55adf0cdab6e713b54"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-28T22:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:7b0e1dfec9695960e768f7cde9f13812be2bcec309f4db86a61d6da6fb1efce6",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795899600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:7b0e1dfec9695960e768f7cde9f13812be2bcec309f4db86a61d6da6fb1efce6"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T00:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:1741accdf3fb563eba0d09134fdd61be315151fefc6e99edfe47209025785ea5",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795906800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:1741accdf3fb563eba0d09134fdd61be315151fefc6e99edfe47209025785ea5"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T02:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:b8bd8b1912acc36003c8a6b99867918581da43019fa08ef683946554477794fa",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795914000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:b8bd8b1912acc36003c8a6b99867918581da43019fa08ef683946554477794fa"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T04:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:25cd8deb8a6188ad921e1ddb59b402f30c0fcf91ffa4abc663eb5356f6db856a",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795921200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:25cd8deb8a6188ad921e1ddb59b402f30c0fcf91ffa4abc663eb5356f6db856a"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T06:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:85714172da2020d61ae47796658726c8bceb7b10be5f72c150410ed307a2f24f",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795928400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:85714172da2020d61ae47796658726c8bceb7b10be5f72c150410ed307a2f24f"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T08:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:8ef32dc843c5e391ff08afe08cbfa9db4b2bcd142b5523f75238fc97b339e8e8",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795935600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:8ef32dc843c5e391ff08afe08cbfa9db4b2bcd142b5523f75238fc97b339e8e8"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T10:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:9ea170f3d0327a19d3fd15d7488b1494e5355b3590e790968b8d36ebaa4c4b56",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795942800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:9ea170f3d0327a19d3fd15d7488b1494e5355b3590e790968b8d36ebaa4c4b56"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T12:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:08c78d398f430cff66520852e9a1b25e0a5a7e3fc451ebd9d079c486bbdaeaa0",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795950000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:08c78d398f430cff66520852e9a1b25e0a5a7e3fc451ebd9d079c486bbdaeaa0"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T13:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:b7756e0206eea76e6dc2e3b9c55a25fec182e2744f313509d1805b73a8de44c1",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795953600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:b7756e0206eea76e6dc2e3b9c55a25fec182e2744f313509d1805b73a8de44c1"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T14:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:68d421502e2594c2d853d2c4b41d85dd1386cec1574dbf3c1adcbb9562270131",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795957200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:68d421502e2594c2d853d2c4b41d85dd1386cec1574dbf3c1adcbb9562270131"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T15:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:87af903f39d671146cdd96d12a53a5a51fe96eb6193473f87e5e951090a991d8",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795960800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:87af903f39d671146cdd96d12a53a5a51fe96eb6193473f87e5e951090a991d8"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T16:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:a4b1d3916cc8c7c6e9549e95d5bd40bdd4f80b3c17ec8e070655b64c18c7f5b8",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795964400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:a4b1d3916cc8c7c6e9549e95d5bd40bdd4f80b3c17ec8e070655b64c18c7f5b8"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T18:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:d442b0ce34c4197144f74db52f75be848d18a28a338cdc0a002a325ee8c9b8ee",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795971600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:d442b0ce34c4197144f74db52f75be848d18a28a338cdc0a002a325ee8c9b8ee"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T20:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:6edbfb756c4b3c274ff3484286b2543398bac8a6daf4bd38e01175ba8a88e233",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795978800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:6edbfb756c4b3c274ff3484286b2543398bac8a6daf4bd38e01175ba8a88e233"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-29T22:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:32b20449b139f7e208f775e4b6b1308431f2f1914ad12aecce9fdfe2194d282c",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795986000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:32b20449b139f7e208f775e4b6b1308431f2f1914ad12aecce9fdfe2194d282c"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T00:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:d3dca0fd0f091737b3aaf9bff762f5feffd03a738355d28a228acd4b42545aef",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795993200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:d3dca0fd0f091737b3aaf9bff762f5feffd03a738355d28a228acd4b42545aef"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T02:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:024b875d64ff6138cf14c950104c4bc3ca4527cdcd33bd6ba54e9274d6ea1a16",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796000400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:024b875d64ff6138cf14c950104c4bc3ca4527cdcd33bd6ba54e9274d6ea1a16"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T04:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:6cc2029449a9ad0058a14aa4b13374456872b18c087b66a1ff298046231a4df2",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796007600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:6cc2029449a9ad0058a14aa4b13374456872b18c087b66a1ff298046231a4df2"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T06:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:59060bca2d9fadeb866de5b95ae78dda1808361f7f1cbc1a4eeac99c31afe779",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796014800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:59060bca2d9fadeb866de5b95ae78dda1808361f7f1cbc1a4eeac99c31afe779"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T08:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:a93aa3cead642fc83a3f8099500c1616751a1242c5617d2fe24aa298fc3f7abf",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796022000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:a93aa3cead642fc83a3f8099500c1616751a1242c5617d2fe24aa298fc3f7abf"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T10:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:3078054dc478f83697a041864066ef71eceecc040679d375dda51100c2ac0b54",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796029200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:3078054dc478f83697a041864066ef71eceecc040679d375dda51100c2ac0b54"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T12:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:71fb3fcbce52aa3e1ff63f5e121ec9d16e43f408f96f629b9c026d7c3aac483b",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796036400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:71fb3fcbce52aa3e1ff63f5e121ec9d16e43f408f96f629b9c026d7c3aac483b"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T14:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:746217948af8867aae15307d3819abfb99e8c51df68ced9b0fd66962260f776b",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796043600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:746217948af8867aae15307d3819abfb99e8c51df68ced9b0fd66962260f776b"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T16:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:d78cfa3323fc6244fa173959add3cb7e5460da41d2d287d797849f7acf632baa",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796050800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:d78cfa3323fc6244fa173959add3cb7e5460da41d2d287d797849f7acf632baa"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T18:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:1842681f91bb0a9c581dcd05e8a8679ef1e1198e7d364cf1951efb0ef26dd679",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796058000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:1842681f91bb0a9c581dcd05e8a8679ef1e1198e7d364cf1951efb0ef26dd679"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T20:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:60d7d8b108a7abe8425e7b4a11ac63edec4d487fac74952a6b77e00b9e3622af",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796065200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:60d7d8b108a7abe8425e7b4a11ac63edec4d487fac74952a6b77e00b9e3622af"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-11-30T22:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:de106136171ee9a17e16243d43be4b2a700a270f63902bbbf6237c2dc0aeaadb",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796072400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:de106136171ee9a17e16243d43be4b2a700a270f63902bbbf6237c2dc0aeaadb"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T00:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:4f9e2f40661a80107ad362720d86f65f9df7df2f219596c4bb1d525a9c30a981",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796079600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:4f9e2f40661a80107ad362720d86f65f9df7df2f219596c4bb1d525a9c30a981"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T02:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:fb4482921659dc11e987f0d311995131432062b27955442b586706da49412641",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796086800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:fb4482921659dc11e987f0d311995131432062b27955442b586706da49412641"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T04:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:b27f35b11e1789b5adeb33b5cb19461c61bcf7166d305272b0cfa925bfa5039e",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796094000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:b27f35b11e1789b5adeb33b5cb19461c61bcf7166d305272b0cfa925bfa5039e"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T06:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:77792d8497c21f8d1eb41e33fbd319e01fdd1d9bf6c5248c9335b6f62cd0dd25",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796101200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:77792d8497c21f8d1eb41e33fbd319e01fdd1d9bf6c5248c9335b6f62cd0dd25"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T08:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:c51c969ef7abd049a54c233e58b10c4df815d4ab9f90a3606dc2d8b37b2a122d",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796108400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:c51c969ef7abd049a54c233e58b10c4df815d4ab9f90a3606dc2d8b37b2a122d"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T10:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:46e481e436a626b9c46886c8e898962f2a345116acb942d1dec3e7c77ce9a586",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796115600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:46e481e436a626b9c46886c8e898962f2a345116acb942d1dec3e7c77ce9a586"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T12:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:7fb1b11fe90bddace38d0dcabe4f5ce0f6c240329fcea9dd9641971538448d90",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796122800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:7fb1b11fe90bddace38d0dcabe4f5ce0f6c240329fcea9dd9641971538448d90"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T14:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:0d34e510ac016f8a503d8ec20529ddeb186c192df1d0bf5ea6238a3b3bf960d8",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796130000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:0d34e510ac016f8a503d8ec20529ddeb186c192df1d0bf5ea6238a3b3bf960d8"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T16:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:fec1f55e65efed336a5ad414c495533420c3033d531d6c5655f2f20b5c610cb5",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796137200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:fec1f55e65efed336a5ad414c495533420c3033d531d6c5655f2f20b5c610cb5"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T17:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:270531ebbb60f430cd19caa81c45dd3e951a75abe6101cb5999c028670e299ae",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796140800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:270531ebbb60f430cd19caa81c45dd3e951a75abe6101cb5999c028670e299ae"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T18:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:14eba816fca7ae46514de0ac92c0ab42addecdcf4cbfc7d57cdc593a2782b481",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796144400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:14eba816fca7ae46514de0ac92c0ab42addecdcf4cbfc7d57cdc593a2782b481"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T20:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:317487fd6299e207ab0af563c28f5d4351ff2dea269e272e8839980390d2c85d",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796151600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:317487fd6299e207ab0af563c28f5d4351ff2dea269e272e8839980390d2c85d"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T21:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:d32bf7b23ba7a25795528d511150e8848296748a33f31eb94b9fe72538e6a7e4",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796155200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:d32bf7b23ba7a25795528d511150e8848296748a33f31eb94b9fe72538e6a7e4"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T22:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:3e4adc73053d6435a540009cb80335c6f25980ee4187ce9ee57d7fe3946679d9",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796158800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:3e4adc73053d6435a540009cb80335c6f25980ee4187ce9ee57d7fe3946679d9"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-01T23:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:8bcd5f297afbf039c807196c134e895f518ff5e7f13fdd12ceb0c007df16b166",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796162400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:8bcd5f297afbf039c807196c134e895f518ff5e7f13fdd12ceb0c007df16b166"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T00:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:345603daaeb40a4f2d516845c9d128e30a5928ad3dcbcc00420081dd3406b5e3",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796166000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:345603daaeb40a4f2d516845c9d128e30a5928ad3dcbcc00420081dd3406b5e3"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T01:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:cab67d02ce72355a210c40da75454800577f16e4573d2a2803481f6ce6b04f53",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796169600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:cab67d02ce72355a210c40da75454800577f16e4573d2a2803481f6ce6b04f53"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T02:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:1c061882505ba09971ab38ba008f1701429f2d931e050601aab219b4efa87153",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796173200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:1c061882505ba09971ab38ba008f1701429f2d931e050601aab219b4efa87153"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T03:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:22f4da45c5a57b2f26837bb7804f8b18db3c28e1a1bacbccc3000116a1eec411",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796176800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:22f4da45c5a57b2f26837bb7804f8b18db3c28e1a1bacbccc3000116a1eec411"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T04:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:d052133cfe669ecedd9b54cec93fd90f9617e14b620653385da00685740f8cdb",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796180400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:d052133cfe669ecedd9b54cec93fd90f9617e14b620653385da00685740f8cdb"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T05:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:f5bbc8361dcec930daa6c826ca295c38bbaff40e490183b1cdcc852bee8095d6",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796184000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:f5bbc8361dcec930daa6c826ca295c38bbaff40e490183b1cdcc852bee8095d6"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T06:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:41d387309089d52c32276feb8748b9d6ac176a2b62e36022d2d1512d31e71c2a",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796187600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:41d387309089d52c32276feb8748b9d6ac176a2b62e36022d2d1512d31e71c2a"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T08:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:b94d5878567abaf3977c620780082771b63e23d32b25af8366a58b1fd5779cb0",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796194800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:b94d5878567abaf3977c620780082771b63e23d32b25af8366a58b1fd5779cb0"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T10:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:f92bba1e741ebcb1c3f172e0c3b900575d022b4da6f288abf8111a058fe7aef1",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796202000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:f92bba1e741ebcb1c3f172e0c3b900575d022b4da6f288abf8111a058fe7aef1"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "closed_at": "2026-12-02T12:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:9edaa556a2f20ae399e3b9359bf6f509bcdcb4cb7d723e324e0274579074cf24",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796209200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:9edaa556a2f20ae399e3b9359bf6f509bcdcb4cb7d723e324e0274579074cf24"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-28T16:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:1b0feaaeb7e46483b5a82e55c3568c3135904fc969a7738ffd484bea930c2d60",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795878000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:1b0feaaeb7e46483b5a82e55c3568c3135904fc969a7738ffd484bea930c2d60"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-28T18:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:411d67779e35d1e06db268fd35aa6d4b5cd621428a60e91834de6e1b8068c75b",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795885200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:411d67779e35d1e06db268fd35aa6d4b5cd621428a60e91834de6e1b8068c75b"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-28T20:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:1a1b8d8a1c886291744201b271bf4fbfc21f3aa0a023e4bd50a5fde0d4785309",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795892400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:1a1b8d8a1c886291744201b271bf4fbfc21f3aa0a023e4bd50a5fde0d4785309"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-28T22:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:0fa43c5a82348a549aef280a15953ad38c9661a7bdb52242934295070cfd7811",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795899600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:0fa43c5a82348a549aef280a15953ad38c9661a7bdb52242934295070cfd7811"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T00:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:def2c24fa760904158fc5db502440050bd98ad575ac4d68d1ef8a3dfddda7e10",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795906800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:def2c24fa760904158fc5db502440050bd98ad575ac4d68d1ef8a3dfddda7e10"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T02:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:0a1ee7a7f29874ce3abbfb82b616d19ca84757fd973bb3623898df0c0d6e36c2",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795914000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:0a1ee7a7f29874ce3abbfb82b616d19ca84757fd973bb3623898df0c0d6e36c2"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T04:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:cc4e3656e084ca534d77913eb2c508085d5f628c468e0a5af2b328cd31e45b89",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795921200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:cc4e3656e084ca534d77913eb2c508085d5f628c468e0a5af2b328cd31e45b89"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T06:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:cefc3d6d84dbc6be723efbd0bf42173a722713a800f6f759ee4ff3000ece8781",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795928400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:cefc3d6d84dbc6be723efbd0bf42173a722713a800f6f759ee4ff3000ece8781"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T08:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:f20cb7726535e3111f4f4cfce3a0ccc9cacc0c459d381f5e3cedf5642e87b203",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795935600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:f20cb7726535e3111f4f4cfce3a0ccc9cacc0c459d381f5e3cedf5642e87b203"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T10:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:da5b7442adcee489184a65ad49e7fecf9c9d3d33d23cc2a43d753688456e8eb1",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795942800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:da5b7442adcee489184a65ad49e7fecf9c9d3d33d23cc2a43d753688456e8eb1"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T12:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:042828483db8c79d261bb92d53efef8d1aa678858e879c2f960c6710fca326f7",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795950000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:042828483db8c79d261bb92d53efef8d1aa678858e879c2f960c6710fca326f7"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T13:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:9eb219d014cb0bac38c95979383e68afba7fa49193e9a01186c2ce71d5a6e8a7",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795953600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:9eb219d014cb0bac38c95979383e68afba7fa49193e9a01186c2ce71d5a6e8a7"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T14:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:70b78a1e26116058814f79f0abcd7a944ddefddfbd2c74e1b1dfbf0a97b1d516",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795957200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:70b78a1e26116058814f79f0abcd7a944ddefddfbd2c74e1b1dfbf0a97b1d516"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T16:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:18d22be2371f86b4dc0c8053e709279eee0746ff729be2f095565df54ef75dab",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795964400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:18d22be2371f86b4dc0c8053e709279eee0746ff729be2f095565df54ef75dab"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T17:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:87b9eeb3cc46c284eec714d17516a5c58b4a008e44e4b3e924886244659de250",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795968000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:87b9eeb3cc46c284eec714d17516a5c58b4a008e44e4b3e924886244659de250"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T18:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:7b0be5bb6c04d18b5377e115e89ab920810d99d410b81a4252ed49e726a1e238",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795971600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:7b0be5bb6c04d18b5377e115e89ab920810d99d410b81a4252ed49e726a1e238"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T20:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:4dced659eb0805ddeab4b01c46dd44c4c063d52f28ce2c9cb3320f504fc1803b",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795978800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:4dced659eb0805ddeab4b01c46dd44c4c063d52f28ce2c9cb3320f504fc1803b"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-29T22:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:b48e2d860141a9b15dbc6d6dd1cffcdc99e947dcfd8657fa8e5b3d3f2a3d3a5f",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795986000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:b48e2d860141a9b15dbc6d6dd1cffcdc99e947dcfd8657fa8e5b3d3f2a3d3a5f"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T00:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:789b71da999cc916892db7d0879fe01f1dccb80e1aeb2d89e928a62efeb73828",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1795993200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:789b71da999cc916892db7d0879fe01f1dccb80e1aeb2d89e928a62efeb73828"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T02:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:1686da9d69d33cac5e80939066728e78452d7fabb2aba06345bb9d292584d798",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796000400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:1686da9d69d33cac5e80939066728e78452d7fabb2aba06345bb9d292584d798"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T04:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:ee5bc5a036aad28a1bceaecde95f3eca1eee8c72a8ece81ad8a2e95a34fdff00",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796007600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:ee5bc5a036aad28a1bceaecde95f3eca1eee8c72a8ece81ad8a2e95a34fdff00"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T06:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:0fb1ade28d5a8598fde60fb14b3edf653fd89dd39b94314a171e9d6116f607ed",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796014800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:0fb1ade28d5a8598fde60fb14b3edf653fd89dd39b94314a171e9d6116f607ed"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T08:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:b12bcf7555517b0d784da0b1c5e4263038b0ace974b5a529b2450966798d8d79",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796022000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:b12bcf7555517b0d784da0b1c5e4263038b0ace974b5a529b2450966798d8d79"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T10:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:be3968288d58056f788665464c6420b3cd98a4bb66c1ef059204311e00d109d0",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796029200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:be3968288d58056f788665464c6420b3cd98a4bb66c1ef059204311e00d109d0"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T12:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:440cfac566b8e24a540ca48c33babbd3f4d5e37987d4da186b535a0c3be1f4b6",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796036400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:440cfac566b8e24a540ca48c33babbd3f4d5e37987d4da186b535a0c3be1f4b6"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T14:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:b51a345fd7b65b39ad9ba45434e86c237a04e32cbd850cecc9488b6e121a1c86",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796043600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:b51a345fd7b65b39ad9ba45434e86c237a04e32cbd850cecc9488b6e121a1c86"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T16:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:a6afb851bb700c57ea3adb912ab0878be9aa65b8e5e7172ca160e465335dba5b",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796050800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:a6afb851bb700c57ea3adb912ab0878be9aa65b8e5e7172ca160e465335dba5b"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T18:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:ad1f5bba2817b68b65c85a7c1c054a951b017bef353b49e29602ef93f8549313",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796058000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:ad1f5bba2817b68b65c85a7c1c054a951b017bef353b49e29602ef93f8549313"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T20:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:95821fa530d1a994ade504be699e9265863d9b33ca47092527f9cdec510e459b",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796065200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:95821fa530d1a994ade504be699e9265863d9b33ca47092527f9cdec510e459b"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-11-30T22:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:fbfcc037118bc12c3e4555db461cbde64e710744caaa622a2154c7e287a36b97",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796072400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:fbfcc037118bc12c3e4555db461cbde64e710744caaa622a2154c7e287a36b97"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T00:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:f889c5338b4ace4f73d447083c49ff94413e6d84bf5d5329f5b557e25c7c555c",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796079600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:f889c5338b4ace4f73d447083c49ff94413e6d84bf5d5329f5b557e25c7c555c"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T02:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:75aa3af2b0faf5a469ccd174903a8b1973e968c1645ae54e42a8831a08fe0e37",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796086800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:75aa3af2b0faf5a469ccd174903a8b1973e968c1645ae54e42a8831a08fe0e37"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T04:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:084c0dfe4752c664d112c2dac004a4828c34d10f2290aa8c5d87729f4a9f440f",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796094000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:084c0dfe4752c664d112c2dac004a4828c34d10f2290aa8c5d87729f4a9f440f"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T06:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:dec8227dd244fc4a6007e0c51849c971922e51fea3a074b64a9b6d2e80cbd9cc",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796101200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:dec8227dd244fc4a6007e0c51849c971922e51fea3a074b64a9b6d2e80cbd9cc"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T08:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:678e51d16443be0da0afca1963242537aa118f9eff5031a06a5e2f898d6c71e0",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796108400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:678e51d16443be0da0afca1963242537aa118f9eff5031a06a5e2f898d6c71e0"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T10:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:9efaaf206838f64f3c0869d3c629307adcffab6d7f86f860373697e3880d1a72",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796115600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:9efaaf206838f64f3c0869d3c629307adcffab6d7f86f860373697e3880d1a72"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T11:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:9a7a9d96ad3eaaca1405eb329029bf989a156bdddff56addaabd00a97ee8b27e",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796119200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:9a7a9d96ad3eaaca1405eb329029bf989a156bdddff56addaabd00a97ee8b27e"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T12:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:8bd2b9668f1b50686ded1ba7537af1fe7a31df94847e9a2c3062d47cee076786",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796122800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:8bd2b9668f1b50686ded1ba7537af1fe7a31df94847e9a2c3062d47cee076786"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T14:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:b579e7e7289e83097e3504de13bb23cf9ce07935eba92d3eff024ee79b6580f9",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796130000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:b579e7e7289e83097e3504de13bb23cf9ce07935eba92d3eff024ee79b6580f9"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T16:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:ce7fda1c01378ddf2bb3c0dfa03898c393fc6e682897cab4f52b2c2e36599d15",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796137200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:ce7fda1c01378ddf2bb3c0dfa03898c393fc6e682897cab4f52b2c2e36599d15"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T17:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:a092631331e699afd6f94313cefa354d86db4c7c29237855ee0d7b3559d49a68",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796140800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:a092631331e699afd6f94313cefa354d86db4c7c29237855ee0d7b3559d49a68"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T18:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:84dcdc4df4957c7a5f5ff6b08b3d69d0fbd0e792e1cb119fd4fc970061c45ad5",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796144400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:84dcdc4df4957c7a5f5ff6b08b3d69d0fbd0e792e1cb119fd4fc970061c45ad5"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T19:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:9d9d1955fb36c89c2de8db7ec2c098fb34104f669ce87a3a61da3b81a8aa78ca",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796148000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:9d9d1955fb36c89c2de8db7ec2c098fb34104f669ce87a3a61da3b81a8aa78ca"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T20:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:1e72b3c2b04697665d317240280fef6053ab7809459634985db92acc9ec1a462",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796151600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:1e72b3c2b04697665d317240280fef6053ab7809459634985db92acc9ec1a462"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-01T22:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:ee8b5e652b0e2769956dc1a184cea24456301df669aa2280117edae52ad89a59",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796158800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:ee8b5e652b0e2769956dc1a184cea24456301df669aa2280117edae52ad89a59"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-02T00:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:b1b74cb46c2c2fe54e7084c0e719a20706c6c909b6f1a4f9530ac5be467ba0e3",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796166000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:b1b74cb46c2c2fe54e7084c0e719a20706c6c909b6f1a4f9530ac5be467ba0e3"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-02T01:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:93f9b075d17171813e8754cd6984d2613377fd84d203ff2b8e187c65ca1f78bb",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796169600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:93f9b075d17171813e8754cd6984d2613377fd84d203ff2b8e187c65ca1f78bb"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-02T02:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:6f9cded752596bdca488741e3680f2b04a7eee2d9ef1f203db974ba85ebdbf2b",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796173200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:6f9cded752596bdca488741e3680f2b04a7eee2d9ef1f203db974ba85ebdbf2b"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-02T03:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:ac89752f8fca7962b422d0d1d00201a6a9a59bc0f3a17075cb67f8dab0b712a6",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796176800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:ac89752f8fca7962b422d0d1d00201a6a9a59bc0f3a17075cb67f8dab0b712a6"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-02T04:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:10b98dce262b9ea3a195d7d249b1690c545e4fdb9530b00c96acc3e57d9d952c",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796180400000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:10b98dce262b9ea3a195d7d249b1690c545e4fdb9530b00c96acc3e57d9d952c"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-02T06:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:00d520de8076e8502a672537e828b4c9b8548865d2d8eba8b2d5408f6826e9d8",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796187600000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:00d520de8076e8502a672537e828b4c9b8548865d2d8eba8b2d5408f6826e9d8"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-02T08:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:3d547ef952612092da5252bdbd703dded4d4ee4dcd584bbc8c36886303af9cb1",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796194800000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:3d547ef952612092da5252bdbd703dded4d4ee4dcd584bbc8c36886303af9cb1"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-02T10:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:21b66ac94c39ef6405b505fd607f266c6214374eeae6150637bf2bad729d6364",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796202000000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:21b66ac94c39ef6405b505fd607f266c6214374eeae6150637bf2bad729d6364"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "closed_at": "2026-12-02T12:00:00+00:00",
+      "legacy_receipt": "bar-field-acquisition:3fdec10d4c39a66aed46386ca471e22ae421afa4d416e918b82195eca7cf37ca",
+      "legacy_payload": {
+        "map": [
+          [
+            "after",
+            1796209200000
+          ],
+          [
+            "limit",
+            1
+          ]
+        ]
+      },
+      "completion_receipt": "bar-field-acquisition-v2:3fdec10d4c39a66aed46386ca471e22ae421afa4d416e918b82195eca7cf37ca"
+    }
+  ]
+}

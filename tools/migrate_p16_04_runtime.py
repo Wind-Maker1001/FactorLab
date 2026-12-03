@@ -121,13 +121,27 @@ TURNOVER_SOURCE_PAIRS = {
 }
 
 
+ASYNC_PACKAGES = dict(PACKAGES, **{
+    'p16-04-funding-carry': '1c3f1328a1aff8b16ba3f070f3eff7b1cc5ca2a4496eb01d9d1c84e12393da74',
+})
+ASYNC_SOURCE_PAIRS = {
+    'factorlab.integrations.binance_futures_trading.demo_instance_host': (
+        'f6d52e461ef918cd22af244bdaf8f1470b8b7f28eefe42651cbdf24cdfb22b63',
+        'f7b324440b415a4c6e89b132ca684361fbe90322c0524bd09a45124dceb6428a'),
+    'factorlab.integrations.binance_futures_trading.demo_market_collection': (
+        'baddc2853ee007becfbc7cf7134e606dab094b32644d7693461268bf1a8812bd',
+        '0aba09097d97c1a1aec57952e4e51aff24267ccb5ac0cd6fe1d0c08ca7d2b42b'),
+}
+
+
 def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage='consumer'):
-    packages = BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling', 'turnover'} else PACKAGES
+    packages = (ASYNC_PACKAGES if stage == 'async' else
+                BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling', 'turnover'} else PACKAGES)
     if manifest['package_id'] not in packages.values() or old_closure != new_closure:
         raise ValueError('original package and unchanged compute closure required')
     pairs = {'consumer': SOURCE_PAIRS, 'warmup': WARMUP_SOURCE_PAIRS,
              'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS,
-             'turnover': TURNOVER_SOURCE_PAIRS}[stage]
+             'turnover': TURNOVER_SOURCE_PAIRS, 'async': ASYNC_SOURCE_PAIRS}[stage]
     # Existing-module changes are exact reviewed pairs. New modules cannot enter
     # the old strategy's computation through either deployment stage.
     if {name for name, pair in pairs.items() if pair[0] is None} & old_closure:
@@ -169,7 +183,7 @@ def boundary_probe_script(package_id):
     """Audit the exact frozen wrapper; provenance copies are not executable roots."""
     from factorlab.strategies.runtime_migration import _PROBE
 
-    if package_id != BOUNDARY_PACKAGES['p16-04-funding-carry']:
+    if package_id not in {BOUNDARY_PACKAGES['p16-04-funding-carry'], ASYNC_PACKAGES['p16-04-funding-carry']}:
         raise ValueError('exact frozen Funding Carry package required')
     tree = ast.parse(_PROBE)
     for node in tree.body:
@@ -212,7 +226,7 @@ def boundary_policy_probe(python, package, *, demo_validation, source_root):
     from factorlab.trading.storage import decode
 
     manifest = json.loads((Path(package) / 'manifest.json').read_text())
-    if manifest['package_id'] != BOUNDARY_PACKAGES['p16-04-funding-carry']:
+    if manifest['package_id'] not in {BOUNDARY_PACKAGES['p16-04-funding-carry'], ASYNC_PACKAGES['p16-04-funding-carry']}:
         return policy_probe(python, package, demo_validation=demo_validation, source_root=source_root)
     script = ('import sys\nsys.path.insert(0, ' + repr(str(source_root)) + ')\n'
               + boundary_probe_script(manifest['package_id']) + '\nprint(json.dumps(sorted(visited)))\n')
@@ -226,7 +240,8 @@ def migrate(root, previous_python, *, previous_source, check_only=False, stage='
     root = Path(root).resolve(strict=True)
     with operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry:
         active = dict(registry.db.execute('SELECT instance_id,active FROM instance_deployment WHERE active IS NOT NULL'))
-        if active != (BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling'} else PACKAGES):
+        if active != (ASYNC_PACKAGES if stage == 'async' else
+                      BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling'} else PACKAGES):
             raise ValueError('exact original active package population required')
         prepared = []
         for owner, package_id in sorted(active.items()):
@@ -236,7 +251,7 @@ def migrate(root, previous_python, *, previous_source, check_only=False, stage='
                 require_drained(view, package_id, _events(root, 'binance', view, package_id))
                 manifest = view.manifest(package_id)
                 options = dict(demo_validation=manifest.get('validation_scope') == 'DEMO_ONLY')
-                probe = boundary_policy_probe if stage in {'boundary', 'scheduling'} else policy_probe
+                probe = boundary_policy_probe if stage in {'boundary', 'scheduling', 'async'} else policy_probe
                 previous, old_closure = probe(previous_python, root / 'strategy-releases' / package_id,
                     source_root=previous_source, **options)
                 replacement, new_closure = probe(sys.executable, root / 'strategy-releases' / package_id,
@@ -260,7 +275,7 @@ if __name__ == '__main__':
     parser.add_argument('--previous-python', type=Path, required=True)
     parser.add_argument('--previous-source', type=Path, required=True)
     parser.add_argument('--check-only', action='store_true')
-    parser.add_argument('--stage', choices=('consumer', 'warmup', 'boundary', 'scheduling'), default='consumer')
+    parser.add_argument('--stage', choices=('consumer', 'warmup', 'boundary', 'scheduling', 'async'), default='consumer')
     args = parser.parse_args()
     print(json.dumps(migrate(args.state_root, args.previous_python,
         previous_source=args.previous_source, check_only=args.check_only, stage=args.stage), sort_keys=True))

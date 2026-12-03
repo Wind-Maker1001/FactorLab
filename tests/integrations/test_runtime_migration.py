@@ -42,15 +42,16 @@ def test_funding_carry_transition_rejects_unproved_changes(mutation, stage):
 
 
 @pytest.mark.parametrize('mutation', ['none', 'source', 'closure', 'package', 'dependency'])
-@pytest.mark.parametrize('stage', ['boundary', 'scheduling', 'turnover'])
+@pytest.mark.parametrize('stage', ['boundary', 'scheduling', 'turnover', 'async'])
 def test_four_instance_history_boundary_requires_exact_transition(mutation, stage):
     from tools.migrate_p16_04_runtime import (
         BOUNDARY_PACKAGES, BOUNDARY_SOURCE_PAIRS, SCHEDULING_SOURCE_PAIRS,
-        TURNOVER_SOURCE_PAIRS, qualify)
+        TURNOVER_SOURCE_PAIRS, ASYNC_PACKAGES, ASYNC_SOURCE_PAIRS, qualify)
 
     pairs = {'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS,
-             'turnover': TURNOVER_SOURCE_PAIRS}[stage]
-    manifest = dict(package_id=BOUNDARY_PACKAGES['p16-04-funding-carry'])
+             'turnover': TURNOVER_SOURCE_PAIRS, 'async': ASYNC_SOURCE_PAIRS}[stage]
+    packages = ASYNC_PACKAGES if stage == 'async' else BOUNDARY_PACKAGES
+    manifest = dict(package_id=packages['p16-04-funding-carry'])
     previous = dict(manifest=manifest, binding=dict(runtime_sha256='old', package_id=manifest['package_id']),
         sources={name: pair[0] for name, pair in pairs.items() if pair[0] is not None},
         dependencies={'existing': 'original'}, interpreter={'python': 'same'})

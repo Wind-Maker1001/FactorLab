@@ -468,14 +468,16 @@ def test_bar_field_acquisition_attempt_is_durable_and_payload_specific(tmp_path)
                 db.execute('SELECT receipt FROM attempts WHERE receipt=?', (receipt,)).fetchone())
             host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(store=store)))
             request = DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)])
-            assert request[:2] == (round((start + timedelta(hours=int(restart))).timestamp() * 1000), 1)
-            db.execute('INSERT INTO attempts VALUES(?)', (request[2],))
+            if not restart:
+                assert request[:2] == (round(start.timestamp() * 1000), 2)
+                db.executemany('INSERT INTO attempts VALUES(?)', [(receipt,) for receipt in request[2]])
             if restart:
+                assert request is None
                 assert DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)]) is None
                 db.execute('UPDATE demo_instance_bars SET payload=? WHERE closed_at=?',
                     (dumps({'close': D(11)}), end.isoformat()))
                 revised = DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)])
-                assert revised[2] != request[2]
+                assert revised[:2] == (round((end - timedelta(hours=1)).timestamp()*1000), 1)
                 db.execute('UPDATE demo_instance_bars SET payload=?', (dumps({'close': D(11), 'quote_volume': D(100)}),))
                 assert DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)]) is None
 

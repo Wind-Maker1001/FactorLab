@@ -1,0 +1,21 @@
+{
+  "instance_id": "p16-04-funding-carry",
+  "source_head": "4ce558cc",
+  "observation_after": "2026-12-02T18:59:43Z",
+  "method": "READ_ONLY_CONTROLLER_SQLITE_AUDIT",
+  "warmup_hours": 1344,
+  "required_warmup_hours": 1440,
+  "symbols": {
+    "DOGEUSDT": {"bars": 1440, "missing_quote_volume": 55, "missing_rows_with_attempt_receipts": 55},
+    "XRPUSDT": {"bars": 1440, "missing_quote_volume": 54, "missing_rows_with_attempt_receipts": 54}
+  },
+  "sample_missing_close_times": ["2026-11-28T16:00:00+00:00", "2026-11-28T18:00:00+00:00", "2026-11-28T20:00:00+00:00"],
+  "sample_attempt_parameters": [
+    {"after": 1795878000000, "limit": 1},
+    {"after": 1795885200000, "limit": 1},
+    {"after": 1795892400000, "limit": 1}
+  ],
+  "diagnosis": "Pending asynchronous collection returns None but the consumer persists an attempt receipt. Jobs keyed only by symbol and interval may subsequently deliver a result for different requested parameters.",
+  "repair_status": "V6_DEPLOYED_FOCUSED_REGRESSIONS_PASSED_PRODUCTION_REPAIR_PENDING",
+  "production_acceptance": "PENDING_ASYNC_ACQUISITION_REPAIR"
+}

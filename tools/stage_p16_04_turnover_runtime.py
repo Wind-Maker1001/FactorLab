@@ -13,6 +13,15 @@ MODULES = (
 )
 
 
+def stage_async(previous, source, destination):
+    previous, source, destination = map(Path, (previous, source, destination))
+    shutil.copytree(previous, destination, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+    for name in ('integrations/binance_futures_trading/demo_instance_host.py',
+                 'integrations/binance_futures_trading/demo_market_collection.py'):
+        (destination / 'factorlab' / name).write_bytes(
+            (source / 'factorlab' / name).read_text(encoding='utf-8').encode())
+
+
 def stage(previous, source, destination):
     previous, source, destination = map(Path, (previous, source, destination))
     shutil.copytree(previous, destination, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
@@ -55,5 +64,6 @@ if __name__ == '__main__':
     parser.add_argument('--previous', type=Path, required=True)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--destination', type=Path, required=True)
+    parser.add_argument('--async-repair', action='store_true')
     args = parser.parse_args()
-    stage(args.previous, args.source, args.destination)
+    (stage_async if args.async_repair else stage)(args.previous, args.source, args.destination)

@@ -242,6 +242,7 @@ class DemoSymbolCollections:
         self.collections = {}
         self.telemetry = {}
         self.bar_readers, self.bar_jobs = {}, {}
+        self.bar_requests = {}
         self.funding_due = {}
         self.stack = ExitStack()
         from concurrent.futures import ThreadPoolExecutor
@@ -288,11 +289,18 @@ class DemoSymbolCollections:
         telemetry.drain()
         job = self.bar_jobs.get(key)
         if job is None:
+            self.bar_requests[key] = args
             self.bar_jobs[key] = executor.submit(self._read_admitted, read, reader, *args)
             return None
         if not job.done():
             return None
         del self.bar_jobs[key]
+        requested = self.bar_requests.pop(key)
+        if requested != args:
+            # A completed superseded range must never answer the current request.
+            self.bar_requests[key] = args
+            self.bar_jobs[key] = executor.submit(self._read_admitted, read, reader, *args)
+            return None
         return job.result()
 
     def _read_admitted(self, read, reader, *args):

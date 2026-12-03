@@ -54,6 +54,39 @@ def test_funding_collection_preserves_first_availability_and_separates_forecast(
         store.close()
 
 
+@pytest.mark.parametrize('failure', [False, True])
+def test_history_result_is_bound_to_exact_request_and_consumed_once(failure):
+    from concurrent.futures import Future
+
+    submissions = []
+    def submit(callback, read, reader, *args):
+        future = Future()
+        submissions.append((args, future))
+        return future
+
+    sources = object.__new__(DemoSymbolCollections)
+    key = ('ETHUSDT', '1h')
+    sources.bar_readers = {key: (object(), SimpleNamespace(drain=lambda: None),
+                                SimpleNamespace(submit=submit))}
+    sources.bar_jobs, sources.bar_requests = {}, {}
+    read = object()
+    first = ('ETHUSDT', '1h', 0, 24)
+    second = ('ETHUSDT', '1h', 86400000, 12)
+    assert sources._collect(key, read, *first) is None
+    assert sources._collect(key, read, *second) is None
+    assert len(submissions) == 1
+    if failure:
+        submissions[0][1].set_exception(TimeoutError('superseded request'))
+    else:
+        submissions[0][1].set_result(['old range'])
+    assert sources._collect(key, read, *second) is None
+    assert submissions[1][0] == second
+    submissions[1][1].set_result(['current range'])
+    assert sources._collect(key, read, *second) == ['current range']
+    assert sources._collect(key, read, *second) is None
+    assert len(submissions) == 3
+
+
 def test_closed_bar_readers_are_independent_unsigned_and_owner_drained():
     release, blocked = Event(), Event()
     owner_thread = get_ident()

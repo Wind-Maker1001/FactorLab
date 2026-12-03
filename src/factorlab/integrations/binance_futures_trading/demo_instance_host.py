@@ -122,7 +122,7 @@ class DemoInstanceHost:
             allocation['positions'] = store.holdings(account, owner)
         return allocation
 
-    def freeze_bar(self, bar):
+    def freeze_bar(self, bar, *, transactional=True):
         """Replay the first observation; retain later economic revisions separately."""
         from dataclasses import asdict
         from factorlab.trading.strategy import ClosedBar
@@ -133,7 +133,8 @@ class DemoInstanceHost:
         store = self.owner.execution.store
         key = (bar.symbol, bar.interval_seconds, bar.closed_at.isoformat())
         payload = asdict(bar)
-        with store.transaction():
+        from contextlib import nullcontext
+        with store.transaction() if transactional else nullcontext():
             row = store.db.execute('SELECT payload FROM demo_instance_bars '
                 'WHERE symbol=? AND interval_seconds=? AND closed_at=?', key).fetchone()
             if row is None:
@@ -600,13 +601,45 @@ class DemoInstanceHost:
                 'WHERE symbol=? AND interval_seconds=? AND closed_at>? AND closed_at<=? '
                 'AND (' + missing + ') ORDER BY closed_at',
                 (symbol, seconds, start.isoformat(), end.isoformat(), *fields))
+            pending = []
             for closed_at, raw in rows:
                 payload = decode(json.loads(raw))
-                receipt = 'bar-field-acquisition:' + content_identity((symbol, seconds, fields, payload))
-                if store.event_payload(receipt) is None:
-                    opened = datetime.fromisoformat(closed_at) - timedelta(seconds=seconds)
-                    return round(opened.timestamp()*1000), 1, receipt
+                receipt = 'bar-field-acquisition-v2:' + content_identity((symbol, seconds, fields, payload))
+                closed = datetime.fromisoformat(closed_at)
+                if store.event_payload(receipt) is not None:
+                    if pending:
+                        break
+                    continue
+                if pending and (closed != pending[-1][0] + timedelta(seconds=seconds) or len(pending) == 499):
+                    break
+                pending.append((closed, receipt))
+            if pending:
+                opened = pending[0][0] - timedelta(seconds=seconds)
+                return round(opened.timestamp()*1000), len(pending), tuple(receipt for _, receipt in pending)
         return None
+
+    def _complete_bar_field_request(self, symbol, seconds, fields, request, bars):
+        from factorlab.errors import DataQualityError
+        if bars is None:
+            return
+        after, limit, receipts = request
+        by_open = {round(bar.opened_at.timestamp()*1000): bar for bar in bars}
+        if len(by_open) != len(bars) or any(
+                bar.symbol != symbol or bar.interval_seconds != seconds
+                or opened not in range(after, after + limit*seconds*1000, seconds*1000)
+                for opened, bar in by_open.items()):
+            raise DataQualityError('bar field acquisition request mismatch')
+        store = self.owner.execution.store
+        with store.transaction():
+            for bar in bars:
+                self.freeze_bar(bar, transactional=False)
+            for index, receipt in enumerate(receipts):
+                bar = by_open.get(after + index*seconds*1000)
+                store.record_metadata(receipt, dict(symbol=symbol, interval_seconds=seconds,
+                    after=after, limit=limit, fields=fields,
+                    status='RETURNED' if bar is not None else 'NO_DATA',
+                    result=None if bar is None else dict(opened_at=bar.opened_at,
+                        closed_at=bar.closed_at, fields={field: getattr(bar, field) for field in fields})))
 
     def _bar_request(self, symbol, seconds, latest, history_limit, *, require_full, windows=()):
         from datetime import datetime, timedelta
@@ -728,9 +761,11 @@ class DemoInstanceHost:
                 continue
             except (DataQualityError, FeedPaused, TimeoutError, ConnectionError):
                 continue
+            if bars is None and repair is not None:
+                continue
             if repair is not None:
-                with store.transaction():
-                    store.record_metadata(repair[2], dict(after=after, limit=request_limit))
+                self._complete_bar_field_request(symbol, seconds, fields, repair, bars)
+                continue
             if bars:
                 for bar in bars:
                     self.closed_bar(bar, historical=historical)
