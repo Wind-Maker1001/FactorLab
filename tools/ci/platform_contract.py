@@ -4,6 +4,9 @@ import platform
 
 
 POSIX_NODES = frozenset({
+    'tests/integrations/test_runtime_preparation.py::test_generation_rejects_restored_mtime_and_replaced_files',
+    'tests/integrations/test_runtime_preparation.py::test_generation_includes_symlink_target_and_namespace',
+    'tests/integrations/test_runtime_preparation.py::test_bytecode_caches_are_included_in_publication_and_generation',
     'tests/integrations/test_runtime_references.py::test_reference_publication_excludes_retention_contender',
     'tests/integrations/test_runtime_references.py::test_abandonment_excludes_active_operations_and_invalidates_saved_proof',
     'tests/integrations/test_demo_signed_mailbox.py::test_mailbox_creates_private_database_with_public_umask',
