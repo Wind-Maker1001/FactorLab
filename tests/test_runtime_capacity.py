@@ -1,14 +1,24 @@
-import importlib.util
 import json
 from pathlib import Path
 import sqlite3
+from types import SimpleNamespace
+
+import pytest
 
 
 
-SPEC = importlib.util.spec_from_file_location(
-    'runtime_capacity', Path(__file__).parents[1] / 'tools/evidence/runtime_capacity.py')
-capacity = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(capacity)
+from factorlab.integrations import runtime_capacity as capacity
+
+
+@pytest.mark.parametrize('free,met', [(19_999_999_999, False), (20_000_000_000, True)])
+def test_filesystem_target_uses_local_available_bytes(monkeypatch, free, met):
+    monkeypatch.setattr(capacity.shutil, 'disk_usage',
+                        lambda _: SimpleNamespace(total=64_000_000_000,
+                                                  used=64_000_000_000 - free, free=free))
+    result = capacity.filesystem_metrics(Path('/'))
+    assert result['available_bytes'] == free
+    assert result['available_target_bytes'] == 20_000_000_000
+    assert result['available_target_met'] is met
 
 
 def test_alpaca_unit_collects_from_overridden_state_root(tmp_path, monkeypatch):
@@ -32,7 +42,7 @@ def test_alpaca_unit_collects_from_overridden_state_root(tmp_path, monkeypatch):
     row = json.loads((monitor / 'capacity-samples.jsonl').read_text())
     assert row['runtime'] == dict(heartbeat='now', pid=123, starts=2, mode='EXECUTE')
     unit = (Path(__file__).parents[1] / 'deploy/systemd/factorlab-alpaca-paper-health.service').read_text()
-    assert 'ExecStopPost=/opt/factorlab-alpaca/current/venv/bin/python /opt/factorlab-alpaca/current/source/tools/evidence/runtime_capacity.py snapshot --alpaca --monitor-dir /var/lib/factorlab-alpaca-paper/monitoring' in unit
+    assert 'ExecStopPost=/opt/factorlab-alpaca/current/venv/bin/python -m factorlab.integrations.runtime_capacity snapshot --alpaca --monitor-dir /var/lib/factorlab-alpaca-paper/monitoring' in unit
     assert 'ReadWritePaths=/var/lib/factorlab-alpaca-paper/monitoring' in unit
     assert 'StateDirectory=factorlab-alpaca-paper/monitoring' in unit
 
