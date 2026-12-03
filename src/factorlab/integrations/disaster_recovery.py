@@ -178,11 +178,14 @@ def finish_alpaca_backup(recovery_file, state_root, runner):
         storage._sync_directory(recovery_file.parent)
 
 
-def scheduled_alpaca_backup(state_root, backup_root, release, recovery_file, keep, runner, *, revision=None):
+def scheduled_alpaca_backup(state_root, backup_root, release, recovery_file, keep, runner, *, revision=None,
+                            snapshot_timeout=300):
     from .binance_futures_trading.demo_cloud_backup import generate_backup_name, parse_backup_timestamp
 
     if keep < 1:
         raise ValueError('at least one verified backup must be kept')
+    if snapshot_timeout <= 0:
+        raise ValueError('snapshot timeout must be positive')
     revision = release.resolve(strict=True).name if revision is None else revision
     storage.recovery_metadata('alpaca', revision)
     destination = backup_root / generate_backup_name(backup_root)
@@ -206,7 +209,7 @@ def scheduled_alpaca_backup(state_root, backup_root, release, recovery_file, kee
         snapshot = runner.run_python_module(MODULE, [
                 'snapshot', '--market', 'alpaca', '--state-root', str(state_root), '--destination',
                 str(destination), '--revision', revision, '--periodic',
-            ], on_snapshot_ready=resume)
+            ], on_snapshot_ready=resume, timeout=snapshot_timeout)
         snapshot.check_returncode()
     finally:
         finish_alpaca_backup(recovery_file, state_root, runner)
@@ -250,6 +253,8 @@ def main(argv=None):
             sub.add_argument('--release', type=Path, required=True)
             sub.add_argument('--revision', help='full deployed Git commit when the release directory uses a label')
             sub.add_argument('--keep', type=int, default=14)
+            sub.add_argument('--snapshot-timeout', type=int, default=300,
+                             help='snapshot child timeout in seconds; fit within the service deadline')
     for command in ('describe', 'recover', 'take-over'):
         sub = commands.add_parser(command)
         sub.add_argument('--backup', type=Path, required=True)
@@ -317,7 +322,8 @@ def main(argv=None):
                 finish_alpaca_backup(args.recovery_file, args.state_root, runner)
                 return 0
             result = scheduled_alpaca_backup(args.state_root, args.backup_root, args.release,
-                                            args.recovery_file, args.keep, runner, revision=args.revision)
+                                            args.recovery_file, args.keep, runner, revision=args.revision,
+                                            snapshot_timeout=args.snapshot_timeout)
         elif args.command == 'describe':
             result = storage.verify_snapshot(args.backup)
             result['snapshot_sha256'] = storage.file_sha256(args.backup / storage._RECOVERY_MANIFEST)
