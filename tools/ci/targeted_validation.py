@@ -220,15 +220,25 @@ def execution_passed(evidence, targets, actual_exit_code=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execution-inventory', type=Path, required=True)
-    parser.add_argument('--target-file', action='append', default=[])
+    targets_group = parser.add_mutually_exclusive_group()
+    targets_group.add_argument('--target-file', action='append', default=[])
+    targets_group.add_argument('--targets-json', type=Path)
     args, pytest_args = parser.parse_known_args()
-    observer = TargetedObserver(args.execution_inventory, args.target_file)
+    targets = args.target_file
+    if args.targets_json is not None:
+        targets = json.loads(args.targets_json.read_text(encoding='utf-8'))
+        if (not isinstance(targets, list) or not targets
+                or not all(isinstance(target, str) and target.startswith('tests/') for target in targets)
+                or len(set(targets)) != len(targets)):
+            raise ValueError('targets JSON must contain a nonempty unique test target list')
+        pytest_args = [*targets, *pytest_args]
+    observer = TargetedObserver(args.execution_inventory, targets)
     trusted = Path(__file__).resolve().parents[2]
     for name in observer.historical_files:
         if (Path.cwd() / name).read_bytes() != (trusted / name).read_bytes():
             raise ValueError('historical collection-blocked file changed: ' + name)
     pytest_args = [arg for arg in pytest_args if arg not in observer.historical_files]
-    if args.target_file and set(args.target_file) == set(observer.historical_files):
+    if targets and set(targets) == set(observer.historical_files):
         observer.pytest_sessionfinish(None, 0)
         return 0
     return pytest.main(pytest_args, plugins=[observer])
