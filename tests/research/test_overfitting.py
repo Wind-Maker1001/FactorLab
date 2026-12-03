@@ -15,6 +15,15 @@ from factorlab.metrics.overfitting import (
 )
 
 
+def test_duplicate_trial_spectrum_stays_in_mathematical_range():
+    x = np.random.default_rng(1906).normal(size=61)
+    panel = np.column_stack([x, x, x])
+    rank = spectral_participation_rank(panel)
+    assert rank.status == 'ok'
+    assert 1 <= rank.value <= 3
+    assert expected_maximum_sharpe(rank.value, 0.).status == 'ok'
+
+
 @pytest.fixture
 def returns():
     return np.random.default_rng(712).normal(.002, .01, 503)
