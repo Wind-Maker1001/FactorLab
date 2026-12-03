@@ -2,6 +2,8 @@ from dataclasses import asdict, replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from types import SimpleNamespace
+from pathlib import Path
+import json
 
 import pytest
 
@@ -9,7 +11,7 @@ from factorlab.errors import DataQualityError
 from factorlab.integrations.binance_futures_trading.demo_instance_host import DemoInstanceHost
 from factorlab.integrations.binance_futures_trading.demo_market_feed import SOURCE
 from factorlab.strategies.identity import content_identity
-from factorlab.trading.storage import PaperStore, dumps
+from factorlab.trading.storage import PaperStore, decode, dumps
 from factorlab.trading.strategy import ClosedBar
 
 
@@ -69,6 +71,41 @@ def test_pending_legacy_attempt_restart_atomic_recovery_and_duplicate(tmp_path, 
         with pytest.raises(DataQualityError, match='request mismatch'):
             host._complete_bar_field_request('DOGEUSDT', 3600, ['quote_volume'], request,
                                              [replace(completed[0], symbol='XRPUSDT')])
+    finally:
+        store.close()
+
+
+CONFLICTS = json.loads((Path(__file__).parents[2] / 'docs/validation/p16-04/'
+                       'p16-04-official-conflicts.json').read_text())
+
+
+@pytest.mark.parametrize('record', CONFLICTS,
+    ids=lambda record: record['receipt_id'].split(':')[1][:12])
+def test_actual_official_conflict_requires_receipt_and_revision_without_mutation(tmp_path, record):
+    original = decode(record['original'])
+    store = PaperStore(tmp_path / 'conflict.sqlite3')
+    try:
+        store.db.execute('CREATE TABLE demo_instance_bar_revisions('
+                         'symbol,interval_seconds,closed_at,identity,payload)')
+        host = host_for(store, original['closed_at'])
+        fields = ['quote_volume']
+        assert original.get('quote_volume') is None
+        assert record['receipt_id'] == 'bar-field-acquisition-v2:' + content_identity(
+            (original['symbol'], original['interval_seconds'], fields, original))
+        assert not host.historical_bar_field_unavailable(original, fields, 'quote_volume')
+        store.record_metadata(record['receipt_id'], decode(record['receipt']))
+        assert not host.historical_bar_field_unavailable(original, fields, 'quote_volume')
+        for index, encoded in enumerate(record['revisions']):
+            store.db.execute('INSERT INTO demo_instance_bar_revisions VALUES(?,?,?,?,?)',
+                (original['symbol'], original['interval_seconds'],
+                 original['closed_at'].isoformat(), str(index), dumps(decode(encoded))))
+        before = store.db.execute('SELECT payload FROM demo_instance_bar_revisions').fetchall()
+        receipt = store.event_payload(record['receipt_id'])
+        for _ in range(2):
+            assert host.historical_bar_field_unavailable(original, fields, 'quote_volume')
+        assert store.db.execute('SELECT payload FROM demo_instance_bar_revisions').fetchall() == before
+        assert store.event_payload(record['receipt_id']) == receipt
+        assert original == decode(record['original'])
     finally:
         store.close()
 

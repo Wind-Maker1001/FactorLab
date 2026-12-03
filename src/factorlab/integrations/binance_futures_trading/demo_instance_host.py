@@ -618,6 +618,48 @@ class DemoInstanceHost:
                 return round(opened.timestamp()*1000), len(pending), tuple(receipt for _, receipt in pending)
         return None
 
+    def historical_bar_field_unavailable(self, payload, fields, field):
+        """Recognize an official acquisition that cannot enrich this original bar."""
+        from factorlab.strategies.identity import content_identity
+        from factorlab.trading.strategy import ClosedBar
+        store = self.owner.execution.store
+        receipt = 'bar-field-acquisition-v2:' + content_identity(
+            (payload['symbol'], payload['interval_seconds'], fields, payload))
+        raw = store.event_payload(receipt)
+        if raw is None:
+            return False
+        acquisition = decode(json.loads(raw))
+        if (acquisition['symbol'] != payload['symbol']
+                or acquisition['interval_seconds'] != payload['interval_seconds']
+                or acquisition['fields'] != fields):
+            return False
+        if acquisition['status'] == 'NO_DATA':
+            return True
+        if acquisition['status'] != 'RETURNED':
+            return False
+        result = acquisition['result']
+        if (result['opened_at'] != payload['opened_at']
+                or result['closed_at'] != payload['closed_at']):
+            return False
+        original = ClosedBar(**payload)
+        rows = store.db.execute('SELECT payload FROM demo_instance_bar_revisions '
+            'WHERE symbol=? AND interval_seconds=? AND closed_at=?',
+            (original.symbol, original.interval_seconds, original.closed_at.isoformat()))
+        for revision_raw, in rows:
+            evidence = decode(json.loads(revision_raw))
+            revision = ClosedBar(**evidence['revision'])
+            if (ClosedBar(**evidence['original']) == original
+                    and revision.source == SOURCE and revision.complete
+                    and revision.symbol == original.symbol
+                    and revision.interval_seconds == original.interval_seconds
+                    and revision.opened_at == result['opened_at']
+                    and revision.closed_at == result['closed_at']
+                    and not revision.same_market_data(original)
+                    and all(getattr(revision, name) == value
+                            for name, value in result['fields'].items())):
+                return True
+        return result['fields'][field] is None
+
     def _complete_bar_field_request(self, symbol, seconds, fields, request, bars):
         from factorlab.errors import DataQualityError
         if bars is None:

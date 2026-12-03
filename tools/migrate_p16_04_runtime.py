@@ -134,14 +134,38 @@ ASYNC_SOURCE_PAIRS = {
 }
 
 
+NULLABLE_PACKAGE = '8e0d5f755d8c6698e7869c9f510756a40af21d777efcbbb1d27a965e8bb011e1'
+NULLABLE_SOURCE_PAIRS = {
+    'factorlab.strategies.deployment': (
+        '43ed42e1b085995c2712239956ae496805c04b9aa5b1ba1a1343dcfb121584ac',
+        '0ee150948bf3339370f40878f63324370f92f432baaeb834c18df91f773b7d60'),
+    'factorlab.strategies.funding_carry_runtime': (
+        '66c6de1a3c1da62a4b1664b5d8c128581156bd3c83b3ac0512b5fc62350eeb08',
+        '882c7e3a5f771ad4abf3c6260a78d97324fbcfdab8be551df0cfb6ff0e68092b'),
+    'factorlab.strategies.package_recovery': (
+        'e50f83280fee0033cc6cd5076fd5b56202e79c8f1b987f9bc60b768a7d40bd66',
+        '40f390e8a52dd3ba0c64564520dd9c7ca718d11f01486e71e75bd9fd4b501c55'),
+    'factorlab.strategies.protocol': (
+        'd78c3f2dd71e30960b06c754112dcb2bc80e3abd50f76e3a41a6582e1d936dd3',
+        '1f42d5bb93f6041fb7d7e4e7dd20b69eb635d08bb7134a4c411932bb983ddbbd'),
+    'factorlab.integrations.binance_futures_trading.demo_history_warmup': (
+        '5901a56f87f223777cdcc050dd386e5f32c7c61b75805c7222899620cc1abf8d',
+        'ba0e3a8290ae90e197a552005cfae7e4387f1c256ccd931e8b2bd7cca975f130'),
+    'factorlab.integrations.binance_futures_trading.demo_instance_host': (
+        'f7b324440b415a4c6e89b132ca684361fbe90322c0524bd09a45124dceb6428a',
+        '65a8794151da08259a6cb8cbfab4ada984f666cedddbc549c892e3c927349ed2'),
+}
+
+
 def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage='consumer'):
-    packages = (ASYNC_PACKAGES if stage == 'async' else
+    packages = (ASYNC_PACKAGES if stage in {'async', 'nullable'} else
                 BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling', 'turnover'} else PACKAGES)
     if manifest['package_id'] not in packages.values() or old_closure != new_closure:
         raise ValueError('original package and unchanged compute closure required')
     pairs = {'consumer': SOURCE_PAIRS, 'warmup': WARMUP_SOURCE_PAIRS,
              'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS,
-             'turnover': TURNOVER_SOURCE_PAIRS, 'async': ASYNC_SOURCE_PAIRS}[stage]
+             'turnover': TURNOVER_SOURCE_PAIRS, 'async': ASYNC_SOURCE_PAIRS,
+             'nullable': NULLABLE_SOURCE_PAIRS}[stage]
     # Existing-module changes are exact reviewed pairs. New modules cannot enter
     # the old strategy's computation through either deployment stage.
     if {name for name, pair in pairs.items() if pair[0] is None} & old_closure:
@@ -162,9 +186,9 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage=
 
 
 def turnover_recovery_verifier(previous, replacement, manifest, old_closure, new_closure,
-                               replacement_binding, *, registered_binding=None):
+                               replacement_binding, *, registered_binding=None, stage='turnover'):
     """Bind combined recovery to an exact executor transition and package binding."""
-    qualify(previous, replacement, manifest, old_closure, new_closure, stage='turnover')
+    qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
     baseline = deepcopy(previous['binding'] if registered_binding is None else registered_binding)
     if dict(baseline, runtime_sha256=previous['binding']['runtime_sha256']) != previous['binding']:
         raise ValueError('registered package binding differs from qualified previous runtime')
@@ -183,7 +207,7 @@ def boundary_probe_script(package_id):
     """Audit the exact frozen wrapper; provenance copies are not executable roots."""
     from factorlab.strategies.runtime_migration import _PROBE
 
-    if package_id not in {BOUNDARY_PACKAGES['p16-04-funding-carry'], ASYNC_PACKAGES['p16-04-funding-carry']}:
+    if package_id not in {BOUNDARY_PACKAGES['p16-04-funding-carry'], ASYNC_PACKAGES['p16-04-funding-carry'], NULLABLE_PACKAGE}:
         raise ValueError('exact frozen Funding Carry package required')
     tree = ast.parse(_PROBE)
     for node in tree.body:
@@ -226,7 +250,7 @@ def boundary_policy_probe(python, package, *, demo_validation, source_root):
     from factorlab.trading.storage import decode
 
     manifest = json.loads((Path(package) / 'manifest.json').read_text())
-    if manifest['package_id'] not in {BOUNDARY_PACKAGES['p16-04-funding-carry'], ASYNC_PACKAGES['p16-04-funding-carry']}:
+    if manifest['package_id'] not in {BOUNDARY_PACKAGES['p16-04-funding-carry'], ASYNC_PACKAGES['p16-04-funding-carry'], NULLABLE_PACKAGE}:
         return policy_probe(python, package, demo_validation=demo_validation, source_root=source_root)
     script = ('import sys\nsys.path.insert(0, ' + repr(str(source_root)) + ')\n'
               + boundary_probe_script(manifest['package_id']) + '\nprint(json.dumps(sorted(visited)))\n')

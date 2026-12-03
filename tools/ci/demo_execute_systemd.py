@@ -261,7 +261,12 @@ def start_stub_server(exchange):
 
 
 def run_cmd(cmd, *, check=True, timeout=30):
-    return subprocess.run(cmd, capture_output=True, text=True, check=check, timeout=timeout)
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, check=check, timeout=timeout)
+    except subprocess.CalledProcessError as error:
+        diagnostic = f'stdout: {error.stdout}\nstderr: {error.stderr}'
+        error.add_note(diagnostic.replace(KEY_SENTINEL, '<test-key>').replace(SECRET_SENTINEL, '<test-secret>'))
+        raise
 
 
 def systemctl(*args, check=True):

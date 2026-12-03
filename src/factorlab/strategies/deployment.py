@@ -649,7 +649,11 @@ class DeploymentStore:
             switch = self.pending()
             if state != expected:
                 raise ValueError('package recovery baseline changed')
-            if (switch is None or switch['phase'] != 'ROLLBACK' or switch['new'] is not None
+            historical_nullable = qualification.get('kind') == 'P16_04_HISTORICAL_NULL_TURNOVER'
+            stable_repair = (historical_nullable and switch is None
+                             and state['stable'] == state['active'])
+            if not stable_repair and (
+                    switch is None or switch['phase'] != 'ROLLBACK' or switch['new'] is not None
                     or switch['old'] != state['active'] or state['stable'] != state['active']
                     or state['previous'] is not None):
                 raise ValueError('package recovery requires a no-fallback active failure')
@@ -677,20 +681,22 @@ class DeploymentStore:
                 raise ValueError('package recovery qualification rejected')
             self.db.execute('INSERT OR IGNORE INTO packages VALUES(?,?)',
                             (manifest['package_id'], encoded(manifest).decode()))
-            self._update('switches', dict(phase='FAILED', reason='SUPERSEDED_BY_COMPATIBLE_RECOVERY',
-                                         updated=time()), 'id=?', (switch['id'],))
+            if switch is not None:
+                self._update('switches', dict(phase='FAILED', reason='SUPERSEDED_BY_COMPATIBLE_RECOVERY',
+                                             updated=time()), 'id=?', (switch['id'],))
             now = time()
             recovery = self._insert('switches', dict(selection=selection, old=state['active'],
                 new=manifest['package_id'], phase='SUCCEEDED', mode='hot', policy='compatible_recovery',
                 watermark=state['watermark'], boot=str(boot), created=now, updated=now))
-            self.event(switch['id'], 'RECOVERY_SUPERSEDED', recovery_switch_id=recovery.lastrowid)
+            if switch is not None:
+                self.event(switch['id'], 'RECOVERY_SUPERSEDED', recovery_switch_id=recovery.lastrowid)
             self.db.execute('INSERT INTO instance_checkpoints VALUES(?,?,?) ON CONFLICT(instance_id,package_id) '
                             'DO UPDATE SET checkpoint=excluded.checkpoint',
                             (self.instance_id, state['active'], encoded(state['checkpoint']).decode()))
             self._insert('runtime_bindings', dict(package_id=manifest['package_id'], binding=dumps(runtime_binding)))
             self._update('deployment', dict(active=manifest['package_id'], stable=manifest['package_id']))
             self.event(recovery.lastrowid, 'RECOVERY_COMPLETE', identity=identity,
-                       superseded_switch_id=switch['id'], qualification=qualification,
+                       superseded_switch_id=None if switch is None else switch['id'], qualification=qualification,
                        old=state['active'], new=manifest['package_id'], watermark=state['watermark'], facts=facts)
             self.db.execute('INSERT INTO activation_callbacks VALUES(?,?,?,NULL)',
                             (self.instance_id, recovery.lastrowid, manifest['package_id']))

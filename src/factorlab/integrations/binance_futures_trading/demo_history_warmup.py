@@ -175,8 +175,11 @@ class DemoHistoryWarmup:
                         or any(bar['opened_at'] != cursor + i * width for i, bar in enumerate(bars))):
                     host.instance_status[instance_id] = dict(state='WAITING_DATA', reason='WARMUP_HISTORY_GAP')
                     return
-                if any(bar.get(field) is None for bar in bars
-                       for field in spec.data.get('required_bar_fields', ())):
+                fields = sorted(spec.data.get('required_bar_fields', ()))
+                nullable = spec.data.get('historical_nullable_bar_fields', ())
+                if any(bar.get(field) is None and (field not in nullable
+                       or not host.historical_bar_field_unavailable(bar, fields, field))
+                       for bar in bars for field in fields):
                     host.instance_status[instance_id] = dict(state='WAITING_DATA', reason='WARMUP_BAR_FIELDS_PENDING')
                     return
                 observations = [dict(observed_at=bar.get('available_at') or bar['closed_at'],

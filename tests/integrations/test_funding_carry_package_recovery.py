@@ -10,7 +10,8 @@ from factorlab.strategies import package_recovery as recovery
 @pytest.fixture
 def pair(monkeypatch):
     corrected = (Path(__file__).resolve().parents[2] /
-                 'src/factorlab/strategies/funding_carry_runtime.py').read_text()
+                 'src/factorlab/strategies/funding_carry_runtime.py').read_text().replace(
+                     ",\n                      historical_nullable_bar_fields=['quote_volume']", '')
     original = corrected.replace(
         "warmup_batch_bars=24,\n                      required_bar_fields=['quote_volume'])",
         'warmup_batch_bars=24)')
@@ -53,6 +54,42 @@ def test_turnover_verifier_admits_only_required_field_change(pair):
     replacement['spec']['data']['history_limit'] = 2
     with pytest.raises(ValueError, match='executor identity'):
         verify(manifests['old'], manifests['new'], binding, replacement, receipt)
+
+
+@pytest.fixture
+def nullable_pair(pair):
+    manifests, sources = pair
+    manifests['old'] = deepcopy(manifests['new'])
+    manifests['old']['package_id'] = '1c3f1328a1aff8b16ba3f070f3eff7b1cc5ca2a4496eb01d9d1c84e12393da74'
+    sources['old'] = deepcopy(sources['new'])
+    sources['new']['runtime.py'] = (Path(__file__).resolve().parents[2] /
+        'src/factorlab/strategies/funding_carry_runtime.py').read_text()
+    manifests['new']['files']['runtime.py'] = sha256(sources['new']['runtime.py'].encode()).hexdigest()
+    manifests['new']['requirements']['data']['historical_nullable_bar_fields'] = ['quote_volume']
+    return pair
+
+
+def test_nullable_history_qualification_retains_required_fields(nullable_pair):
+    receipt = recovery.qualify_funding_carry_missing_turnover('old', 'new')
+    assert receipt['kind'] == 'P16_04_HISTORICAL_NULL_TURNOVER'
+
+
+@pytest.mark.parametrize('change', ['budget', 'required', 'research', 'runtime', 'warmup'])
+def test_nullable_history_qualification_rejects_other_changes(nullable_pair, change):
+    manifests, sources = nullable_pair
+    new = manifests['new']
+    if change == 'budget':
+        new['configuration']['execution_budget_usdt'] = '10000'
+    elif change == 'required':
+        del new['requirements']['data']['required_bar_fields']
+    elif change == 'research':
+        sources['new']['strategy.py'] += '\n'
+    elif change == 'runtime':
+        sources['new']['runtime.py'] += '\n'
+    else:
+        new['requirements']['data']['warmup_bars'] = 1
+    with pytest.raises(ValueError):
+        recovery.qualify_funding_carry_missing_turnover('old', 'new')
 
 
 def test_exact_turnover_repair_qualification(pair):

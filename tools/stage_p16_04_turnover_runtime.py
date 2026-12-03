@@ -22,6 +22,41 @@ def stage_async(previous, source, destination):
             (source / 'factorlab' / name).read_text(encoding='utf-8').encode())
 
 
+def stage_nullable(previous, source, destination):
+    previous, source, destination = map(Path, (previous, source, destination))
+    shutil.copytree(previous, destination, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+    for name in MODULES:
+        (destination / 'factorlab' / name).write_bytes(
+            (source / 'factorlab' / name).read_text(encoding='utf-8').encode())
+    protocol = destination / 'factorlab/strategies/protocol.py'
+    validation = """    nullable = data.get('historical_nullable_bar_fields', [])
+    if (not isinstance(nullable, list) or any(field not in fields for field in nullable)
+            or len(nullable) != len(set(nullable))
+            or nullable and not data.get('warmup_bars', 0)):
+        raise ValueError('invalid historical nullable bar fields')
+"""
+    protocol.write_bytes(protocol.read_text(encoding='utf-8').replace(
+        "    references = data.get('references', {})\n",
+        validation + "    references = data.get('references', {})\n").encode())
+    for name, owner_name, method_name in (
+            ('strategies/deployment.py', 'DeploymentStore', 'recover_compatible_package'),):
+        target = destination / 'factorlab' / name
+        baseline = target.read_text(encoding='utf-8')
+        implementation = (source / 'factorlab' / name).read_text(encoding='utf-8')
+        def method(text):
+            nodes = ast.parse(text).body
+            if owner_name:
+                nodes = next(node for node in nodes if isinstance(node, ast.ClassDef)
+                             and node.name == owner_name).body
+            return next(node for node in nodes if isinstance(node, ast.FunctionDef)
+                        and node.name == method_name)
+        old, new = method(baseline), method(implementation)
+        lines = baseline.splitlines(keepends=True)
+        lines[old.lineno-1:old.end_lineno] = implementation.splitlines(keepends=True)[
+            new.lineno-1:new.end_lineno]
+        target.write_bytes(''.join(lines).encode())
+
+
 def stage(previous, source, destination):
     previous, source, destination = map(Path, (previous, source, destination))
     shutil.copytree(previous, destination, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
@@ -64,6 +99,9 @@ if __name__ == '__main__':
     parser.add_argument('--previous', type=Path, required=True)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--destination', type=Path, required=True)
-    parser.add_argument('--async-repair', action='store_true')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--async-repair', action='store_true')
+    modes.add_argument('--historical-nullable', action='store_true')
     args = parser.parse_args()
-    (stage_async if args.async_repair else stage)(args.previous, args.source, args.destination)
+    operation = stage_nullable if args.historical_nullable else stage_async if args.async_repair else stage
+    operation(args.previous, args.source, args.destination)

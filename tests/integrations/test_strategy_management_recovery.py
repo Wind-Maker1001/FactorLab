@@ -38,6 +38,29 @@ def recovery_setup(tmp_path):
     return root, view, strategy, replacement, new_binding, expected, facts, adapter
 
 
+@pytest.mark.parametrize('nullable', [False, True])
+def test_stable_package_recovery_requires_explicit_historical_nullable_qualification(tmp_path, nullable):
+    root, view, strategy, manifest, runtime_binding, _, facts, _ = recovery_setup(tmp_path)
+    with closing(root), closing(view), closing(strategy):
+        pending = view.pending()
+        with view.atomic():
+            view._update('switches', dict(phase='FAILED'), 'id=?', (pending['id'],))
+        expected = view.snapshot()
+        qualification = dict(selection_id='stable-repair')
+        if nullable:
+            qualification['kind'] = 'P16_04_HISTORICAL_NULL_TURNOVER'
+            saved = view.recover_compatible_package(manifest, runtime_binding, qualification,
+                expected=expected, facts=facts, verify=lambda *_: None)
+            assert saved['checkpoint'] == expected['checkpoint']
+            assert saved['watermark'] == expected['watermark']
+            assert saved['active'] == manifest['package_id']
+        else:
+            with pytest.raises(ValueError, match='no-fallback'):
+                view.recover_compatible_package(manifest, runtime_binding, qualification,
+                    expected=expected, facts=facts, verify=lambda *_: None)
+            assert view.snapshot() == expected
+
+
 def test_compatible_package_recovery_preserves_checkpoint_and_failed_history(tmp_path):
     root, view, strategy, manifest, runtime_binding, expected, facts, adapter = recovery_setup(tmp_path)
     qualification = {'selection_id': 'repair-one', 'source_pair': ['old', 'new']}

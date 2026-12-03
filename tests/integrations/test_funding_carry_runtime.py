@@ -118,6 +118,48 @@ def test_missing_quote_volume_remains_null_and_fails_research_observation(config
     json.dumps(live.state, allow_nan=False)
 
 
+def test_actual_official_conflicts_preserve_null_and_frozen_eligibility(config):
+    from factorlab.research.cross_sectional_data import ResearchPanel, eligibility
+    from factorlab.trading.storage import decode
+
+    records = json.loads((Path(__file__).parents[2] /
+        'docs/validation/p16-04/p16-04-official-conflicts.json').read_text())
+    originals = [decode(record['original']) for record in records]
+    now = pd.Timestamp('2026-12-03T00:00Z')
+    hours = pd.date_range(now-pd.Timedelta(hours=1440), periods=1440, freq='h')
+    strategy = FundingCarryStrategy('paper', config)
+    state = strategy.decide(dict(event_time=now, data_type='funding_settlement', symbols={}), {}).state
+    affected = sorted({bar['symbol'] for bar in originals})
+    for symbol in affected:
+        state['bars'][symbol] = {hour.isoformat(): [100., 10000000., now.value] for hour in hours}
+    event = dict(event_time=now, data_type='closed_bar', historical=True, symbols={symbol: dict(
+        history={'closed_bar': [dict(effective_at=bar['closed_at'], observed_at=bar['closed_at'],
+            payload=bar) for bar in originals if bar['symbol'] == symbol]}) for symbol in affected})
+    before = deepcopy(event)
+    decision = strategy.decide(event, state)
+    assert not decision.targets and not decision.orders and not decision.cancellations
+    assert event == before
+    json.dumps(decision.state, allow_nan=False)
+    assert strategy.decide(event, decision.state).state == decision.state
+    frames = {}
+    for symbol in affected:
+        frames[symbol] = pd.DataFrame.from_dict({pd.Timestamp(key): value[:2]
+            for key, value in decision.state['bars'][symbol].items()}, orient='index',
+            columns=['close', 'quote_volume']).astype(float).sort_index()
+    for bar in originals:
+        stored = decision.state['bars'][bar['symbol']][pd.Timestamp(bar['opened_at']).isoformat()]
+        assert stored[0] == float(bar['close']) and stored[1] is None
+    allowed = eligibility(ResearchPanel(frames, {}, {}, []), **config['universe'])
+    for symbol, frame in frames.items():
+        observed = frame.close.notna() & frame.close.gt(0) & frame.quote_volume.gt(0)
+        settings = config['universe']
+        expected = (observed.iloc[-1]
+            and observed.sum() >= settings['min_history_hours'] * settings['completeness_fraction']
+            and observed.iloc[-settings['liquidity_hours']:].mean() >= settings['completeness_fraction']
+            and frame.quote_volume.iloc[-settings['liquidity_hours']:].sum() >= settings['min_quote_volume'])
+        assert bool(allowed.iloc[-1][symbol]) == bool(expected)
+
+
 @pytest.mark.parametrize('existing_portfolio', [False, True])
 def test_historical_batches_only_update_observations(config, existing_portfolio):
     strategy = FundingCarryStrategy('paper', config)

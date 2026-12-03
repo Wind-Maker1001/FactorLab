@@ -20,6 +20,20 @@ from test_strategy_protocol_v2 import spec
 from test_strategy_management_v2 import activate, event, Execution
 
 
+@pytest.mark.parametrize('nullable,warmup,required', [
+    ('quote_volume', 24, ['quote_volume']),
+    (['quote_volume', 'quote_volume'], 24, ['quote_volume']),
+    (['close'], 24, ['quote_volume']),
+    ([{}], 24, ['quote_volume']),
+    (['quote_volume'], 0, ['quote_volume']),
+    (['quote_volume'], 24, [])])
+def test_historical_nullable_declaration_rejects_invalid_contract(nullable, warmup, required):
+    with pytest.raises(ValueError, match='historical nullable'):
+        spec('target_weights', data=dict(data_types=['closed_bar'], history_limit=1,
+            historical_observations=True, warmup_bars=warmup,
+            required_bar_fields=required, historical_nullable_bar_fields=nullable))
+
+
 def package(tmp_path, *, actions=False, echo_bar=False):
     declaration = spec('target_weights',
         data=dict(data_types=['closed_bar'], history_limit=1, historical_observations=True,
@@ -404,8 +418,10 @@ def test_required_bar_field_declaration(fields, kinds, valid):
             _validate_inputs(data, ['A'])
 
 
-@pytest.mark.parametrize('frozen', [False, True])
-def test_required_bar_fields_gate_new_inputs_but_preserve_frozen_batch(frozen):
+@pytest.mark.parametrize('frozen,nullable,confirmed', [
+    (False, False, False), (True, False, False),
+    (False, True, False), (False, True, True), (False, False, True)])
+def test_required_bar_fields_gate_new_inputs_but_preserve_frozen_batch(frozen, nullable, confirmed):
     now = datetime(2026, 12, 1, 12, 0, 5, tzinfo=timezone.utc)
     end = now.replace(second=0)
     start = end - timedelta(hours=1)
@@ -415,13 +431,16 @@ def test_required_bar_fields_gate_new_inputs_but_preserve_frozen_batch(frozen):
         declaration = SimpleNamespace(symbols=['A'], schedule={'interval_seconds': 3600},
             data=dict(warmup_bars=1, warmup_batch_bars=1, data_types=['closed_bar'],
                       required_bar_fields=['quote_volume']))
+        if nullable:
+            declaration.data['historical_nullable_bar_fields'] = ['quote_volume']
         runtime = SimpleNamespace(package_id='replacement', strategy=SimpleNamespace(spec=declaration),
             store=SimpleNamespace(binding=lambda: {}))
         delivered = []
         host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(
             store=SimpleNamespace(db=db, transaction=lambda: db))),
             session=SimpleNamespace(_now=lambda: now, status=lambda: {}), instance_status={},
-            _allocation=lambda *_: {}, deliver=lambda _, event: delivered.append(event) or {})
+            _allocation=lambda *_: {}, deliver=lambda _, event: delivered.append(event) or {},
+            historical_bar_field_unavailable=lambda *_: confirmed)
         warmup = DemoHistoryWarmup(host)
         bar = asdict(ClosedBar('A', start, end, D(10), D(10), D(10), D(10), D(1), 3600, SOURCE))
         bar.pop('quote_volume')
@@ -444,6 +463,13 @@ def test_required_bar_fields_gate_new_inputs_but_preserve_frozen_batch(frozen):
                 ('original', event['event_id'], 73)]
             assert db.execute('SELECT cursor_at FROM demo_history_warmup WHERE package_id=?',
                               ('original',)).fetchone() == (start.isoformat(),)
+        elif nullable and confirmed:
+            assert len(delivered) == 1
+            assert delivered[0]['historical'] is True
+            observed = delivered[0]['symbols']['A']['history']['closed_bar'][0]
+            assert observed['payload'] == bar
+            assert observed['payload'].get('quote_volume') is None
+            assert warmup.ready('one', runtime)
         else:
             assert delivered == []
             assert host.instance_status['one']['reason'] == 'WARMUP_BAR_FIELDS_PENDING'

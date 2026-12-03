@@ -18,7 +18,8 @@ from factorlab.strategies.protocol import decision_payload
 from factorlab.strategies.runtime_migration import _events, require_drained
 from factorlab.trading.storage import decode, encode
 from tools.migrate_p16_04_runtime import (
-    BOUNDARY_PACKAGES, boundary_policy_probe, qualify, turnover_recovery_verifier)
+    ASYNC_PACKAGES, BOUNDARY_PACKAGES, NULLABLE_PACKAGE,
+    boundary_policy_probe, qualify, turnover_recovery_verifier)
 
 OWNER = 'p16-04-funding-carry'
 FROZEN_EVENT = 'warmup:bef1de74b1c7c6baebda2be697068aafb93e477e751d07306b5fbd82037da551'
@@ -69,12 +70,14 @@ def recover(root, replacement, owner_report, *, previous_python, previous_source
     manifest, _ = load_package_sources(replacement)
     if replacement != root / 'strategy-releases' / manifest['package_id']:
         raise ValueError('canonical installed replacement release required')
+    nullable = manifest['package_id'] == NULLABLE_PACKAGE
+    stage = 'nullable' if nullable else 'turnover'
     with operator_lock(root), ExitStack() as stack:
         registry = stack.enter_context(closing(DeploymentStore(
             root / 'strategy-deployment.sqlite3', demo_validation=True)))
         active = dict(registry.db.execute(
             'SELECT instance_id,active FROM instance_deployment WHERE active IS NOT NULL'))
-        if active != BOUNDARY_PACKAGES:
+        if active != (ASYNC_PACKAGES if nullable else BOUNDARY_PACKAGES):
             raise ValueError('exact original four-instance package population required')
         views = {owner: stack.enter_context(closing(registry.for_instance(owner))) for owner in active}
         prepared = {}
@@ -82,7 +85,7 @@ def recover(root, replacement, owner_report, *, previous_python, previous_source
             view = views[owner]
             if view.activation_callback() is not None or view.outstanding(package_id):
                 raise ValueError('acknowledged instance required: ' + owner)
-            if owner != OWNER:
+            if owner != OWNER or nullable:
                 if view.pending() is not None:
                     raise ValueError('stable original instance required: ' + owner)
                 require_drained(view, package_id, _events(root, 'binance', view, package_id))
@@ -93,12 +96,15 @@ def recover(root, replacement, owner_report, *, previous_python, previous_source
                 source_root=previous_source, **options)
             candidate, new_closure = boundary_policy_probe(sys.executable, package,
                 source_root=SOURCE_ROOT, **options)
-            qualify(previous, candidate, original_manifest, old_closure, new_closure, stage='turnover')
+            qualify(previous, candidate, original_manifest, old_closure, new_closure, stage=stage)
             view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
             prepared[owner] = previous, candidate, old_closure, new_closure
         view = views[OWNER]
         expected, switch = view.snapshot(), view.pending()
-        if (switch is None or switch['phase'] != 'ROLLBACK' or switch['new'] is not None
+        if nullable:
+            if switch is not None or expected['stable'] != expected['active']:
+                raise ValueError('stable missing-turnover package required')
+        elif (switch is None or switch['phase'] != 'ROLLBACK' or switch['new'] is not None
                 or switch['reason'] != 'NO_FALLBACK_PACKAGE' or expected['previous'] is not None):
             raise ValueError('original no-fallback failure required')
         account = view.binding()['account_id']
@@ -107,7 +113,20 @@ def recover(root, replacement, owner_report, *, previous_python, previous_source
         if owner_report['deployment']['account_id'] != account:
             raise ValueError('original Owner account identity required')
         facts = owner_recovery_facts(store, owner_report)
-        event = frozen_batch(store, expected['active'], expected['checkpoint'])
+        if nullable:
+            progress = store.db.execute('SELECT start_at,end_at,cursor_at FROM demo_history_warmup '
+                'WHERE instance_id=? AND package_id=?', (OWNER, expected['active'])).fetchone()
+            if (progress is None or datetime.fromisoformat(progress[2])
+                    - datetime.fromisoformat(progress[0]) != timedelta(hours=1368)):
+                raise ValueError('original 1368-hour cursor required')
+            raw = store.db.execute('SELECT payload FROM demo_instance_inputs '
+                'WHERE instance_id=? AND package_id=? ORDER BY rowid DESC LIMIT 1',
+                (OWNER, expected['active'])).fetchone()
+            event = decode(json.loads(raw[0]))
+            if not event['historical']:
+                raise ValueError('state-only historical replay required')
+        else:
+            event = frozen_batch(store, expected['active'], expected['checkpoint'])
         decisions = []
         for _ in range(2):
             strategy = LoadedStrategy.from_strategy_package(replacement, trusted=True, demo_validation=True)
@@ -119,6 +138,15 @@ def recover(root, replacement, owner_report, *, previous_python, previous_source
         if (decisions[0] != decisions[1] or decisions[0]['targets'] or decisions[0]['orders']
                 or decisions[0]['cancellations']):
             raise ValueError('repeatable execution-free frozen input replay required')
+        if nullable:
+            strategy = LoadedStrategy.from_strategy_package(root / 'strategy-releases' / expected['active'],
+                trusted=True, demo_validation=True)
+            try:
+                original_decision = decision_payload(strategy.decide(event, expected['checkpoint']))
+            finally:
+                strategy.close()
+            if original_decision != decisions[0]:
+                raise ValueError('historical nullable declaration changes computation')
         previous, candidate, old_closure, new_closure = prepared[OWNER]
         qualification, verify = funding_carry_recovery_verifier(
             root / 'strategy-releases' / expected['active'], replacement, candidate['binding'])
@@ -127,7 +155,7 @@ def recover(root, replacement, owner_report, *, previous_python, previous_source
         registered_binding = decode(json.loads(registered['binding']))
         verify_runtime = turnover_recovery_verifier(previous, candidate,
             view.manifest(expected['active']), old_closure, new_closure, binding,
-            registered_binding=registered_binding)
+            registered_binding=registered_binding, stage=stage)
         verify_runtime(registered_binding, binding)
         verify(view.manifest(expected['active']), manifest, view.binding(), binding, qualification)
         evidence = dict(qualification=qualification, event_id=event['event_id'],

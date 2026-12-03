@@ -13,7 +13,9 @@ def build(original, runtime, destination, *, code_commit):
     manifest, payload = read_package(original)
     candidate = deepcopy(manifest)
     candidate['code_commit'] = code_commit
-    candidate['requirements']['data']['required_bar_fields'] = ['quote_volume']
+    nullable = manifest['package_id'] == '1c3f1328a1aff8b16ba3f070f3eff7b1cc5ca2a4496eb01d9d1c84e12393da74'
+    candidate['requirements']['data'][
+        'historical_nullable_bar_fields' if nullable else 'required_bar_fields'] = ['quote_volume']
     payload['runtime.py'] = Path(runtime).read_text(encoding='utf-8').encode()
     with TemporaryDirectory(prefix='funding-turnover-repair-') as temporary:
         source = Path(temporary) / 'source'
