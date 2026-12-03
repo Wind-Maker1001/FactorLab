@@ -1,0 +1,148 @@
+{
+  "archive_probes": [
+    {
+      "symbol": "BTCUSDT",
+      "day": "2020-09-01",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-2020-09-01.zip",
+      "status": 200,
+      "bytes": 12191,
+      "raw_rows": 576,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2020-09-01 00:00:00",
+      "last": "2020-09-01 23:55:00"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "day": "2026-12-02",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/BTCUSDT/BTCUSDT-metrics-2026-12-02.zip",
+      "status": 200,
+      "bytes": 11730,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2026-12-02 00:00:00",
+      "last": "2026-12-02 23:55:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "day": "2021-12-01",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/ETHUSDT/ETHUSDT-metrics-2021-12-01.zip",
+      "status": 200,
+      "bytes": 14930,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2021-12-01 00:00:00",
+      "last": "2021-12-01 23:55:00"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "day": "2026-12-02",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/ETHUSDT/ETHUSDT-metrics-2026-12-02.zip",
+      "status": 200,
+      "bytes": 12010,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2026-12-02 00:00:00",
+      "last": "2026-12-02 23:55:00"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "day": "2021-12-01",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/SOLUSDT/SOLUSDT-metrics-2021-12-01.zip",
+      "status": 200,
+      "bytes": 14146,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2021-12-01 00:00:00",
+      "last": "2021-12-01 23:55:00"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "day": "2026-12-02",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/SOLUSDT/SOLUSDT-metrics-2026-12-02.zip",
+      "status": 200,
+      "bytes": 11730,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2026-12-02 00:00:00",
+      "last": "2026-12-02 23:55:00"
+    },
+    {
+      "symbol": "BNBUSDT",
+      "day": "2021-12-01",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/BNBUSDT/BNBUSDT-metrics-2021-12-01.zip",
+      "status": 200,
+      "bytes": 14472,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2021-12-01 00:00:00",
+      "last": "2021-12-01 23:55:00"
+    },
+    {
+      "symbol": "BNBUSDT",
+      "day": "2026-12-02",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/BNBUSDT/BNBUSDT-metrics-2026-12-02.zip",
+      "status": 200,
+      "bytes": 11090,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2026-12-02 00:00:00",
+      "last": "2026-12-02 23:55:00"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "day": "2021-12-01",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/XRPUSDT/XRPUSDT-metrics-2021-12-01.zip",
+      "status": 200,
+      "bytes": 14497,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2021-12-01 00:00:00",
+      "last": "2021-12-01 23:55:00"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "day": "2026-12-02",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/XRPUSDT/XRPUSDT-metrics-2026-12-02.zip",
+      "status": 200,
+      "bytes": 11761,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2026-12-02 00:00:00",
+      "last": "2026-12-02 23:55:00"
+    },
+    {
+      "symbol": "ADAUSDT",
+      "day": "2021-12-01",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/ADAUSDT/ADAUSDT-metrics-2021-12-01.zip",
+      "status": 200,
+      "bytes": 14421,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2021-12-01 00:00:00",
+      "last": "2021-12-01 23:55:00"
+    },
+    {
+      "symbol": "ADAUSDT",
+      "day": "2026-12-02",
+      "url": "https://data.binance.vision/data/futures/um/daily/metrics/ADAUSDT/ADAUSDT-metrics-2026-12-02.zip",
+      "status": 200,
+      "bytes": 11519,
+      "raw_rows": 288,
+      "unique_oi_rows": 288,
+      "unique_timestamps": 288,
+      "first": "2026-12-02 00:00:00",
+      "last": "2026-12-02 23:55:00"
+    }
+  ]
+}
