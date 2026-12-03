@@ -117,4 +117,6 @@ PYTHONPATH=src python tools/research/validate_overfitting.py --output docs/valid
 - Differential/resource runner: `tools/research/validate_overfitting.py`.
 - This report, `historical.json`, `numerical-validation.json` and `regression.xml` under `docs/validation/p19-01/`.
 
-Implementation commit and Draft PR will be recorded after publication. Remaining data gaps are the missing earlier search ledger and research/validation account panels; full Harvey–Liu simulation and public scheduling registration are outside this implementation. No changes to frozen results or production execution are required.
+Implementation commit: [`e5959ab3`](https://github.com/Wind-Maker1001/FactorLab/commit/e5959ab3). Independent Draft PR: [#347](https://github.com/Wind-Maker1001/FactorLab/pull/347), targeting `main` from `feat/p19-01-overfit-diagnostics`. Delivery links are recorded in a subsequent documentation-only commit; the implementation reference above identifies the code and validation artifacts. The PR is not merged.
+
+Remaining data gaps are the missing earlier search ledger and research/validation account panels; full Harvey–Liu simulation and public scheduling registration are outside this implementation. No changes to frozen results or production execution are required.
