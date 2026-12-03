@@ -1,0 +1,2166 @@
+{
+  "selected_id": "mapping_0000",
+  "mapping": {
+    "trend_mapping": [
+      "0.5",
+      "0.5",
+      "0.5"
+    ],
+    "fallback_id": "0.5",
+    "low_risk_multiplier": 1.0,
+    "high_risk_multiplier": 1.0
+  },
+  "search": {
+    "search_id": "p19-06/grid/f1/trend",
+    "scope": "grid/trend",
+    "return_definition": "net daily replay return",
+    "cost_definition": "execution costs included by replay callback",
+    "window_id": "f1/validation",
+    "window_role": "VALIDATION",
+    "candidates": [
+      {
+        "candidate_id": "mapping_0000",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.5",
+            "0.5",
+            "0.5"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1062.90627625,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0001",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.5",
+            "0.5",
+            "0.75"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1700.650042,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0002",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.5",
+            "0.5",
+            "1.0"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 2338.39380775,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0003",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.5",
+            "0.75",
+            "0.5"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1062.90627625,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0004",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.5",
+            "0.75",
+            "0.75"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1700.650042,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0005",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.5",
+            "0.75",
+            "1.0"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 2338.39380775,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0006",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.5",
+            "1.0",
+            "0.5"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1062.90627625,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0007",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.5",
+            "1.0",
+            "0.75"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1700.650042,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0008",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.5",
+            "1.0",
+            "1.0"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 2338.39380775,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0009",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.75",
+            "0.5",
+            "0.5"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1062.90627625,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0010",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.75",
+            "0.5",
+            "0.75"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1700.650042,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0011",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.75",
+            "0.5",
+            "1.0"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 2338.39380775,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0012",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.75",
+            "0.75",
+            "0.5"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1062.90627625,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0013",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.75",
+            "0.75",
+            "0.75"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1700.650042,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0014",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.75",
+            "0.75",
+            "1.0"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 2338.39380775,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0015",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.75",
+            "1.0",
+            "0.5"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1062.90627625,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0016",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.75",
+            "1.0",
+            "0.75"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1700.650042,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0017",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "0.75",
+            "1.0",
+            "1.0"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 2338.39380775,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0018",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "1.0",
+            "0.5",
+            "0.5"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1062.90627625,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0019",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "1.0",
+            "0.5",
+            "0.75"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1700.650042,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0020",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "1.0",
+            "0.5",
+            "1.0"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 2338.39380775,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0021",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "1.0",
+            "0.75",
+            "0.5"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1062.90627625,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0022",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "1.0",
+            "0.75",
+            "0.75"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1700.650042,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0023",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "1.0",
+            "0.75",
+            "1.0"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 2338.39380775,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0024",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "1.0",
+            "1.0",
+            "0.5"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1062.90627625,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0025",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "1.0",
+            "1.0",
+            "0.75"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 1700.650042,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      },
+      {
+        "candidate_id": "mapping_0026",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "1.0",
+            "1.0",
+            "1.0"
+          ],
+          "fallback_id": "0.5",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.0,
+          "sharpe": null,
+          "max_drawdown": 0.0,
+          "var95": 0.0,
+          "cvar95": 0.0,
+          "turnover": 0.0,
+          "fees": 0.0,
+          "funding": 0.0,
+          "slippage": 0.0,
+          "transaction_cost": 0.0,
+          "average_exposure": 0.0,
+          "fills": 0,
+          "terminal_equity": 10000.0,
+          "days": 60,
+          "termination": "PAUSED",
+          "grid_config": {
+            "mode": "geometric",
+            "lower": 33851.200000000004,
+            "upper": 50776.799999999996,
+            "levels": 8,
+            "initial_cash": 10000.0,
+            "initial_inventory": 0,
+            "initial_price": 42314.0,
+            "quantity": 11,
+            "budget": null,
+            "max_inventory": 212,
+            "max_cash_committed": 10000.0,
+            "atr_window": 3,
+            "atr_multiplier": 1.0,
+            "rebuild_threshold": 2.0,
+            "min_rebuild_interval": 3,
+            "max_turnover": 10,
+            "breakout": "pause",
+            "max_drawdown": 0.2,
+            "minimum_price": 0.01,
+            "minimum_quantity": 1,
+            "fee_bps": 2.9999999999999996,
+            "slippage_bps": 2.0,
+            "order_ttl": 100,
+            "center_rule": "last_close",
+            "expiry_reseed_limit": 0,
+            "expiry_reseed_interval": 100
+          },
+          "grid_rules": {
+            "quantity_unit": "0.001",
+            "step_size": "0.001",
+            "tick_size": "0.10",
+            "min_quantity": "0.001",
+            "min_notional": "50"
+          },
+          "maximum_inventory": 0.0,
+          "maximum_committed": 2338.39380775,
+          "risk": [
+            {
+              "time": "2024-02-14T08:00:00+00:00",
+              "kind": "RISK_TRIGGER",
+              "state": "PAUSED",
+              "reason": "BREAKOUT"
+            }
+          ],
+          "funding_events": 0
+        },
+        "mean_net_daily_return": 0.0
+      }
+    ],
+    "source_receipts": {
+      "protocol": "f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+      "data_version": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+      "classifier": "3594cc0ae28257785b367246f7bf424bb17349d8171fa5342f53a65b050a1f0e",
+      "support": "51e0bfb2c37249163abbc80be2727a53b1a613bf758f2f99b5d3299bbf7717b9"
+    },
+    "complete_search_ledger": true,
+    "external_effective_trials": null,
+    "external_effective_trials_basis": "",
+    "window_identities": {}
+  }
+}

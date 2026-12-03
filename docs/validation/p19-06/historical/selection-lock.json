@@ -1,0 +1,142 @@
+{
+  "grid": [
+    {
+      "policy": {
+        "fold": {
+          "fold_id": "f1",
+          "train_start": "2023-01-01 00:00:00+00:00",
+          "train_end": "2024-01-01 00:00:00+00:00",
+          "validation_start": "2024-01-01 00:00:00+00:00",
+          "validation_end": "2024-03-01 00:00:00+00:00",
+          "test_start": "2024-03-01 00:00:00+00:00",
+          "test_end": "2024-07-01 00:00:00+00:00"
+        },
+        "classifier": {
+          "trend_threshold": 0.017330384197911167,
+          "volatility_threshold": 0.0035000749692004696,
+          "train_start": "2023-01-01 00:00:00+00:00",
+          "train_end": "2023-12-31 23:00:00+00:00",
+          "spec": {
+            "trend_window": 168,
+            "volatility_window": 24,
+            "trend_quantile": 0.33,
+            "volatility_quantile": 0.5,
+            "minimum_fit_observations": 100
+          }
+        },
+        "fixed_candidate": "0.5",
+        "trend_mapping": [
+          "0.5",
+          "0.5",
+          "0.5"
+        ],
+        "high_risk_multiplier": 0.5
+      },
+      "static_scale": 0.0
+    },
+    {
+      "policy": {
+        "fold": {
+          "fold_id": "f2",
+          "train_start": "2023-01-01 00:00:00+00:00",
+          "train_end": "2024-05-01 00:00:00+00:00",
+          "validation_start": "2024-05-01 00:00:00+00:00",
+          "validation_end": "2024-07-01 00:00:00+00:00",
+          "test_start": "2024-07-01 00:00:00+00:00",
+          "test_end": "2024-11-01 00:00:00+00:00"
+        },
+        "classifier": {
+          "trend_threshold": 0.020040427424240698,
+          "volatility_threshold": 0.003836644472707755,
+          "train_start": "2023-01-01 00:00:00+00:00",
+          "train_end": "2024-04-30 23:00:00+00:00",
+          "spec": {
+            "trend_window": 168,
+            "volatility_window": 24,
+            "trend_quantile": 0.33,
+            "volatility_quantile": 0.5,
+            "minimum_fit_observations": 100
+          }
+        },
+        "fixed_candidate": "1.0",
+        "trend_mapping": [
+          "0.5",
+          "1.0",
+          "0.5"
+        ],
+        "high_risk_multiplier": 0.5
+      },
+      "static_scale": 1.0
+    }
+  ],
+  "signal": [
+    {
+      "policy": {
+        "fold": {
+          "fold_id": "f1",
+          "train_start": "2023-01-01 00:00:00+00:00",
+          "train_end": "2024-01-01 00:00:00+00:00",
+          "validation_start": "2024-01-01 00:00:00+00:00",
+          "validation_end": "2024-03-01 00:00:00+00:00",
+          "test_start": "2024-03-01 00:00:00+00:00",
+          "test_end": "2024-07-01 00:00:00+00:00"
+        },
+        "classifier": {
+          "trend_threshold": 0.017330384197911167,
+          "volatility_threshold": 0.0035000749692004696,
+          "train_start": "2023-01-01 00:00:00+00:00",
+          "train_end": "2023-12-31 23:00:00+00:00",
+          "spec": {
+            "trend_window": 168,
+            "volatility_window": 24,
+            "trend_quantile": 0.33,
+            "volatility_quantile": 0.5,
+            "minimum_fit_observations": 100
+          }
+        },
+        "fixed_candidate": "dual_ma_24_168",
+        "trend_mapping": [
+          "dual_ma_24_168",
+          "dual_ma_24_168",
+          "dual_ma_24_168"
+        ],
+        "high_risk_multiplier": 1.0
+      },
+      "static_scale": 1.0
+    },
+    {
+      "policy": {
+        "fold": {
+          "fold_id": "f2",
+          "train_start": "2023-01-01 00:00:00+00:00",
+          "train_end": "2024-05-01 00:00:00+00:00",
+          "validation_start": "2024-05-01 00:00:00+00:00",
+          "validation_end": "2024-07-01 00:00:00+00:00",
+          "test_start": "2024-07-01 00:00:00+00:00",
+          "test_end": "2024-11-01 00:00:00+00:00"
+        },
+        "classifier": {
+          "trend_threshold": 0.020040427424240698,
+          "volatility_threshold": 0.003836644472707755,
+          "train_start": "2023-01-01 00:00:00+00:00",
+          "train_end": "2024-04-30 23:00:00+00:00",
+          "spec": {
+            "trend_window": 168,
+            "volatility_window": 24,
+            "trend_quantile": 0.33,
+            "volatility_quantile": 0.5,
+            "minimum_fit_observations": 100
+          }
+        },
+        "fixed_candidate": "dual_ma_24_168",
+        "trend_mapping": [
+          "dual_ma_24_168",
+          "dual_ma_72_504",
+          "dual_ma_24_168"
+        ],
+        "high_risk_multiplier": 0.5
+      },
+      "static_scale": 0.6321482233512511
+    }
+  ]
+}

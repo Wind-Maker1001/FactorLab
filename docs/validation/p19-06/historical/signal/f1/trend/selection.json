@@ -1,0 +1,297 @@
+{
+  "selected_id": "mapping_0000",
+  "mapping": {
+    "trend_mapping": [
+      "dual_ma_24_168",
+      "dual_ma_24_168",
+      "dual_ma_24_168"
+    ],
+    "fallback_id": "dual_ma_24_168",
+    "low_risk_multiplier": 1.0,
+    "high_risk_multiplier": 1.0
+  },
+  "search": {
+    "search_id": "p19-06/signal/f1/trend",
+    "scope": "signal/trend",
+    "return_definition": "net daily replay return",
+    "cost_definition": "execution costs included by replay callback",
+    "window_id": "f1/validation",
+    "window_role": "VALIDATION",
+    "candidates": [
+      {
+        "candidate_id": "mapping_0000",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_24_168",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.1420389492578613,
+          "sharpe": 5.671106333407001,
+          "max_drawdown": 0.02268796509401727,
+          "var95": 0.00689913648357742,
+          "cvar95": 0.013493951588728792,
+          "turnover": 4.726800195999999,
+          "fees": 14.180400588,
+          "funding": -67.01009683338727,
+          "slippage": 9.528980000000002,
+          "transaction_cost": 23.709380588000002,
+          "average_exposure": 0.25934100109827696,
+          "fills": 68,
+          "terminal_equity": 11420.389492578613,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.002244012103830633
+      },
+      {
+        "candidate_id": "mapping_0001",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_24_168",
+            "dual_ma_72_504"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.12330720639141735,
+          "sharpe": 4.861248876761409,
+          "max_drawdown": 0.034479766368556874,
+          "var95": 0.008160784628873914,
+          "cvar95": 0.0159456456386667,
+          "turnover": 5.102901699999999,
+          "fees": 15.3087051,
+          "funding": -71.18218098582585,
+          "slippage": 10.293430000000003,
+          "transaction_cost": 25.6021351,
+          "average_exposure": 0.26831939781868125,
+          "fills": 67,
+          "terminal_equity": 11233.072063914173,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.001969176062399245
+      },
+      {
+        "candidate_id": "mapping_0002",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_72_504",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.1252657227656746,
+          "sharpe": 4.869536469688248,
+          "max_drawdown": 0.02990701883698199,
+          "var95": 0.009277495204729674,
+          "cvar95": 0.013950523171150123,
+          "turnover": 6.436424593,
+          "fees": 19.309273779,
+          "funding": -71.19736856425467,
+          "slippage": 12.967720000000002,
+          "transaction_cost": 32.276993779,
+          "average_exposure": 0.28620268975659496,
+          "fills": 77,
+          "terminal_equity": 11252.657227656746,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.0019990423023935767
+      },
+      {
+        "candidate_id": "mapping_0003",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_72_504",
+            "dual_ma_72_504"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.1073110003756439,
+          "sharpe": 4.153140677067627,
+          "max_drawdown": 0.04985822795937167,
+          "var95": 0.009479842105765267,
+          "cvar95": 0.015704803425531044,
+          "turnover": 4.144074818,
+          "fees": 12.432224454,
+          "funding": -75.36398178956019,
+          "slippage": 8.358430000000002,
+          "transaction_cost": 20.790654454000002,
+          "average_exposure": 0.29530863368873417,
+          "fills": 66,
+          "terminal_equity": 11073.11000375644,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.0017314379767185094
+      },
+      {
+        "candidate_id": "mapping_0004",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_72_504",
+            "dual_ma_24_168",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.1339237703991598,
+          "sharpe": 5.238013410949624,
+          "max_drawdown": 0.024660103945604916,
+          "var95": 0.006215980042015851,
+          "cvar95": 0.014746307344338128,
+          "turnover": 5.270563178,
+          "fees": 15.811689534,
+          "funding": -68.11867647440124,
+          "slippage": 10.622870000000002,
+          "transaction_cost": 26.434559534,
+          "average_exposure": 0.2554990413540567,
+          "fills": 62,
+          "terminal_equity": 11339.2377039916,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.002126387385496329
+      },
+      {
+        "candidate_id": "mapping_0005",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_72_504",
+            "dual_ma_24_168",
+            "dual_ma_72_504"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.11559400699775235,
+          "sharpe": 4.476049787416276,
+          "max_drawdown": 0.03730498841508045,
+          "var95": 0.008250887918693673,
+          "cvar95": 0.01737504439405857,
+          "turnover": 3.7059750009999997,
+          "fees": 11.117925003,
+          "funding": -72.43304501947758,
+          "slippage": 7.470489999999997,
+          "transaction_cost": 18.588415002999998,
+          "average_exposure": 0.2650814946853708,
+          "fills": 54,
+          "terminal_equity": 11155.940069977523,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.001855529542919731
+      },
+      {
+        "candidate_id": "mapping_0006",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_72_504",
+            "dual_ma_72_504",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.1171232127844355,
+          "sharpe": 4.476270079357741,
+          "max_drawdown": 0.03282644938763257,
+          "var95": 0.009280112963581794,
+          "cvar95": 0.015211414229466,
+          "turnover": 6.91057862,
+          "fees": 20.73173586,
+          "funding": -72.24703629564665,
+          "slippage": 13.922050000000002,
+          "transaction_cost": 34.65378586,
+          "average_exposure": 0.2820488801486723,
+          "fills": 68,
+          "terminal_equity": 11171.232127844354,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.001879164800523778
+      },
+      {
+        "candidate_id": "mapping_0007",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_72_504",
+            "dual_ma_72_504",
+            "dual_ma_72_504"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.10070397906682893,
+          "sharpe": 3.8193230943155028,
+          "max_drawdown": 0.05261211339396488,
+          "var95": 0.00965670812646582,
+          "cvar95": 0.017131527356378646,
+          "turnover": 2.732986665,
+          "fees": 8.198959995,
+          "funding": -76.725179336711,
+          "slippage": 5.5074700000000005,
+          "transaction_cost": 13.706429995,
+          "average_exposure": 0.2925910802436305,
+          "fills": 52,
+          "terminal_equity": 11007.03979066829,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.0016331618665751313
+      }
+    ],
+    "source_receipts": {
+      "protocol": "f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+      "data_version": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+      "classifier": "3594cc0ae28257785b367246f7bf424bb17349d8171fa5342f53a65b050a1f0e",
+      "support": "51e0bfb2c37249163abbc80be2727a53b1a613bf758f2f99b5d3299bbf7717b9"
+    },
+    "complete_search_ledger": true,
+    "external_effective_trials": null,
+    "external_effective_trials_basis": "",
+    "window_identities": {}
+  }
+}

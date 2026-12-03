@@ -318,7 +318,8 @@ def spectral_participation_rank(returns: Sequence[Sequence[float]]) -> ScalarRes
         return ScalarResult(None, "not_computable", "zero_variance_candidate")
     normalized = centered / np.sqrt(sums)
     correlation = normalized.T @ normalized
-    return ScalarResult(float(values.shape[1] ** 2 / np.sum(correlation ** 2)))
+    return ScalarResult(float(np.clip(values.shape[1] ** 2 / np.sum(correlation ** 2),
+                                      1., values.shape[1])))
 
 
 def cscv_pbo(returns: Sequence[Sequence[float]], partitions: int = 8, batch_size: int = 128,

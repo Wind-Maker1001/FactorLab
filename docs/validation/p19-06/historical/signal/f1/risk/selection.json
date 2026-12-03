@@ -1,0 +1,132 @@
+{
+  "selected_id": "1.0",
+  "mapping": {
+    "trend_mapping": [
+      "dual_ma_24_168",
+      "dual_ma_24_168",
+      "dual_ma_24_168"
+    ],
+    "fallback_id": "dual_ma_24_168",
+    "low_risk_multiplier": 1.0,
+    "high_risk_multiplier": 1.0
+  },
+  "search": {
+    "search_id": "p19-06/signal/f1/risk",
+    "scope": "signal/risk",
+    "return_definition": "net daily replay return",
+    "cost_definition": "execution costs included by replay callback",
+    "window_id": "f1/validation",
+    "window_role": "VALIDATION",
+    "candidates": [
+      {
+        "candidate_id": "0.5",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_24_168",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 0.5
+        },
+        "metrics": {
+          "net_return": 0.09121615445220344,
+          "sharpe": 6.199088206410484,
+          "max_drawdown": 0.012503117304376365,
+          "var95": 0.004145690213332329,
+          "cvar95": 0.007714490839837995,
+          "turnover": 5.342530142999999,
+          "fees": 16.027590429,
+          "funding": -41.557135048966046,
+          "slippage": 10.761289999999997,
+          "transaction_cost": 26.788880428999995,
+          "average_exposure": 0.16469947411659377,
+          "fills": 71,
+          "terminal_equity": 10912.161544522034,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.0014659447975944803
+      },
+      {
+        "candidate_id": "0.75",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_24_168",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 0.75
+        },
+        "metrics": {
+          "net_return": 0.1164771912826188,
+          "sharpe": 5.940697439728967,
+          "max_drawdown": 0.01690459727644389,
+          "var95": 0.0059545098107062515,
+          "cvar95": 0.010456842206981287,
+          "turnover": 4.993985572000001,
+          "fees": 14.981956716,
+          "funding": -54.014380457811924,
+          "slippage": 10.063190000000008,
+          "transaction_cost": 25.045146716000005,
+          "average_exposure": 0.2114527581647276,
+          "fills": 77,
+          "terminal_equity": 11164.771912826189,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.0018554379596428347
+      },
+      {
+        "candidate_id": "1.0",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_24_168",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.1420389492578613,
+          "sharpe": 5.671106333407001,
+          "max_drawdown": 0.02268796509401727,
+          "var95": 0.00689913648357742,
+          "cvar95": 0.013493951588728792,
+          "turnover": 4.726800195999999,
+          "fees": 14.180400588,
+          "funding": -67.01009683338727,
+          "slippage": 9.528980000000002,
+          "transaction_cost": 23.709380588000002,
+          "average_exposure": 0.25934100109827696,
+          "fills": 68,
+          "terminal_equity": 11420.389492578613,
+          "days": 60,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.002244012103830633
+      }
+    ],
+    "source_receipts": {
+      "protocol": "f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+      "data_version": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+      "classifier": "3594cc0ae28257785b367246f7bf424bb17349d8171fa5342f53a65b050a1f0e",
+      "support": "51e0bfb2c37249163abbc80be2727a53b1a613bf758f2f99b5d3299bbf7717b9"
+    },
+    "complete_search_ledger": true,
+    "external_effective_trials": null,
+    "external_effective_trials_basis": "",
+    "window_identities": {}
+  }
+}

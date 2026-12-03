@@ -1,6 +1,7 @@
 """Causal regime budgets on the confirmation-driven Grid execution seam."""
 from copy import deepcopy
 import math
+from types import MappingProxyType
 
 import numpy as np
 import pandas as pd
@@ -42,14 +43,58 @@ class RegimeBudgetPolicy:
                                   pause_buys=pause, state=state)])
 
 
+class FrozenScheduleBudgetPolicy:
+    """Exact UTC bar-open decisions, computed externally from available history."""
+    __slots__ = ('_rows', '_identity')
+    policy = 'schedule'
+    required_fields = ('close',)
+    warmup_sessions = 0
+
+    def __init__(self, schedule):
+        fields = ['target_weight', 'entry_factor', 'pause_buys', 'state']
+        frame = schedule.loc[:, fields].copy(deep=True)
+        frame.index = pd.DatetimeIndex(pd.to_datetime(frame.index, utc=True))
+        if (frame.empty or frame.index.hasnans or frame.index.has_duplicates
+                or not frame.index.is_monotonic_increasing):
+            raise ValueError('schedule requires unique strictly increasing UTC timestamps')
+        for field in fields[:2]:
+            frame[field] = pd.to_numeric(frame[field])
+            if not (np.isfinite(frame[field]) & frame[field].between(0, 1)).all():
+                raise ValueError('schedule budget factors must be finite and in [0, 1]')
+        if not frame.pause_buys.map(lambda value: isinstance(value, (bool, np.bool_))).all():
+            raise ValueError('schedule pause_buys must be boolean')
+        if not frame.state.map(lambda value: isinstance(value, str) and bool(value)).all():
+            raise ValueError('schedule state must be a nonempty string')
+        object.__setattr__(self, '_rows', MappingProxyType({key: tuple(row) for key, row in
+            zip(frame.index, frame.itertuples(index=False, name=None))}))
+        object.__setattr__(self, '_identity', _fingerprint([
+            dict(time=key.isoformat(), values=value) for key, value in self._rows.items()]))
+
+    def __setattr__(self, name, value):
+        raise AttributeError('frozen schedule policy')
+
+    def __deepcopy__(self, memo):
+        return self
+
+    def generate_targets(self, bars, calendar):
+        key = pd.Timestamp(calendar[-1])
+        key = key.tz_localize('UTC') if key.tzinfo is None else key.tz_convert('UTC')
+        target = dict(zip(('target_weight', 'entry_factor', 'pause_buys', 'state'), self._rows[key]))
+        return pd.DataFrame([dict(date=calendar[-1], symbol=bars.symbol.iloc[-1], **target)])
+
+    def definition(self):
+        return dict(policy=self.policy, schedule_hash=self._identity, rows=len(self._rows))
+
+
 class BudgetGrid(GridExecution):
-    def __init__(self, *args, volatility_threshold, seed_prices, policy='dynamic',
-                 static_scale=1., **kwargs):
+    def __init__(self, *args, seed_prices, volatility_threshold=None, policy='dynamic',
+                 static_scale=1., budget_policy=None, **kwargs):
         super().__init__(*args, **kwargs)
         prices = tuple(float(p) for p in seed_prices)
         if len(prices) < 25 or any(not math.isfinite(p) or p <= 0 for p in prices):
             raise ValueError('at least 25 positive finite seed closes required')
-        self.budget_policy = RegimeBudgetPolicy(volatility_threshold, policy, static_scale)
+        self.budget_policy = (RegimeBudgetPolicy(volatility_threshold, policy, static_scale)
+                              if budget_policy is None else deepcopy(budget_policy))
         self.seed_prices = prices
         self.budget_prices = list(prices[-25:])
         self.budget_events = []
@@ -82,7 +127,7 @@ class BudgetGrid(GridExecution):
         return D(self.config.quantity) * self.rules.quantity_unit * D(target) * self.entry_factor
 
     def _propose(self, side, target, quantity, level=-1, market=False):
-        if side == Side.BUY and self.budget_policy.policy != 'neutral':
+        if side == Side.BUY and getattr(self.budget_policy, 'policy', None) != 'neutral':
             if self.pause_buys:
                 return
             pending = sum((o.intent.quantity - o.cumulative_filled_quantity
@@ -98,7 +143,7 @@ class BudgetGrid(GridExecution):
 
     def _account_risk(self):
         super()._account_risk()
-        if (self.budget_policy.policy != 'neutral' and self.state in {'RUNNING', 'PAUSED'}
+        if (getattr(self.budget_policy, 'policy', None) != 'neutral' and self.state in {'RUNNING', 'PAUSED'}
                 and self.account.inventory > self.inventory_cap):
             self._risk('REGIME_INVENTORY_BUDGET', exit_position=True)
 
@@ -116,7 +161,7 @@ class BudgetGrid(GridExecution):
         total_quantity = sum((o.intent.quantity - o.cumulative_filled_quantity for o in pending), ZERO)
         over_cap = account.inventory + total_quantity > self.inventory_cap
         over_cash = account.committed + self._new_reservations() > D(self.config.max_cash_committed) * self.inventory_multiplier
-        for order in pending if self.budget_policy.policy != 'neutral' else ():
+        for order in pending if getattr(self.budget_policy, 'policy', None) != 'neutral' else ():
             remaining = order.intent.quantity - order.cumulative_filled_quantity
             if (self.pause_buys or over_cap or over_cash
                     or remaining * (order.intent.limit_price or self.price) > self._order_cap(order.intent.limit_price or self.price)):
@@ -133,10 +178,14 @@ class BudgetGrid(GridExecution):
             self.budget_prices = (self.budget_prices + [float(event.get('close', event['price']))])[-25:]
 
     def deployment(self):
-        return super().deployment() | dict(regime_budget=dict(
-            volatility_threshold=self.budget_policy.volatility_threshold,
-            policy=self.budget_policy.policy, static_scale=self.budget_policy.static_scale,
-            seed_prices=list(self.seed_prices)))
+        policy = self.budget_policy
+        if isinstance(policy, RegimeBudgetPolicy):
+            definition = dict(volatility_threshold=policy.volatility_threshold,
+                              policy=policy.policy, static_scale=policy.static_scale)
+        else:
+            definition = dict(policy_type=f'{type(policy).__module__}.{type(policy).__qualname__}',
+                definition=policy.definition() if hasattr(policy, 'definition') else deepcopy(vars(policy)))
+        return super().deployment() | dict(regime_budget=definition | dict(seed_prices=list(self.seed_prices)))
 
     def _write_checkpoint(self, state, cursor, deployment):
         super()._write_checkpoint(state, cursor, deployment)
@@ -156,12 +205,18 @@ class BudgetGrid(GridExecution):
             self.pause_buys, self.budget_state = budget['pause_buys'], budget['state']
 
 
-def make_budget_factory(*, volatility_threshold: float, seed_prices: list[float],
-                        policy='dynamic', static_scale: float = 1.0):
+def make_budget_factory(*, seed_prices: list[float], volatility_threshold: float = None,
+                        policy='dynamic', static_scale: float = 1.0, budget_policy=None):
     prices = tuple(seed_prices)
 
     def factory(config, rules, **kwargs):
         return BudgetGrid(config, rules, volatility_threshold=volatility_threshold,
-                          seed_prices=prices, policy=policy, static_scale=static_scale, **kwargs)
+                          seed_prices=prices, policy=policy, static_scale=static_scale,
+                          budget_policy=budget_policy, **kwargs)
 
     return factory
+
+
+def make_schedule_budget_factory(schedule, seed_prices):
+    return make_budget_factory(seed_prices=seed_prices,
+                               budget_policy=FrozenScheduleBudgetPolicy(schedule))

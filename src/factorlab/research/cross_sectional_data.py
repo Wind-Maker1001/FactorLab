@@ -84,8 +84,8 @@ class ResearchPreparation:
         return load_public_panel(root, version, preparation=self)
 
 
-def load_public_panel(root, version=None, *, preparation=None):
-    """Read normalized collector output or an immutable research data version."""
+def load_public_panel(root, version=None, *, preparation=None, symbols=None):
+    """Read observed history, optionally restricted to explicitly named symbols."""
     root = Path(root)
     data_version = None
     if (root / 'versions').is_dir():
@@ -94,8 +94,13 @@ def load_public_panel(root, version=None, *, preparation=None):
         manifest = {'symbols': {s: v['qualification'] for s, v in data_version['symbols'].items()}}
     else:
         manifest = json.loads((root / 'qualification_manifest.json').read_text(encoding='utf-8'))
+    selected = tuple(manifest['symbols']) if symbols is None else tuple(symbols)
+    if ((symbols is not None and not selected) or len(set(selected)) != len(selected)
+            or set(selected) - manifest['symbols'].keys()):
+        raise ValueError('symbols must be unique names present in the selected data version')
     bars, funding, metadata, qualification, oi = {}, {}, {}, [], {}
-    for symbol, recorded in manifest['symbols'].items():
+    for symbol in selected:
+        recorded = manifest['symbols'][symbol]
         directory = root / symbol
         if data_version is None:
             frame = pd.read_parquet(directory / 'bars_1h.parquet')
