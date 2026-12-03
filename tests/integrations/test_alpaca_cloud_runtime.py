@@ -158,6 +158,62 @@ def test_subscription_change_restarts_stream_and_recovers_new_symbols(tmp_path, 
     ]
 
 
+@pytest.mark.parametrize('quote_count', [1, 2000])
+def test_market_quotes_update_health_without_persistent_history(tmp_path, monkeypatch, quote_count):
+    import asyncio
+    import sqlite3
+    import threading
+    from datetime import timedelta
+    from types import SimpleNamespace
+    import factorlab.integrations.alpaca.cloud_runtime as module
+
+    stop = threading.Event()
+    worker = module.MarketWorker(AlpacaConfig('key', 'secret'), tmp_path, ['SPY'], stop)
+    start = at('2026-11-24T15:00:00')
+    monkeypatch.setattr(module, 'now', lambda: start)
+    recovered = []
+    bar = {'symbol': 'SPY', 'received_at': start.isoformat(), 'close': 100}
+    latest = start + timedelta(seconds=quote_count)
+
+    class Client:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def bars(self, symbols, begin, end, **kwargs):
+            recovered.append((symbols, begin, end))
+            return [bar]
+
+    class Stream:
+        def __init__(self, **kwargs):
+            assert kwargs['subscriptions'] == {'bars': ('SPY',), 'quotes': ('SPY',)}
+
+        async def events(self):
+            yield SimpleNamespace(channel='bars', symbol='SPY', received_at=start,
+                                  payload={'T': 'b', 'c': 100})
+            for n in range(1, quote_count + 1):
+                yield SimpleNamespace(channel='quotes', symbol='SPY',
+                                      received_at=start + timedelta(seconds=n),
+                                      payload={'T': 'q', 'bp': 99, 'ap': 101})
+            assert worker.snapshot()['last_event_at'] == latest.isoformat()
+            assert worker.snapshot()['state'] == 'CONNECTED'
+            stop.set()
+            await asyncio.Future()
+
+    monkeypatch.setattr(module, 'MarketDataClient', Client)
+    monkeypatch.setattr(module, 'AlpacaStream', Stream)
+    asyncio.run(worker.consume())
+    with sqlite3.connect(tmp_path / 'market-stream.sqlite3') as db:
+        assert db.execute('SELECT channel, payload FROM events ORDER BY id').fetchall() == [
+            ('rest-bars', json.dumps(bar)), ('bars', json.dumps({'T': 'b', 'c': 100})),
+        ]
+        assert db.execute('SELECT start, end, rows FROM gaps').fetchall() == [
+            (recovered[0][1], recovered[0][2], 1),
+        ]
+    assert len(recovered) == 1
+    assert worker.snapshot()['last_rest_at'] == start.isoformat()
+    assert worker.snapshot()['error'] is None
+
+
 def test_idle_trade_receive_checks_stop_without_waiting_for_poll_interval(tmp_path, monkeypatch):
     from contextlib import contextmanager
     import websockets.sync.client
