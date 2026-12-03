@@ -1,0 +1,157 @@
+[
+  {
+    "instances": 1,
+    "revision": "installed",
+    "python": "/opt/p17-01/venv/bin/python3.13",
+    "previous_python": "/opt/p17-01/venv/bin/python3.13",
+    "wall_s": 22.094239904000005,
+    "usage": {
+      "self": {
+        "user_s": 0.030619000000000007,
+        "system_s": 0.005517999999999995,
+        "max_rss_kib": 33512,
+        "in_blocks": 960,
+        "out_blocks": 152
+      },
+      "children": {
+        "user_s": 5.260953,
+        "system_s": 0.797565,
+        "max_rss_kib": 41296,
+        "in_blocks": 542408,
+        "out_blocks": 48
+      }
+    },
+    "owner_lock": [
+      {
+        "held_s": 21.383635757000008,
+        "service_owner_attempt_refused": true
+      }
+    ],
+    "probe_processes": 3,
+    "probes": [
+      {
+        "wall_s": 0.5186359290000127,
+        "python": "/opt/p17-01/venv/bin/python3.13",
+        "environment_scans": 0,
+        "packages": 0,
+        "publication_preflight": true
+      },
+      {
+        "marks": [
+          [
+            "imports",
+            107.510942578
+          ],
+          [
+            "worker_loading",
+            107.945611678
+          ],
+          [
+            "package_closure",
+            112.155354544
+          ],
+          [
+            "stdlib_inventory",
+            116.434105266
+          ],
+          [
+            "distributions",
+            116.4907067
+          ],
+          [
+            "interpreter_stdlib_hash_and_serialize",
+            118.204548466
+          ],
+          [
+            "worker_close",
+            118.20725497
+          ],
+          [
+            "finished",
+            118.207273199
+          ]
+        ],
+        "cpu_user_s": 2.5731159999999997,
+        "cpu_system_s": 0.414382,
+        "max_rss_kib": 40960,
+        "io": {
+          "rchar": 289396377,
+          "wchar": 684414,
+          "syscr": 20568,
+          "syscw": 5,
+          "read_bytes": 270594048,
+          "write_bytes": 8192,
+          "cancelled_write_bytes": 8192
+        },
+        "wall_s": 10.720114044999988,
+        "python": "/opt/p17-01/venv/bin/python3.13",
+        "environment_scans": 1,
+        "packages": 1
+      },
+      {
+        "marks": [
+          [
+            "imports",
+            118.243924525
+          ],
+          [
+            "worker_loading",
+            118.675467676
+          ],
+          [
+            "package_closure",
+            124.130721874
+          ],
+          [
+            "stdlib_inventory",
+            128.094967577
+          ],
+          [
+            "distributions",
+            128.11435838
+          ],
+          [
+            "interpreter_stdlib_hash_and_serialize",
+            128.854325141
+          ],
+          [
+            "worker_close",
+            128.856827643
+          ],
+          [
+            "finished",
+            128.856848105
+          ]
+        ],
+        "cpu_user_s": 2.365894,
+        "cpu_system_s": 0.306839,
+        "max_rss_kib": 41296,
+        "io": {
+          "rchar": 289396373,
+          "wchar": 684410,
+          "syscr": 20568,
+          "syscw": 5,
+          "read_bytes": 0,
+          "write_bytes": 8192,
+          "cancelled_write_bytes": 8192
+        },
+        "wall_s": 10.638266352000016,
+        "python": "/opt/p17-01/venv/bin/python3.13",
+        "environment_scans": 1,
+        "packages": 1
+      }
+    ],
+    "admitted": [
+      {
+        "instance_id": "measurement-0",
+        "package_id": "1bf2d642c5ca80a5e2eb3172695ea1d1ce5f2cffca9297028aab396dcda7c37d",
+        "previous_runtime_sha256": "5edbdd194f2b573cc009b91a26fe661b0c4e1e06deb0c444ed87d02cbca60d7f",
+        "runtime_sha256": "5edbdd194f2b573cc009b91a26fe661b0c4e1e06deb0c444ed87d02cbca60d7f",
+        "admission_created": false
+      }
+    ],
+    "state_root": "/opt/p18-02-early-fallback-fixed-20261203/1",
+    "database_checks_and_parent_overhead_s": 0.21722357799998804,
+    "disk_bytes": 203754
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "schema": "FACTORLAB_TARGETED_EXECUTION_V3",
+  "collected": [
+    "tests/integrations/test_runtime_references.py::test_abandonment_excludes_active_operations_and_invalidates_saved_proof",
+    "tests/integrations/test_runtime_references.py::test_reference_publication_excludes_retention_contender"
+  ],
+  "platform": "Linux",
+  "platform_excluded": [],
+  "deselected": [],
+  "reports": {
+    "tests/integrations/test_runtime_references.py::test_abandonment_excludes_active_operations_and_invalidates_saved_proof": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    },
+    "tests/integrations/test_runtime_references.py::test_reference_publication_excludes_retention_contender": {
+      "setup": "passed",
+      "call": "passed",
+      "teardown": "passed"
+    }
+  },
+  "historical_collected": [],
+  "historical_collection_errors": [],
+  "historical_status": "NOT_SELECTED",
+  "historical_matrix_sha256": "7e1f49e84632ef55d4e15fa34be77d93dcdbe98fe6bf41d03abc67101caac1a4",
+  "selection_errors": [],
+  "collection_errors": [],
+  "exit_code": 0
+}

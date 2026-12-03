@@ -1,22 +1,30 @@
 """Fail-closed same-package executor admission under the market owner lock."""
 import argparse
-from contextlib import closing
+from contextlib import closing, contextmanager
 from copy import copy
 from hashlib import sha256
+import inspect
 import json
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+from uuid import uuid4
+
+from . import runtime_evidence
 
 from .deployment import DeploymentStore
 from .identity import content_identity
+from .package_closure import package_compute_files
+from .package import read_package
+from .loader import SOURCE_ROOT
 from factorlab.trading.storage import decode, dumps
 
 
 # Execute this identical probe with both interpreters; the old release need not
 # contain this module. No credentials, live data, or strategy decisions are used.
-_PROBE = r'''
+_PACKAGE_PROBE = r'''
 import ast
 from hashlib import sha256, file_digest
 from importlib.metadata import distributions
@@ -27,13 +35,17 @@ import platform
 import os
 import sys
 import sysconfig
+from time import perf_counter
 from factorlab.strategies.loader import LoadedStrategy, SOURCE_ROOT
 from factorlab.trading.storage import dumps
 
 root = SOURCE_ROOT / 'factorlab'
 package = Path(sys.argv[1])
 options = {'demo_validation': True} if sys.argv[3] == 'demo' else {}
+started = perf_counter()
 strategy = LoadedStrategy.from_strategy_package(package, trusted=True, **options)
+loaded_seconds = perf_counter() - started
+started = perf_counter()
 modules = {}
 for path in root.rglob('*.py'):
     relative = path.relative_to(SOURCE_ROOT).with_suffix('')
@@ -61,6 +73,12 @@ def ast_identity(tree):
     return sha256(json.dumps(canonical(tree), separators=(',', ':'), ensure_ascii=True).encode()).hexdigest()
 
 
+entry_file = strategy.package_manifest['entrypoint'].split(':')[0].replace('.', '/') + '.py'
+entry_parent = entry_file.rpartition('/')[0]
+package_mode = bool(strategy.package_manifest.get('package', False))
+synthetic = 'factorlab_selected_strategy'
+
+
 def visit(name, path=None, external=False):
     if name in visited:
         return
@@ -69,6 +87,15 @@ def visit(name, path=None, external=False):
     tree = ast.parse(path.read_bytes(), filename=str(path))
     sources[name] = ast_identity(tree)
     base = name if path.name == '__init__.py' else name.rpartition('.')[0]
+    if external and path.is_relative_to(package):
+        relative = path.relative_to(package).as_posix()
+        if relative == entry_file:
+            base = synthetic if package_mode else ''
+        elif package_mode:
+            prefix = entry_parent + '/' if entry_parent else ''
+            if relative.startswith(prefix):
+                parts = relative[len(prefix):-3].split('/')
+                base = '.'.join([synthetic] + parts[:-1])
     for node in ast.walk(tree):
         if name not in framework:
             if isinstance(node, ast.Call) and (
@@ -84,7 +111,9 @@ def visit(name, path=None, external=False):
                         or isinstance(node, ast.ImportFrom) and node.module
                         and node.module.split('.')[0] in reflective):
                     raise ValueError('unprovable reflective imports in ' + name)
-                if isinstance(node, ast.Name) and node.id in {'__builtins__', '__import__', 'eval', 'exec', 'compile'}:
+                if (isinstance(node, ast.Name) and node.id in {'__builtins__', '__import__', 'eval', 'exec', 'compile'}
+                        or isinstance(node, ast.Attribute) and node.attr in
+                        {'_getframe', 'f_builtins', 'f_globals', 'f_locals', '__globals__', '__subclasses__'}):
                     raise ValueError('unprovable dynamic code loading in ' + name)
         targets = []
         if isinstance(node, ast.Import):
@@ -105,12 +134,15 @@ def visit(name, path=None, external=False):
                 if target.rpartition('.')[0] not in modules:
                     raise ValueError('unresolved runtime import ' + target)
 
-for path in sorted(package.rglob('*.py')):
+compute_files = package_compute_files(strategy.package_manifest, strategy.sources)
+paths = (list(package.rglob('*.py')) if compute_files is None
+         else [package / name for name in compute_files])
+for path in sorted(paths):
     relative = path.relative_to(package).with_suffix('')
     parts = list(relative.parts)
     if parts[-1] == '__init__':
         parts.pop()
-    visit('factorlab_selected_strategy' + ('.' + '.'.join(parts) if parts else ''), path, True)
+    visit(synthetic + ('.' + '.'.join(parts) if parts else ''), path, True)
 for name in ('factorlab.strategies.worker', 'factorlab.strategies.loader',
              'factorlab.strategies.decision_runtime', 'factorlab.strategies.model'):
     visit(name)
@@ -147,7 +179,13 @@ for name in sorted(set(modules) | set(audited)):
         sources[name] = 'audited:47e58d9-p10-13'
     elif digest is not None:
         sources[name] = digest
+# Freeze interpreter, dependencies in the separate environment proof below.
+closure_seconds = perf_counter() - started
 
+'''
+_PACKAGE_PROBE = inspect.getsource(package_compute_files) + '\n' + _PACKAGE_PROBE
+
+_ENVIRONMENT_PROBE = r'''
 # Freeze interpreter, stdlib, extension modules and installed distribution bytes,
 # not just version strings (including numerical wheels and frozen-model engines).
 def file_identity(path):
@@ -197,22 +235,115 @@ for dist in distributions():
         for p in files if not str(p).endswith('.pyc') and '__pycache__' not in str(p)
         and Path(p).name not in {'RECORD', 'direct_url.json', 'INSTALLER', 'REQUESTED'}
         and dist.locate_file(p).is_file()})
+interpreter = dict(version=sys.version, implementation=platform.python_implementation(),
+    machine=platform.machine(), byteorder=sys.byteorder,
+    executable=file_identity(Path(sys.executable).resolve()),
+    stdlib=digest_files(stdlib_paths, stdlib))
+'''
+
+_PROBE = _PACKAGE_PROBE + _ENVIRONMENT_PROBE + r'''
 print(dumps(dict(binding=strategy.binding, manifest=strategy.package_manifest,
-    sources=sources, dependencies=dependencies,
-    interpreter=dict(version=sys.version, implementation=platform.python_implementation(),
-        machine=platform.machine(), byteorder=sys.byteorder,
-        executable=file_identity(Path(sys.executable).resolve()),
-        stdlib=digest_files(stdlib_paths, stdlib)))))
+    sources=sources, dependencies=dependencies, interpreter=interpreter)))
 strategy.close()
 '''
 
 
-_AUDITED = {'factorlab.integrations.alpaca.cloud_runtime': ['3c0c73e7985841998ca310737385f5c85a125fa0afe4c37ec1de9ab7cdcf7a7d', '0483f9c54db7e2e2cb05eb1b0c12518548580b8d57418b917506270f5fbabd1b', '758241c67c0b50bec958a10cfcfe9f62cac948576a82b74e33e303d8fc500a73'], 'factorlab.integrations.binance_futures_trading.demo_cloud_backup': ['fb4039dcd58bf95d1e4481e9ce1f81c72b88a6b0380512d9750626363385943b', '20a7c27dc5744af1eadf44f56aafe64834f5500ae6087cf57f93e04c2b45d10d', '0992b8d75e099b590c93378b70ef77b5eec12cddbceced9701ce65bcb513f58d'], 'factorlab.integrations.binance_futures_trading.demo_cloud_storage': ['e938109811c51c2e5f215f54530feaf0a42fe38cb9a5ce880284b1d38ea19b5e', '5241e5aee4a08254bb09740ebc1a744e1455e7e34d268bdd0d5b027cb2f1cf03', '27cbeecfd27a1c447c9c0cca4810fc53ef32312820328db346a6c33421703595'], 'factorlab.integrations.disaster_recovery': ['cb7800a105c2ef9ea4d31d070a2d123ffee31fba6cbb7437ce0851954536fd6c', '2b2a85d3ccbe9fe6bce604cb070460bd3a8193e67cecd1c023e9787182c0f4e1', '6d4276304969c4b16d889c9479620f5b6f0a0bc95c228d9e101b0dc1dbf1dba4', 'e31b3528e3e919100a4e34fca4db68b6dc5d55d074001ed7af765d3dcff0ef86'], 'factorlab.strategies.runtime_migration': [None, '9a69fe5ee9cf96210b5eaeb8823963d37918597cd9ab79f195c0daf4ca3bd008', '4cf117b1d2ea5fbfb3d79cb4681a645ecf0483ca9dc417594b3f4393da4f66d6', '10548114fee64fc676e68c016b67f87b87cbb869c0a69526ba2296c0b66800e2', '452c779085abdeb7c840ed147e14d952aded069bd725e4801bc8af4c0e362d99', '2ab350bb7a2202926675a72b649c0efec57ae68b9982ac5cecd11fa46357821e']}
+_AUDITED = {'factorlab.integrations.alpaca.cloud_runtime': ['3c0c73e7985841998ca310737385f5c85a125fa0afe4c37ec1de9ab7cdcf7a7d', '0483f9c54db7e2e2cb05eb1b0c12518548580b8d57418b917506270f5fbabd1b', '758241c67c0b50bec958a10cfcfe9f62cac948576a82b74e33e303d8fc500a73'], 'factorlab.integrations.binance_futures_trading.demo_cloud_backup': ['fb4039dcd58bf95d1e4481e9ce1f81c72b88a6b0380512d9750626363385943b', '20a7c27dc5744af1eadf44f56aafe64834f5500ae6087cf57f93e04c2b45d10d', '0992b8d75e099b590c93378b70ef77b5eec12cddbceced9701ce65bcb513f58d'], 'factorlab.integrations.binance_futures_trading.demo_cloud_storage': ['e938109811c51c2e5f215f54530feaf0a42fe38cb9a5ce880284b1d38ea19b5e', '5241e5aee4a08254bb09740ebc1a744e1455e7e34d268bdd0d5b027cb2f1cf03', '27cbeecfd27a1c447c9c0cca4810fc53ef32312820328db346a6c33421703595'], 'factorlab.integrations.disaster_recovery': ['cb7800a105c2ef9ea4d31d070a2d123ffee31fba6cbb7437ce0851954536fd6c', '2b2a85d3ccbe9fe6bce604cb070460bd3a8193e67cecd1c023e9787182c0f4e1', '6d4276304969c4b16d889c9479620f5b6f0a0bc95c228d9e101b0dc1dbf1dba4', 'e31b3528e3e919100a4e34fca4db68b6dc5d55d074001ed7af765d3dcff0ef86', '72a182b2d55e17f6a9bcda7349c6ff053b8e34016c46e406e1f2808484fc165e', 'e2f42fb1b49594606b2c91bf0d31dc6257f848622c53d265ecd508062598e3ab', 'b35a6600eb255ee998203ff4cbfd0b906b7a9b78c848dcc7b379226bb7feb6bb'], 'factorlab.strategies.runtime_migration': [None, '9a69fe5ee9cf96210b5eaeb8823963d37918597cd9ab79f195c0daf4ca3bd008', '4cf117b1d2ea5fbfb3d79cb4681a645ecf0483ca9dc417594b3f4393da4f66d6', '10548114fee64fc676e68c016b67f87b87cbb869c0a69526ba2296c0b66800e2', '452c779085abdeb7c840ed147e14d952aded069bd725e4801bc8af4c0e362d99', '2ab350bb7a2202926675a72b649c0efec57ae68b9982ac5cecd11fa46357821e', 'b6e3dccb438fb3684a226f48b8dbfb95e1b017c54f9e7f2a363fa32bfa4585e9'], 'factorlab.strategies.runtime_evidence': [None, '38d5368fade986cdadf07729bbce52a5a90181c2545f68fc3b5cc3bd5e812059'], 'factorlab.strategies.package_closure': [None, '86b68b6fc37404e8d2101d97b95d3a8a31267d3d6fc146baa0d24f301e3bec41']}
 
 
-def probe(python, package, *, demo_validation=False):
+def probe_batch(python, packages, *, source_root=None):
+    """Verify an environment once and bind all package proofs to its generation."""
+    imports = '''
+import ast
+from hashlib import sha256, file_digest
+from importlib.metadata import distributions
+from importlib.util import resolve_name
+import json
+import os
+from pathlib import Path
+import platform
+import sys
+import sysconfig
+from time import perf_counter
+'''
+    setup = '' if source_root is None else 'sys.path.insert(0, ' + repr(str(source_root)) + ')\n'
+    script = (imports + setup + inspect.getsource(runtime_evidence.artifact_generation)
+              + '\n' + inspect.getsource(runtime_evidence.publication_is_immutable))
+    script += r'''
+from factorlab.strategies.loader import SOURCE_ROOT
+from factorlab.trading.storage import dumps
+roots = {str(Path(sys.executable).absolute()), str(Path(sys.prefix).resolve()),
+         str(Path(sysconfig.get_path('stdlib')).resolve()), str(SOURCE_ROOT / 'factorlab')}
+for dist in distributions():
+    if dist.metadata['Name'].lower().replace('_', '-') != 'factorlab':
+        roots.add(str(Path(dist.locate_file('')).resolve()))
+        for member in dist.files or ():
+            path = Path(dist.locate_file(member)).absolute()
+            if path.is_file() and '__pycache__' not in path.parts and path.suffix != '.pyc':
+                roots.add(str(path))
+environment_roots = sorted(roots)
+immutable = publication_is_immutable(environment_roots)
+if not immutable:
+    print(dumps(dict(immutable=False)))
+    sys.exit(0)
+requests = json.loads(sys.argv[1])
+roots.update(str(Path(package).absolute()) for package, _ in requests)
+# Collapse descendants already covered by a directory, without collapsing venv
+# symlinks into their base interpreter identity.
+ordered = sorted(roots, key=lambda path: (len(Path(path).parts), path))
+roots = []
+for path in ordered:
+    if not any(Path(parent) in Path(path).parents for parent in roots):
+        roots.append(path)
+started = perf_counter()
+generation = artifact_generation(roots)
+generation_seconds = perf_counter() - started
+started = perf_counter()
+'''
+    script += _ENVIRONMENT_PROBE
+    script += r'''
+environment_seconds = perf_counter() - started
+results = []
+package_timings = []
+references = []
+'''
+    script += inspect.getsource(package_compute_files)
+    script += 'package_probe = ' + repr(_PACKAGE_PROBE) + '\n'
+    script += r'''
+for package, demo in requests:
+    sys.argv = ['probe', package, sys.argv[2], 'demo' if demo else 'default']
+    exec(package_probe)
+    results.append(dict(binding=strategy.binding, manifest=strategy.package_manifest, sources=sources))
+    package_timings.append(dict(worker_loading_seconds=loaded_seconds, closure_seconds=closure_seconds))
+    references.append(dict(runtime_sha256=strategy.binding['runtime_sha256'],
+        python=str(Path(sys.executable).absolute()), executable=str(Path(sys.executable).resolve()),
+        source_root=str(SOURCE_ROOT), package=str(Path(package).resolve())))
+    strategy.close()
+if artifact_generation(roots) != generation:
+    raise ValueError('runtime artifacts changed while collecting compatibility evidence')
+print(dumps(dict(packages=results, dependencies=dependencies, interpreter=interpreter,
+    generation=generation, roots=roots, references=references,
+    immutable=immutable, environment_roots=environment_roots,
+    timings=dict(environment_seconds=environment_seconds, generation_seconds=generation_seconds,
+                 packages=package_timings))))
+'''
+    # argv is modified by each old-compatible package probe; retain the policy
+    # argument at index 2 throughout the batch.
+    output = subprocess.check_output([str(python), '-I', '-B', '-c', script,
+        json.dumps([(str(package), demo) for package, demo in packages]), json.dumps(_AUDITED)],
+        text=True, timeout=max(300, 60 * len(packages)))
+    result = decode(json.loads(output))
+    if not result['immutable']:
+        return result
+    for package in result['packages']:
+        package.update(dependencies=result['dependencies'], interpreter=result['interpreter'])
+    return result
+
+
+def probe(python, package, *, demo_validation=False, source_root=None):
+    setup = '' if source_root is None else 'import sys; sys.path.insert(0, ' + repr(str(source_root)) + ')\n'
     output = subprocess.check_output(
-        [str(python), '-I', '-c', _PROBE, str(package), json.dumps(_AUDITED),
+        [str(python), '-I', '-B', '-c', setup + _PROBE, str(package), json.dumps(_AUDITED),
          'demo' if demo_validation else 'default'],
         text=True, timeout=300)
     return decode(json.loads(output))
@@ -262,7 +393,7 @@ def _events(root, market, store, package_id):
                         yield decode(json.loads(payload))
 
 
-def migrate(root, previous_python, *, market, releases=None):
+def _migrate_full(root, previous_python, *, market, releases=None, previous_source=None):
     root = Path(root).resolve(strict=True)
     if market == 'alpaca':
         from factorlab.integrations.alpaca.cloud_runtime import owner_lock, private_root
@@ -279,7 +410,8 @@ def migrate(root, previous_python, *, market, releases=None):
     with lock:
         if not database.is_file():
             return []
-        with closing(DeploymentStore(database)) as registry:
+        with closing(DeploymentStore(database)) as registry, registry.atomic():
+            previous_options = {} if previous_source is None else dict(source_root=previous_source)
             prepared = []
             for owner, in registry.db.execute('SELECT instance_id FROM strategy_registry WHERE binding IS NOT NULL'):
                 view = copy(registry)
@@ -295,10 +427,10 @@ def migrate(root, previous_python, *, market, releases=None):
                 if manifest.get('validation_scope') == 'DEMO_ONLY':
                     if market != 'binance':
                         raise ValueError('Demo-only runtime admission requires the Binance Demo owner')
-                    previous = probe(previous_python, package, demo_validation=True)
+                    previous = probe(previous_python, package, demo_validation=True, **previous_options)
                     replacement = probe(sys.executable, package, demo_validation=True)
                 else:
-                    previous = probe(previous_python, package)
+                    previous = probe(previous_python, package, **previous_options)
                     replacement = probe(sys.executable, package)
                 require_compatible(previous, replacement, manifest)
                 prepared.append((view, package_id, previous['binding'], replacement['binding']))
@@ -313,15 +445,320 @@ def migrate(root, previous_python, *, market, releases=None):
             return result
 
 
+def _market(root, market):
+    root = Path(root).resolve(strict=True)
+    if market == 'alpaca':
+        from factorlab.integrations.alpaca.cloud_runtime import owner_lock, private_root
+        root = private_root(root)
+        return root, root / 'deployments.sqlite3', lambda: owner_lock(root)
+    if market == 'binance':
+        from factorlab.integrations.binance_futures_trading.demo_runtime import operator_lock
+        return root, root / 'strategy-deployment.sqlite3', lambda: operator_lock(root)
+    raise ValueError('unknown market')
+
+
+def _active(registry):
+    result = {}
+    for owner, in registry.db.execute(
+            'SELECT instance_id FROM strategy_registry WHERE binding IS NOT NULL ORDER BY instance_id'):
+        view = copy(registry)
+        view.instance_id = owner
+        package = view.snapshot()['active']
+        if package is not None:
+            result[owner] = dict(package_id=package, binding=view.binding(), manifest=view.manifest(package))
+    return result
+
+
+@contextmanager
+def runtime_reference_lock(root):
+    """Serialize artifact pin publication with retention; acquire after Owner if both are used."""
+    import fcntl
+    with (Path(root) / 'runtime-admissions.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+@contextmanager
+def _preparation_operation(root, market):
+    import fcntl
+    root, _, _ = _market(root, market)
+    with (root / 'runtime-preparation.lock').open('a') as operation:
+        fcntl.flock(operation, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+
+
+def prepare(root, previous_python, *, market, releases=None, previous_source=None):
+    """Prepare byte-bound compatibility without holding the market owner lock."""
+    with _preparation_operation(root, market):
+        return _prepare(root, previous_python, market=market, releases=releases, previous_source=previous_source)
+
+
+def _prepare(root, previous_python, *, market, releases=None, previous_source=None):
+    root, database, _ = _market(root, market)
+    releases = Path(releases) if releases is not None else root / 'strategy-releases'
+    with runtime_reference_lock(root):
+        active = {}
+        if database.is_file():
+            with closing(DeploymentStore(database)) as registry:
+                registry.db.execute('BEGIN')
+                active = _active(registry)
+                registry.db.rollback()
+        references = root / 'runtime-admissions'
+        references.mkdir(exist_ok=True, mode=0o700)
+        path = references / (uuid4().hex + '.json')
+        if not active:
+            batch = dict(packages=[], dependencies={}, interpreter={}, generation={}, roots=[])
+            proof = dict(active={}, previous=batch, replacement=batch, market=market)
+            path.write_text(json.dumps(dict(status='prepared', paths=[], references=[],
+                proof=json.loads(dumps(proof)))))
+            return dict(active={}, previous=batch, replacement=batch, pairs={}, reference_path=path)
+        # A failed/interrupted preparation retains its input pins until explicit
+        # abandonment, so retention cannot invalidate an in-flight proof.
+        describe = ('import json,sys; from pathlib import Path; '
+            + ('' if previous_source is None else 'sys.path.insert(0, ' + repr(str(previous_source)) + '); ')
+            + 'from factorlab.strategies.loader import SOURCE_ROOT; '
+              'print(json.dumps([str(SOURCE_ROOT),str(Path(sys.prefix).resolve()),'
+              'str(Path(sys.executable).resolve())]))')
+        old_paths = json.loads(subprocess.check_output(
+            [str(previous_python), '-I', '-B', '-c', describe], text=True, timeout=30))
+        pins = [str(Path(previous_python).absolute()), str(Path(sys.executable).absolute()),
+                str(SOURCE_ROOT), str(Path(sys.executable).resolve()), *old_paths]
+        pins.extend(str((releases / row['package_id']).resolve()) for row in active.values())
+        path.write_text(json.dumps(dict(status='preparing', market=market, paths=pins, references=[])))
+    requests = sorted({(str(releases / row['package_id']),
+                        row['manifest'].get('validation_scope') == 'DEMO_ONLY') for row in active.values()})
+    if market != 'binance' and any(demo for _, demo in requests):
+        raise ValueError('Demo-only runtime admission requires the Binance Demo owner')
+    previous = probe_batch(previous_python, requests, source_root=previous_source)
+    same_runtime = (str(Path(previous_python).absolute()) == str(Path(sys.executable).absolute())
+                    and Path(old_paths[0]).resolve() == SOURCE_ROOT.resolve())
+    replacement = previous if same_runtime else probe_batch(sys.executable, requests, source_root=SOURCE_ROOT)
+    if not previous['immutable'] or not replacement['immutable']:
+        full = dict(previous_python=str(previous_python), previous_source=None if previous_source is None else str(previous_source),
+                    releases=str(releases))
+        with runtime_reference_lock(root):
+            payload = json.loads(path.read_text())
+            payload.update(status='prepared', proof=json.loads(dumps(dict(full=full, market=market))))
+            temp = path.with_suffix('.next')
+            temp.write_text(json.dumps(payload))
+            os.replace(temp, path)
+        return dict(full=full, reference_path=path)
+    pairs = {}
+    for old, new in zip(previous['packages'], replacement['packages'], strict=True):
+        require_compatible(old, new, old['manifest'])
+        pairs[old['manifest']['package_id']] = (old, new)
+    refs = previous['references'] + replacement['references']
+    batches = []
+    for batch in (previous, replacement):
+        batches.append(dict(batch, packages=[{key: value for key, value in package.items()
+            if key not in {'dependencies', 'interpreter'}} for package in batch['packages']]))
+    payload = dict(status='prepared', paths=sorted(set(pins + [value for ref in refs
+        for key, value in ref.items() if key != 'runtime_sha256'])), references=refs,
+        proof=json.loads(dumps(dict(active=active, previous=batches[0], replacement=batches[1],
+                                    releases=str(releases), market=market))))
+    with runtime_reference_lock(root):
+        temp = path.with_suffix('.next')
+        temp.write_text(json.dumps(payload))
+        os.replace(temp, path)
+    return dict(active=active, previous=previous, replacement=replacement, pairs=pairs,
+                releases=str(releases), reference_path=path)
+
+
+def admit(root, prepared, *, market):
+    with _preparation_operation(root, market):
+        return _admit(root, prepared, market=market)
+
+
+def _admit(root, prepared, *, market):
+    if prepared is None:
+        return []
+    if 'admitted' in prepared:
+        return prepared['admitted']
+    if json.loads(prepared['reference_path'].read_text()).get('status') == 'abandoned':
+        raise ValueError('runtime preparation was abandoned')
+    root, database, lock = _market(root, market)
+    if 'full' in prepared:
+        result = _migrate_full(root, market=market, **prepared['full'])
+        _record_admission(root, prepared, result, market=market)
+        return result
+    with lock(), closing(DeploymentStore(database)) as registry, registry.atomic():
+        for batch in (prepared['previous'], prepared['replacement']):
+            if batch['roots'] and not runtime_evidence.publication_is_immutable(batch['environment_roots']):
+                raise ValueError('runtime publication is no longer immutable')
+            runtime_evidence.require_artifacts(batch['generation'], batch['roots'])
+        if _active(registry) != prepared['active']:
+            raise ValueError('active instance population or package binding changed after preparation')
+        views = []
+        for owner, row in prepared['active'].items():
+            view = copy(registry)
+            view.instance_id = owner
+            package_id = row['package_id']
+            if (view.pending() is not None or view.activation_callback() is not None
+                    or view.outstanding(package_id)):
+                raise ValueError('runtime upgrade requires fully acknowledged stable instance ' + owner)
+            old, new = prepared['pairs'][package_id]
+            installed, _ = read_package(Path(prepared['releases']) / package_id)
+            if installed != new['manifest']:
+                raise ValueError('package changed after runtime preparation')
+            require_compatible(old, new, view.manifest(package_id))
+            view._require_runtime_binding(package_id, old['binding'], view._runtime_binding(package_id))
+            require_drained(view, package_id, _events(root, market, view, package_id))
+            views.append((view, package_id, old['binding'], new['binding']))
+        result = []
+        for view, package_id, old, new in views:
+            created = view.admit_runtime_upgrade(package_id, old, new)
+            result.append(dict(instance_id=view.instance_id, package_id=package_id,
+                previous_runtime_sha256=old['runtime_sha256'], runtime_sha256=new['runtime_sha256'],
+                admission_created=created))
+    _record_admission(root, prepared, result, market=market)
+    return result
+
+
+def _record_admission(root, prepared, result, *, market):
+    with runtime_reference_lock(root):
+        path = prepared['reference_path']
+        payload = json.loads(path.read_text())
+        payload.pop('proof', None)
+        payload.update(status='admitted', market=market, admitted=result)
+        temp = path.with_suffix('.next')
+        temp.write_text(json.dumps(payload))
+        os.replace(temp, path)
+    return result
+
+
+def abandon_preparation(root, path, *, market):
+    """Release an uncommitted preparation's pins while excluding active operations."""
+    root, _, owner_lock = _market(root, market)
+    path = Path(path).resolve(strict=True)
+    if path.parent != (root / 'runtime-admissions').resolve(strict=True):
+        raise ValueError('preparation must belong to this account state root')
+    with _preparation_operation(root, market), owner_lock(), runtime_reference_lock(root):
+        payload = json.loads(path.read_text())
+        if payload['status'] not in {'preparing', 'prepared', 'abandoned'}:
+            raise ValueError('only uncommitted runtime preparations may be abandoned')
+        recorded_market = payload.get('market')
+        if recorded_market is None:
+            recorded_market = decode(payload['proof'])['market']
+        if recorded_market != market:
+            raise ValueError('preparation market changed')
+        temp = path.with_suffix('.next')
+        temp.write_text(json.dumps(dict(status='abandoned', market=market, paths=[], references=[])))
+        os.replace(temp, path)
+    return dict(preparation=str(path), status='abandoned')
+
+
+def read_preparation(root, path, *, market):
+    root, _, _ = _market(root, market)
+    path = Path(path).resolve(strict=True)
+    if path.parent != (root / 'runtime-admissions').resolve(strict=True):
+        raise ValueError('preparation must belong to this account state root')
+    payload = json.loads(path.read_text())
+    if payload.get('status') == 'abandoned':
+        raise ValueError('runtime preparation was abandoned')
+    if payload.get('status') == 'admitted':
+        if payload['market'] != market:
+            raise ValueError('preparation market changed')
+        return dict(admitted=payload['admitted'])
+    prepared = decode(payload['proof'])
+    if prepared.pop('market') != market:
+        raise ValueError('preparation market changed')
+    if 'full' in prepared:
+        return dict(prepared, reference_path=path)
+    pairs = {}
+    for old, new in zip(prepared['previous']['packages'], prepared['replacement']['packages'], strict=True):
+        for package, batch in ((old, prepared['previous']), (new, prepared['replacement'])):
+            package.update(dependencies=batch['dependencies'], interpreter=batch['interpreter'])
+        require_compatible(old, new, old['manifest'])
+        pairs[old['manifest']['package_id']] = old, new
+    return dict(prepared, pairs=pairs, reference_path=path)
+
+
+def migrate(root, previous_python, *, market, releases=None, previous_source=None):
+    if sys.platform != 'linux':
+        if previous_source is not None:
+            raise ValueError('explicit source runtime preparation requires Linux')
+        return _migrate_full(root, previous_python, market=market, releases=releases)
+    return admit(root, prepare(root, previous_python, market=market, releases=releases,
+                              previous_source=previous_source), market=market)
+
+
+def register_runtime_reference(root, python, *, source_root, expected_runtime_sha256, market):
+    """Record an operator-selected historical deployment after checking its source identity.
+
+    This recovers retention provenance, not interpreter compatibility evidence;
+    the selected interpreter/source pair must come from deployment records.
+    """
+    root, _, _ = _market(root, market)
+    script = ('import json,sys; from pathlib import Path; sys.path.insert(0, '
+        + repr(str(source_root)) + '); '
+        'from factorlab.strategies.loader import SOURCE_ROOT,runtime_identity; '
+        'print(json.dumps(dict(runtime_sha256=runtime_identity(),source_root=str(SOURCE_ROOT),'
+        'python=str(Path(sys.executable).absolute()),executable=str(Path(sys.executable).resolve()))))')
+    with runtime_reference_lock(root):
+        reference = json.loads(subprocess.check_output(
+            [str(python), '-I', '-B', '-c', script], text=True, timeout=60))
+        if reference['runtime_sha256'] != expected_runtime_sha256:
+            raise ValueError('historical deployment source identity differs from registered runtime')
+        folder = root / 'runtime-admissions'
+        folder.mkdir(exist_ok=True, mode=0o700)
+        path = folder / ('reference-' + content_identity(reference) + '.json')
+        payload = dict(status='reference', paths=[value for key, value in reference.items()
+            if key != 'runtime_sha256'], references=[reference])
+        temp = path.with_suffix('.next')
+        temp.write_text(json.dumps(payload))
+        os.replace(temp, path)
+    return reference
+
+
+def runtime_references(root, *, market):
+    """Return pinned artifacts and historical runtime identities without path evidence."""
+    root, database, _ = _market(root, market)
+    paths, known, required = set(), set(), set()
+    for path in sorted((root / 'runtime-admissions').glob('*.json')):
+        payload = json.loads(path.read_text())
+        paths.update(payload['paths'])
+        known.update(ref['runtime_sha256'] for ref in payload['references'])
+    if database.is_file():
+        with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True)) as db:
+            for binding, in db.execute('SELECT binding FROM instance_runtime_bindings'):
+                required.add(decode(json.loads(binding))['runtime_sha256'])
+            for current, previous in db.execute(
+                    'SELECT runtime_sha256,previous_runtime_sha256 FROM instance_runtime_admissions'):
+                required.update((current, previous))
+    return dict(paths=sorted(paths), unresolved_runtime_sha256=sorted(required - known))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--state-root', required=True, type=Path)
-    parser.add_argument('--previous-python', required=True, type=Path)
+    parser.add_argument('--previous-python', type=Path)
+    parser.add_argument('--previous-source', type=Path)
     parser.add_argument('--market', required=True, choices=('alpaca', 'binance'))
     parser.add_argument('--releases', type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--prepare', action='store_true')
+    mode.add_argument('--admit-prepared', type=Path)
+    mode.add_argument('--abandon-prepared', type=Path)
     args = parser.parse_args()
-    print(json.dumps(migrate(args.state_root, args.previous_python,
-        market=args.market, releases=args.releases), sort_keys=True))
+    if args.abandon_prepared is not None:
+        result = abandon_preparation(args.state_root, args.abandon_prepared, market=args.market)
+    elif args.admit_prepared is not None:
+        result = admit(args.state_root, read_preparation(args.state_root, args.admit_prepared,
+            market=args.market), market=args.market)
+    else:
+        if args.previous_python is None:
+            parser.error('--previous-python is required for preparation')
+        if args.prepare:
+            prepared = prepare(args.state_root, args.previous_python, market=args.market,
+                               releases=args.releases, previous_source=args.previous_source)
+            result = dict(preparation=str(prepared['reference_path']) if prepared is not None else None)
+        else:
+            result = migrate(args.state_root, args.previous_python, market=args.market,
+                             releases=args.releases, previous_source=args.previous_source)
+    print(json.dumps(result, sort_keys=True))
 
 
 if __name__ == '__main__':

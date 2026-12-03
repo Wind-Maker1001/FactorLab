@@ -23,7 +23,7 @@ import subprocess
 def policy_probe(python, package, *, demo_validation, source_root):
     script = ('import sys\nsys.path.insert(0, ' + repr(str(source_root)) + ')\n'
               + _PROBE + '\nprint(json.dumps(sorted(visited)))\n')
-    output = subprocess.check_output([str(python), '-I', '-c', script, str(package),
+    output = subprocess.check_output([str(python), '-I', '-B', '-c', script, str(package),
         json.dumps(_AUDITED), 'demo' if demo_validation else 'default'], text=True, timeout=300)
     result, closure = output.splitlines()
     return decode(json.loads(result)), set(json.loads(closure))

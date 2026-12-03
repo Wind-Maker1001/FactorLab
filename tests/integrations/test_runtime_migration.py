@@ -373,7 +373,7 @@ def test_demo_installer_migration_failure_restores_original_active_state(active)
         if args[0] == 'runuser':
             raise ValueError('incompatible')
     namespace = dict(command=command, UNIT='execute.service', python='new',
-        STATE=Path('/state'), old_venv=Path('/old'))
+        STATE=Path('/state'), old_venv=Path('/old'), preparation='/state/runtime-admissions/prepared.json')
     with pytest.raises(ValueError, match='incompatible'):
         exec(compile(code, '<installer>', 'exec'), namespace)
     assert (('systemctl', 'start', 'execute.service') in calls) is active
@@ -381,7 +381,8 @@ def test_demo_installer_migration_failure_restores_original_active_state(active)
 
 @pytest.mark.parametrize('active', [False, True])
 @pytest.mark.parametrize('migration', ['default', 'p11-review-fixes'])
-def test_alpaca_installer_migration_failure_restores_original_active_state(tmp_path, active, migration):
+@pytest.mark.parametrize('failure', ['prepare', 'admit'])
+def test_alpaca_installer_migration_failure_restores_original_active_state(tmp_path, active, migration, failure):
     import shutil
     import subprocess
     from factorlab.strategies.loader import SOURCE_ROOT
@@ -394,15 +395,22 @@ def test_alpaca_installer_migration_failure_restores_original_active_state(tmp_p
     import sys
     fragment = fragment.replace('"$base/current/venv/bin/python"', shlex.quote(sys.executable))
     script = ('set -eu\nsystemctl() { '
-        'if [ "$1" = show ]; then printf "%s\\n" "FACTORLAB_ALPACA_STATE_ROOT=/state/r01-return"; return; fi; '
+        'if [ "$1" = show ]; then printf "%s\\n" '
+        + shlex.quote('FACTORLAB_ALPACA_STATE_ROOT=/state/r01-return PYTHONPATH=' + SOURCE_ROOT.as_posix())
+        + '; return; fi; '
         'printf "%s\\n" "$*"; '
         'if [ "$1" = is-active ]; then return ' + ('0' if active else '3') + '; fi; }\n'
-        'runuser() { printf "%s\\n" "$*"; return 1; }\nrelease=/new\nbase=/old\nmigration=' + migration + '\nwas_active=false' + fragment)
+        'runuser() { printf "%s\\n" "$*" >&2; '
+        + ('case "$*" in *--prepare*) printf \'%s\\n\' \'{"preparation":"/state/proof.json"}\'; return 0;; esac; '
+           if failure == 'admit' else '')
+        + 'return 1; }\nrelease=/new\nbase=/old\nmigration=' + migration + '\nwas_active=false' + fragment)
     result = subprocess.run([shell, '-c', script], text=True, capture_output=True)
     assert result.returncode == 1
-    assert ('start factorlab-alpaca-paper.service' in result.stdout) is active
-    assert '--state-root /state/r01-return' in result.stdout
-    assert ('--review-fixes' in result.stdout) is (migration == 'p11-review-fixes')
+    stopped = migration == 'p11-review-fixes' or failure == 'admit'
+    assert ('start factorlab-alpaca-paper.service' in result.stdout) is (active and stopped)
+    assert ('stop factorlab-alpaca-paper.service' in result.stdout) is stopped
+    assert '--state-root /state/r01-return' in result.stderr
+    assert ('--review-fixes' in result.stderr) is (migration == 'p11-review-fixes')
 
 
 def test_compute_closure_can_be_proved_for_installed_framework():
@@ -822,6 +830,8 @@ def test_probe_rejects_dynamic_code_loading_before_admission():
         visited=set(), sources={}, modules={}, framework=set())
     exec(compile(ast.Module(body=[visit], type_ignores=[]), '<probe traversal>', 'exec'), namespace)
     with tempfile.TemporaryDirectory() as directory:
+        namespace.update(package=Path(directory), entry_file='strategy.py', entry_parent='',
+                         package_mode=False, synthetic='factorlab_selected_strategy')
         path = Path(directory) / 'strategy.py'
         path.write_text("__import__('factorlab.integrations.alpaca.cloud_runtime')")
         with pytest.raises(ValueError, match='dynamic code'):
