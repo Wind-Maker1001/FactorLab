@@ -73,4 +73,6 @@ python -I tools/research/study_open_interest.py --market /path/to/binance-hourly
 
 ## 交付引用
 
-实现提交与独立 Draft PR 地址在发布后补入。
+实现提交：[be4e5080](https://github.com/Wind-Maker1001/FactorLab/commit/be4e5080)；来源/研究证据提交：[b3ef8379](https://github.com/Wind-Maker1001/FactorLab/commit/b3ef8379)。
+
+独立 Draft PR：[#348](https://github.com/Wind-Maker1001/FactorLab/pull/348)，分支 `feat/p19-05-derivatives-data`，未合并。
