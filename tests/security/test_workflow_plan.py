@@ -137,7 +137,8 @@ def test_full_targets_are_explanatory_not_an_extra_targeted_job():
 
 @pytest.mark.parametrize('base_has_feature,head_has_feature', [(False, False), (False, True), (True, False), (True, True)])
 @pytest.mark.parametrize('feature', ['tests/integrations/test_demo_signed_mailbox.py',
-                                   'tests/integrations/test_runtime_references.py'])
+                                   'tests/integrations/test_runtime_references.py',
+                                   'tests/integrations/test_runtime_preparation.py'])
 def test_integrated_full_selector_routes_platform_obligation_to_real_targeted_runner(base_has_feature, head_has_feature,
                                                                                    feature):
     from tools.ci.platform_contract import POSIX_NODES, platform_scope
