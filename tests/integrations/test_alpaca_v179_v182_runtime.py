@@ -62,11 +62,18 @@ BENCHMARK_PARQUET = ROOT / 'fixtures' / 'target' / 'benchmark.parquet'
 
 
 @pytest.fixture(scope='module')
-def frozen_market_slice():
-    """Load last 320 sessions from the real frozen target fixture (covers 252+ sessions before 2026-10-05)."""
+def frozen_market_history():
     mkt = ROOT / 'fixtures' / 'target'
-    bars = {s: pd.read_parquet(mkt / f'{s}.parquet').iloc[-320:] for s in ASSETS}
-    bench = pd.read_parquet(BENCHMARK_PARQUET).iloc[-320:]
+    bars = {symbol: pd.read_parquet(mkt / f'{symbol}.parquet') for symbol in ASSETS}
+    return bars, pd.read_parquet(BENCHMARK_PARQUET)
+
+
+@pytest.fixture(scope='module')
+def frozen_market_slice(frozen_market_history):
+    """Use the last 320 sessions, including 252+ sessions before 2026-10-05."""
+    history, benchmark = frozen_market_history
+    bars = {symbol: frame.iloc[-320:].copy() for symbol, frame in history.items()}
+    bench = benchmark.iloc[-320:].copy()
     artifact = json.loads(ARTIFACT_PATH.read_text(encoding='utf-8'))
     return bars, bench, artifact
 
@@ -892,7 +899,7 @@ def test_benchmark_advancing_clock_http_delay_explicit_received_at_pit_and_isola
 
 
 def test_position_preserving_monthly_model_refresh_rollback_recovery_and_guards(
-    tmp_path, frozen_market_slice, monkeypatch
+    tmp_path, frozen_market_slice, frozen_market_history, monkeypatch
 ):
     """P1 regression: real Alpaca offline HTTP integration for artifact-only monthly model
     refresh while holding multiple securities, preserving holdings/cash/checkpoint/decisions,
@@ -901,9 +908,9 @@ def test_position_preserving_monthly_model_refresh_rollback_recovery_and_guards(
     """
     bars, _, _ = frozen_market_slice
     # Load full frozen target market to train exact causal truncated artifacts for Sep & Oct 2026.
-    full_mkt = ROOT / 'fixtures' / 'target'
-    full_close = pd.DataFrame({s: pd.read_parquet(full_mkt / f'{s}.parquet')['close'] for s in ASSETS})
-    full_bench = pd.read_parquet(BENCHMARK_PARQUET)['close']
+    history, benchmark = frozen_market_history
+    full_close = pd.DataFrame({symbol: frame['close'] for symbol, frame in history.items()})
+    full_bench = benchmark['close']
 
     # Sep artifact trained strictly through 2026-09-25 (covers 2026-09, no 2026-10).
     art_sep = train_monthly_ridge_artifact(full_close.loc[:'2026-09-25'], full_bench.loc[:'2026-09-25'])

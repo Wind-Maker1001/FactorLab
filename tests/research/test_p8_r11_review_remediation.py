@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+import gzip
 import json
 import os
 from pathlib import Path
@@ -51,7 +52,17 @@ from factorlab.trading.storage import PaperStore
 
 D = Decimal
 REPO_ROOT = Path(__file__).resolve().parents[2]
-EVIDENCE_ROOT = Path(os.environ["FACTORLAB_P8_R11_EVIDENCE"]) if "FACTORLAB_P8_R11_EVIDENCE" in os.environ else REPO_ROOT / "tests" / "fixtures" / "p8_r11"
+RESTORED_EVIDENCE = os.environ.get("FACTORLAB_P8_R11_EVIDENCE")
+EVIDENCE_ROOT = (
+    Path(RESTORED_EVIDENCE) if RESTORED_EVIDENCE is not None
+    else REPO_ROOT / "tests" / "fixtures" / "p8_r11"
+)
+
+
+def _read_published_json(name):
+    if RESTORED_EVIDENCE is not None:
+        return json.loads((EVIDENCE_ROOT / name).read_text(encoding="utf-8"))
+    return json.loads(gzip.decompress((EVIDENCE_ROOT / f"{name}.gz").read_bytes()))
 
 
 def _make_bars(closes: list[float], volumes: list[float] | None = None, start: str = "2026-11-01T00:00:00+00:00") -> list[dict[str, Any]]:
@@ -105,22 +116,26 @@ def test_p2_1_mc_paired_comparison_all_regimes_and_serialization(tmp_path: Path)
         dds = [m["max_drawdown"] for m in series]
         return summarize_paths(losses, dds, threshold=0.05, confidences=(0.95,), resamples=199, bootstrap_seed=1100)
 
+    cand_rel_512 = _rel(cand_512)
+    cand_rel_1024 = _rel(cand_1024)
+    base_rel_512 = _rel(base_512)
+
     # 1. 512 vs 512 -> COMPUTED
-    c_512 = compute_paired_mc_comparison(cand_512, base_512, cand_rel=_rel(cand_512), seed=1100)
+    c_512 = compute_paired_mc_comparison(cand_512, base_512, cand_rel=cand_rel_512, seed=1100)
     assert c_512["comparison_status"] == "COMPUTED"
     assert c_512["comparison_unavailable_reason"] is None
     assert c_512["matched_n_paths"] == 512
     assert c_512["delta_return_pp"] == pytest.approx(0.2, abs=1e-4)
 
     # 2. 1024 vs 1024 -> COMPUTED
-    c_1024 = compute_paired_mc_comparison(cand_1024, base_1024, cand_rel=_rel(cand_1024), seed=1100)
+    c_1024 = compute_paired_mc_comparison(cand_1024, base_1024, cand_rel=cand_rel_1024, seed=1100)
     assert c_1024["comparison_status"] == "COMPUTED"
     assert c_1024["matched_n_paths"] == 1024
     assert c_1024["delta_return_pp"] == pytest.approx(0.2, abs=1e-4)
 
     # 3. 1024 vs 512 (insufficient paired baseline) -> explicit null / COMPARISON_UNAVAILABLE
     c_insuf = compute_paired_mc_comparison(
-        cand_1024, None, cand_rel=_rel(cand_1024), seed=1100, baseline_available_n=512
+        cand_1024, None, cand_rel=cand_rel_1024, seed=1100, baseline_available_n=512
     )
     assert c_insuf["comparison_status"] == "COMPARISON_UNAVAILABLE"
     assert c_insuf["comparison_unavailable_reason"] == "PAIRED_BASELINE_INSUFFICIENT"
@@ -131,31 +146,31 @@ def test_p2_1_mc_paired_comparison_all_regimes_and_serialization(tmp_path: Path)
     assert c_insuf["delta_cvar95_pp"] is None
 
     # Also test direct length mismatch passed as list
-    c_len = compute_paired_mc_comparison(cand_1024, base_512, cand_rel=_rel(cand_1024), seed=1100)
+    c_len = compute_paired_mc_comparison(cand_1024, base_512, cand_rel=cand_rel_1024, seed=1100)
     assert c_len["comparison_status"] == "COMPARISON_UNAVAILABLE"
     assert c_len["comparison_unavailable_reason"] == "PAIRED_BASELINE_INSUFFICIENT"
     assert c_len["delta_return_pp"] is None
 
     # 4. Same length but different path identity -> PATH_IDENTITY_MISMATCH
-    c_mis = compute_paired_mc_comparison(cand_512, mismatch_512, cand_rel=_rel(cand_512), seed=1100)
+    c_mis = compute_paired_mc_comparison(cand_512, mismatch_512, cand_rel=cand_rel_512, seed=1100)
     assert c_mis["comparison_status"] == "COMPARISON_UNAVAILABLE"
     assert c_mis["comparison_unavailable_reason"] == "PATH_IDENTITY_MISMATCH"
     assert c_mis["delta_return_pp"] is None
 
     # 5. Legitimate self-comparison -> real numeric 0.0 with SELF_BASELINE status
-    c_self = compute_paired_mc_comparison(cand_512, None, cand_rel=_rel(cand_512), seed=1100, is_self=True)
+    c_self = compute_paired_mc_comparison(cand_512, None, cand_rel=cand_rel_512, seed=1100, is_self=True)
     assert c_self["comparison_status"] == "SELF_BASELINE"
     assert c_self["delta_return_pp"] == 0.0
     assert c_self["delta_cvar95_pp"] == 0.0
 
     # 6. No baseline executed -> NO_BASELINE_EXECUTED
-    c_none = compute_paired_mc_comparison(cand_512, None, cand_rel=_rel(cand_512), seed=1100)
+    c_none = compute_paired_mc_comparison(cand_512, None, cand_rel=cand_rel_512, seed=1100)
     assert c_none["comparison_status"] == "COMPARISON_UNAVAILABLE"
     assert c_none["comparison_unavailable_reason"] == "NO_BASELINE_EXECUTED"
     assert c_none["delta_return_pp"] is None
 
     # 7. Computed exact zero differs cleanly from missing null
-    c_zero = compute_paired_mc_comparison(base_512, base_512, cand_rel=_rel(base_512), seed=1100)
+    c_zero = compute_paired_mc_comparison(base_512, base_512, cand_rel=base_rel_512, seed=1100)
     assert c_zero["comparison_status"] == "COMPUTED"
     assert c_zero["delta_return_pp"] == 0.0
 
@@ -175,10 +190,8 @@ def test_p2_1_mc_paired_comparison_all_regimes_and_serialization(tmp_path: Path)
 
 
 def test_p2_1_published_artifacts_have_zero_pseudo_zeros_and_handoff_parity():
-    out_dir = EVIDENCE_ROOT
-
-    summary = json.loads((out_dir / "summary.json").read_text(encoding="utf-8"))
-    handoff = json.loads((out_dir / "s02_handoff.json").read_text(encoding="utf-8"))
+    summary = _read_published_json("summary.json")
+    handoff = _read_published_json("s02_handoff.json")
     assert summary["s02_handoff"] == handoff
 
     exp_rows = summary["monte_carlo"]["expanded_key_scenarios"]
@@ -193,7 +206,7 @@ def test_p2_1_published_artifacts_have_zero_pseudo_zeros_and_handoff_parity():
         assert r["delta_return_vs_L0_pp"] is None
         assert r["delta_cvar95_vs_L0_pp"] is None
 
-    df = pd.read_csv(out_dir / "mc_expanded_key_scenarios.csv")
+    df = pd.read_csv(EVIDENCE_ROOT / "mc_expanded_key_scenarios.csv")
     sub = df[(df["n_paths"] == 1024) & (df["lifecycle_id"] != "L0")]
     assert len(sub) == 8
     assert sub["delta_return_vs_L0_pp"].isna().all()

@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from factorlab.prediction.logic import LogicContext, Predicate
 from factorlab.prediction.logic.real_study import fed_count_study
 from factorlab.prediction.logic.expressions import Observation
@@ -9,8 +11,12 @@ from factorlab.prediction.logic.expressions import Observation
 FIXTURE = Path(__file__).parent/'fixtures/pm02-real-candidates.json'
 
 
-def test_real_candidates_have_original_rules_not_synthetic_padding():
-    bundle = json.loads(FIXTURE.read_text(encoding='utf-8'))
+@pytest.fixture(scope='module')
+def bundle():
+    return json.loads(FIXTURE.read_text(encoding='utf-8'))
+
+
+def test_real_candidates_have_original_rules_not_synthetic_padding(bundle):
     candidates = bundle['candidates']
     assert len(candidates) >= 100
     identities = [tuple(sorted(tuple(k) for k in c['contract_keys'])) for c in candidates]
@@ -28,8 +34,8 @@ def test_real_candidates_have_original_rules_not_synthetic_padding():
         assert len({samples[tuple(k)]['contract']['closes_at'] for k in candidate['contract_keys']}) == 2
 
 
-def test_real_fed_partition_is_conditional_not_financial_admission():
-    study = fed_count_study(json.loads(FIXTURE.read_text(encoding='utf-8')))
+def test_real_fed_partition_is_conditional_not_financial_admission(bundle):
+    study = fed_count_study(bundle)
     assert all(p['status'] == 'PROVED' for p in study['proofs'])
     assert all(p['semantic_status'] == 'UNCONFIRMED' for p in study['proofs'])
     assert study['matrix']['complete'] is False
