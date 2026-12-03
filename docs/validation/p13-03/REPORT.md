@@ -23,8 +23,8 @@
 | 退出链 | 配置与输入 | 原始证据/环境定位 |
 |---|---|---|
 | V69 migration | `tests/fixtures/v69_original`、oracle source manifest | `docs/migration/v69-f02`；工具修改提交 `ec4144b2f0fe7b261e089066e26c6bced87adcb3`；同输入 oracle 不等于完整市场历史回放 |
-| V179/V182 migration | `tests/fixtures/v179_v182_original`、replay config、示例 ridge artifacts；完整归档为外部输入 | `docs/validation/p10-03`；工具修改提交 `935fac50cb7ae299f8c8412b876e8c42fdeb1e83` |
-| R10 review | `configs/research/p8_r10_strategy_{a_fixed,b_funding_sensitive,c_vol_adaptive}.json`、R04B snapshot/cache | `docs/validation/p8-r10/review_recompute.json`；原比较基线 `a5cd71d3589272ca3ede272d3159ae8b0bbef633` |
+| V179/V182 migration | `tests/fixtures/v179_v182_original`、replay config、示例 ridge artifacts；完整归档为外部输入 | [P10-03 归档](../history/README.md#research-outputs)，原路径 `docs/validation/p10-03`；工具修改提交 `935fac50cb7ae299f8c8412b876e8c42fdeb1e83` |
+| R10 review | `configs/research/p8_r10_strategy_{a_fixed,b_funding_sensitive,c_vol_adaptive}.json`、R04B snapshot/cache | [P8-R10 归档](../history/README.md#research-outputs)，原路径 `docs/validation/p8-r10/review_recompute.json`；原比较基线 `a5cd71d3589272ca3ede272d3159ae8b0bbef633` |
 | R11 review | `configs/research/p8_r11_unified_lifecycle_study.json`、R04B snapshot/cache | `docs/validation/p8-r11`；工具修改提交 `822a0d2d0388da103e89801d78cbfe98728b000f` |
 | MC F01/F02 planning/report | `configs/mc05_f01_grid_tail.json`、`configs/mc05_f02_grid_tail.json`、R04B snapshot、run definition/groups/paths | `docs/validation/mc-05-f01`、`mc-05-f02`；原 run definition 的 Python/依赖/命令；预冻结规划账户不计入正式样本 |
 

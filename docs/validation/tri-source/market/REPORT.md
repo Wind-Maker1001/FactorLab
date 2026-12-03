@@ -1,5 +1,7 @@
 # 三源行情与交易状态交叉审计
 
+> 本目录保留后续数据审计消费的主行情清单和摘要。公开覆盖表可从[三源审计归档](../../history/README.md#tri-source-evidence)按原路径恢复。
+
 **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
 
 基线：`2ce3e5ee6e704819a2c155ca833b30e5bb7c296c`。PR #79 启动时 OPEN、未合并；仅只读参考其 P8-03 报告，没有运行依赖。审计不改变 DataHub 输入、行情、回测、风险控制或金融准入。

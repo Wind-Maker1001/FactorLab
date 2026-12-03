@@ -42,19 +42,8 @@ Ridge、LightGBM、XGBoost，输出 Fast/Execution 回测、统计、图表、�
 
 ## 文档与证据
 
-* [统一离线研究配置、实验检查与本地重放](docs/RESEARCH_WORKFLOW.md)：自定义日线策略和多证券独立账户研究。
-* [真实数据资格与经验结论](docs/research/empirical-data-qualification.md)：区分数据覆盖、工程验收和正式金融准入。
-* [网格资金费与执行实证](docs/research/grid-funding-execution-evidence.md)、[Monte Carlo 金融证据](docs/research/monte-carlo-financial-evidence.md)：保留失败路径、统计限制和冻结配置定位；不是收益承诺。
-* [独立双均线策略、目标仓位执行与合成回测](docs/strategies/DUAL_MA.md)、
-  [中国石油2018年真实数据阻塞报告](docs/strategies/DUAL_MA_2018_DATA_STATUS.md)。
-  无需训练模型；真实收益仍受原有准入及公司行为账本限制。
-* [配对交易、协整检验与双腿软件模拟](docs/strategies/PAIRS_TRADING.md)：训练/验证/测试隔离与合成反例复现。
-* [安装、Windows/Linux、四模型教程、数据 Schema、自定义因子与结果解释](docs/user/GUIDE.md)
-* [贡献指南](CONTRIBUTING.md) 与 [安全与准入边界](SECURITY.md)
-* [数据治理](docs/data/DATA_GOVERNANCE.md) 与 [数据资产](docs/data/DATA_ASSET_INVENTORY.md)：当前数据使用边界与来源职责。
-* [验证分层](docs/ci/VALIDATION_LAYERS.md)：软件回归、冻结收据验证和金融实证的区别。
-* 发布包内的 [Release Notes](RELEASE_NOTES.md) 说明软件范围、验证结果与限制。
-* [历史原稿、载荷索引与恢复](docs/validation/history/README.md)：历史迁移计划、阶段验收与完整研究输出按来源提交定位，不作为当前规范。
+[文档入口](docs/README.md) 汇集使用指南、架构、研究方法、策略、部署与恢复。
+[历史证据索引](docs/validation/history/README.md) 提供来源提交、原始载荷及恢复命令。
 
 当前实现与接口以源码及对应领域文档为准；用户操作从指南开始，研究配置从研究工作流开始。
 新增全轨迹、逐笔成交、大型中间表和调试日志写入已忽略的 `results/<study>/`，不复制整套运行目录到文档树。
@@ -73,4 +62,3 @@ Ridge、LightGBM、XGBoost，输出 Fast/Execution 回测、统计、图表、�
 Copyright (c) 2022 UFund-Me；研究代码的贡献与迁移来源见 [NOTICE](NOTICE)。
 上游原文档存在 GPLv3/CC BY-NC-SA 声明差异，这些原文档未进入本候选的 wheel/sdist；
 本候选的具体代码与许可证复核未发现该差异导致的软件许可冲突。外部依赖保留各自许可证。
-本次仅生成本地候选与审计资料，未创建远端 Release 或上传 PyPI

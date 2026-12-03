@@ -35,7 +35,7 @@ PR [#79](https://github.com/Wind-Maker1001/FactorLab/pull/79)检查为OPEN、mer
 
 ## 调整因子：有差异，尚无可互换合同
 
-[调整合同表](adjustment-contracts.csv)分别记录原价、再投资可比价、单事件和累计因子。CSMAR Adjprcwd的现金再投资可比语义不等于执行价格，也不自动等于BigQuant的price_gap链。BigQuant日行情adjust_factor与事件因子表同名字段不能直接互换；CNRDS区分原价、复权及前复权日收盘价，产品引用CRSP仍不足以给出绝对后复权算法。
+[调整合同表](../../history/README.md#p13-04)分别记录原价、再投资可比价、单事件和累计因子。CSMAR Adjprcwd的现金再投资可比语义不等于执行价格，也不自动等于BigQuant的price_gap链。BigQuant日行情adjust_factor与事件因子表同名字段不能直接互换；CNRDS区分原价、复权及前复权日收盘价，产品引用CRSP仍不足以给出绝对后复权算法。
 
 既有四组BigQuant−CSMAR向前因子差依次为−0.0002573471502591、−0.000092310087173、+0.0000997466307278、−0.000133642857143；向后因子也全部不同。此处SEMANTIC_CONFLICT表示不能作为相同定义的替代输入，**不是已经认证某源数值错误**。P3-D03的现金分位舍入候选只是待核对解释，不在本轮拟合或认证。
 
@@ -56,7 +56,7 @@ PR [#79](https://github.com/Wind-Maker1001/FactorLab/pull/79)检查为OPEN、mer
 
 ## 财务和行业：期间、披露与更正不是同一列
 
-[财务语义表](financial-semantics.csv)给出26条字段级/版本级审计记录。其中：
+[财务语义表](../../history/README.md#p13-04)给出26条字段级/版本级审计记录。其中：
 
 - CNRDS FRDT.Date是会计截止日期，ActlDt是实际披露日期，预约及预约变更不是报表内容修订。财务数据变动说明的本期/上期差是同比经营变动，不是同一会计期原值和更正值。CNFS说明书明确2007年前数据曾按新准则调整，更不能用会计期认定历史原始可得。
 - CSMAR普通财务区分合并/母公司、差错更正标记及更正公告日期，多次日期列表没有逐次值的对应关系。银行表还含期初日期，不能全部当期末流量；八类大财务表catalog没有逐值profile及供应商vintage证据。
@@ -74,7 +74,7 @@ PR [#79](https://github.com/Wind-Maker1001/FactorLab/pull/79)检查为OPEN、mer
 |回测执行|不能凭当前回填调整链、成员或最新财务执行历史信号；全年完整总收益仍受事件全集、修订、税务及结算证据阻塞|
 |正式金融准入|仍阻断；未修改任何认证结果或正式门禁|
 
-[时间证据](pit-evidence.csv)与[最小补证](minimum-evidence.csv)逐项区分“事件未观察”“语义冲突”“历史版本未知”“证据不足”。MATCHED_TERMS仅认证该行声明的条款或术语比较，不认证覆盖、PIT、HFQ、来源独立性或执行资格。未知历史可得时间不由2026获取时间、导出、文件mtime或哈希代填。
+[时间证据](../../history/README.md#p13-04)与[最小补证](../../history/README.md#p13-04)逐项区分“事件未观察”“语义冲突”“历史版本未知”“证据不足”。MATCHED_TERMS仅认证该行声明的条款或术语比较，不认证覆盖、PIT、HFQ、来源独立性或执行资格。未知历史可得时间不由2026获取时间、导出、文件mtime或哈希代填。
 
 优先补证按实际用途收敛：
 
@@ -87,7 +87,7 @@ TODO：上述缺口闭合后，生成新的候选证据交既有门禁判断；�
 
 ## 机器产物与复现
 
-[summary.json](summary.json)包含task_id、baseline_sha、sources、scope、metrics、findings、gaps、artifacts、status、provenance；其中原件物理读取数、新增匹配数与继承因子证据分开。实际流式读取四本CNRDS共74,969物理数据行；五张审计矩阵共70条记录：条款/术语匹配15、事件未观察7、证据不足15、语义冲突12、历史版本未知19、不适用2。它们是不同审计问题，不是70个独立经济事件，匹配条数也不是合格证券日数。四本CNRDS工作簿实际读取的成员、列和目标行数都保留；其载荷没有既有可继承哈希，不伪造供应商版本。BigQuant SHA为既有分片收据声明，本轮不重算大型ZIP；2018公告历史SHA及取得时间继承P3-D03。
+[summary.json](../../history/README.md#tri-source-evidence)包含task_id、baseline_sha、sources、scope、metrics、findings、gaps、artifacts、status、provenance；其中原件物理读取数、新增匹配数与继承因子证据分开。实际流式读取四本CNRDS共74,969物理数据行；五张审计矩阵共70条记录：条款/术语匹配15、事件未观察7、证据不足15、语义冲突12、历史版本未知19、不适用2。它们是不同审计问题，不是70个独立经济事件，匹配条数也不是合格证券日数。四本CNRDS工作簿实际读取的成员、列和目标行数都保留；其载荷没有既有可继承哈希，不伪造供应商版本。BigQuant SHA为既有分片收据声明，本轮不重算大型ZIP；2018公告历史SHA及取得时间继承P3-D03。
 
 身份、PIT和财务三份CSV为本次人工定向证据审计，工具读取它们并校验统一状态；工具重新生成公司行为、调整合同、最小补证和summary，目标文件必须不存在，不覆盖旧产物。重跑应把三份审计CSV复制到新的输出目录，再执行：
 

@@ -608,4 +608,4 @@ R04B data version：`352d960fad24e50f1423ff173d838a994a29603d2629652f46c7edc76e5
 | [NVDAUSDT-1d-2026-06-04.zip](https://data.binance.vision/data/futures/um/daily/klines/NVDAUSDT/1d/NVDAUSDT-1d-2026-06-04.zip) | 5276d85ebd7829c04ced1e920352051112b3ecbfc9e0ce09c5efc284579eeddd | 352 | 2026-11-19T10:47:28.570077+00:00 |
 | [NVDAUSDT-1d-2026-06-04.zip.CHECKSUM](https://data.binance.vision/data/futures/um/daily/klines/NVDAUSDT/1d/NVDAUSDT-1d-2026-06-04.zip.CHECKSUM) | 3b2a9fa65d9ada68f68a39305db7918e70eb50c51c9849883ac1bbe55bc40076 | 93 | 2026-11-19T10:47:28.816045+00:00 |
 
-分钟数据按原生 UTC 顺序校验完整、闭合、无重复和缺桶；不补值。价格 OHLC 与 base volume 精确比较，quote volume、交易笔数及主动买入字段按归档语义记录差异。原始压缩行情直接读取，保留在仓库外；[AUDIT.json](AUDIT.json) 保存各对象 URL、摘要、取得时点、长度、服务器时间与数据版本。原 F04C 窗口和证据保持冻结。
+分钟数据按原生 UTC 顺序校验完整、闭合、无重复和缺桶；不补值。价格 OHLC 与 base volume 精确比较，quote volume、交易笔数及主动买入字段按归档语义记录差异。原始压缩行情直接读取，保留在仓库外；[AUDIT.json](../history/README.md#research-outputs) 保存各对象 URL、摘要、取得时点、长度、服务器时间与数据版本。原 F04C 窗口和证据保持冻结。

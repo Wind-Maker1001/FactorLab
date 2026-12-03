@@ -1,6 +1,49 @@
 # Historical validation evidence
 
-当前研究结论见 [research](../../research/empirical-data-qualification.md) 及其主题入口；历史报告不是当前工程规范。原始正文和载荷保存在本地归档，未建立独立远端备份。
+现行文档见 [主题入口](../../README.md)。本页按来源提交定位历史原稿和证据。包内保留原仓库相对路径，原始 Git 对象也可从下列基线取得。
+
+<a id="docs-history-20261204"></a>
+
+## 2026-12-04 文档与历史证据
+
+- 来源提交为 `0e10f13a98041b7838d89bd208f95cd20cf72fca`。它定位迁出前的文件，实验执行提交以原报告和收据为准。
+- 包位于 `T:/FactorLab-archives/docs-history-20261204-0e10f13a/history.zip`。[逐文件索引](DOCS-HISTORY-20261204-INDEX.csv) 也存于同一目录的 `INDEX.csv`，记录原路径、Git 原始字节数和 SHA-256。
+- ZIP 包含 156 个成员，共 19,450,581 个原始字节，压缩后 2,338,725 字节。其中 136 个文件从主树迁出，另存 20 份整合前的正文。创建工具已对全部成员完成一次恢复及字节校验。
+
+<a id="retired-ci"></a>
+
+### 退役 CI
+
+在逐文件索引中按 `docs/validation/ci-01/` 至 `ci-06/`、`ci-perf-04/`、`ci-perf-05/`、`docs/validation/v2/` 和 `docs/ci/` 筛选。原失败矩阵、V1/V2 覆盖矩阵、性能采样和旧集成说明均可恢复。当前入口为 [本地验证分层](../../ci/VALIDATION_LAYERS.md)。
+
+<a id="migration-evidence"></a>
+
+### 独立软件迁移
+
+按 `docs/migration/` 筛选历史安装环境、打包清单、导入依赖审计和验证收据。工作树保留 `full-failure-review.json`（本地安全报告与历史重放）、`upstream-verifiers/verify_migration.py`（本地软件验收输入和 PIT 验证器）与 `EXTRACTION_FILE_MANIFEST.json`（分发扫描）。
+
+<a id="tri-source-evidence"></a>
+
+### 三源审计
+
+按 `docs/validation/tri-source/` 筛选已迁出的资产分片、Schema、覆盖与质量表，以及固定样本和语义审计输出。当前 DQ 工具仍读取资产 `inventory.csv`、`provenance.json`，主行情 `input-manifest.json`、`summary.json` 和 `semantics/corporate-actions.csv`。三源回归仍读资产 `summary.json`，DQ03 的身份来源记录仍可定位 `semantics/identity-membership.csv`。更早迁出的语义表从 [P13-04](#p13-04) 恢复。
+
+<a id="prediction-evidence"></a>
+
+### 预测市场
+
+按 `docs/research/prediction/pm-03/figures/` 查找图表和原数表，按 `docs/research/prediction/pm-04/evidence/` 查找费用敏感性和完整测量。PM-03 的协议、真实观测样本与摘要保留。PM-04 重放使用 `configs/research/pm04_history_anchor.json` 中冻结的 723 个真实指示成本观测。
+
+<a id="research-outputs"></a>
+
+### 研究与复现
+
+- P6-B01 的采集发现文件和测试输出按 `docs/validation/p6-b01/` 恢复。Binance 研究配置、真实重放、续采和 Windows 稀疏检出仍使用已发布快照的清单、数据表、原始响应及请求缓存。公共研究控制台使用 P6-R01 的原始报告、逐表数据、图及摘要，策略重放使用冻结样本。
+- P4-D02 的收据绑定整套原始响应与配套文档，回归逐文件读验。资金费研究仍使用 P7-R09 的四张真实输入表，P7-R13 的事件、采集摘要与规范化证据供观察重放和回归使用。
+- P4-04、P8-R09、P8-R10、P9-D02 preflight、P10-03 和 MC-05-F04C-02 的历史结果按各自原目录筛选。P4-04 和 MC-05-F04C-02 的运行入口仍使用原协议。P8-R11 重放和回归继续读取 P8-R10 的 `summary.json`。
+- MC-05-F02 和 MC-05-F03 的冻结运行载荷有下游研究消费者。DQ02B 的分片质量和 DQ03 的一月身份歧义数据仍作为当前数据审计输入。
+
+<a id="p13-04"></a>
 
 ## P13-04：完整原稿与证据
 
@@ -10,14 +53,7 @@
 - 原始工作树共 176,232,168 字节，ZIP 为 35,426,106 字节。归档工具创建时已完整恢复全部成员并校验字节摘要，结果 PASS。
 - 当前正文、真实回归夹具和完整历史重放用途不同。小夹具不代表重新完成金融实证；完整重放应恢复原始目录并使用相应冻结配置、原始数据和来源收据。
 
-```sh
-python tools/evidence/history_archive.py restore \
-  --bundle T:/FactorLab-archives/P13-04-20261130/history.zip \
-  --index docs/validation/history/P13-04-INDEX.csv \
-  --destination local-restored-history
-```
-
-可追加 `--path` 选择成员。恢复到新的空目录，不覆盖当前规范。归档不可访问时，可从上述来源提交使用 `git archive` 导出原路径。Git 历史未改写。
+按 [恢复步骤](#restore) 选择本包与索引。Git 历史保留原路径。
 
 研究综述中记录的历史工具名和命令是原实验的复现身份，不保证仍是当前执行入口。已退出的报告发布器及来源调查工具使用 `433cd82` 的完整源码快照与原始配置重放；当前实现继续使用现有研究 runner/batch 入口，不为旧报告恢复兼容包装。包中保存文档及公开证据，源码从 Git 来源提交取得；私有输入须另行提供原身份绑定的数据，不能用合成数据补足金融证据。
 
@@ -29,7 +65,7 @@ python tools/evidence/history_archive.py restore \
 - P11-03、P11-05 和 P10-D02 的完整报告、中间表及轨迹在本包保留；主题金融结论见研究入口。冻结研究配置仍在 `configs/research/`，原始私有数据及其收据要求不因公开输出归档而改变。
 - `dq-03/january-identity-ambiguity.csv` 是原 `p10-d01/duplicate-classification.csv` 的真实输入投影：84,514 行中全部 5,300 行 `IDENTITY_AMBIGUITY`，保留 `evidence_id`、`classification`、`candidate_count`。DQ03 只消费这些行列；79,214 行值冲突及完整原始分类仍在归档，不被投影解释为已解决。
 - DQ02B 保留 `partition-quality.csv` 与 `verification.json` 供当前 P10-G04 输入资格检查。其字段级统计是报告输出，不是报告生成器的输入；DQ01/DQ02 和其余 DQ02B 输出归档。DQC01 通过显式指定的历史 Git 提交读取冻结证据，不依赖当前工作树副本。
-- `tri-source/assets/` 保留完整公开目录，真实来源身份验证及私有路径检查覆盖整套公开成员；`p6-b01` 保留真实 Binance 快照及原始收据，供当前重放与跨平台校验。MC05 原始冻结文件集合、P4-D02 原始响应及 CI 权重生产清单仍按完整字节合同保留。
+- 本轮进一步拆分了三源审计及旧 CI 载荷。当前消费者与留存文件见 [2026-12-04 文档与历史证据](#docs-history-20261204)。
 
 ## P12-01：先前载荷归档
 
@@ -43,20 +79,22 @@ python tools/evidence/history_archive.py restore \
 
 ## Restore
 
-恢复到新的空目录，避免覆盖当前工作树中的有效文件：
+选择上文所列的 ZIP 和对应索引，在新的空目录恢复。以下命令使用 2026-12-04 归档：
 
 ```sh
 python tools/evidence/history_archive.py restore \
-  --bundle T:/FactorLab-archives/P12-01-20261130/history.zip \
-  --index docs/validation/history/INDEX.csv \
+  --bundle T:/FactorLab-archives/docs-history-20261204-0e10f13a/history.zip \
+  --index docs/validation/history/DOCS-HISTORY-20261204-INDEX.csv \
   --destination local-restored-history
 ```
 
-可追加一个或多个 `--path docs/validation/<study>/<file>` 只恢复所需成员；恢复后将历史工具的显式输入指向该目录。
-本地归档不可访问时，在独立空目录从基线导出，例如：
+追加一个或多个 `--path <原仓库相对路径>` 可仅恢复指定成员。完整实验应从原报告定位运行提交与环境，将工具的输入指向恢复目录，并提供原身份绑定的私有输入。
+
+本地包不可访问时可从 Git 来源提交导出。例如在新的空目录提取旧 CI 性能载荷：
 
 ```sh
-git archive 89f2f67756cf02f0f5ed36242ced820d4ff9eac3 docs/validation/mc-05-f06 | tar -x -C <empty-directory>
+git archive --format=tar --output=history-source.tar 0e10f13a98041b7838d89bd208f95cd20cf72fca docs/validation/ci-perf-05
+tar -xf history-source.tar -C local-restored-history
 ```
 
 ## New outputs
@@ -71,7 +109,7 @@ git archive 89f2f67756cf02f0f5ed36242ced820d4ff9eac3 docs/validation/mc-05-f06 |
 
 迁出集合含 15 组相同字节载荷，共 28 份重复副本、727,322 工作树字节；已一并移出主仓库，归档仍保留原路径。独立无归档删除：0 个文件、0 字节。
 
-对可执行源码、测试、CI、部署及配置中出现的研究目录采取整体保留；另保留 YAML、名称含 config/definition/manifest/protocol/preregistration/lock/input 的复现元数据及全部 Markdown。尚未达到 40 MiB 目标：DQ/多源数据审计的中间表仍由工具读取，MC 冻结证据和 CI 基线具有保留约束，P11 当前研究证据也保留。其余目录级保守保留项如需继续缩减，应先逐文件拆分历史数据读取与最小测试夹具，不在本次迁移中改变算法或测试含义。
+对可执行源码、测试、CI、部署及配置中出现的研究目录采取整体保留；另保留 YAML、名称含 config/definition/manifest/protocol/preregistration/lock/input 的复现元数据及全部 Markdown。P12-01 当时保留了 DQ、多源审计、MC 冻结证据和 CI 基线。[2026-12-04 归档](#docs-history-20261204) 记录这些文件的后续去向。
 
 ## alp-e01
 
