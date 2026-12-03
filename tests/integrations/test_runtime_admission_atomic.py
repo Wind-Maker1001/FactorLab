@@ -109,6 +109,61 @@ def test_empty_preparation_rechecks_newly_active_instances(tmp_path, monkeypatch
         migration.admit(tmp_path, prepared, market='alpaca')
 
 
+def test_exact_recovery_operator_rolls_back_entire_fleet_on_late_failure(tmp_path, monkeypatch):
+    from tools import migrate_p16_04_runtime as operator
+    database, prepared = prepared_batch(tmp_path, monkeypatch)
+    database = database.rename(tmp_path / 'strategy-deployment.sqlite3')
+    package_id = next(iter(prepared['pairs']))
+    old, new = prepared['pairs'][package_id]
+    owners = ('one', 'two', 'three', 'four')
+    with closing(DeploymentStore(database)) as registry:
+        for owner in owners[2:]:
+            registry.register_instance(binding(owner))
+            registry.db.execute('UPDATE instance_deployment SET active=?,stable=? WHERE instance_id=?',
+                                (package_id, package_id, owner))
+            registry.db.execute('INSERT INTO instance_runtime_bindings VALUES(?,?,?)',
+                                (owner, package_id, dumps(old['binding'])))
+        registry.db.execute("UPDATE instance_deployment SET checkpoint=?,watermark=?",
+                            ('{"preserved":"financial-state"}', 'committed-event'))
+        registry.db.commit()
+        baseline_bindings = list(registry.db.execute('SELECT * FROM instance_runtime_bindings'))
+        baseline_state = list(registry.db.execute('SELECT * FROM instance_deployment'))
+    monkeypatch.setattr(operator, 'PACKAGES', dict.fromkeys(owners, package_id))
+    monkeypatch.setattr(operator, 'operator_lock', lambda root: nullcontext())
+    monkeypatch.setattr(operator, '_events', lambda *args: [])
+    monkeypatch.setattr(operator, 'qualify', lambda *args, **kwargs: None)
+    monkeypatch.setattr(operator, 'policy_probe', lambda python, *args, **kwargs:
+                        (old if python == 'old' else new, set()))
+    original = DeploymentStore.admit_runtime_upgrade
+
+    written = []
+
+    def fail_second(self, *args):
+        if self.instance_id == 'two':
+            assert written
+            raise ValueError('second exact admission failed')
+        result = original(self, *args)
+        written.append(self.instance_id)
+        return result
+
+    monkeypatch.setattr(DeploymentStore, 'admit_runtime_upgrade', fail_second)
+    with pytest.raises(ValueError, match='second exact admission failed'):
+        operator.migrate(tmp_path, 'old', previous_source=tmp_path)
+    with closing(DeploymentStore(database)) as registry:
+        assert registry.db.execute('SELECT COUNT(*) FROM instance_runtime_admissions').fetchone()[0] == 0
+        assert list(registry.db.execute('SELECT * FROM instance_runtime_bindings')) == baseline_bindings
+        assert list(registry.db.execute('SELECT * FROM instance_deployment')) == baseline_state
+    monkeypatch.setattr(DeploymentStore, 'admit_runtime_upgrade', original)
+    admitted = operator.migrate(tmp_path, 'old', previous_source=tmp_path)
+    assert len(admitted) == 4 and all(row['admission_created'] for row in admitted)
+    replay = operator.migrate(tmp_path, 'old', previous_source=tmp_path)
+    assert len(replay) == 4 and not any(row['admission_created'] for row in replay)
+    with closing(DeploymentStore(database)) as registry:
+        assert registry.db.execute('SELECT COUNT(*) FROM instance_runtime_admissions').fetchone()[0] == 4
+        assert list(registry.db.execute('SELECT * FROM instance_runtime_bindings')) == baseline_bindings
+        assert list(registry.db.execute('SELECT * FROM instance_deployment')) == baseline_state
+
+
 def test_package_byte_change_is_reverified_before_admission(tmp_path, monkeypatch):
     _, prepared = prepared_batch(tmp_path, monkeypatch)
     package_id = next(iter(prepared['pairs']))

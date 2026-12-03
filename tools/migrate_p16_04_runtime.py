@@ -2,7 +2,7 @@
 import argparse
 import ast
 from contextlib import closing
-from copy import deepcopy
+from copy import copy, deepcopy
 import json
 from pathlib import Path
 import sys
@@ -290,34 +290,37 @@ def boundary_policy_probe(python, package, *, demo_validation, source_root):
 
 def migrate(root, previous_python, *, previous_source, check_only=False, stage='consumer'):
     root = Path(root).resolve(strict=True)
-    with operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry:
+    with (operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry,
+          registry.atomic()):
         active = dict(registry.db.execute('SELECT instance_id,active FROM instance_deployment WHERE active IS NOT NULL'))
         if active != (ASYNC_PACKAGES if stage == 'async' else
                       BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling'} else PACKAGES):
             raise ValueError('exact original active package population required')
         prepared = []
         for owner, package_id in sorted(active.items()):
-            with closing(registry.for_instance(owner)) as view:
-                if view.pending() is not None or view.activation_callback() is not None or view.outstanding(package_id):
-                    raise ValueError('stable fully acknowledged instance required: ' + owner)
-                require_drained(view, package_id, _events(root, 'binance', view, package_id))
-                manifest = view.manifest(package_id)
-                options = dict(demo_validation=manifest.get('validation_scope') == 'DEMO_ONLY')
-                probe = boundary_policy_probe if stage in {'boundary', 'scheduling', 'async'} else policy_probe
-                previous, old_closure = probe(previous_python, root / 'strategy-releases' / package_id,
-                    source_root=previous_source, **options)
-                replacement, new_closure = probe(sys.executable, root / 'strategy-releases' / package_id,
-                    source_root=SOURCE_ROOT, **options)
-                qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
-                view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
-                prepared.append((owner, package_id, previous['binding'], replacement['binding']))
+            view = copy(registry)
+            view.instance_id = owner
+            if view.pending() is not None or view.activation_callback() is not None or view.outstanding(package_id):
+                raise ValueError('stable fully acknowledged instance required: ' + owner)
+            require_drained(view, package_id, _events(root, 'binance', view, package_id))
+            manifest = view.manifest(package_id)
+            options = dict(demo_validation=manifest.get('validation_scope') == 'DEMO_ONLY')
+            probe = boundary_policy_probe if stage in {'boundary', 'scheduling', 'async'} else policy_probe
+            previous, old_closure = probe(previous_python, root / 'strategy-releases' / package_id,
+                source_root=previous_source, **options)
+            replacement, new_closure = probe(sys.executable, root / 'strategy-releases' / package_id,
+                source_root=SOURCE_ROOT, **options)
+            qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
+            view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
+            prepared.append((owner, package_id, previous['binding'], replacement['binding']))
         result = []
         for owner, package_id, previous, replacement in prepared:
-            with closing(registry.for_instance(owner)) as view:
-                created = False if check_only else view.admit_runtime_upgrade(package_id, previous, replacement)
-                result.append(dict(instance_id=owner, package_id=package_id, check_only=check_only,
-                    admission_created=created, previous_runtime_sha256=previous['runtime_sha256'],
-                    runtime_sha256=replacement['runtime_sha256']))
+            view = copy(registry)
+            view.instance_id = owner
+            created = False if check_only else view.admit_runtime_upgrade(package_id, previous, replacement)
+            result.append(dict(instance_id=owner, package_id=package_id, check_only=check_only,
+                admission_created=created, previous_runtime_sha256=previous['runtime_sha256'],
+                runtime_sha256=replacement['runtime_sha256']))
         return result
 
 
