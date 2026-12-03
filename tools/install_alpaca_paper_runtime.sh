@@ -38,15 +38,28 @@ if [ -L "$base/current" ]; then
     if systemctl is-active --quiet factorlab-alpaca-paper.service; then was_active=true; fi
     state_root=$(systemctl show factorlab-alpaca-paper.service --property=Environment --value |
         "$base/current/venv/bin/python" -I -c 'import shlex, sys; env = dict(item.split("=", 1) for item in shlex.split(sys.stdin.read())); print(env.get("FACTORLAB_ALPACA_STATE_ROOT", "/var/lib/factorlab-alpaca-paper"))')
+    preparation=
+    if [ "$migration" = default ]; then
+        previous_source=$(systemctl show factorlab-alpaca-paper.service --property=Environment --value |
+            "$base/current/venv/bin/python" -I -B -c 'import os,shlex,sys; env=dict(item.split("=",1) for item in shlex.split(sys.stdin.read()) if "=" in item); sys.path[:0]=env.get("PYTHONPATH", "").split(os.pathsep) if env.get("PYTHONPATH") else []; from factorlab.strategies.loader import SOURCE_ROOT; print(SOURCE_ROOT)')
+        preparation=$(runuser -u factorlab-alpaca -- "$release/venv/bin/python" -I \
+            -m factorlab.strategies.runtime_migration --market alpaca --prepare \
+            --state-root "$state_root" --previous-python "$base/current/venv/bin/python" \
+            --previous-source "$previous_source")
+        preparation=$(printf '%s' "$preparation" | "$base/current/venv/bin/python" -I -c \
+            'import json,sys; print(json.load(sys.stdin)["preparation"] or "")')
+    fi
     systemctl stop factorlab-alpaca-paper.service
     if [ "$migration" = p11-review-fixes ]; then
         set -- runuser -u factorlab-alpaca -- "$release/venv/bin/python" -I \
             "$release/source/tools/migrate_p11_01_runtime.py" --review-fixes \
             --state-root "$state_root" --previous-python "$base/current/venv/bin/python"
-    else
+    elif [ -n "$preparation" ]; then
         set -- runuser -u factorlab-alpaca -- "$release/venv/bin/python" -I \
             -m factorlab.strategies.runtime_migration --market alpaca \
-            --state-root "$state_root" --previous-python "$base/current/venv/bin/python"
+            --state-root "$state_root" --admit-prepared "$preparation"
+    else
+        set -- true
     fi
     if ! "$@"; then
         if "$was_active"; then systemctl start factorlab-alpaca-paper.service; fi
@@ -62,6 +75,8 @@ fi
 systemctl daemon-reload
 systemctl enable factorlab-alpaca-paper.service factorlab-alpaca-paper-health.timer
 if [ -f /etc/factorlab-alpaca-paper/paper-secret.json ]; then
+    # TODO: restore the previous release selection if candidate service startup fails,
+    # preserving account state and the committed runtime admission.
     systemctl start factorlab-alpaca-paper.service factorlab-alpaca-paper-health.timer
 else
     printf 'Installed; waiting for Paper credential injection\n'

@@ -1,0 +1,80 @@
+[
+  {
+    "instances": 1,
+    "updated_instances": 1,
+    "candidate_workers_loaded": 1,
+    "package_build_install_s": 0.0009995009999999027,
+    "worker_load_request_s": 0.06999512699999944,
+    "activation_s": 0.010682971000000485,
+    "total_s": 0.08167759899999982,
+    "usage": {
+      "self": {
+        "user_s": 0.0020789999999999975,
+        "system_s": 0.003981,
+        "max_rss_kib": 24840,
+        "in_blocks": 336,
+        "out_blocks": 248
+      },
+      "children": {
+        "user_s": 0.04461199999999999,
+        "system_s": 0.008755,
+        "max_rss_kib": 24584,
+        "in_blocks": 0,
+        "out_blocks": 0
+      }
+    },
+    "untouched_instance_bindings_preserved": true
+  },
+  {
+    "instances": 4,
+    "updated_instances": 1,
+    "candidate_workers_loaded": 1,
+    "package_build_install_s": 0.000834317000000695,
+    "worker_load_request_s": 0.0755750879999999,
+    "activation_s": 0.014021243999999378,
+    "total_s": 0.09043064899999997,
+    "usage": {
+      "self": {
+        "user_s": 0.0012630000000000002,
+        "system_s": 0.004367999999999997,
+        "max_rss_kib": 24840,
+        "in_blocks": 0,
+        "out_blocks": 248
+      },
+      "children": {
+        "user_s": 0.04597899999999999,
+        "system_s": 0.004496999999999994,
+        "max_rss_kib": 24840,
+        "in_blocks": 0,
+        "out_blocks": 0
+      }
+    },
+    "untouched_instance_bindings_preserved": true
+  },
+  {
+    "instances": 16,
+    "updated_instances": 1,
+    "candidate_workers_loaded": 1,
+    "package_build_install_s": 0.0008836969999999056,
+    "worker_load_request_s": 0.06949282600000029,
+    "activation_s": 0.013475766,
+    "total_s": 0.08385228900000019,
+    "usage": {
+      "self": {
+        "user_s": 0.005834000000000006,
+        "system_s": 0.0006110000000000004,
+        "max_rss_kib": 24840,
+        "in_blocks": 0,
+        "out_blocks": 248
+      },
+      "children": {
+        "user_s": 0.03933399999999998,
+        "system_s": 0.015732999999999997,
+        "max_rss_kib": 24840,
+        "in_blocks": 0,
+        "out_blocks": 0
+      }
+    },
+    "untouched_instance_bindings_preserved": true
+  }
+]

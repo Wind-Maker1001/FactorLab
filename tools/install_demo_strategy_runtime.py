@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import tarfile
 import time
@@ -43,6 +44,15 @@ def main():
         old_venv = Path(old_python).parent.parent
         # C08 uses bin/factorlab-demo; later releases use bin/python -m ... .
         old_pid = int(command('systemctl', 'show', UNIT, '-p', 'MainPID', '--value'))
+        if old_pid:
+            environment = dict(item.split('=', 1) for item in
+                Path(f'/proc/{old_pid}/environ').read_text().split('\0') if '=' in item)
+        else:
+            environment = dict(item.split('=', 1) for item in shlex.split(
+                command('systemctl', 'show', UNIT, '-p', 'Environment', '--value')) if '=' in item)
+        old_source = command('runuser', '-u', 'factorlab-demo', '--', str(old_venv / 'bin/python'), '-I', '-B', '-c',
+            'import sys; sys.path[:0]=' + repr(environment.get('PYTHONPATH', '').split(os.pathsep) if environment.get('PYTHONPATH') else [])
+            + '; from factorlab.strategies.loader import SOURCE_ROOT; print(SOURCE_ROOT)')
         before = json.loads((STATE / 'cloud-health.json').read_bytes())
         inodes = {str(f.relative_to(STATE)): f.stat().st_ino for f in STATE.rglob('*.sqlite3')}
         if not source.exists():
@@ -70,12 +80,17 @@ def main():
                 'from factorlab.integrations.binance_futures_trading.demo_strategy_release import ReleaseConsumer')
         new_config = ('[Service]\nExecStart=\nExecStart=' + python +
             ' -m factorlab.integrations.binance_futures_trading.demo_grid_supervisor start --execute\n')
+        preparation = json.loads(command('runuser', '-u', 'factorlab-demo', '--', python, '-I', '-m',
+            'factorlab.strategies.runtime_migration', '--market', 'binance', '--prepare',
+            '--state-root', str(STATE), '--previous-python', str(old_venv / 'bin/python'),
+            '--previous-source', old_source))['preparation']
         was_active = command('systemctl', 'show', UNIT, '-p', 'ActiveState', '--value') == 'active'
         command('systemctl', 'stop', UNIT)
         try:
-            command('runuser', '-u', 'factorlab-demo', '--', python, '-I', '-m',
-                'factorlab.strategies.runtime_migration', '--market', 'binance',
-                '--state-root', str(STATE), '--previous-python', str(old_venv / 'bin/python'))
+            if preparation is not None:
+                command('runuser', '-u', 'factorlab-demo', '--', python, '-I', '-m',
+                    'factorlab.strategies.runtime_migration', '--market', 'binance',
+                    '--state-root', str(STATE), '--admit-prepared', preparation)
         except Exception:
             if was_active:
                 command('systemctl', 'start', UNIT)

@@ -157,15 +157,43 @@ NULLABLE_SOURCE_PAIRS = {
 }
 
 
+HOST_RECOVERY_SOURCE_PAIRS = {
+    'factorlab.integrations.binance_futures_trading.demo_bar_acquisition':
+        (None, '038f661fe9ff9a39356bd253bf13b2c95d135e5c9ff8cdfe53253c0340c1115a'),
+    'factorlab.integrations.binance_futures_trading.demo_history_warmup':
+        ('ba0e3a8290ae90e197a552005cfae7e4387f1c256ccd931e8b2bd7cca975f130',
+         '86be795590207e754d916ecba2b37029a43cef299bc068e4620f4ab79171fc5b'),
+    'factorlab.integrations.binance_futures_trading.demo_instance_execution':
+        ('dd5efbbab786651b13a4b26008073d08faa633f893d2b8de272d375c2278966e',
+         '7b74ac23729557ea9e2f8f54f48efe2e5c74e7996ccef110df237950dc98edd5'),
+    'factorlab.integrations.binance_futures_trading.demo_instance_host':
+        ('65a8794151da08259a6cb8cbfab4ada984f666cedddbc549c892e3c927349ed2',
+         '296fcf22edcd9f0ea6f10c394575dc68349b02532d00c4674619aac58446f0f6'),
+    'factorlab.integrations.binance_futures_trading.tradfi_cloud':
+        ('3d45e249588bdbf4febc6e860aa4ed3ec7058d20eb6d2fa809ca3a2f62b65624',
+         '66957a666f77ae53897a739f0eca2dd1a9cc0bad605e535ba48235965ca00e6c'),
+}
+
+
 def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage='consumer'):
-    packages = (ASYNC_PACKAGES if stage in {'async', 'nullable'} else
+    if stage == 'host-recovery':
+        from factorlab.strategies.package import validate_manifest
+        validate_manifest(manifest)
+        if (manifest['package_id'] != NULLABLE_PACKAGE
+                or manifest['requirements']['data']['data_types'] != ['closed_bar', 'funding_settlement']
+                or manifest['dependencies'] != ['numpy==2.3.4', 'pandas==2.3.3']
+                or manifest.get('validation_scope') != 'DEMO_ONLY'
+                or HOST_RECOVERY_SOURCE_PAIRS.keys() & (old_closure | new_closure)):
+            raise ValueError('exact non-forecast Funding Carry host recovery boundary required')
+    packages = ({'p16-04-funding-carry': NULLABLE_PACKAGE} if stage == 'host-recovery' else
+                ASYNC_PACKAGES if stage in {'async', 'nullable'} else
                 BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling', 'turnover'} else PACKAGES)
     if manifest['package_id'] not in packages.values() or old_closure != new_closure:
         raise ValueError('original package and unchanged compute closure required')
     pairs = {'consumer': SOURCE_PAIRS, 'warmup': WARMUP_SOURCE_PAIRS,
              'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS,
              'turnover': TURNOVER_SOURCE_PAIRS, 'async': ASYNC_SOURCE_PAIRS,
-             'nullable': NULLABLE_SOURCE_PAIRS}[stage]
+             'nullable': NULLABLE_SOURCE_PAIRS, 'host-recovery': HOST_RECOVERY_SOURCE_PAIRS}[stage]
     # Existing-module changes are exact reviewed pairs. New modules cannot enter
     # the old strategy's computation through either deployment stage.
     if {name for name, pair in pairs.items() if pair[0] is None} & old_closure:
