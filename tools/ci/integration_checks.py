@@ -93,9 +93,11 @@ def run(suite, output, shard=None, risk_plan=None, shard_count=3, shard_plan=Non
                '-o', 'cache_dir='+str(output/'pytest-cache'),
                '--junitxml='+str(output/'tests.xml')]
     if suite == 'targeted':
+        target_file = output/'targets.json'
+        target_file.write_text(json.dumps(targets) + '\n', encoding='utf-8')
         command = [sys.executable, '-I', '-u', str(Path(__file__).with_name('targeted_validation.py')),
                    '--execution-inventory='+str(output/'execution.json'),
-                   *['--target-file='+target for target in targets], *command[4:]]
+                   '--targets-json='+str(target_file), *command[4 + len(targets):]]
     if shard_plan is not None:
         command = [sys.executable, '-I', '-u', str(Path(__file__).with_name('current_execution.py')),
                    *command[4:], '--trusted-shard-plan='+str(shard_plan)]

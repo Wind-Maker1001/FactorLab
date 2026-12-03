@@ -164,6 +164,38 @@ def test_real_pytest_evidence(repository, tmp_path, source, extra, passed):
         assert not validation.evidence_passed(evidence, ['tests/test_one.py', 'tests/test_missing.py'])
 
 
+def test_runner_transfers_large_target_list_without_command_line_expansion(repository, tmp_path):
+    targets = []
+    for index in range(240):
+        target = f'tests/test_transport_{index:04d}_' + 'complete_scope_' * 8 + '.py'
+        (repository / target).write_text('def test_ok():\n    pass\n', encoding='utf-8')
+        targets.append(target)
+    subprocess.run(['git', 'add', 'tests'], cwd=repository, check=True)
+    legacy_args = [*['--target-file=' + target for target in targets], *targets]
+    assert len(subprocess.list2cmdline(legacy_args).encode('utf-16-le')) // 2 > 32767
+    risk = tmp_path / 'risk.json'
+    risk.write_text(json.dumps(plan(repository, targets)), encoding='utf-8')
+    output = tmp_path / 'large result'
+    result = subprocess.run([sys.executable, '-I', str(TRUSTED / 'integration_checks.py'),
+                             '--repository', str(repository), '--risk-plan', str(risk),
+                             '--suite', 'targeted', '--output', str(output)],
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    receipt = json.loads((output / 'targeted/receipt.json').read_text(encoding='utf-8'))
+    execution = json.loads((output / 'targeted/execution.json').read_text(encoding='utf-8'))
+    assert receipt['status'] == 'PASS'
+    assert receipt['required_execution_observed']
+    assert receipt['targets'] == targets
+    assert receipt['counts']['tests'] == len(targets)
+    assert json.loads((output / 'targeted/targets.json').read_text(encoding='utf-8')) == targets
+    assert len(subprocess.list2cmdline(receipt['command'])) < 32767
+    assert not any(target in receipt['command'] for target in targets)
+    expected = {target + '::test_ok' for target in targets}
+    for key in ('collected', 'reports'):
+        assert set(execution[key]) == expected
+    assert validation.execution_passed(execution, targets, actual_exit_code=0)
+
+
 @pytest.mark.parametrize('empty', [False, True])
 def test_runner_uses_trusted_observer(repository, tmp_path, empty):
     planted = repository / 'tools/ci'
@@ -265,7 +297,9 @@ def test_strict_historical_subset(repository, tmp_path, historical_controller, s
 
 
 @pytest.mark.parametrize('changed', [False, True])
-def test_collection_blocker_requires_unchanged_trusted_file(repository, tmp_path, historical_controller, changed):
+@pytest.mark.parametrize('transport', ['arguments', 'json'])
+def test_collection_blocker_requires_unchanged_trusted_file(repository, tmp_path, historical_controller, changed,
+                                                          transport):
     trusted = historical_controller.parents[1]
     matrix = trusted / 'docs/ci/CI_BASELINE_FAILURE_MATRIX.csv'
     matrix.write_text(matrix.read_text(encoding='utf-8').replace(
@@ -276,9 +310,13 @@ def test_collection_blocker_requires_unchanged_trusted_file(repository, tmp_path
     (repository / 'tests/test_one.py').write_text(
         source + ('def test_new():\n    assert False\n' if changed else ''), encoding='utf-8')
     evidence = tmp_path / 'execution.json'
+    targets_json = tmp_path / 'targets.json'
+    targets_json.write_text(json.dumps(['tests/test_one.py']), encoding='utf-8')
+    target_args = (['--targets-json', str(targets_json)] if transport == 'json' else
+                   ['--target-file', 'tests/test_one.py', 'tests/test_one.py'])
     result = subprocess.run([sys.executable, '-I', str(historical_controller / 'targeted_validation.py'),
-                             '--execution-inventory', str(evidence), '--target-file', 'tests/test_one.py',
-                             'tests/test_one.py', '-q'], cwd=repository, capture_output=True, text=True)
+                             '--execution-inventory', str(evidence), *target_args,
+                             '-q'], cwd=repository, capture_output=True, text=True)
     assert (result.returncode == 0) is not changed, result.stdout + result.stderr
     if not changed:
         observed = json.loads(evidence.read_text(encoding='utf-8'))
