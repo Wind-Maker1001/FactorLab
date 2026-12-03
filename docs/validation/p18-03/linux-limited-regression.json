@@ -30,6 +30,27 @@
     "cpu_nr_throttled": 0,
     "cpu_throttled_usec": 0
   },
+  "three_candidate_joint_run": {
+    "p18_01_runtime_candidate": "fc8773da",
+    "p18_02_candidate": "b41a5199",
+    "additional_working_tree_tests": ["tests/integrations/test_release_runtime_references.py"],
+    "passed": 180,
+    "pytest_seconds": 79.88,
+    "exit_code": 0,
+    "same_limits_as_primary_run": true,
+    "scope": "P18-01 joint scope plus actual reference consumers, runtime references, preparation, atomic admission and package closure",
+    "memory_peak_bytes": 208842752,
+    "memory_max_events": 0,
+    "oom_events": 0,
+    "oom_kill_events": 0,
+    "cpu_usage_usec": 7601892,
+    "cpu_user_usec": 5626052,
+    "cpu_system_usec": 1975840,
+    "cpu_nr_periods": 804,
+    "cpu_nr_throttled": 0,
+    "cpu_throttled_usec": 0,
+    "production_fleet_qualified": false
+  },
   "p18_01_joint_run": {
     "integration_commit": "f8ee05fe90368afb6e4fe7e4e1ca287051d01192",
     "p18_01_candidate": "fc8773da",
