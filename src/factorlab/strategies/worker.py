@@ -19,30 +19,113 @@ except ModuleNotFoundError:
     resource = None
 _ENTRY_USAGE = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
 
+if sys.platform == 'win32':
+    import ctypes
+    from ctypes import wintypes
+
+    class _MemoryCounters(ctypes.Structure):
+        _fields_ = [('cb', wintypes.DWORD), ('page_fault_count', wintypes.DWORD)] + [
+            (name, ctypes.c_size_t) for name in (
+                'peak_working_set', 'working_set', 'quota_peak_paged_pool', 'quota_paged_pool',
+                'quota_peak_nonpaged_pool', 'quota_nonpaged_pool', 'pagefile', 'peak_pagefile',
+                'private_usage',
+            )
+        ]
+
+    _kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    _kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    _memory_api = ctypes.WinDLL('psapi', use_last_error=True).GetProcessMemoryInfo
+    _memory_api.argtypes = (wintypes.HANDLE, ctypes.POINTER(_MemoryCounters), wintypes.DWORD)
+    _memory_api.restype = wintypes.BOOL
+    _process_handle = _kernel.GetCurrentProcess()
+    _memory_api_address = ctypes.cast(_memory_api, ctypes.c_void_p).value
+
+_MEMORY_CALL_ACTIVE = False
+
+
+# Open only this process's fixed read-only accounting file before installing the guard.
+_SMAPS = open('/proc/self/smaps_rollup', encoding='ascii') if sys.platform.startswith('linux') else None
+
+
+def _linux_resident_memory(stream):
+    stream.seek(0)
+    fields = {parts[0][:-1]: int(parts[1]) * 1024
+              for line in stream for parts in [line.split()] if parts[0].endswith(':')}
+    # Private hugetlb pages are excluded, matching Private_Clean + Private_Dirty USS.
+    return dict(rss_bytes=fields['Rss'], pss_bytes=fields['Pss'],
+                uss_bytes=fields['Private_Clean'] + fields['Private_Dirty'])
+
+
+def _process_memory():
+    global _MEMORY_CALL_ACTIVE
+    if sys.platform == 'win32':
+        counters = _MemoryCounters()
+        counters.cb = ctypes.sizeof(counters)
+        _MEMORY_CALL_ACTIVE = True
+        try:
+            measured = _memory_api(_process_handle, ctypes.byref(counters), counters.cb)
+        finally:
+            _MEMORY_CALL_ACTIVE = False
+        if not measured:
+            raise ctypes.WinError(ctypes.get_last_error())
+        return dict(working_set_bytes=counters.working_set,
+                    peak_working_set_bytes=counters.peak_working_set,
+                    private_committed_bytes=counters.private_usage,
+                    peak_pagefile_bytes=counters.peak_pagefile)
+    if resource is not None:
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        memory = dict(peak_rss_bytes=peak if sys.platform == 'darwin' else peak * 1024)
+        if _SMAPS is not None:
+            memory.update(_linux_resident_memory(_SMAPS))
+        return memory
+    return None
+
 
 class _ResourceReceipt:
     def __init__(self):
         self.stages = []
+        self.failure = None
+
+    def record_failure(self, error):
+        frames = []
+        trace = error.__traceback__
+        while trace is not None:
+            code = trace.tb_frame.f_code
+            frames.append(dict(file=code.co_filename, line=trace.tb_lineno, function=code.co_name))
+            trace = trace.tb_next
+        self.failure = dict(type=type(error).__name__, message=str(error), frames=frames)
 
     @contextlib.contextmanager
     def stage(self, name):
         start_ns = time.monotonic_ns()
         start_utc = datetime.now(timezone.utc).isoformat()
+        start_usage = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
+        start_memory = _process_memory()
         try:
             yield
         finally:
             end_ns = time.monotonic_ns()
+            end_usage = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
             self.stages.append(dict(
                 name=name, start_utc=start_utc,
                 end_utc=datetime.now(timezone.utc).isoformat(),
                 start_monotonic_ns=start_ns, end_monotonic_ns=end_ns,
                 duration_ns=end_ns - start_ns,
+                process_memory_before=start_memory,
+                process_memory_after=_process_memory(),
+                process_high_water_rss_before=start_usage.ru_maxrss if start_usage is not None else None,
+                process_high_water_rss_after=end_usage.ru_maxrss if end_usage is not None else None,
+                cpu_user_seconds=(end_usage.ru_utime - start_usage.ru_utime)
+                if end_usage is not None else None,
+                cpu_system_seconds=(end_usage.ru_stime - start_usage.ru_stime)
+                if end_usage is not None else None,
             ))
 
     def payload(self):
         usage = resource.getrusage(resource.RUSAGE_SELF) if resource is not None else None
         return dict(
             schema_version=1,
+            failure=self.failure,
             entry=dict(label='python_worker_after_stdlib_imports', timestamp_utc=_ENTRY_UTC,
                        monotonic_ns=_ENTRY_MONOTONIC_NS,
                        cpu_user_seconds=_ENTRY_USAGE.ru_utime if _ENTRY_USAGE is not None else None,
@@ -146,6 +229,10 @@ def _warm_timezones(manifest: dict, *, pandas_module=None):
 
 def _install_guard(allowed):
     def guard(event, args):
+        # Python 3.14 audits native calls, including this worker's memory query.
+        if (event == 'ctypes.call_function' and _MEMORY_CALL_ACTIVE
+                and args[0] == _memory_api_address):
+            return
         if event == 'open':
             path, mode, flags = args
             if isinstance(path, int):
@@ -260,6 +347,7 @@ def main():
         )
         from factorlab.strategies.events import strategy_event, validate_event
         from factorlab.strategies.model import LinearModel
+        from factorlab.strategies.resource_measurement import observe
     protocol_types = (
         Decision, StrategySpec, DecisionV2, StrategySpecV2,
         decision_payload, spec_payload, json_value,
@@ -275,12 +363,13 @@ def main():
         with receipt.stage('prepare_runtime_dependencies'):
             _prepare_runtime(source_root, package, manifest)
     except Exception as error:
+        receipt.record_failure(error)
         _write_response(dict(error=type(error).__name__ + ': ' + str(error)), dumps, receipt)
         return
     try:
         with receipt.stage('package_module_load'):
             module = _load_strategy_module(package, manifest)
-        with receipt.stage('execute_decision'):
+        with observe(receipt), receipt.stage('execute_decision'):
             response = _execute_request(
                 module, package, manifest, request,
                 protocol_types=protocol_types,
@@ -289,6 +378,7 @@ def main():
                 LinearModel=LinearModel,
             )
     except Exception as error:
+        receipt.record_failure(error)
         response = dict(error=type(error).__name__ + ': ' + str(error))
     _write_response(response, dumps, receipt)
 

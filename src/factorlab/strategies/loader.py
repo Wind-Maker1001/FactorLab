@@ -716,6 +716,9 @@ class LoadedStrategy:
                 # No inherited environment, user HOME, current directory, handles,
                 # PYTHONPATH, cloud credentials or Demo credential store location.
                 environment = {key: os.environ[key] for key in ('SYSTEMROOT', 'WINDIR') if key in os.environ}
+                # Bound native pools before importing numerical dependencies.
+                environment.update(OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1',
+                                   OMP_NUM_THREADS='1', NUMEXPR_NUM_THREADS='1')
 
                 with slot.lock:
                     if self._closed or slot.cancelled or _WORKER_POOL.is_shutting_down():

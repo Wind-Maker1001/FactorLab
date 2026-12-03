@@ -104,6 +104,32 @@ def test_capital_and_forced_margin_state_are_instance_inputs(monkeypatch, cash, 
     assert decision.state['last_signal']['target_weights'] == {'OLD': 0, 'READ': 0}
 
 
+def test_sleeve_interface_converts_weights_and_preserves_checkpoint(monkeypatch):
+    runtime, event = fixture()
+    runtime.configuration.update(signal_interface='sleeve_signal',
+        signal_parameters={'case': 'normal'}, order_conversion={'factory_version': 208})
+    seen = {}
+
+    class Sleeve:
+        def __init__(self, version, close, volume, benchmark, case):
+            seen.update(version=version, case=case, columns=list(close))
+
+        def calculate(self, signal_date, execution, quantities, nav, peak, margin_call, state):
+            seen.update(quantities=quantities, nav=nav, peak=peak, margin_call=margin_call)
+            return dict(target_weights={'OLD': 0}, state=dict(last_iso_week=[2025, 2]),
+                market_state={}, signal_time=signal_date.date().isoformat(),
+                target_execution_time=execution.date().isoformat())
+
+    monkeypatch.setattr(runtime, '_signal', lambda: Sleeve)
+    decision = runtime.decide(event, {'checkpoint': {'peak': 65}})
+    assert seen == dict(version='1', case='normal', columns=['OLD', 'READ'],
+                        quantities={'OLD': 4.0}, nav=50, peak=65, margin_call=False)
+    assert decision.targets == {'NEW': Decimal('-.5')}
+    assert decision.order_sequence == ('NEW',)
+    assert decision.state['checkpoint'] == dict(last_iso_week=[2025, 2], peak=65, margin_call=False)
+    decision.validate(runtime.describe())
+
+
 def test_noncausal_input_is_rejected_before_private_code(monkeypatch):
     runtime, event = fixture()
     event['symbols']['NEW']['history']['closed_bar'][0]['effective_at'] = '2025-01-06T21:00:00Z'

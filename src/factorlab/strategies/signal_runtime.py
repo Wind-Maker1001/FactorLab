@@ -31,6 +31,14 @@ class ResearchSignalStrategy:
         self.configuration = configuration
         self.signal_module = signal_module
         self.signal_function = signal_function
+        interface = configuration.get('signal_interface', 'orders_callable')
+        if interface not in {'orders_callable', 'sleeve_signal'}:
+            raise ValueError('unsupported signal interface')
+        if interface == 'sleeve_signal':
+            if not isinstance(configuration['signal_parameters'], dict):
+                raise ValueError('signal_parameters must be a constructor parameter mapping')
+            if not isinstance(configuration['order_conversion'], dict):
+                raise ValueError('order_conversion must declare the parent order policy')
         columns = configuration['input_columns']
         trades = configuration['trade_symbols']
         mapping = configuration['symbol_mapping']
@@ -71,6 +79,44 @@ class ResearchSignalStrategy:
             module_parent = private_root.joinpath(*self.signal_module.split('.private_signal.', 1)[1].split('.')[:-1])
             sys.path[:0] = [str(private_root), str(module_parent)]
         return getattr(import_module(self.signal_module), self.signal_function)
+
+    def calculate_signal(self, close, volume, opening, benchmark, holdings, nav,
+                         checkpoint, signal_date, execution):
+        """Evaluate adjusted-basis inputs before the shared raw-intent conversion.
+
+        Specialized composition adapters may override this boundary, returning
+        the same ordered-instruction result as an orders callable.
+        """
+        cfg = self.configuration
+        entry = self._signal()
+        interface = cfg.get('signal_interface', 'orders_callable')
+        if interface == 'orders_callable':
+            return entry(cfg['version'], cfg['branch'], close, volume, opening, benchmark,
+                         holdings, nav, checkpoint, signal_date, execution)
+        if interface != 'sleeve_signal':
+            raise ValueError('unsupported signal interface')
+        from .signal_orders import target_weights_to_orders
+
+        signal = entry(cfg['version'], close, volume, benchmark,
+                       **cfg['signal_parameters'])
+        result = signal.calculate(signal_date, execution, holdings, nav,
+                                  checkpoint['peak'], checkpoint['margin_call'], checkpoint)
+        weights = result['target_weights']
+        if weights is not None:
+            from math import isfinite
+
+            if set(weights) != set(cfg['trade_symbols']):
+                raise ValueError('sleeve targets must cover the declared trading pool')
+            if not all(isfinite(value) for value in weights.values()):
+                raise ValueError('sleeve targets must be finite')
+        orders = target_weights_to_orders(
+            target_weights=weights, symbols=cfg['trade_symbols'],
+            close=close.loc[signal_date], volume=volume.loc[signal_date],
+            quantities=holdings, nav=nav, **cfg['order_conversion'])
+        return dict(result, orders=orders,
+                    execution_time=result['target_execution_time'],
+                    state=dict(result['state'], peak=checkpoint['peak'],
+                               margin_call=checkpoint['margin_call']))
 
     def decide(self, event, state):
         from factorlab.integrations.alpaca.market_data.sessions import AlpacaSessionCalendar
@@ -144,8 +190,8 @@ class ResearchSignalStrategy:
         checkpoint = dict(state.get('checkpoint', {}))
         checkpoint['peak'] = max(float(nav), checkpoint.get('peak', float(nav)))
         checkpoint['margin_call'] = bool(signal_allocation['margin_call'])
-        result = self._signal()(cfg['version'], cfg['branch'], close, volume, opening, index,
-                                holdings, float(nav), checkpoint, signal_date, execution)
+        result = self.calculate_signal(close, volume, opening, index, holdings, float(nav),
+                                 checkpoint, signal_date, execution)
         if (pd.Timestamp(result['signal_time']) != signal_date
                 or pd.Timestamp(result['execution_time']) != execution):
             raise ValueError('signal callable returned different session dates')
@@ -180,4 +226,5 @@ class ResearchSignalStrategy:
         return DecisionV2('quantity_deltas', targets=deltas, state=dict(
             checkpoint=result['state'], last_signal=dict(target_weights=result['target_weights'],
                 orders=result['orders'], market_state=result['market_state'],
-                signal_time=signal_date.isoformat(), execution_time=execution.isoformat())))
+                signal_time=signal_date.isoformat(), execution_time=execution.isoformat())),
+            order_sequence=tuple(deltas))

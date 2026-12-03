@@ -1,5 +1,7 @@
 """Synthetic private closures obey the shared release and worker contracts."""
 from decimal import Decimal
+import json
+from pathlib import Path
 import importlib
 import sys
 from types import ModuleType
@@ -9,7 +11,7 @@ import pytest
 
 from factorlab.strategies.package import install_package, load_package_sources
 from factorlab.strategies.protocol import StrategySpecV2
-from factorlab.strategies.signal_package import _source_closure, build_signal_package
+from factorlab.strategies.signal_package import _source_closure, build_signal_package, build_signal_plan
 from factorlab.strategies.worker import _load_strategy_module
 
 
@@ -90,6 +92,23 @@ def test_allowlist_release_and_discovery_do_not_execute_private_source(tmp_path,
     with pytest.raises(RuntimeError, match='private source imported'):
         importlib.import_module(strategy.signal_module)
     sys.modules.pop('factorlab_selected_strategy.private_signal', None)
+
+
+def test_build_plan_resolves_release_paths_and_preserves_version_configs(tmp_path, inputs, runtime):
+    releases = []
+    for version in ('one', 'two'):
+        release = dict(inputs, private_source='private', destination=version + '.zip',
+                       configuration=dict(inputs['configuration'], version=version))
+        releases.append(release)
+    plan = tmp_path / 'build.json'
+    plan.write_text(json.dumps(releases), encoding='utf-8')
+    results = build_signal_plan(plan)
+    assert [Path(result['destination']).name for result in results] == ['one.zip', 'two.zip']
+    assert results[0]['package_id'] != results[1]['package_id']
+    for version in ('one', 'two'):
+        with zipfile.ZipFile(tmp_path / (version + '.zip')) as archive:
+            manifest = json.loads(archive.read('manifest.json'))
+        assert manifest['strategy_version'] == version
 
 
 def test_explicit_callable_and_reproducible_archive(tmp_path, inputs, runtime):

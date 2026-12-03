@@ -1,6 +1,7 @@
 """Build releases from an explicitly selected private source and resource closure."""
 from dataclasses import asdict
 from pathlib import Path, PurePosixPath
+import json
 import re
 import tempfile
 
@@ -48,6 +49,26 @@ def _source_closure(private_source, source_files, signal_module):
         payload['private_signal/' + name] = data
     payload.setdefault('private_signal/__init__.py', b'')
     return payload
+
+
+def build_signal_plan(plan_path):
+    """Build a JSON array of existing builder arguments, relative to its file.
+
+    This is an offline build recipe, not an installation or execution protocol.
+    """
+    path = Path(plan_path).resolve(strict=True)
+    releases = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(releases, list) or not releases:
+        raise ValueError('build plan must be a nonempty array of release configurations')
+    results = []
+    for release in releases:
+        parameters = dict(release)
+        for name in ('private_source', 'destination'):
+            parameters[name] = path.parent / parameters[name]
+        manifest = build_signal_package(**parameters)
+        results.append(dict(package_id=manifest['package_id'],
+                            destination=str(parameters['destination'])))
+    return results
 
 
 def build_signal_package(*, private_source, source_files, signal_module,
