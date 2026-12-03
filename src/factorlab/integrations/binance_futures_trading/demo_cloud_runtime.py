@@ -75,7 +75,8 @@ def systemd_unit_state(unit):
     try:
         result = subprocess.run(
             ['systemctl', 'show', unit,
-             '--property=Id,LoadState,ActiveState,SubState,MainPID,NRestarts,Result,ExecMainStatus,ExecMainStartTimestamp'],
+             '--property=Id,LoadState,ActiveState,SubState,MainPID,NRestarts,Result,'
+             'ExecMainStatus,ExecMainStartTimestamp,InvocationID'],
             capture_output=True, text=True, timeout=5, check=False,
         )
     except (OSError, subprocess.SubprocessError):
@@ -101,6 +102,7 @@ def systemd_unit_state(unit):
         result=properties.get('Result') or None,
         exec_main_status=parse_int('ExecMainStatus'),
         exec_main_start_timestamp=properties.get('ExecMainStartTimestamp') or None,
+        invocation_id=properties.get('InvocationID') or None,
     )
 
 

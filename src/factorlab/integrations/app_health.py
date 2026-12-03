@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -48,6 +49,22 @@ def unavailable(service, code):
     return component(service, faults=(code,), major=(code,))
 
 
+def binance_protection_exit(state):
+    from .binance_futures_trading.demo_cloud_runtime import CONFIG_ERROR
+
+    # The same exit status is used for credential and configuration refusals.
+    invocation = state.get('invocation_id')
+    if state.get('exec_main_status') != CONFIG_ERROR or not invocation:
+        return False
+    result = subprocess.run(
+        ['journalctl', '--no-pager', '--lines=1', '--output=cat',
+         r'--grep="event"\s*:\s*"grid_start_refused"\s*,\s*"reason"\s*:\s*"SAFETY_BLOCKED"|^grid_start_refused: SAFETY_BLOCKED$',
+         f'_SYSTEMD_UNIT={UNITS["binance"]}', f'_SYSTEMD_INVOCATION_ID={invocation}'],
+        capture_output=True, text=True, timeout=4, check=False,
+    )
+    return result.returncode == 0 and bool(result.stdout.strip())
+
+
 def binance_health(root, service, _now):
     from .binance_futures_trading.demo_cloud_runtime import (
         _has_global_execute_budget, evaluate_health,
@@ -56,6 +73,9 @@ def binance_health(root, service, _now):
     sample, healthy = evaluate_health(root, unit=UNITS['binance'], allow_missing=True)
     if sample.get('snapshot_error'):
         return unavailable(service, 'HEARTBEAT_MISSING')
+    halted = sample['status'] == 'HALTED' or sample.get('desired') == 'HALTED'
+    if halted and sample['systemd']['main_pid'] == sample['pid']:
+        return unavailable(service, 'PROTECTION_STOP')
     if not sample['alive']:
         return unavailable(service, 'HEARTBEAT_NOT_CURRENT')
 
@@ -152,16 +172,25 @@ def sample_node(node, role, root, now):
     checks = {'binance': binance_health, 'alpaca': alpaca_health, 'tradfi': tradfi_health}
     applications = {}
     for app, unit in UNITS.items():
-        service = service_status(systemd_unit_state(unit))
+        state = systemd_unit_state(unit)
+        service = service_status(state)
         if role == 'STANDBY':
-            if service == 'STOPPED':
+            if service == 'STOPPED' and state['load_state'] == 'masked':
                 applications[app] = component(service, market='NOT_APPLICABLE', trading='NOT_APPLICABLE',
                                               reconciliation='NOT_APPLICABLE', risk='NOT_APPLICABLE')
             else:
                 applications[app] = unavailable(service, 'STANDBY_STATE_UNEXPECTED')
             continue
         if service != 'RUNNING':
-            applications[app] = unavailable(service, 'SERVICE_UNAVAILABLE')
+            reason = 'SERVICE_UNAVAILABLE'
+            if app == 'binance' and service == 'FAILED':
+                try:
+                    if binance_protection_exit(state):
+                        reason = 'PROTECTION_STOP'
+                except (OSError, subprocess.TimeoutExpired):
+                    # The failed unit still establishes an outage if its journal is unavailable.
+                    pass
+            applications[app] = unavailable(service, reason)
             continue
         try:
             applications[app] = checks[app](root, service, now)

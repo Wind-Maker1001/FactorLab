@@ -4,6 +4,7 @@ from email.message import Message
 from http.client import IncompleteRead
 from io import BytesIO
 import json
+from subprocess import CompletedProcess
 from urllib.error import HTTPError, URLError
 
 import pytest
@@ -36,7 +37,10 @@ def test_source_checkers_publish_only_health_dimensions(tmp_path, monkeypatch):
         heartbeat_at=NOW.timestamp(), started_at=NOW.timestamp() - 10, pid=7,
         mode='EXECUTE', status='RUNNING', desired='RUNNING', market_batch_age_seconds=1,
         account_age_seconds=1, account_recovered=True, unknown_count=0,
-        campaign={'enabled': True}, grid={'state': 'RUNNING', 'running': True},
+        campaign={'enabled': True}, grid={'state': 'DISABLED', 'effective': 'RUNNING', 'running': True},
+        strategy_release={'active_protocol': 'V2_INSTANCES_ONLY', 'instance_runtime': {
+            'fixture_instance_one': {'state': 'RUNNING'}, 'fixture_instance_two': {'state': 'RUNNING'},
+        }},
         global_budget={'state': 'RUNNING', 'remaining_posts': 100, 'remaining_notional': '987654321'},
         orders=['fixture_order_id'], account_id='fixture_account_id',
         reason='fixture_exception_credentials',
@@ -73,9 +77,10 @@ def test_source_checkers_publish_only_health_dimensions(tmp_path, monkeypatch):
 
 
 def test_standby_and_primary_use_same_unit_evidence(tmp_path, monkeypatch):
-    monkeypatch.setattr(demo_cloud_runtime, 'systemd_unit_state', lambda unit: dict(
+    state = dict(
         available=True, active_state='inactive', load_state='masked',
-    ))
+    )
+    monkeypatch.setattr(demo_cloud_runtime, 'systemd_unit_state', lambda unit: state)
     standby = app_health.sample_node('arm-01', 'STANDBY', tmp_path, NOW)
     assert observations('arm-01', standby, NOW) == (NOW, [], [])
     assert standby['applications']['binance']['risk'] == 'NOT_APPLICABLE'
@@ -83,6 +88,13 @@ def test_standby_and_primary_use_same_unit_evidence(tmp_path, monkeypatch):
     primary = app_health.sample_node('demo-01', 'PRIMARY', tmp_path, NOW)
     assert observations('demo-01', primary, NOW)[2] == [
         'ALPACA_SERVICE_UNAVAILABLE', 'BINANCE_SERVICE_UNAVAILABLE', 'TRADFI_SERVICE_UNAVAILABLE',
+    ]
+
+    state['load_state'] = 'loaded'
+    unmasked = app_health.sample_node('arm-01', 'STANDBY', tmp_path, NOW)
+    assert observations('arm-01', unmasked, NOW)[2] == [
+        'ALPACA_STANDBY_STATE_UNEXPECTED', 'BINANCE_STANDBY_STATE_UNEXPECTED',
+        'TRADFI_STANDBY_STATE_UNEXPECTED',
     ]
 
 
@@ -105,6 +117,40 @@ def write_status(blobs, node, at, faults=(), *, role=None):
     blobs.put(f'{node}.json', dict(node=node, schema_version=1, role=role,
                                  sampled_at_utc=at.isoformat(), valid_for_seconds=180,
                                  applications=applications))
+
+
+@pytest.mark.parametrize(('journal_result', 'expected'), [
+    (0, 'BINANCE_PROTECTION_STOP'), (1, 'BINANCE_SERVICE_UNAVAILABLE'),
+])
+def test_binance_failed_invocation_sends_corresponding_cloud_alert(tmp_path, monkeypatch, journal_result, expected):
+    def unit_state(unit):
+        if unit == app_health.UNITS['binance']:
+            return dict(available=True, active_state='failed', exec_main_status=78, invocation_id='current')
+        return dict(available=True, active_state='inactive', load_state='masked')
+
+    def journal(command, **kwargs):
+        assert f'_SYSTEMD_UNIT={app_health.UNITS["binance"]}' in command
+        assert '_SYSTEMD_INVOCATION_ID=current' in command
+        output = '{"event":"grid_start_refused","reason":"SAFETY_BLOCKED"}' if journal_result == 0 else ''
+        return CompletedProcess(command, journal_result, stdout=output)
+
+    monkeypatch.setattr(demo_cloud_runtime, 'systemd_unit_state', unit_state)
+    monkeypatch.setattr(app_health.subprocess, 'run', journal)
+    source = IsolatedBlobs()
+    outbox = IsolatedBlobs()
+    source.put('demo-01.json', app_health.sample_node('demo-01', 'PRIMARY', tmp_path, NOW))
+    write_status(source, 'arm-01', NOW)
+    deliveries = []
+
+    def deliver(event):
+        deliveries.append(event)
+        return True
+
+    watch_once(source, outbox, deliver, now=NOW)
+    assert len(deliveries) == 1
+    assert deliveries[0]['kind'] == 'FAULT'
+    assert expected in deliveries[0]['fault_codes']
+    assert 'current' not in json.dumps(deliveries[0])
 
 
 def test_watch_transport_retries_same_id_and_confirms_recovery():
@@ -381,7 +427,7 @@ def test_blob_wire_contract_and_publish_failure(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(app_health, 'direct_https', wire)
     monkeypatch.setattr(app_health, 'SOURCE_DIR', tmp_path)
     monkeypatch.setattr(demo_cloud_runtime, 'systemd_unit_state', lambda unit: dict(
-        available=True, active_state='inactive',
+        available=True, active_state='inactive', load_state='masked',
     ))
     assert app_health.main(['--node', 'arm-01', '--role', 'STANDBY', '--account', 'fixtureaccount']) == 1
     metadata, upload = requests

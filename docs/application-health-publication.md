@@ -41,7 +41,12 @@ are available. An outbox read or write failure surfaces as a watcher error.
 Applications are `binance`, `alpaca` and `tradfi`. Each contains service
 status, market freshness, trading connectivity, reconciliation, risk and
 fixed fault-code lists. `REST_REACHABLE` records recent signed REST evidence
-from Binance reconciliation. Alpaca reports its trade stream and the market
+from Binance reconciliation. Binance readiness comes from its existing
+evaluator, including the V2 instance fleet and disabled legacy grid. A
+`BINANCE_PROTECTION_STOP` alert identifies a current process reporting
+`HALTED` or the failed unit invocation's `SAFETY_BLOCKED` refusal record.
+The publisher sends the fixed code and keeps journal messages on the VM.
+Alpaca reports its trade stream and the market
 calendar's closed state. Binance's budget gate supplies the reported Binance
 risk value. The Alpaca health receipt has no separate risk assessment, so
 its risk is `UNKNOWN`. The TradFi observer supplies no trading or risk
@@ -117,13 +122,15 @@ Set the appropriate node, role, Python interpreter and approved account.
 
 - On the primary node, install `app-health-source-paths.example.conf` as
   a drop-in for the publisher, substituting the three paths from the
-  effective local health units. The publisher's mount namespace exposes
-  only those three files under the health source directory. Install
+  effective local health units. Resolve `FACTORLAB_DEMO_STATE_ROOT`,
+  `FACTORLAB_ALPACA_STATE_ROOT` and the TradFi `--state-root` from the
+  installed services and their drop-ins. The publisher's mount namespace
+  exposes only those three receipts under the health source directory. Install
   `app-health-demo-trigger.conf` as a drop-in for
   `factorlab-demo-health.service` to reuse its existing minute timer.
 - On the standby node, enable `factorlab-app-health-publish.timer`. It
-  reads the unit states each minute. Its separate timer leaves the masked
-  trading and health units untouched.
+  verifies that all three application units are both inactive and masked
+  each minute. The timer runs the standalone publisher.
 - Reload systemd and establish fresh samples from both nodes. Enable the
   watcher after proving authenticated reads for both blobs. Stage contents
   of `deploy/azure/app-health-watch` at the root of the Function deployment
@@ -139,11 +146,12 @@ Set the appropriate node, role, Python interpreter and approved account.
   `{"demo-01":"STANDBY","arm-01":"PRIMARY"}` for a planned switch.
   [Functions package deployment](https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies)
 
-Use an isolated status and outbox container with a test mail subject for
-acceptance. Publish a healthy pair, inject a major fault and then add a
-second major code while the first persists. Present a duplicate, hold one
-sample past expiry, then publish two distinct fresh samples. Record the
-event IDs, transition keys and authenticated GET verdict in the cloud
-receiver. Rollback consists of disabling the standby publication timer
-and cloud timer and removing the public health trigger drop-in on the
-primary node. The trading services do not require a restart.
+Use isolated status and outbox containers with a test mail subject for
+acceptance. Start with fresh authenticated samples from both VMs. Use a
+documented existing protection stop to verify the fault path. Use the
+isolated status publication to expire one sample while the cloud timer
+keeps running. Present a duplicate, then publish two distinct fresh
+samples to verify one recovery. Record the event IDs, transition keys and
+authenticated GET verdict in the cloud receiver. Roll back with the
+standby publication timer, the cloud timer and the primary publisher's
+trigger drop-in. Reload systemd to apply the drop-in change.
