@@ -53,6 +53,8 @@ def test_underfunded_accepted_decision_does_not_block_another_owner(deployment, 
                     official_equity=D(1000))
                 spec = SimpleNamespace(account_id=account_id, market=binding['market'],
                     strategy_id=binding['strategy_id'], symbols=[symbol],
+                    data=dict(data_types=['closed_bar']),
+                    schedule=dict(kind='interval', interval_seconds=60),
                     capital=dict(currency='USDT', requested=D(7)),
                     execution=dict(shorting=False, order_types=['LIMIT'], time_in_force=['GTC']))
                 execution.qualify(spec, binding, dict())
