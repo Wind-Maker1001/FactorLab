@@ -162,6 +162,75 @@ def _bootstrap_means(values: np.ndarray, options: RobustnessOptions, seed: int) 
     return means
 
 
+def bootstrap_uncertainty(
+    values, statistic, *, method="stationary_bootstrap", mean_block_length=20.0,
+    block_size=20, repetitions=2000, batch_size=128, random_seed=42,
+    confidence_level=0.95, identity="statistic",
+):
+    """Percentile CI for a scalar statistic of consecutive historical slots.
+
+    ``statistic`` receives one (time,) or (time, assets) sample. Columns use
+    shared time indices. NaN slots are preserved, not dropped or imputed;
+    the statistic must explicitly define its missing/degenerate-data policy
+    and return NaN for an undefined replicate. At least 95% of replicates
+    must be finite, matching ``mean_uncertainty``. This is historical sampling
+    uncertainty, not a CI for a Monte Carlo risk-scenario quantile.
+    """
+    from factorlab.research.monte_carlo.resampling import stationary_indices
+
+    raw = np.asarray(values)
+    if raw.ndim not in (1, 2) or not len(raw) or (raw.ndim == 2 and not raw.shape[1]):
+        raise RobustnessError("values must be nonempty historical slots or aligned columns")
+    array = (_real_values(raw, "values") if raw.ndim == 1 else
+             np.column_stack([_real_values(raw[:, i], "values") for i in range(raw.shape[1])]))
+    if method not in {"stationary_bootstrap", "moving_block_bootstrap", "iid_bootstrap"}:
+        raise RobustnessError("unknown bootstrap method")
+    for name, value in (("repetitions", repetitions), ("batch_size", batch_size), ("block_size", block_size)):
+        if type(value) is not int or value < 1:
+            raise RobustnessError(name + " must be a positive integer")
+    if repetitions < 100:
+        raise RobustnessError("repetitions must be at least 100")
+    if type(random_seed) is not int or not 0 <= random_seed < 2**32:
+        raise RobustnessError("random_seed must fit an unsigned 32-bit integer")
+    if (isinstance(confidence_level, (bool, np.bool_))
+            or not isinstance(confidence_level, (int, float)) or not 0 < confidence_level < 1):
+        raise RobustnessError("confidence_level must be an interior probability")
+    if not isinstance(identity, str) or not identity or not callable(statistic):
+        raise RobustnessError("a nonempty identity and callable statistic are required")
+    if method == "moving_block_bootstrap" and block_size > len(array):
+        raise RobustnessError("history is shorter than block_size")
+    seed = _child_seed(random_seed, identity)
+    rng = np.random.default_rng(seed)
+    estimates = np.empty(repetitions)
+    slots = len(array)
+    for first in range(0, repetitions, batch_size):
+        count = min(batch_size, repetitions - first)
+        if method in {"stationary_bootstrap", "iid_bootstrap"}:
+            indices = stationary_indices(slots, slots, count,
+                mean_block_length=1.0 if method == "iid_bootstrap" else mean_block_length,
+                seed=seed, first_path=first).T
+        else:
+            blocks = math.ceil(slots / block_size)
+            starts = rng.integers(slots - block_size + 1, size=(count, blocks))
+            indices = (starts[:, :, None] + np.arange(block_size)).reshape(count, -1)[:, :slots]
+        for i, index in enumerate(indices):
+            estimates[first + i] = statistic(array[index])
+    valid = estimates[np.isfinite(estimates)]
+    point = float(statistic(array))
+    result = {"estimate": point, "bootstrap_status": "INSUFFICIENT_VALID_REPLICATES",
+        "bootstrap_valid_repetitions": len(valid), "bootstrap_repetitions": repetitions,
+        "bootstrap_ci_lower": np.nan, "bootstrap_ci_upper": np.nan,
+        "bootstrap_seed": seed, "method": method, "confidence_level": confidence_level,
+        "mean_block_length": float(mean_block_length) if method == "stationary_bootstrap" else None,
+        "block_size": block_size if method == "moving_block_bootstrap" else None,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"}
+    if len(valid) >= math.ceil(repetitions * 0.95):
+        tail = (1.0 - confidence_level) / 2.0
+        lower, upper = np.quantile(valid, [tail, 1.0 - tail], method="linear")
+        result.update(bootstrap_status="OK", bootstrap_ci_lower=float(lower), bootstrap_ci_upper=float(upper))
+    return result
+
+
 def mean_uncertainty(
     values: Sequence[float], *, signal_dates: int, options: RobustnessOptions,
     identity: str = "mean",
