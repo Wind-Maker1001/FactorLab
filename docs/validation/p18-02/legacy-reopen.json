@@ -1,0 +1,7 @@
+{
+  "baseline_exit": 0,
+  "candidate_exit": 0,
+  "candidate_result": "legacy chunk identical across process/runtime restart; duplicate delivery absent",
+  "numpy": "2.3.4",
+  "pandas": "2.3.3"
+}
