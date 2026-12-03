@@ -36,4 +36,17 @@ The generic baseline-to-candidate compatibility probe explicitly rejects `unprov
 
 An additional source-boundary comparison executed the actual FundingCarryStrategy with its frozen configuration, all 30 symbols, a 24-hour historical bar window and one settlement per symbol in separate baseline/candidate processes using the same sealed interpreter. All 31 complete input events, 31 complete decisions and final checkpoint matched byte-for-byte, with zero historical targets/orders/cancellations. This uses NumPy 2.4.6/Pandas 3.1.0 and is source-boundary evidence only. Read-only inspection confirmed the official nullable package `8e0d5f755d8c6698e7869c9f510756a40af21d777efcbbb1d27a965e8bb011e1` exists under the current Execute state root, and the official interpreter provides its frozen NumPy 2.3.4/Pandas 2.3.3. New forecast batching intentionally changes semantics and must not receive generic all-input equivalence admission.
 
+### Legacy batch restart proof
+
+`tools/ci/p18_legacy_reopen_probe.py` was executed in two independent Linux processes using the same read-only interpreter (Python isolated mode, bytecode writes disabled). Baseline source was `1d748a7b`; replacement source was `fc8773da`. The first process stores a legacy batch without a forecast time-basis marker, freezes a supplemental input and interrupts before stream progress commits. The second process opens that SQLite file under the replacement source, compares the complete recovered chunk against both the persisted input and the captured original serialization, checks unchanged batch payload, and verifies no second delivery on another progression call.
+
+Reproduction, with source roots pinned to those revisions and a new empty evidence directory:
+
+```sh
+"$PYTHON" -I -B tools/ci/p18_legacy_reopen_probe.py "$BASELINE_SRC" "$EVIDENCE_DIR" freeze
+"$PYTHON" -I -B tools/ci/p18_legacy_reopen_probe.py "$CANDIDATE_SRC" "$EVIDENCE_DIR" resume
+```
+
+Actual result: both processes exited 0; the resume process printed `legacy chunk identical across process/runtime restart; duplicate delivery absent`. Retained outputs are `legacy.sqlite3` and `frozen-event.json`. This demonstrates legacy host delivery preservation, not installed-package Worker or cross-version migration admission.
+
 Preserved constraints: frozen economic observations and event identities; original checkpoints and ledgers; account reconciliation and uncertain-order barriers; Funding Carry mathematics, fixed 30-symbol research universe, 99% completeness and liquidity eligibility. Existing #331 nullable-history, official-revision and precise async request mechanisms remain the implementation baseline.
