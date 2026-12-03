@@ -1679,10 +1679,6 @@ def deliver_webhook(event: dict, alert_config: AlertDeliveryConfig) -> dict:
             note='External webhook credentials are not configured; alert recorded locally only.',
         )
 
-    url = _validate_webhook_url(
-        alert_config.webhook_url,
-        allow_insecure_loopback_http=alert_config.allow_insecure_loopback_http,
-    )
     payload = dict(
         source='factorlab-demo-monitor',
         environment='DEMO_NO_LIVE_MONEY',
@@ -1700,6 +1696,15 @@ def deliver_webhook(event: dict, alert_config: AlertDeliveryConfig) -> dict:
         duration_seconds=event.get('duration_seconds'),
         occurrences=event.get('occurrences'),
     )
+    return post_webhook(payload, alert_config)
+
+
+def post_webhook(payload: dict, alert_config: AlertDeliveryConfig, *, open_url=None) -> dict:
+    """Send an already projected alert using the monitor's HTTPS transport."""
+    url = _validate_webhook_url(
+        alert_config.webhook_url,
+        allow_insecure_loopback_http=alert_config.allow_insecure_loopback_http,
+    )
     leaked = _contains_sensitive_key(payload)
     if leaked is not None:
         raise SafetyBlocked(f'refusing to send alert payload containing sensitive key: {leaked}')
@@ -1713,7 +1718,7 @@ def deliver_webhook(event: dict, alert_config: AlertDeliveryConfig) -> dict:
 
     req = Request(url, data=body, headers=headers, method='POST')
     try:
-        with urlopen(req, timeout=alert_config.timeout_seconds) as resp:
+        with (urlopen if open_url is None else open_url)(req, timeout=alert_config.timeout_seconds) as resp:
             code = getattr(resp, 'status', 200)
             return dict(
                 configured=True,

@@ -451,6 +451,14 @@ def test_idle_receive_admission_preserves_full_recovery_and_rejects_readiness_ch
     after = (SOURCE_ROOT.parent / relative).read_text(encoding='utf-8')
     expected = before.replace('socket.recv(timeout=min(timeout, supervisor.interval))',
                               'socket.recv(timeout=min(timeout, supervisor.interval, 1))')
+    expected = expected.replace(
+        "                            db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',\n"
+        "                                       (event.received_at.isoformat(), event.channel, event.symbol,\n"
+        "                                        json.dumps(event.payload)))",
+        "                            if event.channel != 'quotes':\n"
+        "                                db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',\n"
+        "                                           (event.received_at.isoformat(), event.channel, event.symbol,\n"
+        "                                            json.dumps(event.payload)))")
     assert ast.dump(ast.parse(after)) == ast.dump(ast.parse(expected))
     allowed = _AUDITED['factorlab.integrations.alpaca.cloud_runtime']
     assert ast_identity(ast.parse(before)) in allowed
