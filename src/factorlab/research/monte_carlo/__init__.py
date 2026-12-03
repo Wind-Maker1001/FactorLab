@@ -19,8 +19,10 @@ from factorlab.evaluation.research import EVIDENCE, MetricValue
 class MonteCarloConfig:
     """Simulation horizon in steps; GBM rates use the same time unit as ``dt``.
 
-    ``batch_size=None`` plans bounded streaming batches. Batch size is part of
-    RNG reproducibility. ``save_full_paths`` retains histories in host RAM only.
+    ``batch_size=None`` plans bounded streaming batches. GBM/MBB reproducibility
+    includes batch size; stationary-bootstrap streams depend on path identity.
+    ``mean_block_length`` is the stationary geometric mean, not the MBB block
+    size. ``save_full_paths`` retains histories in host RAM only.
     """
 
     model: str = "gbm"
@@ -36,10 +38,16 @@ class MonteCarloConfig:
     drawdown_threshold: float = .2
     save_full_paths: bool = False
     compute: ComputeConfig = field(default_factory=ComputeConfig)
+    mean_block_length: float = 20.0
 
     def __post_init__(self):
-        if self.model not in {"gbm", "moving_block_bootstrap"}:
+        if self.model not in {"gbm", "moving_block_bootstrap", "stationary_bootstrap"}:
             raise ValueError("unknown Monte Carlo model")
+        if (isinstance(self.mean_block_length, (bool, np.bool_))
+                or not isinstance(self.mean_block_length, (int, float, np.integer, np.floating))
+                or not np.isfinite(self.mean_block_length) or self.mean_block_length < 1):
+            raise ValueError("mean_block_length must be finite and at least one")
+        object.__setattr__(self, "mean_block_length", float(self.mean_block_length))
         for name in ("n_paths", "n_steps", "block_size"):
             if type(getattr(self, name)) is not int or getattr(self, name) <= 0:
                 raise ValueError(name + " must be a positive integer")
@@ -193,9 +201,14 @@ def _prepare(config, inputs):
             raise ValueError("observations must increase and availability cannot precede observation")
         if (times > cutoff).any() or (available > cutoff).any():
             raise ValueError("historical training data must be known no later than as_of")
-        if len(returns) < config.block_size:
-            raise ValueError("history is shorter than block_size")
-        starts = np.arange(len(returns) - config.block_size + 1, dtype=np.int64)
+        if config.model == "stationary_bootstrap":
+            if not len(returns):
+                raise ValueError("stationary bootstrap requires nonempty history")
+            starts = np.arange(len(returns), dtype=np.int64)
+        else:
+            if len(returns) < config.block_size:
+                raise ValueError("history is shorter than block_size")
+            starts = np.arange(len(returns) - config.block_size + 1, dtype=np.int64)
         receipt.update(sample_interval=[str(times[0]), str(times[-1])], as_of=str(cutoff))
         data.update(returns=returns, starts=starts, timestamps=times.astype(np.int64),
                     available_at=available.astype(np.int64), as_of=np.asarray(cutoff.astype(np.int64)))
@@ -262,11 +275,13 @@ class MonteCarloRunner:
     def __init__(self, config=MonteCarloConfig()):
         self.config = config
 
-    def run(self, inputs, *, output_directory=None, profile=False):
+    def run(self, inputs, *, output_directory=None, profile=False, first_path=0):
         """Optionally retain samples on disk or collect synchronized phase timings.
 
         Profiling changes synchronization and is not a throughput measurement.
         The output directory must not exist; disk-backed mode forbids full paths.
+        ``first_path`` assigns absolute stationary-bootstrap identities when
+        sharding across workers; GBM/MBB require its default zero value.
         """
         if output_directory is not None and self.config.save_full_paths:
             raise ValueError('disk-backed output does not retain full paths')
@@ -283,10 +298,16 @@ class MonteCarloRunner:
                 phase_started = now
         synchronize = None
         c = self.config
+        if type(first_path) is not int or first_path < 0:
+            raise ValueError("first_path must be a nonnegative integer")
+        if first_path and c.model != "stationary_bootstrap":
+            raise ValueError("first_path is supported only for stationary_bootstrap")
         data, assets, sample_hash, input_receipt = _prepare(c, inputs)
         mark('input_preparation')
-        resolved = resolve_compute((BackendCapability(Device.GPU, "cupy-cuda", _gpu_probe),
-            BackendCapability(Device.CPU, "numpy", lambda _: BackendStatus(True, version=np.__version__, runtime_available=True))), c.compute)
+        capabilities = (BackendCapability(Device.CPU, "numpy", lambda _: BackendStatus(True, version=np.__version__, runtime_available=True)),)
+        if c.model != "stationary_bootstrap":
+            capabilities = (BackendCapability(Device.GPU, "cupy-cuda", _gpu_probe), *capabilities)
+        resolved = resolve_compute(capabilities, c.compute)
         gpu = resolved.device == Device.GPU
         xp = import_module("cupy") if gpu else np
         if gpu and profile:
@@ -336,13 +357,23 @@ class MonteCarloRunner:
                         returns += (arrays["drift"] - .5 * arrays["volatility"] ** 2) * c.dt
                         xp.expm1(returns, out=returns)
                         returns = returns.reshape(c.n_steps, size, n)
+                    elif c.model == "stationary_bootstrap":
+                        from .resampling import stationary_indices
+                        indices = stationary_indices(len(data["returns"]), c.n_steps, size,
+                            mean_block_length=c.mean_block_length, seed=c.seed,
+                            first_path=first_path + begin)
+                        returns = arrays["returns"][indices]
+                        del indices
                     else:
                         blocks = (c.n_steps + c.block_size - 1) // c.block_size
                         chosen = arrays["starts"][rng.randint(0, len(data["starts"]), size=(blocks, size))]
                         indices = chosen[offsets // c.block_size] + (offsets % c.block_size)[:, None]
                         returns = arrays["returns"][indices]
                         del chosen, indices
-                    gross = (returns.reshape(-1, n) @ arrays["weights"]).reshape(c.n_steps, size)
+                    if c.model == "stationary_bootstrap":
+                        gross = np.sum(returns * arrays["weights"], axis=2)
+                    else:
+                        gross = (returns.reshape(-1, n) @ arrays["weights"]).reshape(c.n_steps, size)
                     gross += 1
                     if gpu:
                         wealth, mdd = xp.empty(size), xp.empty(size)
@@ -434,6 +465,13 @@ class MonteCarloRunner:
             "assumptions": ["RISK_SCENARIO_ONLY", "NOT_EVENT_DRIVEN_EXECUTION",
                 "constant GBM parameters or stationary resampled historical blocks",
                 "sampling uncertainty excludes model uncertainty"]}
+        if c.model == "stationary_bootstrap":
+            from .resampling import STATIONARY_RNG
+            metadata.update(rng=STATIONARY_RNG, first_path=first_path,
+                reproducibility="same seed, absolute path identity and NumPy version; independent of batch size and worker order")
+            metadata["assumptions"].extend([
+                "stationary weakly dependent history; block length is a sensitivity parameter",
+                "historical resampling cannot generate unobserved one-step tail returns"])
         if profile:
             metadata['phase_seconds'] = phases
             metadata['phase_timing_scope'] = 'synchronized profiling; not steady throughput'
