@@ -48,6 +48,7 @@ def repository(tmp_path):
     ('Linux', 'tests/integrations/test_demo_signed_mailbox.py'),
     ('Linux', 'tests/integrations/test_runtime_references.py'),
     ('Linux', 'tests/integrations/test_runtime_preparation.py'),
+    ('Linux', 'tests/integrations/test_release_runtime_references.py'),
     ('Windows', 'tests/integrations/test_binance_demo_runtime.py')])
 def test_platform_scope_requires_real_applicable_execution(repository, tmp_path, monkeypatch, system, mutation,
                                                           required_system, target):
