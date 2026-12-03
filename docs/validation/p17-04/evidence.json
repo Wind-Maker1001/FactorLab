@@ -1,0 +1,208 @@
+{
+  "research_base": "bbc0db9ae55714ba3efee2791de0fa02165a302e",
+  "accounting_A": "ACCEPTED",
+  "accounting_B": "DATA_LIMITED",
+  "missing_dividend_payment_events": 1078,
+  "absolute_tolerances": {
+    "daily_money_usd": 1e-05,
+    "daily_return_exposure": 1e-09,
+    "target_budget_allocation": 1e-09,
+    "fill_numbers_and_positions": 1e-05,
+    "nav_pnl_reconciliation_usd": 1e-05
+  },
+  "daily_max_absolute_errors": {
+    "nav": 1.5133991837501526e-09,
+    "cash": 2.6193447411060333e-09,
+    "net_daily": 1.1102230246251565e-15,
+    "fee": 2.7853275241795927e-12,
+    "slippage": 1.3358203432289883e-12,
+    "financing": 1.6626700016786344e-12,
+    "borrow": 2.6645352591003757e-15,
+    "gross": 7.549516567451064e-15,
+    "net": 7.327471962526033e-15,
+    "effective_gross": 7.549516567451064e-15
+  },
+  "layer_max_absolute_errors": {
+    "targets": 9.159339953157541e-16,
+    "fills": 4.383764462545514e-10,
+    "positions": 1.318767317570746e-11,
+    "allocation": 7.549516567451064e-15
+  },
+  "budget_max_absolute_error": 2.1649348980190553e-15,
+  "nav_pnl_max_absolute_error": 3.80168785341084e-10,
+  "first_difference_above_tolerance": null,
+  "accounts": [
+    {
+      "account": "early-expanded_equal",
+      "sessions": 502,
+      "initial_nav": 300000.0,
+      "terminal_nav": 377984.91249651025,
+      "net_return": 0.25994970832170217,
+      "cagr": 0.12299161090078403,
+      "max_dd_including_initial": -0.1449225310695611,
+      "annualized_volatility": 0.16499628209968223,
+      "sharpe": 0.7862778492433565,
+      "fees": 17889.152213062203,
+      "slippage": 8944.597874505473,
+      "financing": 9249.281503151773,
+      "borrow": 15.748396876233317,
+      "attribution_max_error": 2.546585164964199e-10,
+      "wall_seconds": 2152.4439688999555,
+      "peak_rss_bytes": 172105728
+    },
+    {
+      "account": "early-expanded_dynamic",
+      "sessions": 502,
+      "initial_nav": 300000.0,
+      "terminal_nav": 386570.05192295776,
+      "net_return": 0.2885668397431951,
+      "cagr": 0.13572402267911765,
+      "max_dd_including_initial": -0.13362330344636164,
+      "annualized_volatility": 0.1503230706635774,
+      "sharpe": 0.9224816551354228,
+      "fees": 15057.912559738837,
+      "slippage": 7528.977983109189,
+      "financing": 6501.278555712872,
+      "borrow": 11.807347844216903,
+      "attribution_max_error": 2.3010215954855084e-10,
+      "wall_seconds": 2108.433903600031,
+      "peak_rss_bytes": 200134656
+    },
+    {
+      "account": "development-expanded_equal",
+      "sessions": 1008,
+      "initial_nav": 300000.0,
+      "terminal_nav": 551117.4370937133,
+      "net_return": 0.8370581236457111,
+      "cagr": 0.1642083889166841,
+      "max_dd_including_initial": -0.20098776852788725,
+      "annualized_volatility": 0.17181933471042302,
+      "sharpe": 0.9715577597835218,
+      "fees": 32311.69275763899,
+      "slippage": 16155.891840122784,
+      "financing": 18769.26328199307,
+      "borrow": 74.81663340176534,
+      "attribution_max_error": 3.792592906393111e-10,
+      "wall_seconds": 4167.693264100002,
+      "peak_rss_bytes": 221822976
+    },
+    {
+      "account": "development-expanded_dynamic",
+      "sessions": 1008,
+      "initial_nav": 300000.0,
+      "terminal_nav": 501900.84027500544,
+      "net_return": 0.6730028009166844,
+      "cagr": 0.13729771612145147,
+      "max_dd_including_initial": -0.16947358424460002,
+      "annualized_volatility": 0.1439053008018393,
+      "sharpe": 0.9665318652177363,
+      "fees": 23738.151856841236,
+      "slippage": 11869.105818084696,
+      "financing": 6517.757290316433,
+      "borrow": 54.05166087480063,
+      "attribution_max_error": 3.80168785341084e-10,
+      "wall_seconds": 4152.394276799983,
+      "peak_rss_bytes": 249810944
+    },
+    {
+      "account": "recent-expanded_equal",
+      "sessions": 752,
+      "initial_nav": 300000.0,
+      "terminal_nav": 558352.7082130532,
+      "net_return": 0.8611756940435096,
+      "cagr": 0.23142359427164827,
+      "max_dd_including_initial": -0.19342171667073038,
+      "annualized_volatility": 0.1902948879654404,
+      "sharpe": 1.189649288478436,
+      "fees": 26230.9288643994,
+      "slippage": 13115.351353743023,
+      "financing": 16288.943386927493,
+      "borrow": 24.49966187120171,
+      "attribution_max_error": 3.5561242839321494e-10,
+      "wall_seconds": 3912.4004453999805,
+      "peak_rss_bytes": 247431168
+    },
+    {
+      "account": "recent-expanded_dynamic",
+      "sessions": 752,
+      "initial_nav": 300000.0,
+      "terminal_nav": 534719.3919770148,
+      "net_return": 0.7823979732567181,
+      "cagr": 0.21370536118508943,
+      "max_dd_including_initial": -0.16956164692521303,
+      "annualized_volatility": 0.16990524392978776,
+      "sharpe": 1.2253507562614343,
+      "fees": 21215.637960906046,
+      "slippage": 10607.728076948299,
+      "financing": 8917.532647109872,
+      "borrow": 18.635353537493515,
+      "attribution_max_error": 2.4510882212780416e-10,
+      "wall_seconds": 3932.582601700007,
+      "peak_rss_bytes": 276410368
+    }
+  ],
+  "environment": {
+    "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "packages": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.0",
+      "scipy": "1.17.1",
+      "pyarrow": "22.0.0",
+      "psutil": "7.2.2",
+      "matplotlib": "3.11.2"
+    },
+    "numerical_threads": 1,
+    "concurrent_accounts": 6,
+    "source_head": "bbc0db9ae55714ba3efee2791de0fa02165a302e"
+  },
+  "performance": {
+    "first_batch_wall_seconds": 4168.849136699981,
+    "first_batch_is_repaired_formal_baseline": false,
+    "early_rerun_processes": 2,
+    "storage_snapshot_bytes": 18668082,
+    "profile_total_self_seconds": 55.6654369000001,
+    "nested_profile": [
+      {
+        "file": "return_rules.py",
+        "line": 56,
+        "function": "rolling_features",
+        "calls": 32,
+        "self_seconds": 0.21237340000000002,
+        "cumulative_seconds": 33.317213200000005
+      },
+      {
+        "file": "signal_entry.py",
+        "line": 29,
+        "function": "__init__",
+        "calls": 32,
+        "self_seconds": 0.001904,
+        "cumulative_seconds": 54.39092290000001
+      },
+      {
+        "file": "rolling.py",
+        "line": 3344,
+        "function": "cov",
+        "calls": 1408,
+        "self_seconds": 0.0039295,
+        "cumulative_seconds": 32.1653145
+      },
+      {
+        "file": "rolling.py",
+        "line": 1881,
+        "function": "cov",
+        "calls": 1408,
+        "self_seconds": 0.0078069,
+        "cumulative_seconds": 32.161385
+      }
+    ]
+  },
+  "verification": {
+    "final_accounts_readable": 6,
+    "summary_chart_attribution_consistent": true,
+    "date_writer_regression": "PASS",
+    "targeted_tests_passed": 13,
+    "targeted_test_seconds": 5.76
+  }
+}
