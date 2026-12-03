@@ -560,7 +560,7 @@ def paired_release_interpreters(tmp_path_factory):
         baselines.append(baseline / 'src')
     dependencies = workspace / 'dependencies'
     dependencies.mkdir()
-    pending = ['numpy', 'pandas', 'tzdata']
+    pending = ['numpy', 'pandas', 'tzdata', 'pyarrow']
     copied = set()
     while pending:
         name = canonicalize_name(pending.pop())

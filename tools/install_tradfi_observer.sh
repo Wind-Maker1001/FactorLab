@@ -25,6 +25,10 @@ for unit in factorlab-demo-tradfi-observer.service factorlab-demo-tradfi-health.
 done
 install -d -o root -g root -m 755 /etc/systemd/system/factorlab-demo-execute.service.d
 install -o root -g root -m 644 "$release/source/deploy/systemd/factorlab-demo-execute-task-mailbox.conf" /etc/systemd/system/factorlab-demo-execute.service.d/30-task-mailbox.conf
+if [ -L "$base/current" ]; then
+    readlink -f "$base/current" > "$base/previous-release.next"
+    mv -Tf "$base/previous-release.next" "$base/previous-release"
+fi
 ln -s "$release" "$base/current.next"
 mv -Tf "$base/current.next" "$base/current"
 systemctl daemon-reload

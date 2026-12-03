@@ -208,7 +208,7 @@ def test_coordinator_failure_terminates_worker_and_releases_cut(state, tmp_path,
 
 
 def test_scheduled_backup_cli_preserves_bounded_child_error(tmp_path, monkeypatch, capsys):
-    def failed(*args):
+    def failed(*args, **kwargs):
         raise subprocess.CalledProcessError(1, ['snapshot'], output='private snapshot content',
                                             stderr='x' * 9000 + 'PermissionError: snapshot denied')
     monkeypatch.setattr(dr, 'scheduled_alpaca_backup', failed)
@@ -224,8 +224,11 @@ def test_scheduled_backup_cli_preserves_bounded_child_error(tmp_path, monkeypatc
     assert len(output.err) < 8300
 
 
-def test_scheduled_backup_records_only_stop_to_resume_window(state, tmp_path):
-    release = tmp_path / REVISION
+@pytest.mark.parametrize('snapshot_timeout', [300, 900])
+@pytest.mark.parametrize('release_name, revision', [(REVISION, None), ('financing-release', REVISION)])
+def test_scheduled_backup_records_only_stop_to_resume_window(state, tmp_path, release_name, revision,
+                                                            snapshot_timeout):
+    release = tmp_path / release_name
     release.mkdir()
     backups = tmp_path / 'backups'
     backups.mkdir(mode=0o700)
@@ -241,14 +244,17 @@ def test_scheduled_backup_records_only_stop_to_resume_window(state, tmp_path):
         def start_unit(self, unit):
             calls.append('start')
 
-        def run_python_module(self, module, args, *, on_snapshot_ready=None):
+        def run_python_module(self, module, args, *, on_snapshot_ready=None, timeout=300):
             if args[0] == 'cleanup-periodic':
                 assert dr.main(args) == 0
                 return subprocess.CompletedProcess(args, 0, '{}', '')
             if args[0] == 'describe':
+                assert timeout == snapshot_timeout
                 storage.verify_snapshot(Path(args[-1]))
                 return subprocess.CompletedProcess(args, 0, '{}', '')
             assert calls == ['stop']
+            assert timeout == snapshot_timeout
+            assert args[args.index('--revision') + 1] == REVISION
             destination = Path(args[args.index('--destination') + 1])
             with storage.periodic_recovery_snapshot(state, destination, 'binance', REVISION) as complete:
                 on_snapshot_ready()
@@ -257,11 +263,40 @@ def test_scheduled_backup_records_only_stop_to_resume_window(state, tmp_path):
                 complete()
             return subprocess.CompletedProcess(args, 0, '{}', '')
 
-    result = dr.scheduled_alpaca_backup(state, backups, release, tmp_path / 'resume.json', 2, Runner())
+    result = dr.scheduled_alpaca_backup(state, backups, release, tmp_path / 'resume.json', 2, Runner(),
+                                       revision=revision, snapshot_timeout=snapshot_timeout)
     assert calls == ['stop', 'start']
     assert result['verified']
     assert result['maintenance_downtime_seconds'] >= 0
     assert not (tmp_path / 'resume.json').exists()
+
+
+def test_invalid_backup_revision_refuses_before_interrupting_owner(state, tmp_path):
+    release = tmp_path / 'financing-release'
+    release.mkdir()
+    recovery_file = tmp_path / 'resume.json'
+
+    class Runner:
+        def is_unit_active(self, unit):
+            pytest.fail('invalid revision reached service coordination')
+
+    with pytest.raises(SafetyBlocked, match='full commit ID'):
+        dr.scheduled_alpaca_backup(state, tmp_path / 'backups', release, recovery_file, 2, Runner())
+    assert not recovery_file.exists()
+
+
+@pytest.mark.parametrize('snapshot_timeout', [0, -1])
+def test_invalid_snapshot_timeout_refuses_before_interrupting_owner(state, tmp_path, snapshot_timeout):
+    release = tmp_path / REVISION
+    release.mkdir()
+
+    class Runner:
+        def is_unit_active(self, unit):
+            pytest.fail('invalid timeout reached service coordination')
+
+    with pytest.raises(ValueError, match='timeout must be positive'):
+        dr.scheduled_alpaca_backup(state, tmp_path / 'backups', release, tmp_path / 'resume.json', 2,
+                                   Runner(), snapshot_timeout=snapshot_timeout)
 
 
 @pytest.mark.parametrize('restart', [False, True])

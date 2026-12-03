@@ -8,18 +8,35 @@ from .protocol import SafetyBlocked
 
 
 def native_orders(store, binding, package_id):
-    mapping = {}
-    for raw, in store.db.execute('SELECT payload FROM demo_instance_outbox ORDER BY rowid'):
-        accepted = decode(json.loads(raw))
-        receipt = accepted['receipt']
-        if receipt['binding'] != binding or receipt['package_id'] != package_id or receipt['decision']['kind'] != 'orders':
-            continue
-        for offered, intent in zip(receipt['decision']['orders'], accepted['intents'], strict=True):
-            key = offered.client_order_id
-            if key in mapping and mapping[key] != intent.client_order_id:
-                raise SafetyBlocked('native order identity maps to multiple account orders')
-            mapping[key] = intent.client_order_id
-    return mapping
+    from factorlab.trading.storage import dumps
+    with store.transaction():
+        store.db.execute('CREATE TABLE IF NOT EXISTS demo_native_order_projection ('
+            'binding TEXT NOT NULL, package_id TEXT NOT NULL, native_id TEXT NOT NULL, '
+            'client_id TEXT NOT NULL, PRIMARY KEY(binding,package_id,native_id))')
+        store.db.execute('CREATE TABLE IF NOT EXISTS demo_native_order_cursor ('
+            'id INTEGER PRIMARY KEY CHECK(id=1), position INTEGER NOT NULL)')
+        store.db.execute('INSERT OR IGNORE INTO demo_native_order_cursor VALUES(1,0)')
+        position, = store.db.execute(
+            'SELECT position FROM demo_native_order_cursor WHERE id=1').fetchone()
+        rows = store.db.execute('SELECT rowid,payload FROM demo_instance_outbox '
+                                'WHERE rowid>? ORDER BY rowid', (position,))
+        for position, raw in rows:
+            accepted = decode(json.loads(raw))
+            receipt = accepted['receipt']
+            if receipt['decision']['kind'] != 'orders':
+                continue
+            identity = dumps(dict(sorted(receipt['binding'].items())))
+            for offered, intent in zip(receipt['decision']['orders'], accepted['intents'], strict=True):
+                key = identity, receipt['package_id'], offered.client_order_id
+                saved = store.db.execute('SELECT client_id FROM demo_native_order_projection '
+                    'WHERE binding=? AND package_id=? AND native_id=?', key).fetchone()
+                if saved is not None and saved[0] != intent.client_order_id:
+                    raise SafetyBlocked('native order identity maps to multiple account orders')
+                store.db.execute('INSERT OR IGNORE INTO demo_native_order_projection '
+                    'VALUES(?,?,?,?)', (*key, intent.client_order_id))
+        store.db.execute('UPDATE demo_native_order_cursor SET position=? WHERE id=1', (position,))
+        return dict(store.db.execute('SELECT native_id,client_id FROM demo_native_order_projection '
+            'WHERE binding=? AND package_id=?', (dumps(dict(sorted(binding.items()))), package_id)))
 
 
 def grid_context(host, runtime):

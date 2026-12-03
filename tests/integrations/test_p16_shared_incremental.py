@@ -32,7 +32,7 @@ def test_two_instances_share_30_symbol_warmup_and_increment_only_one_hour():
         host.warmup = SimpleNamespace(step=Mock())
         host.session = SimpleNamespace(_now=lambda: datetime.fromtimestamp(
             readers[symbols[0]].server / 1000, timezone.utc))
-        host.closed_bar = lambda bar, *, historical=False: db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)',
+        host.closed_bar = lambda bar, *, historical=False, replay_acknowledged=True: db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)',
             (bar.symbol, bar.interval_seconds, bar.closed_at.isoformat(), dumps(asdict(bar))))
         host.collect_bars()
         assert len(requirements) == 30
