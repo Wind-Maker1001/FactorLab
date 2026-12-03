@@ -273,7 +273,7 @@
 
 ## 9. 可复现原始数据与一键复现命令
 
-本目录包含全部可复现原始汇总数据：`data_audit.json`、`summary.json`、`statistical_tests.json`、`paired_windows_mainnet.csv`、`paired_windows_regime_switch.csv`、`paired_windows_demo_stress.csv`、`walk_forward_folds.csv`、`walk_forward_oos_windows.csv`、`parameter_stability.csv`、`funding_sensitivity.csv`、`stress_deterministic.csv`、`tail_risk_mc.csv`。
+本目录保留供 R11 重放读取的 `summary.json`。完整原始汇总数据可从[研究归档](../history/README.md#research-outputs)按原路径恢复：`data_audit.json`、`summary.json`、`statistical_tests.json`、`paired_windows_mainnet.csv`、`paired_windows_regime_switch.csv`、`paired_windows_demo_stress.csv`、`walk_forward_folds.csv`、`walk_forward_oos_windows.csv`、`parameter_stability.csv`、`funding_sensitivity.csv`、`stress_deterministic.csv`、`tail_risk_mc.csv`。
 
 ```powershell
 python tools/research/run_p8_r10_study.py --r04b-snapshot "D:\Code\p7-r04b-official-payloads\certified\runs\bde00b2f948842e2b8c2a00465a9f8c6" --cache-dir "D:\Code\p8-r10-data-cache" --output-dir "docs/validation/p8-r10" --mc-paths 64 --workers 4

@@ -1,5 +1,7 @@
 # 三源行情与交易状态审计
 
+> 历史公开载荷见[三源审计归档](../../../history/README.md#tri-source-evidence)，索引路径前缀为 `docs/validation/tri-source/market/fixed24/`。
+
 NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED
 
 逐源、两两及三源分母独立保存在 coverage.csv；comparisons.csv 区分同义精确比较与未认证单位的数值观察。原生十进制直接比较，无任意容差。原价不与复权价混合。差异键和原件坐标保存在 anomalies.csv，完整原值只留本地。

@@ -1,5 +1,7 @@
 # P9-D02：真实样本外执行数据预检
 
+> [P9-D02 研究归档](../history/README.md#research-outputs)保留历史公开的执行风险、数据覆盖及估值区间表，原路径为 `docs/validation/p9-d02-preflight/`。
+
 2026-11-11 · **P9_D02_PREFLIGHT_COMPLETED**
 
 **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
@@ -29,7 +31,7 @@
 
 从**后续在成员证券的覆盖面**看，002185、600095、601615值得先补定向公告与估值合同；从**已保存账户的实际缺价暴露**看，002408仍是唯一已确认对象。000046、600466说明枚举问题不是000540的孤例，但它们本次Test均非成员，不可仅按缺口数量称为更严重的组合障碍。
 
-[valuation-gaps.csv](valuation-gaps.csv)保存20段缺价区间、前后真实观察日期、来源停牌会话数和精确Sidecar覆盖；价格值保留在本地私有产物。[valuation-intervals.json](valuation-intervals.json)同时保存真实观察与缺价的160段连续区间。后续真实观察搜索仅到2026-03-20；未找到的终点保持空值，不把期末未知解释成永久退市。
+[valuation-gaps.csv](../history/README.md#research-outputs)保存20段缺价区间、前后真实观察日期、来源停牌会话数和精确Sidecar覆盖；价格值保留在本地私有产物。[valuation-intervals.json](../history/README.md#research-outputs)同时保存真实观察与缺价的160段连续区间。后续真实观察搜索仅到2026-03-20；未找到的终点保持空值，不把期末未知解释成永久退市。
 
 ## 缺失、适配器损失和证据是不同问题
 

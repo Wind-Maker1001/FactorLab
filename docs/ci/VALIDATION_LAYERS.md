@@ -12,8 +12,16 @@ Production acceptance, disaster recovery and P18 probes remain separate tools.
 
 Current-software validation and historical certification are separate contracts.
 Replaying genuine archives or an approved append-only migration is required for
-historical certification; creating replacement pins is forbidden. Historical
-failures and `CI_BASELINE_FAILURE_MATRIX.csv` remain unchanged.
+historical certification; creating replacement pins is forbidden. The original
+`CI_BASELINE_FAILURE_MATRIX.csv` and CI timing, replay and shard-control records
+are in the [retired CI archive](../validation/history/README.md#retired-ci).
+
+Choose local tests according to the changed behavior. Packaging covers builds,
+isolated installation, imports, the CLI and the offline demo. Research tests
+cover factors, models, walk-forward, statistics, portfolios and accounting.
+Use cross-market tests for adapters and scenario isolation, and financial gate
+tests for data qualification and consumer refusals. Incremental results apply
+to the tested behavior. V1 retains its fixed scope and authorization.
 
 ## Configuration path contract
 
@@ -39,7 +47,10 @@ PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED / NO LIVE MONEY
 
 ## Historical verifier prerequisites
 
-TODO: reconcile the historical verifier loader's required `.github/workflows/market-admission.yml` with its retirement from the current checkout. At `433cd82`, this missing trusted workflow blocks the verifier setup; document archival does not restore or re-sign that trust root. Do not convert those setup errors to skips or successful certification.
+The historical verifier requires the original trusted
+`.github/workflows/market-admission.yml`. Its absence at `433cd82` blocks
+verifier setup. Record the outcome as blocked until the genuine prerequisites
+are available.
 
 The actual-7z evidence test requires `py7zr` in the test environment; absence is a failed dependency prerequisite, not a passing archive audit.
 

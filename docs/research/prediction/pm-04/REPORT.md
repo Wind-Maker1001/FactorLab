@@ -16,7 +16,7 @@
 
 PM-01 的公开数据包含 12,214 条 Polymarket 历史价格、300 条 Polymarket 成交、134 条 Kalshi 成交和 48 个 REST 盘口快照。没有成功获取的真实 WebSocket 消息流。PM-03 的冻结 Level-A 主研究采用固定 UTC 小时网格，有 723 次可对齐的 Fed 年度降息次数篮子观测；其中 427 次为正常分区条件下正差，保守去重为 31 个低价机会，40 个观测段删失。平均指示价差 0.00168257、中位数 0.001。历史价格不等于可成交卖价，历史费率未知、完整篮子盘口覆盖不足，语义/历史一致性仍未确认。因此真实经济价值仍是 `NOT_IDENTIFIABLE_FROM_LEVEL_A`，不是零，也不是已证实为正。
 
-`pm04_history_anchor.py` 只提取这 723 个 `1 - indicative_edge` 总成本样本，全部保留，不只选择正差；模拟只在抽样成本加假设费用低于正常条件兑付 1 时产生入场信号。输入的样本值、时间窗口和验证状态冻结在 `configs/research/pm04_history_anchor.json`。该适配不复制 PM-03 的对齐、episode 检测、会计或回放核心。费用敏感性保存在 `evidence/history-fee-sensitivity.json`；其中费用是明确假设，并非已知历史费率。
+`pm04_history_anchor.py` 只提取这 723 个 `1 - indicative_edge` 总成本样本，全部保留，不只选择正差；模拟只在抽样成本加假设费用低于正常条件兑付 1 时产生入场信号。输入的样本值、时间窗口和验证状态冻结在 `configs/research/pm04_history_anchor.json`。该适配不复制 PM-03 的对齐、episode 检测、会计或回放核心。费用敏感性可从[预测市场归档](../../../validation/history/README.md#prediction-evidence)恢复，原路径为 `evidence/history-fee-sensitivity.json`；其中费用是明确假设，并非已知历史费率。
 
 对于以真实指示成本为锚的随机研究，13 腿价格按总成本等分、正常结果均匀、机会到达和各摩擦分布均为**情景假设**。这不是经验腿价/结果分布校准，更不是对小时级数据做毫秒回放。未知异常兑付单独加入一个假设全损状态，不能据此声称真实合同全状态保证。
 
@@ -239,4 +239,4 @@ PYTHONPATH=src:. python -m tools.evidence.pm04_benchmark \
   --sample-seconds 5 --worker-calls 8
 ```
 
-所有结果入口拒绝覆盖已有输出；完整本地结果位于 gitignored `results/prediction/pm-04/`，提交的精简原始证据位于本报告 `evidence/`，不包含凭证或私人账户数据。
+所有结果入口拒绝覆盖已有输出；完整本地结果位于 gitignored `results/prediction/pm-04/`，公开的精简原始证据已收入[预测市场归档](../../../validation/history/README.md#prediction-evidence)，保留 `evidence/` 原路径，不包含凭证或私人账户数据。

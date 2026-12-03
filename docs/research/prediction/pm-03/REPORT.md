@@ -62,9 +62,7 @@ PM-01 选择记录先于历史价格获取冻结，包含 Polymarket 事件 5145
 
 分母为全部 723 个有效小时篮子，不只正差小时。427/723=59.06% 是**条件毛价差为正的观测比例**，不是扣费后正差比例，也不是成功交易比例。完整规则下理论最低兑付与扣费后正差比例均不可识别。
 
-![历史条件毛价差](figures/indicative-edge.png)
-
-完整数表：[小时价差 CSV](figures/hourly-indicative-edge.csv)。曲线断点不插值补齐历史深度或缺失小时。
+历史条件毛价差图 `figures/indicative-edge.png` 和[小时价差原表](../../../validation/history/README.md#prediction-evidence)（`figures/hourly-indicative-edge.csv`）可按原路径恢复。曲线断点不插值补齐历史深度或缺失小时。
 
 ## PM-R04：盘口与容量
 
@@ -78,9 +76,7 @@ PM-01 选择记录先于历史价格获取冻结，包含 Polymarket 事件 5145
 | 100,000 | 不可识别 | 不可识别 | 不可识别 |
 | 1,000,000 | 不可识别 | 不可识别 | 不可识别 |
 
-![容量、净收益及利用率的证据空缺](figures/capacity-curves.png)
-
-[容量数表](figures/capacity-curves.csv) 中空值不是零收益曲线。不使用历史成交价推算可见卖价，也不按名义资金线性外推。容量模块可在完整真实盘口、费用和平台预算可得时逐档评估，输出有限深度断点与最大已评估正收益数量；它不宣称连续全局最优。
+[归档中的容量图及数表](../../../validation/history/README.md#prediction-evidence) 对应 `figures/capacity-curves.png` 和 `figures/capacity-curves.csv`。数表中的空值不是零收益曲线。不使用历史成交价推算可见卖价，也不按名义资金线性外推。容量模块可在完整真实盘口、费用和平台预算可得时逐档评估，输出有限深度断点与最大已评估正收益数量；它不宣称连续全局最优。
 
 ## PM-R05：观测持续区间与延迟
 

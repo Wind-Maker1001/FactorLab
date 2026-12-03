@@ -71,9 +71,8 @@ required.
 
 ## Submit and inspect
 
-Build a wheel from the intended clean Git commit using the existing packaging
-workflow, and copy it plus both scripts to a private directory on the Linux
-host. Colab must supply Python 3.13 or 3.14 for the FactorLab wheel. Dependencies
+[Build a wheel from the intended clean Git commit](#wheel-provenance-and-environment).
+Copy it and both scripts to a private directory on the Linux host. Colab must supply Python 3.13 or 3.14 for the FactorLab wheel. Dependencies
 are installed into Colab, not the trading environment.
 
 ```sh

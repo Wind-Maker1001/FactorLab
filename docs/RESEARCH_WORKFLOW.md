@@ -272,13 +272,8 @@ the installed runtime before loading the bundled adapter. NumPy and pandas
 versions are pinned; use the existing numeric-strategy environment rather than
 assuming the minimal Binance execution installation contains them.
 
-For a signal-only Shadow, consume observations through the installed package's
-isolated Worker and retain its explicit JSON state and decision receipts. The
-local `PaperStrategyExecution` adapter can exercise execution and recovery with
-an independent persistent PaperBroker. Its `injected_quote_full_fill` model is
-not the frozen research account model: it does not establish equivalence to the
-research participation, adverse-slippage or reserve assumptions. Do not merge
-these accounts' returns into a single financial series.
+The [local Shadow and Paper execution guide](strategy-management-v2.md#research-package-handoff-and-local-execution)
+describes the adapter, its persistent broker and the assumptions governing comparisons.
 
 `tools/strategies/compare_execution.py --input '<COMPARISON_JSON>' --output
 '<NEW_REPORT_JSON>'` compares explicitly identified research and execution

@@ -304,7 +304,7 @@ F08 平仓后重新部署，网格因此再次暴露于价格变动，并继续�
 ## 11. 可复现配置与运行命令
 
 - 随机种子：`seed=909`；主对比样本量：`n_paths=200`；敏感性样本量：`sensitivity_paths=128`；步长：`168h`；总耗时：`1144.09s`（`workers=20`）。
-- 输出产物：`summary.json`、`demo_replay_counterfactuals.csv`、`historical_windows_paired.csv`、`historical_windows_summary.csv`、`stochastic_paired_comparison.csv`、`execution_profile_sensitivity.csv`、`deterministic_stress_paired.csv`、`sample_convergence.csv`、`REPORT.md`。
+- [归档输出](../history/README.md#research-outputs)，保留原文件名：`summary.json`、`demo_replay_counterfactuals.csv`、`historical_windows_paired.csv`、`historical_windows_summary.csv`、`stochastic_paired_comparison.csv`、`execution_profile_sensitivity.csv`、`deterministic_stress_paired.csv`、`sample_convergence.csv`、`REPORT.md`。
 
 ```powershell
 python tools/research/run_p8_r09.py --cloud-snapshot "<local-r08-cloud-snapshot>" --windows-snapshot "<local-windows-snapshot>" --r04b-snapshot "<r04b-certified-snapshot>" --output-dir "docs/validation/p8-r09"
