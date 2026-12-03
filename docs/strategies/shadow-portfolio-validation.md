@@ -248,3 +248,207 @@ Production coexistence with Binance, Alpaca and management components is the
 P17-05 acceptance responsibility. Provide measured portfolio consumption and
 available budget to that test; passing an isolated worker limit is not a claim
 that the complete production stack fits one GiB or its one-minute scheduling budget.
+
+## P17-04: continuous financial reproduction
+
+### Frozen accounts and interpretation
+
+The full-universe equal and dynamic portfolios each ran three independent windows,
+with USD 300,000 initial cash, zero positions and no capital carried between windows.
+Frozen sleeves were trend v11900, swing k11709, quiet z7780 and mixed d12086.
+Only normal costs were used. Signals consumed the complete available causal history
+from 2014-01-02; the prior session's close informed execution at the next open.
+The actual portfolio's evolving holdings and NAV informed its orders. Four shadow
+accounts compounded independently; delivered ledgers were comparison evidence only.
+
+| Window | Sessions | Portfolio | Terminal NAV (USD) | Return (%) | CAGR (%) | Max drawdown (%) | Sharpe |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 2017-01-03–2018-12-31 | 502 | Equal | 377,984.91 | 25.9950 | 12.2992 | −14.4923 | 0.7863 |
+| 2017-01-03–2018-12-31 | 502 | Dynamic | 386,570.05 | 28.8567 | 13.5724 | −13.3623 | 0.9225 |
+| 2019-01-02–2022-12-30 | 1,008 | Equal | 551,117.44 | 83.7058 | 16.4208 | −20.0988 | 0.9716 |
+| 2019-01-02–2022-12-30 | 1,008 | Dynamic | 501,900.84 | 67.3003 | 13.7298 | −16.9474 | 0.9665 |
+| 2023-01-03–2025-12-31 | 752 | Equal | 558,352.71 | 86.1176 | 23.1424 | −19.3422 | 1.1896 |
+| 2023-01-03–2025-12-31 | 752 | Dynamic | 534,719.39 | 78.2398 | 21.3705 | −16.9562 | 1.2254 |
+
+The [compact evidence receipt](../validation/p17-04/evidence.json) retains exact
+summary values, tolerances, maxima, environment and performance provenance.
+Financial reproduction is accepted for **A, adjusted-share research accounting**.
+Agreement of financial calculations is not evidence of investment effectiveness.
+Dynamic budgeting reduced volatility, maximum drawdown and total normal costs in
+all three windows, but improved absolute return only in the early window.
+Development return fell 16.4055 percentage points while Sharpe was almost unchanged;
+recent return fell 7.8778 points while Sharpe improved. Early return rose 2.8617
+points. These results do not support general dominance over equal allocation.
+The windows are existing research periods, not independent out-of-sample evidence;
+neither parameters nor windows were reselected from these results.
+
+Annualization uses 252 sessions, zero risk-free rate, sample standard deviation and
+covariance, full-sample downside RMS for Sortino, and arithmetic daily regression
+intercept times 252 for alpha. Drawdown above includes initial capital. The original
+reported convention and the existing metric function's convention are also retained
+separately in the detailed results. Benchmark returns use the original S&P 500
+total-return series.
+
+### Differences and attribution
+
+All six accounts matched the delivered records under the following **absolute**
+tolerances; there was no relative-tolerance allowance. Row counts, dates, ticker,
+effect and sequence matched exactly for the compared tables. Only shared columns
+were compared: the original allocation table's extra per-sleeve gross diagnostics
+and excluded BA column were not silently treated as observed output.
+
+| Comparison | Absolute tolerance | Largest observed absolute error |
+| --- | ---: | ---: |
+| Daily NAV, USD | 1e-5 | 1.5133991837501526e-9 |
+| Daily cash, USD | 1e-5 | 2.6193447411060333e-9 |
+| Daily fee/slippage/financing/borrow, USD | 1e-5 | 2.7853275241795927e-12 |
+| Daily return and gross/net/effective exposure | 1e-9 | 7.549516567451064e-15 |
+| Target weights | 1e-9 | 9.159339953157541e-16 |
+| Fill quantities and daily holdings, adjusted shares | 1e-5 | 1.318767317570746e-11 |
+| Fill open/execution prices, USD per adjusted share | 1e-5 | 0 |
+| Fill turnover/fee/slippage, USD | 1e-5 | 4.383764462545514e-10 |
+| Budget weights | 1e-9 | 2.1649348980190553e-15 |
+| Shared allocation exposure diagnostics | 1e-9 | 7.549516567451064e-15 |
+| Daily security PnL less financing/borrow versus NAV change, USD | 1e-5 | 3.80168785341084e-10 |
+
+No compared layer has a first divergence above its tolerance. Targets/allocation
+contain 105, 209 and 157 decisions per portfolio; fills contain 1,993/1,946,
+3,108/2,968 and 2,887/2,752 equal/dynamic legs across the three windows.
+
+Security PnL is end market value minus beginning market value, minus signed fill
+consideration and fees. Fill prices already include slippage; it is not subtracted
+again. Financing and borrow remain separate deductions. Annual security PnL plus
+those separate deductions reconciles to terminal minus initial NAV. This differs
+from a security-concentration convention that allocates financing and borrow to
+individual securities. The theoretical budget-weighted shadow returns retain an
+explicit actual-minus-theoretical interaction residual; they are not exact realized
+sleeve attribution. Final shadow sessions were settled without an invented next-day
+signal. Research order instructions are not a public durable rejection/pending-order
+ledger; instruction counts minus split fill legs do not measure rejected orders.
+
+### B remains DATA_LIMITED
+
+**B, dividend-cash-flow / real-share public execution, is DATA_LIMITED.** Existing
+Yahoo assets include reconstructed as-traded prices and adjustment factors, but
+1,078 dividend events across the three windows lack payment dates. The retained
+`execution-assets/gaps.csv` identifies symbols, fields and event-date ranges in
+97 grouped gap records. Distribution, spin-off and instrument-identity continuity
+also need suitable evidence. A does not substitute for B. No payment dates or
+corporate actions were fabricated and no adjusted-price proxy B accounts were run.
+B's missing data does not block the independent A delivery.
+
+TODO: For P17-05, obtain the missing cash-payment and corporate-action evidence
+before accepting B through the existing public execution/charge machinery. Preserve
+real-share quantities, actual price basis and entitlement versus payment timing;
+complete order lifecycle, recovery and coexistence checks under that contract.
+
+### Retained artifacts and reproduction
+
+The authorized research archive retains the full ledgers, frozen source, input
+market data and scripts outside Git. Its `analysis/` directory contains `REPORT.md`,
+`summary.csv`/`summary.json`, per-security daily and total PnL, annual attribution,
+shadow metrics/correlations, budget distributions, theoretical contributions with
+residuals, three overview PNGs and their chart-data CSVs. `layer-comparison.json`
+retains per-account/per-column errors. `final-verification.json` records readability,
+summary/chart/attribution checks and environment; `date-regression.json` records the
+mixed-date Parquet regression. The complete payload is not duplicated in Git.
+
+At archive root, `six-a/commands.json` records the original six commands;
+`early-datefix-commands.json` records the two successful early replacements. Final
+early account directories have the `-datefix` suffix; development/recent use the
+original directory names. Failed first-attempt directories remain evidence, not
+final accounts. Read these commands to reproduce rather than rerunning a whole
+study to inspect a result. Each replay command invokes the archived
+`scripts/representative.py` with:
+
+```text
+python -I <archive>/scripts/representative.py
+  --checkout <source-checkout> --source <frozen-signal-source>
+  --market <original-market> --delivery <original-delivery>
+  --panel-cache <archive>/shared-panel
+  --window {early,development,recent}
+  --variant {expanded_equal,expanded_dynamic}
+  --sessions 0 --output <new-empty-output-directory>
+```
+
+This is a wrapped argument list, not a shell line-continuation recipe. The archived
+command JSON files contain executable argument arrays and original paths. Output
+creation refuses replacement of an existing directory. Existing `scripts/analyze.py`,
+`compare_layers.py` and `figures.py` generate the retained tables and figures;
+analysis creation also requires a fresh destination. This uses
+`PortfolioSignalStrategy.calculate_signal` and `ShadowAccount.session`, not a new
+production runtime or a newly registered research consumer.
+
+The only replay repair normalized `date`, `signal_date` and
+`allocation_information_date` to pandas datetimes before Parquet serialization.
+The early runs had reached final serialization with mixed strings/Timestamps.
+Both accounts were rerun independently after that repair; no original financial
+state was injected. A targeted regression executed the actual table-writer block
+with mixed dates, nullable allocation date, unchanged signed quantities and an
+empty table, then read the Parquet back. Thirteen existing shadow-account, budget,
+state and recovery tests passed in 5.76 seconds. Finalization read every final
+Parquet, checked six summary rows against detailed metrics, reconciled security and
+annual attribution, checked chart NAV/drawdown/exposure/budget data and decoded all
+three PNGs. Figures were also visually inspected. No six-account or 20-year replay
+was repeated for finalization.
+
+### P17-06 performance evidence, not an optimization
+
+Research source HEAD was `bbc0db9ae55714ba3efee2791de0fa02165a302e`.
+The workstation was an i7-14700K / 64 GB Windows 11 build 26340 system, Python
+3.13.9 x64; final environment packages were NumPy 2.4.6, pandas 3.1.0, SciPy 1.17.1,
+PyArrow 22.0.0, psutil 7.2.2 and matplotlib 3.11.2. Matplotlib was added for reporting,
+not replay. `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and
+`NUMEXPR_NUM_THREADS` were each 1. Six independent processes shared read-only mmap
+market arrays; the early repair rerun used only two processes. No production worker
+was launched per historical session.
+
+The first batch took 4,168.85 seconds (69.48 minutes), including two early accounts
+that failed at final serialization. **This is an initial-run record, not a repaired,
+all-success, directly comparable formal performance benchmark.** Successful early
+reruns took 2,152.44 and 2,108.43 seconds (35.87/35.14 minutes), with different
+concurrency. Final account peak working sets ranged from 172,105,728 to 276,410,368
+bytes; independent lifetime peaks are not simultaneous tree usage. The finalization
+storage snapshot was 18,668,082 bytes (17.80 MiB), including failed attempts and
+profiling but excluding existing source/market assets and Python dependencies;
+later small closeout receipts are outside that snapshot.
+
+An eight-session development-window cProfile run recorded 55.6654 seconds total
+self time under instrumentation and concurrent workload:
+
+| Nested function | Calls | Self seconds | Cumulative seconds |
+| --- | ---: | ---: | ---: |
+| SleeveSignal constructor | 32 | 0.001904 | 54.390923 |
+| rolling_features | 32 | 0.212373 | 33.317213 |
+| pandas Rolling.cov outer wrapper | 1,408 | 0.003930 | 32.165315 |
+| pandas Rolling.cov inner wrapper | 1,408 | 0.007807 | 32.161385 |
+
+Cumulative time includes descendants: constructor → feature computation → covariance
+wrappers are nested, not additive. In particular, 54.39 seconds is not constructor
+self time, and the two covariance rows are not two independent 32-second costs.
+The constructor clears the feature caches and recalculates the growing historical
+prefix four times per session. Equal/dynamic processes also independently repeat
+the same shadow computations. Those are retained hotspots, not changes made here.
+
+| Four-sleeve observation date | Full-prefix seconds | Latest-252 seconds | Reduction |
+| --- | ---: | ---: | ---: |
+| 2018-12-28 | 4.3199 | 2.8278 | 34.54% |
+| 2022-12-29 | 5.6880 | 2.8319 | 50.21% |
+| 2025-12-30 | 6.8419 | 2.8788 | 57.92% |
+
+Across these 12 endpoint comparisons the maximum target error was 4.44e-16;
+returned state and checked feature NaN masks agreed. Together with the earlier
+70-session bounded-history evidence this supports further investigation, not a
+claim of full long-window continuous equivalence or a measured production speedup.
+P14/P15 feature reuse cannot simply replace these frozen strategies with a different
+native strategy. Current long runs retained full prefixes and duplicated shadows.
+
+P17-06 can use the archived `profile-full-prefix.pstats`, `history-profile.json`,
+`scripts/profile_history.py`, thread configuration and command arrays. To reproduce
+the profile, use `python -I -m cProfile -o <new-profile.pstats>` before the same
+archived replay script and arguments, selecting development/dynamic, `--sessions 8`
+and a fresh output directory. Profile time is not directly comparable with the
+unprofiled 70-session 258.645-second representative run. TODO: establish an
+all-success, post-serialization-fix baseline before attributing future speedups;
+prove continuous financial equivalence before introducing bounded history, feature
+reuse or shared shadow calculations. No hotspot optimization was implemented.
