@@ -226,6 +226,19 @@ def test_full_selection_requires_exact_runtime_reference_linux_nodes(base_exists
     assert set(selection['targets']) == set(linux['targets'])
 
 
+@pytest.mark.parametrize('base_exists,head_exists', [(True, False), (False, True), (True, True)])
+def test_full_selection_requires_exact_release_reference_linux_node(base_exists, head_exists):
+    module = 'tests/integrations/test_release_runtime_references.py'
+    selection = environment_selection('full', [], set(), [], {module} if head_exists else {},
+                                      False, {module} if base_exists else {})
+    linux = next(row for row in selection['matrix'] if row['os'] == 'ubuntu-24.04')
+    assert (linux['python'], linux['arch'], linux['scope']) == ('3.13', 'x64', 'targeted')
+    assert linux['targets'] == [
+        module + '::test_preparation_pins_prevent_deletion_until_explicit_abandonment']
+    assert set(selection['targets']) == set(linux['targets'])
+    assert all(row['scope'] == 'full' for row in selection['matrix'] if row['os'] == 'windows-latest')
+
+
 def test_full_selection_does_not_require_not_yet_introduced_posix_feature():
     selection = environment_selection('full', [], set(), [], {}, False, {})
     assert {row['os'] for row in selection['matrix']} == {'windows-latest'}

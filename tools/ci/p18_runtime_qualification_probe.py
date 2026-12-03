@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from factorlab.trading.storage import decode
-from tools.migrate_p16_04_runtime import HOST_RECOVERY_SOURCE_PAIRS, qualify
+from tools.migrate_p16_04_runtime import HOST_LIFECYCLE_SOURCE_PAIRS, HOST_RECOVERY_SOURCE_PAIRS, qualify
 
 
 def check(proof, stage):
@@ -16,10 +16,22 @@ def check(proof, stage):
 def exercise(proof, *, stage='host-recovery'):
     check(proof, stage)
     cases = []
-    for module in HOST_RECOVERY_SOURCE_PAIRS:
+    pairs = HOST_LIFECYCLE_SOURCE_PAIRS if stage == 'host-lifecycle' else HOST_RECOVERY_SOURCE_PAIRS
+    for module in pairs:
+        for side in ('previous', 'candidate'):
+            changed = deepcopy(proof)
+            changed[side]['sources'][module] = 'unqualified-source'
+            cases.append((side + '-source:' + module, changed))
         changed = deepcopy(proof)
-        changed['candidate']['sources'][module] = 'unqualified-source'
-        cases.append(('source:' + module, changed))
+        changed['candidate']['sources'][module] = changed['previous']['sources'].get(module)
+        cases.append(('missing-change:' + module, changed))
+        changed = deepcopy(proof)
+        changed['previous_closure'].append(module)
+        changed['candidate_closure'].append(module)
+        cases.append(('host-in-identical-closures:' + module, changed))
+    changed = deepcopy(proof)
+    changed['candidate']['sources']['factorlab.unqualified'] = 'unqualified-source'
+    cases.append(('extra-source', changed))
     changed = deepcopy(proof)
     changed['candidate']['dependencies']['unqualified-native-library'] = 'different-bytes'
     cases.append(('dependency-bytes', changed))
@@ -30,7 +42,7 @@ def exercise(proof, *, stage='host-recovery'):
     changed['candidate']['binding']['package_id'] = 'different-package'
     cases.append(('package-binding', changed))
     changed = deepcopy(proof)
-    changed['candidate_closure'].append('factorlab.integrations.binance_futures_trading.demo_history_warmup')
+    changed['candidate_closure'].append(next(iter(pairs)))
     cases.append(('compute-closure', changed))
     for field, value in [('package_id', 'different-package'),
                          ('dependencies', ['numpy==2.4.6', 'pandas==3.1.0'])]:
@@ -58,8 +70,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--proof', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--stage', choices=('host-recovery', 'host-fleet', 'host-lifecycle'), default='host-recovery')
     args = parser.parse_args()
-    result = exercise(decode(json.loads(args.proof.read_text())))
+    proofs = decode(json.loads(args.proof.read_text()))
+    result = ([exercise(proof, stage=args.stage) for proof in proofs] if isinstance(proofs, list)
+              else exercise(proofs, stage=args.stage))
     args.output.write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result))
 

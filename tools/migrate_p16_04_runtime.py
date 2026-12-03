@@ -178,6 +178,16 @@ HOST_RECOVERY_SOURCE_PAIRS = {
 }
 
 
+HOST_LIFECYCLE_SOURCE_PAIRS = {
+    'factorlab.integrations.binance_futures_trading.demo_grid_context': (
+        '2e8ea2ac00f86dd27594ba50b7a6110a96c7bd3fd9783924170700394373546e',
+        '1461acf31c68248007c84c5254c79e75d559982c48f82892b47af51604fd2c07'),
+    'factorlab.integrations.binance_futures_trading.demo_instance_host': (
+        '296fcf22edcd9f0ea6f10c394575dc68349b02532d00c4674619aac58446f0f6',
+        'df93ea774d44bbf0f2a7b62cff4dface103e49334da684c8c75c0fa17ca9d55d'),
+}
+
+
 def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage='consumer'):
     if stage == 'host-recovery':
         from factorlab.strategies.package import validate_manifest
@@ -188,12 +198,14 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage=
                 or manifest.get('validation_scope') != 'DEMO_ONLY'
                 or HOST_RECOVERY_SOURCE_PAIRS.keys() & (old_closure | new_closure)):
             raise ValueError('exact non-forecast Funding Carry host recovery boundary required')
-    if stage == 'host-fleet':
+    if stage in {'host-fleet', 'host-lifecycle'}:
         from factorlab.strategies.package import validate_manifest
         validate_manifest(manifest)
-        if HOST_RECOVERY_SOURCE_PAIRS.keys() & (old_closure | new_closure):
+        host_pairs = (HOST_LIFECYCLE_SOURCE_PAIRS if stage == 'host-lifecycle'
+                      else HOST_RECOVERY_SOURCE_PAIRS)
+        if host_pairs.keys() & (old_closure | new_closure):
             raise ValueError('host changes must remain outside exact package compute closures')
-    packages = (HOST_FLEET_PACKAGES if stage == 'host-fleet' else
+    packages = (HOST_FLEET_PACKAGES if stage in {'host-fleet', 'host-lifecycle'} else
                 {'p16-04-funding-carry': NULLABLE_PACKAGE} if stage == 'host-recovery' else
                 ASYNC_PACKAGES if stage in {'async', 'nullable'} else
                 BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling', 'turnover'} else PACKAGES)
@@ -203,7 +215,8 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage=
              'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS,
              'turnover': TURNOVER_SOURCE_PAIRS, 'async': ASYNC_SOURCE_PAIRS,
              'nullable': NULLABLE_SOURCE_PAIRS, 'host-recovery': HOST_RECOVERY_SOURCE_PAIRS,
-             'host-fleet': HOST_RECOVERY_SOURCE_PAIRS}[stage]
+             'host-fleet': HOST_RECOVERY_SOURCE_PAIRS,
+             'host-lifecycle': HOST_LIFECYCLE_SOURCE_PAIRS}[stage]
     # Existing-module changes are exact reviewed pairs. New modules cannot enter
     # the old strategy's computation through either deployment stage.
     if {name for name, pair in pairs.items() if pair[0] is None} & old_closure:
@@ -303,7 +316,7 @@ def migrate(root, previous_python, *, previous_source, check_only=False, stage='
     with (operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry,
           registry.atomic()):
         active = dict(registry.db.execute('SELECT instance_id,active FROM instance_deployment WHERE active IS NOT NULL'))
-        if active != (HOST_FLEET_PACKAGES if stage == 'host-fleet' else
+        if active != (HOST_FLEET_PACKAGES if stage in {'host-fleet', 'host-lifecycle'} else
                       ASYNC_PACKAGES if stage == 'async' else
                       BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling'} else PACKAGES):
             raise ValueError('exact original active package population required')
@@ -316,7 +329,7 @@ def migrate(root, previous_python, *, previous_source, check_only=False, stage='
             require_drained(view, package_id, _events(root, 'binance', view, package_id))
             manifest = view.manifest(package_id)
             options = dict(demo_validation=manifest.get('validation_scope') == 'DEMO_ONLY')
-            probe = boundary_policy_probe if stage in {'boundary', 'scheduling', 'async', 'host-fleet'} else policy_probe
+            probe = boundary_policy_probe if stage in {'boundary', 'scheduling', 'async', 'host-fleet', 'host-lifecycle'} else policy_probe
             previous, old_closure = probe(previous_python, root / 'strategy-releases' / package_id,
                 source_root=previous_source, **options)
             replacement, new_closure = probe(sys.executable, root / 'strategy-releases' / package_id,
@@ -341,7 +354,7 @@ if __name__ == '__main__':
     parser.add_argument('--previous-python', type=Path, required=True)
     parser.add_argument('--previous-source', type=Path, required=True)
     parser.add_argument('--check-only', action='store_true')
-    parser.add_argument('--stage', choices=('consumer', 'warmup', 'boundary', 'scheduling', 'async', 'host-fleet'), default='consumer')
+    parser.add_argument('--stage', choices=('consumer', 'warmup', 'boundary', 'scheduling', 'async', 'host-fleet', 'host-lifecycle'), default='consumer')
     args = parser.parse_args()
     print(json.dumps(migrate(args.state_root, args.previous_python,
         previous_source=args.previous_source, check_only=args.check_only, stage=args.stage), sort_keys=True))

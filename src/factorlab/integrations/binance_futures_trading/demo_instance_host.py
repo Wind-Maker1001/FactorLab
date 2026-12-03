@@ -159,7 +159,7 @@ class DemoInstanceHost:
                     'WHERE symbol=? AND interval_seconds=? AND closed_at=?', (dumps(enriched), *key))
             return ClosedBar(**enriched)
 
-    def closed_bar(self, bar, *, historical=False):
+    def closed_bar(self, bar, *, historical=False, replay_acknowledged=True):
         from datetime import timedelta
         from factorlab.strategies.protocol import V2
         from factorlab.trading.realtime import identity
@@ -183,6 +183,14 @@ class DemoInstanceHost:
                     or spec.schedule['interval_seconds'] != bar.interval_seconds):
                 continue
             event_id = 'bar:' + identity((bar.interval_seconds, mark, sorted(spec.symbols)))
+            if (not replay_acknowledged
+                    and self.instance_status.get(instance_id, {}).get('state') == 'RUNNING'
+                    and runtime.store.db.execute(
+                    'SELECT 1 FROM instance_dispatches WHERE instance_id=? AND version=? AND watermark=?',
+                    (instance_id, runtime.package_id, event_id)).fetchone() is not None):
+                if spec.data.get('warmup_bars', 0):
+                    self.warmup.acknowledge_live(instance_id, runtime, bar.closed_at)
+                continue
             frozen = store.db.execute('SELECT payload FROM demo_instance_inputs '
                 'WHERE instance_id=? AND package_id=? AND event_id=?',
                 (instance_id, runtime.package_id, event_id)).fetchone()
@@ -829,9 +837,9 @@ class DemoInstanceHost:
                 continue
             if bars:
                 for bar in bars:
-                    self.closed_bar(bar, historical=historical)
+                    self.closed_bar(bar, historical=historical, replay_acknowledged=False)
             elif latest is not None:
-                self.closed_bar(latest, historical=historical)
+                self.closed_bar(latest, historical=historical, replay_acknowledged=False)
         for instance_id, (runtime, _) in tuple(self.owner.instances.items()):
             if runtime.strategy.spec.data.get('warmup_bars', 0):
                 self.warmup.step(instance_id, runtime)

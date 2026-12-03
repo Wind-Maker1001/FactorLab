@@ -222,8 +222,11 @@ def test_host_waits_for_matching_portfolio_bars_and_preserves_history(tmp_path):
                 data=dict(data_types=['closed_bar', 'funding_settlement'], history_limit=3),
                 schedule=dict(kind='interval', interval_seconds=60))
             binding = dict(account_id=adapter.account_id, instance_id='portfolio')
+            from factorlab.strategies.deployment import DeploymentStore
+            deployment_store = stack.enter_context(closing(DeploymentStore(
+                tmp_path / 'portfolio-deployment.sqlite3')))
             host.owner.instances['portfolio'] = (SimpleNamespace(package_id='original-package', strategy=SimpleNamespace(spec=spec, binding={}),
-                store=SimpleNamespace(binding=lambda: binding)), None)
+                store=SimpleNamespace(binding=lambda: binding, db=deployment_store.db)), None)
             host.deliver = Mock(return_value='accepted')
             bar = ClosedBar('BTCUSDT', NOW-timedelta(minutes=1), NOW,
                 D(100), D(100), D(100), D(100), D(1), 60, SOURCE)
