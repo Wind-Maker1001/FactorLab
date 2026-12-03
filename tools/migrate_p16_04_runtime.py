@@ -2,7 +2,7 @@
 import argparse
 import ast
 from contextlib import closing
-from copy import deepcopy
+from copy import copy, deepcopy
 import json
 from pathlib import Path
 import sys
@@ -157,6 +157,9 @@ NULLABLE_SOURCE_PAIRS = {
 }
 
 
+HOST_FLEET_PACKAGES = dict(PACKAGES, **{'p16-04-funding-carry': NULLABLE_PACKAGE})
+
+
 HOST_RECOVERY_SOURCE_PAIRS = {
     'factorlab.integrations.binance_futures_trading.demo_bar_acquisition':
         (None, '038f661fe9ff9a39356bd253bf13b2c95d135e5c9ff8cdfe53253c0340c1115a'),
@@ -185,7 +188,13 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage=
                 or manifest.get('validation_scope') != 'DEMO_ONLY'
                 or HOST_RECOVERY_SOURCE_PAIRS.keys() & (old_closure | new_closure)):
             raise ValueError('exact non-forecast Funding Carry host recovery boundary required')
-    packages = ({'p16-04-funding-carry': NULLABLE_PACKAGE} if stage == 'host-recovery' else
+    if stage == 'host-fleet':
+        from factorlab.strategies.package import validate_manifest
+        validate_manifest(manifest)
+        if HOST_RECOVERY_SOURCE_PAIRS.keys() & (old_closure | new_closure):
+            raise ValueError('host changes must remain outside exact package compute closures')
+    packages = (HOST_FLEET_PACKAGES if stage == 'host-fleet' else
+                {'p16-04-funding-carry': NULLABLE_PACKAGE} if stage == 'host-recovery' else
                 ASYNC_PACKAGES if stage in {'async', 'nullable'} else
                 BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling', 'turnover'} else PACKAGES)
     if manifest['package_id'] not in packages.values() or old_closure != new_closure:
@@ -193,7 +202,8 @@ def qualify(previous, replacement, manifest, old_closure, new_closure, *, stage=
     pairs = {'consumer': SOURCE_PAIRS, 'warmup': WARMUP_SOURCE_PAIRS,
              'boundary': BOUNDARY_SOURCE_PAIRS, 'scheduling': SCHEDULING_SOURCE_PAIRS,
              'turnover': TURNOVER_SOURCE_PAIRS, 'async': ASYNC_SOURCE_PAIRS,
-             'nullable': NULLABLE_SOURCE_PAIRS, 'host-recovery': HOST_RECOVERY_SOURCE_PAIRS}[stage]
+             'nullable': NULLABLE_SOURCE_PAIRS, 'host-recovery': HOST_RECOVERY_SOURCE_PAIRS,
+             'host-fleet': HOST_RECOVERY_SOURCE_PAIRS}[stage]
     # Existing-module changes are exact reviewed pairs. New modules cannot enter
     # the old strategy's computation through either deployment stage.
     if {name for name, pair in pairs.items() if pair[0] is None} & old_closure:
@@ -282,7 +292,7 @@ def boundary_policy_probe(python, package, *, demo_validation, source_root):
         return policy_probe(python, package, demo_validation=demo_validation, source_root=source_root)
     script = ('import sys\nsys.path.insert(0, ' + repr(str(source_root)) + ')\n'
               + boundary_probe_script(manifest['package_id']) + '\nprint(json.dumps(sorted(visited)))\n')
-    output = subprocess.check_output([str(python), '-I', '-c', script, str(package),
+    output = subprocess.check_output([str(python), '-I', '-B', '-c', script, str(package),
         json.dumps(_AUDITED), 'demo' if demo_validation else 'default'], text=True, timeout=300)
     result, closure = output.splitlines()
     return decode(json.loads(result)), set(json.loads(closure))
@@ -290,34 +300,38 @@ def boundary_policy_probe(python, package, *, demo_validation, source_root):
 
 def migrate(root, previous_python, *, previous_source, check_only=False, stage='consumer'):
     root = Path(root).resolve(strict=True)
-    with operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry:
+    with (operator_lock(root), closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as registry,
+          registry.atomic()):
         active = dict(registry.db.execute('SELECT instance_id,active FROM instance_deployment WHERE active IS NOT NULL'))
-        if active != (ASYNC_PACKAGES if stage == 'async' else
+        if active != (HOST_FLEET_PACKAGES if stage == 'host-fleet' else
+                      ASYNC_PACKAGES if stage == 'async' else
                       BOUNDARY_PACKAGES if stage in {'boundary', 'scheduling'} else PACKAGES):
             raise ValueError('exact original active package population required')
         prepared = []
         for owner, package_id in sorted(active.items()):
-            with closing(registry.for_instance(owner)) as view:
-                if view.pending() is not None or view.activation_callback() is not None or view.outstanding(package_id):
-                    raise ValueError('stable fully acknowledged instance required: ' + owner)
-                require_drained(view, package_id, _events(root, 'binance', view, package_id))
-                manifest = view.manifest(package_id)
-                options = dict(demo_validation=manifest.get('validation_scope') == 'DEMO_ONLY')
-                probe = boundary_policy_probe if stage in {'boundary', 'scheduling', 'async'} else policy_probe
-                previous, old_closure = probe(previous_python, root / 'strategy-releases' / package_id,
-                    source_root=previous_source, **options)
-                replacement, new_closure = probe(sys.executable, root / 'strategy-releases' / package_id,
-                    source_root=SOURCE_ROOT, **options)
-                qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
-                view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
-                prepared.append((owner, package_id, previous['binding'], replacement['binding']))
+            view = copy(registry)
+            view.instance_id = owner
+            if view.pending() is not None or view.activation_callback() is not None or view.outstanding(package_id):
+                raise ValueError('stable fully acknowledged instance required: ' + owner)
+            require_drained(view, package_id, _events(root, 'binance', view, package_id))
+            manifest = view.manifest(package_id)
+            options = dict(demo_validation=manifest.get('validation_scope') == 'DEMO_ONLY')
+            probe = boundary_policy_probe if stage in {'boundary', 'scheduling', 'async', 'host-fleet'} else policy_probe
+            previous, old_closure = probe(previous_python, root / 'strategy-releases' / package_id,
+                source_root=previous_source, **options)
+            replacement, new_closure = probe(sys.executable, root / 'strategy-releases' / package_id,
+                source_root=SOURCE_ROOT, **options)
+            qualify(previous, replacement, manifest, old_closure, new_closure, stage=stage)
+            view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
+            prepared.append((owner, package_id, previous['binding'], replacement['binding']))
         result = []
         for owner, package_id, previous, replacement in prepared:
-            with closing(registry.for_instance(owner)) as view:
-                created = False if check_only else view.admit_runtime_upgrade(package_id, previous, replacement)
-                result.append(dict(instance_id=owner, package_id=package_id, check_only=check_only,
-                    admission_created=created, previous_runtime_sha256=previous['runtime_sha256'],
-                    runtime_sha256=replacement['runtime_sha256']))
+            view = copy(registry)
+            view.instance_id = owner
+            created = False if check_only else view.admit_runtime_upgrade(package_id, previous, replacement)
+            result.append(dict(instance_id=owner, package_id=package_id, check_only=check_only,
+                admission_created=created, previous_runtime_sha256=previous['runtime_sha256'],
+                runtime_sha256=replacement['runtime_sha256']))
         return result
 
 
@@ -327,7 +341,7 @@ if __name__ == '__main__':
     parser.add_argument('--previous-python', type=Path, required=True)
     parser.add_argument('--previous-source', type=Path, required=True)
     parser.add_argument('--check-only', action='store_true')
-    parser.add_argument('--stage', choices=('consumer', 'warmup', 'boundary', 'scheduling', 'async'), default='consumer')
+    parser.add_argument('--stage', choices=('consumer', 'warmup', 'boundary', 'scheduling', 'async', 'host-fleet'), default='consumer')
     args = parser.parse_args()
     print(json.dumps(migrate(args.state_root, args.previous_python,
         previous_source=args.previous_source, check_only=args.check_only, stage=args.stage), sort_keys=True))
