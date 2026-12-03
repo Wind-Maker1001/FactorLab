@@ -1,0 +1,50 @@
+{
+  "version": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+  "qualification": [
+    {
+      "symbol": "BTCUSDT",
+      "rows": 35064,
+      "first_open": "2022-11-01 00:00:00+00:00",
+      "last_open": "2026-10-31 23:00:00+00:00",
+      "funding_events": 4383,
+      "missing_settlement_marks": 1093,
+      "chronology_conflict": false,
+      "statistics_eligible": true,
+      "execution_rules_available": true,
+      "historical_rules_verified": false,
+      "historical_delisting_evidence": false,
+      "pit_status": "CONDITIONAL_UNIVERSE",
+      "collector_errors": []
+    },
+    {
+      "symbol": "ETHUSDT",
+      "rows": 35064,
+      "first_open": "2022-11-01 00:00:00+00:00",
+      "last_open": "2026-10-31 23:00:00+00:00",
+      "funding_events": 4383,
+      "missing_settlement_marks": 1093,
+      "chronology_conflict": false,
+      "statistics_eligible": true,
+      "execution_rules_available": true,
+      "historical_rules_verified": false,
+      "historical_delisting_evidence": false,
+      "pit_status": "CONDITIONAL_UNIVERSE",
+      "collector_errors": []
+    }
+  ],
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "source_identity": {
+    "availability": "CLOSED_BARS;SETTLEMENT_STRICTLY_BEFORE_DECISION",
+    "calendar": "UTC_CONTINUOUS",
+    "frequency": "1h",
+    "knowledge_time": "ACQUISITION_RECEIPT_ONLY;NO_HISTORICAL_KNOWLEDGE_TIME_INFERENCE",
+    "pit_status": "CONDITIONAL_UNIVERSE",
+    "price_basis": "RAW_USDT",
+    "provider": "BINANCE_USDM_PUBLIC_MAINNET",
+    "quote_volume_unit": "USDT",
+    "volume_unit": "BASE_ASSET"
+  }
+}

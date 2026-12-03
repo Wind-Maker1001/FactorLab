@@ -48,6 +48,10 @@ The first 100-null/20-known-advantage diagnostic used seed ranges 0–99 and 100
 The declared base-seed-1906 campaign completed in 287.41 seconds. IID null: mean paired daily improvement −0.00007747, normal 95% interval [−0.00013588, −0.00001906]; 0 positive, 9 negative and 91 tied runs, positive-fraction Wilson interval [0, 0.03699]. Known advantage: mean paired daily improvement 0.00325724, normal 95% interval [0.00286627, 0.00364820]; all 20 positive, Wilson interval [0.83887, 1]. The process with persistent drift is detectable while the null does not create a positive average advantage.
 
 
+## Delivery
+
+Implementation commit: `313ecdbe`. Independent [Draft PR #356](https://github.com/Wind-Maker1001/FactorLab/pull/356); no automatic merge. Numerical evidence is delivered in the accompanying evidence commit.
+
 ## Historical account results
 
 All arms span the same 245 UTC days (2024-03-01 through 2024-10-31), with initial capital 10,000 USDT, 3 bps fees and 2 bps adverse slippage. Each arm is one account across both test folds; there is no terminal liquidation.

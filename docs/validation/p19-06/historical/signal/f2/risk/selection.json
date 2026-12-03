@@ -1,0 +1,132 @@
+{
+  "selected_id": "0.5",
+  "mapping": {
+    "trend_mapping": [
+      "dual_ma_24_168",
+      "dual_ma_24_168",
+      "dual_ma_24_168"
+    ],
+    "fallback_id": "dual_ma_24_168",
+    "low_risk_multiplier": 1.0,
+    "high_risk_multiplier": 0.5
+  },
+  "search": {
+    "search_id": "p19-06/signal/f2/risk",
+    "scope": "signal/risk",
+    "return_definition": "net daily replay return",
+    "cost_definition": "execution costs included by replay callback",
+    "window_id": "f2/validation",
+    "window_role": "VALIDATION",
+    "candidates": [
+      {
+        "candidate_id": "0.5",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_24_168",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 0.5
+        },
+        "metrics": {
+          "net_return": 0.036029807657003365,
+          "sharpe": 1.4151363649585231,
+          "max_drawdown": 0.03555205532142225,
+          "var95": 0.004561230550825912,
+          "cvar95": 0.009133190388109617,
+          "turnover": 6.208874187,
+          "fees": 18.626622561,
+          "funding": -18.603290868966525,
+          "slippage": 12.485219999999998,
+          "transaction_cost": 31.111842561,
+          "average_exposure": 0.11313688473914842,
+          "fills": 55,
+          "terminal_equity": 10360.298076570034,
+          "days": 61,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.000613260370376214
+      },
+      {
+        "candidate_id": "0.75",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_24_168",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 0.75
+        },
+        "metrics": {
+          "net_return": 0.0339898200001143,
+          "sharpe": 1.3210999693554732,
+          "max_drawdown": 0.03592637890111128,
+          "var95": 0.005321258411406626,
+          "cvar95": 0.009462803641658668,
+          "turnover": 6.546178717000001,
+          "fees": 19.638536151,
+          "funding": -22.13463384785649,
+          "slippage": 13.16324,
+          "transaction_cost": 32.801776151,
+          "average_exposure": 0.1343286517165989,
+          "fills": 54,
+          "terminal_equity": 10339.898200001144,
+          "days": 61,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.0005820630029472533
+      },
+      {
+        "candidate_id": "1.0",
+        "selectable": true,
+        "status": "COMPLETED",
+        "parameters": {
+          "trend_mapping": [
+            "dual_ma_24_168",
+            "dual_ma_24_168",
+            "dual_ma_24_168"
+          ],
+          "fallback_id": "dual_ma_24_168",
+          "low_risk_multiplier": 1.0,
+          "high_risk_multiplier": 1.0
+        },
+        "metrics": {
+          "net_return": 0.03184463815876337,
+          "sharpe": 1.2224173682671908,
+          "max_drawdown": 0.03669098665085968,
+          "var95": 0.007016339220587975,
+          "cvar95": 0.01002315376251868,
+          "turnover": 7.0778528529999996,
+          "fees": 21.233558559,
+          "funding": -25.638109853366814,
+          "slippage": 14.231169999999997,
+          "transaction_cost": 35.464728558999994,
+          "average_exposure": 0.15508286652407355,
+          "fills": 50,
+          "terminal_equity": 10318.446381587633,
+          "days": 61,
+          "termination": null
+        },
+        "mean_net_daily_return": 0.0005494146418529472
+      }
+    ],
+    "source_receipts": {
+      "protocol": "f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+      "data_version": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+      "classifier": "5fefadec34d3801f8d55bac708a00eebd20248bdf7f7f18aaa644c4d3ba847c7",
+      "support": "863aa63fb769e4e5c6e151ed301ea0728b1893d20a6f49b7fc9eba24ae7b3b08"
+    },
+    "complete_search_ledger": true,
+    "external_effective_trials": null,
+    "external_effective_trials_basis": "",
+    "window_identities": {}
+  }
+}
