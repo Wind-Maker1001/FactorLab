@@ -5,7 +5,9 @@ from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source-root', type=Path, required=True)
-parser.add_argument('--config', type=Path, required=True)
+inputs = parser.add_mutually_exclusive_group(required=True)
+inputs.add_argument('--config', type=Path)
+inputs.add_argument('--package-manifest', type=Path)
 parser.add_argument('--output-dir', type=Path, required=True)
 args = parser.parse_args()
 args.output_dir.mkdir(parents=True, exist_ok=False)
@@ -22,8 +24,16 @@ from factorlab.strategies.funding_carry_runtime import FundingCarryStrategy
 from factorlab.trading.storage import dumps
 from factorlab.trading.strategy import ClosedBar
 
-config = json.loads(args.config.read_text())
-strategy = FundingCarryStrategy('demo', config, execution_budget_usdt='1000')
+if args.package_manifest is not None:
+    manifest = json.loads(args.package_manifest.read_text())
+    configuration = manifest['configuration']
+    package_id = manifest['package_id']
+else:
+    configuration = dict(account_id='demo', research_config=json.loads(args.config.read_text()),
+                         execution_budget_usdt='1000')
+    package_id = 'fixed-package'
+strategy = FundingCarryStrategy(**configuration)
+account_id = configuration['account_id']
 start = datetime(2026, 12, 1, tzinfo=timezone.utc)
 end = start + timedelta(hours=24)
 db = sqlite3.connect(':memory:')
@@ -50,8 +60,8 @@ def deliver(_, event):
     events.append(event)
     decisions.append(asdict(decision))
     return {}
-runtime = SimpleNamespace(package_id='fixed-package', strategy=strategy,
-                          store=SimpleNamespace(binding=lambda: {'account_id':'demo'}))
+runtime = SimpleNamespace(package_id=package_id, strategy=strategy,
+                          store=SimpleNamespace(binding=lambda: {'account_id':account_id}))
 host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(
     store=SimpleNamespace(db=db, transaction=lambda:db))),
     session=SimpleNamespace(_now=lambda:end+timedelta(seconds=5), status=lambda:{}),
@@ -59,13 +69,14 @@ host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(
 warmup = DemoHistoryWarmup(host)
 warmup.funding_ready.update(strategy.spec.symbols)
 db.execute('INSERT INTO demo_history_warmup VALUES(?,?,?,?,?)',
-           ('one','fixed-package',start.isoformat(),end.isoformat(),start.isoformat()))
+           ('one',package_id,start.isoformat(),end.isoformat(),start.isoformat()))
 for _ in range(10):
     if warmup.ready('one', runtime):
         break
     warmup.step('one', runtime)
 assert warmup.ready('one', runtime)
 (args.output_dir / 'host-boundary.json').write_text(
-    dumps(dict(events=events, decisions=decisions, checkpoint=checkpoint[0])))
+    dumps(dict(package_id=package_id, configuration=configuration,
+               events=events, decisions=decisions, checkpoint=checkpoint[0])))
 db.close()
 print(json.dumps(dict(events=len(events),decisions=len(decisions),symbols=len(strategy.spec.symbols))))
