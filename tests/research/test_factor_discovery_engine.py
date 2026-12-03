@@ -146,6 +146,9 @@ def test_hidden_or_ambiguous_fields_rejected(name):
 @pytest.mark.parametrize(
     "node",
     [
+        pytest.param(Node("Eval"), id="eval-operator"),
+        pytest.param(f("future_close"), id="future-close"),
+        pytest.param(op("Lag", f("adj_close"), n=-1), id="negative-lag-adjusted-close"),
         "__import__('os').system('dir')",
         {"op": "Field", "value": "volume"},
         Node("Call", (f("volume"),)),

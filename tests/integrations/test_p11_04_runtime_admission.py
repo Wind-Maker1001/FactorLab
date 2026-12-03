@@ -6,18 +6,21 @@ from tools import migrate_p11_01_runtime as migration
 from tests.integrations.test_p11_01_review_fix_admission import probes
 
 
+@pytest.fixture(scope='module')
+def transition():
+    return json.loads(migration.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
+
+
 @pytest.mark.parametrize('package', migration.REVIEW_FIX_PACKAGES.values())
 @pytest.mark.parametrize('compute', [False, True])
-def test_exact_calendar_transition_preserves_import_closure(package, compute):
-    transition = json.loads(migration.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
+def test_exact_calendar_transition_preserves_import_closure(transition, package, compute):
     closure = set(migration.RUNTIME_STABILITY_COMPUTE) if compute else set()
     result = migration.qualify(*probes(transition, package), closure, closure,
                                transition, runtime_stability=True)
     assert result['kind'] == 'P11_04_RUNTIME_STABILITY_TRANSITION'
 
 
-def test_receipt_storage_is_the_only_permitted_closure_addition():
-    transition = json.loads(migration.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
+def test_receipt_storage_is_the_only_permitted_closure_addition(transition):
     previous, replacement, manifest = probes(transition, migration.PACKAGES['V69_CAUSAL'])
     old_closure = set(migration.RUNTIME_STABILITY_COMPUTE) - {'factorlab._filesystem'}
     new_closure = old_closure | {'factorlab._filesystem'}
@@ -31,8 +34,7 @@ def test_receipt_storage_is_the_only_permitted_closure_addition():
 
 
 @pytest.mark.parametrize('module', sorted(migration.RUNTIME_STABILITY_COMPUTE | migration.RUNTIME_STABILITY_HOST))
-def test_each_continuation_endpoint_rejects_unqualified_source(module):
-    transition = json.loads(migration.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
+def test_each_continuation_endpoint_rejects_unqualified_source(transition, module):
     previous, replacement, manifest = probes(transition, migration.PACKAGES['V69_CAUSAL'])
     replacement['sources'][module] = 'unreviewed'
     closure = set(migration.RUNTIME_STABILITY_COMPUTE)
@@ -41,15 +43,12 @@ def test_each_continuation_endpoint_rejects_unqualified_source(module):
                           transition, runtime_stability=True)
 
 
-@pytest.mark.parametrize('defect', ['endpoint', 'dependency', 'new_import', 'removed_import', 'reverse'])
-def test_calendar_transition_rejects_unqualified_changes(defect):
-    transition = json.loads(migration.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
+@pytest.mark.parametrize('defect', ['dependency', 'new_import', 'removed_import', 'reverse'])
+def test_calendar_transition_rejects_unqualified_changes(transition, defect):
     previous, replacement, manifest = probes(transition, migration.PACKAGES['V69_CAUSAL'])
     old_closure = set(migration.RUNTIME_STABILITY_COMPUTE)
     new_closure = old_closure.copy()
-    if defect == 'endpoint':
-        replacement['sources']['factorlab.cross_market.calendar'] = 'unreviewed'
-    elif defect == 'dependency':
+    if defect == 'dependency':
         replacement['dependencies']['numpy'] = 'changed'
     elif defect == 'new_import':
         new_closure.add('factorlab.trading.capital')

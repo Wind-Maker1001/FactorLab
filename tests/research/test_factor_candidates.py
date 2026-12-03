@@ -10,8 +10,6 @@ import pytest
 from examples.research.dataset_registry_v2_demo import synthetic_inputs
 from examples.research.factor_candidates_demo import experiment, prepare, splitter
 from factorlab.dataset.identity import json_hash
-from factorlab.exploratory.factor_discovery.contracts import DiscoveryError, Node
-from factorlab.exploratory.factor_discovery.engine import compile_expression
 from factorlab.factors.candidates import candidate_catalog, catalog_records
 from factorlab.errors import SchemaError
 from factorlab.validation.candidate_research import variation_diagnostics, summarize_candidates
@@ -32,13 +30,6 @@ def test_catalog_unique_registered_and_pinned():
         assert definition.availability == "SESSION_CLOSE"
     catalog = json.loads((Path(__file__).parents[2] / "docs/validation/p3-11/catalog.json").read_text())
     assert json_hash(catalog_records()) == json_hash(catalog)
-
-
-@pytest.mark.parametrize("node", [Node("Eval"), Node("Field", value="future_close"),
-    Node("Lag", (Node("Field", value="adj_close"),), param=-1)])
-def test_illegal_expression_rejected(node):
-    with pytest.raises(DiscoveryError):
-        compile_expression(node)
 
 
 def test_absent_fields_are_not_available():

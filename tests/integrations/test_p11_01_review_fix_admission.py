@@ -9,9 +9,19 @@ import pytest
 from tools import migrate_p11_01_runtime as migration
 
 
-@pytest.fixture
+@pytest.fixture(scope='module')
 def transition():
     return json.loads(migration.REVIEW_FIX_TRANSITION_FILE.read_text())
+
+
+@pytest.fixture(scope='module')
+def transitions_by_mode(transition):
+    return {
+        'review_fixes': transition,
+        'runtime_stability': json.loads(migration.RUNTIME_STABILITY_TRANSITION_FILE.read_text()),
+        'short_fill_recovery': json.loads(migration.SHORT_FILL_TRANSITION_FILE.read_text()),
+        'financing_recovery': json.loads(migration.FINANCING_TRANSITION_FILE.read_text()),
+    }
 
 
 def probes(transition, package):
@@ -57,14 +67,9 @@ def test_bugfix_transition_rejects_unqualified_identity(transition, defect):
                                               ('runtime_stability', 4), ('short_fill_recovery', 3),
                                               ('short_fill_recovery', 4),
                                               ('financing_recovery', 3), ('financing_recovery', 4)])
-def test_all_instances_are_checked_before_any_admission(tmp_path, monkeypatch, transition,
+def test_all_instances_are_checked_before_any_admission(tmp_path, monkeypatch, transitions_by_mode,
                                                        failure, mode, population_size):
-    if mode == 'runtime_stability':
-        transition = json.loads(migration.RUNTIME_STABILITY_TRANSITION_FILE.read_text())
-    elif mode == 'short_fill_recovery':
-        transition = json.loads(migration.SHORT_FILL_TRANSITION_FILE.read_text())
-    elif mode == 'financing_recovery':
-        transition = json.loads(migration.FINANCING_TRANSITION_FILE.read_text())
+    transition = transitions_by_mode[mode]
     admissions, closed = [], []
     population = dict(migration.PACKAGES if population_size == 3 else migration.REVIEW_FIX_PACKAGES)
     if failure == 'population':

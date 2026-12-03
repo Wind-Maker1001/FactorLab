@@ -80,7 +80,13 @@ namespaces = true
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
-testpaths = ["tests/research", "tests/model_readiness", "tests/market_structure", "tests/market_admission", "tests/minute_data", "tests/evidence", "tests/migration", "tests/security", "tests/cross_market", "tests/integrations", "tests/prediction"]
+# tests/validation exercises restored historical evidence and can be selected explicitly.
+testpaths = [
+    "tests/research", "tests/model_readiness", "tests/market_structure",
+    "tests/market_admission", "tests/minute_data", "tests/evidence",
+    "tests/migration", "tests/security", "tests/cross_market",
+    "tests/integrations", "tests/prediction", "tests/trading", "tests/test_*.py",
+]
 python_files = ["test_*.py"]
 addopts = '-ra -m "not network"'
 markers = ["network: external services excluded from offline acceptance", "integration: crosses subsystems", "slow: long running"]
