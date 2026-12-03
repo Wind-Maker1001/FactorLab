@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 import json
+from types import SimpleNamespace
 
 from factorlab.integrations.binance_futures_trading.tradfi_cloud import ObservationLedger, account_projection, health
 
@@ -81,3 +82,41 @@ def test_monitor_does_not_trust_cached_quote_fresh_flag(tmp_path):
 def test_missing_owner_health_is_explicit(tmp_path):
     result = account_projection(tmp_path / 'absent', datetime.now(timezone.utc))
     assert result == {'fresh': False, 'reason': 'EXECUTE_HEALTH_MISSING'}
+
+
+def test_observer_recovers_after_truncated_public_json(tmp_path, monkeypatch):
+    import factorlab.integrations.binance_futures_trading.tradfi_cloud as module
+    import threading
+
+    stop = threading.Event()
+    monkeypatch.setattr(module.signal, 'signal', lambda *_: None)
+    monkeypatch.setattr(module.threading, 'Event', lambda: stop)
+    monkeypatch.setattr(module, 'us_calendar', lambda *_: None)
+    window = SimpleNamespace(session='2026-11-24', opens_at=datetime.now(timezone.utc),
+                             closes_at=datetime.now(timezone.utc), history_through='2026-11-23',
+                             calendar_version='test')
+    monkeypatch.setattr(module, 'WeeklySchedule', lambda _: SimpleNamespace(next_window=lambda *a, **k: window))
+    outcomes = iter([json.JSONDecodeError('truncated response', '{', 1), {'symbol': 'QQQUSDT',
+        'bidPrice': '1', 'bidQty': '2', 'askPrice': '2', 'askQty': '3',
+        'time': datetime.now(timezone.utc).timestamp() * 1000}])
+
+    def request(*_):
+        result = next(outcomes)
+        if isinstance(result, Exception):
+            raise result
+        stop.set()
+        return result
+
+    monkeypatch.setattr(module, 'public_get', request)
+    monkeypatch.setattr(stop, 'wait', lambda _: False)
+    module.run(SimpleNamespace(state_root=tmp_path, task_db=None, task_config=None,
+                              symbols=['QQQUSDT'], execute_health=tmp_path / 'absent',
+                              acceptance_task_id=None, poll_seconds=1))
+    result = json.loads((tmp_path / 'tradfi-health.json').read_text())
+    assert (result['disconnects'], result['recoveries']) == (1, 1)
+    assert result['market_error'] is None
+    assert result['quotes']['QQQUSDT']['bidPrice'] == '1'
+    assert result['account'] == {'fresh': False, 'reason': 'EXECUTE_HEALTH_MISSING'}
+    report = json.loads(next(tmp_path.glob('daily-*.json')).read_text())
+    assert report['samples'] == 2
+    assert report['market_failure_samples'] == 1
