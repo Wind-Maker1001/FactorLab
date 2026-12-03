@@ -1,0 +1,16 @@
+{
+  "elapsed_seconds": 338.740625735,
+  "exit_code": 0,
+  "cgroup": "/system.slice/p18-03-final-combined-measured.service",
+  "memory.peak": "1073741824",
+  "memory.events": "low 0\nhigh 0\nmax 3248\noom 0\noom_kill 0\noom_group_kill 0",
+  "cpu.stat": "usage_usec 171571566\nuser_usec 157873432\nsystem_usec 13698134\nnr_periods 3388\nnr_throttled 82\nthrottled_usec 26535953\nnr_bursts 0\nburst_usec 0",
+  "memory.max": "1073741824",
+  "memory.swap.max": "0",
+  "cpu.max": "200000 100000",
+  "candidate_commit": "ac7aaa91526c3cc81be8490717b4d74a18badcce",
+  "tests_passed": 245,
+  "pytest_seconds": 338.03,
+  "targeted_original_failures_passed": 8,
+  "targeted_seconds": 247.32
+}
