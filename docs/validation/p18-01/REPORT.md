@@ -32,7 +32,7 @@ P18-02 owns identity, compute-closure, package recovery and runtime migration ch
 
 P18-03 integrated `fc8773da` into combined candidate `f8ee05fe90368afb6e4fe7e4e1ca287051d01192`: Windows Python 3.13 passed 132 tests in 12.76 seconds; Linux passed the same 132 in 73.79 seconds under CPUQuota=200%, CPUs=0-1, MemoryMax=1 GiB and MemorySwapMax=0. Peak cgroup memory was 204,550,144 bytes; memory-limit, OOM, OOM-kill and CPU-throttle counters were zero. These are P18-01+03 functional/resource results, not P18-02 migration admission.
 
-The generic baseline-to-candidate compatibility probe explicitly rejects `unproved runtime compatibility: sources`. Five exact source differences remain: bar acquisition, history warmup, instance execution, instance host and TradFi observer. No blanket source exemption is admitted. TODO: qualify the actual installed Funding Carry package against exact source pairs and its frozen dependency environment before deployment.
+The generic baseline-to-candidate compatibility probe explicitly rejects `unproved runtime compatibility: sources`. Five exact source differences remain: bar acquisition, history warmup, instance execution, instance host and TradFi observer. No blanket source exemption is admitted. P18-02 completed the exact installed Funding Carry package's narrow qualification in its frozen NumPy 2.3.4/Pandas 2.3.3 environment; the actual proof succeeded and 12 evidence-mutation classes were rejected (`docs/validation/p18-02/funding-package-qualification.json`). No admission was written. TODO: complete qualification of the remaining installed packages and whole-Owner migration integration before a shared runtime switch; this package's proof does not admit forecast semantics or other packages.
 
 An additional source-boundary comparison executed the actual FundingCarryStrategy with its frozen configuration, all 30 symbols, a 24-hour historical bar window and one settlement per symbol in separate baseline/candidate processes using the same sealed interpreter. All 31 complete input events, 31 complete decisions and final checkpoint matched byte-for-byte, with zero historical targets/orders/cancellations. This uses NumPy 2.4.6/Pandas 3.1.0 and is source-boundary evidence only. Read-only inspection confirmed the official nullable package `8e0d5f755d8c6698e7869c9f510756a40af21d777efcbbb1d27a965e8bb011e1` exists under the current Execute state root, and the official interpreter provides its frozen NumPy 2.3.4/Pandas 2.3.3. New forecast batching intentionally changes semantics and must not receive generic all-input equivalence admission.
 
@@ -43,6 +43,8 @@ The source-boundary entry point is retained as `tools/ci/p18_funding_host_bounda
 "$PYTHON" -I -B tools/ci/p18_funding_host_boundary_probe.py --source-root "$CANDIDATE_SRC" --package-manifest "$PACKAGE_MANIFEST" --output-dir "$EVIDENCE_DIR/candidate"
 cmp "$EVIDENCE_DIR/baseline/host-boundary.json" "$EVIDENCE_DIR/candidate/host-boundary.json"
 ```
+
+P18-02 executed manifest mode against the actual installed package in the frozen NumPy 2.3.4/Pandas 2.3.3 environment: 26 executable symbols produced 27 events and 27 decisions per side; complete serialized events, decisions and checkpoint matched byte-for-byte (`docs/validation/p18-02/official-host-boundary.json`). The same environment also passed the independent-process legacy restart proof (`docs/validation/p18-02/legacy-reopen.json`). These package-specific results do not extend to other installed packages or forecast-enabled consumers.
 
 ### Legacy batch restart proof
 
