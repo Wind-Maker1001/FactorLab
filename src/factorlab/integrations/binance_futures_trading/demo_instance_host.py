@@ -777,6 +777,8 @@ class DemoInstanceHost:
                     full_history.add(key)
         store = self.owner.execution.store
         warmup_windows = self._warmup_bar_windows()
+        from .demo_bar_acquisition import BarAcquisition
+        acquisition = BarAcquisition(store)
         for (symbol, seconds), history_limit in requirements.items():
             row = store.db.execute('SELECT payload FROM demo_instance_bars '
                 'WHERE symbol=? AND interval_seconds=? ORDER BY closed_at DESC LIMIT 1',
@@ -795,14 +797,31 @@ class DemoInstanceHost:
                 repair = self._bar_field_request(symbol, seconds, fields, windows)
                 if repair is not None:
                     after, request_limit, _ = repair
+            historical_request = repair is None and after is not None and any(
+                round(start.timestamp() * 1000) <= after
+                and after + request_limit * seconds * 1000 <= round(end.timestamp() * 1000)
+                for start, end in warmup_windows.get((symbol, seconds), ()))
+            if historical_request and not acquisition.ready(
+                    symbol, seconds, after, request_limit, self.session._now()):
+                continue
             try:
                 bars = sources.bars(symbol, intervals[seconds], after=after, history_limit=request_limit)
             except ExchangeError as error:
+                if historical_request:
+                    acquisition.complete(symbol, seconds, after, request_limit,
+                        self.session._now(), 'EXCHANGE_ERROR:' + str(error.code))
+                    continue
                 if error.code != -1121:
                     raise
                 continue
-            except (DataQualityError, FeedPaused, TimeoutError, ConnectionError):
+            except (DataQualityError, FeedPaused, TimeoutError, ConnectionError) as error:
+                if historical_request:
+                    acquisition.complete(symbol, seconds, after, request_limit,
+                        self.session._now(), type(error).__name__)
                 continue
+            if historical_request and bars is not None:
+                acquisition.complete(symbol, seconds, after, request_limit,
+                    self.session._now(), 'RETURNED' if bars else 'EMPTY')
             if bars is None and repair is not None:
                 continue
             if repair is not None:

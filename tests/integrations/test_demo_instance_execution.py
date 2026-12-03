@@ -113,16 +113,25 @@ def test_quantity_delta_receipt_replay_keeps_original_intents():
     binding = dict(market=Market.BINANCE_USDM.value, account_id=adapter.account_id,
         instance_id='one', allocation_id='funded-one', strategy_id='grid')
     spec = SimpleNamespace(capital=dict(currency='USDT',requested=D(7)),
+        schedule=dict(kind='interval', interval_seconds=60), data=dict(data_types=['closed_bar']),
         symbols=['NVDAUSDT'], execution=dict(order_types=['LIMIT'],time_in_force=['GTC'],shorting=False))
     allocation = dict(instance_id='one',allocation_id='funded-one',budget_usdt=D(7))
     with pytest.raises(SafetyBlocked, match='shared capital admission policy'):
         DemoInstanceExecutionAdapter(session).qualify(spec, binding, allocation)
+    for seconds in (61, 120):
+        spec.schedule['interval_seconds'] = seconds
+        with pytest.raises(SafetyBlocked, match='unsupported Demo closed-bar interval'):
+            execution.qualify(spec, binding, allocation)
+        assert admissions == []
+        assert controller.store.event_payload('demo:instance:one') is None
+    spec.schedule['interval_seconds'] = 60
     execution.qualify(spec, binding, allocation)
     assert admissions == [(spec, binding, allocation)]
     original = controller.store.event_payload('demo:instance:one')
     execution.qualify(spec, dict(sorted(binding.items())), allocation)
     assert controller.store.event_payload('demo:instance:one') == original
-    changed = SimpleNamespace(capital=spec.capital, symbols=['OTHERUSDT'], execution=spec.execution)
+    changed = SimpleNamespace(capital=spec.capital, symbols=['OTHERUSDT'], execution=spec.execution,
+                              schedule=spec.schedule, data=spec.data)
     with pytest.raises(ValueError, match='qualification changed'):
         execution.qualify(changed, binding, allocation)
     receipt = dict(binding=binding,package_id='package',event_id='bar:1',input_identity='input',
