@@ -4,6 +4,8 @@ import platform
 
 
 POSIX_NODES = frozenset({
+    'tests/integrations/test_runtime_references.py::test_reference_publication_excludes_retention_contender',
+    'tests/integrations/test_runtime_references.py::test_abandonment_excludes_active_operations_and_invalidates_saved_proof',
     'tests/integrations/test_demo_signed_mailbox.py::test_mailbox_creates_private_database_with_public_umask',
     'tests/integrations/test_demo_signed_mailbox.py::test_reopening_mailbox_preserves_existing_sqlite_locks',
 })

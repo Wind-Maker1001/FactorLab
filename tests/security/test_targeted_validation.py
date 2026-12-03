@@ -20,11 +20,12 @@ def test_current_platform_scope_retains_trusted_file_obligation(tmp_path, monkey
     monkeypatch.setattr(platform_contract, '__file__', str(tmp_path / 'tools/ci/platform_contract.py'))
     assert platform_contract.current_platform_scope(['tests/test_other.py::test_ok']) == set()
     node = sorted(validation.POSIX_NODES)[0]
-    assert platform_contract.current_platform_scope([node]) == validation.POSIX_NODES
+    required = platform_contract.platform_scope([node.split('::')[0]], validation.POSIX_NODES)
+    assert platform_contract.current_platform_scope([node]) == required
     module = tmp_path / node.split('::')[0]
     module.parent.mkdir(parents=True)
     module.write_text('')
-    assert platform_contract.current_platform_scope([]) == validation.POSIX_NODES
+    assert platform_contract.current_platform_scope([]) == required
 
 
 @pytest.fixture
@@ -43,12 +44,15 @@ def repository(tmp_path):
 
 @pytest.mark.parametrize('system', ['Windows', 'Linux'])
 @pytest.mark.parametrize('mutation', ['none', 'skip', 'missing', 'filtered'])
-@pytest.mark.parametrize('required_system', ['Linux', 'Windows'])
+@pytest.mark.parametrize('required_system,target', [
+    ('Linux', 'tests/integrations/test_demo_signed_mailbox.py'),
+    ('Linux', 'tests/integrations/test_runtime_references.py'),
+    ('Windows', 'tests/integrations/test_binance_demo_runtime.py')])
 def test_platform_scope_requires_real_applicable_execution(repository, tmp_path, monkeypatch, system, mutation,
-                                                          required_system):
+                                                          required_system, target):
     contract = validation._platform_contract
-    nodes = contract.POSIX_NODES if required_system == 'Linux' else contract.WINDOWS_NODES
-    target = sorted(nodes)[0].split('::')[0]
+    nodes = contract.platform_scope([target],
+        contract.POSIX_NODES if required_system == 'Linux' else contract.WINDOWS_NODES)
     names = [node.split('::')[1] for node in sorted(nodes)]
     source = 'import pytest\n'
     for index, name in enumerate(names):
@@ -208,12 +212,13 @@ def test_full_posix_workflow_executes_external_runner_script(tmp_path, historica
     script.write_text('import platform\nplatform.system = lambda: "Linux"\n' + step['run'])
     (root / 'pytest.ini').write_text('[pytest]\n')
     if mode != 'absent':
-        module = root / sorted(validation.POSIX_NODES)[0].split('::')[0]
-        module.parent.mkdir(parents=True)
         body = 'pass' if mode == 'pass' else ('__import__("pytest").skip("contract")'
                                             if mode == 'skip' else 'assert False')
-        module.write_text('\n'.join('def ' + node.split('::')[1] + '():\n    ' + body
-                                    for node in sorted(validation.POSIX_NODES)))
+        for file in sorted({node.split('::')[0] for node in validation.POSIX_NODES}):
+            module = root / file
+            module.parent.mkdir(parents=True, exist_ok=True)
+            module.write_text('\n'.join('def ' + node.split('::')[1] + '():\n    ' + body
+                for node in sorted(validation.platform_scope([file]))))
     result = subprocess.run([sys.executable, str(script)], cwd=root, capture_output=True, text=True)
     assert (result.returncode == 0) == (mode in ('absent', 'pass')), result.stdout + result.stderr
     evidence = json.loads((root / 'local-ci/current-posix/execution.json').read_bytes())
@@ -408,9 +413,10 @@ def test_runner_records_history_without_claiming_historical_pass(repository, tmp
 
 
 def test_platform_scope_respects_exact_node_selection():
-    selected, other = sorted(validation.POSIX_NODES)
+    selected, other, *_ = sorted(validation.POSIX_NODES)
     file = selected.split('::')[0]
-    assert validation.platform_scope([file]) == validation.POSIX_NODES
+    assert validation.platform_scope([file]) == {node for node in validation.POSIX_NODES
+                                               if node.split('::')[0] == file}
     assert validation.platform_scope([selected]) == {selected}
     assert validation.platform_scope([file + '::test_portable']) == set()
     assert other not in validation.platform_scope([selected])
