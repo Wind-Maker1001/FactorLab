@@ -20,17 +20,15 @@ does not certify historical financial evidence.
 | Layer | Scope |
 |---|---|
 | Package | wheel/sdist build, module bytes, LICENSE/NOTICE, hostile archive rejection, isolated installs, imports, CLI, offline demo and publication scan |
-| Core | factor, model, walk-forward, statistics, portfolio and accounting files declared in `tools/ci/integration_checks.py` |
+| Core | locally selected factor, model, walk-forward, statistics, portfolio and accounting tests in `tests/research` |
 | Cross-market | all `tests/cross_market`, including conditional scenario isolation |
 | Financial gates | V1 attacks, real-data qualification rejection, forward activation/policy and scenario consumer rejection |
 | Full legacy | complete configured project collection; the existing two network cases remain excluded |
 
-Incremental success applies only to its declared domains. Historical failures
-retain their real exit status in Full validation; they are not ordinary PR merge
-gates. They do block the Full release gate. Artifact upload success does not mean
-tests passed, and current-software success does not certify historical evidence.
-Uploads select receipts, dependency snapshots, JUnit/logs and the built
-wheel/sdist. Temporary test trees and installed environments are excluded.
+GitHub automatic CI and CI merge gates are retired. Use necessary local
+regression, code review and actual integration acceptance. Incremental success
+applies only to its declared domains. Historical failures retain their actual
+exit status; current-software success does not certify historical evidence.
 
 Historical controls require genuine upstream roots, original Git objects and
 published artifacts absent from this independent repository. Copying a YAML

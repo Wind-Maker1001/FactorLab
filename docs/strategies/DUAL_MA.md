@@ -108,9 +108,8 @@ max_weight。正目标仅在空仓时建仓，不逐日追涨补仓，不重复�
 
 ```powershell
 python -m pytest tests/research/test_dual_ma.py -q --basetemp=local-dual-ma/tmp --junitxml=local-dual-ma/tests.xml
-python tools/ci/integration_checks.py --suite core --output local-dual-ma/regression
-python tools/ci/integration_checks.py --suite financial-gates --output local-dual-ma/regression
-python tools/ci/integration_checks.py --suite legacy --output local-dual-ma/full
+python -m pytest tests/research/test_qualification_admission_boundaries.py tests/research/test_forward_activation_phase4.py tests/research/test_forward_policy_phase4.py -q
+python tools/ci/run_checks.py --suite full --output local-dual-ma/full
 ```
 
 新增49项覆盖穿越/相等/趋势/震荡、预热、无效和缺失、逐笔时点、重复订单、
