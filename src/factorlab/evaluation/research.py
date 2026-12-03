@@ -256,6 +256,15 @@ class ResearchEvaluation:
         return EvaluationResult(name, "benchmark" if benchmark_only else "portfolio",
             self.context, metrics, tables, receipts)
 
+    def overfitting(self, name, returns, *, search, partitions=8, batch_size=128,
+                    benchmark_sharpe=0.0, confidence=0.95):
+        """Diagnose a declared search family without changing selection or admission."""
+        from factorlab.evaluation.overfitting import evaluate_overfitting
+
+        return evaluate_overfitting(self, name, returns, search=search,
+            partitions=partitions, batch_size=batch_size,
+            benchmark_sharpe=benchmark_sharpe, confidence=confidence)
+
     def ablation(self, name, daily):
         """Recompute existing receipt-based descriptive factorial comparisons."""
         from factorlab.validation.ablation_statistics import summarize_ablation

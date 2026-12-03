@@ -85,12 +85,28 @@ class DataVersionStore:
             if Path(symbol).name != symbol:
                 raise ValueError('invalid symbol')
             rules = source / symbol / 'current_rules.json'
-            symbols[symbol] = {'qualification': info, 'contract': json.loads(rules.read_text()) if rules.exists() else None}
-            for dataset, time_column in [('bars_1h', 'open_time'), ('funding', 'funding_time')]:
+            prior_symbol = symbols.get(symbol, {})
+            qualification_info = {**prior_symbol.get('qualification', {}), **info}
+            if not (source / symbol / 'bars_1h.parquet').exists() and qualification.get('datasets'):
+
+                qualification_info['errors'] = prior_symbol.get('qualification', {}).get('errors', []) + info.get('errors', [])
+            symbols[symbol] = {'qualification': qualification_info,
+                               'contract': json.loads(rules.read_text()) if rules.exists() else prior_symbol.get('contract')}
+            datasets = qualification.get('datasets', ['bars_1h', 'funding'])
+            time_columns = {'bars_1h': 'open_time', 'funding': 'funding_time',
+                            'open_interest': 'observation_time', 'onchain': 'observation_time'}
+            for dataset in datasets:
+                time_column = time_columns[dataset]
                 path = source / symbol / (dataset + '.parquet')
                 content = path.read_bytes()
                 incoming = pd.read_parquet(BytesIO(content))
                 incoming[time_column] = pd.to_datetime(incoming[time_column], utc=True)
+                if dataset == 'open_interest':
+                    from .open_interest import validate_observations
+                    incoming = validate_observations(incoming, symbol)
+                elif dataset == 'onchain':
+                    from .onchain import validate_observations
+                    incoming = validate_observations(incoming, symbol)
                 if incoming[time_column].duplicated().any():
                     raise ValueError('duplicate source timestamps')
                 binding_key = str(path.resolve())
@@ -107,6 +123,12 @@ class DataVersionStore:
                     if old:
                         prior = read_partition(self.root, old).set_index(time_column)
                         overlap = frame.index.intersection(prior.index)
+                        if dataset in {'open_interest', 'onchain'}:
+                            columns = frame.columns.difference(['available_at'])
+                            same = (frame.loc[overlap, columns].eq(prior.loc[overlap, columns])
+                                    | (frame.loc[overlap, columns].isna() & prior.loc[overlap, columns].isna())).all(axis=1)
+                            unchanged = overlap[same]
+                            frame.loc[unchanged, 'available_at'] = prior.loc[unchanged, 'available_at']
                         equal = frame.loc[overlap].eq(prior.loc[overlap]) | (frame.loc[overlap].isna() & prior.loc[overlap].isna())
                         unequal = overlap[~equal.all(axis=1)]
                         added = frame.index.difference(prior.index)
@@ -131,12 +153,16 @@ class DataVersionStore:
                     else:
                         temporary.rename(destination)
                     gaps = []
-                    if dataset == 'bars_1h':
-                        expected = pd.date_range(frame.index.min(), frame.index.max(), freq='h')
+                    if dataset in {'bars_1h', 'open_interest', 'onchain'}:
+                        expected = pd.date_range(frame.index.min(), frame.index.max(),
+                            freq={'bars_1h': 'h', 'open_interest': '5min', 'onchain': 'D'}[dataset])
                         gaps = [t.isoformat() for t in expected.difference(frame.index)]
                     partitions[key] = dict(path='objects/' + destination.name, sha256=digest,
                         rows=len(frame), first=frame.index.min().isoformat(), last=frame.index.max().isoformat(),
-                        gaps=gaps, coverage='OBSERVED_HOURLY_NO_FILL' if dataset == 'bars_1h' else 'OBSERVED_SETTLEMENTS_NO_ASSUMED_SCHEDULE')
+                        gaps=gaps, coverage={'bars_1h': 'OBSERVED_HOURLY_NO_FILL',
+                            'funding': 'OBSERVED_SETTLEMENTS_NO_ASSUMED_SCHEDULE',
+                            'open_interest': 'OBSERVED_5MIN_NO_FILL;KNOWLEDGE_AT_ACQUISITION',
+                            'onchain': 'OBSERVED_DAILY_SNAPSHOT_NO_FILL;KNOWLEDGE_AT_ACQUISITION'}[dataset])
         receipts = Path(qualification.get('receipt_root', source / 'receipts'))
         for receipt_path in (receipts / 'requests').glob('*.json'):
             receipt = json.loads(receipt_path.read_text())
@@ -182,6 +208,31 @@ class DataVersionStore:
             partitions=partitions, coverage=coverage, raw_bindings=bindings, symbols=symbols,
             provenance_status='RECEIPTS_PRESENT_NOT_ROW_LEVEL_BINDING' if any(b['kind'] == 'receipt' for b in bindings.values()) else 'NORMALIZED_ONLY_RAW_UNVERIFIED',
             request_coverage=request_coverage)
+        oi_coverage = {}
+        for symbol in symbols:
+            pieces = [part for key, part in partitions.items() if key.startswith(f'{symbol}/open_interest/')]
+            if pieces:
+                first, last = min(p['first'] for p in pieces), max(p['last'] for p in pieces)
+                count = sum(p['rows'] for p in pieces)
+                expected = int((pd.Timestamp(last) - pd.Timestamp(first)) / pd.Timedelta(minutes=5)) + 1
+                oi_coverage[symbol] = dict(first=first, last=last, observed_rows=count,
+                    missing_rows=expected-count, scope='FIRST_THROUGH_LAST_OBSERVED;NOT_LISTING_HISTORY')
+        if oi_coverage:
+            payload['open_interest_coverage'] = oi_coverage
+            payload['dataset_sources'] = {'open_interest': dict(provider='BINANCE_VISION_USDM_METRICS',
+                frequency='5min', knowledge_time='FIRST_ACQUISITION;HISTORICAL_PUBLICATION_UNKNOWN',
+                unit='BASE_ASSET', notional_unit='USDT', license='BINANCE_VISION_NONCOMMERCIAL_DATASET_TERMS')}
+        if any('/onchain/' in key for key in partitions):
+            from .onchain import METRICS
+            payload.setdefault('dataset_sources', {})['onchain'] = dict(
+                provider='COINMETRICS_COMMUNITY_SNAPSHOT', frequency='1d', metric_units=METRICS,
+                knowledge_time='FIRST_LOCAL_ACQUISITION;HISTORICAL_PUBLICATION_UNKNOWN',
+                license='COINMETRICS_COMMUNITY_DATA_CC_BY_NC_4_0')
+        if payload.get('dataset_sources') and not any(
+                key.split('/')[1] in {'bars_1h', 'funding'} for key in partitions):
+            payload['source_identity'] = dict(provider='OBSERVATION_SNAPSHOTS', frequency='PER_DATASET',
+                calendar='UTC_CONTINUOUS', knowledge_time='ACQUISITION_ONLY',
+                availability='SEE_DATASET_SOURCES', pit_status='HISTORICAL_PUBLICATION_UNKNOWN')
         if previous and not changed and bindings == previous['raw_bindings'] and symbols == previous['symbols'] and coverage == previous.get('coverage') and payload['request_coverage'] == previous.get('request_coverage'):
             return previous
         identity = sha256(_json(payload).encode()).hexdigest()
