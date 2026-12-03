@@ -8,13 +8,13 @@ from factorlab.trading.storage import decode
 from tools.migrate_p16_04_runtime import HOST_RECOVERY_SOURCE_PAIRS, qualify
 
 
-def check(proof):
+def check(proof, stage):
     qualify(proof['previous'], proof['candidate'], proof['previous']['manifest'],
-            set(proof['previous_closure']), set(proof['candidate_closure']), stage='host-recovery')
+            set(proof['previous_closure']), set(proof['candidate_closure']), stage=stage)
 
 
-def exercise(proof):
-    check(proof)
+def exercise(proof, *, stage='host-recovery'):
+    check(proof, stage)
     cases = []
     for module in HOST_RECOVERY_SOURCE_PAIRS:
         changed = deepcopy(proof)
@@ -45,7 +45,7 @@ def exercise(proof):
     rejected = []
     for name, changed in cases:
         try:
-            check(changed)
+            check(changed, stage)
         except ValueError:
             rejected.append(name)
         else:
