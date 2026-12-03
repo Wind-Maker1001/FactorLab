@@ -56,6 +56,8 @@ CAPABILITY_ENTRIES = {
                         'tests/integrations/test_p10_13_capacity.py'),
     'cloud-recovery': ('tests/integrations/test_periodic_snapshot.py',
                        'tests/integrations/test_p18_lifecycle.py',
+                       'tests/integrations/test_p18_bar_gap_recovery.py',
+                       'tests/integrations/test_p18_history_contracts.py',
                        'tests/integrations/test_release_retention.py', 'tools/release_retention.py',
                        'tests/integrations/test_alpaca_backup_evidence.py',
                        'tests/integrations/test_runtime_migration.py', 'tools/evidence/backup_runtime.py',

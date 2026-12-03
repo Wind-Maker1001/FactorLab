@@ -30,6 +30,27 @@
     "cpu_nr_throttled": 0,
     "cpu_throttled_usec": 0
   },
+  "p18_01_joint_run": {
+    "integration_commit": "f8ee05fe90368afb6e4fe7e4e1ca287051d01192",
+    "p18_01_candidate": "fc8773da",
+    "passed": 132,
+    "pytest_seconds": 73.79,
+    "exit_code": 0,
+    "same_limits_as_primary_run": true,
+    "scope": "Primary and financial suites plus P18 gap recovery, forecast contracts, Demo instance execution and TradFi observer",
+    "memory_peak_bytes": 204550144,
+    "memory_max_events": 0,
+    "oom_events": 0,
+    "oom_kill_events": 0,
+    "cpu_usage_usec": 7024285,
+    "cpu_user_usec": 5328912,
+    "cpu_system_usec": 1695372,
+    "cpu_nr_periods": 745,
+    "cpu_nr_throttled": 0,
+    "cpu_throttled_usec": 0,
+    "windows_python_313": {"passed": 132, "pytest_seconds": 12.76},
+    "p18_02_integrated": false
+  },
   "financial_recovery_run": {
     "scope": [
       "tests/integrations/test_funding_carry_package_recovery.py",
