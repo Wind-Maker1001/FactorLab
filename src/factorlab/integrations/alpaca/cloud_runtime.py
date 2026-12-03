@@ -241,9 +241,10 @@ class MarketWorker:
                     async for event in stream.events():
                         last = event.received_at
                         with db:
-                            db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
-                                       (event.received_at.isoformat(), event.channel, event.symbol,
-                                        json.dumps(event.payload)))
+                            if event.channel != 'quotes':
+                                db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
+                                           (event.received_at.isoformat(), event.channel, event.symbol,
+                                            json.dumps(event.payload)))
                             retention.prune(now())
                         self.update(state='CONNECTED', last_event_at=event.received_at.isoformat(), error=None)
                         delay = 1
