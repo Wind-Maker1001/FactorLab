@@ -14,6 +14,134 @@ from factorlab.experiments import research_selection as selection
 from factorlab.experiments import research_tasks as tasks
 
 
+@pytest.mark.parametrize('entry', ['stationary_bootstrap', 'overfitting', 'permutation_replay'])
+def test_statistical_registration(manifest, tmp_path, entry):
+    from factorlab.experiments.research_workloads import admission_task, execution_parameters
+    (tmp_path / 'definition.json').write_text('{}')
+    np.savez(tmp_path / 'data.npz', returns=np.ones((8, 2)))
+    task = manifest['tasks'][0]
+    task.update(entry=entry, parameters={},
+                inputs={'definition': 'definition.json', 'data': 'data.npz'})
+    tasks.validate_manifest(manifest, tmp_path)
+    assert execution_parameters(task)['output_level'] == 'summary'
+    admitted = admission_task(task, tmp_path)
+    assert selection._memory(admitted)[0] > 0
+    task['device'] = 'local_gpu'
+    with pytest.raises(ValueError, match='CPU-only'):
+        tasks.validate_manifest(manifest, tmp_path)
+    task['device'] = 'cpu'
+    task['inputs'].pop('definition')
+    with pytest.raises(ValueError, match='missing'):
+        tasks.validate_manifest(manifest, tmp_path)
+
+
+def test_stationary_registered_execution(manifest, tmp_path):
+    dates = np.arange('2024-01-01', '2024-02-02', dtype='datetime64[D]')
+    (tmp_path / 'definition.json').write_text(json.dumps(dict(weights=[1.0], as_of=str(dates[-1]))))
+    np.savez(tmp_path / 'data.npz', returns=np.linspace(-.02, .03, len(dates))[:, None],
+             timestamps=dates, available_at=dates)
+    output = tmp_path / 'out'
+    output.mkdir()
+    task = manifest['tasks'][0]
+    task.update(entry='stationary_bootstrap', parameters=dict(paths=8, steps=6, batch_size=3),
+                inputs={'definition': 'definition.json', 'data': 'data.npz'})
+    batch.execute_task(task, 'cpu', output, tmp_path, 'a' * 40)
+    report = json.loads((output / 'report.json').read_text())
+    assert report['metadata']['config']['model'] == 'stationary_bootstrap'
+    with np.load(output / 'samples.npz') as samples:
+        assert samples['terminal_values'].shape == (8,)
+
+
+def test_overfitting_registered_execution(manifest, tmp_path):
+    import pandas as pd
+    dates = pd.date_range('2024-01-01', periods=32)
+    definition = dict(context=dict(dataset_id='data', universe_id='assets', label='net_return',
+        label_id='net', benchmark_id='cash', calendar=dates.strftime('%Y-%m-%d').tolist(), holding_days=1),
+        search=dict(search_id='search', scope='all attempts', return_definition='daily net',
+        cost_definition='included', window_id='history', window_role='HISTORICAL_REUSE',
+        source_receipts={'ledger': 'receipt'}, candidates=[
+            dict(candidate_id='a', selectable=True, status='COMPLETED'),
+            dict(candidate_id='failed', selectable=True, status='FAILED', reason='fit failed')]))
+    (tmp_path / 'definition.json').write_text(json.dumps(definition))
+    pd.DataFrame(dict(date=dates, a=np.linspace(-.02, .03, len(dates)))).to_csv(tmp_path / 'data.csv', index=False)
+    output = tmp_path / 'out'
+    output.mkdir()
+    task = manifest['tasks'][0]
+    task.update(entry='overfitting', parameters={},
+                inputs={'definition': 'definition.json', 'data': 'data.csv'})
+    batch.execute_task(task, 'cpu', output, tmp_path, 'a' * 40)
+    report = json.loads((output / 'report.json').read_text())
+    assert report['metadata']['actual_trials'] == 2
+    assert not report['metadata']['complete_comparison']
+    assert report['metadata']['search']['window_role'] == 'HISTORICAL_REUSE'
+    assert report['metrics']['pbo']['status'] == 'NOT_COMPUTABLE'
+
+
+def test_permutation_registered_dispatch(manifest, tmp_path, monkeypatch):
+    import types
+    module = types.ModuleType('factorlab.experiments.permutation_workloads')
+    observed = {}
+    def run(definition_path, data_path, output, **parameters):
+        observed.update(definition=definition_path, data=data_path, output=output, parameters=parameters)
+        return dict(entry='permutation_replay')
+    module.run_permutation_replay = run
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    (tmp_path / 'definition.json').write_text('{}')
+    np.savez(tmp_path / 'data.npz', close=[1.0])
+    output = tmp_path / 'out'
+    output.mkdir()
+    task = manifest['tasks'][0]
+    task.update(entry='permutation_replay', parameters=dict(null_variants=['joint']),
+                inputs={'definition': 'definition.json', 'data': 'data.npz'})
+    batch.execute_task(task, 'cpu', output, tmp_path, 'a' * 40)
+    assert observed['definition'] == tmp_path / 'definition.json'
+    assert observed['parameters'] == dict(paths=100, seed=1729, workers=1,
+                                         output_level='summary', null_variants=['joint'])
+
+
+@pytest.mark.parametrize('parameters', [
+    {'null_variants': ['unknown']}, {'null_variants': []},
+    {'null_variants': ['joint_bar', 'joint_bar']}, {'seed': -1}, {'seed': 2**32},
+    {'seed': True}, {'workers': 0}, {'workers': 17}, {'workers': True},
+    {'workers': 1.5}, {'paths': 0}, {'output_level': 'unknown'},
+])
+def test_permutation_manifest_rejects_parameters(manifest, parameters):
+    task = manifest['tasks'][0]
+    task.update(entry='permutation_replay', parameters=parameters,
+                inputs={'definition': 'definition.json', 'data': 'market.npz'})
+    with pytest.raises(ValueError):
+        tasks.validate_manifest(manifest)
+
+
+def test_permutation_registered_real_execution(manifest, tmp_path):
+    from tests.research.test_strategy_workloads import inputs
+    from factorlab.experiments.research_workloads import admission_task
+    root, _, _ = inputs(tmp_path)
+    task = manifest['tasks'][0]
+    task.update(entry='permutation_replay',
+        parameters=dict(paths=1, workers=1, seed=1729,
+                        null_variants=['joint_bar', 'independent_template'], output_level='summary'),
+        inputs={'definition': 'definition.json', 'data': 'market.npz'},
+        outputs=['report.json', 'result.json'])
+    tasks.validate_manifest(manifest, root)
+    assert selection._memory(admission_task(task, root))[0] > 0
+    output = tmp_path / 'output'
+    output.mkdir()
+    batch.execute_task(task, 'cpu', output, root, manifest['commit'])
+    for name in task['outputs']:
+        assert (output / name).is_file()
+    result = json.loads((output / 'result.json').read_text())
+    report = json.loads((output / 'report.json').read_text())
+    assert report['status'] == result['status'] == 'complete'
+    assert result['requested_paths_per_null'] == 1
+    assert result['output_policy']['level'] == 'summary'
+    assert len(result['paths']) == 2
+    assert {row['variant'] for row in result['paths']} == {'joint_bar', 'independent_template'}
+    assert all(row['status'] == 'completed' for row in result['paths'])
+    assert report['observed'] == result['observed']
+    assert report['family'] == result['family']
+
+
 @pytest.fixture
 def manifest():
     return dict(schema_version=1, commit='a' * 40, timeout_seconds=1800,

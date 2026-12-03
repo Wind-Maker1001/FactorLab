@@ -47,13 +47,22 @@ def execution_parameters(task):
                 {'output_level': 'full'} if task['entry'] == 'strategy_replay' else
                 {'paths': 256, 'steps': 252, 'seed': 1729, 'workers': 1,
                  'model': 'sync_mbb', 'block_size': 20, 'output_level': 'summary'}
-                if task['entry'] == 'tier2_mc' else {})
+                if task['entry'] == 'tier2_mc' else
+                {'paths': 100000, 'steps': 252, 'batch_size': 1024, 'seed': 1729,
+                 'mean_block_length': 20.0, 'output_level': 'summary'}
+                if task['entry'] == 'stationary_bootstrap' else
+                {'partitions': 8, 'batch_size': 128, 'benchmark_sharpe': 0.0,
+                 'confidence': .95, 'output_level': 'summary'}
+                if task['entry'] == 'overfitting' else
+                {'paths': 100, 'seed': 1729, 'workers': 1, 'output_level': 'summary'}
+                if task['entry'] == 'permutation_replay' else {})
     return defaults | task['parameters']
 
 
 def admission_task(task, input_root):
     params = execution_parameters(task)
-    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge'}:
+    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
+                         'stationary_bootstrap', 'overfitting', 'permutation_replay'}:
         from zipfile import ZipFile
         total = 0
         for value in task['inputs'].values():
@@ -72,6 +81,24 @@ def admission_task(task, input_root):
         workspace = total * (16 if task['entry'] in {'factor_research', 'alpha_discovery'} else 8)
         if task['entry'] == 'tier2_mc':
             workspace += workers * (params['steps'] + 252) * 8 * 128 * 32
+        elif task['entry'] == 'stationary_bootstrap':
+            import numpy as np
+            with ZipFile(input_path(input_root, task['inputs']['data'])) as archive:
+                with archive.open('returns.npy') as stream:
+                    version = np.lib.format.read_magic(stream)
+                    if version != (1, 0):
+                        raise ValueError('Historical returns must use NPY v1 arrays')
+                    shape, _, dtype = np.lib.format.read_array_header_1_0(stream)
+                    if len(shape) != 2 or dtype.hasobject:
+                        raise ValueError('Historical returns must be a numeric matrix')
+            batch = min(params['paths'], params['batch_size'])
+            workspace += batch * (8 * ((8 * shape[1] + 16) * params['steps'] + 128) + 4096)
+            workspace += params['paths'] * 8 * 8
+        elif task['entry'] == 'overfitting':
+            workspace += total * params['batch_size'] * 4
+        elif task['entry'] == 'permutation_replay':
+            workspace *= workers + 1
+            workspace += params['paths'] * 65536
         normalized = dict(params, estimated_host_bytes=workspace + (workers + 1) * 256 * 1024**2)
     elif task['entry'] == 'multi_mechanism':
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))

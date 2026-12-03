@@ -72,6 +72,18 @@ def execute_task(task, device, output, input_root, commit):
         from factorlab.experiments.ridge_workloads import run_registered_ridge
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
         report = run_registered_ridge(params, inputs, output, commit)
+    elif task['entry'] in {'stationary_bootstrap', 'overfitting', 'permutation_replay'}:
+        if device != 'cpu':
+            raise ValueError('Statistical research is CPU-only')
+        definition_path = input_path(input_root, task['inputs']['definition'])
+        data_path = input_path(input_root, task['inputs']['data'])
+        if task['entry'] == 'permutation_replay':
+            from factorlab.experiments.permutation_workloads import run_permutation_replay
+            report = run_permutation_replay(definition_path, data_path, output, **params)
+        else:
+            from factorlab.experiments.statistical_workloads import run_stationary_bootstrap, run_overfitting
+            run = run_stationary_bootstrap if task['entry'] == 'stationary_bootstrap' else run_overfitting
+            report = run(definition_path, data_path, output, **params)
     elif task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc'}:
         if device != 'cpu':
             raise ValueError('This registered research engine is CPU-only')
