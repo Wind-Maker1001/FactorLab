@@ -1000,7 +1000,8 @@ class SystemdRunner:
             return None
 
 
-def _preflight_backup_space(state_root, backup_root, *, min_free_bytes=MIN_FREE_BYTES, task_mailbox=None):
+def _preflight_backup_space(state_root, backup_root, *, min_free_bytes=MIN_FREE_BYTES,
+                            task_mailbox=None, drill=False):
     state_root = Path(state_root)
     backup_root = Path(backup_root)
     if not state_root.is_dir():
@@ -1020,8 +1021,11 @@ def _preflight_backup_space(state_root, backup_root, *, min_free_bytes=MIN_FREE_
         storage._no_symlinks(mailbox)
         state_bytes += mailbox.stat().st_size
     free_bytes = shutil.disk_usage(backup_root).free
-    if free_bytes < state_bytes + min_free_bytes:
-        raise SafetyBlocked('insufficient backup destination space')
+    required_bytes = state_bytes * (2 if drill else 1) + min_free_bytes
+    if free_bytes < required_bytes:
+        raise SafetyBlocked(f'insufficient backup destination space: required={required_bytes}, '
+                            f'available={free_bytes}, deficit={required_bytes - free_bytes}, '
+                            f'drill={drill}')
     return state_bytes, free_bytes
 
 
@@ -1219,7 +1223,7 @@ def run_scheduled_backup(
 
         # 2. Check free disk space BEFORE stopping Execute to avoid pointless downtime.
         _preflight_backup_space(state_root, backup_root, min_free_bytes=min_free_bytes,
-                                task_mailbox=task_mailbox)
+                                task_mailbox=task_mailbox, drill=drill)
 
         backup_name = generate_backup_name(backup_root, now_utc=started_dt)
         backup_dest = backup_root / backup_name

@@ -8,6 +8,7 @@ from pathlib import Path
 import sqlite3
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -50,6 +51,33 @@ def test_maintenance_reconcile_timeout_restores_auxiliary_writers(monkeypatch):
         'factorlab-demo-strategy-deploy.timer', 'factorlab-demo-tradfi-observer.service'])
     assert backup_mod._restore_maintenance(Runner(), Path('unused'), window) == 'RECONCILE_TIMEOUT'
     assert starts == ['factorlab-demo-tradfi-observer.service', 'factorlab-demo-strategy-deploy.timer']
+
+
+@pytest.mark.parametrize('drill,free,accepted', [
+    (False, 1300, True), (False, 1299, False),
+    (True, 2499, False), (True, 2500, True),
+])
+def test_preflight_budgets_snapshot_and_restore_before_maintenance(
+        tmp_path, monkeypatch, drill, free, accepted):
+    state = tmp_path / 'state'
+    destination = tmp_path / 'backups'
+    state.mkdir()
+    destination.mkdir()
+    (state / 'runtime.sqlite3').write_bytes(b'x' * 1000)
+    mailbox = tmp_path / 'tasks.sqlite3'
+    mailbox.write_bytes(b'y' * 200)
+    monkeypatch.setattr(backup_mod.shutil, 'disk_usage',
+                        lambda _: SimpleNamespace(free=free))
+    if accepted:
+        assert backup_mod._preflight_backup_space(
+            state, destination, min_free_bytes=100, task_mailbox=mailbox,
+            drill=drill) == (1200, free)
+    else:
+        required = 1200 * (2 if drill else 1) + 100
+        with pytest.raises(SafetyBlocked, match=f'required={required}, available={free}'):
+            backup_mod._preflight_backup_space(
+                state, destination, min_free_bytes=100, task_mailbox=mailbox,
+                drill=drill)
 
 
 ACCOUNT_ID = 'demo-account-c07-test'
