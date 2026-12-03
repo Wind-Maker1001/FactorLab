@@ -33,6 +33,8 @@ def test_v2_signed_acceptance_freezes_delta_and_replays_plan(tmp_path, kind, tar
                    instance_id='alpha', allocation_id='alpha-usdt')
     spec = SimpleNamespace(account_id='demo', market=Market.BINANCE_USDM.value, strategy_id='alpha',
         symbols=['A', 'B'], capital=dict(currency='USDT', requested=D(100)),
+        data=dict(data_types=['closed_bar']),
+        schedule=dict(kind='interval', interval_seconds=60),
         execution=dict(shorting=True, order_types=['LIMIT'], time_in_force=['GTC']))
     receipt = dict(binding=binding, package_id='package', input_identity='input', event_id='first',
         event={}, decision=dict(kind=kind, targets=targets, orders=[], cancellations=[]))
@@ -90,6 +92,8 @@ def test_market_native_order_keeps_no_limit_and_persists_capital_price(tmp_path)
                    instance_id='alpha', allocation_id='alpha-usdt')
     spec = SimpleNamespace(account_id='demo', market=Market.BINANCE_USDM.value, strategy_id='alpha',
         symbols=['A', 'B'], capital=dict(currency='USDT', requested=D(100)),
+        data=dict(data_types=['closed_bar']),
+        schedule=dict(kind='interval', interval_seconds=60),
         execution=dict(shorting=True, order_types=['MARKET'], time_in_force=[]))
     offered = OrderIntent(Market.BINANCE_USDM, 'A', Side.SELL, OrderType.MARKET, D(5), None, 'native')
     receipt = dict(binding=binding, package_id='package', input_identity='input', event_id='native',

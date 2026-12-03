@@ -130,7 +130,7 @@ def run(args):
             error = None
             try:
                 quotes = collect_market(args.symbols)
-            except (HTTPError, URLError, TimeoutError, OSError) as exc:
+            except (HTTPError, URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
                 quotes = {}
                 error = type(exc).__name__
             observed = datetime.now(timezone.utc)

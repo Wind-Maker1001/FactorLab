@@ -12,6 +12,8 @@ class DemoHistoryWarmup:
     def __init__(self, host):
         self.host = host
         self.store = host.owner.execution.store
+        from .demo_bar_acquisition import BarAcquisition
+        self.bar_acquisition = BarAcquisition(self.store)
         self.funding_ready = set()
         self.funding_starts = {}
         self.funding_ends = {}
@@ -46,16 +48,18 @@ class DemoHistoryWarmup:
         if not kinds:
             return True
         key = instance_id, runtime.package_id
-        row = self.store.db.execute('SELECT max_rowid,stream_index,after_rowid '
+        row = self.store.db.execute('SELECT max_rowid,stream_index,after_rowid,payload '
             'FROM demo_history_warmup_batches WHERE instance_id=? AND package_id=?', key).fetchone()
         if row is None:
             maximum = self.store.db.execute(
                 'SELECT coalesce(max(rowid),0) FROM demo_strategy_observations').fetchone()[0]
+            batch = dumps(dict(event, warmup_forecast_time_basis='observed_at'))
             with self.store.transaction():
                 self.store.db.execute('INSERT INTO demo_history_warmup_batches VALUES(?,?,?,?,?,?,?)',
-                    (*key, event['event_id'], dumps(event), maximum, 0, 0))
-            row = maximum, 0, 0
-        maximum, stream_index, after = row
+                    (*key, event['event_id'], batch, maximum, 0, 0))
+            row = maximum, 0, 0, batch
+        maximum, stream_index, after, batch = row
+        forecast_knowledge_time = decode(json.loads(batch)).get('warmup_forecast_time_basis') == 'observed_at'
         streams = [(symbol, kind) for symbol in spec.symbols for kind in kinds]
         limit = max(spec.data['history_limit'], spec.data.get('warmup_batch_bars', 24))
         while stream_index < len(streams):
@@ -68,7 +72,9 @@ class DemoHistoryWarmup:
             entries = []
             for position, raw in rows:
                 observation = decode(json.loads(raw))
-                if cursor < observation['effective_at'] <= batch_end:
+                batch_time = (observation['observed_at'] if kind == 'funding_forecast'
+                              and forecast_knowledge_time else observation['effective_at'])
+                if cursor < batch_time <= batch_end:
                     entries.append(observation)
                     after = position
                     if len(entries) == limit:
@@ -163,6 +169,7 @@ class DemoHistoryWarmup:
                 'WHERE instance_id=? AND package_id=? AND event_id=?', (*key, event_id)).fetchone()
         if frozen is not None:
             event = decode(json.loads(frozen[0]))
+            event.pop('warmup_forecast_time_basis', None)
         else:
             symbols = {}
             for symbol in spec.symbols:
@@ -173,13 +180,31 @@ class DemoHistoryWarmup:
                 bars = [decode(json.loads(raw)) for raw, in rows]
                 if (len(bars) != (batch_end - cursor) // width
                         or any(bar['opened_at'] != cursor + i * width for i, bar in enumerate(bars))):
+                    acquisition = self.bar_acquisition.status(symbol, seconds)
                     host.instance_status[instance_id] = dict(state='WAITING_DATA', reason='WARMUP_HISTORY_GAP')
+                    if (acquisition is not None
+                            and acquisition['after_ms'] < round(batch_end.timestamp() * 1000)
+                            and acquisition['after_ms'] + acquisition['request_limit'] * seconds * 1000
+                                > round(cursor.timestamp() * 1000)):
+                        host.instance_status[instance_id].update(state='BLOCKED',
+                            reason='WARMUP_HISTORY_ACQUISITION_RETRY', symbol=symbol, acquisition=acquisition)
                     return
                 fields = sorted(spec.data.get('required_bar_fields', ()))
                 nullable = spec.data.get('historical_nullable_bar_fields', ())
-                if any(bar.get(field) is None and (field not in nullable
-                       or not host.historical_bar_field_unavailable(bar, fields, field))
-                       for bar in bars for field in fields):
+                pending, unavailable = set(), set()
+                for bar in bars:
+                    for field in fields:
+                        if bar.get(field) is not None:
+                            continue
+                        if not host.historical_bar_field_unavailable(bar, fields, field):
+                            pending.add(field)
+                        elif field not in nullable:
+                            unavailable.add(field)
+                if unavailable:
+                    host.instance_status[instance_id] = dict(state='BLOCKED',
+                        reason='WARMUP_BAR_FIELDS_UNAVAILABLE', symbol=symbol, fields=sorted(unavailable))
+                    return
+                if pending:
                     host.instance_status[instance_id] = dict(state='WAITING_DATA', reason='WARMUP_BAR_FIELDS_PENDING')
                     return
                 observations = [dict(observed_at=bar.get('available_at') or bar['closed_at'],
