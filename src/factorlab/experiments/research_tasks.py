@@ -4,12 +4,16 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 
-RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge')
+RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
+                    'stationary_bootstrap', 'overfitting', 'permutation_replay')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
+    'stationary_bootstrap': {'paths', 'steps', 'batch_size', 'seed', 'mean_block_length', 'output_level'},
+    'overfitting': {'partitions', 'batch_size', 'benchmark_sharpe', 'confidence', 'output_level'},
+    'permutation_replay': {'paths', 'seed', 'workers', 'null_variants', 'output_level'},
     'v179_v182_ridge': {'target_month', 'generated_at', 'end', 'omit_sndk', 'build_packages', 'account_id', 'capital', 'migration'},
     'gbm': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
@@ -146,6 +150,16 @@ def validate_manifest(manifest, root=None):
         if task['entry'] in {'strategy_replay', 'tier2_mc'}:
             from factorlab.experiments.strategy_workloads import validate_strategy_parameters
             validate_strategy_parameters(task['entry'], params)
+        if task['entry'] in {'stationary_bootstrap', 'overfitting'}:
+            from factorlab.experiments.statistical_workloads import validate_statistical_parameters
+            validate_statistical_parameters(task['entry'], params)
+        if task['entry'] == 'permutation_replay' and 'null_variants' in params:
+            from factorlab.experiments.permutation_workloads import VARIANTS
+            variants = params['null_variants']
+            if (not isinstance(variants, list) or not variants
+                    or any(not isinstance(v, str) or not v for v in variants)
+                    or len(set(variants)) != len(variants) or set(variants) - set(VARIANTS)):
+                raise ValueError('null_variants must be a nonempty unique list of registered hypotheses')
         if task['entry'] == 'v179_v182_ridge':
             from factorlab.experiments.ridge_workloads import validate_ridge_parameters
             validate_ridge_parameters(params)
@@ -179,10 +193,10 @@ def validate_manifest(manifest, root=None):
             if not required_inputs <= set(inputs):
                 raise ValueError('Missing research definition or data binding')
         else:
-            expected = ({'definition', 'data'} if task['entry'] in {'multi_mechanism', 'grid_scan', 'strategy_replay', 'tier2_mc'}
+            expected = ({'definition', 'data'} if task['entry'] in {'multi_mechanism', 'grid_scan', 'strategy_replay', 'tier2_mc', 'stationary_bootstrap', 'overfitting', 'permutation_replay'}
                         else {'definition'} if task['entry'] == 'static_grid'
                         else ({'returns'} if task['entry'] == 'bootstrap' else set()))
-            if set(inputs) - expected or (task['entry'] in {'static_grid', 'multi_mechanism', 'grid_scan', 'strategy_replay', 'tier2_mc'} and set(inputs) != expected):
+            if set(inputs) - expected or (task['entry'] in {'static_grid', 'multi_mechanism', 'grid_scan', 'strategy_replay', 'tier2_mc', 'stationary_bootstrap', 'overfitting', 'permutation_replay'} and set(inputs) != expected):
                 raise ValueError('Unexpected or missing registered input')
         for value in inputs.values():
             relative_path(value)
