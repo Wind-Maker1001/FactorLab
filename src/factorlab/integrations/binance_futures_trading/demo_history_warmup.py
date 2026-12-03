@@ -177,9 +177,20 @@ class DemoHistoryWarmup:
                     return
                 fields = sorted(spec.data.get('required_bar_fields', ()))
                 nullable = spec.data.get('historical_nullable_bar_fields', ())
-                if any(bar.get(field) is None and (field not in nullable
-                       or not host.historical_bar_field_unavailable(bar, fields, field))
-                       for bar in bars for field in fields):
+                pending, unavailable = set(), set()
+                for bar in bars:
+                    for field in fields:
+                        if bar.get(field) is not None:
+                            continue
+                        if not host.historical_bar_field_unavailable(bar, fields, field):
+                            pending.add(field)
+                        elif field not in nullable:
+                            unavailable.add(field)
+                if unavailable:
+                    host.instance_status[instance_id] = dict(state='BLOCKED',
+                        reason='WARMUP_BAR_FIELDS_UNAVAILABLE', symbol=symbol, fields=sorted(unavailable))
+                    return
+                if pending:
                     host.instance_status[instance_id] = dict(state='WAITING_DATA', reason='WARMUP_BAR_FIELDS_PENDING')
                     return
                 observations = [dict(observed_at=bar.get('available_at') or bar['closed_at'],

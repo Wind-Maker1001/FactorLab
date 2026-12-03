@@ -472,8 +472,23 @@ def test_required_bar_fields_gate_new_inputs_but_preserve_frozen_batch(frozen, n
             assert warmup.ready('one', runtime)
         else:
             assert delivered == []
-            assert host.instance_status['one']['reason'] == 'WARMUP_BAR_FIELDS_PENDING'
+            if confirmed:
+                assert host.instance_status['one'] == dict(
+                    state='BLOCKED', reason='WARMUP_BAR_FIELDS_UNAVAILABLE',
+                    symbol='A', fields=['quote_volume'])
+                warmup.step('one', runtime)
+                assert delivered == []
+                assert host.instance_status['one']['reason'] == 'WARMUP_BAR_FIELDS_UNAVAILABLE'
+            else:
+                assert host.instance_status['one']['reason'] == 'WARMUP_BAR_FIELDS_PENDING'
             assert not warmup.ready('one', runtime)
+            if confirmed:
+                bar['quote_volume'] = D(10)
+                db.execute('UPDATE demo_instance_bars SET payload=?', (dumps(bar),))
+                warmup.step('one', runtime)
+                assert len(delivered) == 1
+                assert warmup.ready('one', runtime)
+                assert host.instance_status['one']['state'] != 'BLOCKED'
 
 
 def test_bar_field_acquisition_attempt_is_durable_and_payload_specific(tmp_path):
