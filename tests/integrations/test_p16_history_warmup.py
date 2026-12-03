@@ -266,7 +266,8 @@ def test_supplemental_warmup_is_complete_bounded_and_replays_frozen_chunks(monke
         for kind, count in [('funding_forecast', 7), ('funding_settlement', 5)]:
             expected[kind] = [str(index) for index in range(count)]
             for index in range(count):
-                context.observe('A', kind, event_id=str(index), observed_at=now,
+                context.observe('A', kind, event_id=str(index),
+                    observed_at=start + timedelta(minutes=30) if kind == 'funding_forecast' else now,
                     effective_at=start + timedelta(minutes=30), source=SOURCE, payload={'id': str(index)})
             for index in range(30):
                 context.observe('A', kind, event_id='outside' + str(index), observed_at=now,
