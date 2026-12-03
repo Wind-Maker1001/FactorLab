@@ -37,6 +37,29 @@ python tools/build_signal_package.py \
   --destination /private/releases/strategy.zip
 ```
 
+For multiple releases, `python tools/build_signal_package.py --build-plan /private/releases.json`
+accepts a nonempty JSON array of `build_signal_package` keyword-argument mappings.
+Each includes its own configuration, source allowlist, dependencies, evidence and
+destination. Source and destination paths are relative to the build-plan file.
+The result lists package identities and destinations; installation remains explicit.
+
+`configs/strategies/frozen_sleeves/{v11900,k11709,z7780,d12086}.json` are
+single-release build-plan templates for the four frozen entries. Copy them outside
+the checkout and replace source/destination paths and `FULL_40_CHARACTER_COMMIT`
+with the release's actual 40-character commit. Retain the supplied private parameter
+resource and explicit source closure. Their identity symbol mappings and
+`offline-validation` binding describe frozen-snapshot validation, not an approved
+broker deployment. Before deployment, supply the official asset mapping, account
+binding and authorized market/reference sources. Select `signal_parameters.pool_mode`
+as `expanded` or `native_pools`, and `case` as `normal` or `stress`; validate each
+selected combination against its corresponding reference, not another pool's targets.
+
+For another compatible version, add its private source and frozen parameter resource,
+copy a build-plan entry, and set its version, entry, closure, numerical dependencies,
+ordered inputs, trading subset and validated history/order policy. Run source parity
+first, then build, install and exercise the resulting ZIP with identical account and
+market inputs. No executor or registry extension is needed.
+
 `runtime-files.json` is an array of relative paths. Select every imported private
 module, required package initializer, file-relative JSON configuration and license.
 Exclude research data, ledgers, validation scripts, training and matching engines.
@@ -58,6 +81,83 @@ streams with adjusted daily bars; they cannot create execution intents. Aggregat
 reference history is bounded at 16,384 observations. The benchmark is supplied under
 its declared identity, independently of executable assets. A declared warmup is not
 proof of equivalence to the complete historical prefix.
+
+## Declarative source import
+
+`python tools/import_signal_source.py /private/import.json` stages an explicit
+source closure into a new directory without executing it. The recipe supplies
+`private_source`, `source_files`, `signal_module`, `destination` and optional
+`transformations`. Paths are relative to the recipe. Each transformation contains
+`file`, `old`, and `new`; the exact old text must occur once, including its newline
+encoding. Changed delivery layouts fail before the destination is created.
+
+Use these explicit edits for entry compatibility, such as exposing a pool
+constructor parameter or removing research-only process-environment assignments.
+Do not change signal formulas. Preserve the original delivery and validate the
+staged entry independently. Thread limits belong to the existing worker host
+environment; private imports cannot mutate it after isolation is installed.
+The resulting directory is the ordinary builder's `private_source`.
+
+## Target-only sleeve entries
+
+Set `signal_interface` to `sleeve_signal` and select the class with
+`--signal-function SleeveSignal`. The constructor receives `(version, close,
+volume, benchmark, **signal_parameters)`; its `calculate` method receives
+`(signal_date, execution_date, quantities, nav, peak, margin_call, state)`.
+The result contains `target_weights`, `state`, `market_state`, `signal_time`,
+and `target_execution_time`. A decision must explicitly cover the trading pool;
+`None` is a nondecision, whereas an all-zero mapping requests liquidation.
+
+`order_conversion` supplies the frozen parent order policy to
+`target_weights_to_orders`: `factory_version`, `rebalance_band`, `positive_band`,
+`volume_fraction`, and `minimum_quantity`. Zero targets bypass the weight band
+but remain subject to prior-session volume participation. Only a resulting
+full-position order receives the exact execution-position close conversion.
+The V2 decision includes `order_sequence` in original research order.
+
+Composition adapters can override
+`ResearchSignalStrategy.calculate_signal(close, volume, opening, benchmark,
+holdings, nav, checkpoint, signal_date, execution)` and return the ordered-callable
+result shape. The enclosing `decide` retains causal input reconstruction, account
+valuation, split conversion, exact-close handling and V2 ordering. This hook does
+not change the target-only sleeve interface or transfer account execution authority.
+
+Constructor parameters must select the pool during feature construction and
+weight calculation. Filtering expanded targets after calculation does not
+implement native-pool semantics. Both paths require separate validation.
+
+Use `--dependencies /private/dependencies.json` to declare an array of exact
+`name==version` requirements. Research-only data readers and backtest engines do
+not belong in the signal environment. Dependency installation remains separate
+from immutable package installation.
+
+## Offline resource qualification
+
+Prepare real V2 event files using the existing storage JSON codec and an external
+plan containing `version`, `package` and `event` for each release. Paths are relative
+to that plan. Keep the plan, events, archives and results outside the checkout.
+`tools/measure_signal_resources.py --plan PLAN --output REPORT --workspace WORK --rounds 20`
+runs installed releases serially, persists/reopens checkpoints with SQLite and
+records worker receipts and post-reap process/cgroup memory. Its checkpoint replay
+assumes a single sleeve's same-week nondecision semantics; it is not a portfolio
+transition validator. The measurement host does not read Parquet or import the
+research numerical stack.
+
+On Linux with root or delegated cgroup v2 access, run the measurement command under
+`tools/run_resources_cgroup.py --output CGROUP_REPORT -- PYTHON VALIDATOR ARGS`.
+The fresh child group enforces 1 GiB memory, zero swap, a two-CPU quota and affinity;
+it includes the measurement host and all inherited workers. The wrapper records
+kernel peak/current memory and OOM counters after exit. Use an independent offline
+environment, not a running executor's service group. Worker stage receipts expose
+process high-water marks, not independent interval RSS peaks; Linux units are
+identified in `resources.max_rss_unit`. Linux stage snapshots also expose current
+`rss_bytes`, `pss_bytes` and `uss_bytes` from the worker's fixed read-only
+`smaps_rollup` handle; USS is `Private_Clean + Private_Dirty`, excluding private
+hugetlb pages. This does not grant private strategy code access to `/proc`.
+Windows stage snapshots separately name working-set and committed-memory counters.
+Nested execution stages use `factorlab.strategies.resource_measurement.stage(name)`
+and share the current worker receipt; without an observer this is a no-op context.
+Failure frames omit local variables.
 
 ## Production data providers
 
@@ -131,6 +231,43 @@ Private imports occur only during a decision inside the existing fresh worker;
 discovery does not install private import hooks. Legacy absolute private imports
 are resolved inside that worker, not in the host process. Credentials are not
 passed to the strategy.
+
+## Independent shadow portfolios
+
+`build_signal_package(runtime="portfolio", ...)` selects the public
+`PortfolioSignalStrategy` runtime while retaining the same private source allowlist,
+V2 package, event and execution contracts. The default runtime remains `single`.
+The private entry is a `SleeveSignal` constructor. Each sleeve's `calculate` call
+receives its own adjusted-share holdings, NAV, peak, margin state and checkpoint.
+Only the composite's final signed target is converted to real-account orders.
+
+The configuration's `portfolio` mapping contains:
+
+- `variant`, `method`, and ordered `symbols` matching `trade_symbols`;
+- ordered `sleeves`, each containing `version`, `signal_parameters` and
+  `order_conversion` accepted by the single-strategy contract;
+- optional `account_policy` (`ShadowPolicy` fields) and `target_limits`
+  (`combine_targets` keyword parameters).
+
+`portfolio_configurations` produces independent expanded/native-pool and
+equal/dynamic configurations from these sleeve declarations. Pool selection is a
+constructor parameter, not an output filter. Portfolio budget changes weight
+signals; they do not transfer cash between independently compounding shadows.
+
+The composite checkpoint owns all shadow accounts and strategy states, latest
+valid targets, pending simulated instructions, completed-return history and budget
+watermarks. It commits atomically with the V2 decision receipt. Newly completed
+sessions settle before the next decision; execution-day returns never enter that
+decision's budget. A restart resumes from the saved accounting date, and an
+outstanding real receipt is dispatched without recomputing shadow activity.
+If downtime crosses an unplanned rebalance, private sessions advance in order and
+the latest valid composite target is converted once at the current executable
+session. Historical broker orders are not submitted.
+
+The research account policy is separate from official broker admission. Its
+opening gross/effective limits and close maintenance rule must not replace the
+broker's buying power, quantity rules or margin checks. Shadow fills never submit
+broker orders and are not rewritten using actual net inventory or actual fills.
 
 ## Frozen models and validation
 

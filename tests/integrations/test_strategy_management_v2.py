@@ -34,6 +34,9 @@ class Portfolio:
             raise ValueError('strategy failure')
         if event['account'].get('check_environment'):
             assert 'FACTORLAB_TEST_CREDENTIAL' not in os.environ
+            assert 'PYTHONPATH' not in os.environ
+            for name in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS', 'NUMEXPR_NUM_THREADS'):
+                assert os.environ[name] == '1'
         return DecisionV2(KIND, targets={'AAPL': Decimal('-2'), 'MSFT': Decimal('3')},
             state=dict(state, decisions=state.get('decisions', 0) + 1))
     def migrate_state(self, state, from_version):
@@ -108,6 +111,9 @@ def activate(store, manifest, release, instance):
 def test_two_instances_load_decide_and_recover_independently(tmp_path, monkeypatch):
     manifest, release = package(tmp_path)
     monkeypatch.setenv('FACTORLAB_TEST_CREDENTIAL', 'must-not-be-in-worker')
+    monkeypatch.setenv('PYTHONPATH', str(tmp_path))
+    for name in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS', 'NUMEXPR_NUM_THREADS'):
+        monkeypatch.setenv(name, '32')
     with ExitStack() as stack:
         store = stack.enter_context(closing(DeploymentStore(tmp_path / 'deploy.db')))
         one, strategy, _, _ = activate(store, manifest, release, 'one')

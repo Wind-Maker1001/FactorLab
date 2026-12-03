@@ -1,6 +1,7 @@
 """Build releases from an explicitly selected private source and resource closure."""
 from dataclasses import asdict
 from pathlib import Path, PurePosixPath
+import json
 import re
 import tempfile
 
@@ -50,10 +51,30 @@ def _source_closure(private_source, source_files, signal_module):
     return payload
 
 
+def build_signal_plan(plan_path):
+    """Build a JSON array of existing builder arguments, relative to its file.
+
+    This is an offline build recipe, not an installation or execution protocol.
+    """
+    path = Path(plan_path).resolve(strict=True)
+    releases = json.loads(path.read_text(encoding='utf-8'))
+    if not isinstance(releases, list) or not releases:
+        raise ValueError('build plan must be a nonempty array of release configurations')
+    results = []
+    for release in releases:
+        parameters = dict(release)
+        for name in ('private_source', 'destination'):
+            parameters[name] = path.parent / parameters[name]
+        manifest = build_signal_package(**parameters)
+        results.append(dict(package_id=manifest['package_id'],
+                            destination=str(parameters['destination'])))
+    return results
+
+
 def build_signal_package(*, private_source, source_files, signal_module,
                          configuration, account_id, capital, code_commit,
                          destination, evidence, signal_function='calculate_signal',
-                         dependencies=(), migration='wait_flat'):
+                         dependencies=(), migration='wait_flat', runtime='single'):
     """Bundle only allowlisted sources; configuration supplies execution authority.
 
     ``signal_module`` is relative to ``private_source``. Its source closure must
@@ -62,13 +83,25 @@ def build_signal_package(*, private_source, source_files, signal_module,
     """
     from .signal_runtime import ResearchSignalStrategy
 
+    if runtime == 'single':
+        strategy_class = ResearchSignalStrategy
+        entrypoint = _ENTRYPOINT
+    elif runtime == 'portfolio':
+        from .portfolio_signal_runtime import PortfolioSignalStrategy
+        strategy_class = PortfolioSignalStrategy
+        entrypoint = _ENTRYPOINT.replace(
+            'signal_runtime import ResearchSignalStrategy',
+            'portfolio_signal_runtime import PortfolioSignalStrategy').replace(
+                'class Strategy(ResearchSignalStrategy):', 'class Strategy(PortfolioSignalStrategy):')
+    else:
+        raise ValueError('unsupported signal runtime')
     payload = _source_closure(private_source, source_files, signal_module)
     if not re.fullmatch(r'[A-Za-z_]\w*', signal_function):
         raise ValueError('signal_function must be a Python identifier')
     parameters = dict(account_id=account_id, capital=str(capital),
                       configuration=configuration, signal_module=signal_module,
                       signal_function=signal_function)
-    declaration = ResearchSignalStrategy(**parameters).describe()
+    declaration = strategy_class(**parameters).describe()
     fields = asdict(declaration)
     requirements = {key: fields[key] for key in ('data', 'schedule', 'state', 'capital', 'execution')}
     requirements['capital']['requested'] = str(declaration.capital['requested'])
@@ -82,7 +115,7 @@ def build_signal_package(*, private_source, source_files, signal_module,
                     dependencies=list(dependencies), evidence=evidence, migration=migration)
     with tempfile.TemporaryDirectory(prefix='factorlab-signal-package-') as directory:
         source = Path(directory)
-        (source / 'strategy.py').write_text(_ENTRYPOINT, encoding='utf-8')
+        (source / 'strategy.py').write_text(entrypoint, encoding='utf-8')
         for name, data in payload.items():
             target = source / name
             target.parent.mkdir(parents=True, exist_ok=True)

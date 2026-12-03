@@ -36,6 +36,78 @@ def invoke(tmp_path, body, *, raw=None):
     return decode(json.loads(result.stdout))
 
 
+@pytest.mark.skipif(sys.platform != 'win32' or sys.version_info < (3, 14),
+                    reason='Windows Python 3.14 native-call audit events')
+def test_memory_receipts_do_not_allow_strategy_native_calls(tmp_path):
+    response = invoke(tmp_path, STRATEGY.replace(
+        "return Decision(state={'count': 1})",
+        "import sys\n"
+        "        worker = sys.modules['__main__']\n"
+        "        counters = worker._MemoryCounters()\n"
+        "        worker._memory_api(worker._process_handle, worker.ctypes.byref(counters), "
+        "worker.ctypes.sizeof(counters))",
+    ))
+    assert response['error'] == 'PermissionError: strategy external IO denied'
+    memory = response['telemetry']['stages'][-1]['process_memory_after']
+    assert memory['working_set_bytes'] > 0
+    assert memory['private_committed_bytes'] > 0
+
+
+def test_nested_decision_resource_stage(tmp_path):
+    response = invoke(tmp_path, STRATEGY.replace(
+        "return Decision(state={'count': 1})",
+        "from factorlab.strategies.resource_measurement import stage\n"
+        "        with stage('synthetic_feature_construction'):\n"
+        "            return Decision(state={'count': 1})",
+    ))
+    assert response['value']['state'] == {'count': 1}
+    stages = {entry['name']: entry for entry in response['telemetry']['stages']}
+    outer = stages['execute_decision']
+    inner = stages['synthetic_feature_construction']
+    assert outer['start_monotonic_ns'] <= inner['start_monotonic_ns']
+    assert inner['end_monotonic_ns'] <= outer['end_monotonic_ns']
+    assert inner['process_memory_after'] is not None
+
+
+def test_linux_resident_memory_units_and_rewind():
+    from io import StringIO
+
+    stream = StringIO('1000-2000 ---p 00000000 00:00 0 [rollup]\n'
+                      'Rss: 100 kB\nPss: 75 kB\nPrivate_Clean: 12 kB\n'
+                      'Private_Dirty: 20 kB\nPrivate_Hugetlb: 16 kB\n')
+    expected = dict(rss_bytes=102400, pss_bytes=76800, uss_bytes=32768)
+    assert worker._linux_resident_memory(stream) == expected
+    assert worker._linux_resident_memory(stream) == expected
+
+
+@pytest.mark.skipif(not sys.platform.startswith('linux'), reason='Linux proc accounting')
+def test_linux_accounting_does_not_allow_strategy_proc_access(tmp_path):
+    response = invoke(tmp_path, STRATEGY.replace(
+        "return Decision(state={'count': 1})",
+        "try:\n"
+        "            open('/proc/self/smaps_rollup').read()\n"
+        "        except PermissionError:\n"
+        "            return Decision(state={'denied': True})\n"
+        "        raise AssertionError('strategy obtained proc access')",
+    ))
+    assert response['value']['state'] == {'denied': True}
+    memory = response['telemetry']['stages'][-1]['process_memory_after']
+    assert memory['rss_bytes'] >= memory['pss_bytes'] >= memory['uss_bytes'] > 0
+    assert memory['peak_rss_bytes'] > 0
+
+
+def test_resource_observer_restores_after_failure():
+    from factorlab.strategies.resource_measurement import observe, stage
+
+    receipt = worker._ResourceReceipt()
+    with pytest.raises(ValueError, match='synthetic failure'):
+        with observe(receipt), stage('failed_nested_stage'):
+            raise ValueError('synthetic failure')
+    with stage('outside_worker'):
+        pass
+    assert [entry['name'] for entry in receipt.stages] == ['failed_nested_stage']
+
+
 def check_receipt(response, names):
     receipt = response['telemetry']
     assert 'SECRET' not in json.dumps(receipt)
