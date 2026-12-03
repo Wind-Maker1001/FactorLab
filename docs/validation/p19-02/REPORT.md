@@ -81,4 +81,6 @@ python -m pytest tests/research/test_causal_invariants.py tests/research/test_fa
 
 ## 交付
 
-Commit 和 Draft PR 地址在发布后补入。
+实现 Commit：[4592b5e9](https://github.com/Wind-Maker1001/FactorLab/commit/4592b5e9)。
+
+Draft PR：[FactorLab #345](https://github.com/Wind-Maker1001/FactorLab/pull/345)。保持 Draft，不自动合并。
