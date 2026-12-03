@@ -1,0 +1,58 @@
+{
+  "observed_date": "2026-12-03",
+  "environment": "Existing local Ubuntu 24.04 x64 WSL; transient systemd cgroup",
+  "python": "3.13.18",
+  "scope": [
+    "tests/integrations/test_p18_lifecycle.py",
+    "tests/integrations/test_p16_history_warmup.py",
+    "tests/integrations/test_p16_bar_field_recovery.py",
+    "tests/integrations/test_p16_history_retention.py",
+    "tests/integrations/test_release_retention.py"
+  ],
+  "passed": 75,
+  "pytest_seconds": 52.82,
+  "exit_code": 0,
+  "limits": {
+    "memory_max_bytes": 1073741824,
+    "memory_swap_max_bytes": 0,
+    "cpu_max": "200000 100000",
+    "cpuset_cpus_effective": "0-1"
+  },
+  "measurements": {
+    "memory_peak_bytes": 138399744,
+    "memory_max_events": 0,
+    "oom_events": 0,
+    "oom_kill_events": 0,
+    "cpu_usage_usec": 5577537,
+    "cpu_user_usec": 4362836,
+    "cpu_system_usec": 1214701,
+    "cpu_nr_periods": 542,
+    "cpu_nr_throttled": 0,
+    "cpu_throttled_usec": 0
+  },
+  "financial_recovery_run": {
+    "scope": [
+      "tests/integrations/test_funding_carry_package_recovery.py",
+      "tests/integrations/test_lifecycle_checkpoint_recovery.py",
+      "tests/integrations/test_funding_carry_recovery_operator.py",
+      "tests/integrations/test_shared_portfolio_execution.py"
+    ],
+    "passed": 36,
+    "pytest_seconds": 10.39,
+    "exit_code": 0,
+    "same_limits_as_primary_run": true,
+    "memory_peak_bytes": 128528384,
+    "memory_max_events": 0,
+    "oom_events": 0,
+    "oom_kill_events": 0,
+    "cpu_usage_usec": 1189669,
+    "cpu_user_usec": 828602,
+    "cpu_system_usec": 361066,
+    "cpu_nr_periods": 107,
+    "cpu_nr_throttled": 0,
+    "cpu_throttled_usec": 0,
+    "additional_dependency": "Locked pyarrow==22.0.0 in an automatically cleaned private directory; setup outside the measured cgroup",
+    "preceding_failures": "Two 35-pass/1-failure runs due to missing pyarrow, then loss of the temporary dependency path; neither counts as acceptance"
+  },
+  "interpretation": "Local functional recovery regressions under enforced limits. Includes pytest and Worker descendants, not the three production services, candidate-integrated upgrade cost or a production host capacity benchmark."
+}

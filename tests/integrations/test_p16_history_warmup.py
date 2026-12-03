@@ -34,10 +34,10 @@ def test_historical_nullable_declaration_rejects_invalid_contract(nullable, warm
             required_bar_fields=required, historical_nullable_bar_fields=nullable))
 
 
-def package(tmp_path, *, actions=False, echo_bar=False):
+def package(tmp_path, *, actions=False, echo_bar=False, warmup_bars=1440):
     declaration = spec('target_weights',
         data=dict(data_types=['closed_bar'], history_limit=1, historical_observations=True,
-                  warmup_bars=1440, warmup_batch_bars=24))
+                  warmup_bars=warmup_bars, warmup_batch_bars=min(24, warmup_bars)))
     root = tmp_path / 'source'
     root.mkdir()
     (root / 'strategy.py').write_text(

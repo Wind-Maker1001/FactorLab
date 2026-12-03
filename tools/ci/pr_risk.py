@@ -55,6 +55,8 @@ CAPABILITY_ENTRIES = {
                         'tools/evidence/runtime_capacity.py', 'tests/test_runtime_capacity.py',
                         'tests/integrations/test_p10_13_capacity.py'),
     'cloud-recovery': ('tests/integrations/test_periodic_snapshot.py',
+                       'tests/integrations/test_p18_lifecycle.py',
+                       'tests/integrations/test_release_retention.py', 'tools/release_retention.py',
                        'tests/integrations/test_alpaca_backup_evidence.py',
                        'tests/integrations/test_runtime_migration.py', 'tools/evidence/backup_runtime.py',
                        'requirements/execution-dual-linux-py313.lock.txt'),

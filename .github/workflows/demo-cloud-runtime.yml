@@ -255,7 +255,8 @@ jobs:
     - name: Snapshot, retention and runtime migration contracts
       run: python -m pytest -q tests/integrations/test_periodic_snapshot.py tests/integrations/test_alpaca_backup_evidence.py
         tests/integrations/test_p10_13_capacity.py tests/test_runtime_capacity.py tests/integrations/test_runtime_migration.py
-        tests/integrations/test_disaster_recovery.py --junitxml=runtime-reliability.xml
+        tests/integrations/test_disaster_recovery.py tests/integrations/test_p18_lifecycle.py
+        tests/integrations/test_release_retention.py --junitxml=runtime-reliability.xml
     - name: Representative-size paired snapshot measurement
       run: python -m tools.evidence.backup_runtime --output backup-runtime.json
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
