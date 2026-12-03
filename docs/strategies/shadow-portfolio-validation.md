@@ -84,9 +84,12 @@ commit headroom applies only to that measured tree, not to production coexistenc
 
 ## Ubuntu and production resource acceptance
 
-The public `loader.py`, `worker.py` and `resource_measurement.py` used here match
-P17-01 PR #333 HEAD `1b7eff1bfa6f034799e322c1809188e7ad43af2a` exactly. The shared
-thread configuration, nested receipt observer and Linux resident measurements
+The Linux measurements below used the public `loader.py`, `worker.py` and
+`resource_measurement.py` from P17-01 PR #333 HEAD
+`1b7eff1bfa6f034799e322c1809188e7ad43af2a`. The portfolio branch is now based on
+its merged main revision `2ff8398`, including the final Windows Python 3.14
+native-call audit compatibility fix. Public worker files are inherited unchanged
+from main. Shared thread configuration, nested receipts and resident measurements
 are reused; there is no portfolio-specific thread limiter or substitute solver.
 
 The first Ubuntu 24.04 x64 expanded-dynamic genuine budget-window replay passed
