@@ -22,12 +22,21 @@ existing client assertion with the Storage scope. Read the expected node's
 URL from trusted configuration.
 
 Each version-1 receipt has `node`, `role`, `sampled_at_utc`,
-`valid_for_seconds` and `applications`. Authenticate the GET and verify
-that the returned schema and node match the requested object. Reject
-timestamps more than 30 seconds ahead and treat a sample at least
-180 seconds old as expired. Use UTC from the running reader. A failed
-authenticated read is unknown. A missing or expired receipt describes
-publication health and leaves application health unknown.
+`valid_for_seconds` and `applications`. Authenticate the GET and compare
+the returned schema, node and role with the requested object and the
+reader's trusted deployment configuration. The table gives the default
+roles. For a planned role change, explicitly configure the new expected
+roles in the watcher and Dot to match the publishers. Reject timestamps
+more than 30 seconds ahead and treat a sample at least 180 seconds old as
+expired. Use UTC from the running reader.
+
+Read both nodes independently. An authentication, HTTP, timeout or network
+failure yields `STATUS_READ_UNAVAILABLE`. A missing blob yields
+`STATUS_MISSING`, invalid data yields `STATUS_INVALID`, a mismatched role
+yields `STATUS_ROLE_MISMATCH`, and an expired sample yields `STATUS_EXPIRED`.
+Each is a `PUBLICATION` fault with `application_health` set to `UNKNOWN`.
+The watcher can deliver these events while its separate outbox and the relay
+are available. An outbox read or write failure surfaces as a watcher error.
 
 Applications are `binance`, `alpaca` and `tradfi`. Each contains service
 status, market freshness, trading connectivity, reconciliation, risk and
@@ -66,25 +75,37 @@ listed fields and enumerated values.
   `FACTORLAB_MAIL_AUDIENCE`. [Logic Apps request authorization](https://learn.microsoft.com/azure/logic-apps/logic-apps-securing-a-logic-app)
 - In the relay, use a fixed sender, recipient and subject, for example
   `FactorLab application health`. Validate the version and expiry and
-  include only source, node, channel, transition, event and incident IDs,
-  expiry and fault codes in the email. Return a 2xx response after the mail
+  include only source, node, channel, kind, revision, event and incident IDs,
+  expiry, fault codes and `application_health` (when present) in the email.
+  Return a 2xx response after the mail
   connector accepts the message. Dot's cloud Gmail trigger should match the
   confirmed sender and subject and validate sender authentication.
 
 Dot treats mail as a wake-up signal. It deduplicates repeated `event_id`
-values and marks a verified logical transition by `(incident_id, kind)`.
-The watcher persists each event ID before posting. Retries within its
-10-minute validity reuse that ID. If the transition remains current after
-expiry, a replacement keeps the incident ID and gets a new event ID.
+values and records a verified logical transition by
+`(incident_id, kind, revision)`. The initial `FAULT` and `RECOVERY` use
+revision `0`. While an application incident remains open, a sample with
+any major code first seen in that incident queues an `ESCALATION` with the
+next positive revision. The escalation carries the major codes from that
+sample. A code that drops out and returns during the same incident keeps
+its existing coverage. The watcher persists transitions before delivery
+and sends them in order within each incident. Retries within the 10-minute
+validity reuse the event ID. If the transition remains eligible for
+delivery after expiry, a replacement gets a new event ID and keeps the
+same logical transition key.
 
 Dot discards an expired notification and fetches the current blob before
-acting on a live notification. A `PUBLICATION` fault is confirmed by a
-missing, invalid or expired status. An `APPLICATION` fault requires a
-current receipt with major codes. The watcher confirms recovery after two
-distinct, increasing, current samples with the respective fault clear.
-Re-reading a single blob generation does not advance that count. A
-publication recovery confirms that fresh samples resumed. The applications
-can still report faults in those samples.
+acting on a live notification. A `PUBLICATION` fault is confirmed when an
+authenticated, current receipt with the configured role cannot be verified.
+An `APPLICATION` fault or escalation requires a current receipt with major
+codes. The watcher confirms recovery after two current samples with strictly
+increasing timestamps and with the respective fault clear. Duplicate and
+older samples do not advance recovery or create escalations. An unknown
+application sample preserves the incident and resets the recovery count,
+including when a recovery notification is awaiting delivery. Confirmed
+recovery supersedes queued fault and escalation notifications. Publication
+recovery confirms that fresh samples resumed. The applications can still
+report faults in those samples.
 
 ## Installation
 
@@ -113,12 +134,16 @@ Set the appropriate node, role, Python interpreter and approved account.
   `FACTORLAB_MAIL_AUDIENCE`. To use a separate account for watch state,
   set `FACTORLAB_WATCH_ACCOUNT`. Container overrides are available via
   `FACTORLAB_HEALTH_CONTAINER` and `FACTORLAB_WATCH_CONTAINER`.
+  To override the default roles, set `FACTORLAB_HEALTH_EXPECTED_ROLES`
+  to a JSON object naming both nodes, for example
+  `{"demo-01":"STANDBY","arm-01":"PRIMARY"}` for a planned switch.
   [Functions package deployment](https://learn.microsoft.com/azure/azure-functions/functions-deployment-technologies)
 
 Use an isolated status and outbox container with a test mail subject for
-acceptance. Publish a healthy pair, inject one major fault, present a
-duplicate, hold one sample past expiry, then publish two distinct fresh
-samples. Record the event IDs and the authenticated GET verdict in the
-cloud receiver. Rollback consists of disabling the standby publication timer
+acceptance. Publish a healthy pair, inject a major fault and then add a
+second major code while the first persists. Present a duplicate, hold one
+sample past expiry, then publish two distinct fresh samples. Record the
+event IDs, transition keys and authenticated GET verdict in the cloud
+receiver. Rollback consists of disabling the standby publication timer
 and cloud timer and removing the public health trigger drop-in on the
 primary node. The trading services do not require a restart.

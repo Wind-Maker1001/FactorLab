@@ -1,6 +1,7 @@
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from email.message import Message
+from http.client import IncompleteRead
 from io import BytesIO
 import json
 from urllib.error import HTTPError, URLError
@@ -8,7 +9,9 @@ from urllib.error import HTTPError, URLError
 import pytest
 
 from factorlab.integrations import app_health
-from factorlab.integrations.app_health_watch import STATE_BLOB, observations, watch_once
+from factorlab.integrations.app_health_watch import (
+    DEFAULT_EXPECTED_ROLES, STATE_BLOB, observations, watch_once,
+)
 from factorlab.integrations.binance_futures_trading import demo_cloud_runtime
 from factorlab.integrations.binance_futures_trading.demo_cloud_monitor import (
     AlertDeliveryConfig, post_webhook,
@@ -94,10 +97,12 @@ class IsolatedBlobs:
         self.blobs[name] = deepcopy(value)
 
 
-def write_status(blobs, node, at, faults=()):
+def write_status(blobs, node, at, faults=(), *, role=None):
     applications = {app: app_health.component('RUNNING') for app in app_health.UNITS}
     applications['alpaca']['major_fault_codes'] = list(faults)
-    blobs.put(f'{node}.json', dict(node=node, schema_version=1, role='PRIMARY',
+    if role is None:
+        role = DEFAULT_EXPECTED_ROLES[node]
+    blobs.put(f'{node}.json', dict(node=node, schema_version=1, role=role,
                                  sampled_at_utc=at.isoformat(), valid_for_seconds=180,
                                  applications=applications))
 
@@ -111,7 +116,7 @@ def test_watch_transport_retries_same_id_and_confirms_recovery():
     def mail(request, *, timeout):
         event = json.loads(request.data)
         key = f"{event['node']}/{event['channel']}"
-        assert state.get(STATE_BLOB)[key]['pending'] == event
+        assert state.get(STATE_BLOB)[key]['pending'][0] == event
         assert request.get_header('Authorization') == 'Bearer fixture'
         attempts.append(event)
         if not relay_accepting:
@@ -173,7 +178,7 @@ def test_expiry_and_publication_recovery_without_vm_access():
     accepting = True
     reissued = tick(13)[0]
     assert reissued['event_id'] != expired['event_id']
-    assert events[0]['incident_id'] == events[1]['incident_id']
+    assert transition_key(events[0]) == transition_key(events[1])
     assert all(event['channel'] == 'PUBLICATION' for event in events)
     assert tick(14, demo_connected=True) == []
     recovery = tick(15, demo_connected=True)[0]
@@ -181,6 +186,181 @@ def test_expiry_and_publication_recovery_without_vm_access():
     assert tick(16, demo_connected=True) == []
     print(f"isolated expiry {expired['event_id']}; reissue {reissued['event_id']}; "
           f"publication recovery {recovery['event_id']}")
+
+
+@pytest.mark.parametrize(('failure', 'publication_code'), [
+    (403, 'STATUS_READ_UNAVAILABLE'),
+    (404, 'STATUS_READ_UNAVAILABLE'),
+    ('missing_blob', 'STATUS_MISSING'),
+    (503, 'STATUS_READ_UNAVAILABLE'),
+    (TimeoutError(), 'STATUS_READ_UNAVAILABLE'),
+    (URLError('fixture network failure'), 'STATUS_READ_UNAVAILABLE'),
+    (IncompleteRead(b''), 'STATUS_READ_UNAVAILABLE'),
+    (b'{', 'STATUS_INVALID'),
+    (b'\xff', 'STATUS_INVALID'),
+])
+def test_status_blob_failure_still_reads_and_alerts_for_other_node(monkeypatch, failure, publication_code):
+    receipts, state = IsolatedBlobs(), IsolatedBlobs()
+    reads, events = [], []
+    write_status(receipts, 'arm-01', NOW, ('STANDBY_STATE_UNEXPECTED',))
+
+    def wire(request, *, timeout):
+        name = request.full_url.rsplit('/', 1)[-1]
+        reads.append(name)
+        if name == 'arm-01.json':
+            return BytesIO(json.dumps(receipts.get(name)).encode())
+        if isinstance(failure, Exception):
+            raise failure
+        if isinstance(failure, bytes):
+            return BytesIO(failure)
+        headers = Message()
+        if failure == 'missing_blob':
+            headers['x-ms-error-code'] = 'BlobNotFound'
+            raise HTTPError(request.full_url, 404, 'fixture', headers, None)
+        raise HTTPError(request.full_url, failure, 'fixture', headers, None)
+
+    def deliver(event):
+        events.append(event)
+        return True
+
+    monkeypatch.setattr(app_health, 'direct_https', wire)
+    status = app_health.BlobStore('fixtureaccount', 'factorlab-app-health', 'fixture-token')
+    watch_once(status, state, deliver, now=NOW)
+    assert reads == ['demo-01.json', 'arm-01.json']
+    publication, application = events
+    assert (publication['node'], publication['channel'], publication['kind']) == ('demo-01', 'PUBLICATION', 'FAULT')
+    assert publication['application_health'] == 'UNKNOWN'
+    assert publication['fault_codes'] == [publication_code]
+    assert (application['node'], application['channel'], application['fault_codes']) == (
+        'arm-01', 'APPLICATION', ['ALPACA_STANDBY_STATE_UNEXPECTED'],
+    )
+
+
+@pytest.mark.parametrize('method', ['get', 'put'])
+def test_watch_state_storage_failure_propagates_before_delivery(monkeypatch, method):
+    status, state = IsolatedBlobs(), IsolatedBlobs()
+    events = []
+
+    def fail(*args):
+        raise TimeoutError('watch state unavailable')
+
+    monkeypatch.setattr(state, method, fail)
+    with pytest.raises(TimeoutError, match='watch state unavailable'):
+        watch_once(status, state, events.append, now=NOW)
+    assert events == []
+
+
+def test_watch_requires_configured_roles_and_accepts_explicit_switch():
+    status = IsolatedBlobs()
+    events = []
+    write_status(status, 'demo-01', NOW, role='STANDBY')
+    write_status(status, 'arm-01', NOW, role='PRIMARY')
+
+    watch_once(status, IsolatedBlobs(), events.append, now=NOW)
+    assert [event['node'] for event in events] == ['demo-01', 'arm-01']
+    assert all(event['channel'] == 'PUBLICATION' and event['application_health'] == 'UNKNOWN'
+               and event['fault_codes'] == ['STATUS_ROLE_MISMATCH'] for event in events)
+
+    switched = {'demo-01': 'STANDBY', 'arm-01': 'PRIMARY'}
+    assert watch_once(status, IsolatedBlobs(), events.append, now=NOW, expected_roles=switched) == []
+    with pytest.raises(ValueError, match='expected roles'):
+        watch_once(status, IsolatedBlobs(), events.append, now=NOW, expected_roles={'arm-01': 'PRIMARY'})
+
+
+def test_unknown_breaks_recovery_and_duplicates_and_old_samples_do_not_count(monkeypatch):
+    status, state = IsolatedBlobs(), IsolatedBlobs()
+    events = []
+    accepting_recovery = False
+
+    def deliver(event):
+        events.append(event)
+        return event['kind'] != 'RECOVERY' or accepting_recovery
+
+    get_status = status.get
+    timeout = False
+
+    def get(name):
+        if timeout and name == 'demo-01.json':
+            raise TimeoutError('fixture demo read timed out')
+        return get_status(name)
+
+    monkeypatch.setattr(status, 'get', get)
+
+    def tick(seconds, *, sample=None, faults=()):
+        at = NOW + timedelta(seconds=seconds)
+        write_status(status, 'arm-01', at)
+        if sample is not None:
+            write_status(status, 'demo-01', NOW + timedelta(seconds=sample), faults)
+        return watch_once(status, state, deliver, now=at)
+
+    assert tick(0, sample=0, faults=('TRADE_STREAM_UNAVAILABLE',))[0]['delivered']
+    original = events[-1]
+    assert tick(60, sample=60) == []
+    rejected_recovery, = tick(120, sample=120)
+    assert rejected_recovery['kind'] == 'RECOVERY' and not rejected_recovery['delivered']
+
+    timeout = True
+    publication_fault, = tick(130)
+    assert publication_fault['channel'] == 'PUBLICATION'
+    assert state.get(STATE_BLOB)['demo-01/APPLICATION']['incident_id'] == original['incident_id']
+
+    timeout = False
+    accepting_recovery = True
+    assert tick(140) == []  # Same generation as the last sample before the timeout.
+    assert tick(150, sample=60) == []  # An older generation must not start recovery.
+    assert tick(180, sample=180) == []
+    assert tick(190) == []
+    publication_recovery, application_recovery = tick(240, sample=240)
+    assert (publication_recovery['channel'], publication_recovery['kind']) == ('PUBLICATION', 'RECOVERY')
+    assert (application_recovery['channel'], application_recovery['kind']) == ('APPLICATION', 'RECOVERY')
+    assert application_recovery['event_id'] == rejected_recovery['event_id']
+    assert events[-1]['incident_id'] == original['incident_id']
+
+
+def transition_key(event):
+    return event['incident_id'], event['kind'], event['revision']
+
+
+def test_escalation_survives_pending_fault_and_has_its_own_retry_identity():
+    status, state = IsolatedBlobs(), IsolatedBlobs()
+    attempts = []
+    accepted_kinds = set()
+
+    def deliver(event):
+        attempts.append(deepcopy(event))
+        return event['kind'] in accepted_kinds
+
+    def tick(minute, *faults):
+        at = NOW + timedelta(minutes=minute)
+        write_status(status, 'demo-01', at, faults)
+        write_status(status, 'arm-01', at)
+        return watch_once(status, state, deliver, now=at)
+
+    first_code = 'TRADE_STREAM_UNAVAILABLE'
+    second_code = 'RECONCILIATION_UNCONFIRMED'
+    tick(0, first_code)
+    initial = attempts[-1]
+    tick(1, first_code, second_code)
+    assert attempts[-1] == initial
+    accepted_kinds.add('FAULT')
+    tick(2, first_code, second_code)
+    assert attempts[-2] == initial
+    escalation = attempts[-1]
+    assert transition_key(escalation) == (initial['incident_id'], 'ESCALATION', 1)
+    assert escalation['event_id'] != initial['event_id']
+    assert set(escalation['fault_codes']) == {f'ALPACA_{first_code}', f'ALPACA_{second_code}'}
+
+    tick(3, first_code, second_code)
+    assert attempts[-1] == escalation
+    accepted_kinds.add('ESCALATION')
+    tick(11, first_code, second_code)
+    reissued = attempts[-1]
+    assert reissued['event_id'] != escalation['event_id']
+    assert transition_key(reissued) == transition_key(escalation)
+    assert tick(12, first_code) == []
+    assert tick(13, first_code, second_code) == []
+    tick(14, second_code, 'MARKET_STALE')
+    assert transition_key(attempts[-1]) == (initial['incident_id'], 'ESCALATION', 2)
 
 
 def test_blob_wire_contract_and_publish_failure(tmp_path, monkeypatch, capsys):
