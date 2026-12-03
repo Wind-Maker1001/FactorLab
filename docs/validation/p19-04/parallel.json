@@ -1,0 +1,34 @@
+{
+  "identical_observed_and_path_statistics": true,
+  "serial": {
+    "baseline_seconds": 5.861636800000269,
+    "simulation_seconds": 21.027253300000666,
+    "seconds_per_path": 5.2568133250001665,
+    "workers": 1,
+    "main_peak_rss_bytes": 204070912,
+    "maximum_worker_peak_rss_bytes": 204070912
+  },
+  "parallel": {
+    "baseline_seconds": 5.570008700000471,
+    "simulation_seconds": 11.830449199998839,
+    "seconds_per_path": 2.9576122999997096,
+    "workers": 4,
+    "main_peak_rss_bytes": 200372224,
+    "maximum_worker_peak_rss_bytes": 203218944
+  },
+  "speedup": 1.7773841841950286,
+  "code_identity": {
+    "experiments\\permutation_workloads.py": "30fe0de0a1cba82fb7d75a1adb5e846ff3ac5edd5a34865692007de697f0705f",
+    "research\\permutation.py": "471e9305f760069322cffe8ccb07bdab62e45e20047e4320a895ca77afeb3bad",
+    "research\\external_validation\\replay.py": "bf72f9c434e51002fe851140acaaff6b8959a3177cc513534d389017aa551cee",
+    "strategies\\v179_v182_native.py": "fdc18f0782b5d46e6ec5b0106d6893626d0697dc5b8bdc1e7b171428a54af4fe"
+  },
+  "input_identity": {
+    "close": "99477519f141236fe77eff7db908f0515bac1add12385e1d675c77b63ec372d7",
+    "opening": "704ee962248bc4a64227dcbe0dad8d2b600a2c7e71ee6a78c080986357362441",
+    "high": "68dd3ae4f65815f9710bc513799e20a5bf07d1e9286ef80ef113156049c87790",
+    "low": "6aeec0f552b1e5d95a14467e619000727a63ec95f8ce7a598b9338df4278bc79",
+    "volume": "75eba6ddffa057f4d418277c216f04900f3fa9183fce1a1d87d83e572a7cfb69",
+    "benchmark_close": "5244baf31af8ec7ef55b40c0e63d0584ec2a2fd45163b5a4cdc261ae475bd7f2"
+  }
+}

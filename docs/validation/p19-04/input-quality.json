@@ -1,0 +1,78 @@
+{
+  "opening": {
+    "shape": [
+      3997,
+      8
+    ],
+    "missing": 3556,
+    "nonpositive": 0
+  },
+  "high": {
+    "shape": [
+      3997,
+      8
+    ],
+    "missing": 3556,
+    "nonpositive": 0
+  },
+  "low": {
+    "shape": [
+      3997,
+      8
+    ],
+    "missing": 3556,
+    "nonpositive": 0
+  },
+  "close": {
+    "shape": [
+      3997,
+      8
+    ],
+    "missing": 3556,
+    "nonpositive": 0
+  },
+  "volume": {
+    "shape": [
+      3997,
+      8
+    ],
+    "missing": 3556,
+    "nonpositive": 0
+  },
+  "dates": [
+    "2011-01-03 00:00:00",
+    "2026-11-23 00:00:00"
+  ],
+  "invalid_ohlc": 4,
+  "partial_ohlcv": 0,
+  "warmup_boundary_normalizations": [
+    {
+      "date": "2013-03-04 00:00:00",
+      "symbol": "C",
+      "field": "high",
+      "original": 31.289386471582983,
+      "normalized": 31.289386471582986
+    },
+    {
+      "date": "2019-07-30 00:00:00",
+      "symbol": "C",
+      "field": "high",
+      "original": 55.66914444630782,
+      "normalized": 55.669144446307826
+    },
+    {
+      "date": "2011-11-25 00:00:00",
+      "symbol": "GE",
+      "field": "low",
+      "original": 53.518370764081034,
+      "normalized": 53.51837076408103
+    },
+    {
+      "date": "2021-05-18 00:00:00",
+      "symbol": "GE",
+      "field": "low",
+      "original": 62.972370147705085,
+      "normalized": 62.97237014770508
+    }
+  ]
+}

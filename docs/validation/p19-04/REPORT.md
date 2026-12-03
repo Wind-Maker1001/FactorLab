@@ -108,4 +108,6 @@ python -I tools/research/summarize_permutation_evidence.py --equity NEW_EQUITY/r
 
 未开展新 Alpha 搜索、逐路径重优化或新增样本外实证。异步缺失采用分段条件零假设而非声称全期完全交换性；永续依赖流的经济完整联合生成不在支持范围。Grid 为既有 close-quote 权威，未新增 intrabar 回测。没有生产系统、VM、常驻进程、审批门禁或 CI 改动。
 
-TODO：填写交付 Commit 和独立 Draft PR；不自动合并。
+实现 Commit：[3affff21](https://github.com/Wind-Maker1001/FactorLab/commit/3affff21)。研究证据与交付链接随报告补充提交。
+
+独立 Draft PR：[FactorLab #352](https://github.com/Wind-Maker1001/FactorLab/pull/352)。保持 Draft，不自动合并。
