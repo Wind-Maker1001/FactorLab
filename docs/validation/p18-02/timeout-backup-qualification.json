@@ -1,0 +1,86 @@
+[
+  {
+    "qualified_package_id": "44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2",
+    "rejected_mutations": [
+      "source:factorlab.integrations.binance_futures_trading.demo_bar_acquisition",
+      "source:factorlab.integrations.binance_futures_trading.demo_history_warmup",
+      "source:factorlab.integrations.binance_futures_trading.demo_instance_execution",
+      "source:factorlab.integrations.binance_futures_trading.demo_instance_host",
+      "source:factorlab.integrations.binance_futures_trading.tradfi_cloud",
+      "dependency-bytes",
+      "interpreter-bytes",
+      "package-binding",
+      "compute-closure",
+      "manifest:package_id",
+      "manifest:dependencies",
+      "forecast-declaration"
+    ],
+    "admission_written": false,
+    "candidate_revision": "c51f69ca",
+    "backup_module_outside_compute": true,
+    "backup_evidence": "audited:47e58d9-p10-13"
+  },
+  {
+    "qualified_package_id": "472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0",
+    "rejected_mutations": [
+      "source:factorlab.integrations.binance_futures_trading.demo_bar_acquisition",
+      "source:factorlab.integrations.binance_futures_trading.demo_history_warmup",
+      "source:factorlab.integrations.binance_futures_trading.demo_instance_execution",
+      "source:factorlab.integrations.binance_futures_trading.demo_instance_host",
+      "source:factorlab.integrations.binance_futures_trading.tradfi_cloud",
+      "dependency-bytes",
+      "interpreter-bytes",
+      "package-binding",
+      "compute-closure",
+      "manifest:package_id",
+      "manifest:dependencies",
+      "forecast-declaration"
+    ],
+    "admission_written": false,
+    "candidate_revision": "c51f69ca",
+    "backup_module_outside_compute": true,
+    "backup_evidence": "audited:47e58d9-p10-13"
+  },
+  {
+    "qualified_package_id": "9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d",
+    "rejected_mutations": [
+      "source:factorlab.integrations.binance_futures_trading.demo_bar_acquisition",
+      "source:factorlab.integrations.binance_futures_trading.demo_history_warmup",
+      "source:factorlab.integrations.binance_futures_trading.demo_instance_execution",
+      "source:factorlab.integrations.binance_futures_trading.demo_instance_host",
+      "source:factorlab.integrations.binance_futures_trading.tradfi_cloud",
+      "dependency-bytes",
+      "interpreter-bytes",
+      "package-binding",
+      "compute-closure",
+      "manifest:package_id",
+      "manifest:dependencies",
+      "forecast-declaration"
+    ],
+    "admission_written": false,
+    "candidate_revision": "c51f69ca",
+    "backup_module_outside_compute": true,
+    "backup_evidence": "audited:47e58d9-p10-13"
+  },
+  {
+    "qualified_package_id": "8e0d5f755d8c6698e7869c9f510756a40af21d777efcbbb1d27a965e8bb011e1",
+    "rejected_mutations": [
+      "source:factorlab.integrations.binance_futures_trading.demo_bar_acquisition",
+      "source:factorlab.integrations.binance_futures_trading.demo_history_warmup",
+      "source:factorlab.integrations.binance_futures_trading.demo_instance_execution",
+      "source:factorlab.integrations.binance_futures_trading.demo_instance_host",
+      "source:factorlab.integrations.binance_futures_trading.tradfi_cloud",
+      "dependency-bytes",
+      "interpreter-bytes",
+      "package-binding",
+      "compute-closure",
+      "manifest:package_id",
+      "manifest:dependencies",
+      "forecast-declaration"
+    ],
+    "admission_written": false,
+    "candidate_revision": "c51f69ca",
+    "backup_module_outside_compute": true,
+    "backup_evidence": "audited:47e58d9-p10-13"
+  }
+]
