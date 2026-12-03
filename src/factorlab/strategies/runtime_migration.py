@@ -243,12 +243,12 @@ interpreter = dict(version=sys.version, implementation=platform.python_implement
 
 _PROBE = _PACKAGE_PROBE + _ENVIRONMENT_PROBE + r'''
 print(dumps(dict(binding=strategy.binding, manifest=strategy.package_manifest,
-    sources=sources, dependencies=dependencies, interpreter=interpreter)))
+    sources=sources, compute_closure=sorted(visited), dependencies=dependencies, interpreter=interpreter)))
 strategy.close()
 '''
 
 
-_AUDITED = {'factorlab.integrations.alpaca.cloud_runtime': ['3c0c73e7985841998ca310737385f5c85a125fa0afe4c37ec1de9ab7cdcf7a7d', '0483f9c54db7e2e2cb05eb1b0c12518548580b8d57418b917506270f5fbabd1b', '758241c67c0b50bec958a10cfcfe9f62cac948576a82b74e33e303d8fc500a73'], 'factorlab.integrations.binance_futures_trading.demo_cloud_backup': ['fb4039dcd58bf95d1e4481e9ce1f81c72b88a6b0380512d9750626363385943b', '20a7c27dc5744af1eadf44f56aafe64834f5500ae6087cf57f93e04c2b45d10d', '0992b8d75e099b590c93378b70ef77b5eec12cddbceced9701ce65bcb513f58d', 'ea0dd4141fadb2407269752e46d1a502e16369e1cb666aa6896108ece252ba8d'], 'factorlab.integrations.binance_futures_trading.demo_cloud_storage': ['e938109811c51c2e5f215f54530feaf0a42fe38cb9a5ce880284b1d38ea19b5e', '5241e5aee4a08254bb09740ebc1a744e1455e7e34d268bdd0d5b027cb2f1cf03', '27cbeecfd27a1c447c9c0cca4810fc53ef32312820328db346a6c33421703595'], 'factorlab.integrations.disaster_recovery': ['cb7800a105c2ef9ea4d31d070a2d123ffee31fba6cbb7437ce0851954536fd6c', '2b2a85d3ccbe9fe6bce604cb070460bd3a8193e67cecd1c023e9787182c0f4e1', '6d4276304969c4b16d889c9479620f5b6f0a0bc95c228d9e101b0dc1dbf1dba4', 'e31b3528e3e919100a4e34fca4db68b6dc5d55d074001ed7af765d3dcff0ef86', '72a182b2d55e17f6a9bcda7349c6ff053b8e34016c46e406e1f2808484fc165e', 'e2f42fb1b49594606b2c91bf0d31dc6257f848622c53d265ecd508062598e3ab', 'b35a6600eb255ee998203ff4cbfd0b906b7a9b78c848dcc7b379226bb7feb6bb'], 'factorlab.strategies.runtime_migration': [None, '9a69fe5ee9cf96210b5eaeb8823963d37918597cd9ab79f195c0daf4ca3bd008', '4cf117b1d2ea5fbfb3d79cb4681a645ecf0483ca9dc417594b3f4393da4f66d6', '10548114fee64fc676e68c016b67f87b87cbb869c0a69526ba2296c0b66800e2', '452c779085abdeb7c840ed147e14d952aded069bd725e4801bc8af4c0e362d99', '2ab350bb7a2202926675a72b649c0efec57ae68b9982ac5cecd11fa46357821e', 'b6e3dccb438fb3684a226f48b8dbfb95e1b017c54f9e7f2a363fa32bfa4585e9'], 'factorlab.strategies.runtime_evidence': [None, '38d5368fade986cdadf07729bbce52a5a90181c2545f68fc3b5cc3bd5e812059'], 'factorlab.strategies.package_closure': [None, '86b68b6fc37404e8d2101d97b95d3a8a31267d3d6fc146baa0d24f301e3bec41']}
+_AUDITED = {'factorlab.integrations.alpaca.cloud_runtime': ['3c0c73e7985841998ca310737385f5c85a125fa0afe4c37ec1de9ab7cdcf7a7d', '0483f9c54db7e2e2cb05eb1b0c12518548580b8d57418b917506270f5fbabd1b', '758241c67c0b50bec958a10cfcfe9f62cac948576a82b74e33e303d8fc500a73'], 'factorlab.integrations.binance_futures_trading.demo_cloud_backup': ['fb4039dcd58bf95d1e4481e9ce1f81c72b88a6b0380512d9750626363385943b', '20a7c27dc5744af1eadf44f56aafe64834f5500ae6087cf57f93e04c2b45d10d', '0992b8d75e099b590c93378b70ef77b5eec12cddbceced9701ce65bcb513f58d', 'ea0dd4141fadb2407269752e46d1a502e16369e1cb666aa6896108ece252ba8d'], 'factorlab.integrations.binance_futures_trading.demo_cloud_storage': ['e938109811c51c2e5f215f54530feaf0a42fe38cb9a5ce880284b1d38ea19b5e', '5241e5aee4a08254bb09740ebc1a744e1455e7e34d268bdd0d5b027cb2f1cf03', '27cbeecfd27a1c447c9c0cca4810fc53ef32312820328db346a6c33421703595'], 'factorlab.integrations.disaster_recovery': ['cb7800a105c2ef9ea4d31d070a2d123ffee31fba6cbb7437ce0851954536fd6c', '2b2a85d3ccbe9fe6bce604cb070460bd3a8193e67cecd1c023e9787182c0f4e1', '6d4276304969c4b16d889c9479620f5b6f0a0bc95c228d9e101b0dc1dbf1dba4', 'e31b3528e3e919100a4e34fca4db68b6dc5d55d074001ed7af765d3dcff0ef86', '72a182b2d55e17f6a9bcda7349c6ff053b8e34016c46e406e1f2808484fc165e', 'e2f42fb1b49594606b2c91bf0d31dc6257f848622c53d265ecd508062598e3ab', 'b35a6600eb255ee998203ff4cbfd0b906b7a9b78c848dcc7b379226bb7feb6bb'], 'factorlab.strategies.runtime_migration': [None, '9a69fe5ee9cf96210b5eaeb8823963d37918597cd9ab79f195c0daf4ca3bd008', '4cf117b1d2ea5fbfb3d79cb4681a645ecf0483ca9dc417594b3f4393da4f66d6', '10548114fee64fc676e68c016b67f87b87cbb869c0a69526ba2296c0b66800e2', '452c779085abdeb7c840ed147e14d952aded069bd725e4801bc8af4c0e362d99', '2ab350bb7a2202926675a72b649c0efec57ae68b9982ac5cecd11fa46357821e', 'b6e3dccb438fb3684a226f48b8dbfb95e1b017c54f9e7f2a363fa32bfa4585e9', 'a1d96042244998bda243cb7e9054fce22cc4e8481412d5007906699522bc43cf'], 'factorlab.strategies.runtime_evidence': [None, '38d5368fade986cdadf07729bbce52a5a90181c2545f68fc3b5cc3bd5e812059'], 'factorlab.strategies.package_closure': [None, '86b68b6fc37404e8d2101d97b95d3a8a31267d3d6fc146baa0d24f301e3bec41']}
 
 
 def probe_batch(python, packages, *, source_root=None):
@@ -313,7 +313,8 @@ references = []
 for package, demo in requests:
     sys.argv = ['probe', package, sys.argv[2], 'demo' if demo else 'default']
     exec(package_probe)
-    results.append(dict(binding=strategy.binding, manifest=strategy.package_manifest, sources=sources))
+    results.append(dict(binding=strategy.binding, manifest=strategy.package_manifest,
+                        sources=sources, compute_closure=sorted(visited)))
     package_timings.append(dict(worker_loading_seconds=loaded_seconds, closure_seconds=closure_seconds))
     references.append(dict(runtime_sha256=strategy.binding['runtime_sha256'],
         python=str(Path(sys.executable).absolute()), executable=str(Path(sys.executable).resolve()),
@@ -393,7 +394,37 @@ def _events(root, market, store, package_id):
                         yield decode(json.loads(payload))
 
 
-def _migrate_full(root, previous_python, *, market, releases=None, previous_source=None):
+P18_ALPACA_FINANCIAL_TRANSITION = 'P18_ALPACA_FINANCIAL_TRANSITION'
+_P18_ALPACA_ENDPOINTS = {'35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f': [{'sources': 'b39e4b58a51c5dc7d26722b8d07722d931a2607d1740711bbad96887de9e0950', 'compute_closure': '1d616a9bed4ae5724978df38f45d5e62ba80290bdc1fb295f71a14e344a9f287'}, {'sources': '39b1d2d4f91e59df3ecdd4f1f8a2259d823e15f5e7fa237a8a51811aa5184b30', 'compute_closure': 'e54b5d2f7f4427671926e2d305bf71cf16bb55c6d0fc2ae983d3d548aa491db8'}], '5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3': [{'sources': 'd988135f555090949f905dc78a459cccb5fe5f7f40878501e421d5b541fdbdc5', 'compute_closure': '0cb6dac58306611eae5a0c2bfdb148593bffa5aed2f42f88b8bd63df271a2e2c'}, {'sources': 'fe7eb4fca5adeab7feb3bf9dd511c04e8ff446f671d261b096682cb6ebfb38a0', 'compute_closure': '621d0f59505b566d3a36cf351de2dbeab94c082e444a2d89752824321d0758c0'}], '71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7': [{'sources': 'a87d7289ec95c9a3cb000d4a9aaae4347900e2605b7698b94996fdd8e428fa37', 'compute_closure': '1d616a9bed4ae5724978df38f45d5e62ba80290bdc1fb295f71a14e344a9f287'}, {'sources': 'cb5311b06023c896d87234fc63b4305aa7d37fab7180d5c0c1e261a896ab3a41', 'compute_closure': 'e54b5d2f7f4427671926e2d305bf71cf16bb55c6d0fc2ae983d3d548aa491db8'}], 'd5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5': [{'sources': '992bff042af4471e347e26f91a6ba40507323ef1934ed1dbf54086d798da8944', 'compute_closure': 'ddf192c1ffa39f410b0fb8d623260efb36ab5e35b7adf89b752ae05761989ad1'}, {'sources': 'c1d3b566d6c2311972e8ff8beefe9e7430b4b0cbbba3b8d74eacabc16995a675', 'compute_closure': '8e3d182240a35592ae79a5d0049ab1efdb759b2d6175aab01a223dd4a2a6f671'}]}
+
+
+def _require_population(active, market, qualification):
+    if qualification is None:
+        return
+    if qualification != P18_ALPACA_FINANCIAL_TRANSITION or market != 'alpaca':
+        raise ValueError('unsupported named runtime transition')
+    packages = [row['package_id'] for row in active.values()]
+    if len(packages) != 4 or set(packages) != set(_P18_ALPACA_ENDPOINTS):
+        raise ValueError('exact four-package Alpaca population required')
+
+
+def _require_transition(previous, replacement, manifest, qualification):
+    if qualification is None:
+        return require_compatible(previous, replacement, manifest)
+    if qualification != P18_ALPACA_FINANCIAL_TRANSITION:
+        raise ValueError('unsupported named runtime transition')
+    endpoints = _P18_ALPACA_ENDPOINTS.get(manifest['package_id'])
+    if endpoints is None:
+        raise ValueError('original Alpaca package required')
+    for proof, endpoint in zip((previous, replacement), endpoints, strict=True):
+        if (content_identity(proof['sources']) != endpoint['sources']
+                or content_identity(proof['compute_closure']) != endpoint['compute_closure']):
+            raise ValueError('unsupported exact Alpaca source or compute closure endpoint')
+    require_compatible(previous, dict(replacement, sources=previous['sources']), manifest)
+
+
+def _migrate_full(root, previous_python, *, market, releases=None, previous_source=None,
+                  qualification=None, expected=None):
     root = Path(root).resolve(strict=True)
     if market == 'alpaca':
         from factorlab.integrations.alpaca.cloud_runtime import owner_lock, private_root
@@ -409,8 +440,13 @@ def _migrate_full(root, previous_python, *, market, releases=None, previous_sour
     releases = Path(releases) if releases is not None else root / 'strategy-releases'
     with lock:
         if not database.is_file():
+            _require_population({}, market, qualification)
             return []
         with closing(DeploymentStore(database)) as registry, registry.atomic():
+            active = _active(registry)
+            _require_population(active, market, qualification)
+            if expected is not None and active != expected['active']:
+                raise ValueError('active instance population or package binding changed after preparation')
             previous_options = {} if previous_source is None else dict(source_root=previous_source)
             prepared = []
             for owner, in registry.db.execute('SELECT instance_id FROM strategy_registry WHERE binding IS NOT NULL'):
@@ -432,7 +468,13 @@ def _migrate_full(root, previous_python, *, market, releases=None, previous_sour
                 else:
                     previous = probe(previous_python, package, **previous_options)
                     replacement = probe(sys.executable, package)
-                require_compatible(previous, replacement, manifest)
+                _require_transition(previous, replacement, manifest, qualification)
+                if qualification is not None:
+                    if expected is not None and [previous, replacement] != expected['pairs'][package_id]:
+                        raise ValueError('runtime evidence changed after preparation')
+                    if view.outstanding(package_id):
+                        raise ValueError('runtime upgrade requires fully acknowledged stable instance ' + owner)
+                    view._require_runtime_binding(package_id, previous['binding'], view._runtime_binding(package_id))
                 prepared.append((view, package_id, previous['binding'], replacement['binding']))
             # Verify all instances before admission. Each additive, idempotent
             # receipt retains the original binding, including on interruption.
@@ -490,13 +532,14 @@ def _preparation_operation(root, market):
         yield
 
 
-def prepare(root, previous_python, *, market, releases=None, previous_source=None):
+def prepare(root, previous_python, *, market, releases=None, previous_source=None, qualification=None):
     """Prepare byte-bound compatibility without holding the market owner lock."""
     with _preparation_operation(root, market):
-        return _prepare(root, previous_python, market=market, releases=releases, previous_source=previous_source)
+        return _prepare(root, previous_python, market=market, releases=releases,
+                        previous_source=previous_source, qualification=qualification)
 
 
-def _prepare(root, previous_python, *, market, releases=None, previous_source=None):
+def _prepare(root, previous_python, *, market, releases=None, previous_source=None, qualification=None):
     root, database, _ = _market(root, market)
     releases = Path(releases) if releases is not None else root / 'strategy-releases'
     with runtime_reference_lock(root):
@@ -506,6 +549,7 @@ def _prepare(root, previous_python, *, market, releases=None, previous_source=No
                 registry.db.execute('BEGIN')
                 active = _active(registry)
                 registry.db.rollback()
+        _require_population(active, market, qualification)
         references = root / 'runtime-admissions'
         references.mkdir(exist_ok=True, mode=0o700)
         path = references / (uuid4().hex + '.json')
@@ -539,16 +583,25 @@ def _prepare(root, previous_python, *, market, releases=None, previous_source=No
     if not previous['immutable'] or not replacement['immutable']:
         full = dict(previous_python=str(previous_python), previous_source=None if previous_source is None else str(previous_source),
                     releases=str(releases))
+        proof = dict(full=full, market=market)
+        if qualification is not None:
+            pairs = {}
+            for package, demo in requests:
+                old = probe(previous_python, package, demo_validation=demo, source_root=previous_source)
+                new = probe(sys.executable, package, demo_validation=demo, source_root=SOURCE_ROOT)
+                _require_transition(old, new, old['manifest'], qualification)
+                pairs[old['manifest']['package_id']] = [old, new]
+            proof.update(active=active, pairs=pairs, qualification=qualification)
         with runtime_reference_lock(root):
             payload = json.loads(path.read_text())
-            payload.update(status='prepared', proof=json.loads(dumps(dict(full=full, market=market))))
+            payload.update(status='prepared', proof=json.loads(dumps(proof)))
             temp = path.with_suffix('.next')
             temp.write_text(json.dumps(payload))
             os.replace(temp, path)
-        return dict(full=full, reference_path=path)
+        return dict({key: value for key, value in proof.items() if key != 'market'}, reference_path=path)
     pairs = {}
     for old, new in zip(previous['packages'], replacement['packages'], strict=True):
-        require_compatible(old, new, old['manifest'])
+        _require_transition(old, new, old['manifest'], qualification)
         pairs[old['manifest']['package_id']] = (old, new)
     refs = previous['references'] + replacement['references']
     batches = []
@@ -558,13 +611,13 @@ def _prepare(root, previous_python, *, market, releases=None, previous_source=No
     payload = dict(status='prepared', paths=sorted(set(pins + [value for ref in refs
         for key, value in ref.items() if key != 'runtime_sha256'])), references=refs,
         proof=json.loads(dumps(dict(active=active, previous=batches[0], replacement=batches[1],
-                                    releases=str(releases), market=market))))
+                                    releases=str(releases), market=market, qualification=qualification))))
     with runtime_reference_lock(root):
         temp = path.with_suffix('.next')
         temp.write_text(json.dumps(payload))
         os.replace(temp, path)
     return dict(active=active, previous=previous, replacement=replacement, pairs=pairs,
-                releases=str(releases), reference_path=path)
+                releases=str(releases), reference_path=path, qualification=qualification)
 
 
 def admit(root, prepared, *, market):
@@ -580,8 +633,10 @@ def _admit(root, prepared, *, market):
     if json.loads(prepared['reference_path'].read_text()).get('status') == 'abandoned':
         raise ValueError('runtime preparation was abandoned')
     root, database, lock = _market(root, market)
+    qualification = prepared.get('qualification')
     if 'full' in prepared:
-        result = _migrate_full(root, market=market, **prepared['full'])
+        options = {} if qualification is None else dict(qualification=qualification, expected=prepared)
+        result = _migrate_full(root, market=market, **prepared['full'], **options)
         _record_admission(root, prepared, result, market=market)
         return result
     with lock(), closing(DeploymentStore(database)) as registry, registry.atomic():
@@ -591,6 +646,7 @@ def _admit(root, prepared, *, market):
             runtime_evidence.require_artifacts(batch['generation'], batch['roots'])
         if _active(registry) != prepared['active']:
             raise ValueError('active instance population or package binding changed after preparation')
+        _require_population(prepared['active'], market, qualification)
         views = []
         for owner, row in prepared['active'].items():
             view = copy(registry)
@@ -603,7 +659,7 @@ def _admit(root, prepared, *, market):
             installed, _ = read_package(Path(prepared['releases']) / package_id)
             if installed != new['manifest']:
                 raise ValueError('package changed after runtime preparation')
-            require_compatible(old, new, view.manifest(package_id))
+            _require_transition(old, new, view.manifest(package_id), qualification)
             view._require_runtime_binding(package_id, old['binding'], view._runtime_binding(package_id))
             require_drained(view, package_id, _events(root, market, view, package_id))
             views.append((view, package_id, old['binding'], new['binding']))
@@ -623,6 +679,9 @@ def _record_admission(root, prepared, result, *, market):
         payload = json.loads(path.read_text())
         payload.pop('proof', None)
         payload.update(status='admitted', market=market, admitted=result)
+        if prepared.get('qualification') is not None:
+            payload['qualification'] = prepared['qualification']
+            payload['endpoints'] = _P18_ALPACA_ENDPOINTS
         temp = path.with_suffix('.next')
         temp.write_text(json.dumps(payload))
         os.replace(temp, path)
@@ -671,18 +730,19 @@ def read_preparation(root, path, *, market):
     for old, new in zip(prepared['previous']['packages'], prepared['replacement']['packages'], strict=True):
         for package, batch in ((old, prepared['previous']), (new, prepared['replacement'])):
             package.update(dependencies=batch['dependencies'], interpreter=batch['interpreter'])
-        require_compatible(old, new, old['manifest'])
+        _require_transition(old, new, old['manifest'], prepared.get('qualification'))
         pairs[old['manifest']['package_id']] = old, new
     return dict(prepared, pairs=pairs, reference_path=path)
 
 
-def migrate(root, previous_python, *, market, releases=None, previous_source=None):
+def migrate(root, previous_python, *, market, releases=None, previous_source=None, qualification=None):
     if sys.platform != 'linux':
         if previous_source is not None:
             raise ValueError('explicit source runtime preparation requires Linux')
-        return _migrate_full(root, previous_python, market=market, releases=releases)
+        return _migrate_full(root, previous_python, market=market, releases=releases,
+                             qualification=qualification)
     return admit(root, prepare(root, previous_python, market=market, releases=releases,
-                              previous_source=previous_source), market=market)
+                              previous_source=previous_source, qualification=qualification), market=market)
 
 
 def register_runtime_reference(root, python, *, source_root, expected_runtime_sha256, market):
@@ -738,6 +798,7 @@ def main():
     parser.add_argument('--previous-source', type=Path)
     parser.add_argument('--market', required=True, choices=('alpaca', 'binance'))
     parser.add_argument('--releases', type=Path)
+    parser.add_argument('--qualification', choices=(P18_ALPACA_FINANCIAL_TRANSITION,))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--prepare', action='store_true')
     mode.add_argument('--admit-prepared', type=Path)
@@ -753,11 +814,13 @@ def main():
             parser.error('--previous-python is required for preparation')
         if args.prepare:
             prepared = prepare(args.state_root, args.previous_python, market=args.market,
-                               releases=args.releases, previous_source=args.previous_source)
+                               releases=args.releases, previous_source=args.previous_source,
+                               qualification=args.qualification)
             result = dict(preparation=str(prepared['reference_path']) if prepared is not None else None)
         else:
             result = migrate(args.state_root, args.previous_python, market=args.market,
-                             releases=args.releases, previous_source=args.previous_source)
+                             releases=args.releases, previous_source=args.previous_source,
+                               qualification=args.qualification)
     print(json.dumps(result, sort_keys=True))
 
 
