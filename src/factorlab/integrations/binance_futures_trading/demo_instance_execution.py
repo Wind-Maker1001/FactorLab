@@ -269,10 +269,10 @@ class DemoInstanceExecutionAdapter:
                        else self.owners.inventory(instance, symbol))
                 kind = decision['kind']
                 if kind in {'target_weight', 'target_weights'}:
-                    if futures_policy is not None:
-                        capital = decision_equity
-                    elif receipt['package_id'] == 'mailbox-target-v1':
+                    if receipt['package_id'] == 'mailbox-target-v1':
                         capital = D(receipt['event']['task']['equity_usdt'])
+                    elif futures_policy is not None:
+                        capital = decision_equity
                     else:
                         capital = self.executor.store.allocation(binding['account_id'], instance)['capital']
                     target = capital * target / book['askPrice']
