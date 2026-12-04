@@ -554,6 +554,9 @@ def test_scheduled_backup_stops_restarts_reconciles_verifies_and_prunes(tmp_path
         now_fn=lambda: now_dt,
         sleep_fn=lambda _: None,
         monotonic_fn=lambda: next(ticks),
+        backup_timeout=900,
+        verification_timeout=1200,
+        drill_timeout=3600,
     )
 
     assert result['status'] == 'SUCCEEDED'
@@ -561,7 +564,9 @@ def test_scheduled_backup_stops_restarts_reconciles_verifies_and_prunes(tmp_path
     assert result['verified'] is True
     assert result['database_count'] == 4
     assert result['drill_restore']['passed'] is True
-    assert runner.timeouts['drill-restore'] == 600
+    assert runner.timeouts['backup'] == 900
+    assert runner.timeouts['verify'] == 1200
+    assert runner.timeouts['drill-restore'] == 3600
     assert result['maintenance_window']['interrupted_unit'] == 'factorlab-demo-execute.service'
     assert result['maintenance_window']['restart_succeeded'] is True
     assert result['maintenance_window']['downtime_seconds'] == 2.5
