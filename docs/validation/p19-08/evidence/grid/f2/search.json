@@ -1,0 +1,139 @@
+{
+  "search_id": "p19-08-parameter-robustness-v1/grid/f2",
+  "scope": "all three objectives plus stable-region policy; candidate x policy declarations",
+  "return_definition": "net daily account return",
+  "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+  "window_id": "f2",
+  "window_role": "VALIDATION",
+  "candidates": [
+    {
+      "candidate_id": "[\"original\", \"0.5\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "0.5",
+      "objective_identity": "02b85a9c9c7767c9586bc058a9a5222408b6dd939d87789c8017976687f93489",
+      "parameters": {
+        "entry_factor": 0.5
+      }
+    },
+    {
+      "candidate_id": "[\"original\", \"0.75\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "0.75",
+      "objective_identity": "02b85a9c9c7767c9586bc058a9a5222408b6dd939d87789c8017976687f93489",
+      "parameters": {
+        "entry_factor": 0.75
+      }
+    },
+    {
+      "candidate_id": "[\"original\", \"1.0\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "1.0",
+      "objective_identity": "02b85a9c9c7767c9586bc058a9a5222408b6dd939d87789c8017976687f93489",
+      "parameters": {
+        "entry_factor": 1.0
+      }
+    },
+    {
+      "candidate_id": "[\"composite\", \"0.5\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "0.5",
+      "objective_identity": "d17f97fa6bbfa5b5a2f5d583d3a6a664cd74a6d0fc2c0d3052d05aa4529c8c8f",
+      "parameters": {
+        "entry_factor": 0.5
+      }
+    },
+    {
+      "candidate_id": "[\"composite\", \"0.75\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "0.75",
+      "objective_identity": "d17f97fa6bbfa5b5a2f5d583d3a6a664cd74a6d0fc2c0d3052d05aa4529c8c8f",
+      "parameters": {
+        "entry_factor": 0.75
+      }
+    },
+    {
+      "candidate_id": "[\"composite\", \"1.0\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "1.0",
+      "objective_identity": "d17f97fa6bbfa5b5a2f5d583d3a6a664cd74a6d0fc2c0d3052d05aa4529c8c8f",
+      "parameters": {
+        "entry_factor": 1.0
+      }
+    },
+    {
+      "candidate_id": "[\"pareto\", \"0.5\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "0.5",
+      "objective_identity": "3e693c3cef7a6ef2f04a1e0757b164b000202a56d138d0bd4f84966708bd2470",
+      "parameters": {
+        "entry_factor": 0.5
+      }
+    },
+    {
+      "candidate_id": "[\"pareto\", \"0.75\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "0.75",
+      "objective_identity": "3e693c3cef7a6ef2f04a1e0757b164b000202a56d138d0bd4f84966708bd2470",
+      "parameters": {
+        "entry_factor": 0.75
+      }
+    },
+    {
+      "candidate_id": "[\"pareto\", \"1.0\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "1.0",
+      "objective_identity": "3e693c3cef7a6ef2f04a1e0757b164b000202a56d138d0bd4f84966708bd2470",
+      "parameters": {
+        "entry_factor": 1.0
+      }
+    },
+    {
+      "candidate_id": "[\"stable\", \"0.5\"]",
+      "base_candidate_id": "0.5",
+      "selectable": true,
+      "parameters": {
+        "entry_factor": 0.5
+      },
+      "objective_identity": "b9dc546f8ce1b538a641d5ade9ac32eae08c0624ab10b93184b0b26379a230e0",
+      "status": "COMPLETED"
+    },
+    {
+      "candidate_id": "[\"stable\", \"0.75\"]",
+      "base_candidate_id": "0.75",
+      "selectable": true,
+      "parameters": {
+        "entry_factor": 0.75
+      },
+      "objective_identity": "b9dc546f8ce1b538a641d5ade9ac32eae08c0624ab10b93184b0b26379a230e0",
+      "status": "COMPLETED"
+    },
+    {
+      "candidate_id": "[\"stable\", \"1.0\"]",
+      "base_candidate_id": "1.0",
+      "selectable": true,
+      "parameters": {
+        "entry_factor": 1.0
+      },
+      "objective_identity": "b9dc546f8ce1b538a641d5ade9ac32eae08c0624ab10b93184b0b26379a230e0",
+      "status": "COMPLETED"
+    }
+  ],
+  "source_receipts": {
+    "0.5": "p19-06/grid/f2/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+    "0.75": "p19-06/grid/f2/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+    "1.0": "p19-06/grid/f2/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705"
+  },
+  "complete_search_ledger": true,
+  "external_effective_trials": null,
+  "external_effective_trials_basis": "",
+  "window_identities": {}
+}
