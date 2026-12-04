@@ -97,8 +97,15 @@ def test_descriptor_defaults_match_original_constructor_signature(model_id):
     signature = inspect.signature(CLASSES[model_id])
     for name, value in registration.parameter_defaults.items():
         assert signature.parameters[name].default == value
-    expected_keys = set(signature.parameters) - {"feature_names", "random_seed", "n_jobs", "weights", "compute"}
+    training_only = {
+        "factor_score": set(),
+        "ridge": {"solver", "preprocessing"},
+        "lightgbm": {"preprocessing", "deterministic", "force_col_wise"},
+        "xgboost": {"preprocessing"},
+    }[model_id]
+    expected_keys = set(signature.parameters) - {"feature_names", "random_seed", "n_jobs", "weights", "compute"} - training_only
     assert set(registration.parameter_defaults) == expected_keys
+    assert not training_only.intersection(registration.parameter_defaults)
 
 
 EXPLICIT = {

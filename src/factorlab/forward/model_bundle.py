@@ -15,6 +15,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 import hashlib
+import io
+import tempfile
+import zipfile
+from dataclasses import asdict, replace
 import json
 import os
 from pathlib import Path
@@ -38,6 +42,9 @@ from factorlab.forward.integrity import (
 MODEL_FILENAME = "model.pkl"
 METADATA_FILENAME = "metadata.json"
 BUNDLE_FORMAT_VERSION = 2
+NEURAL_BUNDLE_FORMAT_VERSION = 3
+NEURAL_MODEL_FILENAME = "model.zip"
+_NEURAL_NAMES = frozenset(("mlp", "gru"))
 
 _MODEL_NAMES = frozenset(("factor_score", "ridge", "lightgbm", "xgboost"))
 _MODEL_TYPES = {
@@ -106,6 +113,7 @@ class FinalModelFit:
     max_label_exit_date: str
     seed: int
     training_rows: int
+    neural_training: Mapping[str, Any] = field(default_factory=dict)
     _authority: object = field(default=None, init=False, repr=False, compare=False)
     _identity_sha256: str = field(
         default="", init=False, repr=False, compare=False
@@ -363,6 +371,10 @@ def _reject_unknown_parameters(
 def _model_class(model_name: str) -> Type[ResearchModel]:
     """Import only the selected implementation; native tree libraries stay lazy."""
 
+    if model_name in _NEURAL_NAMES:
+        from factorlab.models.neural import MLPResearchModel, GRUResearchModel
+
+        return MLPResearchModel if model_name == "mlp" else GRUResearchModel
     if model_name == "factor_score":
         from factorlab.models.factor_score import FactorScoreModel
 
@@ -391,6 +403,12 @@ def _construct_model(
     seed: int,
 ) -> Tuple[ResearchModel, Dict[str, Any]]:
     supplied = _parameter_mapping(params)
+    if model_name in _NEURAL_NAMES:
+        _reject_unknown_parameters(model_name, supplied, (*_NEURAL_PARAMETERS, "random_seed"))
+        if "random_seed" in supplied and _seed(supplied.pop("random_seed")) != seed:
+            raise ModelBundleError("random_seed must match the explicit final-fit seed")
+        model = _model_class(model_name)(feature_names=feature_names, random_seed=seed, **supplied)
+        return model, _resolved_model_parameters(model_name, model)
 
     if model_name == "factor_score":
         allowed = ("weights", "normalize_by_absolute_weight")
@@ -516,6 +534,13 @@ def _pickle_model_for_identity(model: ResearchModel) -> bytes:
 def _final_fit_identity_sha256(fitted: FinalModelFit) -> str:
     """Bind every audit field to the exact in-memory fitted estimator state."""
 
+    if fitted.model_name in _NEURAL_NAMES:
+        return _sha256(_canonical_json_bytes({
+            "model": _neural_identity(fitted.model),
+            "audit": {name: getattr(fitted, name) for name in (
+                "model_name", "parameters", "feature_names", "target", "training_asof",
+                "max_label_exit_date", "seed", "training_rows", "neural_training")},
+        }))
     core = {
         "format": "qbot-final-model-fit-v1",
         "model_sha256": _sha256(_pickle_model_for_identity(fitted.model)),
@@ -548,6 +573,10 @@ def fit_final_model(
     seed: int = 42,
     date_col: str = "date",
     exit_date_col: str = "exit_date",
+    historical_source: object = None,
+    calendar: object = None,
+    requirement: object = None,
+    decision_times: object = None,
 ) -> FinalModelFit:
     """Fit exactly one pre-specified model without consulting historical Test.
 
@@ -563,7 +592,7 @@ def fit_final_model(
     if data.columns.has_duplicates:
         raise ModelBundleError("data must not contain duplicate column names")
     canonical_model_name = _name(model_name, "model_name")
-    if canonical_model_name not in _MODEL_NAMES:
+    if canonical_model_name not in _MODEL_NAMES | _NEURAL_NAMES:
         raise ModelBundleError(
             "model_name must be one of: factor_score, ridge, lightgbm, xgboost"
         )
@@ -624,10 +653,21 @@ def fit_final_model(
         names,
         canonical_seed,
     )
-    model.fit(
-        training.loc[:, list(names)],
-        numeric_target.loc[eligible],
-    )
+    neural_training = {}
+    if canonical_model_name in _NEURAL_NAMES:
+        neural_training = _fit_neural_final(
+            model, training, numeric_target.loc[eligible], signal_dates.loc[eligible],
+            historical_source=historical_source, calendar=calendar,
+            requirement=requirement, training_asof=cutoff_text,
+            label_exit_dates=training_exit_dates,
+            decision_times=(None if decision_times is None else
+                            pd.Series(list(decision_times), index=data.index).loc[eligible]),
+        )
+    else:
+        model.fit(
+            training.loc[:, list(names)],
+            numeric_target.loc[eligible],
+        )
     return _authorise_final_fit(
         FinalModelFit(
             model=model,
@@ -639,11 +679,15 @@ def fit_final_model(
             max_label_exit_date=max_exit.date().isoformat(),
             seed=canonical_seed,
             training_rows=int(eligible.sum()),
+            neural_training=neural_training,
         )
     )
 
 
 def _resolved_model_parameters(model_name: str, model: ResearchModel) -> Dict[str, Any]:
+    if model_name in _NEURAL_NAMES:
+        return {name: (list(getattr(model, name)) if name == "hidden_layers" else getattr(model, name))
+                for name in _NEURAL_PARAMETERS}
     if model_name == "factor_score":
         return {
             "weights": {
@@ -728,7 +772,9 @@ def _validate_fit_identity(fitted: FinalModelFit) -> None:
     resolved = _resolved_model_parameters(fitted.model_name, fitted.model)
     if _canonical_json_bytes(resolved) != _canonical_json_bytes(fitted.parameters):
         raise ModelBundleError("fitted model parameters have changed")
-    if fitted.model_name != "factor_score" and int(fitted.model.random_seed) != fitted.seed:
+    if fitted.model_name != "factor_score" and int(
+        fitted.model.seed if fitted.model_name in _NEURAL_NAMES else fitted.model.random_seed
+    ) != fitted.seed:
         raise ModelBundleError("fitted model seed has changed")
 
 
@@ -777,10 +823,10 @@ def save_model_bundle(
     commit_hash = _hash_value("git_commit", git_commit, (40, 64))
 
     core: Dict[str, Any] = {
-        "bundle_format_version": BUNDLE_FORMAT_VERSION,
+        "bundle_format_version": NEURAL_BUNDLE_FORMAT_VERSION if fitted.model_name in _NEURAL_NAMES else BUNDLE_FORMAT_VERSION,
         "model_name": fitted.model_name,
         "model_version": canonical_version,
-        "model_type": _MODEL_TYPES[fitted.model_name],
+        "model_type": (_neural_type(fitted.model_name) if fitted.model_name in _NEURAL_NAMES else _MODEL_TYPES[fitted.model_name]),
         "feature_names": list(fitted.feature_names),
         "target": fitted.target,
         "training_asof": fitted.training_asof,
@@ -797,6 +843,9 @@ def save_model_bundle(
         "training_rows": fitted.training_rows,
         "frozen_at": _frozen_at_now(),
     }
+    neural = fitted.model_name in _NEURAL_NAMES
+    if neural:
+        core["neural_training"] = fitted.neural_training
     metadata_hash = _sha256(_canonical_json_bytes(core))
 
     # Never mutate the authorised FinalModelFit after its identity digest was
@@ -804,11 +853,15 @@ def save_model_bundle(
     # This also ensures a failed/existing publication attempt cannot alter the
     # caller's fitted object.
     try:
-        persisted_model = pickle.loads(_pickle_model_for_identity(fitted.model))
-        setattr(persisted_model, "_forward_bundle_metadata_sha256", metadata_hash)
-        model_payload = pickle.dumps(
-            persisted_model, protocol=pickle.HIGHEST_PROTOCOL
-        )
+        if neural:
+            model_payload = _neural_payload(fitted.model, metadata_hash)
+            persisted_model = fitted.model
+        else:
+            persisted_model = pickle.loads(_pickle_model_for_identity(fitted.model))
+            setattr(persisted_model, "_forward_bundle_metadata_sha256", metadata_hash)
+            model_payload = pickle.dumps(
+                persisted_model, protocol=pickle.HIGHEST_PROTOCOL
+            )
     except (pickle.PickleError, TypeError, AttributeError) as exc:
         raise ModelBundleError("could not serialise fitted model") from exc
     model_hash = _sha256(model_payload)
@@ -870,7 +923,7 @@ def save_model_bundle(
                 % destination
             )
         staging.mkdir(exist_ok=False)
-        _write_file(staging / MODEL_FILENAME, model_payload)
+        _write_file(staging / (NEURAL_MODEL_FILENAME if neural else MODEL_FILENAME), model_payload)
         _write_file(staging / METADATA_FILENAME, metadata_payload)
         os.rename(str(staging), str(destination))
     except Exception:
@@ -912,8 +965,10 @@ def _read_metadata(path: Path) -> Dict[str, Any]:
     if not isinstance(metadata, dict):
         raise BundleIntegrityError("metadata.json must contain one object")
     fields = set(metadata)
-    missing = sorted(_ALL_METADATA_FIELDS.difference(fields))
-    extra = sorted(fields.difference(_ALL_METADATA_FIELDS))
+    expected = _ALL_METADATA_FIELDS | (
+        {"neural_training"} if metadata.get("bundle_format_version") == NEURAL_BUNDLE_FORMAT_VERSION else set())
+    missing = sorted(expected.difference(fields))
+    extra = sorted(fields.difference(expected))
     if missing or extra:
         details = []
         if missing:
@@ -927,17 +982,18 @@ def _read_metadata(path: Path) -> Dict[str, Any]:
 
 
 def _validate_metadata(metadata: Mapping[str, Any], path: Path) -> Dict[str, Any]:
-    if metadata["bundle_format_version"] != BUNDLE_FORMAT_VERSION:
+    neural = metadata["bundle_format_version"] == NEURAL_BUNDLE_FORMAT_VERSION
+    if metadata["bundle_format_version"] not in (BUNDLE_FORMAT_VERSION, NEURAL_BUNDLE_FORMAT_VERSION):
         raise BundleIntegrityError("unsupported bundle_format_version")
     model_name = metadata["model_name"]
-    if not isinstance(model_name, str) or model_name not in _MODEL_NAMES:
+    if not isinstance(model_name, str) or model_name not in (_NEURAL_NAMES if neural else _MODEL_NAMES):
         raise BundleIntegrityError("metadata model_name is invalid")
     version = metadata["model_version"]
     if not isinstance(version, str) or not _VERSION_PATTERN.fullmatch(version):
         raise BundleIntegrityError("metadata model_version is invalid")
     if path.name != version:
         raise BundleIntegrityError("version directory name does not match metadata")
-    if metadata["model_type"] != _MODEL_TYPES[model_name]:
+    if metadata["model_type"] != (_neural_type(model_name) if neural else _MODEL_TYPES[model_name]):
         raise BundleIntegrityError("metadata model_name and model_type do not match")
     try:
         names = _feature_names(metadata["feature_names"])
@@ -1005,6 +1061,8 @@ def _validate_metadata(metadata: Mapping[str, Any], path: Path) -> Dict[str, Any
         }
     )
     core = {name: canonical[name] for name in _CORE_METADATA_FIELDS}
+    if neural:
+        core["neural_training"] = canonical["neural_training"]
     actual_metadata_hash = _sha256(_canonical_json_bytes(core))
     if actual_metadata_hash != metadata_hash:
         raise BundleIntegrityError("metadata_sha256 does not match metadata content")
@@ -1038,7 +1096,10 @@ def load_model_bundle(
     except OSError as exc:
         raise BundleIntegrityError("bundle directory cannot be read") from exc
     names = {entry.name for entry in entries}
-    expected_files = {MODEL_FILENAME, METADATA_FILENAME}
+    raw_metadata = _read_metadata(path / METADATA_FILENAME)
+    neural = raw_metadata["bundle_format_version"] == NEURAL_BUNDLE_FORMAT_VERSION
+    filename = NEURAL_MODEL_FILENAME if neural else MODEL_FILENAME
+    expected_files = {filename, METADATA_FILENAME}
     if names != expected_files:
         missing = sorted(expected_files.difference(names))
         extra = sorted(names.difference(expected_files))
@@ -1056,7 +1117,7 @@ def load_model_bundle(
             raise BundleIntegrityError("bundle files must be regular local files")
 
     metadata = _validate_metadata(
-        _read_metadata(path / METADATA_FILENAME),
+        raw_metadata,
         path,
     )
     if expected_model_name is not None:
@@ -1079,11 +1140,14 @@ def load_model_bundle(
             )
 
     try:
-        model_payload = (path / MODEL_FILENAME).read_bytes()
+        model_payload = (path / filename).read_bytes()
     except OSError as exc:
         raise BundleIntegrityError("model.pkl cannot be read") from exc
     if _sha256(model_payload) != metadata["model_sha256"]:
         raise BundleIntegrityError("model_sha256 does not match model.pkl")
+
+    if neural:
+        return _load_neural_bundle(path, metadata)
 
     # Do not move this before the file hash check.  Pickle is only appropriate
     # for the trusted local store documented by this module.
@@ -1136,6 +1200,10 @@ def fit_and_save_model_bundle(
     seed: int = 42,
     date_col: str = "date",
     exit_date_col: str = "exit_date",
+    historical_source: object = None,
+    calendar: object = None,
+    requirement: object = None,
+    decision_times: object = None,
 ) -> FrozenModelBundle:
     """Fit and atomically publish one explicit forward model specification."""
 
@@ -1149,6 +1217,10 @@ def fit_and_save_model_bundle(
         seed=seed,
         date_col=date_col,
         exit_date_col=exit_date_col,
+        historical_source=historical_source,
+        calendar=calendar,
+        requirement=requirement,
+        decision_times=decision_times,
     )
     return save_model_bundle(
         fitted,
@@ -1161,6 +1233,132 @@ def fit_and_save_model_bundle(
         research_contract_sha256=research_contract_sha256,
         git_commit=git_commit,
     )
+
+
+_NEURAL_PARAMETERS = (
+    "hidden_layers", "hidden_size", "num_layers", "sequence_length", "dropout",
+    "learning_rate", "max_epochs", "batch_size", "device", "n_jobs",
+)
+
+
+def _neural_type(name):
+    return "factorlab.models.neural." + ("MLPResearchModel" if name == "mlp" else "GRUResearchModel")
+
+
+def _neural_payload(model, metadata_hash=None):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / NEURAL_MODEL_FILENAME
+        model.save(path)
+        payload = path.read_bytes()
+    source = zipfile.ZipFile(io.BytesIO(payload))
+    output = io.BytesIO()
+    with source, zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for name in sorted(source.namelist()):
+            value = source.read(name)
+            if name == "manifest.json":
+                manifest = json.loads(value)
+                if metadata_hash is not None:
+                    manifest["forward_metadata_sha256"] = metadata_hash
+                value = _canonical_json_bytes(manifest)
+            # Fixed timestamps make authorization independent of serialization time.
+            archive.writestr(zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0)), value)
+    return output.getvalue()
+
+
+def _neural_audit(model):
+    with zipfile.ZipFile(io.BytesIO(_neural_payload(model))) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+    return {name: manifest[name] for name in (
+        "config", "dependencies", "preprocessing", "best_epoch", "evals_result")}
+
+
+def _neural_identity(model):
+    digest = hashlib.sha256(_canonical_json_bytes(_neural_audit(model)))
+    for name, tensor in sorted(model._model.state_dict().items()):
+        value = tensor.detach().cpu().numpy()
+        digest.update(_canonical_json_bytes([name, str(value.dtype), list(value.shape)]))
+        digest.update(value.tobytes())
+    return digest.hexdigest()
+
+
+def _fit_neural_final(model, training, labels, dates, *, historical_source,
+                      calendar, requirement, decision_times, training_asof,
+                      label_exit_dates):
+    from factorlab.models.base import TrainingRequest
+
+    inputs = training.loc[:, list(model.feature_names)]
+    if model._sequence:
+        from factorlab.dataset.sampling import HistorySampler
+        if historical_source is None or calendar is None or requirement is None:
+            raise ModelBundleError("GRU requires historical_source, calendar and requirement")
+        if (tuple(requirement.ordered_columns) != tuple(model.feature_names)
+                or requirement.representation != "sequence"
+                or requirement.sequence_length != model.sequence_length):
+            raise ModelBundleError("GRU requirement does not match input geometry")
+        keys = pd.MultiIndex.from_arrays([dates, training["symbol"]], names=["date", "symbol"])
+        inputs = HistorySampler(historical_source, calendar=calendar, requirement=requirement).sample(
+            keys, role="train", decision_times=decision_times)
+        labels = pd.Series(labels.to_numpy(), index=keys)
+    # The inclusive historical cutoff was enforced before constructing inputs.
+    dataset_identity = _sha256(pd.util.hash_pandas_object(training, index=True).to_numpy().tobytes())
+    if model._sequence:
+        digest = hashlib.sha256(dataset_identity.encode("ascii"))
+        digest.update(inputs.values.tobytes())
+        digest.update(inputs.mask.tobytes())
+        digest.update(inputs.history_dates.tobytes())
+        dataset_identity = digest.hexdigest()
+    result = model.train(TrainingRequest(
+        X=inputs, y=labels, dataset_identity=dataset_identity,
+        input_layout="sequence" if model._sequence else "tabular",
+        feature_identity=tuple(model.feature_names)))
+    result = replace(result, decision_cutoff=training_asof)
+    model.training_result_ = result
+    model.training_context_.update({
+        "decision_cutoff": training_asof,
+        "mature_label_boundary": training_asof,
+        "max_label_exit": str(label_exit_dates.max()),
+        "training_window": [str(dates.min()), str(dates.max())],
+        "validation_window": None,
+    })
+    audit = _neural_audit(model)
+    audit.update({
+        "training_result": asdict(result),
+        "training_input_sha256": dataset_identity,
+        "training_window": [dates.min().date().isoformat(), dates.max().date().isoformat()],
+        "validation_window": None,
+        "requirement": None if requirement is None else asdict(requirement),
+        "input_geometry": {"features": list(model.feature_names),
+                           "sequence_length": model.sequence_length if model._sequence else 1,
+                           "channels": 2 * len(model.feature_names)},
+    })
+    return audit
+
+
+def _load_neural_bundle(path, metadata):
+    artifact = path / NEURAL_MODEL_FILENAME
+    try:
+        with zipfile.ZipFile(artifact) as archive:
+            manifest = json.loads(archive.read("manifest.json"))
+        if manifest.get("forward_metadata_sha256") != metadata["metadata_sha256"]:
+            raise BundleIntegrityError("neural artifact is not bound to this metadata")
+        audit = metadata["neural_training"]
+        for name in ("config", "dependencies", "preprocessing", "best_epoch", "evals_result"):
+            if _canonical_json_bytes(manifest[name]) != _canonical_json_bytes(audit[name]):
+                raise BundleIntegrityError("neural training state does not match metadata")
+        model = _model_class(metadata["model_name"]).load(artifact)
+        if tuple(model.feature_names) != tuple(metadata["feature_names"]) or model.seed != metadata["seed"]:
+            raise BundleIntegrityError("neural feature or seed identity mismatch")
+        parameters = dict(metadata["parameters"])
+        actual = _resolved_model_parameters(metadata["model_name"], model)
+        # Artifacts restore on CPU independently of the original training device.
+        actual["device"] = manifest["config"]["device"]
+        if _canonical_json_bytes(actual) != _canonical_json_bytes(parameters):
+            raise BundleIntegrityError("neural parameters do not match metadata")
+    except BundleIntegrityError:
+        raise
+    except (KeyError, ValueError, TypeError, OSError, RuntimeError, zipfile.BadZipFile) as exc:
+        raise BundleIntegrityError("invalid neural model artifact") from exc
+    return FrozenModelBundle(model=model, metadata=metadata, path=path)
 
 
 __all__ = [
