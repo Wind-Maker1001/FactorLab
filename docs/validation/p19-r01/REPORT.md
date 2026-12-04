@@ -55,6 +55,10 @@ python tools/research/prepare_robustness_stress_smoke.py \
 
 This fixture has three neighboring parameter candidates, two frozen objectives, and an 80-day native fixed-intent account with baseline/doubled-fee scenarios. It does not replay the historical financial campaign or enlarge any existing significance budget. The integrated continuation suite passed **226 tests in 40.73 seconds**, including real public `execute_task`, tracker qualification, native V69/V179/V182/Grid/funding execution, frozen funding signal recomputation and complete immutable-partition binding. TODO: record the commit-pinned installed-wheel acceptance after execution completes.
 
+### Frozen-schedule Grid stress
+
+Grid stress optionally binds named `budget_schedule` parquet and `seed_prices` JSON inputs with `estimand: "fixed_schedule_execution"`. These reuse the existing scheduled BudgetGrid factory and preserve the frozen causal decision schedule while perturbing execution costs/capacity. Market transformations are unsupported for this estimand: a fixed schedule does not recompute market-conditioned states. The execution `market` explicitly distinguishes futures from endowed equity accounting. This composition supports the R04B protocol's predeclared fee/slippage 8/12-bp sensitivity without another selector or backtester.
+
 ## P19-07/08/09 evidence reconciliation
 
 P19-07 establishes replay equivalence, not new financial evidence. The original 5,880-hour account improved from 577.039 to 11.971 seconds (48.20×), while preserving its zero fills and expiry/pause lifecycle. All ten held-out Grid/signal accounts and the selection lock match P19-06. Two workers reduced five long accounts from 59.922 to 38.481 seconds (1.56×); the 66.05-second complete-study result reused validation and is not a fresh campaign benchmark. See [P19-07](../p19-07/REPORT.md).

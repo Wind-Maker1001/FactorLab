@@ -120,7 +120,9 @@ def prepare(snapshot, protocol, template, output, commit):
         tasks=[dict(id='traded-grid', entry='regime_optimization',
             parameters=dict(workers=2, output_level='audit'), inputs=inputs, device='cpu',
             memory_budget_mb=2048, gpu_memory_limit_mb=None, timeout_seconds=86400,
-            outputs=['report.json', 'study'])])
+            outputs=['report.json', 'study/summary.json', 'study/selection-lock.json',
+                     'study/inference.json', 'study/grid/test/A/daily.csv',
+                     'study/grid/test/D/daily.csv'])])
     write_json(output / 'manifest.json', manifest)
     return manifest
 

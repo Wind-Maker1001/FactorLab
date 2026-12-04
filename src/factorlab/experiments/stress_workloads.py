@@ -99,11 +99,17 @@ def validate_inputs(inputs):
             allowed = {'capital', 'fee_rate', 'slippage_bps', 'delay_bars', 'participation', 'fill_ratio',
                        'allow_short', 'liquidate_terminal', 'spot_symbols', 'spot_capital'}
         elif strategy['type'] == 'grid':
-            if set(strategy) != common | {'config'}:
+            expected = common | {'config'}
+            if 'budget_schedule' in strategy:
+                expected |= {'budget_schedule', 'seed_prices', 'estimand'}
+                if strategy['estimand'] != 'fixed_schedule_execution':
+                    raise ValueError('Grid budget stress requires fixed_schedule_execution estimand')
+                references.update((strategy['budget_schedule'], strategy['seed_prices']))
+            if set(strategy) != expected:
                 raise ValueError('Grid requires config and named bars/rules')
             references.add(strategy['bars'])
             allowed = {'capital', 'fee_rate', 'slippage', 'start', 'end', 'participation',
-                       'instrument_id', 'interval', 'account_id', 'scenario', 'synthetic_capacity'}
+                       'instrument_id', 'interval', 'account_id', 'scenario', 'synthetic_capacity', 'market'}
         else:
             raise ValueError('Unregistered native stress strategy')
         if strategy['type'] not in {'independent', 'frozen_funding'} and set(strategy['execution']) - allowed:
@@ -173,10 +179,16 @@ def run_strategy_stress(inputs, output):
             from decimal import Decimal
             from factorlab.strategies.grid import GridConfig
             from factorlab.strategies.grid_execution import GridRules
+            from factorlab.trading.contracts import Market
             adapters[name] = GridReplayAdapter(pd.read_parquet(inputs[strategy['bars']]).to_dict('records'),
                 GridConfig(**strategy['config']), GridRules(**{key: Decimal(str(value)) for key, value in rules.items()}),
                 execution={key: Decimal(str(value)) if key in {'capital', 'fee_rate', 'slippage', 'participation'}
-                           else value for key, value in strategy['execution'].items()})
+                           else Market(value) if key == 'market' else value
+                           for key, value in strategy['execution'].items()},
+                budget_schedule=(pd.read_parquet(inputs[strategy['budget_schedule']])
+                                 if 'budget_schedule' in strategy else None),
+                seed_prices=(_json(inputs[strategy['seed_prices']])
+                             if 'budget_schedule' in strategy else None))
         annualization[name] = strategy['annualization']
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)

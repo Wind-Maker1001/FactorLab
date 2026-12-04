@@ -1,6 +1,6 @@
 # Traded Grid conditional-history protocol
 
-Frozen numerical design: [`configs/research/p19_r01_traded_grid_protocol.json`](../../../configs/research/p19_r01_traded_grid_protocol.json). Data admission: [grid-data-preparation.json](grid-data-preparation.json). Status: **design frozen, source bars admitted, replay deferred**. This is not an executable P19-06 protocol: the latter's relative geometry and no-reseed defaults would change the identified strategy.
+Frozen numerical design: [`configs/research/p19_r01_traded_grid_protocol.json`](../../../configs/research/p19_r01_traded_grid_protocol.json). Data admission: [grid-data-preparation.json](grid-data-preparation.json). Status: **design frozen, portable inputs prepared, public installed replay in progress**. The executable definition uses the existing optimized regime runner with explicit native GridConfig/GridRules; P19-06's relative geometry and no-reseed defaults remain unchanged for its original studies.
 
 ## Question and temporal qualification
 
@@ -34,7 +34,7 @@ Each validation candidate has its own account. Each Test arm has one continuous 
 
 One primary contrast, Grid D−A mean paired daily net return, greater-direction alpha 0.05. Separate five-contrast Holm secondary family: B−A, C−A, D−B, D−C, D−STATIC. HAC lag 5; moving-block length 5 days; synchronized stationary mean length 5; 2,000 bootstrap repetitions, seed 19101, 95% intervals, minimum 20 daily observations. Include inactive days and retain synchronized rows. Report Sharpe, drawdown and CVaR95 contrasts, including null/undefined diagnostics. Percentile intervals are not null p-values. Scoped validation-only PSR/DSR/PBO/MinTRL/MinBTL use six CSCV partitions and annual target Sharpe 1; they do not certify the reused Test. No new market-permutation family or budget is declared at this stage; existing negative results receive no significance-budget expansion.
 
-TODO: after P19-07 integration, reuse the existing original Grid configuration/reseed interfaces with the scheduled budget, validate causal/account conservation for that composition, bind overlay receipts and the executable source identity, and only then admit the new account campaign. P19-08/09 public interface integration does not itself admit this frozen financial replay. This preparation does not alter the existing Grid engine or substitute a non-reseeding Monte Carlo configuration.
+The optimized public entry now accepts the exact original native configuration/rules and scheduled budget. Six focused preparation/public-entry tests passed in 24.36 seconds, including real Grid-only audit execution and futures conservation (`equity = cash + unrealized P&L`). The prepared immutable version is `af0149626e4f87907b723af273d6d14cb149055c950de80d8c03268e877fbc52`; source commit `0cce077a459d1f39add3dcc62f23d9a886659480` pins the installed campaign. TODO: retain completed selection/account receipts and bind event-level historical overlay inputs; the old 279-event coverage receipt alone cannot compute new-account funding. Primary accounts explicitly use an empty funding schedule, not fabricated observed zero rates.
 
 ## Data preparation reproduction
 
