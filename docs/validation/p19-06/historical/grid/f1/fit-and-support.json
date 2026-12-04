@@ -1,0 +1,22 @@
+{
+  "classifier": {
+    "trend_threshold": 0.017330384197911167,
+    "volatility_threshold": 0.0035000749692004696,
+    "train_start": "2023-01-01 00:00:00+00:00",
+    "train_end": "2023-12-31 23:00:00+00:00",
+    "spec": {
+      "trend_window": 168,
+      "volatility_window": 24,
+      "trend_quantile": 0.33,
+      "volatility_quantile": 0.5,
+      "minimum_fit_observations": 100
+    }
+  },
+  "trend_counts": {
+    "UP": 788,
+    "DOWN": 355,
+    "RANGE": 297
+  },
+  "high_volatility_count": 992,
+  "minimum_observations": 24
+}
