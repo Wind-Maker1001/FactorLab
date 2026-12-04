@@ -1,0 +1,734 @@
+{
+  "protocol_identity": "71a85d32c39ebdd337babdc2e37f5c613acbe0279ce7f31a5c21afd7f02785f2",
+  "selections": {
+    "grid": {
+      "original": {
+        "objective": {
+          "objective_id": "original",
+          "context": {
+            "dataset_id": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+            "window_id": "f2",
+            "role": "VALIDATION",
+            "start": "2024-05-01T00:00:00+00:00",
+            "end": "2024-07-01T00:00:00+00:00",
+            "market_state": "ALL",
+            "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+            "benchmark_id": "BTCUSDT daily close",
+            "periods_per_year": 365,
+            "qualification": "HISTORICAL_REUSE_PSEUDO_OOS"
+          },
+          "candidates": [
+            {
+              "strategy_id": "grid",
+              "candidate_id": "0.5",
+              "coordinates": {
+                "entry_factor": 0.5
+              },
+              "purpose": "SEARCH"
+            },
+            {
+              "strategy_id": "grid",
+              "candidate_id": "0.75",
+              "coordinates": {
+                "entry_factor": 0.75
+              },
+              "purpose": "SEARCH"
+            },
+            {
+              "strategy_id": "grid",
+              "candidate_id": "1.0",
+              "coordinates": {
+                "entry_factor": 1.0
+              },
+              "purpose": "SEARCH"
+            }
+          ],
+          "terms": [
+            {
+              "metric": "mean_net_daily_return",
+              "direction": 1,
+              "unit": "fraction/day",
+              "scale": 1.0,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            }
+          ],
+          "constraints": [],
+          "mode": "SCALAR"
+        },
+        "objective_identity": "02b85a9c9c7767c9586bc058a9a5222408b6dd939d87789c8017976687f93489",
+        "selected_id": "1.0",
+        "status": "SELECTED",
+        "scores": {
+          "0.5": 3.485458088227705e-05,
+          "0.75": 5.2269471766540984e-05,
+          "1.0": 6.967610579952789e-05
+        },
+        "components": {
+          "0.5": {
+            "mean_net_daily_return": 3.485458088227705e-05
+          },
+          "0.75": {
+            "mean_net_daily_return": 5.2269471766540984e-05
+          },
+          "1.0": {
+            "mean_net_daily_return": 6.967610579952789e-05
+          }
+        },
+        "rejected": {},
+        "pareto_front": [],
+        "input_receipts": {
+          "0.5": "p19-06/grid/f2/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+          "0.75": "p19-06/grid/f2/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+          "1.0": "p19-06/grid/f2/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705"
+        }
+      },
+      "composite": {
+        "objective": {
+          "objective_id": "composite",
+          "context": {
+            "dataset_id": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+            "window_id": "f2",
+            "role": "VALIDATION",
+            "start": "2024-05-01T00:00:00+00:00",
+            "end": "2024-07-01T00:00:00+00:00",
+            "market_state": "ALL",
+            "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+            "benchmark_id": "BTCUSDT daily close",
+            "periods_per_year": 365,
+            "qualification": "HISTORICAL_REUSE_PSEUDO_OOS"
+          },
+          "candidates": [
+            {
+              "strategy_id": "grid",
+              "candidate_id": "0.5",
+              "coordinates": {
+                "entry_factor": 0.5
+              },
+              "purpose": "SEARCH"
+            },
+            {
+              "strategy_id": "grid",
+              "candidate_id": "0.75",
+              "coordinates": {
+                "entry_factor": 0.75
+              },
+              "purpose": "SEARCH"
+            },
+            {
+              "strategy_id": "grid",
+              "candidate_id": "1.0",
+              "coordinates": {
+                "entry_factor": 1.0
+              },
+              "purpose": "SEARCH"
+            }
+          ],
+          "terms": [
+            {
+              "metric": "net_return",
+              "direction": 1,
+              "unit": "fraction/window",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            },
+            {
+              "metric": "downside_risk",
+              "direction": -1,
+              "unit": "annualized fraction",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 0.25,
+              "absolute": false
+            },
+            {
+              "metric": "max_drawdown",
+              "direction": -1,
+              "unit": "positive loss fraction",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 0.25,
+              "absolute": false
+            },
+            {
+              "metric": "cvar95",
+              "direction": -1,
+              "unit": "daily loss fraction",
+              "scale": 0.02,
+              "center": 0.0,
+              "weight": 0.25,
+              "absolute": false
+            },
+            {
+              "metric": "turnover",
+              "direction": -1,
+              "unit": "notional/initial capital/window",
+              "scale": 1.0,
+              "center": 0.0,
+              "weight": 0.01,
+              "absolute": false
+            },
+            {
+              "metric": "transaction_cost",
+              "direction": -1,
+              "unit": "account currency",
+              "scale": 100,
+              "center": 0.0,
+              "weight": 0.01,
+              "absolute": false
+            },
+            {
+              "metric": "beta",
+              "direction": -1,
+              "unit": "ratio",
+              "scale": 1.0,
+              "center": 0.0,
+              "weight": 0.1,
+              "absolute": true
+            }
+          ],
+          "constraints": [],
+          "mode": "SCALAR"
+        },
+        "objective_identity": "d17f97fa6bbfa5b5a2f5d583d3a6a664cd74a6d0fc2c0d3052d05aa4529c8c8f",
+        "selected_id": "1.0",
+        "status": "SELECTED",
+        "scores": {
+          "0.5": 0.020503295928807133,
+          "0.75": 0.030755077108367713,
+          "1.0": 0.04100694698567059
+        },
+        "components": {
+          "0.5": {
+            "net_return": 0.021271388055519314,
+            "downside_risk": -0.0,
+            "max_drawdown": -0.0,
+            "cvar95": -0.0,
+            "turnover": -0.0004814436816,
+            "transaction_cost": -2.4072270448000003e-05,
+            "beta": -0.0002625761746641792
+          },
+          "0.75": {
+            "net_return": 0.03190708209327875,
+            "downside_risk": -0.0,
+            "max_drawdown": -0.0,
+            "cvar95": -0.0,
+            "turnover": -0.0007221655224,
+            "transaction_cost": -3.6108405672e-05,
+            "beta": -0.0003937310568390369
+          },
+          "1.0": {
+            "net_return": 0.042542776131040405,
+            "downside_risk": -0.0,
+            "max_drawdown": -0.0,
+            "cvar95": -0.0,
+            "turnover": -0.0009628873632,
+            "transaction_cost": -4.8144540896000006e-05,
+            "beta": -0.0005247972412738189
+          }
+        },
+        "rejected": {},
+        "pareto_front": [],
+        "input_receipts": {
+          "0.5": "p19-06/grid/f2/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+          "0.75": "p19-06/grid/f2/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+          "1.0": "p19-06/grid/f2/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705"
+        }
+      },
+      "pareto": {
+        "objective": {
+          "objective_id": "pareto",
+          "context": {
+            "dataset_id": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+            "window_id": "f2",
+            "role": "VALIDATION",
+            "start": "2024-05-01T00:00:00+00:00",
+            "end": "2024-07-01T00:00:00+00:00",
+            "market_state": "ALL",
+            "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+            "benchmark_id": "BTCUSDT daily close",
+            "periods_per_year": 365,
+            "qualification": "HISTORICAL_REUSE_PSEUDO_OOS"
+          },
+          "candidates": [
+            {
+              "strategy_id": "grid",
+              "candidate_id": "0.5",
+              "coordinates": {
+                "entry_factor": 0.5
+              },
+              "purpose": "SEARCH"
+            },
+            {
+              "strategy_id": "grid",
+              "candidate_id": "0.75",
+              "coordinates": {
+                "entry_factor": 0.75
+              },
+              "purpose": "SEARCH"
+            },
+            {
+              "strategy_id": "grid",
+              "candidate_id": "1.0",
+              "coordinates": {
+                "entry_factor": 1.0
+              },
+              "purpose": "SEARCH"
+            }
+          ],
+          "terms": [
+            {
+              "metric": "net_return",
+              "direction": 1,
+              "unit": "fraction/window",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            },
+            {
+              "metric": "max_drawdown",
+              "direction": -1,
+              "unit": "positive loss fraction",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            },
+            {
+              "metric": "cvar95",
+              "direction": -1,
+              "unit": "daily loss fraction",
+              "scale": 0.02,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            },
+            {
+              "metric": "turnover",
+              "direction": -1,
+              "unit": "notional/initial capital/window",
+              "scale": 1.0,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            }
+          ],
+          "constraints": [],
+          "mode": "PARETO"
+        },
+        "objective_identity": "3e693c3cef7a6ef2f04a1e0757b164b000202a56d138d0bd4f84966708bd2470",
+        "selected_id": "0.5",
+        "status": "SELECTED",
+        "scores": {
+          "0.5": -0.026872980104480686,
+          "0.75": -0.040309470146721246,
+          "1.0": -0.05374596018895959
+        },
+        "components": {
+          "0.5": {
+            "net_return": 0.021271388055519314,
+            "max_drawdown": -0.0,
+            "cvar95": -0.0,
+            "turnover": -0.04814436816
+          },
+          "0.75": {
+            "net_return": 0.03190708209327875,
+            "max_drawdown": -0.0,
+            "cvar95": -0.0,
+            "turnover": -0.07221655224
+          },
+          "1.0": {
+            "net_return": 0.042542776131040405,
+            "max_drawdown": -0.0,
+            "cvar95": -0.0,
+            "turnover": -0.09628873632
+          }
+        },
+        "rejected": {},
+        "pareto_front": [
+          "0.5",
+          "0.75",
+          "1.0"
+        ],
+        "input_receipts": {
+          "0.5": "p19-06/grid/f2/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+          "0.75": "p19-06/grid/f2/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+          "1.0": "p19-06/grid/f2/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705"
+        }
+      },
+      "stable": {
+        "selected_id": "1.0",
+        "status": "SELECTED",
+        "rule": {
+          "metric": "net_return",
+          "direction": 1,
+          "minimum_utility": -0.05,
+          "max_sensitivity": 0.1,
+          "max_decay": 0.05,
+          "max_category_contrast": 0.05,
+          "minimum_coverage": 1.0,
+          "minimum_region_size": 2
+        }
+      }
+    },
+    "signal": {
+      "original": {
+        "objective": {
+          "objective_id": "original",
+          "context": {
+            "dataset_id": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+            "window_id": "f2",
+            "role": "VALIDATION",
+            "start": "2024-05-01T00:00:00+00:00",
+            "end": "2024-07-01T00:00:00+00:00",
+            "market_state": "ALL",
+            "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+            "benchmark_id": "BTCUSDT daily close",
+            "periods_per_year": 365,
+            "qualification": "HISTORICAL_REUSE_PSEUDO_OOS"
+          },
+          "candidates": [
+            {
+              "strategy_id": "signal",
+              "candidate_id": "dual_ma_24_168",
+              "coordinates": {
+                "horizon_multiplier": 1
+              },
+              "purpose": "SEARCH"
+            },
+            {
+              "strategy_id": "signal",
+              "candidate_id": "dual_ma_72_504",
+              "coordinates": {
+                "horizon_multiplier": 3
+              },
+              "purpose": "SEARCH"
+            }
+          ],
+          "terms": [
+            {
+              "metric": "mean_net_daily_return",
+              "direction": 1,
+              "unit": "fraction/day",
+              "scale": 1.0,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            }
+          ],
+          "constraints": [],
+          "mode": "SCALAR"
+        },
+        "objective_identity": "fc5d219a8c49db4bb8439cca780536edcc00e68d63247c87f83ec25ec55fe7e9",
+        "selected_id": "dual_ma_24_168",
+        "status": "SELECTED",
+        "scores": {
+          "dual_ma_24_168": 0.0005494146418529542,
+          "dual_ma_72_504": 0.00013821648466918806
+        },
+        "components": {
+          "dual_ma_24_168": {
+            "mean_net_daily_return": 0.0005494146418529542
+          },
+          "dual_ma_72_504": {
+            "mean_net_daily_return": 0.00013821648466918806
+          }
+        },
+        "rejected": {},
+        "pareto_front": [],
+        "input_receipts": {
+          "dual_ma_24_168": "p19-06/signal/f2/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+          "dual_ma_72_504": "p19-06/signal/f2/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705"
+        }
+      },
+      "composite": {
+        "objective": {
+          "objective_id": "composite",
+          "context": {
+            "dataset_id": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+            "window_id": "f2",
+            "role": "VALIDATION",
+            "start": "2024-05-01T00:00:00+00:00",
+            "end": "2024-07-01T00:00:00+00:00",
+            "market_state": "ALL",
+            "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+            "benchmark_id": "BTCUSDT daily close",
+            "periods_per_year": 365,
+            "qualification": "HISTORICAL_REUSE_PSEUDO_OOS"
+          },
+          "candidates": [
+            {
+              "strategy_id": "signal",
+              "candidate_id": "dual_ma_24_168",
+              "coordinates": {
+                "horizon_multiplier": 1
+              },
+              "purpose": "SEARCH"
+            },
+            {
+              "strategy_id": "signal",
+              "candidate_id": "dual_ma_72_504",
+              "coordinates": {
+                "horizon_multiplier": 3
+              },
+              "purpose": "SEARCH"
+            }
+          ],
+          "terms": [
+            {
+              "metric": "net_return",
+              "direction": 1,
+              "unit": "fraction/window",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            },
+            {
+              "metric": "downside_risk",
+              "direction": -1,
+              "unit": "annualized fraction",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 0.25,
+              "absolute": false
+            },
+            {
+              "metric": "max_drawdown",
+              "direction": -1,
+              "unit": "positive loss fraction",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 0.25,
+              "absolute": false
+            },
+            {
+              "metric": "cvar95",
+              "direction": -1,
+              "unit": "daily loss fraction",
+              "scale": 0.02,
+              "center": 0.0,
+              "weight": 0.25,
+              "absolute": false
+            },
+            {
+              "metric": "turnover",
+              "direction": -1,
+              "unit": "notional/initial capital/window",
+              "scale": 1.0,
+              "center": 0.0,
+              "weight": 0.01,
+              "absolute": false
+            },
+            {
+              "metric": "transaction_cost",
+              "direction": -1,
+              "unit": "account currency",
+              "scale": 100,
+              "center": 0.0,
+              "weight": 0.01,
+              "absolute": false
+            },
+            {
+              "metric": "beta",
+              "direction": -1,
+              "unit": "ratio",
+              "scale": 1.0,
+              "center": 0.0,
+              "weight": 0.1,
+              "absolute": true
+            }
+          ],
+          "constraints": [],
+          "mode": "SCALAR"
+        },
+        "objective_identity": "087eab666209c923b852095eb501f24ec22b70a75a838845f99995e6d685e0db",
+        "selected_id": "dual_ma_24_168",
+        "status": "SELECTED",
+        "scores": {
+          "dual_ma_24_168": -0.1407248116178191,
+          "dual_ma_72_504": -0.2841020357337735
+        },
+        "components": {
+          "dual_ma_24_168": {
+            "net_return": 0.3184463815876315,
+            "downside_risk": -0.14436266175441892,
+            "max_drawdown": -0.0917274666271492,
+            "cvar95": -0.12528942203148274,
+            "turnover": -0.07077852853,
+            "transaction_cost": -0.003546472855899999,
+            "beta": -0.023466641406499737
+          },
+          "dual_ma_72_504": {
+            "net_return": 0.07407682101392865,
+            "downside_risk": -0.12877932091040697,
+            "max_drawdown": -0.06725897565493216,
+            "cvar95": -0.11911521822515238,
+            "turnover": -0.02760475069,
+            "transaction_cost": -0.0013833515206999997,
+            "beta": -0.014037239746510636
+          }
+        },
+        "rejected": {},
+        "pareto_front": [],
+        "input_receipts": {
+          "dual_ma_24_168": "p19-06/signal/f2/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+          "dual_ma_72_504": "p19-06/signal/f2/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705"
+        }
+      },
+      "pareto": {
+        "objective": {
+          "objective_id": "pareto",
+          "context": {
+            "dataset_id": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+            "window_id": "f2",
+            "role": "VALIDATION",
+            "start": "2024-05-01T00:00:00+00:00",
+            "end": "2024-07-01T00:00:00+00:00",
+            "market_state": "ALL",
+            "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+            "benchmark_id": "BTCUSDT daily close",
+            "periods_per_year": 365,
+            "qualification": "HISTORICAL_REUSE_PSEUDO_OOS"
+          },
+          "candidates": [
+            {
+              "strategy_id": "signal",
+              "candidate_id": "dual_ma_24_168",
+              "coordinates": {
+                "horizon_multiplier": 1
+              },
+              "purpose": "SEARCH"
+            },
+            {
+              "strategy_id": "signal",
+              "candidate_id": "dual_ma_72_504",
+              "coordinates": {
+                "horizon_multiplier": 3
+              },
+              "purpose": "SEARCH"
+            }
+          ],
+          "terms": [
+            {
+              "metric": "net_return",
+              "direction": 1,
+              "unit": "fraction/window",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            },
+            {
+              "metric": "max_drawdown",
+              "direction": -1,
+              "unit": "positive loss fraction",
+              "scale": 0.1,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            },
+            {
+              "metric": "cvar95",
+              "direction": -1,
+              "unit": "daily loss fraction",
+              "scale": 0.02,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            },
+            {
+              "metric": "turnover",
+              "direction": -1,
+              "unit": "notional/initial capital/window",
+              "scale": 1.0,
+              "center": 0.0,
+              "weight": 1.0,
+              "absolute": false
+            }
+          ],
+          "constraints": [],
+          "mode": "PARETO"
+        },
+        "objective_identity": "42d9f482715411b74c6e06dc5f68677f9cb61f2b7fb4fc11cf9c911f3342eed0",
+        "selected_id": "dual_ma_72_504",
+        "status": "SELECTED",
+        "scores": {
+          "dual_ma_24_168": -7.627474026046896,
+          "dual_ma_72_504": -3.4318950235064096
+        },
+        "components": {
+          "dual_ma_24_168": {
+            "net_return": 0.3184463815876315,
+            "max_drawdown": -0.3669098665085968,
+            "cvar95": -0.501157688125931,
+            "turnover": -7.0778528529999996
+          },
+          "dual_ma_72_504": {
+            "net_return": 0.07407682101392865,
+            "max_drawdown": -0.26903590261972865,
+            "cvar95": -0.4764608729006095,
+            "turnover": -2.760475069
+          }
+        },
+        "rejected": {},
+        "pareto_front": [
+          "dual_ma_24_168",
+          "dual_ma_72_504"
+        ],
+        "input_receipts": {
+          "dual_ma_24_168": "p19-06/signal/f2/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+          "dual_ma_72_504": "p19-06/signal/f2/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705"
+        }
+      },
+      "stable": {
+        "selected_id": "dual_ma_72_504",
+        "status": "SELECTED",
+        "rule": {
+          "metric": "net_return",
+          "direction": 1,
+          "minimum_utility": -0.05,
+          "max_sensitivity": 0.1,
+          "max_decay": 0.05,
+          "max_category_contrast": 0.05,
+          "minimum_coverage": 1.0,
+          "minimum_region_size": 2
+        }
+      }
+    }
+  },
+  "candidate_declarations": {
+    "grid": [
+      {
+        "id": "0.5",
+        "entry_factor": 0.5
+      },
+      {
+        "id": "0.75",
+        "entry_factor": 0.75
+      },
+      {
+        "id": "1.0",
+        "entry_factor": 1.0
+      }
+    ],
+    "signal": [
+      {
+        "id": "dual_ma_24_168",
+        "horizon_multiplier": 1
+      },
+      {
+        "id": "dual_ma_72_504",
+        "horizon_multiplier": 3
+      }
+    ]
+  },
+  "test": [
+    "2024-07-01T00:00:00Z",
+    "2024-09-01T00:00:00Z"
+  ]
+}
