@@ -1,5 +1,7 @@
 from contextlib import closing
 import os
+import json
+from types import SimpleNamespace
 import sqlite3
 import shutil
 
@@ -220,3 +222,100 @@ def test_scheduler_recovers_interrupted_alpaca_maintenance(tmp_path):
     storage.atomic_json(recovery, {'unit': dr.ALPACA_UNIT})
     dr.finish_alpaca_backup(recovery, state, runner)
     assert runner.started == [dr.ALPACA_UNIT]
+
+
+@pytest.mark.parametrize('compressed', [False, True])
+def test_independent_snapshot_restores_identity_ledger_and_quarantine(source, tmp_path, compressed):
+    snapshot = storage.recovery_snapshot(source, tmp_path / 'backup', 'binance', REVISION,
+                                         compressed=compressed)
+    identity = (snapshot / storage._RECOVERY_MANIFEST).read_bytes()
+    manifest = storage.verify_snapshot(snapshot)
+    shutil.rmtree(source)
+    restored = storage.restore_verified_state(snapshot, tmp_path / 'restore', manifest)
+    with closing(sqlite3.connect(restored / 'runtime.sqlite3')) as db:
+        assert db.execute('SELECT * FROM durable').fetchone() == ('HALTED', 19, 'original-client-order-id')
+    assert (snapshot / storage._RECOVERY_MANIFEST).read_bytes() == identity
+    with pytest.raises(SafetyBlocked, match='GET-only'), operator_lock(restored):
+        pass
+    assert not list(tmp_path.glob('.snapshot-expand-*'))
+
+
+@pytest.mark.parametrize('damage', ['truncated', 'extra', 'missing', 'traversal', 'size', 'digest'])
+def test_gzip_snapshot_rejects_corruption_inventory_and_paths(source, tmp_path, damage):
+    snapshot = storage.recovery_snapshot(source, tmp_path / 'backup', 'binance', REVISION, compressed=True)
+    marker = snapshot / storage._COMPRESSION_MANIFEST
+    encoded = json.loads(marker.read_bytes())
+    record = encoded['databases']['runtime.sqlite3']
+    archive = snapshot / record['path']
+    if damage == 'extra':
+        (snapshot / 'extra').write_bytes(b'unlisted')
+    elif damage == 'missing':
+        archive.unlink()
+    elif damage == 'traversal':
+        encoded['databases']['../escape'] = encoded['databases'].pop('runtime.sqlite3')
+    elif damage == 'size':
+        record['bytes'] = 1
+    elif damage == 'digest':
+        record['sha256'] = '0' * 64
+    else:
+        archive.write_bytes(archive.read_bytes()[:-12])
+        record['stored_bytes'] = archive.stat().st_size
+        record['stored_sha256'] = storage.file_sha256(archive)
+        encoded['files'][record['path']] = record['stored_sha256']
+    storage.atomic_json(marker, encoded)
+    with pytest.raises(SafetyBlocked):
+        storage.restore_state(snapshot, tmp_path / 'restore')
+    assert not (tmp_path / 'restore').exists()
+    assert not (tmp_path / 'escape').exists()
+    assert not list(tmp_path.glob('.snapshot-expand-*'))
+
+
+def test_gzip_expansion_and_restore_peak_budget_before_temporary_creation(source, tmp_path, monkeypatch):
+    snapshot = storage.recovery_snapshot(source, tmp_path / 'backup', 'binance', REVISION, compressed=True)
+    with pytest.raises(SafetyBlocked, match='expanded byte limit'):
+        storage.verify_snapshot(snapshot, max_expanded_bytes=1)
+    encoded = json.loads((snapshot / storage._COMPRESSION_MANIFEST).read_bytes())
+    stored = {record['path'] for record in encoded['databases'].values()}
+    expanded = sum(record['bytes'] for record in encoded['databases'].values()) + sum(
+        (snapshot / name).stat().st_size for name in encoded['files'] if name not in stored)
+    required = 2 * expanded + storage.WORKSPACE_MARGIN
+    monkeypatch.setattr(storage.shutil, 'disk_usage', lambda _: SimpleNamespace(free=required - 1))
+    with pytest.raises(SafetyBlocked, match=f'required_bytes={required}'):
+        storage.restore_state(snapshot, tmp_path / 'restore')
+    assert not list(tmp_path.glob('.snapshot-expand-*'))
+    assert not (tmp_path / 'restore').exists()
+
+
+def test_gzip_copy_failure_cleans_unpublished_snapshot(source, tmp_path, monkeypatch):
+    def fail(*args, **kwargs):
+        raise OSError('injected compression failure')
+    monkeypatch.setattr(storage.gzip, 'GzipFile', fail)
+    with pytest.raises(OSError, match='injected'):
+        storage.recovery_snapshot(source, tmp_path / 'backup', 'binance', REVISION, compressed=True)
+    assert not (tmp_path / 'backup').exists()
+    assert not list(tmp_path.glob('.backup-*'))
+
+
+
+def test_gzip_integrity_check_rejects_digest_consistent_non_sqlite(source, tmp_path):
+    import gzip
+    from hashlib import sha256
+    snapshot = storage.recovery_snapshot(source, tmp_path / 'backup', 'binance', REVISION, compressed=True)
+    marker = snapshot / storage._COMPRESSION_MANIFEST
+    encoded = json.loads(marker.read_bytes())
+    payload = b'not a sqlite database'
+    record = encoded['databases']['runtime.sqlite3']
+    archive = snapshot / record['path']
+    archive.write_bytes(gzip.compress(payload))
+    record.update(bytes=len(payload), sha256=sha256(payload).hexdigest(),
+                  stored_bytes=archive.stat().st_size, stored_sha256=storage.file_sha256(archive))
+    recovery_file = snapshot / storage._RECOVERY_MANIFEST
+    recovery = json.loads(recovery_file.read_bytes())
+    recovery['files']['runtime.sqlite3'] = record['sha256']
+    storage.atomic_json(recovery_file, recovery)
+    encoded['files'][storage._RECOVERY_MANIFEST] = storage.file_sha256(recovery_file)
+    encoded['files'][record['path']] = record['stored_sha256']
+    storage.atomic_json(marker, encoded)
+    with pytest.raises(sqlite3.DatabaseError, match='not a database'):
+        storage.verify_snapshot(snapshot)
+    assert not list(tmp_path.glob('.snapshot-expand-*'))

@@ -211,11 +211,11 @@ def scheduled_alpaca_backup(state_root, backup_root, release, recovery_file, kee
                 str(destination), '--revision', revision, '--periodic',
             ], on_snapshot_ready=resume, timeout=snapshot_timeout)
         snapshot.check_returncode()
+        verification = runner.run_python_module(MODULE, ['describe', '--backup', str(destination)],
+                                                timeout=snapshot_timeout)
+        verification.check_returncode()
     finally:
         finish_alpaca_backup(recovery_file, state_root, runner)
-    verification = runner.run_python_module(MODULE, ['describe', '--backup', str(destination)],
-                                            timeout=snapshot_timeout)
-    verification.check_returncode()
     backups = [(parsed, path) for path in backup_root.iterdir()
                if (parsed := parse_backup_timestamp(path.name)) is not None and path.is_dir()]
     # The copy just verified survives retention even if the source clock moved backwards.
@@ -287,7 +287,7 @@ def main(argv=None):
                 with socket.socket(fileno=int(os.environ['FACTORLAB_SNAPSHOT_READY_FD'])) as channel:
                     channel.settimeout(120)
                     with storage.periodic_recovery_snapshot(
-                        args.state_root, args.destination, args.market, args.revision,
+                        args.state_root, args.destination, args.market, args.revision, compressed=True,
                     ) as complete:
                         channel.sendall(b'R')
                         if channel.recv(1) != b'C':
@@ -308,12 +308,7 @@ def main(argv=None):
             storage._root(destination.parent)
             if destination == root or root in destination.parents:
                 raise SafetyBlocked('backup destination must be outside the source tree')
-            staging = destination.with_name('.' + destination.name + '.partial')
-            if staging.exists():
-                storage._no_symlinks(staging)
-                storage._private(staging, directory=True)
-                shutil.rmtree(staging)
-                storage._sync_directory(staging.parent)
+            storage.cleanup_snapshot_workspaces(destination.parent, destination.name)
             result = {'cleaned': True}
         elif args.command in ('schedule-alpaca', 'finish-alpaca-backup'):
             from .binance_futures_trading.demo_cloud_backup import SystemdRunner

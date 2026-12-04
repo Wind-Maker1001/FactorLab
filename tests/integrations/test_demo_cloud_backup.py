@@ -54,8 +54,8 @@ def test_maintenance_reconcile_timeout_restores_auxiliary_writers(monkeypatch):
 
 
 @pytest.mark.parametrize('drill,free,accepted', [
-    (False, 1300, True), (False, 1299, False),
-    (True, 2499, False), (True, 2500, True),
+    (False, 68037, True), (False, 68036, False),
+    (True, 69236, False), (True, 69237, True),
 ])
 def test_preflight_budgets_snapshot_and_restore_before_maintenance(
         tmp_path, monkeypatch, drill, free, accepted):
@@ -73,7 +73,7 @@ def test_preflight_budgets_snapshot_and_restore_before_maintenance(
             state, destination, min_free_bytes=100, task_mailbox=mailbox,
             drill=drill) == (1200, free)
     else:
-        required = 1200 * (2 if drill else 1) + 100
+        required = 1200 * (3 if drill else 2) + 1 + 65536 + 100
         with pytest.raises(SafetyBlocked, match=f'required={required}, available={free}'):
             backup_mod._preflight_backup_space(
                 state, destination, min_free_bytes=100, task_mailbox=mailbox,
@@ -896,3 +896,34 @@ def test_auxiliary_only_recovery_restarts_timer_last():
     window = dict(interrupted_unit=None, auxiliary_units=list(backup_mod.MAILBOX_WRITER_UNITS))
     assert backup_mod._restore_maintenance(runner, None, window, reconcile_timeout=1) is None
     assert runner.started == list(reversed(backup_mod.MAILBOX_WRITER_UNITS))
+
+
+
+def test_workspace_cleanup_is_snapshot_scoped_and_preserves_kept_drills(tmp_path):
+    root = _make_private_dir(tmp_path / 'backups')
+    name = 'backup-20261204T030000Z'
+    owned = ['.snapshot-create-' + name + '.abc', '.snapshot-expand-' + name + '.abc',
+             '.restore-drill-' + name + '.abc', '.' + name + '.partial']
+    other = 'backup-20261203T030000Z'
+    retained = ['.snapshot-expand-' + name + '-01.abc', '.kept-restore-drill-' + name + '.abc',
+                name, other, '.snapshot-expand-' + other + '.abc']
+    for value in owned + retained:
+        directory = _make_private_dir(root / value)
+        storage.atomic_json(directory / 'receipt.json', {'fixture': True})
+    backup_mod.cleanup_scheduled_workspaces(root, name)
+    assert {path.name for path in root.iterdir()} == set(retained)
+    with pytest.raises(SafetyBlocked, match='unsafe'):
+        storage.cleanup_snapshot_workspaces(root, '../escape')
+
+
+def test_failed_drill_cleans_even_when_retention_was_requested(tmp_path, monkeypatch):
+    state = _seed_execute_state(tmp_path / 'state')
+    root = _make_private_dir(tmp_path / 'backups')
+    snapshot = backup_mod.create_backup(state, root)
+    def fail(*args):
+        raise SafetyBlocked('injected restore failure')
+    monkeypatch.setattr(storage, 'restore_state', fail)
+    with pytest.raises(SafetyBlocked, match='injected'):
+        backup_mod.drill_restore(snapshot, keep_restored=True)
+    assert not list(root.glob('.kept-restore-drill-*'))
+    assert not list(root.glob('.snapshot-expand-*'))
