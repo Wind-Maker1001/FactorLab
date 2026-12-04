@@ -1,0 +1,67 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from factorlab.dataset.sampling import HistorySampler
+from factorlab.models.factory import FeatureRequirement, InvalidModelSpec
+
+
+def requirement(**kwargs):
+    return FeatureRequirement(("x",), "mask", "reject", False, **kwargs)
+
+
+def test_calendar_history_isolation_order_and_missingness():
+    calendar = pd.bdate_range("2024-01-01", periods=5)
+    frame = pd.DataFrame({"date": [calendar[0], calendar[2], calendar[2]],
+                          "symbol": ["A", "A", "B"], "x": [1., 3., 90.]})
+    sampler = HistorySampler(frame, calendar=calendar,
+                             requirement=requirement(representation="sequence", sequence_length=3))
+    batch = sampler.sample([(calendar[2], "B"), (calendar[2], "A")], role="test")
+    np.testing.assert_equal(batch.values[:, :, 0], [[np.nan, np.nan, 90.], [1., np.nan, 3.]])
+    np.testing.assert_equal(batch.mask[:, :, 0], [[False, False, True], [True, False, True]])
+    assert list(batch.keys) == [(calendar[2], "B"), (calendar[2], "A")]
+
+
+def test_precalendar_padding_and_future_availability():
+    calendar = pd.bdate_range("2024-01-01", periods=3)
+    frame = pd.DataFrame({"date": calendar, "symbol": "A", "x": [1., 2., 3.],
+                          "available_at": (calendar + pd.Timedelta(days=1)).tz_localize("UTC")})
+    sampler = HistorySampler(frame, calendar=calendar, requirement=requirement(
+        representation="sequence", sequence_length=3, availability_column="available_at"))
+    batch = sampler.sample([(calendar[1], "A")], role="train", decision_times=[calendar[1]])
+    np.testing.assert_equal(batch.values[0, :, 0], [np.nan, 1., np.nan])
+    assert np.isnat(batch.history_dates[0, 0])
+
+
+def test_partition_source_reads_only_batch_history():
+    calendar = pd.bdate_range("2024-01-01", periods=10)
+
+    class Source:
+        def read_dates(self, dates):
+            assert list(dates) == list(calendar[6:9])
+            return pd.DataFrame({"date": dates, "symbol": "A", "x": [6., 7., 8.]})
+
+    sampler = HistorySampler(Source(), calendar=calendar, requirement=requirement(
+        representation="sequence", sequence_length=3, dtype="float32"))
+    batch = sampler.sample([(calendar[8], "A")], role="validation")
+    assert batch.values.dtype == np.float32
+    np.testing.assert_equal(batch.values[0, :, 0], [6., 7., 8.])
+
+
+def test_future_perturbation_preserves_historical_batch():
+    calendar = pd.bdate_range("2024-01-01", periods=8)
+    frame = pd.DataFrame({"date": calendar, "symbol": "A", "x": np.arange(8.)})
+    req = requirement(representation="sequence", sequence_length=3)
+    keys = [(calendar[3], "A")]
+    expected = HistorySampler(frame, calendar=calendar, requirement=req).sample(keys, role="test")
+    revised = frame.copy()
+    revised.loc[revised.date > calendar[3], "x"] = -1e9
+    actual = HistorySampler(revised, calendar=calendar, requirement=req).sample(keys, role="test")
+    np.testing.assert_equal(actual.values, expected.values)
+    np.testing.assert_equal(actual.mask, expected.mask)
+
+
+def test_tabular_and_sequence_are_distinct_contracts():
+    assert requirement().axes == ("batch", "feature")
+    with pytest.raises(InvalidModelSpec):
+        requirement(sequence_length=60)

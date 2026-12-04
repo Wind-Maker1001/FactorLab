@@ -171,7 +171,7 @@ def _roots(snapshot, refs):
         # Registration accepts only these independent stock execution types.
         if definition.kind == "alias":
             root = roots[definition.dependencies[0]]
-        elif definition.kind in ("builtin", "expression"):
+        elif definition.kind in ("builtin", "expression", "standard"):
             if definition.kind == "expression":
                 pending = [_decode_expression(definition.expression_json).node]
                 while pending:
@@ -193,11 +193,21 @@ def _factor_batches(snapshot, refs, bars, dates, cfg, guard, context):
     for start in range(0, len(unique), cfg.factors_per_batch):
         guard.check()
         values, engine, estimated_operations = {}, None, 0
-        for definition in unique[start:start + cfg.factors_per_batch]:
+        batch = unique[start:start + cfg.factors_per_batch]
+        standard_values = {}
+        for preset in {d.implementation.split(":")[1] for d in batch if d.kind == "standard"}:
+            from factorlab.factors.standard import compute as compute_standard
+            names = [d.implementation.split(":")[2] for d in batch
+                     if d.kind == "standard" and d.implementation.split(":")[1] == preset]
+            standard_values[preset] = compute_standard(panel, names, preset=preset)
+        for definition in batch:
             guard.check()
             try:
                 if definition.kind == "builtin":
                     value = _BUILTINS[definition.implementation.removeprefix("phase1-v1:")]()._compute_ordered(panel)
+                elif definition.kind == "standard":
+                    _, preset, name = definition.implementation.split(":")
+                    value = standard_values[preset][name]
                 else:
                     compiled = _decode_expression(definition.expression_json)
                     budget = DiscoveryConfig()
@@ -393,7 +403,8 @@ def build_partitioned(snapshot, refs, bars, calendar, output_dir, *, context,
         raise ConfigurationError("ChunkedConfig required")
     cfg.__post_init__()
     resolved, roots, unique = _roots(snapshot, refs)
-    if not refs or len(refs) > cfg.max_factors:
+    trusted_standard = (len(refs) <= 360 and all(d.kind == "standard" for d in resolved))
+    if not refs or (len(refs) > cfg.max_factors and not trusted_standard):
         raise ConfigurationError("Nonempty bounded FactorRefs required")
     if type(context) is not FactorDataContext or context != FactorDataContext(context.data_source, context.availability_evidence):
         raise ConfigurationError("Unmodified FactorDataContext required")

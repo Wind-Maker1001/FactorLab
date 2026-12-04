@@ -59,16 +59,22 @@ def calendar_identity(calendar, calendar_id):
 
 
 def binding(snapshot, refs, context, data_version, calendar, calendar_id, options):
-    # Dependency definitions are included as well as the ordered output pins.
+    # Preserve V2.1 bindings when no extended input contract is selected.
+    settings = asdict(options)
+    requirement = settings.pop("feature_requirement", None)
+    semantics = settings.pop("field_semantics", ())
+    extended = requirement is not None or bool(semantics)
+    if extended:
+        settings.update(feature_requirement=requirement, field_semantics=semantics)
     return {
-        "schema": "FACTORLAB_DATASET_REGISTRY_V2_1",
+        "schema": "FACTORLAB_DATASET_REGISTRY_V2_2" if extended else "FACTORLAB_DATASET_REGISTRY_V2_1",
         "snapshot_hash": snapshot.snapshot_hash,
         "factors": [asdict(ref) for ref in refs],
         "resolved_definitions": [asdict(d) for d in snapshot.resolve(refs)],
         "data_context": asdict(context),
         "data_version": data_version,
         "calendar": calendar_identity(calendar, calendar_id) if calendar is not None else None,
-        "options": json.loads(json.dumps(asdict(options))),
+        "options": json.loads(json.dumps(settings)),
         "timing": {
             "factor_availability": "SESSION_CLOSE",
             "earliest_decision": "NEXT_SESSION_OPEN",

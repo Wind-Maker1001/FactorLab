@@ -129,6 +129,35 @@ class FeatureRequirement:
     price_basis: str | None = None
     max_lookback: int | None = None
     target_id: str | None = None
+    representation: str = "tabular"
+    sequence_length: int = 1
+    calendar_id: str | None = None
+    mask_policy: str = "FINITE_AVAILABLE"
+    history_policy: str = "EXPLICIT_CALENDAR_NO_FILL"
+    availability_column: str | None = None
+
+    def __post_init__(self) -> None:
+        columns = tuple(self.ordered_columns)
+        if not columns or len(set(columns)) != len(columns):
+            raise InvalidModelSpec("Unique nonempty ordered feature columns required")
+        for column in columns:
+            _text(column, "feature column")
+        object.__setattr__(self, "ordered_columns", columns)
+        if self.representation not in {"tabular", "sequence"}:
+            raise InvalidModelSpec("Input representation must be tabular or sequence")
+        if type(self.sequence_length) is not int or self.sequence_length < 1:
+            raise InvalidModelSpec("Positive integer sequence length required")
+        if self.representation == "tabular" and self.sequence_length != 1:
+            raise InvalidModelSpec("Tabular inputs have no history axis")
+        if self.dtype not in {"float32", "float64"}:
+            raise InvalidModelSpec("Model inputs require float32 or float64")
+        if self.mask_policy != "FINITE_AVAILABLE" or self.history_policy != "EXPLICIT_CALENDAR_NO_FILL":
+            raise InvalidModelSpec("Unsupported mask or history policy")
+
+    @property
+    def axes(self) -> tuple[str, ...]:
+        return (("batch", "time", "feature") if self.representation == "sequence"
+                else ("batch", "feature"))
 
 
 @dataclass(frozen=True)

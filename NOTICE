@@ -20,6 +20,11 @@ Qbot's original README or installation guide, or docs/LICENSE. The differing
 GPLv3 and CC BY-NC-SA statements in upstream documentation are not replaced or
 relicensed by this notice.
 
+The Alpha158/Alpha360 standard-feature formulas are adapted from Microsoft Qlib
+v0.9.7 (https://github.com/microsoft/qlib), Copyright (c) Microsoft Corporation,
+under the MIT License. The applicable license text is retained in
+src/factorlab/factors/standard/__init__.py. The Qlib runtime is not bundled.
+
 External Python packages retain their own licenses. They are installed
 separately and are not bundled in the FactorLab wheel or source distribution.
 The TDX audit examples refer to an external, user-supplied pytdx reader; its
