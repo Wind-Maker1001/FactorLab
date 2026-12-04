@@ -1,0 +1,16 @@
+{
+  "schema": "P20_02_ENGINEERING_STUDY_V1",
+  "features": ["KMID", "KLEN", "ROC5", "MA5", "STD5", "HIGH0"],
+  "feature_library": "Alpha158",
+  "seeds": [7, 19],
+  "mlp": {"hidden_layers": [32, 16], "dropout": 0.1},
+  "gru": {"hidden_size": 16, "num_layers": 1, "sequence_length": 20, "dropout": 0.1},
+  "training": {"max_epochs": 30, "batch_size": 256, "learning_rate": 0.001, "early_stopping_rounds": 5},
+  "minimum_folds": 3,
+  "splitter": {"initial_train_months": 12, "validation_months": 3, "test_months": 3, "step_months": 3, "purge_days": 5, "embargo_days": 5},
+  "weight_normalization": "mean_one",
+  "sequence_statistics": "UNIQUE_VISIBLE_HISTORY_OBSERVATIONS_EQUAL_WEIGHT",
+  "mask_channels": "FEATURE_VALUES_THEN_FINITE_AVAILABLE_MASK",
+  "selection": "VALIDATION_ONLY_NO_TRAIN_VALIDATION_REFIT",
+  "historical_status": "HISTORICAL_REUSE_EXPLORATORY_NO_NEW_PROSPECTIVE_OBSERVATIONS"
+}

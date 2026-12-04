@@ -54,6 +54,44 @@ LightGBM has mean daily tied-observation fraction 0.7869565 on this slice. Rank 
 
 All methods have full declared prediction coverage on this slice. Member and fusion Rank IC/IC, undefined statuses, pair supports, errors, ties, contribution weights and window tables are emitted by the reproduction tool. The actual receipt generation timestamps vary on reproduction; fixed definitions and original source model/result identities do not.
 
+## Joint integration on merged P20-02
+
+Baseline: `origin/main` at `b249a76a6c76668d95dba2e97aff39834b1dc144` (P20-02, PR #369), integrated into the existing P20-03 branch. The shared `validation/walk_forward.py` merged without textual conflicts. Its TrainingRequest-based fitting, neural input sampling and training context coexist with `WalkForwardResult.prediction_receipts`; neither implementation was replaced. Joint checks required no production behavior changes. Model-owned tabular imputer/scaler state is bound by the saved checkpoint identity, not by an empty external TrainingRequest preprocessing declaration; neural fitted statistics have their own bound preprocessing reference.
+
+The additional regression exercises training-v1 Ridge/LightGBM/XGBoost and neural-v1 MLP/GRU through saved-artifact reload, keyed prediction alignment, Train/Validation/Test receipts, all three fixed fusion methods and causal rolling admission. MLP/GRU dense versus partitioned WFO outputs and stage audits match exactly. The saved Test table is score-ordered within dates; replay comparisons align by date/security rather than assuming matrix row order. Standalone neural reload uses the external declared input requirement and HistorySampler, not transient runner-only `_wfo_spec` state.
+
+The existing P20-02 CPU seed-7 fold-0 MLP and GRU checkpoints were loaded without training. The original source matrix was reconstructed through the same raw-bar adapter, feature definitions and history calendar, matching the committed dataset identity `02261538d3e1b252625a6bf84e1c7f99bef06fc836975894c8ef5796b39b8755`. Checkpoint hashes match P20-02's committed replay evidence. Three Test sessions contain 39 predictions per model:
+
+| Checkpoint | Artifact identity | Maximum score error versus original Test predictions |
+| --- | --- | ---: |
+| MLP CPU seed 7, fold 0 | `43feddbb382f1f3417417fb872214f460c396d9f273efd3a821e5e10e3995811` | 7.450580596923828e-9 |
+| GRU CPU seed 7, fold 0 | `77c993042e882f816b23e0cea4dde380db1687bdda10c2671d587a48fcb8c542` | 1.4901161193847656e-8 |
+
+The older checkpoints precede provenance enrichment: their original `training_context.dataset_identity` remains null and preprocessing context is incomplete. New receipts refer to the existing `fit_audit.fit_source_sha256` and actual checkpoint preprocessing manifest, retaining original feature references and training/Validation window boundaries. This does not retroactively certify the newer consumed-input identity contract. The original LF protocol digest remains in the feature references; CRLF checkout bytes are not substituted for it. Protocol values and the reconstructed matrix are checked against the original study.
+
+TrainingResult's actual completion and model-ready clocks remain in 2026. Artifact availability in the new receipt is conservatively the current observed checkpoint availability, not an inferred original file-publication time. Re-inference has its own actual generation/availability clock. The historical replay cutoff is explicitly the last consumed fitting/selection-label boundary, 2017-03-31; the original TrainingRequest decision cutoff, 2017-04-05, is separately retained in the summary, not relabeled as a training-data endpoint. Fitting labels mature on 2017-01-03 and Validation-selection labels on 2017-03-31.
+
+Each fusion method emits all 39 scores with unchanged half/half weights. Both models are selected on all three explicitly simulated replay decisions. Removing the historical qualification alone still yields zero live-eligible candidates: actual 2026 training and generation are not available to 2017 decisions. Bound source receipts, fusion definitions/contributions and live/replay candidate audits are in `evidence/joint/`.
+
+The existing R01 FactorScore/Ridge/LightGBM receipts were also reloaded under the merged implementation. Reapplying the three published frozen definitions reproduces all 230 scores per method exactly (maximum difference 0). The previous account experiment and its qualification remain unchanged.
+
+Joint regression results are reported by executed group, not as a single aggregated invocation:
+
+- The tabular/receipt/factory/forward-bundle/stage-diagnostic/V179-V182 regression command passed 653 cases. Its 23 partitioned setup errors came from missing optional psutil in the earlier P20-03 environment.
+- Rerunning the complete partitioned suite together with P20-02 neural model, neural WFO and neural forward-bundle suites in the existing Python 3.14 neural environment passed all 38 cases. That environment contains repository-pinned psutil 7.2.2, PyTorch 2.14.1+cu126, LightGBM 4.6.0 and XGBoost 2.1.4.
+- The six new joint tests pass: four saved-model/receipt/fusion/clock tests and two dense/partitioned neural equivalence tests. The small fixture models use at most two neural epochs; the original 48-checkpoint study and historical accounts were not rerun.
+
+Covered existing suites include training request, external/tree training contracts, pickle migration, sequence preprocessing, model factory/reference compatibility, bundle v2 and neural bundle v3, WFO stage diagnostics, partitioned WFO and V179/V182 equivalence. V179/V182 continue to use their native sleeve and execution semantics.
+
+For the new inference-only reproduction, `STUDY_ROOT` is the unchanged P20-02 CPU study root, `CANDIDATE`/`SOURCE` are its original research adapter inputs, and `JOINT_OUTPUT` must be new:
+
+```sh
+python tools/evidence/p20_03_training_integration.py --study "$STUDY_ROOT" --candidate "$CANDIDATE" --source "$SOURCE" --output "$JOINT_OUTPUT"
+python -m pytest tests/research/test_training_prediction_integration.py tests/research/test_neural_models.py tests/research/test_neural_walk_forward.py tests/research/test_neural_forward_bundle.py tests/research/test_partitioned_walk_forward.py -q
+```
+
+The tabular regression command used the six original P20-03 test modules plus `test_training_request.py`, `test_model_external_contract.py`, `test_tree_training_contract.py`, `test_training_pickle_migration.py`, `test_sequence_preprocessing.py`, `test_forward_model_bundle_phase4.py`, `test_model_factory.py`, `test_model_factory_reference_compat.py`, `test_walk_forward_stage_diagnostics.py`, `test_partitioned_walk_forward.py` and `test_v179_v182_equivalence.py`, all under `tests/research/` with `pytest -q`.
+
 ## Reproduction
 
 Use Python 3.14 with repository-pinned numerical/research test dependencies, cross-market calendar dependencies, LightGBM 4.6.0 and XGBoost 2.1.4. Set `PYTHONPATH=src` from the repository root. `SUITE_ROOT` refers to the unchanged R01 suite, `BUNDLE_ROOT` to its common matrices, and `PRICE_ROOT` to the matching adjusted OHLC snapshot with `csv/{SYMBOL}.csv`. `OUTPUT` must be a new directory.

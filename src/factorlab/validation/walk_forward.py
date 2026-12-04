@@ -26,7 +26,10 @@ from factorlab.metrics.prediction import (
     evaluate_predictions,
 )
 from factorlab.models.factor_score import FactorScoreModel
-from factorlab.models.factory import LegacyModelRequest, TrustedLegacyReference, create_legacy_model
+from factorlab.models.factory import (
+    DEFAULT_CATALOG, ModelSpec, LegacyModelRequest, TrustedLegacyReference,
+    create_legacy_model, create_model, validate_spec,
+)
 from factorlab.models.lightgbm import LightGBMResearchModel
 from factorlab.models.ridge import RidgeResearchModel
 from factorlab.models.xgboost import XGBoostResearchModel
@@ -350,6 +353,8 @@ class WalkForwardRunner:
         factor_selector: Optional[TrainFactorSelector] = None,
         dynamic_factor_score_weighting: Optional[str] = None,
         compute: ComputeConfig | None = None,
+        model_specs: Sequence[ModelSpec] | None = None,
+        early_stopping_rounds: int | None = None,
     ) -> None:
         if compute is not None and not isinstance(compute, ComputeConfig):
             raise WalkForwardRunError("compute must be ComputeConfig")
@@ -359,7 +364,21 @@ class WalkForwardRunner:
                 "splitter must be an ExpandingWalkForwardSplitter"
             )
         canonical_model = str(model_name).strip().lower().replace("-", "_")
-        if canonical_model not in {
+        self.model_specs = None if model_specs is None else tuple(
+            validate_spec(spec).spec for spec in model_specs)
+        if self.model_specs is not None:
+            if not self.model_specs:
+                raise WalkForwardRunError("model_specs must not be empty")
+            if any(spec.model_id != canonical_model for spec in self.model_specs):
+                raise WalkForwardRunError("model_specs must match model_name")
+            if any(tuple(ref.column for ref in spec.features) != tuple(feature_names)
+                   for spec in self.model_specs):
+                raise WalkForwardRunError("model_specs must match ordered feature_names")
+        self.early_stopping_rounds = (None if early_stopping_rounds is None else
+            _positive_integer("early_stopping_rounds", early_stopping_rounds))
+        if self.model_specs is None and early_stopping_rounds is not None:
+            raise WalkForwardRunError("early_stopping_rounds requires model_specs")
+        if self.model_specs is None and canonical_model not in {
             "factor_score",
             "ridge",
             "lightgbm",
@@ -454,7 +473,9 @@ class WalkForwardRunner:
             "xgboost_n_jobs", xgboost_n_jobs
         )
 
-        if canonical_model == "factor_score":
+        if self.model_specs is not None:
+            self.factor_weights = None
+        elif canonical_model == "factor_score":
             if factor_selector is not None and dynamic_factor_score_weighting == "equal":
                 if factor_weights is not None:
                     raise WalkForwardRunError("equal dynamic weighting does not accept factor_weights")
@@ -483,12 +504,12 @@ class WalkForwardRunner:
         self.ridge_alphas = _ridge_alphas(ridge_alphas)
         self.lightgbm_candidates = (
             _tree_candidates("lightgbm", lightgbm_candidates)
-            if canonical_model == "lightgbm"
+            if canonical_model == "lightgbm" and self.model_specs is None
             else tuple()
         )
         self.xgboost_candidates = (
             _tree_candidates("xgboost", xgboost_candidates)
-            if canonical_model == "xgboost"
+            if canonical_model == "xgboost" and self.model_specs is None
             else tuple()
         )
 
@@ -524,21 +545,25 @@ class WalkForwardRunner:
     def run(
         self, data: pd.DataFrame, *, calendar=None,
         entry_date_col="entry_date", exit_date_col="exit_date",
+        history_source=None, history_calendar=None,
     ) -> WalkForwardResult:
-        """Run all folds and return test-only predictions plus audit tables."""
+        """Run all folds, optionally sampling legal pre-segment history."""
         return self._run(data, calendar=calendar, entry_date_col=entry_date_col,
-                         exit_date_col=exit_date_col)
+                         exit_date_col=exit_date_col, history_source=history_source,
+                         history_calendar=history_calendar)
 
     def run_partitioned(
         self, dataset, *, calendar, entry_date_col="entry_date", exit_date_col="exit_date",
+        history_source=None, history_calendar=None,
     ) -> WalkForwardResult:
-        """Opt-in verified window materialization; models still fit DataFrames."""
+        """Materialize fold endpoints while sampling histories from the full dataset."""
         from factorlab.validation.partitioned_walk_forward import PartitionedWalkForwardSource
         self._validate_runtime_columns(entry_date_col, exit_date_col)
         source = PartitionedWalkForwardSource(dataset, self, entry_date_col, exit_date_col)
         result = self._run(source.metadata, calendar=calendar,
                            entry_date_col=entry_date_col, exit_date_col=exit_date_col,
-                           source=source)
+                           source=source, history_source=history_source,
+                           history_calendar=history_calendar)
         return dataclass_replace(result, resource_usage=pd.DataFrame(source.measurements))
 
     def _validate_runtime_columns(self, entry_date_col, exit_date_col):
@@ -568,6 +593,7 @@ class WalkForwardRunner:
             )
     def _run(
         self, data, *, calendar, entry_date_col, exit_date_col, source=None,
+        history_source=None, history_calendar=None,
     ) -> WalkForwardResult:
         if source is None:
             self._validate_runtime_columns(entry_date_col, exit_date_col)
@@ -590,6 +616,8 @@ class WalkForwardRunner:
         except WalkForwardError:
             raise
         self._assert_unique_test_observations(prepared, folds)
+        self._history_source = (prepared if source is None else source.dataset) if history_source is None else history_source
+        self._history_calendar = calendar if history_calendar is None else history_calendar
 
         dataset_identity_hash = None
         if self.factor_selector is not None:
@@ -647,6 +675,7 @@ class WalkForwardRunner:
                 train, validation, test = (selection.transform(part) for part in (train, validation, test))
                 quality_parts.append(selection.quality.assign(fold=fold.fold))
                 redundancy_parts.append(selection.redundancy.assign(fold=fold.fold))
+            execution._decision_cutoff = pd.Timestamp(test[self.date_col].min())
             train_labeled = train.loc[train[self.target_col].notna()]
             if train_labeled.empty:
                 raise WalkForwardRunError(
@@ -678,7 +707,7 @@ class WalkForwardRunner:
 
             # This is the sole Test predict call for the selected fold model.
             prediction_record_start = len(getattr(selected_model, "compute_records_", ()))
-            test_scores = selected_model.predict(test.loc[:, execution.feature_names])
+            test_scores = execution._predict(selected_model, test, "test")
             compute_records.extend(dict(record, fold=fold.fold, model_name=self.model_name,
                 candidate=str(selected_validation["candidate"]), evaluation_stage="HISTORICAL_TEST")
                 for record in getattr(selected_model, "compute_records_", ())[prediction_record_start:])
@@ -699,7 +728,7 @@ class WalkForwardRunner:
             # call. Test has already been predicted exactly once; Validation
             # reuses the candidate-selection snapshot, never a second predict.
             prediction_record_start = len(getattr(selected_model, "compute_records_", ()))
-            train_scores = selected_model.predict(train.loc[:, execution.feature_names])
+            train_scores = execution._predict(selected_model, train, "train")
             compute_records.extend(dict(record, fold=fold.fold, model_name=self.model_name,
                 candidate=str(selected_validation["candidate"]), evaluation_stage="TRAIN_IN_SAMPLE")
                 for record in getattr(selected_model, "compute_records_", ())[prediction_record_start:])
@@ -729,7 +758,7 @@ class WalkForwardRunner:
                             "fold": fold.fold,
                             "feature": feature,
                             "coefficient": float(coefficient),
-                            "alpha": float(selected_alpha),
+                            "alpha": float(selected_model.alpha),
                         }
                     )
             if isinstance(
@@ -767,6 +796,9 @@ class WalkForwardRunner:
             )
             fit_source_keys_sha256 = diagnostic_frame_sha256(fit_source[["date", "symbol"]])
             fit_source_sha256 = diagnostic_frame_sha256(fit_source)
+            if self.model_specs is not None:
+                fit_source_sha256 = json_hash({"endpoints": fit_source_sha256,
+                    "consumed_inputs": selected_model._wfo_fit_inputs_sha256})
             model_parameters = execution._model_parameters(selected_model)
             stages = (
                 ("TRAIN_IN_SAMPLE", train, train_prediction_frame, train_evaluation, audit.validation_first_date),
@@ -1046,7 +1078,10 @@ class WalkForwardRunner:
         ] = []
         rows: List[dict] = []
         specifications: List[Tuple[str, Optional[float], Dict[str, object]]] = []
-        if self.model_name == "ridge":
+        if self.model_specs is not None:
+            specifications = [("candidate_%d" % number, None, self._spec_parameters(spec))
+                              for number, spec in enumerate(self.model_specs)]
+        elif self.model_name == "ridge":
             specifications = [
                 (
                     "alpha=%s" % format(float(alpha), "g"),
@@ -1069,7 +1104,16 @@ class WalkForwardRunner:
             ]
 
         for order, (candidate_name, alpha, parameters) in enumerate(specifications):
-            if self.model_name == "ridge":
+            if self.model_specs is not None:
+                spec = self.model_specs[order]
+                if self.factor_selector is not None:
+                    references = {ref.column: ref for ref in spec.features}
+                    spec = dataclass_replace(spec, features=tuple(
+                        references[name] for name in self.feature_names))
+                spec = validate_spec(spec).spec
+                model = create_model(validate_spec(spec))
+                model._wfo_spec = spec
+            elif self.model_name == "ridge":
                 model = create_legacy_model(
                     LegacyModelRequest(
                         "ridge", "legacy-v1", "legacy_csi500_v1",
@@ -1109,11 +1153,44 @@ class WalkForwardRunner:
                     constructor_type=XGBoostResearchModel,
                     **({"compute": self.compute} if self.compute is not None else {}),
                 )
-            model.fit(
-                train.loc[:, self.feature_names],
-                train[self.target_col],
-            )
-            validation_scores = model.predict(validation.loc[:, self.feature_names])
+            if self.model_specs is None:
+                model.fit(train.loc[:, self.feature_names], train[self.target_col])
+                validation_scores = model.predict(validation.loc[:, self.feature_names])
+            else:
+                from factorlab.models.base import TrainingRequest
+                train_input = self._model_input(model, train, "train")
+                valid_labeled = validation.loc[validation[self.target_col].notna()]
+                valid_input = self._model_input(model, valid_labeled, "validation")
+                train_index = train_input.index if isinstance(train_input, pd.DataFrame) else train_input.keys
+                valid_index = valid_input.index if isinstance(valid_input, pd.DataFrame) else valid_input.keys
+                model.train(TrainingRequest(
+                    train_input, pd.Series(train[self.target_col].to_numpy(), index=train_index),
+                    validation=(valid_input, pd.Series(valid_labeled[self.target_col].to_numpy(), index=valid_index)),
+                    early_stopping_rounds=self.early_stopping_rounds,
+                    decision_cutoff=self._decision_cutoff,
+                    mature_label_boundary=self._decision_cutoff,
+                    label_exit_dates=pd.Series(train[exit_date_col].to_numpy(), index=train_index),
+                    validation_label_exit_dates=pd.Series(valid_labeled[exit_date_col].to_numpy(), index=valid_index),
+                    feature_identity=model._wfo_spec.features,
+                    model_identity=model._wfo_spec.model_id + "/" + model._wfo_spec.implementation_version,
+                    input_layout="sequence" if model._wfo_spec.model_id == "gru" else "tabular"))
+                model.training_context_["selection_used"] = True
+                model.training_context_["selection_label_exit"] = str(valid_labeled[exit_date_col].max())
+                model._wfo_fit_inputs_sha256 = json_hash({
+                    "train": self._input_sha256(train_input),
+                    "validation": self._input_sha256(valid_input),
+                    "validation_labels": diagnostic_frame_sha256(valid_labeled.loc[:,
+                        [self.date_col, self.symbol_col, self.target_col, exit_date_col]])})
+                model.training_context_.update({
+                    "consumed_inputs_sha256": model._wfo_fit_inputs_sha256,
+                    "dataset_identity": model._wfo_fit_inputs_sha256,
+                    "training_window": [str(train[self.date_col].min()), str(train[self.date_col].max())],
+                    "validation_window": [str(valid_labeled[self.date_col].min()), str(valid_labeled[self.date_col].max())],
+                    "input_geometry": {"feature_names": list(self.feature_names),
+                        "sequence_length": model._wfo_spec.parameters.get("sequence_length", 1)},
+                })
+                validation_scores = self._predict(model, validation, "validation")
+
             for record in getattr(model, "compute_records_", ()):
                 self._compute_records.append(dict(record, fold=fold_number,
                     candidate=candidate_name, model_name=self.model_name,
@@ -1191,6 +1268,55 @@ class WalkForwardRunner:
         _, alpha, parameters, model, validation_metrics, validation_frame, validation_evaluation = selected
         return model, alpha, parameters, validation_metrics, validation_frame, validation_evaluation, rows
 
+    @staticmethod
+    def _spec_parameters(spec):
+        def plain(value):
+            if isinstance(value, Mapping):
+                return {key: plain(item) for key, item in value.items()}
+            if isinstance(value, tuple):
+                return [plain(item) for item in value]
+            return value
+        return {"model_id": spec.model_id, "implementation_version": spec.implementation_version,
+                "parameters": plain(spec.parameters), "seed": spec.seed, "threads": spec.threads,
+                "profile_id": spec.profile_id}
+
+    def _model_input(self, model, frame, role):
+        if self.model_specs is None:
+            return frame.loc[:, self.feature_names]
+        requirement = DEFAULT_CATALOG.resolve(model._wfo_spec.model_id,
+            model._wfo_spec.implementation_version).requirements(model._wfo_spec)
+        if requirement.representation == "sequence":
+            from factorlab.dataset.sampling import HistorySampler
+            source = self._history_source
+            if self._history_calendar is None:
+                raise WalkForwardRunError("Sequence inputs require an explicit history calendar")
+            if isinstance(source, pd.DataFrame):
+                source = source.rename(columns={self.date_col: "date", self.symbol_col: "symbol"})
+            keys = pd.MultiIndex.from_frame(frame[[self.date_col, self.symbol_col]])
+            return HistorySampler(source, calendar=self._history_calendar,
+                requirement=requirement).sample(keys, role=role)
+        return frame.loc[:, self.feature_names]
+
+    @staticmethod
+    def _input_sha256(inputs):
+        if isinstance(inputs, pd.DataFrame):
+            return diagnostic_frame_sha256(inputs)
+        digest = hashlib.sha256()
+        digest.update(diagnostic_frame_sha256(inputs.keys.to_frame(index=False)).encode())
+        for values in (inputs.values, inputs.mask, inputs.history_dates):
+            digest.update(str(values.dtype).encode())
+            digest.update(str(values.shape).encode())
+            digest.update(np.ascontiguousarray(values).tobytes())
+        return digest.hexdigest()
+
+    def _predict(self, model, frame, role):
+        inputs = self._model_input(model, frame, role)
+        scores = model.predict(inputs)
+        expected = inputs.index if isinstance(inputs, pd.DataFrame) else inputs.keys
+        if not scores.index.equals(expected):
+            raise WalkForwardRunError("Model predictions must match ordered input keys")
+        return scores
+
     def _stage_metadata(self, frame: pd.DataFrame, fold_number: int, stage: str) -> pd.DataFrame:
         """Add role declarations without mutating cached predictions/metrics."""
 
@@ -1221,6 +1347,9 @@ class WalkForwardRunner:
     def _model_parameters(self, model: object) -> str:
         """Describe effective configuration, including untuned fixed defaults."""
 
+        if self.model_specs is not None:
+            return json.dumps(self._spec_parameters(model._wfo_spec), sort_keys=True,
+                              separators=(",", ":"), allow_nan=False)
         if self.model_name == "factor_score":
             parameters = {
                 "weights": dict(model.weights),
