@@ -186,6 +186,14 @@ class ResearchEvaluation:
         return self.predictions(name, result.predictions, folds=folds,
             top_k=top_k, minimum_cross_section=minimum_cross_section)
 
+    def ensemble(self, name, result, members, *, labels, folds, top_k=20,
+                 minimum_cross_section=2):
+        """Diagnose frozen fusion with separate retrospective labels and fold audit."""
+        from factorlab.evaluation.ensemble import evaluate_ensemble
+
+        return evaluate_ensemble(self, name, result, members, labels=labels,
+            folds=folds, top_k=top_k, minimum_cross_section=minimum_cross_section)
+
     def factors(self, name, frame, factor_names, *, minimum_cross_section=20, quantiles=5):
         """Evaluate factor diagnostics, not executable returns or fitted models."""
         sample = self._sample(frame, ["date", "symbol"])
