@@ -1,0 +1,63 @@
+{
+  "net_return": 0.0005692241330046421,
+  "sharpe": 0.08203420697946728,
+  "max_drawdown": 0.029544271111482834,
+  "var95": 0.005328285443210549,
+  "cvar95": 0.007874044076058486,
+  "turnover": 0.122374389984,
+  "fees": 0.367123169952,
+  "funding": -7.976635659999999,
+  "slippage": 0.24469984,
+  "transaction_cost": 0.611823009952,
+  "average_exposure": 0.12150907795967977,
+  "fills": 3,
+  "terminal_equity": 10005.692241330047,
+  "days": 62,
+  "termination": "PAUSED",
+  "grid_config": {
+    "mode": "geometric",
+    "lower": 50212.8,
+    "upper": 75319.2,
+    "levels": 8,
+    "initial_cash": 10000.0,
+    "initial_inventory": 0,
+    "initial_price": 62766.0,
+    "quantity": 7,
+    "budget": null,
+    "max_inventory": 143,
+    "max_cash_committed": 10000.0,
+    "atr_window": 3,
+    "atr_multiplier": 1.0,
+    "rebuild_threshold": 2.0,
+    "min_rebuild_interval": 3,
+    "max_turnover": 10,
+    "breakout": "pause",
+    "max_drawdown": 0.2,
+    "minimum_price": 0.01,
+    "minimum_quantity": 1,
+    "fee_bps": 2.9999999999999996,
+    "slippage_bps": 2.0,
+    "order_ttl": 100,
+    "center_rule": "last_close",
+    "expiry_reseed_limit": 0,
+    "expiry_reseed_interval": 100
+  },
+  "grid_rules": {
+    "quantity_unit": "0.001",
+    "step_size": "0.001",
+    "tick_size": "0.10",
+    "min_quantity": "0.001",
+    "min_notional": "50"
+  },
+  "maximum_inventory": 0.021,
+  "maximum_committed": 2203.0217083,
+  "risk": [
+    {
+      "time": "2024-08-05T12:00:00+00:00",
+      "kind": "RISK_TRIGGER",
+      "state": "PAUSED",
+      "reason": "BREAKOUT"
+    }
+  ],
+  "funding_events": 179
+}

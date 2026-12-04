@@ -1,0 +1,98 @@
+{
+  "search_id": "p19-08-parameter-robustness-v1/signal/f2",
+  "scope": "all three objectives plus stable-region policy; candidate x policy declarations",
+  "return_definition": "net daily account return",
+  "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+  "window_id": "f2",
+  "window_role": "VALIDATION",
+  "candidates": [
+    {
+      "candidate_id": "[\"original\", \"dual_ma_24_168\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "dual_ma_24_168",
+      "objective_identity": "fc5d219a8c49db4bb8439cca780536edcc00e68d63247c87f83ec25ec55fe7e9",
+      "parameters": {
+        "horizon_multiplier": 1
+      }
+    },
+    {
+      "candidate_id": "[\"original\", \"dual_ma_72_504\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "dual_ma_72_504",
+      "objective_identity": "fc5d219a8c49db4bb8439cca780536edcc00e68d63247c87f83ec25ec55fe7e9",
+      "parameters": {
+        "horizon_multiplier": 3
+      }
+    },
+    {
+      "candidate_id": "[\"composite\", \"dual_ma_24_168\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "dual_ma_24_168",
+      "objective_identity": "087eab666209c923b852095eb501f24ec22b70a75a838845f99995e6d685e0db",
+      "parameters": {
+        "horizon_multiplier": 1
+      }
+    },
+    {
+      "candidate_id": "[\"composite\", \"dual_ma_72_504\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "dual_ma_72_504",
+      "objective_identity": "087eab666209c923b852095eb501f24ec22b70a75a838845f99995e6d685e0db",
+      "parameters": {
+        "horizon_multiplier": 3
+      }
+    },
+    {
+      "candidate_id": "[\"pareto\", \"dual_ma_24_168\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "dual_ma_24_168",
+      "objective_identity": "42d9f482715411b74c6e06dc5f68677f9cb61f2b7fb4fc11cf9c911f3342eed0",
+      "parameters": {
+        "horizon_multiplier": 1
+      }
+    },
+    {
+      "candidate_id": "[\"pareto\", \"dual_ma_72_504\"]",
+      "selectable": true,
+      "status": "COMPLETED",
+      "base_candidate_id": "dual_ma_72_504",
+      "objective_identity": "42d9f482715411b74c6e06dc5f68677f9cb61f2b7fb4fc11cf9c911f3342eed0",
+      "parameters": {
+        "horizon_multiplier": 3
+      }
+    },
+    {
+      "candidate_id": "[\"stable\", \"dual_ma_24_168\"]",
+      "base_candidate_id": "dual_ma_24_168",
+      "selectable": true,
+      "parameters": {
+        "horizon_multiplier": 1
+      },
+      "objective_identity": "b9dc546f8ce1b538a641d5ade9ac32eae08c0624ab10b93184b0b26379a230e0",
+      "status": "COMPLETED"
+    },
+    {
+      "candidate_id": "[\"stable\", \"dual_ma_72_504\"]",
+      "base_candidate_id": "dual_ma_72_504",
+      "selectable": true,
+      "parameters": {
+        "horizon_multiplier": 3
+      },
+      "objective_identity": "b9dc546f8ce1b538a641d5ade9ac32eae08c0624ab10b93184b0b26379a230e0",
+      "status": "COMPLETED"
+    }
+  ],
+  "source_receipts": {
+    "dual_ma_24_168": "p19-06/signal/f2/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705",
+    "dual_ma_72_504": "p19-06/signal/f2/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076;protocol=f56a30be3ab30246c3a190d8dc5cb7d03124b93203393dda364abb5b7602c705"
+  },
+  "complete_search_ledger": true,
+  "external_effective_trials": null,
+  "external_effective_trials_basis": "",
+  "window_identities": {}
+}

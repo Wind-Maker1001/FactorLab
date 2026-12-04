@@ -1,0 +1,22 @@
+{
+  "window_ids": [
+    "f1",
+    "f2"
+  ],
+  "stable_frequency": {
+    "dual_ma_24_168": 1.0,
+    "dual_ma_72_504": 1.0
+  },
+  "region_jaccard": 1.0,
+  "jaccard_reason": "",
+  "local_decay": {
+    "dual_ma_24_168": [
+      0.04133497019103216,
+      0.024436956057370285
+    ],
+    "dual_ma_72_504": [
+      0.0,
+      0.0
+    ]
+  }
+}
