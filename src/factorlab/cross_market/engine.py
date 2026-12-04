@@ -1,5 +1,5 @@
 """One market-neutral target-weight engine and explicit cash/action accounting."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 
 import numpy as np
@@ -28,6 +28,7 @@ class BacktestResult:
     rejections: pd.DataFrame
     actions: pd.DataFrame
     return_definition: str
+    execution_audit: pd.DataFrame = field(default_factory=pd.DataFrame)
 
 
 class ExecutionEngine:
@@ -36,9 +37,10 @@ class ExecutionEngine:
     Every purchase uses trading-available cash. US cash proceeds remain locked
     until settlement; fully settled-funded shares may be sold on trade day when
     the account policy permits. Settlement and share sellability are independent.
-    Intraday order queues, market impact and actual fills are outside this model.
+    Intraday order queues and market impact are outside this model. Optional
+    offline execution constraints retain this engine's ledger and action handling.
     """
-    def __init__(self, adapter, initial_cash=1_000_000):
+    def __init__(self, adapter, initial_cash=1_000_000, *, execution_policy=None):
         if not math.isfinite(initial_cash) or initial_cash <= 0:
             raise ContractError('positive finite initial cash required')
         self.adapter = adapter
@@ -49,6 +51,9 @@ class ExecutionEngine:
         self.lots = {}
         self.trades, self.rejections, self.action_log = [], [], []
         self._used = False
+        self.execution_policy = execution_policy
+        self.execution_audit = []
+        self._capacity_used = {}
 
     def quantity(self, iid):
         return sum(l['quantity'] for l in self.lots.get(iid, []))
@@ -74,7 +79,46 @@ class ExecutionEngine:
             raise ContractError('settlement calendar coverage insufficient')
         return dates[i]
 
-    def order(self, iid, side, quantity, row, day, security):
+    def order(self, iid, side, quantity, row, day, security, *, decision_at=None):
+        policy = self.execution_policy
+        if policy is None:
+            return self._order(iid, side, quantity, row, day, security)
+        if side not in {'buy', 'sell'} or not math.isfinite(quantity) or quantity < 0:
+            raise ContractError('invalid order quantity/side')
+        evidence = policy.evidence(self.adapter, day, iid, decision_at)
+        decision_at = instant(decision_at)
+        reference = row.get('raw_open')
+        key = (day, iid)
+        capacity = evidence.volume * policy.participation * policy.fill_ratio
+        used = self._capacity_used.get(key, 0.)
+        remaining = max(0., capacity - used)
+        submitted = min(quantity, remaining)
+        actual = reference * (1 + policy.slippage_bps / 10000 * (1 if side == 'buy' else -1)) if reference is not None else None
+        # Market eligibility/price-limit rules inspect the nominal market bar;
+        # only accounting and affordability use the adverse execution price.
+        reason = self.adapter.rules.rejection(row, side)
+        rejection_start = len(self.rejections)
+        if reason:
+            self.rejections.append(dict(date=day, instrument_id=iid, side=side, reason=reason))
+            filled = 0.
+        else:
+            filled = self._order(iid, side, submitted, row, day, security, fill_price=actual)
+        self._capacity_used[key] = used + filled
+        unfilled = quantity - filled
+        status = 'FILLED' if unfilled <= 1e-10 else ('PARTIAL_CANCELLED' if filled > 0 else 'REJECTED')
+        reasons = [r['reason'] for r in self.rejections[rejection_start:]]
+        if quantity > remaining:
+            reasons.append('VOLUME_CAPACITY')
+        self.execution_audit.append(dict(date=day, execution_at=self.adapter.calendar.at(day, 'open'),
+            instrument_id=iid, side=side, requested=quantity, filled=filled, unfilled=unfilled,
+            reference_price=reference, fill_price=actual, slippage=filled * abs(actual-reference) if filled else 0.,
+            capacity=capacity, capacity_before=remaining, capacity_after=remaining-filled,
+            volume=evidence.volume, volume_date=evidence.date, known_at=evidence.known_at,
+            source=evidence.source, share_basis_date=evidence.share_basis_date, decision_at=decision_at,
+            status=status, reason=';'.join(reasons)))
+        return filled
+
+    def _order(self, iid, side, quantity, row, day, security, *, fill_price=None):
         if side not in {'buy', 'sell'} or not math.isfinite(quantity) or quantity < 0:
             raise ContractError('invalid order quantity/side')
         rule = self.adapter.rules
@@ -85,6 +129,8 @@ class ExecutionEngine:
         if reason:
             self.rejections.append(dict(date=day, instrument_id=iid, side=side, reason=reason))
             return 0.0
+        if fill_price is not None:
+            price = fill_price
         quantity = rule.quantity(quantity, side, security)
         lots = self.lots.setdefault(iid, [])
         if side == 'sell':
@@ -223,6 +269,7 @@ class ExecutionEngine:
         ids = sorted(set(bars.instrument_id) | set(targets.instrument_id))
         self.adapter.corporate_actions.require_coverage(start, end, ids)
         orders = {}
+        decision_times = {}
         for day, group in targets.groupby('date'):
             if group.instrument_id.duplicated().any() or not np.isfinite(group.target_weight).all() or (group.target_weight < 0).any() or group.target_weight.sum() > 1 + 1e-8:
                 raise ContractError('invalid long-only target weights')
@@ -233,6 +280,9 @@ class ExecutionEngine:
             if signal_at >= self.adapter.calendar.at(next_day, 'open'):
                 raise ContractError('noncausal target execution')
             orders[next_day] = group.set_index('instrument_id').target_weight.to_dict()
+            if self.execution_policy is not None:
+                declared = group.signal_at.map(instant) if 'signal_at' in group else pd.Series(signal_at, index=group.index)
+                decision_times[next_day] = (dict(zip(group.instrument_id, declared)), declared.min())
         groups = {d: f.set_index('instrument_id') for d, f in bars.loc[bars.date.isin(sessions.index)].groupby('date')}
 
         def valid_marks(prices, iid):
@@ -277,7 +327,12 @@ class ExecutionEngine:
                             self.rejections.append(dict(date=day, instrument_id=iid, side=side, reason='UNIVERSE_INELIGIBLE'))
                             continue
                         security = eligible.loc[iid].to_dict() if iid in eligible.index else {}
-                        self.order(iid, side, abs(delta), prices.loc[iid].to_dict(), day, security)
+                        decision_at = None
+                        if self.execution_policy is not None:
+                            per_instrument, liquidation_at = decision_times[day]
+                            decision_at = per_instrument.get(iid, liquidation_at)
+                        self.order(iid, side, abs(delta), prices.loc[iid].to_dict(), day, security,
+                                   decision_at=decision_at)
             held = [iid for iid in self.lots if self.quantity(iid) > 1e-10]
             market_value = sum(self.quantity(iid) * prices.loc[iid, 'raw_close'] for iid in held)
             for iid in held:
@@ -287,7 +342,8 @@ class ExecutionEngine:
                             cash=self.cash, available_cash=self.available_cash(), unsettled_cash=sum(p['amount'] for p in self.pending),
                             dividend_receivable=receivable, currency=self.adapter.currency))
         return BacktestResult(pd.DataFrame(nav), pd.DataFrame(self.trades), pd.DataFrame(positions),
-                              pd.DataFrame(self.rejections), pd.DataFrame(self.action_log), 'total_return_cash_dividends_not_reinvested_automatically')
+                              pd.DataFrame(self.rejections), pd.DataFrame(self.action_log), 'total_return_cash_dividends_not_reinvested_automatically',
+                              pd.DataFrame(self.execution_audit))
 
 
 def fast_backtest(bars, targets, calendar, fees, start, end, initial_cash=1_000_000):

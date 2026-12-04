@@ -11,6 +11,10 @@ CHECKPOINTS = {'factor_score': 'factor_score.json', 'ridge': 'coefficients.npz',
 
 
 def validate_parameters(parameters):
+    if parameters.get('framework') == 'standard':
+        if parameters.get('model') not in ('factor_score', 'ridge', 'lightgbm', 'xgboost', 'mlp', 'gru'):
+            raise ValueError('Unregistered standard model')
+        return
     if parameters.get('framework', 'fl') not in ('fl', 'qlib'):
         raise ValueError('framework must be fl or qlib')
     if parameters.get('model', 'factor_score') not in CHECKPOINTS:
@@ -18,6 +22,10 @@ def validate_parameters(parameters):
 
 
 def output_files(parameters):
+    if parameters.get('framework') == 'standard':
+        return {'model/result.json', 'model/predictions.csv', 'model/checkpoint.pkl',
+                'model/preprocessing.json', *(f'model/{role}_predictions.csv' for role in ROLES),
+                *(f'model/{role}_receipt.json' for role in ROLES)}
     return {'model/result.json', 'model/predictions.csv',
             'model/' + CHECKPOINTS[parameters.get('model', 'factor_score')],
             *(f'model/{role}_predictions.csv' for role in ROLES)}
@@ -29,6 +37,12 @@ def validate_inputs(inputs):
     if marker.name != 'manifest.json' or Path(inputs['definition']).suffix.lower() != '.json':
         raise ValueError('Model benchmark requires protocol JSON and matrix manifest.json')
     manifest = json.loads(marker.read_text(encoding='utf-8'))
+    if manifest.get('schema') == 'P20_STANDARD_PANEL_V1':
+        expected_panel = marker.parent.parent / 'panel.parquet'
+        declared = {Path(path).resolve() for name, path in inputs.items() if name not in {'definition', 'data'}}
+        if declared != {expected_panel.resolve()}:
+            raise ValueError('Standard study requires its explicitly declared panel')
+        return marker.parent, manifest
     expected = {role + suffix for role in ROLES for suffix in ('.csv', '.npz')}
     if set(manifest['artifacts']) != expected:
         raise ValueError('Matrix manifest must declare exactly train/valid/test CSV and NPZ')
@@ -55,6 +69,11 @@ def admission_bytes(inputs):
 
 
 def run_model_benchmark(inputs, output, **parameters):
+    if parameters.get('framework') == 'standard':
+        from factorlab.research.model_benchmark.standard_worker import run_standard
+        validate_inputs(inputs)
+        return run_standard(inputs['data'], inputs['definition'], parameters['model'],
+                            parameters['seed'], Path(output) / 'model')
     from factorlab.research.model_benchmark.worker import run_model
     bundle, _ = validate_inputs(inputs)
     protocol = json.loads(Path(inputs['definition']).read_text(encoding='utf-8'))
