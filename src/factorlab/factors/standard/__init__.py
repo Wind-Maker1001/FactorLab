@@ -166,7 +166,9 @@ def _evaluate(node, frame, cache):
     else:
         args = [_evaluate(a, frame, cache) for a in node.args]
         if op in _BINARY: result = _BINARY[op](*args)
-        elif op == "Ref": result = args[0].shift(args[1])
+        elif op == "Ref":
+            result = (pd.Series(args[0].iloc[0], index=args[0].index)
+                      if args[1] == 0 and len(args[0]) else args[0].shift(args[1]))
         elif op == "Abs": result = abs(args[0])
         elif op == "Log": result = np.log(args[0])
         elif op == "Greater": result = np.maximum(*args)

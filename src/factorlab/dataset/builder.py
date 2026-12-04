@@ -4,7 +4,11 @@ from dataclasses import dataclass, replace
 import json
 import os
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import TYPE_CHECKING, Iterable, Sequence
+
+if TYPE_CHECKING:
+    from factorlab.models.factory import FeatureRequirement
+    from factorlab.dataset.semantics import FieldSemantics
 
 import pandas as pd
 
@@ -42,8 +46,8 @@ class DatasetBuildOptions:
     minimum_cross_section: int = 20
     include_market_regime: bool = True
     filter_config: UniverseFilterConfig = UniverseFilterConfig()
-    feature_requirement: object | None = None
-    field_semantics: tuple = ()
+    feature_requirement: "FeatureRequirement | None" = None
+    field_semantics: tuple["FieldSemantics", ...] = ()
 
 
 def _calendar(values: Iterable[object]) -> pd.DatetimeIndex:

@@ -25,7 +25,7 @@ def test_calendar_history_isolation_order_and_missingness():
 def test_precalendar_padding_and_future_availability():
     calendar = pd.bdate_range("2024-01-01", periods=3)
     frame = pd.DataFrame({"date": calendar, "symbol": "A", "x": [1., 2., 3.],
-                          "available_at": calendar + pd.Timedelta(days=1)})
+                          "available_at": (calendar + pd.Timedelta(days=1)).tz_localize("UTC")})
     sampler = HistorySampler(frame, calendar=calendar, requirement=requirement(
         representation="sequence", sequence_length=3, availability_column="available_at"))
     batch = sampler.sample([(calendar[1], "A")], role="train", decision_times=[calendar[1]])
@@ -46,6 +46,19 @@ def test_partition_source_reads_only_batch_history():
     batch = sampler.sample([(calendar[8], "A")], role="validation")
     assert batch.values.dtype == np.float32
     np.testing.assert_equal(batch.values[0, :, 0], [6., 7., 8.])
+
+
+def test_future_perturbation_preserves_historical_batch():
+    calendar = pd.bdate_range("2024-01-01", periods=8)
+    frame = pd.DataFrame({"date": calendar, "symbol": "A", "x": np.arange(8.)})
+    req = requirement(representation="sequence", sequence_length=3)
+    keys = [(calendar[3], "A")]
+    expected = HistorySampler(frame, calendar=calendar, requirement=req).sample(keys, role="test")
+    revised = frame.copy()
+    revised.loc[revised.date > calendar[3], "x"] = -1e9
+    actual = HistorySampler(revised, calendar=calendar, requirement=req).sample(keys, role="test")
+    np.testing.assert_equal(actual.values, expected.values)
+    np.testing.assert_equal(actual.mask, expected.mask)
 
 
 def test_tabular_and_sequence_are_distinct_contracts():

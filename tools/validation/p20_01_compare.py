@@ -24,7 +24,19 @@ def compare(path):
             a, b = actual.iloc[:, i].to_numpy(), expected[:, i]
             finite = np.isfinite(a) & np.isfinite(b)
             error = np.abs(a[finite]-b[finite])
+            provider_a, provider_b = a.astype(np.float32), b.astype(np.float32)
+            provider_finite = np.isfinite(provider_a) & np.isfinite(provider_b)
+            actual_finite = np.isfinite(a).reshape(len(oracle["dates"]), len(oracle["symbols"]))
+            expected_finite = np.isfinite(b).reshape(actual_finite.shape)
+            first_actual = [int(np.flatnonzero(valid)[0]) if valid.any() else None for valid in actual_finite.T]
+            first_expected = [int(np.flatnonzero(valid)[0]) if valid.any() else None for valid in expected_finite.T]
             columns[name] = {
+                "first_finite_session_actual": first_actual,
+                "first_finite_session_reference": first_expected,
+                "provider_float32_outside_tolerance": int(np.count_nonzero(
+                    ~np.isclose(provider_a, provider_b, rtol=1e-6, atol=1e-8, equal_nan=True))),
+                "provider_float32_max_abs_error": float(np.abs(
+                    provider_a[provider_finite] - provider_b[provider_finite]).max(initial=0)),
                 "nan_mask_mismatch": int(np.count_nonzero(np.isnan(a) != np.isnan(b))),
                 "posinf_mask_mismatch": int(np.count_nonzero(np.isposinf(a) != np.isposinf(b))),
                 "neginf_mask_mismatch": int(np.count_nonzero(np.isneginf(a) != np.isneginf(b))),

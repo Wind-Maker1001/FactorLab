@@ -75,12 +75,12 @@ class HistorySampler:
         if req.availability_column and decision_times is None:
             raise ConfigurationError("Explicit decision times required for available-at inputs")
         if decision_times is not None:
-            decisions = pd.DatetimeIndex(decision_times)
+            decisions = pd.DatetimeIndex(pd.to_datetime(decision_times, utc=True)).tz_convert(None)
             if len(decisions) != len(keys) or decisions.hasnans:
                 raise ConfigurationError("One nonmissing decision time per sample required")
             mask &= (history <= decisions.to_numpy()[:, None])[:, :, None]
             if req.availability_column:
-                available = pd.to_datetime(aligned[req.availability_column]).to_numpy().reshape(len(keys), length)
+                available = pd.to_datetime(aligned[req.availability_column], utc=True).dt.tz_convert(None).to_numpy().reshape(len(keys), length)
                 mask &= (available <= decisions.to_numpy()[:, None])[:, :, None]
         values[~mask] = np.nan
         if req.representation == "tabular":

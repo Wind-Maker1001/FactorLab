@@ -23,6 +23,13 @@ def test_standard_registry_pins_and_calendar_gaps():
     assert len(catalog("Alpha360")) == 360
 
 
+def test_qlib_ref_zero_broadcasts_first_loaded_observation():
+    from factorlab.factors.standard import _call, _evaluate
+    frame = pd.DataFrame({"close": [3., 7., 9.]})
+    field = _call("field", "close")
+    np.testing.assert_equal(_evaluate(_call("Ref", field, 0), frame, {}).to_numpy(), [3., 3., 3.])
+
+
 def test_complete_alpha360_partitioned(tmp_path):
     from factorlab.dataset.partitioned import ChunkedConfig
     calendar = pd.bdate_range("2024-01-01", periods=65)
