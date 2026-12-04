@@ -1,6 +1,6 @@
 # P20-R01：同口径模型与净金融价值比较
 
-研究状态：实现协议已冻结、三个年度共同矩阵已生成；模型实现对照准备运行。金融协议等待真实数据与经济学准入。历史资格统一为 `HISTORICAL_REUSE_PSEUDO_OOS`；真实前瞻观察天数增加量为 0。
+研究状态：第一阶段模型实现对照完成，30项任务及15组跨环境配对证据已保存。金融协议等待真实数据与经济学准入。历史资格统一为 `HISTORICAL_REUSE_PSEUDO_OOS`；真实前瞻观察天数增加量为 0。
 
 ## 研究问题与冻结边界
 
@@ -69,11 +69,60 @@ FL 原 Ridge 自带训练中位数填补和标准化，LightGBM 自带填补及�
 | 真实账户成本及最小经济效果 | 待冻结 | 成本来源和账户约束盘点完成后确定 |
 | 共同矩阵与预测交换 | 已生成 / 基础测试通过 | 23股46253行；四特征就绪44873行；三个年度 portable float64 矩阵；交换及同分诊断4项测试通过 |
 | FL 模型等口径合同 | 已实现 / 定向测试通过 | 外部预处理、Ridge 权重、LGB 验证/早停；5项新测试及16项已有模型/compute测试通过 |
-| Ridge / LightGBM 本轮训练 | 未运行 | 待协议冻结 |
+| Ridge / LightGBM 本轮训练 | 30任务全部完成 | 21任务缓存复用，9个 Qlib LGB 修复记录器配置后完成；首次失败全部保留 |
 | 完整股票账户与统计检验 | 未运行 | 待真实数据及经济学合同准入 |
+
+## 第一阶段实现对照结果
+
+30个任务全部完成，15组跨框架配对覆盖全部三个年度与预声明种子。所有 Test 配对的最大绝对预测差为0、排序分歧为0、缺失预测为0。FactorScore 的 Qlib 端是明确命名的算术控制，不冒充上游模型；Ridge 和 LightGBM 均调用实际框架实现。虽然底层库版本不同，本次输入和显式设置下没有观察到预测差异；这不是框架性能高低的证据。
+
+| 年度 | FactorScore Rank IC | Ridge Rank IC | LightGBM Rank IC | LGB最佳迭代 | LGB日均同分证券比例 | 两种替代同分键改变Top5的天数 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2023 | 0.00115 | 0.00162 | 0.01549 | 2 | 90.71% | 99 / 116 |
+| 2024 | 0.00355 | 0.03050 | 0.02576 | 1 | 92.27% | 170 / 180 |
+| 2025 | 0.00061 | 0.01044 | 0.02707 | 3 | 95.39% | 227 / 242 |
+
+表中为主种子、原始预测代理标签的描述性日均 Rank IC，不是主金融检验。预测覆盖率均为100%；2024 LGB 有3个不可定义 IC 日，2025各模型有2个无未来标签日，均保留记录。全部输入置换的选股序列检查通过；这里仅验证确定性选股顺序，完整账户路径不变性仍随金融轨道验证。同分键变化仅统计候选Top5成员变化，不冒充已完成的成交路径或净收益压力测试。
+
+详细训练/验证/Test误差、逐轮训练与验证损失、检查点、最佳迭代、资源记录、全部种子、模型相关性及首次失败尝试见 [implementation-evidence.json](implementation-evidence.json)；逐日覆盖、有效样本、IC不可定义原因、同分和方差见 [daily-prediction-metrics.csv](daily-prediction-metrics.csv)。模型工件与逐证券预测保留在本地运行目录，不重复入Git。30项结果已发布到本地不可变 ExperimentTracker。
+
+FIXME：尚未形成获准完整账户收益序列，HAC配对金融检验、成本/容量敏感性、PSR/DSR、CSCV/PBO及原生账户压力结果均为未计算，不以预测 Rank IC 或同分Top5变化替代。固定族无超参搜索，后续适用统计方法还需按真实候选及账户观察条件判定。
+
+## 冻结共同矩阵
+
+协议身份：`e3e1207885d90106a8a20aed7573a493cf370685aa5d0664a846508c83275615`；原始23股来源身份：`636a5de435dc39ac1d86590fef71eb1cb57adea58757780cc22f00c1664c72a5`。
+
+共同特征为既有注册表 MOM20、MOM60、VOL20、PRICE_MA20；FactorScore 为 MOM20 单因子，使用同一训练标准化矩阵。标签为复权次日开盘至再下一日开盘收益预测代理，不是成交盈亏。拟合标签按日截面标准化；原始代理收益另存。首轮无超参搜索，只有 LightGBM 验证早停；三个种子不算独立模型发现或历史观察。
+
+| Test 年 | 训练行 / 截止 | 验证行 / 起止 | Test 预测行 | Bundle |
+| --- | --- | --- | --- | --- |
+| 2023 | 20217 / 2022-06-28 | 2875 / 2022-07-01—2022-12-28 | 5750 | `a60e86188a434135b16ab783bec7a5cfc80129e2745bc59fd15cb72044c488ba` |
+| 2024 | 25990 / 2023-06-28 | 2852 / 2023-07-03—2023-12-27 | 5796 | `87bb947df89a30a144ed72f76c550e4862abc7515512018b97eaff10eb437af9` |
+| 2025 | 31740 / 2024-06-26 | 2898 / 2024-07-01—2024-12-27 | 5750 | `02eda70f1296ec6fec6f08c89134d3e2c382dcf88ec11b1f5d4b7197bc31ff01` |
 
 ## 可复现入口约定
 
-复用现有 `factorlab-research` dispatch、ExperimentTracker、ResearchEvaluation 与结果缓存。模型/折独立并行，worker 受实际内存和线程预算约束。跨环境文件内容身份采用 portable 文件回执，避免 pandas 版本相关的对象哈希充当跨环境矩阵身份。已完成且身份一致的训练只因报表或入口修改不得重跑。
+复用现有 `factorlab-research` dispatch 和模型结果缓存；模型证据发布至 ExperimentTracker，金融 ResearchEvaluation 在账户准入后接入。模型/折独立并行，worker 受实际内存和线程预算约束。跨环境文件内容身份采用 portable 文件回执，避免 pandas 版本相关的对象哈希充当跨环境矩阵身份。已完成且身份一致的训练只因报表或入口修改不得重跑。
+
+工作站复现命令（Git Bash，所有运行输出保留在仓库外）：
+
+```bash
+FL=D:/Code/FactorLab-local/p19-r01-wheel-env/Scripts/python.exe
+ROOT=D:/Code/FactorLab-worktrees/p20-r01-model-benchmark
+COMMON=D:/Code/FactorLab-local/p20-r01-common-v1
+OUT=D:/Code/FactorLab-local/p20-r01-model-suite-v1
+"$FL" -I "$ROOT/tools/research/run_model_benchmark.py" prepare \
+  --source-root "$ROOT/src" --protocol "$ROOT/configs/research/p20_r01_model_benchmark.json" \
+  --bundles "$COMMON" --vendor-snapshot E:/QlibData/us/daily/yahoo-2018-2025-r08
+"$FL" -I "$ROOT/tools/research/run_model_benchmark.py" run \
+  --source-root "$ROOT/src" --protocol "$ROOT/configs/research/p20_r01_model_benchmark.json" \
+  --bundles "$COMMON" --output "$OUT" --fl-python "$FL" \
+  --qlib-python D:/Code/qlib/.venv/Scripts/python.exe --workers 2
+"$FL" -I "$ROOT/tools/research/run_model_benchmark.py" report \
+  --source-root "$ROOT/src" --protocol "$ROOT/configs/research/p20_r01_model_benchmark.json" \
+  --bundles "$COMMON" --output "$OUT" --evidence "$ROOT/docs/validation/p20-r01"
+```
+
+`prepare` 目标必须是新目录；重复执行 `run` 校验已有完成模型，只为失败任务建立新 attempt 目录。首次9个 Qlib LightGBM 因 MLflow 3.18 默认禁用文件式存储而在训练前失败。执行器仅在本轮子进程设置 `MLFLOW_ALLOW_FILE_STORE=true`，不修改原环境；失败目录及日志保留。失败恢复定向测试通过。
 
 金融指标只从统一 FL 完整账户产生；不对比不同回测器累计收益。适用时复用 P19 HAC、Stationary Bootstrap、Holm、SearchEvidence、PSR/DSR 和 CSCV/PBO；不可计算项保留原因。种子、重采样或压力路径均不增加独立历史观察数量。

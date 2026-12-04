@@ -21,6 +21,8 @@ def run_suite(*, source_root, bundle_root, protocol_path, runtimes, output, work
     if protocol['admission']['implementation_test'] != 'FROZEN_2026_12_04_BEFORE_NEW_TEST_EXECUTION':
         raise ValueError('Implementation Test is not admitted')
     output.mkdir(parents=True, exist_ok=True)
+    prior = json.loads((output / 'suite.json').read_text(encoding='utf-8')) if (output / 'suite.json').exists() else None
+    prior_jobs = {job['job']: job for job in prior['jobs']} if prior is not None else {}
     protocol_copy = bundle_root / 'protocol.json'
     if protocol_copy.exists():
         if json.loads(protocol_copy.read_text(encoding='utf-8')) != protocol:
@@ -58,10 +60,18 @@ def run_suite(*, source_root, bundle_root, protocol_path, runtimes, output, work
                     timeout_seconds=600, outputs=sorted(output_files(parameters)))
         task_path = output / (name + '.json')
         task_path.write_text(json.dumps(task, indent=2), encoding='utf-8')
-        environment = dict(os.environ, OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2', MKL_NUM_THREADS='2')
-        destination = output / name
+        environment = dict(os.environ, OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2', MKL_NUM_THREADS='2',
+                           MLFLOW_ALLOW_FILE_STORE='true')
+        previous = prior_jobs.get(name)
+        attempts = previous.get('prior_attempts', []) if previous is not None else []
+        if previous is not None and previous['status'] != 'COMPLETED':
+            attempts = attempts + [{key: previous[key] for key in ('output', 'log', 'returncode', 'status')}]
+        suffix = f'-attempt{len(attempts) + 1}' if attempts else ''
+        destination = (Path(previous['output']).parent if previous is not None and previous['status'] == 'COMPLETED'
+                       else output / (name + suffix))
         destination.mkdir(parents=True, exist_ok=True)
-        with (output / (name + '.log')).open('w', encoding='utf-8') as stream:
+        log_path = output / (name + suffix + '.log')
+        with log_path.open('a' if previous is not None and previous['status'] == 'COMPLETED' else 'w', encoding='utf-8') as stream:
             try:
                 result = subprocess.run([runtime, '-I', '-c', bootstrap, str(source_root), str(task_path),
                                          str(bundle_root), str(destination), commit],
@@ -72,10 +82,11 @@ def run_suite(*, source_root, bundle_root, protocol_path, runtimes, output, work
                 code, status = None, 'TIMEOUT'
         return dict(job=name, framework=framework, model=model, seed=seed,
                     returncode=code, status=status,
-                    output=str(destination / 'model'), log=str(output / (name + '.log')))
+                    output=str(destination / 'model'), log=str(log_path), prior_attempts=attempts)
     with ThreadPoolExecutor(max_workers=workers) as executor:
         results = list(executor.map(execute, jobs))
     receipt = dict(schema_version=1, workers=workers, threads_per_model=2,
+                   bundle_root=str(bundle_root.resolve()), source_commit=commit,
                    qualification=protocol['qualification'], jobs=results)
     (output / 'suite.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
     return receipt
