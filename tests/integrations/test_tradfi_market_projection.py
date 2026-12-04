@@ -117,6 +117,31 @@ def test_projection_does_not_acknowledge_owner_continuity_failure(monkeypatch):
     assert value.projection()['quotes']['TSLAUSDT']['time'] == int(NOW.timestamp() * 1000)
 
 
+def test_observation_only_books_drain_telemetry_without_acknowledging_failure(monkeypatch):
+    from factorlab.integrations.binance_futures_trading.demo_market_collection import CollectionRequests
+    from factorlab.integrations.binance_futures_trading.observability import RequestCounts
+
+    value = collection(monkeypatch)
+    value.observation_symbols = {'TSLAUSDT'}
+    value.instrument_rows = {'TSLAUSDT': instrument()}
+    value.metadata_due = 60
+    value.require = lambda _: None
+    owner = RequestCounts()
+    telemetry = CollectionRequests(owner)
+    value.telemetry['TSLAUSDT'] = telemetry
+    failure = FeedPaused('R13_QUOTE_GAP')
+    value.collections['TSLAUSDT'] = SimpleNamespace(_failure=failure)
+    for sequence in range(1501):
+        telemetry.before_request('feed', 'GET', '/fapi/v1/ticker/bookTicker')
+        telemetry.record('feed', 'GET', '/fapi/v1/ticker/bookTicker', .1, None, {})
+        telemetry.acquired(BookReceipt(dict(symbol='TSLAUSDT', time=sequence), 10, sequence), None)
+        value.observe(['TSLAUSDT'])
+    assert owner['GET'] == 1501
+    assert owner.snapshot()['endpoints'][0]['count'] == 1501
+    assert not telemetry.pending and not telemetry.books
+    assert value.collections['TSLAUSDT']._failure is failure
+
+
 def health_payload():
     return dict(heartbeat_at=NOW.timestamp(), status='RUNNING', market_data=dict(
         source='BINANCE_USDM_DEMO_REST', metadata_observed_at=NOW.isoformat(),

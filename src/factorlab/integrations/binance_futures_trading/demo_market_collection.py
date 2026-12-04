@@ -309,6 +309,8 @@ class DemoSymbolCollections:
         active = {symbol for symbol in books
                   if self.instrument_rows.get(symbol, {}).get('status') == 'TRADING'}
         self.require(active)
+        for telemetry in self.telemetry.values():
+            telemetry.drain()
         for symbol, demanded_at in tuple(self.book_demand_at.items()):
             if symbol not in self.shared_books and monotonic() - demanded_at >= 60:
                 collection = self.collections.pop(symbol)
@@ -379,11 +381,12 @@ class DemoSymbolCollections:
         key = symbol, 'funding'
         if key not in self.bar_jobs and monotonic() < self.funding_due.get(symbol, 0):
             return None
-        observations = self._collect(key, self._funding_acquisition,
-                                     symbol, after, before, frozenset(kinds), limit)
-        if observations is not None:
-            self.funding_due[symbol] = monotonic() + 60
-        return observations
+        try:
+            return self._collect(key, self._funding_acquisition,
+                                 symbol, after, before, frozenset(kinds), limit)
+        finally:
+            if key not in self.bar_jobs:
+                self.funding_due[symbol] = monotonic() + 60
 
     def _collect(self, key, read, *args):
         if key not in self.bar_readers:
@@ -427,7 +430,7 @@ class DemoSymbolCollections:
 
         rows, forecast, settlement_receipts = [], None, {}
         if 'funding_settlement' in kinds:
-            params = dict(symbol=symbol, limit=limit)
+            params = dict(symbol=symbol, limit=min(limit, 200))
             if after is not None:
                 params['startTime'] = after
                 params['endTime'] = int(reader.demo_time(min_valid_seconds=5).lower_ms)
@@ -436,7 +439,7 @@ class DemoSymbolCollections:
             for _ in range(100):
                 page = reader.request('GET', '/fapi/v1/fundingRate', params, signed=False)
                 received = datetime.now(timezone.utc)
-                if not isinstance(page, list) or len(page) > limit:
+                if not isinstance(page, list) or len(page) > params['limit']:
                     raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
                 previous_time = params.get('startTime', 0) - 1
                 for row in page:
@@ -446,10 +449,18 @@ class DemoSymbolCollections:
                         raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
                     previous_time = time_ms
                     settlement_receipts[time_ms] = received
-                rows.extend(page)
-                if after is None or len(page) < limit or previous_time >= params['endTime']:
-                    break
-                params['startTime'] = previous_time + 1
+                if after is None:
+                    rows = page + rows
+                    if len(page) < params['limit'] or len(rows) >= limit:
+                        rows = rows[-limit:]
+                        break
+                    params['endTime'] = page[0]['fundingTime'] - 1
+                    params['limit'] = min(200, limit - len(rows))
+                else:
+                    rows.extend(page)
+                    if len(page) < params['limit'] or previous_time >= params['endTime']:
+                        break
+                    params['startTime'] = previous_time + 1
             else:
                 raise FeedPaused('FUNDING_HISTORY_PAGE_BUDGET')
         if 'funding_forecast' in kinds:

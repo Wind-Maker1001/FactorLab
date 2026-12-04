@@ -486,7 +486,7 @@ def evaluate_health(root, *, max_age=90, unit=None, allow_missing=False):
         alive=alive, ready=ready,
         uptime_seconds=now - payload['started_at'] if alive else None,
         market_fresh=market_fresh, market_batch_age_seconds=market_age,
-        account_recovered=account_recovered,
+        account_recovered=account_recovered, account_age_seconds=account_age,
         positions=payload.get('positions') if account_recovered else None,
         equity=payload.get('equity') if account_recovered else None,
         nav_usdt=payload.get('nav_usdt') if account_recovered else None,

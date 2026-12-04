@@ -321,6 +321,7 @@ def test_health_market_age_advances_since_snapshot(tmp_path, monkeypatch, capsys
     assert report['alive'] is True
     assert report['uptime_seconds'] == 100
     assert report['market_batch_age_seconds'] == 165
+    assert report['account_age_seconds'] == 80
     assert report['market_fresh'] is False
     assert report['account_recovered'] is False
     assert report['positions'] is report['nav_usdt'] is None

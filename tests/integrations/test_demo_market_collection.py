@@ -35,6 +35,54 @@ def test_funding_accepts_projected_clock_fractional_milliseconds():
     assert observations[0]['payload']['funding_rate'] == Decimal('0.0001')
 
 
+@pytest.mark.parametrize('after', [None, 0])
+def test_funding_small_pages_preserve_requested_history_and_order(after):
+    from types import SimpleNamespace
+    from factorlab.integrations.binance_futures_trading.demo_market_collection import DemoSymbolCollections
+
+    calls = []
+    class FundingReader:
+        def request(self, method, path, params, *, signed):
+            calls.append(dict(params))
+            assert params['limit'] <= 200
+            times = [t for t in range(1, 451)
+                     if params.get('startTime', 0) <= t <= params.get('endTime', 500)]
+            times = times[:params['limit']] if 'startTime' in params else times[-params['limit']:]
+            return [dict(symbol='BTCUSDT', fundingTime=t, fundingRate='0.0001',
+                         markPrice='100') for t in times]
+
+        def demo_time(self, *, min_valid_seconds):
+            return SimpleNamespace(lower_ms=500, upper_ms=500)
+
+    rows = DemoSymbolCollections._read_funding(FundingReader(), 'BTCUSDT', after,
+        {'funding_settlement'}, 450, before=500)
+    assert [r['event_id'] for r in rows] == ['BTCUSDT:' + str(t) for t in range(1, 451)]
+    assert len(calls) == 3
+    assert all(r['payload']['mark_price'] == 100 for r in rows)
+
+
+def test_funding_failure_waits_before_resubmission(monkeypatch):
+    from factorlab.integrations.binance_futures_trading import demo_market_collection as market
+    sources = object.__new__(market.DemoSymbolCollections)
+    sources.bar_jobs, sources.funding_due = {}, {}
+    calls = []
+
+    def collect(*args):
+        calls.append(args)
+        raise FeedPaused('INVALID_FUNDING_SETTLEMENT')
+
+    sources._collect = collect
+    monkeypatch.setattr(market, 'monotonic', lambda: 100)
+    with pytest.raises(FeedPaused, match='INVALID_FUNDING_SETTLEMENT'):
+        sources.funding('BTCUSDT', after=1)
+    assert sources.funding('BTCUSDT', after=1) is None
+    assert len(calls) == 1
+    monkeypatch.setattr(market, 'monotonic', lambda: 160)
+    with pytest.raises(FeedPaused):
+        sources.funding('BTCUSDT', after=1)
+    assert len(calls) == 2
+
+
 class Reader:
     timeout = 1
 

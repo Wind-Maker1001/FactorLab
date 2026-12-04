@@ -1423,8 +1423,10 @@ class PortfolioExecutor:
                 self._accept(plan, order, event)
 
     def _recover_account(self, account_id, query_order=None):
-        for identity, in self.store.db.execute(
-                'SELECT id FROM portfolio_plans WHERE account=? ORDER BY rowid', (account_id,)).fetchall():
+        for identity, _ in self.store.db.execute(
+                '''SELECT DISTINCT p.id, p.rowid FROM portfolio_orders AS o
+                   JOIN portfolio_plans AS p ON p.id=o.plan
+                   WHERE p.account=? ORDER BY p.rowid''', (account_id,)).fetchall():
             plan = self.store.plan(identity)
             self._recover(plan, query_order)
             self.store.save_plan(plan)
