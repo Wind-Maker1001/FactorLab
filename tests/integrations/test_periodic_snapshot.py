@@ -43,8 +43,10 @@ def change(root):
             db.execute("INSERT INTO events VALUES (2, '75', 'new-order', 'new-state')")
 
 
-def test_fixed_cut_survives_concurrent_writes_and_restore(state, tmp_path):
-    with storage.periodic_recovery_snapshot(state, tmp_path / 'backup', 'binance', REVISION) as complete:
+@pytest.mark.parametrize('compressed', [False, True])
+def test_fixed_cut_survives_concurrent_writes_and_restore(state, tmp_path, compressed):
+    with storage.periodic_recovery_snapshot(state, tmp_path / 'backup', 'binance', REVISION,
+                                           compressed=compressed) as complete:
         change(state)
         storage.atomic_json(state / 'binding.json', {'identity': 'replacement'})
         backup = complete()
@@ -174,8 +176,10 @@ def test_real_worker_resumes_writers_before_online_copy(state, tmp_path, monkeyp
     ], on_snapshot_ready=resume, timeout=20)
     result.check_returncode()
     assert resumed == [True]
-    storage.verify_snapshot(destination)
-    with closing(sqlite3.connect(destination / 'account.sqlite3')) as db:
+    manifest = storage.verify_snapshot(destination)
+    assert (destination / storage._COMPRESSION_MANIFEST).is_file()
+    restored = storage.restore_verified_state(destination, tmp_path / 'restored', manifest)
+    with closing(sqlite3.connect(restored / 'account.sqlite3')) as db:
         assert db.execute('SELECT count(*) FROM events').fetchone() == (1,)
 
 

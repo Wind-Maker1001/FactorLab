@@ -50,8 +50,8 @@ def _latest_snapshot(listing):
     return max(candidates, key=_snapshot_key)
 
 
-def _verify_market(path, market):
-    manifest = storage.verify_snapshot(path)
+def _verify_market(path, market, *, max_expanded_bytes=storage.MAX_EXPANDED_BYTES):
+    manifest = storage.verify_snapshot(path, max_expanded_bytes=max_expanded_bytes)
     if manifest['market'] != market:
         raise SafetyBlocked('offsite snapshot belongs to a different market')
     return manifest
@@ -62,14 +62,15 @@ def _prune(retained, keep):
         shutil.rmtree(obsolete)
 
 
-def _use_snapshot(root, source, remote_shell, market, keep, max_snapshot_bytes):
+def _use_snapshot(root, source, remote_shell, market, keep, max_snapshot_bytes,
+                  max_expanded_bytes):
     destination = root / PurePosixPath(source.rsplit(':', 1)[1]).name
     retained = sorted(
         (path for path in root.iterdir() if path.is_dir() and _snapshot_key(path.name)),
         key=lambda path: _snapshot_key(path.name), reverse=True,
     )
     if destination.exists():
-        manifest = _verify_market(destination, market)
+        manifest = _verify_market(destination, market, max_expanded_bytes=max_expanded_bytes)
         if destination == retained[0]:
             _prune(retained, keep)
         return destination, manifest, None, []
@@ -77,39 +78,49 @@ def _use_snapshot(root, source, remote_shell, market, keep, max_snapshot_bytes):
         raise SafetyBlocked('offsite source is older than the latest retained snapshot')
 
     staging = root / ('.incoming-' + destination.name)
+    storage.cleanup_snapshot_workspaces(root, staging.name)
     for partial in root.glob('.incoming-backup-*'):
         if partial != staging and _snapshot_key(partial.name.removeprefix('.incoming-')):
+            storage.cleanup_snapshot_workspaces(root, partial.name)
+            storage._no_symlinks(partial)
+            storage._private(partial, directory=True)
             shutil.rmtree(partial)
     storage._root(staging, create=True)
 
-    source = source.rstrip('/') + '/'
-    target = str(staging) + os.sep
-    inventory = _rsync(remote_shell, '--recursive', '--dry-run', '--', source, target)
-    size = _stat_bytes(inventory, 'Total file size')
-    if size > max_snapshot_bytes:
-        raise SafetyBlocked('offsite snapshot exceeds the configured byte limit')
-    # A resumed transfer may have both a partial file and its replacement on disk.
-    if shutil.disk_usage(root).free < 2 * size:
-        raise SafetyBlocked('insufficient space for the offsite snapshot and transfer workspace')
+    try:
+        source = source.rstrip('/') + '/'
+        target = str(staging) + os.sep
+        inventory = _rsync(remote_shell, '--recursive', '--dry-run', '--', source, target)
+        size = _stat_bytes(inventory, 'Total file size')
+        if size > max_snapshot_bytes:
+            raise SafetyBlocked('offsite snapshot exceeds the configured byte limit')
+        # A resumed transfer may have both a partial file and its replacement on disk.
+        if shutil.disk_usage(root).free < 2 * size:
+            raise SafetyBlocked('insufficient space for the offsite snapshot and transfer workspace')
+    
+        copy_basis = [f'--copy-dest={retained[0]}'] if retained else []
+        transfer = _rsync(
+            remote_shell, '--recursive', '--times', '--perms', '--chmod=D700,F600',
+            '--checksum', '--compress', '--partial', '--delete', '--fsync',
+            f'--max-size={max_snapshot_bytes}', *copy_basis, '--', source, target,
+        )
+        manifest = _verify_market(staging, market, max_expanded_bytes=max_expanded_bytes)
+        for directory, _, _ in os.walk(staging, topdown=False, onerror=storage._walk_error):
+            storage._sync_directory(Path(directory))
+        storage._publish(staging, destination)
+        _prune([destination, *retained], keep)
+        return destination, manifest, size, [inventory, transfer]
+    finally:
+        if staging.exists():
+            shutil.rmtree(staging)
 
-    copy_basis = [f'--copy-dest={retained[0]}'] if retained else []
-    transfer = _rsync(
-        remote_shell, '--recursive', '--times', '--perms', '--chmod=D700,F600',
-        '--checksum', '--compress', '--partial', '--delete', '--fsync',
-        f'--max-size={max_snapshot_bytes}', *copy_basis, '--', source, target,
-    )
-    manifest = _verify_market(staging, market)
-    for directory, _, _ in os.walk(staging, topdown=False, onerror=storage._walk_error):
-        storage._sync_directory(Path(directory))
-    storage._publish(staging, destination)
-    _prune([destination, *retained], keep)
-    return destination, manifest, size, [inventory, transfer]
 
 
 def pull_snapshot(*, root, host, source, market, keep, max_snapshot_bytes, latest=False,
-                  ssh_config=None, max_age_hours=None):
+                  ssh_config=None, max_age_hours=None,
+                  max_expanded_bytes=storage.MAX_EXPANDED_BYTES):
     """Receive a published immutable snapshot under the destination's local lock."""
-    if keep < 1 or max_snapshot_bytes < 1:
+    if keep < 1 or max_snapshot_bytes < 1 or max_expanded_bytes < 1:
         raise ValueError('offsite retention and byte limit must be positive')
     if max_age_hours is not None and max_age_hours < 1:
         raise ValueError('maximum snapshot age must be positive')
@@ -138,6 +149,7 @@ def pull_snapshot(*, root, host, source, market, keep, max_snapshot_bytes, lates
             source = str(PurePosixPath(source) / _latest_snapshot(listing))
         path, manifest, size, transfer_exchanges = _use_snapshot(
             root, f'{host}:{source}', remote_shell, market, keep, max_snapshot_bytes,
+            max_expanded_bytes,
         )
         exchanges.extend(transfer_exchanges)
     captured = datetime.fromisoformat(manifest['captured_at'])
@@ -164,6 +176,7 @@ def main(argv=None):
     pull.add_argument('--market', choices=('binance', 'alpaca'), required=True)
     pull.add_argument('--keep', type=int, default=2)
     pull.add_argument('--max-snapshot-bytes', type=int, required=True)
+    pull.add_argument('--max-expanded-bytes', type=int, default=storage.MAX_EXPANDED_BYTES)
     pull.add_argument('--latest', action='store_true')
     pull.add_argument('--ssh-config')
     pull.add_argument('--max-age-hours', type=int)

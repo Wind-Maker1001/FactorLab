@@ -21,7 +21,8 @@ fi
 install -d -o factorlab-alpaca -g factorlab-alpaca -m 700 /var/lib/factorlab-alpaca-paper
 install -d -o root -g root -m 700 /etc/factorlab-alpaca-paper
 install -d -o root -g root -m 755 "$base/releases" "$release/source"
-tar -xf "$bundle" -C "$release/source"
+tar -xf "$bundle" -C "$release/source" \
+    --anchored --exclude=docs --exclude=tests --exclude=examples --exclude=dev --exclude=.github
 "$python" -m venv "$release/venv"
 "$release/venv/bin/python" -m pip install --only-binary=:all: -r "$release/source/requirements/alpaca-paper-linux-py313.lock.txt"
 "$release/venv/bin/python" -m pip install --no-deps "$release/source"

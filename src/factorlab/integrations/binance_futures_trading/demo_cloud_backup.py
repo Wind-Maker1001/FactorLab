@@ -508,11 +508,15 @@ def inspect_state_snapshot(root, *, expect_backup_manifest=False, expect_quarant
 
 def verify_backup(backup_dir):
     """Validate a completed backup snapshot directory."""
-    return inspect_state_snapshot(
-        backup_dir,
-        expect_backup_manifest=True,
-        expect_quarantine=False,
-    )
+    root = storage._root(backup_dir)
+    _check_no_forbidden_secret_files(root, storage._inventory(root)[1])
+    with storage.snapshot_view(root) as expanded:
+        if (expanded / storage._RECOVERY_MANIFEST).exists():
+            storage._verify_snapshot(expanded)
+        report = inspect_state_snapshot(expanded, expect_backup_manifest=True, expect_quarantine=False)
+        report['path'] = str(root)
+        report['total_bytes'] = sum(path.stat().st_size for path in storage._inventory(root)[1])
+        return report
 
 
 def create_backup(state_root, backup_root, *, name=None, now_utc=None, task_mailbox=None):
@@ -522,7 +526,7 @@ def create_backup(state_root, backup_root, *, name=None, now_utc=None, task_mail
     if parse_backup_timestamp(backup_name) is None:
         raise SafetyBlocked(f'backup name must match {BACKUP_PREFIX}YYYYMMDDTHHMMSSZ: {backup_name}')
     destination = backup_root / backup_name
-    return storage.backup_state(state_root, destination, task_mailbox=task_mailbox)
+    return storage.backup_state(state_root, destination, task_mailbox=task_mailbox, compressed=True)
 
 
 def _compare_snapshot_invariants(source_report, restored_report):
@@ -620,10 +624,12 @@ def drill_restore(backup_dir, *, work_parent=None, keep_restored=False):
     backup_dir = storage._root(backup_dir)
     source_report = verify_backup(backup_dir)
     parent = storage._root(work_parent if work_parent is not None else backup_dir.parent)
-    drill_base = Path(tempfile.mkdtemp(prefix='.restore-drill-', dir=parent))
+    prefix = '.kept-restore-drill-' if keep_restored else '.restore-drill-'
+    drill_base = Path(tempfile.mkdtemp(prefix=prefix + backup_dir.name + '.', dir=parent))
     if os.name != 'nt':
         drill_base.chmod(0o700)
     restored_dir = drill_base / 'restored-state'
+    passed = False
     try:
         storage.restore_state(backup_dir, restored_dir)
         restored_report = inspect_state_snapshot(
@@ -657,9 +663,10 @@ def drill_restore(backup_dir, *, work_parent=None, keep_restored=False):
                 task_mailbox=restored_report['task_mailbox'],
             ),
         )
+        passed = True
         return result
     finally:
-        if not keep_restored and drill_base.exists():
+        if not (keep_restored and passed) and drill_base.exists():
             shutil.rmtree(drill_base)
 
 
@@ -1021,7 +1028,9 @@ def _preflight_backup_space(state_root, backup_root, *, min_free_bytes=MIN_FREE_
         storage._no_symlinks(mailbox)
         state_bytes += mailbox.stat().st_size
     free_bytes = shutil.disk_usage(backup_root).free
-    required_bytes = state_bytes * (2 if drill else 1) + min_free_bytes
+    # Creation holds the SQLite cut plus incompressible gzip output. A drill
+    # holds the published gzip snapshot, its expansion, and the restored tree.
+    required_bytes = state_bytes * (3 if drill else 2) + state_bytes // 1000 + 65536 + min_free_bytes
     if free_bytes < required_bytes:
         raise SafetyBlocked(f'insufficient backup destination space: required={required_bytes}, '
                             f'available={free_bytes}, deficit={required_bytes - free_bytes}, '
@@ -1097,6 +1106,22 @@ def _restore_maintenance(runner, state_root, window, **kwargs):
     return error
 
 
+def cleanup_scheduled_workspaces(backup_root, name):
+    backup_root = storage._root(backup_root)
+    if parse_backup_timestamp(name) is None:
+        raise SafetyBlocked('workspace cleanup requires a published backup name')
+    storage.cleanup_snapshot_workspaces(backup_root, name)
+
+
+def _cleanup_scheduled_workspaces(runner, backup_root, name):
+    if name is not None:
+        runner.run_python_module(
+            'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
+            ['cleanup-workspaces', '--backup-root', str(backup_root), '--name', name],
+            timeout=30,
+        ).check_returncode()
+
+
 def _publish_status(runner, backup_root, payload):
     runner.run_python_module(
         'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
@@ -1133,6 +1158,7 @@ def recover_scheduled_backup(
                        systemd_termination=termination)
     if pending or payload['completed_at'] is None:
         payload['completed_at'] = utc_now().isoformat()
+    _cleanup_scheduled_workspaces(runner, backup_root, payload['backup_name'])
     _publish_status(runner, backup_root, payload)
     recovery_file.unlink()
     return payload
@@ -1255,7 +1281,7 @@ def run_scheduled_backup(
 
             proc = runner.run_python_module(
                 'factorlab.integrations.binance_futures_trading.demo_cloud_runtime',
-                ['backup', '--state-root', str(state_root), '--destination', str(backup_dest)]
+                ['backup', '--state-root', str(state_root), '--destination', str(backup_dest), '--gzip']
                 + (['--task-mailbox', str(task_mailbox)] if task_mailbox is not None else []),
                 state_root=state_root,
                 timeout=300,
@@ -1334,6 +1360,7 @@ def run_scheduled_backup(
         if not backup_succeeded:
             status_payload['retention']['skipped_reason'] = 'backup_failed'
 
+    _cleanup_scheduled_workspaces(runner, backup_root, status_payload['backup_name'])
     status_payload['completed_at'] = now_fn().isoformat()
     if recovery_file is None:
         _publish_status(runner, backup_root, status_payload)
@@ -1346,6 +1373,10 @@ def run_scheduled_backup(
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest='action', required=True)
+
+    p_cleanup = subparsers.add_parser('cleanup-workspaces', help='Clean stopped scheduled worker workspaces')
+    p_cleanup.add_argument('--backup-root', type=Path, required=True)
+    p_cleanup.add_argument('--name', required=True)
 
     p_verify = subparsers.add_parser('verify', help='Deep read-only verification of a backup snapshot')
     p_verify.add_argument('--backup', type=Path, required=True)
@@ -1392,6 +1423,9 @@ def main(argv=None):
         os.umask(0o077)
 
     try:
+        if args.action == 'cleanup-workspaces':
+            cleanup_scheduled_workspaces(args.backup_root, args.name)
+            return 0
         if args.action == 'verify':
             result = verify_backup(args.backup)
             print(json.dumps(result, default=str), flush=True)

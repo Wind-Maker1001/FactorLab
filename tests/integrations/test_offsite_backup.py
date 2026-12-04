@@ -89,8 +89,10 @@ def test_interruption_resumes_without_overwriting_the_previous_snapshot(remote, 
     first = root / FIRST
     second = root / SECOND
     corrupt = False
+    interrupted = False
 
     def rsync(shell, *args):
+        nonlocal interrupted
         if '--dry-run' in args:
             return _stats(9_000)
         source = remote / PurePosixPath(args[-2].rsplit(':', 1)[1]).name
@@ -98,7 +100,8 @@ def test_interruption_resumes_without_overwriting_the_previous_snapshot(remote, 
         if source == next_snapshot:
             assert f'--copy-dest={first}' in args
             assert '--partial' in args
-            if not (staging / 'runtime.sqlite3').exists():
+            if not interrupted:
+                interrupted = True
                 prefix = (source / 'runtime.sqlite3').read_bytes()[:128]
                 (staging / 'runtime.sqlite3').write_bytes(prefix)
                 raise subprocess.CalledProcessError(12, 'rsync')
@@ -113,6 +116,7 @@ def test_interruption_resumes_without_overwriting_the_previous_snapshot(remote, 
         offsite_backup.pull_snapshot(source=SECOND, **receiver)
     assert first.is_dir()
     assert not second.exists()
+    assert not list(root.glob('.incoming-*'))
 
     corrupt = True
     with pytest.raises(SafetyBlocked, match='inventory or digest'):
@@ -139,3 +143,29 @@ def test_oversize_source_stops_before_payload_copy(receiver, monkeypatch):
     with pytest.raises(SafetyBlocked, match='byte limit'):
         offsite_backup.pull_snapshot(source=FIRST, **receiver)
     assert not (receiver['root'] / FIRST).exists()
+
+
+@pytest.mark.parametrize('limit,accepted', [(1, False), (65536, True)])
+def test_gzip_offsite_verifies_expanded_identity_before_publish(remote, receiver, monkeypatch, limit, accepted):
+    snapshot = _published(remote, FIRST)
+    identity = (snapshot / storage._RECOVERY_MANIFEST).read_bytes()
+    storage._compress_snapshot(snapshot, ['runtime.sqlite3'])
+
+    def rsync(shell, *args):
+        if '--dry-run' not in args:
+            shutil.copytree(snapshot, Path(args[-1]), dirs_exist_ok=True)
+        return _stats(9000)
+
+    monkeypatch.setattr(offsite_backup, '_rsync', rsync)
+    if accepted:
+        offsite_backup.pull_snapshot(source=FIRST, max_expanded_bytes=limit, **receiver)
+        received = receiver['root'] / FIRST
+        assert (received / storage._RECOVERY_MANIFEST).read_bytes() == identity
+        assert not (received / 'runtime.sqlite3').exists()
+        assert storage.verify_snapshot(received)['revision'] == '1' * 40
+    else:
+        with pytest.raises(SafetyBlocked, match='expanded byte limit'):
+            offsite_backup.pull_snapshot(source=FIRST, max_expanded_bytes=limit, **receiver)
+        assert not (receiver['root'] / FIRST).exists()
+    assert not list(receiver['root'].glob('.incoming-*'))
+    assert not list(receiver['root'].glob('.snapshot-expand-*'))
