@@ -4,6 +4,7 @@ import json
 from factorlab.trading.contracts import TERMINAL
 from factorlab.trading.realtime import PersistenceConflict
 from factorlab.trading.storage import decode, dumps
+from .deployment_receipts import decode_receipt
 
 
 def terminal_confirmation(event):
@@ -39,7 +40,7 @@ class ConfirmationReplayIndex:
             cursor = saved[0] if saved else 0
             for position, raw in view.db.execute('SELECT rowid,result FROM instance_decisions '
                     'WHERE instance_id=? AND version=? AND rowid>? ORDER BY rowid', (*key, cursor)):
-                receipt = decode(json.loads(raw))
+                receipt = decode_receipt(view.db, raw)
                 prior = terminal_confirmation(receipt['event'])
                 if prior is not None:
                     symbol, report = prior

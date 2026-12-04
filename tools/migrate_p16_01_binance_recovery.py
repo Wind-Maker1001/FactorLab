@@ -9,6 +9,7 @@ import sys
 from factorlab.integrations.binance_futures_trading.demo_runtime import operator_lock
 from factorlab.strategies.confirmation_replay import terminal_confirmation
 from factorlab.strategies.deployment import DeploymentStore
+from factorlab.strategies.deployment_receipts import decode_receipt
 from factorlab.strategies.events import validate_event
 from factorlab.strategies.identity import content_identity
 from factorlab.strategies.package import manifest_spec
@@ -83,7 +84,7 @@ def frozen_replays(view, package_id, events):
         proof = None
         for raw, in view.db.execute('SELECT result FROM instance_decisions '
                 'WHERE instance_id=? AND version=? ORDER BY rowid', (view.instance_id, package_id)):
-            receipt = decode(json.loads(raw))
+            receipt = decode_receipt(view.db, raw)
             if receipt['binding'] == event['binding'] and terminal_confirmation(receipt['event']) == confirmation:
                 proof = receipt
                 break
@@ -112,7 +113,7 @@ def recoverable_rollback(view, package_id, pending):
         raise ValueError('unproved automatic worker rollback')
     row = view.db.execute('SELECT result FROM instance_decisions WHERE instance_id=? '
         'AND version=? AND watermark=?', (view.instance_id, package_id, switch['watermark'])).fetchone()
-    proof = None if row is None else decode(json.loads(row[0]))
+    proof = None if row is None else decode_receipt(view.db, row[0])
     if (proof is None or proof['binding'] != view.binding()
             or terminal_confirmation(proof['event']) is None
             or not any(terminal_confirmation(event) == terminal_confirmation(proof['event'])

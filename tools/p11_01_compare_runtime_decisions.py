@@ -6,6 +6,7 @@ import sqlite3
 import subprocess
 
 from factorlab.trading.storage import decode, dumps
+from factorlab.strategies.deployment_receipts import decode_receipt
 
 
 REPLAY = r'''
@@ -35,7 +36,7 @@ def compare(root, previous_python, replacement_python):
             rows = db.execute('SELECT result FROM instance_decisions WHERE instance_id=? '
                               'AND version=? ORDER BY rowid DESC LIMIT 5',
                               (owner, package_id)).fetchall()[::-1]
-            receipts = [decode(json.loads(row[0])) for row in rows]
+            receipts = [decode_receipt(db, row[0]) for row in rows]
             cases = [dict(event=current['event'], checkpoint=prior['decision']['state'])
                      for prior, current in zip(receipts, receipts[1:])]
             if not cases:
