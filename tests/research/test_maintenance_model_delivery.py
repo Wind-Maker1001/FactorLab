@@ -55,6 +55,28 @@ def test_prepared_work_expires_before_execute_and_recover(tmp_path):
         handler.recover(work, tmp_path, 'completed')
 
 
+def test_publication_without_research_libraries(tmp_path):
+    import subprocess
+    import sys
+    ctx = context(tmp_path)
+    script = '''
+import importlib.abc, json, sys
+class NoResearch(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split('.')[0] in {'torch', 'numpy', 'pandas', 'sklearn', 'lightgbm', 'xgboost'}:
+            raise ImportError('Research dependency forbidden: ' + fullname)
+sys.meta_path.insert(0, NoResearch())
+from factorlab.experiments.maintenance_model_delivery import PredictionPublishHandler
+handler = PredictionPublishHandler(sys.argv[2], clock=lambda: '2026-12-05T00:00:00Z')
+work = handler.prepare(json.loads(sys.argv[1]))
+result = handler.execute(work, None, 'lightweight-operation')
+assert result['status'] == 'published'
+assert handler.recover(work, None, 'lightweight-operation') == result
+'''
+    subprocess.run([sys.executable, '-I', '-c', script, json.dumps(ctx),
+                    str(tmp_path / 'lightweight')], check=True, capture_output=True, text=True)
+
+
 def test_inactive_consumer(tmp_path):
     with pytest.raises(NotReady, match='inactive_consumer'):
         PredictionConsumerHandler({}).prepare(context(tmp_path))

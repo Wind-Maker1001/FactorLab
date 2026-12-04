@@ -234,7 +234,7 @@ def summarize(output):
         np.testing.assert_allclose(actual, frozen.score, rtol=1e-5, atol=1e-7)
         checks[kind] = dict(rows=len(frozen), maximum_absolute_error=float(np.max(np.abs(actual - frozen.score))),
                             bundle_id=rows[0]['bundle_id'], checkpoint_id=rows[0]['training']['checkpoint_sha256'])
-    runner_reports = [json.loads(path.read_text()) for path in (output / 'jobs').glob('*/attempt-*/report.json')]
+    runner_reports = [json.loads(path.read_text()) for path in (output / 'jobs').glob('*/attempt-*/*/report.json')]
     summary = dict(qualification='HISTORICAL_REUSE_PSEUDO_OOS_ENGINEERING_ONLY',
         cycles=len(store['occurrences']), abrupt_exit=json.loads((output / 'interrupted.json').read_text()),
         reload=checks, job_counts={handler: sum(job['handler'] == handler for job in store['jobs'])

@@ -99,6 +99,8 @@ class TrainHandler(ResearchHandler):
 
     def _prepare(self, context):
         frozen = context['dependencies'][context['node']['parameters']['dependency']]
+        if frozen['definition']['model_spec']['model_id'] == 'factor_score':
+            raise ValueError('FactorScore requires model.kind=factor_score and fixed initialization')
         if 'checkpoint' not in frozen['inputs']:
             return _research_work(context, 'train')
         if set(frozen['inputs']) != {'definition', 'checkpoint', 'training'}:
@@ -122,6 +124,40 @@ class TrainHandler(ResearchHandler):
         if work.parameters.get('existing_checkpoint'):
             return self.recover(work, directory, operation)
         return super().execute(work, directory, operation)
+
+
+class FixedModelHandler:
+    def prepare(self, context):
+        frozen = context['dependencies'][context['node']['parameters']['dependency']]
+        definition = frozen['definition']
+        if definition['model_spec']['model_id'] != 'factor_score':
+            raise ValueError('Fixed initialization requires FactorScore ModelSpec')
+        return Work(dict(definition=identity(definition)), {}, dict(definition=definition))
+
+    def recover(self, work, directory, operation):
+        path = directory / 'initialization.json'
+        if not path.is_file():
+            return None
+        return dict(operation=operation, artifacts={
+            'train/checkpoint.npz': artifact_receipt(directory / 'checkpoint.npz'),
+            'train/training.json': artifact_receipt(path)})
+
+    def execute(self, work, directory, operation):
+        from datetime import datetime, timezone
+        from tempfile import TemporaryDirectory
+        from factorlab.models.factory import FeatureRef, ModelSpec, create_model, validate_spec
+        from factorlab.experiments.model_lifecycle_tasks import pack_checkpoint
+        raw = dict(work.payload['definition']['model_spec'])
+        raw['features'] = tuple(FeatureRef(**ref) for ref in raw['features'])
+        model = create_model(validate_spec(ModelSpec(**raw))).initialize()
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'checkpoint'
+            model.save(path)
+            digest = pack_checkpoint(path, directory / 'checkpoint.npz')
+        _write(directory / 'initialization.json', dict(
+            schema='FACTORLAB_FIXED_MODEL_INITIALIZATION_V1', checkpoint_sha256=digest,
+            initialized_at=datetime.now(timezone.utc).isoformat()))
+        return self.recover(work, directory, operation)
 
 
 class FreezeHandler:
@@ -191,9 +227,11 @@ class InferenceInputsHandler:
         definition['checkpoint_sha256'] = model['training']['checkpoint_sha256']
         definition['trusted_checkpoint'] = True
         provenance = dict(definition['provenance'])
-        result = model['training']['training_result']
-        provenance.update(artifact_id=model['training']['checkpoint_sha256'],
-                          training_completed_at=result['training_completed_at'],
+        evidence = model['training']
+        completed = (None if evidence['schema'] == 'FACTORLAB_FIXED_MODEL_INITIALIZATION_V1'
+                     else evidence['training_result']['training_completed_at'])
+        provenance.update(artifact_id=evidence['checkpoint_sha256'],
+                          training_completed_at=completed,
                           artifact_available_at=model['artifact_available_at'])
         definition['provenance'] = provenance
         return Work(dict(source=identity(source['hashes']), checkpoint=model['checkpoint']['sha256']),
@@ -218,8 +256,8 @@ class InferenceInputsHandler:
             if file_hash(original) != source['hashes'][relative]:
                 raise ValueError('Inference input changed')
             inputs[name] = relative
-        # Runner inputs share one root; generated files live beside the source
-        # and are content-addressed, so retries never overwrite another binding.
+        from factorlab.experiments.maintenance_research import stage_inputs
+        root = stage_inputs(root, directory / 'submission', inputs.values())
         definition = work.parameters['definition']
         relative = 'model-infer-' + identity(definition) + '.json'
         target = root / relative
@@ -308,6 +346,7 @@ def register(registry, *, dispatch=None, consumers=None, publication_root=None):
     registry.calendar('model_cycles', model_calendar)
     registry.register('model_inputs', '1', InputHandler())
     registry.register('model_train', '1', TrainHandler(dispatch=dispatch))
+    registry.register('model_initialize_fixed', '1', FixedModelHandler())
     registry.register('model_freeze', '1', FreezeHandler())
     registry.register('model_inference_inputs', '1', InferenceInputsHandler())
     registry.register('model_infer', '1', ResearchHandler(lambda c: _research_work(c, 'infer'), dispatch=dispatch))
@@ -340,7 +379,9 @@ def build_contract(config):
         train_inputs, train, freeze = name + '_train_inputs', name + '_train', name + '_model'
         infer_source, infer_inputs, infer = name + '_infer_source', name + '_infer_inputs', name + '_infer'
         node(train_inputs, 'model_inputs', parameters=dict(model=name, stage='train'))
-        node(train, 'model_train', [train_inputs], dict(dependency=train_inputs), model['resources'])
+        fixed = model.get('kind') == 'factor_score'
+        node(train, 'model_initialize_fixed' if fixed else 'model_train', [train_inputs],
+             dict(dependency=train_inputs), None if fixed else model['resources'])
         node(freeze, 'model_freeze', [train_inputs, train], dict(inputs=train_inputs, train=train))
         node(infer_source, 'model_inputs', parameters=dict(model=name, stage='infer'))
         node(infer_inputs, 'model_inference_inputs', [infer_source, freeze], dict(inputs=infer_source, model=freeze))

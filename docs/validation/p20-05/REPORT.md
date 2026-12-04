@@ -26,4 +26,18 @@
 
 双周期原工件验收输入已由 `tools/validation/p20_05_model_lifecycle.py` 生成。首次中断试运行在 Research Runner 校验安装构建身份时终止：源码环境无 `resources/research-build.json`；尚未达到预定冻结后强制退出点。这不是中断恢复通过的证据。
 
-TODO: 完成绑定提交的研究 wheel 双周期与实际中断恢复、旧维护回归、资源测量、候选选择接入及生产轻量消费边界验收。
+## 安装 wheel 的实际双周期恢复
+
+研究 wheel 绑定提交 `237fb9418f8d8a8bd299fd66001369f34826fc63`，验收目录为 `D:/Code/FactorLab-local/p20-05-lifecycle-v4`，精简原始结果见 [evidence.json](evidence.json)。实际在冻结工件已落盘、维护状态未提交的位置 `os._exit(77)`，随后新进程恢复；两个周期全部节点成功。恢复 tick 为 `35.90657s`，重复 tick 为 `0.020736s`，前后 job identity 集合相同。14 个实际 worker 均仅一个 attempt：2 次不同窗口 Ridge 训练、6 次推断、6 次固定融合。两个原神经检查点均通过重用路径、无训练 worker，两个周期各共享一个冻结模型；4 次独立消费者构建共享 2 个发布结果。
+
+本次 bundle 各重载 39 scores，对原存档 MLP/GRU 最大绝对误差均为 `1.4901161193847656e-8`。仍符合既定 CPU 容差，不构成新金融比较。
+
+14 个 worker 累计阶段 CPU 为 `15.84375s`，阶段 wall time 合计 `22.46242s`，最大进程生命周期峰值工作集 `667971584 bytes`。该内存数为进程生命周期高水位，不是阶段新增分配，也不是并发进程总峰值。实际模型设备均为 CPU，CUDA 分配为 0。汇总时输出目录大小 `5947123 bytes`。研究 worker 的开销进一步支持研究端计算、生产轻量消费的分界；不能据此推断共享 1 GiB 生产实例可运行研究栈。
+
+最终相关组合回归：`59 passed in 17.06s`，包括原 Ridge、数据准备、共享协调器、ResearchHandler、新冻结及生命周期合同。首次 Ridge 回归缺少 exchange-calendars，安装既有声明依赖后通过。实际 Runner 验收还发现并修复模型任务误用 Monte Carlo dependency extras、预测资格误传 Tracker 实验准入两项集成问题；原历史资格未提升。
+
+bundle v2/v3、神经 bundle、训练预测集成及注册研究合同补充回归：`50 passed in 24.56s`。较早补充组合为 150 passed、1 failed；失败是新 model_lifecycle 注册项的通用测试夹具未声明必需 stage，已补齐合法定义并随本组通过。
+
+轻量发布已通过隔离子进程验收：禁止导入 torch、numpy、pandas、sklearn、lightgbm、xgboost，仍可完成发布与外部工件恢复。该证据仅覆盖发布入口；Top-K 构建仍在研究端，不意味着生产策略激活。
+
+TODO: 完成最终代码复核及其修复验证。复核已发现推断输入生成会写入原快照目录，正在改为 operation-local staging；此前双周期证据保留其原运行版本，不冒称覆盖该后续修复。

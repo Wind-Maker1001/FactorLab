@@ -24,11 +24,12 @@ def fixture_configuration(root, kinds=('ridge',)):
     data.to_parquet(root / 'data.parquet', index=False)
     models = {}
     for kind in kinds:
-        parameters = ({'alpha': 1.0} if kind == 'ridge' else
+        parameters = ({'weights': {'signal': 1.0}} if kind == 'factor_score' else
+                      {'alpha': 1.0} if kind == 'ridge' else
                       {'n_estimators': 3, 'min_child_samples': 2} if kind == 'lightgbm' else
                       {'n_estimators': 3})
-        spec = dict(model_id=kind, implementation_version='training-v1', parameters=parameters,
-                    features=[asdict(FeatureRef.legacy('signal'))], seed=7, threads=1,
+        spec = dict(model_id=kind, implementation_version='legacy-v1' if kind == 'factor_score' else 'training-v1', parameters=parameters,
+                    features=[asdict(FeatureRef.legacy('signal'))], seed=None if kind == 'factor_score' else 7, threads=1,
                     profile_id='research_v2')
         train = dict(schema_version=1, model_spec=spec,
                      input_sha256=dict(data=file_hash(root / 'data.parquet')),
@@ -85,8 +86,18 @@ def local_dispatch(calls):
     return dispatch
 
 
-def test_two_cycles_share_training_and_repeated_tick(tmp_path):
-    config = fixture_configuration(tmp_path / 'inputs')
+def test_two_cycles_share_training_and_repeated_tick(tmp_path, monkeypatch):
+    source = tmp_path / 'inputs'
+    config = fixture_configuration(source)
+    original_files = {path.relative_to(source): file_hash(path) for path in source.rglob('*') if path.is_file()}
+    original_open = Path.open
+
+    def readonly_source(path, mode='r', *args, **kwargs):
+        if path.is_relative_to(source) and any(flag in mode for flag in 'wax+'):
+            raise PermissionError('Frozen source is read-only')
+        return original_open(path, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'open', readonly_source)
     registry, calls = Registry(), []
     register(registry, dispatch=local_dispatch(calls))
     store = MaintenanceStore(tmp_path / 'maintenance.sqlite')
@@ -99,6 +110,31 @@ def test_two_cycles_share_training_and_repeated_tick(tmp_path):
     again = coordinator.tick(contract, now='2026-12-05T00:00:01Z')
     assert len(again['jobs']) == len(first['jobs'])
     assert calls == ['train', 'infer', 'infer']
+    assert {path.relative_to(source): file_hash(path) for path in source.rglob('*') if path.is_file()} == original_files
+    for path in (tmp_path / 'jobs').rglob('data.parquet'):
+        assert path.samefile(source / 'data.parquet')
+
+
+def test_factor_score_initializes_without_training_worker(tmp_path, monkeypatch):
+    from factorlab.models.factor_score import FactorScoreModel
+
+    def no_fit(*args, **kwargs):
+        raise AssertionError('Fixed model must not fit or train')
+
+    monkeypatch.setattr(FactorScoreModel, 'fit', no_fit)
+    monkeypatch.setattr(FactorScoreModel, 'train', no_fit)
+    config = fixture_configuration(tmp_path / 'inputs', kinds=('factor_score',))
+    config['models']['factor_score']['kind'] = 'factor_score'
+    calls, registry = [], Registry()
+    register(registry, dispatch=local_dispatch(calls))
+    result = Coordinator(MaintenanceStore(tmp_path / 'fixed.sqlite'), registry,
+        tmp_path / 'jobs', cpu=2, memory_mb=4096).tick(
+            build_contract(config), now='2026-12-05T00:00:00Z')
+    assert all(row['state'] == 'SUCCEEDED' for row in result['nodes']), result['nodes']
+    assert calls == ['infer', 'infer']
+    evidence = list((tmp_path / 'jobs').rglob('initialization.json'))
+    assert len(evidence) == 1
+    assert 'training_result' not in json.loads(evidence[0].read_text())
 
 
 def test_inference_cannot_renew_frozen_model_validity(tmp_path):

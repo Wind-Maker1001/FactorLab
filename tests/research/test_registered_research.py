@@ -36,6 +36,11 @@ def test_registered_entries_validate_and_reject_gpu(tmp_path, entry):
         for path in inputs.values():
             (tmp_path/path).touch()
         parameters = dict(target_month='2026-12', generated_at='2026-12-01T21:01:00+00:00')
+    if entry == 'model_lifecycle':
+        from tests.research.test_maintenance_models import fixture_configuration
+        fixture_configuration(tmp_path)
+        inputs = dict(definition='ridge-train.json', data='data.parquet')
+        parameters = dict(stage='train')
     manifest = submission(entry, inputs, parameters)
     assert tasks.validate_manifest(manifest, tmp_path) is manifest
     for device in ('local_gpu', 'colab'):

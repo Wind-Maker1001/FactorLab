@@ -35,7 +35,7 @@ factorlab-maintenance status --config <config.json> --store <maintenance.sqlite>
 
 Runner 任务 `entry="model_lifecycle"` 支持 `stage=train|infer|fuse`。训练 definition 包含 ModelSpec、输入摘要、显式日历及 Train/Validation keys、decision cutoff、成熟标签边界和标签列；推断 definition 包含 target keys、decision times、原工件身份及 provenance。历史重用显式声明 qualification 和 replay_available_at，实际生成及可用时间仍取真实时钟。当前维护执行仅支持 CPU；CUDA 配置明确拒绝，不能绕过 Runner 的 GPU 预算准入。
 
-模型冻结身份独立于账户；预测身份另绑定模型和推断输入。模型有效期绑定冻结结果，推断快照不能续期。可选 `models.<name>.selection={period: definition}` 声明旧候选，definition 包含 `rolling/decisions/universe/candidates`；每个候选声明 receipt 路径、身份及两项有效期。先剔除过期候选，再执行模型级 rolling 选择；不逐证券回填。选择结果保持原回执身份。
+Runner 输入在各 job 的 submission 目录以硬链接准备，manifest 和生成定义不写回源快照，也不复制完整面板；源输入与 job 输出须位于同一文件系统。模型冻结身份独立于账户；预测身份另绑定模型和推断输入。模型有效期绑定冻结结果，推断快照不能续期。可选 `models.<name>.selection={period: definition}` 声明旧候选，definition 包含 `rolling/decisions/universe/candidates`；每个候选声明 receipt 路径、身份及两项有效期。先剔除过期候选，再执行模型级 rolling 选择；不逐证券回填。选择结果保持原回执身份。
 
 融合声明固定 EnsembleDefinition、当期 universes 和 resources；不学习权重。消费者声明 `source/kind/root/periods`，`ensemble_targets` 的周期参数包含 signal_dates、decisions、rolling_definition、expected_universe 及 Top-K 参数。发布按稳定 operation 不覆盖写入；目标构建不代表实例激活。`inactive` 消费者保持等待。通用预测回执不是 V179/V182 的 Ridge Python 策略包，不得直接替换其发布入口。
 
