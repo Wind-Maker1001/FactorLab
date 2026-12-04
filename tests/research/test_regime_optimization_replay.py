@@ -128,6 +128,84 @@ def test_grid_neutral_matches_core_and_schedule_handoff_keeps_history(study):
     assert_wallet_conservation(switched)
 
 
+def test_journal_and_legacy_history_have_identical_accounts(study):
+    engine, start, end = study
+    schedule = constant(engine, 1.)
+    schedule.loc[start + pd.Timedelta(hours=24):, 'risk'] = .5
+    summary = engine.run('grid', schedule, start, end)
+    engine.output_level = 'audit'
+    actual = engine.run('grid', schedule, start, end)
+    engine.research_event_journal = False
+    expected = engine.run('grid', schedule, start, end)
+    pd.testing.assert_frame_equal(summary.daily, actual.daily)
+    pd.testing.assert_frame_equal(summary.fills, actual.fills)
+    pd.testing.assert_frame_equal(summary.events, actual.events)
+    assert summary.metrics == actual.metrics
+    assert summary.audit is None
+    pd.testing.assert_frame_equal(actual.audit['daily'], expected.audit['daily'])
+    pd.testing.assert_frame_equal(actual.audit['funding_ledger'], expected.audit['funding_ledger'])
+    assert actual.audit['result'] == expected.audit['result']
+    assert actual.audit['order_events'] == expected.audit['order_events']
+    pd.testing.assert_frame_equal(actual.daily, expected.daily)
+    pd.testing.assert_frame_equal(actual.fills, expected.fills)
+    pd.testing.assert_frame_equal(actual.events, expected.events)
+    assert actual.metrics == expected.metrics
+
+
+def test_spawn_workers_preserve_complete_account_results(study):
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+    from factorlab.experiments.regime_optimization_study import _replay_account
+    engine, start, end = study
+    tasks = [(engine, 'grid', constant(engine, factor), start, end) for factor in (1., .5)]
+    serial = list(map(_replay_account, tasks))
+    with ProcessPoolExecutor(max_workers=2, mp_context=get_context('spawn')) as pool:
+        parallel = list(pool.map(_replay_account, tasks))
+    for expected, actual in zip(serial, parallel):
+        pd.testing.assert_frame_equal(actual.daily, expected.daily)
+        pd.testing.assert_frame_equal(actual.fills, expected.fills)
+        pd.testing.assert_frame_equal(actual.events, expected.events)
+        actual.metrics.pop('seconds')
+        expected.metrics.pop('seconds')
+        assert actual.metrics == expected.metrics
+
+
+def test_parallel_validation_preserves_failed_candidates_and_selection(study, tmp_path, monkeypatch):
+    import json
+    import factorlab.experiments.regime_optimization_study as orchestration
+    from factorlab.market.regime import fit_regime_classifier, RegimeSpecification
+    from factorlab.research.regime_optimization import ResearchFold
+    engine, start, end = study
+    classifier = fit_regime_classifier(engine.close.BTCUSDT.loc[:start].iloc[:-1],
+        RegimeSpecification(trend_window=24, volatility_window=8, minimum_fit_observations=100))
+    fold = ResearchFold('diagnostic', engine.close.index[0], start, start, end,
+                        end, end + pd.Timedelta(days=3))
+    spec = engine.spec | dict(regime_asset='BTCUSDT', grid_entry_factors=[1., 'bad'],
+        minimum_state_observations=24, high_volatility_risk_multipliers=[.5, 1.],
+        data_version='fixture', overfitting={})
+
+    def save_selection(selection, root, spec):
+        orchestration.write(root / 'selection.json', dict(selected_id=selection.selected_id,
+                                                          search=selection.search))
+        selection.returns.to_csv(root / 'candidate_daily.csv')
+
+    monkeypatch.setattr(orchestration, 'diagnose', save_selection)
+    serial = orchestration.select_fold(engine, 'grid', fold, classifier, spec,
+                                       tmp_path / 'serial', 'fixture', workers=1)
+    parallel = orchestration.select_fold(engine, 'grid', fold, classifier, spec,
+                                         tmp_path / 'parallel', 'fixture', workers=2)
+    assert serial == parallel
+    for family in ('fixed', 'trend', 'risk'):
+        left = tmp_path / 'serial' / family
+        right = tmp_path / 'parallel' / family
+        assert json.loads((left / 'selection.json').read_text()) == json.loads(
+            (right / 'selection.json').read_text())
+        pd.testing.assert_frame_equal(pd.read_csv(left / 'candidate_daily.csv'),
+                                      pd.read_csv(right / 'candidate_daily.csv'))
+    fixed = json.loads((tmp_path / 'parallel/fixed/selection.json').read_text())
+    assert fixed['search']['candidates'][1]['status'] == 'FAILED'
+
+
 def test_zero_budget_grid_and_signal_are_cash_accounts(study):
     engine, start, end = study
     for kind, candidate in [('grid', 0.), ('signal', engine.spec['signal_candidates'][0])]:

@@ -21,6 +21,7 @@ class AccountReplay:
     fills: pd.DataFrame
     metrics: dict
     events: pd.DataFrame
+    audit: dict | None = None
 
 
 def account_metrics(daily, fills, capital, *, slippage=0., termination=None):
@@ -52,8 +53,13 @@ def mapping_schedule(states, mapping):
 class RegimeReplay:
     """Caller-owned batch primitives, never shared candidate/account state."""
 
-    def __init__(self, panel, specification):
+    def __init__(self, panel, specification, *, research_event_journal=True,
+                 output_level='summary'):
+        if output_level not in {'summary', 'audit'}:
+            raise ValueError('unknown regime replay output level')
         self.panel, self.spec = panel, specification
+        self.research_event_journal = research_event_journal
+        self.output_level = output_level
         self.close = panel.field('close').loc[
             specification['folds'][0]['train'][0]:specification['folds'][-1]['test'][1]]
         if not np.isfinite(self.close.to_numpy()).all() or (self.close <= 0).any().any():
@@ -124,7 +130,8 @@ class RegimeReplay:
             entry_factor=lagged.candidate.astype(float), pause_buys=False,
             state=lagged.candidate.astype(str) + '/' + lagged.risk.astype(str)), index=lagged.index)
         instances = []
-        factory = make_schedule_budget_factory(budget, prior.iloc[-25:].tolist())
+        factory = make_schedule_budget_factory(budget, prior.iloc[-25:].tolist(),
+                                               research_event_journal=self.research_event_journal)
         def create(*args, **kwargs):
             instance = factory(*args, **kwargs)
             instances.append(instance)
@@ -155,4 +162,6 @@ class RegimeReplay:
                        maximum_committed=float(hourly.committed.max()),
                        risk=artifacts['result']['risk'],
                        funding_events=len(artifacts['funding_events']))
-        return AccountReplay(daily, fills, metrics, pd.DataFrame(instances[0].budget_events))
+        audit = ({key: artifacts[key] for key in ('daily', 'result', 'funding_ledger', 'order_events')}
+                 if self.output_level == 'audit' else None)
+        return AccountReplay(daily, fills, metrics, pd.DataFrame(instances[0].budget_events), audit)

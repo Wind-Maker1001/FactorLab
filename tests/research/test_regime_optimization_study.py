@@ -28,8 +28,8 @@ def test_selection_freezes_separate_maps_and_persists_search(tmp_path):
     def run(kind, schedule, start, end):
         calls.append((kind, start, end))
         return SimpleNamespace(daily=daily.copy(), fills=pd.DataFrame(),
-                               events=pd.DataFrame(), metrics={'average_exposure': .5})
-    engine = SimpleNamespace(close=close.to_frame('BTCUSDT'), run=run)
+                               events=pd.DataFrame(), metrics={'average_exposure': .5}, audit=None)
+    engine = SimpleNamespace(close=close.to_frame('BTCUSDT'), run=run, output_level='summary')
     policy, scale = select_fold(engine, 'signal', fold, classifier, spec, tmp_path, 'protocol')
     assert policy.fixed_candidate == spec['signal_candidates'][0]
     assert policy.trend_mapping == (policy.fixed_candidate,)*3
