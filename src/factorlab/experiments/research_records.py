@@ -39,7 +39,7 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
                 definition['windows'][role] = [min(dates), max(dates)]
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
                                           stage=task['parameters']['stage'])
-        qualification = spec.get('provenance', {}).get('qualification', 'UNKNOWN')
+        definition['walk_forward']['prediction_qualification'] = spec.get('provenance', {}).get('qualification')
     elif task['entry'] == 'regime_optimization':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['windows'] = {name: [spec['folds'][0][name][0], spec['folds'][-1][name][1]]
