@@ -58,6 +58,68 @@ def test_restart_cancellation_restores_original_order_capability():
         adapter.store.close()
 
 
+@pytest.mark.parametrize('reason', ['Demo price band', 'QUANTITY_FILTER', 'PRICE_FILTER'])
+def test_local_order_rejection_is_terminal_and_recoverable_without_post(reason):
+    from test_binance_demo_execution import intent, NOW
+    from factorlab.integrations.binance_futures_trading.protocol import OrderAdmissionRejected
+    from factorlab.trading import OrderStatus
+    adapter, gateway, controller, fake = setup()
+    child = intent('local-rejected')
+    from factorlab.integrations.binance_futures_trading.demo_allocations import DemoAllocations
+    DemoAllocations(controller)
+    controller.store.db.execute('INSERT INTO demo_order_owners VALUES (?,?,?,?)',
+        (child.client_order_id, 'one', 'funded-one', child.instrument_id))
+    def refused(*args, **kwargs):
+        if reason == 'Demo price band':
+            raise OrderAdmissionRejected(reason, evidence=dict(lower=D(90), upper=D(110)))
+        from factorlab.trading import RiskDecision
+        from factorlab.trading.control import RiskRejected
+        raise RiskRejected(RiskDecision(False, reason))
+    session = SimpleNamespace(controller=controller, gateway=gateway, adapter=adapter,
+        submit_instance_intent=refused, _now=lambda: NOW)
+    bridge = DemoPortfolioAdapter(session, capability=lambda *args: (object(), object()))
+    try:
+        event = bridge.submit_order(child)
+        assert event.status is OrderStatus.REJECTED
+        assert event.cumulative_filled_quantity == 0
+        assert event.exchange_order_id is None
+        restarted = DemoPortfolioAdapter(session, capability=lambda *args: pytest.fail('no retry'))
+        assert restarted.query_order(child.client_order_id) == event
+        assert not adapter.db.execute('SELECT 1 FROM futures_orders').fetchone()
+        assert not any(method != 'GET' for method, *_ in fake.calls)
+    finally:
+        controller.store.close()
+        adapter.store.close()
+
+
+@pytest.mark.parametrize('kind', ['fatal', 'unknown', 'risk'])
+def test_bridge_does_not_downgrade_global_or_uncertain_failure(kind):
+    from test_binance_demo_execution import intent
+    from factorlab.integrations.binance_futures_trading.protocol import OutcomeUnknown
+    adapter, gateway, controller, _ = setup()
+    child = intent('not-a-local-rejection')
+    from factorlab.integrations.binance_futures_trading.demo_allocations import DemoAllocations
+    DemoAllocations(controller)
+    controller.store.db.execute('INSERT INTO demo_order_owners VALUES (?,?,?,?)',
+        (child.client_order_id, 'one', 'funded-one', child.instrument_id))
+    error = SafetyBlocked('account identity') if kind == 'fatal' else OutcomeUnknown('readback required')
+    if kind == 'risk':
+        from factorlab.trading import RiskDecision
+        from factorlab.trading.control import RiskRejected
+        error = RiskRejected(RiskDecision(False, 'MAX_LOSS'))
+    def failed(*args, **kwargs):
+        raise error
+    bridge = DemoPortfolioAdapter(SimpleNamespace(controller=controller,
+        submit_instance_intent=failed), capability=lambda *args: (object(), object()))
+    try:
+        with pytest.raises(type(error), match=str(error)):
+            bridge.submit_order(child)
+        assert controller.store.event_payload('demo:order-rejection:' + child.client_order_id) is None
+    finally:
+        controller.store.close()
+        adapter.store.close()
+
+
 def test_bridge_preserves_cumulative_execution_notional():
     from datetime import datetime, timezone
     from factorlab.trading import OrderEvent, OrderStatus

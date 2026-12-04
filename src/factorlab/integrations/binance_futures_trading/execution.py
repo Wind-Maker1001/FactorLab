@@ -445,14 +445,22 @@ class DemoExecutionGateway(FuturesPaperGateway):
         if any(band.get(k) is None for k in ('multiplierUp', 'multiplierDown')):
             raise SafetyBlocked('UNKNOWN price band')
         low, high = reference * Decimal(band['multiplierDown']), reference * Decimal(band['multiplierUp'])
+        from .protocol import OrderAdmissionRejected
+        evidence = dict(symbol=symbol, price=price, reference=reference, lower=low, upper=high,
+                        rules_version=rules.source_version)
         price = price if price is not None else high
-        if not reference.is_finite() or reference <= 0 or not low <= price <= high:
-            raise SafetyBlocked('Demo price band')
+        if not reference.is_finite() or reference <= 0:
+            raise SafetyBlocked('UNKNOWN or stale Demo mark')
+        if not low <= price <= high:
+            raise OrderAdmissionRejected('Demo price band', evidence=evidence)
         quote = self.state.quotes.get(symbol)
         if quote_price is None:
             quote_price = quote.price if quote is not None else None
-        if quote_price is None or not low <= quote_price <= high:
-            raise SafetyBlocked('Demo quote outside mark band')
+        if quote_price is None:
+            raise SafetyBlocked('UNKNOWN Demo quote')
+        if not low <= quote_price <= high:
+            raise OrderAdmissionRejected('Demo quote outside mark band',
+                                         evidence=dict(evidence, quote_price=quote_price))
 
     def _network_admission(self, intent):
         from decimal import Decimal
