@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "seed": 1909,
+  "workers": 2,
+  "memory_mb": 4096,
+  "worker_memory_mb": 1536,
+  "parent_memory_mb": 768,
+  "repetitions": 199,
+  "mean_block_length": 20,
+  "strategies": {
+    "signal": "v179",
+    "grid": "configs/research/p8_r10_strategy_a_fixed.json",
+    "funding": "negative_funding_sum_168"
+  },
+  "historical_evidence": "HISTORICAL_REUSE_NOT_FRESH_OOS",
+  "event_time": "2026-08-20T00:00:00Z",
+  "scenarios": [
+    {"name": "baseline", "components": []},
+    {"name": "fees_2x", "components": [{"kind":"fees", "value":2, "unit":"multiplier"}]},
+    {"name": "fees_4x", "components": [{"kind":"fees", "value":4, "unit":"multiplier"}]},
+    {"name": "slippage_10bps", "components": [{"kind":"slippage", "value":10, "unit":"bps"}]},
+    {"name": "delay_1bar", "components": [{"kind":"delay", "value":1, "unit":"bars"}]},
+    {"name": "capacity_00001", "components": [{"kind":"capacity", "value":0.00001, "unit":"fraction"}]},
+    {"name": "partial_50pct", "components": [{"kind":"fill", "value":0.5, "unit":"fraction"}]},
+    {"name": "liquidity_half", "components": [{"kind":"liquidity", "value":0.5, "unit":"multiplier"}]},
+    {"name": "jump_down", "components": [{"kind":"jump", "value":-0.1, "unit":"log_return", "parameters":{"start_time":"2026-08-20T00:00:00Z"}}]},
+    {"name": "volatility_15x", "components": [{"kind":"volatility", "value":1.5, "unit":"multiplier", "parameters":{"start_time":"2026-08-20T00:00:00Z"}}]},
+    {"name": "news_candle", "components": [{"kind":"news_candle", "value":0.08, "unit":"log_return", "parameters":{"start_time":"2026-08-20T00:00:00Z", "stop_time":"2026-08-21T00:00:00Z", "event_key":"declared-news"}}]},
+    {"name": "funding_up", "components": [{"kind":"funding", "value":0.0001, "unit":"rate_per_event"}]},
+    {"name": "funding_reversal", "components": [{"kind":"funding", "value":-1, "unit":"multiplier"}]},
+    {"name": "indicator_noise", "components": [{"kind":"indicator_error", "value":0.05, "unit":"fraction", "parameters":{"noise":true}}]},
+    {"name": "impact_2x", "components": [{"kind":"impact", "value":2, "unit":"multiplier"}]},
+    {"name": "basis_1pct", "components": [{"kind":"basis", "value":0.01, "unit":"fraction"}]},
+    {"name": "collateral_half", "components": [{"kind":"collateral", "value":0.5, "unit":"multiplier"}]},
+    {"name": "lookback_2x", "components": [{"kind":"lookback", "value":2, "unit":"multiplier"}]},
+    {"name": "threshold_2x", "components": [{"kind":"threshold", "value":2, "unit":"multiplier"}]},
+    {"name": "parameter_mapping", "components": [{"kind":"parameter_mapping", "value":0, "unit":"mapping", "parameters":{"mapping":{"lookback":168}}}]},
+    {"name": "joint_execution", "components": [{"kind":"fees", "value":2, "unit":"multiplier"}, {"kind":"slippage", "value":10, "unit":"bps"}, {"kind":"capacity", "value":0.00001, "unit":"fraction"}]},
+    {"name": "joint_market", "components": [{"kind":"jump", "value":-0.1, "unit":"log_return", "parameters":{"start_time":"2026-08-20T00:00:00Z"}}, {"kind":"liquidity", "value":0.5, "unit":"multiplier"}]}
+  ]
+}
