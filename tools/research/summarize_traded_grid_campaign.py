@@ -36,10 +36,9 @@ def summarize(study, output):
         qualification=summary['qualification'], protocol=summary['protocol'], summary=summary,
         selection_lock=json.loads((study / 'selection-lock.json').read_text()), searches=searches,
         inference=json.loads((study / 'inference.json').read_text()), terminal=terminal,
-        funding_overlay=dict(status='UNAVAILABLE_EVENT_LEVEL_INPUT_NOT_BOUND',
-            existing_coverage_receipt='docs/validation/p7-r05/coverage.json',
-            reused_original_account_overlay_usdt=4.282894,
-            reason='Aggregate old-account receipts do not identify new-account settlement cashflows; no imputed marks/rates'))
+        funding_overlay=dict(status='SEPARATE_NONFEEDBACK_RECEIPT',
+            receipt='traded-grid-funding.json',
+            events='traded-grid-funding-events.csv'))
     output.mkdir(parents=True, exist_ok=True)
     (output / 'traded-grid-evidence.json').write_text(json.dumps(receipt, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     pd.DataFrame(records).to_csv(output / 'traded-grid-candidates.csv', index=False)

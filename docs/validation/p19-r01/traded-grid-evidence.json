@@ -13542,9 +13542,8 @@
     }
   },
   "funding_overlay": {
-    "status": "UNAVAILABLE_EVENT_LEVEL_INPUT_NOT_BOUND",
-    "existing_coverage_receipt": "docs/validation/p7-r05/coverage.json",
-    "reused_original_account_overlay_usdt": 4.282894,
-    "reason": "Aggregate old-account receipts do not identify new-account settlement cashflows; no imputed marks/rates"
+    "status": "SEPARATE_NONFEEDBACK_RECEIPT",
+    "receipt": "traded-grid-funding.json",
+    "events": "traded-grid-funding-events.csv"
   }
 }
