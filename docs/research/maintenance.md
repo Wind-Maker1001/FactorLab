@@ -31,7 +31,7 @@ factorlab-maintenance status --config <config.json> --store <maintenance.sqlite>
 
 `provider="models"` 运行于安装 commit-pinned 研究 wheel 的研究端。配置顶层沿用 `resources` 和 `configuration`；后者包含 `id/version/start/commit`、显式 `periods`、`models`、`node_resources`、`retry`、`timeout_seconds`，以及可选 `ensembles/consumers/publication_root`。
 
-每个周期声明 `period/due_at/knowledge_cutoff`。每个模型声明资源及 `snapshots={period: snapshot_path}`。快照包含 `available_at/knowledge_cutoff/training_cutoff`、`train.inputs`、`infer.inputs`、`freeze`、`model_valid_until/prediction_valid_until`。inputs 路径相对快照目录，definition 及数据按摘要固定。训练 inputs 为 definition/data；重用已有工件时为 definition/checkpoint/training，checkpoint 是包裹原保存字节的 tensor-only NPZ，training 是原训练证据。重用路径不拟合模型。freeze 参数见 `freeze_trained_model` API；GRU 输入要求由 ModelSpec 解析。
+每个周期声明 `period/due_at/knowledge_cutoff`。每个模型声明资源及 `snapshots={period: snapshot_path}`。快照包含 `available_at/knowledge_cutoff/training_cutoff`、`train.inputs`、`infer.inputs`、`freeze`、`model_valid_until/prediction_valid_until`。inputs 路径相对快照目录，definition 及数据按摘要固定。训练 inputs 为 definition/data；重用已有工件时为 definition/checkpoint/training，checkpoint 是包裹原保存字节的 tensor-only NPZ，training 是原训练证据。重用路径不拟合模型。FactorScore 声明 `kind="factor_score"`，使用固定权重初始化节点，不调用 fit/train、不生成训练 worker 或 TrainingResult；其 ModelSpec seed 必须为 null（不适用）。freeze 参数见 `freeze_trained_model` API；GRU 输入要求由 ModelSpec 解析。
 
 Runner 任务 `entry="model_lifecycle"` 支持 `stage=train|infer|fuse`。训练 definition 包含 ModelSpec、输入摘要、显式日历及 Train/Validation keys、decision cutoff、成熟标签边界和标签列；推断 definition 包含 target keys、decision times、原工件身份及 provenance。历史重用显式声明 qualification 和 replay_available_at，实际生成及可用时间仍取真实时钟。当前维护执行仅支持 CPU；CUDA 配置明确拒绝，不能绕过 Runner 的 GPU 预算准入。
 
