@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "study_id": "p20-r01-us23-standard-model-v1",
+  "status": "IMPLEMENTATION_FROZEN_FINANCIAL_PENDING",
+  "qualification": "HISTORICAL_REUSE_PSEUDO_OOS",
+  "universe": {"kind": "FIXED_CONVENIENCE_US23", "symbols": ["AAPL", "ABBV", "AMZN", "BAC", "CAT", "COST", "CVX", "DIS", "HD", "IBM", "JNJ", "JPM", "KO", "MCD", "META", "MSFT", "NVDA", "PEP", "PG", "TSLA", "UNH", "WMT", "XOM"]},
+  "feature_families": ["Alpha158157", "Alpha360300", "fourfactor"],
+  "factor_score": {"features": ["MOM20"], "weights": {"MOM20": 1.0}, "fit_once": true, "scope": "shared_external_benchmark"},
+  "preprocessing": {"owner": "p20-01", "method": "train_mean_population_std", "raw_dtype": "float32", "computed_dtype": "float64", "transformed_dtype": "float32", "tabular_missing": "train_mean", "sequence_missing": "finite_available_mask", "external": true},
+  "label": {"id": "US23_NEXT_OPEN_TO_FOLLOWING_OPEN_RETURN", "transform": "daily_cross_section_zscore_ddof0", "knowledge_cutoff_distinct_from_last_signal": true},
+  "folds": {"count": 3, "test_years": [2023, 2024, 2025], "train_start": "2019-01-01", "train_end": "preceding_year_June_end_remove_last_two_sessions", "validation": "preceding_year_July_December_remove_last_two_sessions", "test": "calendar_year_preserve_prediction_rows_without_future_labels", "history": "retain_presegment_history_no_repeated_history_weighting"},
+  "models": {
+    "ridge": {"implementation_version": "training-v1", "alpha": 100.0, "fit_intercept": true, "seed_policy": "primary_only"},
+    "lightgbm": {"implementation_version": "training-v1", "num_boost_round": 60, "early_stopping_rounds": 10, "learning_rate": 0.05, "max_depth": 5, "num_leaves": 15, "min_child_samples": 40, "feature_fraction": 1.0, "bagging_fraction": 1.0, "bagging_freq": 0, "reg_alpha": 0.0, "reg_lambda": 0.0, "deterministic": true, "force_col_wise": true, "threads": 2, "public_constructor_version": "lightgbm-4"},
+    "xgboost": {"implementation_version": "training-v1", "num_boost_round": 60, "early_stopping_rounds": 10, "public_constructor_version": "xgboost-3", "constructor": {"objective": "reg:squarederror", "max_depth": 5, "learning_rate": 0.05, "subsample": 1.0, "colsample_bytree": 1.0, "min_child_weight": 1.0, "reg_alpha": 0.0, "reg_lambda": 1.0, "tree_method": "hist"}},
+    "mlp": {"implementation_version": "neural-v1", "hidden_layers": [32, 16], "dropout": 0.1, "max_epochs": 30, "batch_size": 256, "learning_rate": 0.001, "early_stopping_rounds": 5},
+    "gru": {"implementation_version": "neural-v1", "hidden_size": 16, "layers": 1, "dropout": 0.1, "sequence_length": 20, "max_epochs": 30, "batch_size": 256, "learning_rate": 0.001, "early_stopping_rounds": 5}
+  },
+  "seeds": {"primary": 20261203, "stochastic": [20261203, 20261204]},
+  "job_matrix": {"families": 3, "folds": 3, "model_jobs_per_family": 9, "factor_score_jobs": 3, "total_jobs": 84, "members": ["ridge", "lightgbm", "xgboost", "mlp", "gru"]},
+  "training": {"threads": 2, "device": "cpu", "loss": "mse", "weight_normalization": "mean_one"},
+  "fusion": {"method": ["score", "zscore", "rank"], "scope": "same_family_model_members", "members": ["ridge", "lightgbm", "xgboost", "mlp", "gru"], "weights": "equal", "support": "common_only", "missing_policy": "strict", "weight_search": false},
+  "admission": {"implementation_test": "FROZEN_2026_12_04_BEFORE_NEW_TEST_EXECUTION", "financial_test": "PENDING_PRICE_ACTION_COST_AND_EXECUTION_QUALIFICATION"}
+}
