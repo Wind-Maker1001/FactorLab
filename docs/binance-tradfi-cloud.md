@@ -28,7 +28,7 @@ The earlier `193a2db` shared-account admission regression is resolved by F03's G
 
 ## Execution integration
 
-The first integration uses static ownership: `NVDAUSDT` belongs exclusively to Grid; `QQQUSDT` and `SPYUSDT` belong to `tradfi-qqq-spy-test`. No dynamic subaccount or position-allocation system is required.
+The historical integration used static ownership: `NVDAUSDT` belonged exclusively to Grid; `QQQUSDT` and `SPYUSDT` belonged to `tradfi-qqq-spy-test`. Those allocation identities and their recovery records remain compatible. New strategies use the existing registered Binance instances and shared capital policy, not these static symbol assignments.
 
 `tradfi_tasks.PortfolioTask` and `TaskMailbox` provide the F04 submission/receipt boundary. `submit(task)` durably binds one immutable target to `task_id`; retries return the original status, and changing a target under an existing ID is rejected. Payloads include schema version, allocation, session, scheduled-versus-acceptance type, price observation time, expiry, allocated USDT equity and complete QQQ/SPY weights. They do not contain order instructions or claim existing positions.
 
@@ -40,8 +40,35 @@ F03's deployed consumer reads the shared mailbox inside the original Execute pro
 
 The mailbox lies outside `/var/lib/factorlab-demo/execute-state`. Configure the existing C07 `run-scheduled` command with `--task-mailbox /var/lib/factorlab-tradfi-observer/task-mailbox/tasks.sqlite3` and grant its unit `ReadWritePaths` access to that private directory. The optional `deploy/systemd/factorlab-demo-backup-task-mailbox.conf` drop-in provides this wiring. Mailbox files must be owned by the service identity with mode 0600. Maintenance stops the strategy deployment timer/service and Observer before Execute, freezes the mailbox together with account journals, and snapshots committed SQLite/WAL contents using the existing backup API. Isolated restore retains the mailbox at `external/task-mailbox/tasks.sqlite3`, verifies task and receipt contents, and never replaces the live external database. Observer sampling history is not part of this account/task recovery snapshot. Restarts and code rollbacks use surviving live state; do not restore old task or account snapshots to replay completed acceptance.
 
-TODO: Attach configured strategy histories, indicator evaluation and target checkpoints through the existing isolated strategy machinery. No V69 weights are generated here; original V69 execution belongs to Alpaca Paper.
+## Registered strategy execution
 
-TODO: Once the shared executor exposes strategy ownership and fill/funding attribution, extend the existing daily accounting with target/actual weights, cash/margin, nominal/economic exposure, stock/contract basis, fees/funding, realized/unrealized P&L, observed slippage, strategy drawdown, and separate stock-reference versus contract returns. Account-wide NAV alone is not strategy performance.
+TradFi perpetuals use `BINANCE_USDM` instrument identities, USDT allocations and the normal strategy package/instance management entry point. A package declares its supported symbols, input requirements, schedule and execution capabilities; bind and fund its instance before activation. `DemoInstanceHost` restores registered runtimes, checkpoints and deployment state inside the existing account owner. A target decision goes directly to `DemoInstanceExecutionAdapter` and the shared `PortfolioExecutor`; it does not require an observer, weekly dispatcher or mailbox. Original V69 execution remains on Alpaca Paper; an equity symbol or strategy cannot be migrated merely by renaming it.
+
+Single- and multi-symbol declarations use the same path. Each instance retains its own package, event/checkpoint identity and supported schedule. Same-symbol strategies remain subject to the configured shared-capital ownership mode and futures margin policy; this does not enable independent opposing hedge-mode positions. Existing allocations, reservations and account limits remain authoritative. Restarts, hot switches and reductions use the shared deployment saga; neither account nor task journals should be reset to switch a strategy.
+
+The historical `tradfi_dispatch.dispatch` / `TEST_ALLOCATION` path remains for existing QQQ/SPY tasks and receipts, not as the producer for new registered strategies. `PortfolioTask` / `TaskMailbox` remain useful for external immutable target requests addressed to an already qualified allocation. Nonlegacy tasks go through `DemoInstanceOwner.accept_task()` and the same execution outbox. Their `equity_usdt` is the weight-to-notional target budget, including under a futures margin policy; it is not a capital grant. Direct strategy decisions retain their existing allocation/NAV weighting. Task replay preserves the accepted target and order identities; expiry leaves in-flight work visible until known-order reconciliation finishes.
+
+## Financial attribution
+
+Use the shared capital accounting projection for perpetual strategy wallet, funding-adjusted NAV and performance, with `PortfolioExecutor.report(..., derivatives=True)` supplying owned fills, cost basis, realized/unrealized P&L, fees, signed exposure and observed execution-reference slippage. The raw cash-plus-inventory report NAV is not the perpetual wallet: the existing capital aggregation applies the derivatives correction and confirmed funding attribution. Drawdown enforcement uses the existing persisted portfolio-risk NAV history; cash-flow-adjusted performance uses the capital performance machinery. Fees, funding and fills must remain tied to their original ownership and confirmation records, including after restart.
+
+The observer's account-wide NAV is not a strategy return. Missing or incomplete funding evidence remains incomplete rather than an estimated zero. Stock-reference returns and stock/contract basis require trustworthy synchronized reference data and remain unavailable otherwise.
+
+TODO: Publish the existing strategy-owned capital/fill projections in the observer daily report if that reporting surface is required; do not duplicate their accounting or infer stock returns from perpetual prices.
+
+## Offline execution qualification and joint rollout
+
+The execution regression covers TSLAUSDT without QQQ/SPY, a signed TSLAUSDT/NVDAUSDT portfolio, direct NAV-weighted decisions, task-budget-weighted decisions, immutable task replay and restored outbox execution with fills, lost acknowledgements and rejected orders. Exchange rejection is a reconciled execution outcome: the existing generic task receipt means processing completed, not that every order filled. Inspect the owned order journal for fill/rejection details. Shared execution regressions separately cover capital reservations, ownership, funding/fees across restart, deployment checkpoint migrations and terminal receipt replay.
+
+A local Windows / Python 3.13.9 measurement pinned the process to two logical CPUs. Each mode created 20 independent temporary account journals and executed one two-symbol decision per account through the shared executor, including two execution turns and journal cleanup:
+
+| Path | Total process CPU | Total wall time | Process-lifetime peak working set | Largest open account state, including SQLite sidecars |
+| --- | ---: | ---: | ---: | ---: |
+| Direct registered-instance decision | 1.031 s | 2.645 s | 42.52 MiB | 280 KiB |
+| Existing instance Mailbox target | 1.063 s | 3.374 s | 42.63 MiB | 280 KiB |
+
+These are serial offline execution measurements, not a full Linux service or strategy-worker memory baseline. They measure the existing execution path; the change adds no process, resident cache, collector or account owner. Joint qualification on the 2-vCPU / 1-GiB execution host must include the existing owner's loaded strategy workers and T01's shared market projection before enabling a new workload.
+
+For joint acceptance, first combine the reviewed revisions and verify T01's metadata identities/status and causal quote/bar interfaces against isolated account state. Repeat the registered-instance, legacy-mailbox and deployment-database regressions without resetting journals. Then inspect current allocations, pending orders, funding coverage and package/checkpoint bindings through the existing management surfaces. Coordinate any owner restart and migration with the trading-recovery work; use the existing capital commands and deployment saga to activate only explicitly approved instances. Natural-signal Demo fills belong to that joint acceptance, not offline qualification. Roll back code through the existing release mechanism while retaining current account, portfolio, deployment and mailbox state; do not replay an old account snapshot or republish a terminal task.
 
 Two QQQ/SPY official Demo round trips were completed by F03, including one mailbox OPEN/CLOSE acceptance pair and held-position Execute restart recovery. Both mailbox tasks are explicitly `ACCEPTANCE`; these fills test the execution path, not original v69 or natural weekly signal generation. The next natural window remains 2026-11-30 14:30–21:00 UTC, using completed history through 2026-11-27. No strategy configuration is currently supplied to this observer, so it does not fabricate a scheduled target. See the deployment report for receipt identities and existing order references.
