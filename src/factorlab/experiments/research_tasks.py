@@ -12,7 +12,7 @@ CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
-    'regime_optimization': set(),
+    'regime_optimization': {'workers', 'output_level'},
     'parameter_robustness': set(),
     'strategy_stress': set(),
     'stationary_bootstrap': {'paths', 'steps', 'batch_size', 'seed', 'mean_block_length', 'output_level'},
@@ -157,8 +157,9 @@ def validate_manifest(manifest, root=None):
             raise ValueError('Unregistered research parameters')
         if 'output_level' in params:
             level = params['output_level']
-            if not isinstance(level, str) or level not in ('summary', 'standard', 'full'):
-                raise ValueError('output_level must be summary, standard or full')
+            levels = ('summary', 'audit') if task['entry'] == 'regime_optimization' else ('summary', 'standard', 'full')
+            if not isinstance(level, str) or level not in levels:
+                raise ValueError('Unsupported output_level for research entry')
             if task['entry'] == 'grid_scan':
                 output_policy(level)
         if task['entry'] == 'factor_research' and params.get('stage', 'factors') not in {'qualify', 'universe', 'freeze', 'factors'}:
@@ -167,6 +168,8 @@ def validate_manifest(manifest, root=None):
             raise ValueError('Unregistered Alpha discovery stage')
         if task['entry'] in {'factor_research', 'alpha_discovery', 'tier2_mc'} and params.get('output_level', 'summary') != 'summary':
             raise ValueError('This research stage retains its existing summary evidence only')
+        if task['entry'] == 'regime_optimization' and params.get('workers', 1) > 2:
+            raise ValueError('Regime account workers must lie in [1, 2]')
         if task['entry'] in RESEARCH_ENTRIES and params.get('workers', 1) > 16:
             raise ValueError('Research workers must lie in [1, 16]')
         for key in ('paths', 'steps', 'assets', 'batch_size', 'workers', 'block_size'):

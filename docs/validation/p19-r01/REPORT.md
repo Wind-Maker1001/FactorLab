@@ -2,7 +2,7 @@
 
 ## Scope and state
 
-Original baseline: `20472893ad236c88bce02388889b0f9f94c73cf6`; continuation synchronized main through `be2dc153bff842df8c60ecd2b4f32353e8380901`, including P19-08 #360 and P19-09 #361. This remains a partial integration, not P19 closure. P19-07, large traded-Grid replay, dependent joint experiments and final nine-capability assessment remain deferred. No new financial strategy search or production execution is part of this study.
+Original baseline: `20472893ad236c88bce02388889b0f9f94c73cf6`; continuation synchronized main through `f2f25f7b`, including P19-07/08/09. Final integration is in progress: the optimized continuous-account runner is connected to the public regime task, and the separately frozen traded-Grid campaign is being admitted. TODO: complete its account evidence, final nine-capability assessment and installed public acceptance before stage closure. No new financial strategy search or production execution is part of this study.
 
 | Capability | PR | Current use |
 |---|---|---|
@@ -14,13 +14,13 @@ Original baseline: `20472893ad236c88bce02388889b0f9f94c73cf6`; continuation sync
 | P19-06 frozen state-conditioned optimization | [356](https://github.com/Wind-Maker1001/FactorLab/pull/356) | Public CPU task adapter; existing historical accounts retained unchanged |
 | P19-08 parameter surfaces and frozen objectives | [360](https://github.com/Wind-Maker1001/FactorLab/pull/360) | Generic offline surface/stability/objective CPU entry; existing financial campaign reused |
 | P19-09 native strategy stress | [361](https://github.com/Wind-Maker1001/FactorLab/pull/361) | Native equity/Grid/frozen-funding and explicitly fixed-intent carry stress CPU entry |
-| P19-07 | Pending integration | No substitute implementation or completion claim |
+| P19-07 optimized full-account replay | Merged in main | Existing optimized runner, bounded one/two workers, summary/audit output; exact equivalence evidence reused |
 
 ## Public research workflow
 
 `factorlab-research` is the existing `factorlab.experiments.research_batch:main` CLI. `stationary_bootstrap`, `overfitting` and `permutation_replay` remain registered once. The new `regime_optimization` entry calls the existing `regime_optimization_study.run_study`; it does not implement another backtester or selector.
 
-A task has `parameters: {}`, `device: "cpu"` (or `auto`), and named inputs `definition`, `data`, `data_0`, … . `definition` is the complete frozen protocol; `data` is `data/versions/<data_version>.json`; every selected-symbol partition in that version must be explicitly supplied. The adapter rejects missing/extra partitions and a mismatched version. Input paths retain the existing portable, bounded manifest rules. The existing resource admission, isolated worker, deadline, result bundle and ExperimentTracker lifecycle are reused. ResearchEvaluation retains the actual validation search family, not an invented global tuning count. Synthetic diagnostic qualification is carried into both evaluation and tracker evidence.
+A regime task accepts optional `workers: 1|2` and `output_level: "summary"|"audit"` parameters (defaults one worker/summary), `device: "cpu"` (or `auto`), and named inputs `definition`, `data`, `data_0`, … . `definition` is the complete frozen protocol; `data` is `data/versions/<data_version>.json`; every selected-symbol partition in that version must be explicitly supplied. The adapter rejects missing/extra partitions and a mismatched version. Input paths retain the existing portable, bounded manifest rules. The existing resource admission, isolated worker, deadline, result bundle and ExperimentTracker lifecycle are reused. ResearchEvaluation retains the actual validation search family, not an invented global tuning count. Synthetic diagnostic qualification is carried into both evaluation and tracker evidence.
 
 For a commit-pinned installed research wheel:
 
@@ -54,6 +54,16 @@ python tools/research/prepare_robustness_stress_smoke.py \
 ```
 
 This fixture has three neighboring parameter candidates, two frozen objectives, and an 80-day native fixed-intent account with baseline/doubled-fee scenarios. It does not replay the historical financial campaign or enlarge any existing significance budget. The integrated continuation suite passed **226 tests in 40.73 seconds**, including real public `execute_task`, tracker qualification, native V69/V179/V182/Grid/funding execution, frozen funding signal recomputation and complete immutable-partition binding. TODO: record the commit-pinned installed-wheel acceptance after execution completes.
+
+## P19-07/08/09 evidence reconciliation
+
+P19-07 establishes replay equivalence, not new financial evidence. The original 5,880-hour account improved from 577.039 to 11.971 seconds (48.20×), while preserving its zero fills and expiry/pause lifecycle. All ten held-out Grid/signal accounts and the selection lock match P19-06. Two workers reduced five long accounts from 59.922 to 38.481 seconds (1.56×); the 66.05-second complete-study result reused validation and is not a fresh campaign benchmark. See [P19-07](../p19-07/REPORT.md).
+
+P19-08's three Grid and two dual-MA candidates do not establish an improvement from stability or composite objectives. Grid original/stable/composite coincide at +0.05692%; Pareto gives +0.02440%. Signal original/composite return −2.33024%, versus −4.41165% for stable/Pareto. Stable regions include an inactive plateau and losing candidates. Forty candidate-policy attempts remain in trial accounting. Exactly zero composite differences have degenerate inference, not significance; nonzero stable/Pareto contrasts have Holm p=1. The high conditional Grid DSR occurs with 61 observations and two fills, far below approximately 1,012 MinBTL observations. See [P19-08](../p19-08/REPORT.md).
+
+P19-09 retains 66 unique runs: 40 completed and 26 unsupported. V179 joint execution reduces return from 186.9814% to 144.5100%; downside-jump drawdown increases from 15.2525% to 22.7271%. Its Grid account loses 36.4013% baseline and 47.9568% under volatility stress; higher slippage preventing its sole fill is execution discontinuity, not improved skill. Carry capacity, joint execution and funding reversal return −7.3242%, −11.5035% and −30.3283%. Within the complete 63-comparison Holm family, only fee 2×/4× and slippage contrasts for V179 and Carry reject the primary two-sided HAC null. Large economic deterioration elsewhere is not automatically a corrected statistical discovery. Carry fees-2× (+33.2598%) differs from the earlier double-cost account (+29.2454%): these are distinct execution scenarios. See [P19-09](../p19-09/REPORT.md).
+
+The Grid accounts in P19-06, P19-08, P19-09 and the frozen R04B campaign have distinct geometry, lifecycle and windows. Their fill counts and losses must not be combined as repeated estimates of one configuration. V179 stress inference is not V69/V182 stress evidence; the dual-MA surface is not P14 or equity parameter evidence. The rejected P14 search remains closed, retrospective OI remains non-PIT, and historical Carry reuse adds no prospective observation days.
 
 ## Financial evidence reused, not rediscovered
 

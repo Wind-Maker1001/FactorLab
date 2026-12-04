@@ -283,7 +283,10 @@ def run_study(data_root, specification, output, *, validation_source=None, worke
     engine = RegimeReplay(panel, spec, output_level=output_level)
     write(root / 'data.json', dict(version=spec['data_version'], qualification=panel.qualification,
         symbols=spec['symbols'], source_identity=panel.source_identity))
-    selected = {kind: [] for kind in ('grid', 'signal')}
+    kinds = spec.get('engines', ['grid', 'signal'])
+    if not kinds or len(set(kinds)) != len(kinds) or set(kinds) - {'grid', 'signal'}:
+        raise ValueError('Study engines must be unique grid/signal accounts')
+    selected = {kind: [] for kind in kinds}
     for fold in folds:
         close = engine.close[spec['regime_asset']]
         classifier = fit_regime_classifier(close.loc[(close.index >= fold.train_start)

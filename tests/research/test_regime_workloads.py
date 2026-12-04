@@ -47,6 +47,38 @@ def test_partition_binding_and_cpu_admission(submission):
         validate_manifest(manifest)
 
 
+def test_grid_only_absolute_geometry_unfunded_audit(submission, tmp_path):
+    from dataclasses import asdict
+    from factorlab.strategies.grid import GridConfig
+    _, task, inputs, root = submission
+    spec = json.loads(inputs['definition'].read_text())
+    spec.update(engines=['grid'], signal_candidates=[])
+    config = GridConfig(mode='geometric', lower=80., upper=120., levels=8,
+        initial_price=100., initial_cash=1000., initial_inventory=0,
+        quantity=10, max_inventory=100, max_cash_committed=1000.,
+        max_turnover=1000., max_drawdown=.9, breakout='pause',
+        order_ttl=100, expiry_reseed_limit=20, expiry_reseed_interval=100)
+    spec['grid'] = dict(config=asdict(config), funding=False, rules=dict(
+        quantity_unit='0.01', step_size='0.01', tick_size='0.01',
+        min_quantity='0.01', min_notional='1'))
+    inputs['definition'].write_text(json.dumps(spec))
+    task['parameters'] = dict(output_level='audit', workers=1)
+    output = tmp_path / 'absolute'
+    output.mkdir()
+    execute_task(task, 'cpu', output, root, COMMIT)
+    report = json.loads((output / 'report.json').read_text())
+    assert set(report['metrics']) == {'grid'}
+    for arm in report['metrics']['grid']:
+        metrics = report['metrics']['grid'][arm]
+        assert metrics['grid_config']['lower'] == 80.
+        assert metrics['grid_config']['initial_price'] == 100.
+        assert metrics['funding'] == 0
+        assert metrics['funding_events'] == 0
+        hourly = pd.read_csv(output / 'study/grid/test' / arm / 'hourly.csv')
+        assert (hourly.equity - hourly.cash - hourly.unrealized).abs().max() < 1e-8
+        assert (output / 'study/grid/test' / arm / 'account-audit.json').is_file()
+
+
 def test_real_execute_task_retains_accounts_search_and_tracker(submission, tmp_path):
     manifest, task, _, root = submission
     from factorlab.experiments.research_records import start_task, finish_task

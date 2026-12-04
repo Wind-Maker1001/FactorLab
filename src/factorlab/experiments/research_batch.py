@@ -77,7 +77,7 @@ def execute_task(task, device, output, input_root, commit):
             raise ValueError('Regime optimization is CPU-only')
         from factorlab.experiments.regime_workloads import run_regime_optimization
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
-        report = run_regime_optimization(inputs, output)
+        report = run_regime_optimization(inputs, output, **params)
     elif task['entry'] in {'parameter_robustness', 'strategy_stress'}:
         if device != 'cpu':
             raise ValueError('Robustness and stress research are CPU-only')
