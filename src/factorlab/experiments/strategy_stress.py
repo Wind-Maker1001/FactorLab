@@ -96,7 +96,8 @@ def _run(job):
                           wall_seconds=perf_counter()-started), None
 
 
-def run_stress_study(adapters, study, output, *, annualization, input_identity=None):
+def run_stress_study(adapters, study, output, *, annualization, input_identity=None,
+                     qualification='HISTORICAL_REUSE_NOT_FRESH_OOS'):
     """Replay each scenario on common inputs, retaining unsupported and failed pairs.
 
     ``worker_memory_mb`` is a caller-declared per-worker admission estimate, not
@@ -106,7 +107,7 @@ def run_stress_study(adapters, study, output, *, annualization, input_identity=N
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     write_json(output/'study.json', dict(schema_version=1, **asdict(study),
-        input_identity=input_identity, evidence='HISTORICAL_REUSE_NOT_FRESH_OOS',
+        input_identity=input_identity, evidence=qualification, qualification=qualification,
         paired_randomness='seed/path/event; worker and shard excluded',
         inference_unit='historical daily slots within each paired path',
         primary='two-sided mean daily candidate-minus-baseline return',

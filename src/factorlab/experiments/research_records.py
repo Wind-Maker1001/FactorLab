@@ -36,6 +36,35 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         definition['walk_forward'] = dict(folds=spec['folds'])
         definition['costs'] = spec['execution']
         qualification = 'SYNTHETIC' if spec['qualification'] == 'CONDITIONAL_SYNTHETIC' else 'REAL_CANDIDATE'
+    elif task['entry'] in {'parameter_robustness', 'strategy_stress'}:
+        spec = json.loads(definition['parameters']['definition_sources']['definition'])
+        if task['entry'] == 'parameter_robustness':
+            context = spec['context']
+            role = context['role'].lower()
+            definition['windows'] = {name: [context['start'], context['end']] if name == role else None
+                                     for name in ('train', 'validation', 'test')}
+            definition['costs'] = dict(definition=context['cost_definition'])
+            source_qualification = context['qualification']
+        else:
+            windows, costs = {}, {}
+            for name, strategy in spec['strategies'].items():
+                execution = strategy.get('execution', {})
+                start, end = strategy.get('start', execution.get('start')), strategy.get('end', execution.get('end'))
+                if strategy['type'] == 'independent':
+                    source = json.loads(input_path(manifest_path.parent,
+                        task['inputs'][strategy['source_definition']]).read_text(encoding='utf-8'))
+                    start, end = source['window']['start'], source['window']['end']
+                    execution = source['execution']
+                elif strategy['type'] == 'frozen_funding':
+                    source = json.loads(input_path(manifest_path.parent,
+                        task['inputs'][strategy['config']]).read_text(encoding='utf-8'))
+                    execution = dict(execution=source['execution'], portfolio=source['portfolio'])
+                windows[name] = dict(start=start, end=end)
+                costs[name] = execution
+            definition['walk_forward'] = dict(strategies=windows)
+            definition['costs'] = costs
+            source_qualification = spec['qualification']
+        qualification = 'SYNTHETIC' if 'SYNTHETIC' in source_qualification else 'REAL_CANDIDATE'
     command = [sys.executable, '-I', '-m', 'factorlab.experiments.research_batch',
                'remote' if remote else 'local', '--manifest', str(manifest_path), '--output', str(output.parent / (output.name + '-replay'))]
     if remote:

@@ -78,6 +78,19 @@ def execute_task(task, device, output, input_root, commit):
         from factorlab.experiments.regime_workloads import run_regime_optimization
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
         report = run_regime_optimization(inputs, output)
+    elif task['entry'] in {'parameter_robustness', 'strategy_stress'}:
+        if device != 'cpu':
+            raise ValueError('Robustness and stress research are CPU-only')
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        if task['entry'] == 'parameter_robustness':
+            from factorlab.experiments.robustness_workloads import run_parameter_robustness
+            report = run_parameter_robustness(inputs, output)
+        else:
+            from factorlab.experiments.stress_workloads import run_strategy_stress, validate_inputs
+            _, study = validate_inputs(inputs)
+            if study.memory_mb > task['memory_budget_mb']:
+                raise ValueError('Stress study memory exceeds task memory budget')
+            report = run_strategy_stress(inputs, output)
     elif task['entry'] in {'stationary_bootstrap', 'overfitting', 'permutation_replay'}:
         if device != 'cpu':
             raise ValueError('Statistical research is CPU-only')
