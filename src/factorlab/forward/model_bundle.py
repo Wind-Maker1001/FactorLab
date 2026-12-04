@@ -114,6 +114,7 @@ class FinalModelFit:
     seed: int
     training_rows: int
     neural_training: Mapping[str, Any] = field(default_factory=dict)
+    training_provenance: Mapping[str, Any] = field(default_factory=dict)
     _authority: object = field(default=None, init=False, repr=False, compare=False)
     _identity_sha256: str = field(
         default="", init=False, repr=False, compare=False
@@ -539,9 +540,10 @@ def _final_fit_identity_sha256(fitted: FinalModelFit) -> str:
             "model": _neural_identity(fitted.model),
             "audit": {name: getattr(fitted, name) for name in (
                 "model_name", "parameters", "feature_names", "target", "training_asof",
-                "max_label_exit_date", "seed", "training_rows", "neural_training")},
+                "max_label_exit_date", "seed", "training_rows", "neural_training", "training_provenance")},
         }))
     core = {
+        "training_provenance": fitted.training_provenance,
         "format": "qbot-final-model-fit-v1",
         "model_sha256": _sha256(_pickle_model_for_identity(fitted.model)),
         "model_name": fitted.model_name,
@@ -560,6 +562,144 @@ def _authorise_final_fit(fitted: FinalModelFit) -> FinalModelFit:
     object.__setattr__(fitted, "_authority", _FINAL_FIT_AUTHORITY)
     object.__setattr__(fitted, "_identity_sha256", _final_fit_identity_sha256(fitted))
     return fitted
+
+
+def freeze_trained_model(
+    model: ResearchModel,
+    *,
+    model_name: str,
+    params: Mapping[str, Any],
+    feature_names: Sequence[str],
+    target: str,
+    training_asof: object,
+    training_window: Sequence[object],
+    max_label_exit_date: object,
+    training_rows: int,
+    seed: int = 42,
+    mature_label_boundary: object = None,
+    validation_window: Optional[Sequence[object]] = None,
+    validation_max_label_exit_date: object = None,
+    requirement: object = None,
+) -> FinalModelFit:
+    """Authorise an already trained model without fitting or altering its receipt.
+
+    Missing legacy context can only be recovered from the explicit window,
+    maturity and row-count declarations here. Dataset/model identities and
+    historical availability cannot be reconstructed. Publication records the
+    actual freeze clock through :func:`save_model_bundle`.
+    """
+    from factorlab.models.base import TrainingResult
+
+    name = _name(model_name, "model_name")
+    if type(model) is not _model_class(name) or not model.is_fitted:
+        raise ModelBundleError("model must be the named fitted research model")
+    names = _feature_names(feature_names)
+    if names != _fitted_feature_names(model):
+        raise ModelBundleError("feature_names do not match trained model order")
+    target_name = _name(target, "target")
+    if target_name in names:
+        raise ModelBundleError("feature_names must not contain target")
+    canonical_seed = _seed(seed)
+    _, resolved = _construct_model(name, params, names, canonical_seed)
+    if _canonical_json_bytes(resolved) != _canonical_json_bytes(_resolved_model_parameters(name, model)):
+        raise ModelBundleError("parameters do not match trained model")
+    if name != "factor_score" and int(model.seed if name in _NEURAL_NAMES else model.random_seed) != canonical_seed:
+        raise ModelBundleError("seed does not match trained model")
+    cutoff, cutoff_text = _asof(training_asof, "training_asof")
+    boundary, boundary_text = _asof(
+        training_asof if mature_label_boundary is None else mature_label_boundary,
+        "mature_label_boundary")
+    maximum, maximum_text = _asof(max_label_exit_date, "max_label_exit_date")
+    if maximum > boundary or boundary > cutoff:
+        raise ModelBundleError("label maturity exceeds training_asof or mature_label_boundary")
+    if isinstance(training_rows, (bool, np.bool_)) or not isinstance(training_rows, (int, np.integer)) or training_rows <= 0:
+        raise ModelBundleError("training_rows must be a positive integer")
+
+    def window(values, label):
+        if isinstance(values, (str, bytes)) or len(values) != 2:
+            raise ModelBundleError(label + " must contain start and end dates")
+        start, start_text = _asof(values[0], label)
+        end, end_text = _asof(values[1], label)
+        if start > end or end > cutoff:
+            raise ModelBundleError(label + " must be ordered and no later than training_asof")
+        return [start_text, end_text]
+
+    train_window = window(training_window, "training_window")
+    valid_window = None if validation_window is None else window(validation_window, "validation_window")
+    valid_exit = None
+    if validation_max_label_exit_date is not None:
+        value, valid_exit = _asof(validation_max_label_exit_date, "validation_max_label_exit_date")
+        if valid_window is None or value > boundary:
+            raise ModelBundleError("validation label maturity is inconsistent")
+    result = getattr(model, "training_result_", None)
+    if name != "factor_score" or result is not None:
+        if not isinstance(result, TrainingResult) or result.status != "succeeded" or result.failure_reason is not None:
+            raise ModelBundleError("model requires a successful TrainingResult")
+        timestamps = [pd.Timestamp(value) for value in (
+            result.training_started_at, result.training_completed_at, result.available_at)]
+        if any(pd.isna(value) or value.tzinfo is None for value in timestamps) or not timestamps[0] <= timestamps[1] <= timestamps[2]:
+            raise ModelBundleError("TrainingResult requires ordered observed availability timestamps")
+        if result.decision_cutoff is not None and pd.Timestamp(result.decision_cutoff) != cutoff:
+            raise ModelBundleError("training_asof differs from original TrainingResult")
+    context = dict(getattr(model, "training_context_", {}))
+    if context.get("training_rows") is not None and context["training_rows"] != training_rows:
+        raise ModelBundleError("training_rows differs from original training context")
+    original_features = context.get("feature_identity")
+    if original_features and tuple(
+        value["column"] if isinstance(value, Mapping) else value
+        for value in original_features
+    ) != names:
+        raise ModelBundleError("feature identity differs from original training context")
+    declarations = {
+        "decision_cutoff": cutoff_text, "mature_label_boundary": boundary_text,
+        "max_label_exit": maximum_text, "training_window": train_window,
+        "validation_window": valid_window, "selection_label_exit": valid_exit,
+    }
+    recovered = [] if context.get("training_rows") is not None else ["training_rows"]
+    for key, expected in declarations.items():
+        actual = context.get(key)
+        if actual is None:
+            if expected is not None:
+                recovered.append(key)
+            continue
+        if key.endswith("window"):
+            actual = window(actual, key)
+        else:
+            actual = _asof(pd.Timestamp(actual), key)[1]
+        if actual != expected:
+            raise ModelBundleError(key + " differs from original training context")
+    if context.get("selection_used") and (valid_window is None or valid_exit is None):
+        raise ModelBundleError("checkpoint selection requires validation window and label maturity")
+    layout = "sequence" if name == "gru" else "tabular"
+    if context.get("input_layout", layout) != layout:
+        raise ModelBundleError("input layout differs from original training context")
+    if name == "gru" and (requirement is None or tuple(requirement.ordered_columns) != names
+                          or requirement.representation != "sequence"
+                          or requirement.sequence_length != model.sequence_length):
+        raise ModelBundleError("GRU requirement does not match input geometry")
+    provenance = {
+        "training_result": None if result is None else asdict(result),
+        "original_context": context, "declared_context": declarations,
+        "recovered_context_fields": recovered, "training_rows": int(training_rows),
+    }
+    audit = {}
+    if name in _NEURAL_NAMES:
+        audit = _neural_audit(model)
+        audit.update({
+            "training_result": asdict(result),
+            "training_input_sha256": context.get("dataset_identity"),
+            "training_window": train_window, "validation_window": valid_window,
+            "requirement": None if requirement is None else asdict(requirement),
+            "input_geometry": {"features": list(names),
+                               "sequence_length": model.sequence_length if name == "gru" else 1,
+                               "channels": 2 * len(names)},
+        })
+    return _authorise_final_fit(FinalModelFit(
+        model=model, model_name=name, parameters=json.loads(_canonical_json_bytes(resolved)),
+        feature_names=names, target=target_name, training_asof=cutoff_text,
+        max_label_exit_date=max(maximum_text, valid_exit or maximum_text),
+        seed=canonical_seed, training_rows=int(training_rows),
+        neural_training=audit, training_provenance=provenance))
 
 
 def fit_final_model(
@@ -843,6 +983,8 @@ def save_model_bundle(
         "training_rows": fitted.training_rows,
         "frozen_at": _frozen_at_now(),
     }
+    if fitted.training_provenance:
+        core["training_provenance"] = fitted.training_provenance
     neural = fitted.model_name in _NEURAL_NAMES
     if neural:
         core["neural_training"] = fitted.neural_training
@@ -967,6 +1109,8 @@ def _read_metadata(path: Path) -> Dict[str, Any]:
     fields = set(metadata)
     expected = _ALL_METADATA_FIELDS | (
         {"neural_training"} if metadata.get("bundle_format_version") == NEURAL_BUNDLE_FORMAT_VERSION else set())
+    if "training_provenance" in fields:
+        expected = expected | {"training_provenance"}
     missing = sorted(expected.difference(fields))
     extra = sorted(fields.difference(expected))
     if missing or extra:
@@ -1061,6 +1205,8 @@ def _validate_metadata(metadata: Mapping[str, Any], path: Path) -> Dict[str, Any
         }
     )
     core = {name: canonical[name] for name in _CORE_METADATA_FIELDS}
+    if "training_provenance" in canonical:
+        core["training_provenance"] = canonical["training_provenance"]
     if neural:
         core["neural_training"] = canonical["neural_training"]
     actual_metadata_hash = _sha256(_canonical_json_bytes(core))
@@ -1372,6 +1518,7 @@ __all__ = [
     "ModelBundleError",
     "fit_and_save_model_bundle",
     "fit_final_model",
+    "freeze_trained_model",
     "load_model_bundle",
     "save_model_bundle",
 ]

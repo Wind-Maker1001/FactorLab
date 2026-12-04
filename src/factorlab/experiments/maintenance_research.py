@@ -20,6 +20,23 @@ def _live_worker(directory):
     return False
 
 
+def stage_inputs(source_root, destination, names):
+    """Bind immutable Runner inputs without copying panel bytes or using symlinks."""
+    from factorlab.experiments.research_tasks import input_path
+    destination = Path(destination)
+    destination.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        source = input_path(source_root, name)
+        target = destination / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            if not target.samefile(source):
+                raise ValueError('Conflicting staged research input: ' + name)
+        else:
+            os.link(source, target)
+    return destination
+
+
 class ResearchHandler:
     """A factory freezes inputs; execution and Tracker records remain Runner-owned."""
     def __init__(self, prepare, *, dispatch=None):
@@ -58,7 +75,8 @@ class ResearchHandler:
         for name, expected in work.inputs.items():
             if sha256(input_path(input_root, name).read_bytes()).hexdigest() != expected:
                 raise ValueError('Frozen research input changed: '+name)
-        manifest_path = input_root/('maintenance-'+identity(manifest)+'.json')
+        staged = stage_inputs(input_root, directory / 'submission', work.inputs)
+        manifest_path = staged/('maintenance-'+identity(manifest)+'.json')
         if not manifest_path.exists():
             manifest_path.write_text(encode(manifest)+'\n', encoding='utf-8')
         elif json.loads(manifest_path.read_text(encoding='utf-8')) != manifest:

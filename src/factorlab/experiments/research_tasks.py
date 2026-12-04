@@ -6,12 +6,13 @@ import re
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                     'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                    'parameter_robustness', 'strategy_stress')
+                    'parameter_robustness', 'strategy_stress', 'model_lifecycle')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
+    'model_lifecycle': {'stage'},
     'regime_optimization': {'workers', 'output_level'},
     'parameter_robustness': set(),
     'strategy_stress': set(),
@@ -214,6 +215,14 @@ def validate_manifest(manifest, root=None):
             from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
             if set(inputs) != RIDGE_INPUTS or any(Path(value).suffix.lower() != '.parquet' for value in inputs.values()):
                 raise ValueError('Ridge requires eight original symbol parquet inputs and ^SP500TR benchmark')
+        elif task['entry'] == 'model_lifecycle':
+            stage = params.get('stage')
+            expected = {'definition', 'data'} | ({'checkpoint'} if stage == 'infer' else set())
+            if stage == 'fuse':
+                if 'definition' not in inputs or len(inputs) < 2:
+                    raise ValueError('Fusion requires definition and explicit receipt inputs')
+            elif stage not in {'train', 'infer'} or set(inputs) != expected:
+                raise ValueError('Model lifecycle requires train/infer/fuse and explicit model inputs')
         elif task['entry'] == 'parameter_robustness':
             if set(inputs) != {'definition', 'data'}:
                 raise ValueError('Parameter robustness requires definition and frozen surface data')
@@ -245,6 +254,9 @@ def validate_manifest(manifest, root=None):
             relative_path(value)
             if root is not None:
                 input_path(root, value)
+        if root is not None and task['entry'] == 'model_lifecycle':
+            from factorlab.experiments.model_lifecycle_tasks import validate_inputs
+            validate_inputs({name: input_path(root, value) for name, value in inputs.items()}, params['stage'])
         outputs = task['outputs']
         if not isinstance(outputs, list) or not outputs or len(set(outputs)) != len(outputs):
             raise ValueError('Unique declared outputs are required')
