@@ -522,6 +522,45 @@ def test_scheduled_drill_timeout_preserves_verified_snapshot_and_recovered_owner
     assert not any(event == ('module', 'demo_cloud_backup', 'prune') for event in runner.events)
 
 
+def test_scheduled_retention_timeout_cleans_historical_expansion_and_keeps_backup(tmp_path, monkeypatch):
+    state = _seed_execute_state(tmp_path / 'execute-state')
+    backup_root = _make_private_dir(tmp_path / 'backups')
+    runner = _FakeRunner(
+        pre_health=_health_fixture(pid=1001),
+        post_health_sequence=[_health_fixture(pid=2002)],
+    )
+    run_module = runner.run_python_module
+    workspaces = []
+
+    def run(module, args, **kwargs):
+        if args[0] == 'prune':
+            name = args[args.index('--workspace-name') + 1]
+            workspace = _make_private_dir(backup_root / ('.retention-' + name + '.interrupted'))
+            expanded = _make_private_dir(workspace / '.snapshot-expand-backup-20261203T031500Z.partial')
+            residue = expanded / 'historical.sqlite3'
+            residue.write_bytes(b'interrupted expansion')
+            residue.chmod(0o600)
+            workspaces.append(workspace)
+            raise subprocess.TimeoutExpired([sys.executable, '-m', module, *args], kwargs['timeout'])
+        return run_module(module, args, **kwargs)
+
+    monkeypatch.setattr(runner, 'run_python_module', run)
+    result = backup_mod.run_scheduled_backup(
+        state, backup_root, min_free_bytes=0, runner=runner,
+        retention_timeout=1800, sleep_fn=lambda _: None,
+    )
+
+    assert result['status'] == 'FAILED'
+    assert result['error_category'] == 'BACKUP_RETENTION_TIMEOUT'
+    assert result['verified'] is True
+    assert result['retention']['skipped_reason'] == 'retention_failed'
+    assert result['maintenance_window']['reconcile_verified'] is True
+    assert runner.currently_active == 'factorlab-demo-execute.service'
+    assert Path(result['backup_path']).is_dir()
+    assert len(workspaces) == 1
+    assert not workspaces[0].exists()
+
+
 def test_scheduled_backup_stops_restarts_reconciles_verifies_and_prunes(tmp_path):
     state = _seed_execute_state(tmp_path / 'execute-state')
     backup_root = _make_private_dir(tmp_path / 'backups')
@@ -557,6 +596,7 @@ def test_scheduled_backup_stops_restarts_reconciles_verifies_and_prunes(tmp_path
         backup_timeout=900,
         verification_timeout=1200,
         drill_timeout=3600,
+        retention_timeout=1800,
     )
 
     assert result['status'] == 'SUCCEEDED'
@@ -567,6 +607,7 @@ def test_scheduled_backup_stops_restarts_reconciles_verifies_and_prunes(tmp_path
     assert runner.timeouts['backup'] == 900
     assert runner.timeouts['verify'] == 1200
     assert runner.timeouts['drill-restore'] == 3600
+    assert runner.timeouts['prune'] == 1800
     assert result['maintenance_window']['interrupted_unit'] == 'factorlab-demo-execute.service'
     assert result['maintenance_window']['restart_succeeded'] is True
     assert result['maintenance_window']['downtime_seconds'] == 2.5
