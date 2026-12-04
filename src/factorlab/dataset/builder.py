@@ -4,7 +4,11 @@ from dataclasses import dataclass, replace
 import json
 import os
 from pathlib import Path
-from typing import Iterable, Sequence
+from typing import TYPE_CHECKING, Iterable, Sequence
+
+if TYPE_CHECKING:
+    from factorlab.models.factory import FeatureRequirement
+    from factorlab.dataset.semantics import FieldSemantics
 
 import pandas as pd
 
@@ -42,6 +46,8 @@ class DatasetBuildOptions:
     minimum_cross_section: int = 20
     include_market_regime: bool = True
     filter_config: UniverseFilterConfig = UniverseFilterConfig()
+    feature_requirement: "FeatureRequirement | None" = None
+    field_semantics: tuple["FieldSemantics", ...] = ()
 
 
 def _calendar(values: Iterable[object]) -> pd.DatetimeIndex:
@@ -117,6 +123,28 @@ class DatasetBuilder:
                 raise ConfigurationError("Close-known factors require next_open entry")
         if not self.factor_names:
             raise ConfigurationError("At least one factor is required")
+        if options.feature_requirement is not None:
+            from factorlab.models.factory import FeatureRequirement
+            if type(options.feature_requirement) is not FeatureRequirement:
+                raise ConfigurationError("FeatureRequirement required")
+            if options.feature_requirement.ordered_columns != self.factor_names:
+                raise ConfigurationError("Input feature order must match factor pins")
+            if options.feature_requirement.calendar_id != calendar_id:
+                raise ConfigurationError("Input calendar identity must match dataset")
+        if options.field_semantics:
+            from factorlab.dataset.semantics import FieldSemantics
+            if any(type(value) is not FieldSemantics for value in options.field_semantics):
+                raise ConfigurationError("Explicit FieldSemantics required")
+            fields = [value.field for value in options.field_semantics]
+            if len(fields) != len(set(fields)):
+                raise ConfigurationError("Duplicate field semantics")
+        if snapshot is not None:
+            standard_fields = {name for definition in snapshot.resolve(self.factor_refs)
+                               if definition.kind == "standard" for name in definition.input_fields}
+            declared = {value.field.lower() for value in options.field_semantics}
+            if not standard_fields.issubset(declared):
+                raise ConfigurationError("Standard dataset requires source semantics for: "
+                                         + str(sorted(standard_fields - declared)))
 
     def _binding(self, dates):
         # Canonical JSON types also make persisted tuples compare with lists.

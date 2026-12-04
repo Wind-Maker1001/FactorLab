@@ -141,7 +141,10 @@ class FactorDefinition:
         if type(self.version) is not str or not _VERSION.fullmatch(self.version):
             raise ConfigurationError("Invalid explicit factor version")
         market = self.kind == 'market'
-        allowed_fields = ('close', 'volume', 'quote_volume', 'high', 'low', 'eligible', 'known', 'cumulative') if market else _MARKET_FIELDS
+        allowed_fields = (('open', 'high', 'low', 'close', 'volume', 'vwap')
+                          if self.kind == 'standard' else
+                          ('close', 'volume', 'quote_volume', 'high', 'low', 'eligible', 'known', 'cumulative')
+                          if market else _MARKET_FIELDS)
         if (type(self.input_fields) is not tuple
                 or any(type(name) is not str or name not in allowed_fields
                        for name in self.input_fields)
@@ -158,7 +161,7 @@ class FactorDefinition:
                 or any(type(ref) is not FactorRef for ref in self.dependencies)
                 or len(set(self.dependencies)) != len(self.dependencies)):
             raise ConfigurationError("Dependencies must be unique immutable FactorRefs")
-        if (self.kind not in ("builtin", "expression", "alias", "market")
+        if (self.kind not in ("builtin", "expression", "alias", "market", "standard")
                 or type(self.implementation) is not str
                 or type(self.expression_json) is not str
                 or self.frequency != ('1h' if market else '1d')
@@ -216,6 +219,19 @@ class FactorDefinition:
                    window_policy='COMPLETE_UNIVERSE_NO_FILL')
 
     @classmethod
+    def standard(cls, preset, name, *, version="1", factor_id=None):
+        """Pin one output of the immutable Qlib-compatible standard catalog."""
+        from .standard import catalog, SEMANTICS_VERSION
+        matches = [item for item in catalog(preset) if item.name == name]
+        if not matches:
+            raise ConfigurationError("Unknown standard feature")
+        spec = matches[0]
+        return cls(factor_id or preset + "_" + name, version, "standard",
+                   SEMANTICS_VERSION + ":" + preset + ":" + name,
+                   tuple(sorted(spec.input_fields)), spec.lookback, (),
+                   expression_json=spec.expression)
+
+    @classmethod
     def from_expression(cls, factor_id, version, compiled):
         verified = _verified(compiled)
         return cls(factor_id, version, "expression", "discovery-ast-v1",
@@ -244,6 +260,10 @@ def _validate_definition(definition):
         expected = FactorDefinition.market(
             definition.implementation.removeprefix('cross_sectional_v1:'),
             version=definition.version, factor_id=definition.factor_id)
+    elif definition.kind == "standard":
+        _, preset, name = definition.implementation.split(":")
+        expected = FactorDefinition.standard(preset, name, version=definition.version,
+                                             factor_id=definition.factor_id)
     elif definition.kind == "expression":
         expected = FactorDefinition.from_expression(
             definition.factor_id, definition.version,
@@ -383,10 +403,21 @@ class FactorRegistrySnapshot:
             raise ConfigurationError('Hourly market factors require compute_market')
         panel, positions, keys = _prepare_panel(bars, definitions, calendar)
         values, engine = {}, None
+        standard_values = {}
+        presets = {d.implementation.split(":")[1] for d in definitions if d.kind == "standard"}
+        if presets:
+            from .standard import compute as compute_standard
+            for preset in presets:
+                names = [d.implementation.split(":")[2] for d in definitions
+                         if d.kind == "standard" and d.implementation.split(":")[1] == preset]
+                standard_values[preset] = compute_standard(panel, list(dict.fromkeys(names)), preset=preset)
         for definition in definitions:
             if definition.kind == "builtin":
                 name = definition.implementation.removeprefix("phase1-v1:")
                 series = _BUILTINS[name]()._compute_ordered(panel)
+            elif definition.kind == "standard":
+                _, preset, name = definition.implementation.split(":")
+                series = standard_values[preset][name]
             elif definition.kind == "alias":
                 series = values[definition.dependencies[0]]
             else:
