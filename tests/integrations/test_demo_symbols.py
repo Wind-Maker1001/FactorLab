@@ -18,6 +18,7 @@ class SymbolsFixture(DemoFixture):
     def __init__(self):
         super().__init__()
         self.status = 'TRADING'
+        self.tradfi_type = 'TRADIFI_PERPETUAL'
         self.symbols = {'NVDAUSDT': (1, '.01', '.01'),
                         'BTCUSDT': (5, '.1', '.001'),
                         'ETHUSDT': (3, '.001', '.1')}
@@ -31,7 +32,7 @@ class SymbolsFixture(DemoFixture):
                 filters['PRICE_FILTER']['tickSize'] = tick
                 filters['LOT_SIZE']['stepSize'] = step
                 rows.append(dict(symbol=symbol, status=self.status, quoteAsset='USDT',
-                    marginAsset='USDT', contractType=('TRADIFI_PERPETUAL' if symbol == 'NVDAUSDT'
+                    marginAsset='USDT', contractType=(self.tradfi_type if symbol == 'NVDAUSDT'
                                                    else 'PERPETUAL'), timeInForce=['GTC'],
                     orderTypes=['LIMIT'], filters=list(filters.values())))
             return Response(200, {}, json.dumps(dict(symbols=rows)).encode())
@@ -45,8 +46,11 @@ class SymbolsFixture(DemoFixture):
         return super().__call__(request, timeout)
 
 
-def test_dynamic_rules_and_leverage_do_not_switch_shared_gateway(monkeypatch):
-    adapter, gateway, controller, fake = setup(fake=SymbolsFixture())
+@pytest.mark.parametrize('contract_type', ['TRADIFI_PERPETUAL', 'TRADFI_PERPETUAL'])
+def test_dynamic_rules_and_leverage_do_not_switch_shared_gateway(monkeypatch, contract_type):
+    fixture = SymbolsFixture()
+    fixture.tradfi_type = contract_type
+    adapter, gateway, controller, fake = setup(fake=fixture)
     registry = DemoSymbolRegistry(adapter, controller.store)
     try:
         original = gateway.rules

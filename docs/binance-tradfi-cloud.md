@@ -4,9 +4,40 @@
 
 The existing `factorlab-demo-execute.service` remains the sole account order owner. The TradFi observer has no credentials, reads the existing account health projection, and performs only public GET requests against the fixed official USD-M Demo host. It does not initialize an account, submit orders, change campaigns, or assign ownership of existing positions.
 
-`factorlab-demo-tradfi-observer.service` maintains private SQLite observations, a current health snapshot, and Eastern-date daily JSON reports in `/var/lib/factorlab-tradfi-observer`. Lifecycle counters survive restarts. Account financials are suppressed when the Execute heartbeat or account evidence expires. Returns and costs without strategy attribution remain null, not zero.
+`factorlab-demo-tradfi-observer.service` maintains private SQLite observation summaries, a current health snapshot, and Eastern-date daily JSON reports in `/var/lib/factorlab-tradfi-observer`. Historical samples retain quote timestamps/freshness rather than duplicate books; the latest health/daily projection retains current quotes. Lifecycle counters survive restarts. Account financials are suppressed when the Execute heartbeat or account evidence expires. Returns and costs without strategy attribution remain null, not zero.
+
+## Shared Demo market consumption
+
+The existing Execute command accepts `--observe-symbols <symbols...>`. Explicit observations request books; active instance `spec.symbols` and reference symbols request metadata and their declared streams. Execution and explicit observation reuse the same `DemoSymbolCollections` book reader, including the supervisor's existing primary reader, whose lifecycle remains with the supervisor. Existing `collect_bars` continues to merge `(symbol, interval)` requirements and maximum history depth before incremental collection. No new process, market database or full-market book subscription is required. Metadata refresh is an unsigned Demo `exchangeInfo` observation every 300 seconds while demanded; additions trigger immediate refresh and only demanded rows are retained. Freshness starts at HTTP acquisition, not delayed result consumption. Removed book demand expires after 60 seconds, with nonblocking reader shutdown. Execution requests renew the same reader lease.
+
+An Observer configured with `--market-source execute-health --execute-health <existing cloud-health.json> --symbols <symbols...>` consumes the existing atomic health file and performs no market GET. The default `public` source remains the compatibility path; deploying the projection mode is a separate operational change. Missing/old projection, stale metadata, non-TRADING/missing contracts, owner exit, future quotes and quotes older than five seconds are unavailable inputs, never substituted from another endpoint or environment.
+
+`market_data` contains `source=BINANCE_USDM_DEMO_REST`, acquisition `metadata_observed_at` (UTC ISO), demanded `instruments` (exchange symbol, contract/underlying class, lifecycle status and rules), original `quotes` (`symbol`, bid/ask and exchange `time` in Unix milliseconds), and per-symbol `unavailable` reasons. It grants no capital, ownership or order admission. Account-specific rule/bracket refresh and the original `_fresh_book` checks remain authoritative for execution. Instrument identity adds `asset_class` directly from `underlyingType`; discovery can explicitly include non-equity TradFi classes and non-TRADING rows without changing its equity/TRADING defaults.
+
+The three clocks are separate: XNYS sessions are a reference-market policy, Binance contract availability is exchange state plus current data and execution admission, and strategy intervals remain each instance's own declared period. `contract_hours=UNVERIFIED` explicitly means that no Binance timetable was established from the metadata; it does not mean 24/7 or NYSE hours. A healthy Observer is not proof of order admission. TODO: Bind an official contract-hours/temporary-maintenance source once available; do not infer it from the underlying's exchange or symbol spelling.
 
 Weekly scheduling uses the existing `cross_market.calendar.us_calendar` (XNYS via `exchange-calendars`), including holidays, DST and early closes. `WeeklySchedule` returns the first actual session of each civil week and the previous completed session as the history cutoff. Quotes must be observed after the scheduled open, before the actual close, and not in the future. Completed sessions are skipped; a missed closed session is not replayed as a historical trade.
+
+## Public Demo and resource evidence
+
+On 2026-12-04, unsigned GETs to the official Demo host returned `TSLAUSDT` as `TRADING / TRADIFI_PERPETUAL / EQUITY`, its public book, hourly klines and server time. Book time was `1796410462056` ms and server time `1796410462655` ms (599 ms apart). The two returned hourly rows included a still-open interval; only closed intervals qualify for strategy input. The same Demo metadata contained commodity and Hong Kong equity classes, pending instruments and a halted instrument. Production-host listings were not used as evidence of Demo support. No contract-hours/session fields were established from this response.
+
+`tools/measure_tradfi_projection.py` compares a source revision using an isolated Linux interpreter. The 2026-12-05 run used Python 3.13.18 on x86_64 Debian under WSL, affinity restricted to two CPUs. Baseline was `80642a3a`. Both runs replayed the same 905,083-byte official Demo metadata, started eight book readers twice to exercise reuse, and wrote 2,880 eight-symbol observations (one synthetic day at 30-second cadence). Candidate additionally published 10,000 health projections. This is an offline resource workload, not an Azure Ubuntu 24.04 host measurement or live network load test.
+
+| Workload metric | Baseline | Shared projection candidate |
+| --- | ---: | ---: |
+| Import wall time | 0.894 s | 0.501 s |
+| Whole workload CPU time | 6.106 s | 2.883 s |
+| Whole workload wall time | 7.039 s | 3.429 s |
+| Peak RSS | 117,704 KiB | 33,884 KiB |
+| Resident memory after reader/projection workload | 114,248 KiB | 29,320 KiB |
+| Active book readers / total threads at capture | 8 / 9 | 8 / 10 |
+| Simulated GETs, including admission | 16 | 17 |
+| Observation files after checkpoint | 6,099,278 bytes | 2,154,830 bytes |
+
+Observation-only mode avoids importing the reference-calendar/dataframe stack. The candidate adds one metadata worker in this workload within the existing four-worker executor; it does not add a resident process. The extra simulated request is the metadata refresh, not one request per consumer. Projection-mode Observer adds zero market GETs. Books remain proportional to demanded symbols and the configured poll period; bar acquisitions remain proportional to distinct `(symbol, interval)` demands. At the captured metadata size, a continuous five-minute refresh is 288 GETs/day and about 260.7 MB/day of decoded response content, not compressed wire traffic. Symbol additions can add refreshes.
+
+The synthetic history measurement corresponds to about 2.15 MB/day or 0.79 GB/year with unchanged shape/cadence; account/task payload size and operational cadence affect actual growth. Summaries are still retained indefinitely. Current health and daily files keep full latest quotes; no historical full-book database is added. Reuse the existing collection, admission, execution rule registry, closed-bar history and optional `WeeklySchedule`. The Observer's duplicate public book polling can retire when explicitly configured for health consumption; its compatibility path remains available. `WeeklySchedule` remains an optional US-reference-session weekly policy, while minute/hour/day intervals use the existing instance host; calendar declarations are not newly enabled by this change.
 
 ## Installation
 

@@ -731,7 +731,8 @@ def calibrated_worker(network_grid, monkeypatch):
 
 
 @pytest.mark.parametrize('recovery_fails', [False, True])
-def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recovery_fails):
+@pytest.mark.parametrize('owner_present', [False, True])
+def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recovery_fails, owner_present):
     from factorlab.integrations.binance_futures_trading.demo_grid_supervisor import GridSupervisorRuntime
     from factorlab.integrations.binance_futures_trading.demo_portfolio_consumer import DemoPortfolioConsumer
 
@@ -748,14 +749,23 @@ def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recov
         assert account['reconciled']
         calls.append('advance')
 
-    owner = SimpleNamespace(market_sources=object(), poll=advance)
+    def observe(symbols, *, book_symbols):
+        assert account['reconciled']
+        assert symbols == {'TSLAUSDT'}
+        assert book_symbols == {'TSLAUSDT'}
+        calls.append('observe')
+    owner = SimpleNamespace(market_sources=SimpleNamespace(observe=observe), poll=advance,
+                            instances={})
     runtime = GridSupervisorRuntime.__new__(GridSupervisorRuntime)
+    runtime.args = SimpleNamespace(observe_symbols=['TSLAUSDT'])
+    runtime.observation_sources = owner.market_sources
+    runtime._collection = None
     runtime.execute = True
     runtime.directory = tmp_path
     runtime.runtime = object()
     runtime._effective_desired = lambda: 'RUNNING'
     runtime.consumer = SimpleNamespace(before_poll=recover, bridge=SimpleNamespace(
-        session=SimpleNamespace(instance_owner=owner, status=lambda: account)))
+        session=SimpleNamespace(instance_owner=owner if owner_present else None, status=lambda: account)))
     monkeypatch.setattr(DemoPortfolioConsumer, 'poll', lambda self: calls.append('portfolio'))
 
     if recovery_fails:
@@ -765,7 +775,8 @@ def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recov
         assert not runtime.account_recovered
         recovery_fails = False
     runtime.before_poll()
-    assert calls[-3:] == ['recover', 'portfolio', 'advance']
+    expected = ['recover', 'portfolio', 'observe'] + (['advance'] if owner_present else [])
+    assert calls[-len(expected):] == expected
     assert runtime.account_recovered
 
 

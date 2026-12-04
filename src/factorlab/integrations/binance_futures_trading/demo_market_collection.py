@@ -9,6 +9,8 @@ from types import MappingProxyType
 from .demo_market_feed import FeedPaused, MAX_QUOTE_GAP_SECONDS, SYMBOL
 from .observability import RequestCounts
 
+METADATA_REFRESH_SECONDS = 300
+
 
 @dataclass(frozen=True)
 class FundingAcquisition:
@@ -219,11 +221,14 @@ class DemoBookCollection:
     def receive_recent(self, at, *, market_after=0):
         return self.receive(after=at - min(self.poll_seconds, 2), market_after=market_after)
 
-    def close(self):
+    def request_stop(self):
         self._stop.set()
         self._demand.set()
         with self._condition:
             self._condition.notify_all()
+
+    def close(self):
+        self.request_stop()
         if self._thread is not None:
             self._thread.join(timeout=self.reader.timeout + self.poll_seconds)
             if self._thread.is_alive():
@@ -240,20 +245,38 @@ class DemoSymbolCollections:
         self.session_client, self.requests, self.factory = session_client, requests, factory
         self.poll_seconds = poll_seconds
         self.collections = {}
+        self.book_demand_at = {}
+        self.retiring = []
+        self.shared_books = set()
         self.telemetry = {}
         self.bar_readers, self.bar_jobs = {}, {}
         self.bar_requests = {}
         self.funding_due = {}
+        self.instrument_rows = {}
+        self.metadata_observed_at = None
+        self.metadata_due = 0.
+        self.observation_symbols = set()
         self.stack = ExitStack()
         from concurrent.futures import ThreadPoolExecutor
         self.executor = self.stack.enter_context(ThreadPoolExecutor(
             max_workers=4, thread_name_prefix='demo-market'))
         self.stack.callback(self.requests.market_admission.close)
 
+    def share_book(self, collection, telemetry):
+        """Borrow the supervisor's primary reader without taking its lifecycle."""
+        symbol = collection.symbol
+        previous = self.collections.get(symbol)
+        if previous is not None and symbol not in self.shared_books:
+            previous.request_stop()
+            self.retiring.append((previous, self.telemetry[symbol]))
+        self.collections[symbol], self.telemetry[symbol] = collection, telemetry
+        self.shared_books.add(symbol)
+
     def require(self, symbols):
         from factorlab.integrations.binance.market import symbol_name
         for offered in sorted(symbols):
             symbol = symbol_name(offered)
+            self.book_demand_at[symbol] = monotonic()
             if symbol in self.collections:
                 continue
             reader, telemetry = collection_client(self.requests, self.factory)
@@ -261,9 +284,91 @@ class DemoSymbolCollections:
             collection = DemoBookCollection(reader, poll_seconds=self.poll_seconds,
                 clock=reader.monotonic, on_acquired=telemetry.acquired,
                 exchange_time=reader.demo_time, symbol=symbol)
-            self.stack.callback(collection.close)
             self.collections[symbol], self.telemetry[symbol] = collection, telemetry
             collection.start()
+
+    def observe(self, symbols, *, book_symbols=None):
+        """Refresh public metadata off-owner and share demanded book readers.
+
+        Metadata is a current Demo observation, not an account/order admission
+        grant or a declaration of the contract's intraday trading hours.
+        """
+        from factorlab.integrations.binance.market import symbol_name
+        demanded = {symbol_name(symbol) for symbol in symbols}
+        if demanded - self.observation_symbols:
+            self.metadata_due = 0.
+        self.observation_symbols = demanded
+        if self.observation_symbols and monotonic() >= self.metadata_due:
+            rows = self._collect(('exchangeInfo',), self._read_instruments,
+                                 tuple(sorted(self.observation_symbols)))
+            if rows is not None:
+                self.instrument_rows, observed_at, acquired_at = rows
+                self.metadata_observed_at = observed_at
+                self.metadata_due = acquired_at + METADATA_REFRESH_SECONDS
+        books = self.observation_symbols if book_symbols is None else set(book_symbols)
+        active = {symbol for symbol in books
+                  if self.instrument_rows.get(symbol, {}).get('status') == 'TRADING'}
+        self.require(active)
+        for symbol, demanded_at in tuple(self.book_demand_at.items()):
+            if symbol not in self.shared_books and monotonic() - demanded_at >= 60:
+                collection = self.collections.pop(symbol)
+                collection.request_stop()
+                self.retiring.append((collection, self.telemetry.pop(symbol)))
+                del self.book_demand_at[symbol]
+        retired = []
+        for collection, telemetry in self.retiring:
+            if collection._thread.is_alive():
+                retired.append((collection, telemetry))
+            else:
+                telemetry.drain()
+        self.retiring = retired
+
+    @staticmethod
+    def _read_instruments(reader, symbols):
+        from datetime import datetime, timezone
+        from factorlab.errors import DataQualityError
+        info = reader.request('GET', '/fapi/v1/exchangeInfo', signed=False)
+        observed_at, acquired_at = datetime.now(timezone.utc).isoformat(), monotonic()
+        reader.requests.market_admission.configure(info)
+        rows = {}
+        for row in info['symbols']:
+            symbol = row['symbol']
+            if symbol in rows:
+                raise DataQualityError('duplicate exchangeInfo contract identity')
+            if symbol in symbols:
+                rows[symbol] = row
+        return rows, observed_at, acquired_at
+
+    def projection(self):
+        """Bounded, credential-free health payload; never waits or performs IO."""
+        quotes, instruments, unavailable = {}, {}, {}
+        fresh = monotonic() < self.metadata_due
+        for symbol in sorted(self.observation_symbols):
+            row = self.instrument_rows.get(symbol)
+            if row is None:
+                unavailable[symbol] = 'SYMBOL_UNAVAILABLE'
+                continue
+            instruments[symbol] = {key: row.get(key) for key in (
+                'symbol', 'contractType', 'underlyingType', 'status', 'quoteAsset',
+                'marginAsset', 'filters', 'orderTypes', 'timeInForce')}
+            if not fresh or row['status'] != 'TRADING':
+                unavailable[symbol] = 'STALE_METADATA' if not fresh else row['status']
+                continue
+            collection = self.collections.get(symbol)
+            if collection is None:
+                unavailable[symbol] = 'MARKET_COLLECTION_UNAVAILABLE'
+                continue
+            # Publication must not acknowledge failures owned by execution.
+            with collection._condition:
+                receipt = collection._receipt
+                if collection._failure is not None or receipt is None or collection._stop.is_set():
+                    unavailable[symbol] = 'MARKET_COLLECTION_UNAVAILABLE'
+                else:
+                    quotes[symbol] = dict(receipt.payload)
+        return dict(source='BINANCE_USDM_DEMO_REST',
+                    metadata_observed_at=self.metadata_observed_at,
+                    contract_hours='UNVERIFIED', instruments=instruments,
+                    quotes=quotes, unavailable=unavailable)
 
     def bars(self, symbol, interval, *, after, history_limit):
         """Schedule or collect one page without waiting on another symbol's GET."""
@@ -304,7 +409,8 @@ class DemoSymbolCollections:
         return job.result()
 
     def _read_admitted(self, read, reader, *args):
-        self.requests.market_admission.ensure_configured(reader)
+        if read != self._read_instruments:
+            self.requests.market_admission.ensure_configured(reader)
         return read(reader, *args)
 
     @staticmethod
@@ -419,6 +525,12 @@ class DemoSymbolCollections:
         return dict(collection.peek_recent(collection.clock()).payload)
 
     def close(self):
+        for symbol, collection in self.collections.items():
+            if symbol not in self.shared_books:
+                collection.close()
+        for collection, telemetry in self.retiring:
+            collection.close()
+            telemetry.drain()
         self.stack.close()
         for telemetry in self.telemetry.values():
             telemetry.drain()

@@ -91,11 +91,6 @@ def test_observer_recovers_after_truncated_public_json(tmp_path, monkeypatch):
     stop = threading.Event()
     monkeypatch.setattr(module.signal, 'signal', lambda *_: None)
     monkeypatch.setattr(module.threading, 'Event', lambda: stop)
-    monkeypatch.setattr(module, 'us_calendar', lambda *_: None)
-    window = SimpleNamespace(session='2026-11-24', opens_at=datetime.now(timezone.utc),
-                             closes_at=datetime.now(timezone.utc), history_through='2026-11-23',
-                             calendar_version='test')
-    monkeypatch.setattr(module, 'WeeklySchedule', lambda _: SimpleNamespace(next_window=lambda *a, **k: window))
     outcomes = iter([json.JSONDecodeError('truncated response', '{', 1), {'symbol': 'QQQUSDT',
         'bidPrice': '1', 'bidQty': '2', 'askPrice': '2', 'askQty': '3',
         'time': datetime.now(timezone.utc).timestamp() * 1000}])

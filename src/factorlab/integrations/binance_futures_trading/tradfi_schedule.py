@@ -1,4 +1,4 @@
-"""US core-session scheduling for signal producers, without exchange write access."""
+"""Optional US reference-session policy, not Binance contract trading hours."""
 from dataclasses import dataclass
 from datetime import timedelta
 

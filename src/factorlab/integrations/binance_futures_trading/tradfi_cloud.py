@@ -13,10 +13,8 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
-from factorlab.cross_market.calendar import us_calendar
 from .demo_cloud_storage import atomic_json
-from .tradfi_schedule import WeeklySchedule
-from .tradfi_dispatch import dispatch
+from .demo_market_feed import FeedPaused
 from .tradfi_tasks import TaskMailbox
 
 DEMO_PUBLIC = 'https://demo-fapi.binance.com'
@@ -51,8 +49,11 @@ class ObservationLedger:
             snapshot.update(starts=starts, disconnects=disconnects, recoveries=recoveries)
             day = datetime.fromisoformat(snapshot['observed_at']).astimezone(
                 ZoneInfo('America/New_York')).date().isoformat()
+            history = dict(snapshot)
+            history['quotes'] = {symbol: {key: quote[key] for key in ('time', 'fresh') if key in quote}
+                                 for symbol, quote in snapshot['quotes'].items()}
             self.db.execute('INSERT INTO samples VALUES (?,?,?)',
-                            (snapshot['observed_at'], day, json.dumps(snapshot)))
+                            (snapshot['observed_at'], day, json.dumps(history)))
         atomic_json(self.root / 'tradfi-health.json', snapshot)
         count, first, failures = self.db.execute(
             '''SELECT count(*), min(observed_at),
@@ -81,6 +82,37 @@ def collect_market(symbols):
     for symbol in symbols:
         raw = public_get('/fapi/v1/ticker/bookTicker', {'symbol': symbol})
         quotes[symbol] = {k: raw[k] for k in ('symbol', 'bidPrice', 'bidQty', 'askPrice', 'askQty', 'time')}
+    return quotes
+
+
+def projected_market(health_path, symbols, now):
+    """Consume the owner's public projection without account or network access."""
+    from .demo_market_collection import METADATA_REFRESH_SECONDS
+    from factorlab.integrations.binance.market import TRADFI_CONTRACT_TYPES
+    payload = json.loads(Path(health_path).read_text(encoding='utf-8'))
+    if not 0 <= now.timestamp() - payload['heartbeat_at'] <= 90:
+        raise FeedPaused('STALE_MARKET_HEARTBEAT')
+    market = payload.get('market_data')
+    if (not isinstance(market, dict) or market.get('source') != 'BINANCE_USDM_DEMO_REST'
+            or market.get('metadata_observed_at') is None
+            or payload.get('status') in {'STOPPED', 'HALTED', 'EXITED'}):
+        raise FeedPaused('MARKET_PROJECTION_UNAVAILABLE')
+    metadata_at = datetime.fromisoformat(market['metadata_observed_at'])
+    if not 0 <= (now - metadata_at).total_seconds() < METADATA_REFRESH_SECONDS:
+        raise FeedPaused('STALE_METADATA')
+    quotes = {}
+    for symbol in set(symbols):
+        if symbol in market['unavailable']:
+            raise FeedPaused(market['unavailable'][symbol])
+        row = market['instruments'].get(symbol)
+        if row is None:
+            raise FeedPaused('SYMBOL_UNAVAILABLE')
+        if row['contractType'] not in TRADFI_CONTRACT_TYPES or row['status'] != 'TRADING':
+            raise FeedPaused('TRADFI_NOT_TRADING')
+        quote = market['quotes'].get(symbol)
+        if quote is None or not 0 <= now.timestamp() - quote['time'] / 1000 <= 5:
+            raise FeedPaused('STALE_OR_FUTURE_QUOTE')
+        quotes[symbol] = dict(quote)
     return quotes
 
 
@@ -114,25 +146,32 @@ def run(args):
     ledger = ObservationLedger(args.state_root)
     mailbox = None if args.task_db is None else TaskMailbox(args.task_db)
     config = None if args.task_config is None else json.loads(args.task_config.read_text(encoding='utf-8'))
+    if config is not None:
+        from factorlab.cross_market.calendar import us_calendar
+        from .tradfi_schedule import WeeklySchedule
+        from .tradfi_dispatch import dispatch
     started = datetime.now(timezone.utc)
     calendar_day = None
     schedule = None
     try:
         while not stopped.is_set():
             now = datetime.now(timezone.utc)
-            if calendar_day != now.date():
+            if config is not None and calendar_day != now.date():
                 schedule = WeeklySchedule(us_calendar(now.date() - timedelta(days=14), now.date() + timedelta(days=400)))
                 calendar_day = now.date()
             receipts = [] if mailbox is None else mailbox.snapshot()
             completed_session = max((r['session'] for r in receipts
                                      if r['task_type'] == 'SCHEDULED' and r['status'] == 'COMPLETED'), default=None)
-            window = schedule.next_window(now, completed_session=completed_session)
+            window = (None if schedule is None else
+                      schedule.next_window(now, completed_session=completed_session))
             error = None
             try:
-                quotes = collect_market(args.symbols)
-            except (HTTPError, URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+                quotes = (projected_market(args.execute_health, args.symbols, now)
+                          if getattr(args, 'market_source', 'public') == 'execute-health'
+                          else collect_market(set(args.symbols)))
+            except (HTTPError, URLError, TimeoutError, OSError, json.JSONDecodeError, FeedPaused) as exc:
                 quotes = {}
-                error = type(exc).__name__
+                error = str(exc) if isinstance(exc, FeedPaused) else type(exc).__name__
             observed = datetime.now(timezone.utc)
             for quote in quotes.values():
                 quote['age_seconds'] = observed.timestamp() - quote['time'] / 1000
@@ -145,7 +184,7 @@ def run(args):
                         'uptime_seconds': (observed - started).total_seconds(),
                         'quotes': quotes, 'market_error': error,
                         'account': account_projection(args.execute_health, observed),
-                        'schedule': {'session': window.session, 'opens_at': window.opens_at.isoformat(),
+                        'schedule': None if window is None else {'session': window.session, 'opens_at': window.opens_at.isoformat(),
                                      'closes_at': window.closes_at.isoformat(),
                                      'history_through': window.history_through,
                                      'calendar_version': window.calendar_version},
@@ -159,7 +198,7 @@ def run(args):
             ledger.record(snapshot)
             print(json.dumps({'observed_at': snapshot['observed_at'], 'symbols': list(quotes),
                               'market_error': error, 'account_fresh': snapshot['account']['fresh'],
-                              'next_session': window.session}), flush=True)
+                              'next_session': None if window is None else window.session}), flush=True)
             stopped.wait(args.poll_seconds)
     finally:
         if mailbox is not None:
@@ -186,6 +225,7 @@ def main(argv=None):
     parser.add_argument('--state-root', type=Path, required=True)
     parser.add_argument('--execute-health', type=Path)
     parser.add_argument('--symbols', nargs='+')
+    parser.add_argument('--market-source', choices=('public', 'execute-health'), default='public')
     parser.add_argument('--health', action='store_true')
     parser.add_argument('--poll-seconds', type=float, default=30)
     parser.add_argument('--task-db', type=Path)
@@ -206,8 +246,11 @@ def main(argv=None):
         parser.error('poll-seconds must be positive')
     if not args.state_root.is_absolute() or not args.state_root.is_dir():
         parser.error('state-root must be an existing absolute directory')
-    if any(not s.isalnum() or not s.endswith('USDT') for s in args.symbols):
-        parser.error('explicit USDT symbols required')
+    from factorlab.integrations.binance.market import symbol_name
+    try:
+        args.symbols = list(dict.fromkeys(symbol_name(symbol) for symbol in args.symbols))
+    except ValueError as error:
+        parser.error(str(error))
     run(args)
 
 
