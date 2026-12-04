@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "study_id": "p20-r01-fixed-us23-common-v1",
+  "status": "IMPLEMENTATION_FROZEN_FINANCIAL_PENDING",
+  "qualification": "HISTORICAL_REUSE_PSEUDO_OOS",
+  "prospective_observations_added": 0,
+  "universe": {
+    "kind": "FIXED_CONVENIENCE_PANEL_NOT_HISTORICAL_PIT",
+    "symbols": ["AAPL", "ABBV", "AMZN", "BAC", "CAT", "COST", "CVX", "DIS", "HD", "IBM", "JNJ", "JPM", "KO", "MCD", "META", "MSFT", "NVDA", "PEP", "PG", "TSLA", "UNH", "WMT", "XOM"],
+    "benchmark": "SPY"
+  },
+  "features": ["MOM20", "MOM60", "VOL20", "PRICE_MA20"],
+  "feature_source": "existing_factorlab_factor_registry_common_precomputed_matrix",
+  "factor_score_weights": {"MOM20": 1.0},
+  "preprocessing": "training_median_then_training_standard_scaler_once_external_to_both_models_float64",
+  "label": "adjusted_next_open_to_following_open_return_prediction_proxy_not_execution_pnl",
+  "label_transform": "daily_cross_section_zscore_train_and_valid_only_ddof0",
+  "sample_weight": "uniform_one",
+  "folds": {
+    "test_years": [2023, 2024, 2025],
+    "warmup_start": "2018-01-01",
+    "train_start": "2019-01-01",
+    "train_end": "preceding_year_June_end_remove_last_two_sessions",
+    "validation": "preceding_year_July_December_remove_last_two_sessions",
+    "test": "calendar_year_preserve_prediction_rows_without_future_labels"
+  },
+  "models": {
+    "ridge": {"alpha": 100.0, "fit_intercept": true, "solver": "auto", "tolerance": 0.0001, "max_iter": 10000, "preprocessing": "external"},
+    "lightgbm": {"num_boost_round": 60, "early_stopping_rounds": 10, "learning_rate": 0.05, "max_depth": 5, "num_leaves": 15, "min_child_samples": 40, "deterministic": true, "force_col_wise": true, "threads": 2}
+  },
+  "seeds": [20261203, 20261204, 20261205],
+  "primary_seed": 20261203,
+  "selection": "no_hyperparameter_search_validation_early_stopping_only",
+  "ties": {
+    "primary_seed": 2001,
+    "sensitivity_seeds": [2002, 2003],
+    "rule": "descending_score_then_sha256_seed_and_security_identity_then_security_identity",
+    "input_permutation": "identical_selected_names_and_full_account_path_required",
+    "interpretation": "deterministic_not_proof_of_no_security_code_bias"
+  },
+  "missing_predictions": "exclude_from_new_selection_existing_positions_subject_to_explicit_frozen_account_target_rule",
+  "prediction_metrics": {"minimum_cross_section": 12, "constant_score_rank_ic": "UNDEFINED_RETAIN_DATE", "tie_fraction": "fraction_of_available_securities_in_non_singleton_exact_score_groups"},
+  "account": {
+    "engine": "cross_market.ExecutionEngine_USEquityAdapter",
+    "execution": "NEXT_SESSION_OPEN",
+    "selection": "DAILY_TOP5_EQUAL_WEIGHT",
+    "initial_cash": 1000000,
+    "fractional_step": 1.0,
+    "funding": "CASH_SETTLED_BUYING_POWER_NO_LEVERAGE",
+    "corporate_actions": "REQUIRE_NOMINAL_PRICE_BASIS_AND_COMPLETE_DATED_ACTION_LEDGER",
+    "fees": "PENDING_SOURCE_AND_FREEZE",
+    "slippage_and_capacity": "PENDING_CONTRACT_AND_FREEZE"
+  },
+  "inference": {
+    "primary": "paired_daily_net_account_return_difference_vs_factor_score",
+    "primary_family": ["FL_ridge-factor_score", "FL_lightgbm-factor_score"],
+    "framework_pairs": "implementation_diagnostics_not_independent_model_selection_trials",
+    "correction": "Holm",
+    "confidence": 0.95,
+    "hac_lags": 20,
+    "stationary_mean_block_days": 20,
+    "bootstrap_repetitions": 4000,
+    "minimum_economic_effect": "PENDING_ACCOUNT_COST_INVENTORY_AND_APPROVAL",
+    "constant_prediction_days": "RETAIN_IN_PAIRED_ACCOUNT_CALENDAR",
+    "seeds_and_stress_paths": "SENSITIVITY_NOT_INDEPENDENT_HISTORY"
+  },
+  "admission": {
+    "implementation_test": "FROZEN_2026_12_04_BEFORE_NEW_TEST_EXECUTION",
+    "financial_test": "PENDING_PRICE_ACTION_COST_AND_EXECUTION_QUALIFICATION"
+  }
+}
