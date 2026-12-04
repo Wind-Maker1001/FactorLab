@@ -50,15 +50,19 @@ def symbol_name(symbol):
     return symbol
 
 
-def discover(payload):
+TRADFI_CONTRACT_TYPES = frozenset({'TRADFI_PERPETUAL', 'TRADIFI_PERPETUAL'})
+
+
+def discover(payload, *, trading_only=True, asset_class='EQUITY'):
     """Contract class comes exclusively from exchangeInfo, not symbol spelling.
 
     TRADFI_PERPETUAL alone does not certify that the underlying is a stock.
     Explicit evidence-backed underlying mappings are a separate assertion.
     """
     contracts = [dict(row) for row in payload['symbols']
-                 if row['contractType'] in {'TRADFI_PERPETUAL', 'TRADIFI_PERPETUAL'}
-                 and row['status'] == 'TRADING' and row.get('underlyingType') == 'EQUITY']
+                 if row['contractType'] in TRADFI_CONTRACT_TYPES
+                 and (not trading_only or row['status'] == 'TRADING')
+                 and (asset_class is None or row.get('underlyingType') == asset_class)]
     names = [row['symbol'] for row in contracts]
     if len(set(names)) != len(names):
         raise DataQualityError('duplicate exchangeInfo contract identity')
@@ -70,7 +74,8 @@ def discover(payload):
 def identity(contract, mapping=None):
     symbol = symbol_name(contract['symbol'])
     result = {'instrument_id': 'BINANCE:USDM:' + symbol,
-              'symbol': symbol, 'contract_type': contract['contractType'],
+              'symbol': symbol, 'asset_class': contract.get('underlyingType'),
+              'contract_type': contract['contractType'],
               'status': contract['status'], 'quote_asset': contract['quoteAsset'],
               'margin_asset': contract['marginAsset'], 'onboard_time': contract['onboardDate'],
               'underlying': None, 'underlying_status': 'UNVERIFIED', 'exchange_info': contract}

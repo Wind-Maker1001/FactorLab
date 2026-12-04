@@ -313,6 +313,8 @@ def add_arguments(parser):
                         help='initialize a new campaign Grid on a reconciled flat account; start --execute only')
     parser.add_argument('--interval', choices=INTERVALS, default='1m')
     parser.add_argument('--poll-seconds', type=float, default=2)
+    parser.add_argument('--observe-symbols', nargs='*', default=[],
+                        help='public book/metadata demand published in existing health snapshot')
     parser.add_argument('--max-backfill', type=int, default=120)
     parser.add_argument('--seconds', type=float)
     parser.add_argument('--config', type=Path, help='GridConfig JSON; immutable after first deployment')
@@ -483,6 +485,7 @@ class GridSupervisorRuntime:
         self._collection = None
         self.initial_collection = None
         self.collection_requests = None
+        self.observation_sources = None
         self.supervisor = None
         self.status = 'STARTING'
         self.reason = 'STARTING'
@@ -643,15 +646,31 @@ class GridSupervisorRuntime:
             if self.execute and self._effective_desired() == 'RUNNING':
                 from .demo_portfolio_consumer import DemoPortfolioConsumer
                 DemoPortfolioConsumer(self.bridge.session, self.runtime, self.directory).poll()
-                if self.bridge.session.instance_owner is not None:
-                    owner = self.bridge.session.instance_owner
-                    if owner.market_sources is None:
+                owner = self.bridge.session.instance_owner
+                explicit = set(getattr(self.args, 'observe_symbols', ()))
+                if owner is not None or explicit:
+                    sources = (owner.market_sources if owner is not None
+                               and owner.market_sources is not None else self.observation_sources)
+                    if sources is None:
                         from .demo_market_collection import DemoSymbolCollections
-                        owner.market_sources = self.stack.enter_context(closing(DemoSymbolCollections(
+                        sources = self.stack.enter_context(closing(DemoSymbolCollections(
                             self.bridge.session.client, self.requests, MarketClient,
                             poll_seconds=self.args.poll_seconds,
                             quota_path=self.directory / 'market-admission.sqlite3')))
-                    owner.poll()
+                        self.observation_sources = sources
+                    if owner is not None:
+                        owner.market_sources = sources
+                    if self.collection is not None:
+                        sources.share_book(self.collection, self.collection_requests)
+                    symbols = set(explicit)
+                    if owner is not None:
+                        for runtime, _ in owner.instances.values():
+                            spec = runtime.strategy.spec
+                            symbols.update(spec.symbols)
+                            symbols.update(spec.data.get('references', {}))
+                    sources.observe(symbols, book_symbols=explicit)
+                    if owner is not None:
+                        owner.poll()
             if (self.execute and self._effective_desired() == 'PAUSED'
                     and self.bridge.session.instance_owner is not None):
                 self.bridge.session.instance_owner.reconcile()
@@ -830,6 +849,10 @@ class GridSupervisorRuntime:
             nav_usdt=nav_usdt,
             grid=grid_info,
             strategy_release=consumer_status.get('strategy_release') if consumer_status else None,
+            market_data=(session.instance_owner.market_sources.projection()
+                         if session is not None and session.instance_owner is not None
+                         and session.instance_owner.market_sources is not None else
+                         self.observation_sources.projection() if self.observation_sources is not None else None),
             diagnostic=diagnostic_info(self.runtime),
             recovery=self._recovery_snapshot(),
             last_exception=self.last_exception,

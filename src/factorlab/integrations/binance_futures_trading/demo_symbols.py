@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import json
 
-from factorlab.integrations.binance.market import symbol_name
+from factorlab.integrations.binance.market import TRADFI_CONTRACT_TYPES, symbol_name
 from factorlab.trading.storage import decode
 
 from .execution import DemoRuleObservation, observe_demo_rules
@@ -42,7 +42,7 @@ class DemoSymbolRegistry:
         symbol = symbol_name(symbol)
 
         def qualify(row):
-            if (row.get('contractType') not in {'PERPETUAL', 'TRADIFI_PERPETUAL'}
+            if (row.get('contractType') not in TRADFI_CONTRACT_TYPES | {'PERPETUAL'}
                     or 'GTC' not in row.get('timeInForce', ())
                     or 'LIMIT' not in row.get('orderTypes', ())):
                 raise SafetyBlocked('Demo symbol lacks perpetual GTC LIMIT support')
