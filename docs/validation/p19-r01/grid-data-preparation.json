@@ -1,0 +1,50 @@
+{
+  "study_id": "p19-r01-r04b-geometric-conditional-history-v1",
+  "status": "DATA_PREPARED_REPLAY_DEFERRED",
+  "protocol_sha256": "e52228870ab635c0959ddae2695ec35409cc6c2863210d2a7414bdbf71e84a93",
+  "source": {
+    "snapshot": "bde00b2f948842e2b8c2a00465a9f8c6",
+    "data_version": "352d960fad24e50f1423ff173d838a994a29603d2629652f46c7edc76e5e2a83",
+    "bars_sha256": "16aa66258880efdace966880f59691a29cb74f4f87428240a5ef247ad044a2ab",
+    "manifest_sha256": "a689366daf5815f4fea2726fa213197d5505ae89548083a094d39476aae3e12c",
+    "original_source_commit": "433cd82",
+    "original_design": "docs/validation/p7-r04a/verified-assets.json",
+    "original_account": "base/B/geometric",
+    "known_window_fills": 17,
+    "known_window_normal_cycles": 8,
+    "selection_basis": "pre_existing_traded_account_not_new_return_screen",
+    "listing_status": "EXPLORATORY_LISTING_CONDITION_RELAXED_UNCHANGED"
+  },
+  "rows": 2160,
+  "splits": {
+    "train": {
+      "start": "2026-05-14T00:00:00Z",
+      "end_exclusive": "2026-06-13T00:00:00Z",
+      "first_row": 0,
+      "stop_row": 720,
+      "rows": 720
+    },
+    "validation": {
+      "start": "2026-06-13T00:00:00Z",
+      "end_exclusive": "2026-07-13T00:00:00Z",
+      "first_row": 720,
+      "stop_row": 1440,
+      "rows": 720
+    },
+    "test": {
+      "start": "2026-07-13T00:00:00Z",
+      "end_exclusive": "2026-08-12T00:00:00Z",
+      "first_row": 1440,
+      "stop_row": 2160,
+      "rows": 720
+    }
+  },
+  "qualification": "CONDITIONAL_HISTORICAL_REUSE_NOT_NEW_OOS",
+  "new_accounts_executed": 0,
+  "funding_feedback": false,
+  "funding_overlay_status": "RECEIPT_BINDING_DEFERRED_BEFORE_REPLAY",
+  "reproduction": {
+    "snapshot_argument": "<certified-run-directory>",
+    "protocol": "p19_r01_traded_grid_protocol.json"
+  }
+}
