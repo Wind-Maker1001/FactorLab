@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import partial
+from types import SimpleNamespace
 from importlib import import_module
 from numbers import Integral, Real
 from pathlib import Path
@@ -89,7 +91,12 @@ def _feature_names(value: Optional[Sequence[str]]) -> Optional[tuple]:
 
 
 class LightGBMResearchModel(ResearchModel):
-    """Small, deterministic LightGBM model with train-only median imputation.
+    """LightGBM with train-only median imputation or finite external inputs.
+
+    ``preprocessing="external"`` skips imputation. ``deterministic`` and
+    ``force_col_wise`` override the compute backend defaults when specified.
+    Fit accepts ``validation=(X, y)`` and optional ``early_stopping_rounds``;
+    metric histories include both train and validation when supplied.
 
     LightGBM is deliberately optional. Importing this module does not import
     the native LightGBM package; a clear :class:`LightGBMDependencyError` is
@@ -113,7 +120,18 @@ class LightGBMResearchModel(ResearchModel):
         random_seed: int = 42,
         n_jobs: int = 1,
         compute: ComputeConfig | None = None,
+        preprocessing: str = "median",
+        deterministic: bool | None = None,
+        force_col_wise: bool | None = None,
     ) -> None:
+        if preprocessing not in ("median", "external"):
+            raise ModelInputError("preprocessing must be median or external")
+        for name, value in (("deterministic", deterministic), ("force_col_wise", force_col_wise)):
+            if value is not None and not isinstance(value, bool):
+                raise ModelInputError("%s must be boolean or None" % name)
+        self.preprocessing = preprocessing
+        self.deterministic = deterministic
+        self.force_col_wise = force_col_wise
         self.requested_feature_names = _feature_names(feature_names)
         self.n_estimators = _positive_integer("n_estimators", n_estimators)
         self.learning_rate = _finite_number(
@@ -152,13 +170,21 @@ class LightGBMResearchModel(ResearchModel):
         )
 
     def fit(
-        self, X: pd.DataFrame, y: Optional[pd.Series] = None
+        self, X: pd.DataFrame, y: Optional[pd.Series] = None, *,
+        validation: tuple[pd.DataFrame, pd.Series] | None = None,
+        early_stopping_rounds: int | None = None,
     ) -> "LightGBMResearchModel":
+        if early_stopping_rounds is not None:
+            early_stopping_rounds = _positive_integer("early_stopping_rounds", early_stopping_rounds)
+            if validation is None:
+                raise ModelInputError("early_stopping_rounds requires validation")
+        if validation is not None and (not isinstance(validation, tuple) or len(validation) != 2):
+            raise ModelInputError("validation must be an (X, y) tuple")
         started = perf_counter()
         if not isinstance(X, pd.DataFrame):
             raise ModelInputError("X must be a pandas DataFrame")
         names = self.requested_feature_names or tuple(str(column) for column in X.columns)
-        selected, values = validate_feature_frame(X, names, allow_nan=True)
+        selected, values = validate_feature_frame(X, names, allow_nan=self.preprocessing != "external")
         target = validate_target(y, X)
         all_missing = [
             name for offset, name in enumerate(names) if np.isnan(values[:, offset]).all()
@@ -171,17 +197,31 @@ class LightGBMResearchModel(ResearchModel):
 
         config = getattr(self, "compute", None)
         regressor_class = _lightgbm_regressor_class() if config is None else None
-        imputer = SimpleImputer(strategy="median")
-        imputed = imputer.fit_transform(values)
+        imputer = SimpleImputer(strategy="median") if self.preprocessing != "external" else None
+        imputed = imputer.fit_transform(values) if imputer is not None else values
         training_frame = pd.DataFrame(
             imputed, index=selected.index, columns=list(names), dtype=float
         )
+        validation_set = None
+        if validation is not None:
+            valid_X, valid_y = validation
+            valid_selected, valid_values = validate_feature_frame(
+                valid_X, names, allow_nan=self.preprocessing != "external"
+            )
+            valid_target = validate_target(valid_y, valid_X)
+            valid_values = imputer.transform(valid_values) if imputer is not None else valid_values
+            validation_set = (pd.DataFrame(valid_values, index=valid_selected.index, columns=list(names)), valid_target)
         preprocessing_seconds = perf_counter() - started
         started = perf_counter()
         resolved = resolve_tree_compute("lightgbm", config) if config is not None else None
         resolution_seconds = perf_counter() - started
         if config is not None:
             regressor_class = _lightgbm_regressor_class()
+        parameters = tree_parameters("lightgbm", resolved)
+        for name in ("deterministic", "force_col_wise"):
+            value = getattr(self, name)
+            if value is not None:
+                parameters[name] = value
         estimator = regressor_class(
             objective="regression",
             n_estimators=self.n_estimators,
@@ -201,10 +241,20 @@ class LightGBMResearchModel(ResearchModel):
             data_random_seed=self.random_seed,
             n_jobs=self.n_jobs,
             verbosity=1 if resolved is not None and resolved.device == "gpu" else -1,
-            **tree_parameters("lightgbm", resolved),
+            **parameters,
         )
         started = perf_counter()
-        proof = fit_native("lightgbm", estimator, training_frame, target, resolved)
+        fit_options = {}
+        if validation_set is not None:
+            fit_options.update(eval_set=[(training_frame, target), validation_set],
+                               eval_names=["train", "valid"], eval_metric="l2")
+            if early_stopping_rounds is not None:
+                runtime = import_module("lightgbm")
+                fit_options["callbacks"] = [runtime.early_stopping(early_stopping_rounds, verbose=False)]
+        # Preserve native compute logging and memory translation around the fit call.
+        native_estimator = (SimpleNamespace(fit=partial(estimator.fit, **fit_options))
+                            if fit_options else estimator)
+        proof = fit_native("lightgbm", native_estimator, training_frame, target, resolved)
         native_seconds = perf_counter() - started
         receipt = (stage_receipt(resolved, "fit", preprocessing_seconds, native_seconds, proof)
                    if resolved is not None else None)
@@ -223,9 +273,9 @@ class LightGBMResearchModel(ResearchModel):
         self._require_fitted()
         started = perf_counter()
         selected, values = validate_feature_frame(
-            X, self.feature_names_, allow_nan=True
+            X, self.feature_names_, allow_nan=self.preprocessing != "external"
         )
-        imputed = self.imputer_.transform(values)
+        imputed = self.imputer_.transform(values) if self.imputer_ is not None else values
         prediction_frame = pd.DataFrame(
             imputed,
             index=selected.index,
@@ -246,6 +296,18 @@ class LightGBMResearchModel(ResearchModel):
             receipt = stage_receipt(resolved, "predict", preprocessing_seconds, native_seconds, proof)
             self.__dict__.setdefault("compute_records_", []).append(receipt)
         return pd.Series(prediction, index=X.index, name="score", dtype=float)
+
+    @property
+    def evals_result_(self) -> dict:
+        """Training and validation metric histories from the native estimator."""
+        self._require_fitted()
+        return self.estimator_.evals_result_
+
+    @property
+    def best_iteration_(self) -> int:
+        """Native best iteration, or zero when early stopping was not used."""
+        self._require_fitted()
+        return self.estimator_.best_iteration_
 
     @property
     def feature_names(self) -> tuple:

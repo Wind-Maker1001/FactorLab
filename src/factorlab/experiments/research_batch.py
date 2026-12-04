@@ -66,7 +66,13 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
     started = monotonic()
-    if task['entry'] == 'v179_v182_ridge':
+    if task['entry'] == 'model_benchmark':
+        if device != 'cpu':
+            raise ValueError('Model benchmark is CPU-only')
+        from factorlab.experiments.model_benchmark_workloads import run_model_benchmark
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        report = run_model_benchmark(inputs, output, **params)
+    elif task['entry'] == 'v179_v182_ridge':
         if device != 'cpu':
             raise ValueError('Ridge training is CPU-only')
         from factorlab.experiments.ridge_workloads import run_registered_ridge
@@ -209,7 +215,8 @@ def worker(spec_path):
     spec = json.loads(Path(spec_path).read_text(encoding='utf-8'))
     output = Path(spec['output'])
     installed_commit(spec['commit'])
-    extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
+    extras = (('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else
+              () if spec['task']['entry'] == 'model_benchmark' else None)
     observed = (environment(spec['compute_device']) if extras is None else
                 environment(spec['compute_device'], extras=extras))
     save(output/'environment.json', observed)

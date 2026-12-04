@@ -38,7 +38,8 @@ def benchmark_memory(cell, workers=1, device='cpu', *, free_gpu_bytes=None, gpu_
 
 def execution_parameters(task):
     """Apply the same registered defaults at admission and execution."""
-    defaults = ({'paths': 100000, 'steps': 252, 'assets': 1, 'batch_size': 1024, 'seed': 1729}
+    defaults = ({'framework': 'fl', 'model': 'factor_score', 'seed': 1729}
+                if task['entry'] == 'model_benchmark' else {'paths': 100000, 'steps': 252, 'assets': 1, 'batch_size': 1024, 'seed': 1729}
                 if task['entry'] in {'gbm', 'bootstrap'} else
                 {'paths': 100000, 'batch_size': 4096, 'seed': 1729}
                 if task['entry'] == 'static_grid' else
@@ -61,7 +62,12 @@ def execution_parameters(task):
 
 def admission_task(task, input_root):
     params = execution_parameters(task)
-    if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
+    if task['entry'] == 'model_benchmark':
+        from factorlab.experiments.model_benchmark_workloads import admission_bytes
+        estimated = admission_bytes({name: input_path(input_root, value)
+                                     for name, value in task['inputs'].items()})
+        normalized = dict(params, estimated_host_bytes=estimated)
+    elif task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                          'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
                          'parameter_robustness', 'strategy_stress'}:
         from zipfile import ZipFile

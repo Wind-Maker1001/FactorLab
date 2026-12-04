@@ -21,11 +21,11 @@ from .base import (
 
 
 class RidgeResearchModel(ResearchModel):
-    """Median-imputed, standardised Ridge model.
+    """Ridge with train-only median imputation and standardisation by default.
 
-    The imputer and scaler are fitted exactly once from the training frame.
-    ``predict`` only calls their ``transform`` methods, preventing validation
-    or test observations from influencing preprocessing statistics.
+    ``preprocessing="external"`` consumes finite features without imputation
+    or scaling. ``solver`` and ``tolerance`` are passed directly to sklearn.
+    Optional fit weights must align with the training rows.
     """
 
     def __init__(
@@ -37,6 +37,8 @@ class RidgeResearchModel(ResearchModel):
         random_seed: int = 42,
         max_iter: int = 10000,
         tolerance: float = 0.0001,
+        solver: str = "auto",
+        preprocessing: str = "median_standard",
     ) -> None:
         if isinstance(alpha, (bool, np.bool_)):
             raise ModelInputError("alpha must be a finite non-negative number")
@@ -68,6 +70,10 @@ class RidgeResearchModel(ResearchModel):
                 raise ModelInputError("feature_names must not contain duplicates")
         else:
             names = None
+        if preprocessing not in ("median_standard", "external"):
+            raise ModelInputError("preprocessing must be median_standard or external")
+        self.preprocessing = preprocessing
+        self.solver = solver
         self.alpha = numeric_alpha
         self.requested_feature_names = names
         self.fit_intercept = bool(fit_intercept)
@@ -82,11 +88,12 @@ class RidgeResearchModel(ResearchModel):
             for attribute in ("feature_names_", "imputer_", "scaler_", "estimator_")
         )
 
-    def fit(self, X: pd.DataFrame, y: Optional[pd.Series] = None) -> "RidgeResearchModel":
+    def fit(self, X: pd.DataFrame, y: Optional[pd.Series] = None, *,
+            sample_weight: Optional[pd.Series] = None) -> "RidgeResearchModel":
         if not isinstance(X, pd.DataFrame):
             raise ModelInputError("X must be a pandas DataFrame")
         names = self.requested_feature_names or tuple(str(column) for column in X.columns)
-        selected, values = validate_feature_frame(X, names, allow_nan=True)
+        selected, values = validate_feature_frame(X, names, allow_nan=self.preprocessing != "external")
         target = validate_target(y, X)
         all_missing = [
             name for offset, name in enumerate(names) if np.isnan(values[:, offset]).all()
@@ -97,18 +104,24 @@ class RidgeResearchModel(ResearchModel):
                 % ", ".join(all_missing)
             )
 
-        imputer = SimpleImputer(strategy="median")
-        scaler = StandardScaler()
+        weights = None
+        if sample_weight is not None:
+            weights = validate_target(sample_weight, X)
+            if (weights < 0).any() or not (weights > 0).any():
+                raise ModelInputError("sample_weight must be non-negative with positive total")
+        imputer = SimpleImputer(strategy="median") if self.preprocessing != "external" else None
+        scaler = StandardScaler() if self.preprocessing != "external" else None
         estimator = Ridge(
             alpha=self.alpha,
             fit_intercept=self.fit_intercept,
             random_state=self.random_seed,
             max_iter=self.max_iter,
             tol=self.tolerance,
+            solver=self.solver,
         )
-        imputed = imputer.fit_transform(values)
-        scaled = scaler.fit_transform(imputed)
-        estimator.fit(scaled, target)
+        imputed = imputer.fit_transform(values) if imputer is not None else values
+        scaled = scaler.fit_transform(imputed) if scaler is not None else imputed
+        estimator.fit(scaled, target, sample_weight=weights)
 
         # Assign fitted state only after every training operation succeeds.
         self.feature_names_ = tuple(selected.columns)
@@ -119,9 +132,9 @@ class RidgeResearchModel(ResearchModel):
 
     def predict(self, X: pd.DataFrame) -> pd.Series:
         self._require_fitted()
-        _, values = validate_feature_frame(X, self.feature_names_, allow_nan=True)
-        imputed = self.imputer_.transform(values)
-        scaled = self.scaler_.transform(imputed)
+        _, values = validate_feature_frame(X, self.feature_names_, allow_nan=self.preprocessing != "external")
+        imputed = self.imputer_.transform(values) if self.imputer_ is not None else values
+        scaled = self.scaler_.transform(imputed) if self.scaler_ is not None else imputed
         prediction = self.estimator_.predict(scaled)
         return pd.Series(prediction, index=X.index, name="score", dtype=float)
 
@@ -134,7 +147,7 @@ class RidgeResearchModel(ResearchModel):
 
     @property
     def coefficients(self) -> pd.Series:
-        """Ridge coefficients in standardised feature space."""
+        """Ridge coefficients in estimator input feature space."""
 
         self._require_fitted()
         return pd.Series(
