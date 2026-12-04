@@ -36,7 +36,9 @@ FIXME：金融 Test 尚未准入；补齐23股及基准的名义价格/成交量
 
 研究分支已通过合并提交 `284073ff307addc555e9453c2dc4610bf2bc9346` 同步包含 P20-01、P20-04 的 `origin/main`；沿用 Draft PR #367。第一阶段四因子协议、30项完成任务、15组实现配对、首次失败及 ExperimentTracker 记录保持原身份。报告交付修复直接纳入既有紧凑 JSON / 逐日指标 CSV，不重新训练，不取消大型研究产物忽略规则。
 
-正式训练合同由 P20-02 维护，通用预测回执及融合由 P20-03 维护；本研究仅保留共同输入和历史工件适配。旧回执的历史预测日期与实际训练完成/预测可用时间不得合并或倒填；升级回执另存，不能修改原工件身份。
+正式训练合同由 P20-02 维护，通用预测回执及融合由 P20-03 维护；本研究仅保留共同输入和历史工件适配。P20-03 公共回执实现为 Draft PR #368、提交 `931e22c1`，提供 `PredictionProvenance`、`PredictionReceipt`、`receipt_from_scores` 和 `upgrade_exchange`；R01 后续只消费其合同，不复制实现。旧回执的历史预测日期与实际训练完成/预测可用时间不得合并或倒填；升级回执另存，不能修改原工件身份。`max_label_exit`（训练拟合成熟边界）与 `selection_used` / `selection_label_exit`（验证选模或早停）必须分开记录；验证成熟时间未知时，不准入因果滚动选择。实时 `completed_at` / `available_at` 与历史信号日期独立保留。当前原30项结果继续保持不可变。
+
+P20-02 正式训练合同已合并至 main，提交 `b249a76a6c76668d95dba2e97aff39834b1dc144`（#369）。其既有 CPU MLP/GRU 工件位于 `E:/FactorLabData/candidates/p20-02-neural-cpu-20261204-v1`，运行环境为 `D:/Environments/factorlab-py314/Scripts/python.exe`；工件族使用六个 Alpha158 特征加 `RAW_RET5`，不是本研究美股23股的共同输入。后续仅将其作为独立工件合同接入，不能计入原等输入实现配对。既有检查点早于 provenance 补充，缺失的身份/时间不得倒填，不重跑训练。
 
 标准因子先作独立语义审计，不修改四因子冻结族。P20-01 的 Alpha158 / Alpha360 公式目录是唯一实现来源；缺少真实 VWAP 时删除所有依赖该字段的特征，不提供典型价替代。现有调整 OHLC 与未同步调整 volume 的语义问题须单独保留，不能因公式可计算而宣称数据经济口径完整。新合同的 `TrainFittedPreprocessor` 使用训练均值填补和总体标准差，与旧族的训练中位数填补不同；后续候选需独立声明，不能追溯替换旧矩阵。
 
@@ -58,12 +60,14 @@ FIXME：美股完整账户仍缺少窄范围成交策略接线：不利实际成
 
 | 已核实材料 | 覆盖与来源证据 | 尚缺资格 |
 | --- | --- | --- |
-| Alpaca 留存 SIP/raw 日线缓存 | `FactorLab-local/private/p11-02/results/production-input-20261129-final/cache`；验收回执记录39证券×252观察；抽查 META manifest 为 SIP、raw、1Day，2025-11-26—2026-11-27，252行 | 尚未逐分区核查 Parquet 字段、23股交集和完整行动；不能直接覆盖原2023—2025窗口 |
+| Alpaca 留存 SIP/raw 日线缓存 | `FactorLab-local/private/p11-02/results/production-input-20261129-final/cache`；验收回执记录39证券×252观察；抽查 META manifest 为 SIP、raw、1Day，2025-11-26—2026-11-27，252行 | 858个分区的Parquet schema已盘点，去重为78个证券/调整口径/窗口组合；39股SIP/raw均为此252日窗口。原23股加SPY缺11个证券，完整行动未合格；不能覆盖原2023—2025窗口 |
 | Alpaca 既有 IEX 历史回执 | `authorized_history_summary.json` 记录部分证券2025-01-02—2026-11-27共478观察 | IEX成交量不是全市场合并成交量，不能与 SIP 容量口径互换 |
 | 既有美股策略历史 | `T:/FactorLab_Audit_Temp/p10-04/packages/v179_v182/Qlib_v182_v179/fixtures/history`：AAPL、BA、C、GE、JPM、QQQ、TQQQ、SNDK，合并日历1999-05-03—2026-11-20共6933交易日；TQQQ始于2010-02-11，SNDK始于2025-02-24 | 混合来源的文件谱系不证明名义价或行动完整；GE重组、SNDK分拆身份不能按同代码拼接 |
 | 中国行动证据 | `FactorLab-archives/primary-local-evidence/FACTORLAB_FINANCIAL_EVIDENCE_20261028` 的来源登记、公告复核、事件完整性与PIT缺口表；`E:/ResearchArchive/CSMAR Raw` 留存分配、股本变动及复权因子ZIP | 属中国证券材料，不证明美股行动覆盖；未读取ZIP内容，不能宣称支付日等字段合格 |
 | CSI500历史研究窗口 | `research-window-readiness-20261026-v1` 回执：2021-09-13—2026-09-11，1211交易日，605500成员日、932证券；CSMAR RAW 605481行，真实交易RAW 604927行，CNRDS 578859行；当时可信HFQ标签为0 | 研究行情与标签资格分别记录，不能因RAW存在而接纳HFQ |
 | 历史指数权重原始文件 | CSMAR Raw 留存 `指数成分股权重文件183523104`、`183558704`、`183633037` ZIP | 历史权重存在；具体CSI500覆盖、官方来源、发布版本及PIT可用时间仍需核验，不表述为完全缺失 |
+
+Alpaca 分区schema确认具备 `raw_open/raw_high/raw_low/raw_close/raw_volume`，以及证券身份、事件/接收/开闭市时间和 `complete` 字段；另429分区为adjusted字段，不能与429个raw分区混用。去除缓存代际后，SIP/raw对原23股加SPY缺少 ABBV、AMZN、CAT、COST、CVX、HD、IBM、NVDA、PEP、SPY、UNH。该结构清单不等于逐行数值和历史可用性验收。紧凑覆盖证据见 [alpaca-cache-summary.json](alpaca-cache-summary.json)。
 
 上述本地路径分别以 `D:/Code/` 为 FactorLab 路径前缀。多代缓存不计作独立历史。已有 CNRDS 来源坐标引用 `E:/CNRDS Raw/CNSP_个股日回报率_ALL.zip`，但该目录当前不存在；规范化输出仍在，原始档案位置尚未解析。
 
