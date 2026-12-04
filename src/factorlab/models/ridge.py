@@ -130,6 +130,11 @@ class RidgeResearchModel(ResearchModel):
         self.estimator_ = estimator
         return self
 
+    def __setstate__(self, state):
+        """Migrate trusted pre-training-v1 pickle state using its original defaults."""
+        self.__dict__.update({"preprocessing": "median_standard", "solver": "auto"})
+        self.__dict__.update(state)
+
     def predict(self, X: pd.DataFrame) -> pd.Series:
         self._require_fitted()
         _, values = validate_feature_frame(X, self.feature_names_, allow_nan=self.preprocessing != "external")

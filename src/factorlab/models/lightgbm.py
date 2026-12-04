@@ -90,6 +90,15 @@ def _feature_names(value: Optional[Sequence[str]]) -> Optional[tuple]:
     return names
 
 
+def _sample_weight(value: object, X: pd.DataFrame) -> np.ndarray | None:
+    if value is None:
+        return None
+    weights = validate_target(value, X)
+    if (weights < 0).any() or not (weights > 0).any():
+        raise ModelInputError("sample weights must be nonnegative with positive total weight")
+    return weights
+
+
 class LightGBMResearchModel(ResearchModel):
     """LightGBM with train-only median imputation or finite external inputs.
 
@@ -171,6 +180,8 @@ class LightGBMResearchModel(ResearchModel):
 
     def fit(
         self, X: pd.DataFrame, y: Optional[pd.Series] = None, *,
+        sample_weight: pd.Series | np.ndarray | None = None,
+        validation_sample_weight: pd.Series | np.ndarray | None = None,
         validation: tuple[pd.DataFrame, pd.Series] | None = None,
         early_stopping_rounds: int | None = None,
     ) -> "LightGBMResearchModel":
@@ -180,12 +191,15 @@ class LightGBMResearchModel(ResearchModel):
                 raise ModelInputError("early_stopping_rounds requires validation")
         if validation is not None and (not isinstance(validation, tuple) or len(validation) != 2):
             raise ModelInputError("validation must be an (X, y) tuple")
+        if validation_sample_weight is not None and validation is None:
+            raise ModelInputError("validation_sample_weight requires validation")
         started = perf_counter()
         if not isinstance(X, pd.DataFrame):
             raise ModelInputError("X must be a pandas DataFrame")
         names = self.requested_feature_names or tuple(str(column) for column in X.columns)
         selected, values = validate_feature_frame(X, names, allow_nan=self.preprocessing != "external")
         target = validate_target(y, X)
+        weights = _sample_weight(sample_weight, X)
         all_missing = [
             name for offset, name in enumerate(names) if np.isnan(values[:, offset]).all()
         ]
@@ -209,6 +223,7 @@ class LightGBMResearchModel(ResearchModel):
                 valid_X, names, allow_nan=self.preprocessing != "external"
             )
             valid_target = validate_target(valid_y, valid_X)
+            valid_weights = _sample_weight(validation_sample_weight, valid_X)
             valid_values = imputer.transform(valid_values) if imputer is not None else valid_values
             validation_set = (pd.DataFrame(valid_values, index=valid_selected.index, columns=list(names)), valid_target)
         preprocessing_seconds = perf_counter() - started
@@ -245,9 +260,13 @@ class LightGBMResearchModel(ResearchModel):
         )
         started = perf_counter()
         fit_options = {}
+        if weights is not None:
+            fit_options["sample_weight"] = weights
         if validation_set is not None:
             fit_options.update(eval_set=[(training_frame, target), validation_set],
                                eval_names=["train", "valid"], eval_metric="l2")
+            if weights is not None or valid_weights is not None:
+                fit_options["eval_sample_weight"] = [weights, valid_weights]
             if early_stopping_rounds is not None:
                 runtime = import_module("lightgbm")
                 fit_options["callbacks"] = [runtime.early_stopping(early_stopping_rounds, verbose=False)]
@@ -268,6 +287,12 @@ class LightGBMResearchModel(ResearchModel):
             self.compute_ = receipt
             self.compute_records_ = [receipt]
         return self
+
+    def __setstate__(self, state):
+        """Migrate trusted pre-training-v1 pickle state using its original defaults."""
+        self.__dict__.update({"preprocessing": "median", "deterministic": None,
+                              "force_col_wise": None})
+        self.__dict__.update(state)
 
     def predict(self, X: pd.DataFrame, *, compute: ComputeConfig | None = None) -> pd.Series:
         self._require_fitted()

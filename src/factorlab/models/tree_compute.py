@@ -171,7 +171,7 @@ def fit_native(family, estimator, frame, target, resolved):
     return {"native_method": "estimator.fit"}
 
 
-def predict_native(family, estimator, frame, resolved):
+def predict_native(family, estimator, frame, resolved, *, iteration_range=None):
     gpu = resolved is not None and resolved.device == Device.GPU
     with native_memory(family, gpu):
         if family == "xgboost" and resolved is not None:
@@ -182,7 +182,8 @@ def predict_native(family, estimator, frame, resolved):
                 # Device overrides must not rewrite the saved training estimator.
                 booster = booster.copy()
                 booster.set_param({"device": desired})
-            prediction = booster.predict(runtime.DMatrix(frame))
+            options = {} if iteration_range is None else {"iteration_range": iteration_range}
+            prediction = booster.predict(runtime.DMatrix(frame), **options)
             device = xgboost_device(booster)
             if gpu and not device.startswith("cuda"):
                 raise ComputeUnavailableError(f"XGBoost prediction selected native device {device}")
