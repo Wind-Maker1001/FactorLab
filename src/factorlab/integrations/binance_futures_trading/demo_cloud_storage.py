@@ -298,7 +298,7 @@ def cleanup_snapshot_workspaces(parent, name):
     if _snapshot_name(name) != Path(name).name:
         raise SafetyBlocked('workspace cleanup requires a snapshot basename')
     prefixes = ('.snapshot-create-' + name + '.', '.snapshot-expand-' + name + '.',
-                '.restore-drill-' + name + '.')
+                '.restore-drill-' + name + '.', '.retention-' + name + '.')
     for path in parent.iterdir():
         if path.name.startswith(prefixes) or path.name == '.' + name + '.partial':
             _no_symlinks(path)
