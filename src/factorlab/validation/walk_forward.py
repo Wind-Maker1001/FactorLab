@@ -80,6 +80,38 @@ class WalkForwardResult:
     resource_usage: pd.DataFrame = field(default_factory=pd.DataFrame)
     compute_records: tuple[dict, ...] = ()
 
+    def prediction_receipts(self, provenance_by_fold_role, *, generated_at=None,
+                            available_at=None):
+        """Bind completed stage scores to caller-supplied artifact/time evidence.
+
+        No clock is inferred from a historical signal date or model-path mtime.
+        Validation labels consumed by model selection are included in maturity.
+        """
+        from factorlab.dataset.identity import frame_hash
+        from factorlab.models.receipts import receipt_from_scores, session
+
+        stage_roles = {"TRAIN_IN_SAMPLE": "train", "VALIDATION_SELECTION": "validation"}
+        partitions = [(int(fold), "test", rows) for fold, rows in self.predictions.groupby("fold")]
+        if not self.diagnostic_predictions.empty:
+            partitions.extend((int(fold), stage_roles[stage], rows)
+                for (fold, stage), rows in self.diagnostic_predictions.groupby(["fold", "stage"]))
+        expected = {(fold, role) for fold, role, _ in partitions}
+        if set(provenance_by_fold_role) != expected:
+            raise ValueError("one provenance per completed fold/role required")
+        summaries = self.fold_summary.set_index("fold")
+        result = []
+        for fold, role, rows in partitions:
+            provenance = provenance_by_fold_role[(fold, role)]
+            audit = summaries.loc[fold]
+            if (provenance.role != role or provenance.max_label_exit is None
+                    or session(provenance.max_label_exit) < pd.Timestamp(audit.train_max_exit_date)
+                    or not provenance.selection_used or provenance.selection_label_exit is None
+                    or session(provenance.selection_label_exit) < pd.Timestamp(audit.validation_max_exit_date)):
+                raise ValueError("receipt must retain role and fitting/selection label maturity")
+            result.append(receipt_from_scores(provenance, rows, generated_at=generated_at,
+                available_at=available_at, source_ids=(frame_hash(rows),)))
+        return tuple(result)
+
     @property
     def validation_candidate_metrics(self) -> pd.DataFrame:
         return self.validation_metrics
