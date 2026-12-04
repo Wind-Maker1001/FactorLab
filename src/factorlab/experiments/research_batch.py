@@ -216,6 +216,12 @@ def worker(spec_path):
     output = Path(spec['output'])
     installed_commit(spec['commit'])
     extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
+    if spec['task']['entry'] == 'model_lifecycle':
+        from factorlab.experiments.research_tasks import input_path
+        definition = json.loads(input_path(Path(spec['input_root']),
+            spec['task']['inputs']['definition']).read_text(encoding='utf-8'))
+        model_id = definition.get('model_spec', {}).get('model_id')
+        extras = ('research',) + (('research-neural',) if model_id in ('mlp', 'gru') else ())
     observed = (environment(spec['compute_device']) if extras is None else
                 environment(spec['compute_device'], extras=extras))
     save(output/'environment.json', observed)
