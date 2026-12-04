@@ -63,6 +63,18 @@ def test_real_native_grid(portable_inputs, tmp_path):
     assert len(result['runs']) == 2
 
 
+def test_fixed_grid_schedule_rejects_market_recomputation():
+    from factorlab.research.strategy_stress.adapters import GridReplayAdapter
+    from factorlab.research.strategy_stress.scenarios import Scenario, StressComponent
+    adapter = GridReplayAdapter([], None, None, execution={},
+        budget_schedule=pd.DataFrame(), seed_prices=[100.] * 25)
+    assert adapter.validate_capabilities(Scenario(name='fees', components=(
+        StressComponent(kind='fees', value=2., unit='multiplier'),))) == ()
+    reasons = adapter.validate_capabilities(Scenario(name='volatility', components=(
+        StressComponent(kind='volatility', value=2., unit='multiplier'),)))
+    assert reasons
+
+
 @pytest.mark.parametrize('version', ['v69', 'v179', 'v182'])
 def test_real_native_independent(portable_inputs, tmp_path, version):
     from factorlab.experiments.strategy_workloads import save_market_inputs
