@@ -69,7 +69,8 @@ def diagnose(selection, root, spec):
     context = EvaluationContext(dataset_id=spec['data_version'], universe_id=','.join(spec['symbols']),
         label='not_used', label_id='not_used', benchmark_id='fixed_parameters',
         calendar=tuple(returns.index.strftime('%Y-%m-%d')), holding_days=1,
-        periods_per_year=365, source_kind='REAL_CANDIDATE')
+        periods_per_year=365, source_kind=(
+            'SYNTHETIC' if spec['qualification'] == 'CONDITIONAL_SYNTHETIC' else 'REAL_CANDIDATE'))
     result = ResearchEvaluation(context).overfitting(selection.search.search_id, returns,
         search=selection.search, partitions=spec['overfitting']['partitions'],
         benchmark_sharpe=spec['overfitting']['benchmark_annual_sharpe']/np.sqrt(365))
@@ -282,7 +283,10 @@ def run_study(data_root, specification, output, *, validation_source=None, worke
     engine = RegimeReplay(panel, spec, output_level=output_level)
     write(root / 'data.json', dict(version=spec['data_version'], qualification=panel.qualification,
         symbols=spec['symbols'], source_identity=panel.source_identity))
-    selected = {kind: [] for kind in ('grid', 'signal')}
+    kinds = spec.get('engines', ['grid', 'signal'])
+    if not kinds or len(set(kinds)) != len(kinds) or set(kinds) - {'grid', 'signal'}:
+        raise ValueError('Study engines must be unique grid/signal accounts')
+    selected = {kind: [] for kind in kinds}
     for fold in folds:
         close = engine.close[spec['regime_asset']]
         classifier = fit_regime_classifier(close.loc[(close.index >= fold.train_start)

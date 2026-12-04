@@ -145,13 +145,15 @@ class GridReplayAdapter:
                 'slippage': ('slippage', 0., 'fraction'),
                 'capacity': ('participation', 1., 'fraction')}
 
-    def __init__(self, bars, config, rules, *, execution):
+    def __init__(self, bars, config, rules, *, execution, budget_schedule=None, seed_prices=None):
         self.bars = [dict(bar) for bar in bars]
         self.config, self.rules, self.execution = config, rules, dict(execution)
+        self.budget_schedule, self.seed_prices = budget_schedule, seed_prices
 
     def validate_capabilities(self, scenario):
         close_only = self.execution.get('scenario') == 'CLOSE_ONLY_SCENARIO'
-        reasons = list(_reasons(scenario, self._mapping, market=not close_only))
+        reasons = list(_reasons(scenario, self._mapping,
+                                market=not close_only and self.budget_schedule is None))
         if close_only and any(c.kind == 'capacity' for c in scenario.components):
             reasons.append('capacity: close-only Grid has synthetic capacity, not observed volume participation')
         return tuple(reasons)
@@ -176,6 +178,10 @@ class GridReplayAdapter:
                 bar['volume'] = int(row['volume'])
         execution = _controls(scenario, self.execution, self._mapping)
         execution.update(in_memory_store=True, return_artifacts=True)
+        if self.budget_schedule is not None:
+            from factorlab.experiments.grid_regime_budget import make_schedule_budget_factory
+            execution['grid_factory'] = make_schedule_budget_factory(
+                self.budget_schedule, self.seed_prices, research_event_journal=True)
         _, artifacts = run_experiment(None, bars=bars, config=self.config, rules=self.rules, **execution)
         native = artifacts['result']
         fills = artifacts['ledger'].copy().rename(columns={'trade_notional': 'notional', 'slippage': 'slippage_cost'})

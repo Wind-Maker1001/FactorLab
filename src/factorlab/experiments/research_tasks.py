@@ -5,12 +5,16 @@ from pathlib import Path, PurePosixPath
 import re
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
-                    'stationary_bootstrap', 'overfitting', 'permutation_replay')
+                    'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
+                    'parameter_robustness', 'strategy_stress')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
+    'regime_optimization': {'workers', 'output_level'},
+    'parameter_robustness': set(),
+    'strategy_stress': set(),
     'stationary_bootstrap': {'paths', 'steps', 'batch_size', 'seed', 'mean_block_length', 'output_level'},
     'overfitting': {'partitions', 'batch_size', 'benchmark_sharpe', 'confidence', 'output_level'},
     'permutation_replay': {'paths', 'seed', 'workers', 'null_variants', 'output_level'},
@@ -86,6 +90,29 @@ def panel_input_root(inputs, name='data', *, funding_only=False):
     return marker.parent
 
 
+def version_input_root(inputs, version, symbols):
+    """Bind an immutable version marker and every selected-symbol partition."""
+    from factorlab.research.data_versions import DataVersionStore
+    marker = Path(inputs['data']).resolve()
+    relative_path(version)
+    if '/' in version or marker.name != version + '.json' or marker.parent.name != 'versions':
+        raise ValueError('Version data must bind versions/<data_version>.json')
+    root = marker.parent.parent
+    manifest = DataVersionStore(root).manifest(version)
+    if manifest['version_id'] != version:
+        raise ValueError('Protocol and data version differ')
+    if not symbols or len(set(symbols)) != len(symbols) or set(symbols) - manifest['symbols'].keys():
+        raise ValueError('Symbols must be unique members of the frozen version')
+    required = {marker}
+    for key, partition in manifest['partitions'].items():
+        if key.split('/')[0] in symbols:
+            required.add((root / relative_path(partition['path'])).resolve())
+    declared = {Path(path).resolve() for name, path in inputs.items() if name != 'definition'}
+    if declared != required:
+        raise ValueError('Inputs must declare exactly the selected version and its symbol partitions')
+    return root
+
+
 def positive(value, name, integer=False):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
         raise ValueError(name + ' must be positive and finite')
@@ -130,8 +157,9 @@ def validate_manifest(manifest, root=None):
             raise ValueError('Unregistered research parameters')
         if 'output_level' in params:
             level = params['output_level']
-            if not isinstance(level, str) or level not in ('summary', 'standard', 'full'):
-                raise ValueError('output_level must be summary, standard or full')
+            levels = ('summary', 'audit') if task['entry'] == 'regime_optimization' else ('summary', 'standard', 'full')
+            if not isinstance(level, str) or level not in levels:
+                raise ValueError('Unsupported output_level for research entry')
             if task['entry'] == 'grid_scan':
                 output_policy(level)
         if task['entry'] == 'factor_research' and params.get('stage', 'factors') not in {'qualify', 'universe', 'freeze', 'factors'}:
@@ -140,6 +168,8 @@ def validate_manifest(manifest, root=None):
             raise ValueError('Unregistered Alpha discovery stage')
         if task['entry'] in {'factor_research', 'alpha_discovery', 'tier2_mc'} and params.get('output_level', 'summary') != 'summary':
             raise ValueError('This research stage retains its existing summary evidence only')
+        if task['entry'] == 'regime_optimization' and params.get('workers', 1) > 2:
+            raise ValueError('Regime account workers must lie in [1, 2]')
         if task['entry'] in RESEARCH_ENTRIES and params.get('workers', 1) > 16:
             raise ValueError('Research workers must lie in [1, 16]')
         for key in ('paths', 'steps', 'assets', 'batch_size', 'workers', 'block_size'):
@@ -184,6 +214,19 @@ def validate_manifest(manifest, root=None):
             from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
             if set(inputs) != RIDGE_INPUTS or any(Path(value).suffix.lower() != '.parquet' for value in inputs.values()):
                 raise ValueError('Ridge requires eight original symbol parquet inputs and ^SP500TR benchmark')
+        elif task['entry'] == 'parameter_robustness':
+            if set(inputs) != {'definition', 'data'}:
+                raise ValueError('Parameter robustness requires definition and frozen surface data')
+        elif task['entry'] == 'strategy_stress':
+            if 'definition' not in inputs or any(
+                    not isinstance(key, str) or not re.fullmatch('[a-zA-Z][a-zA-Z0-9_]*', key)
+                    for key in inputs):
+                raise ValueError('Strategy stress requires a definition and explicit named inputs')
+        elif task['entry'] == 'regime_optimization':
+            if not {'definition', 'data'} <= set(inputs) or any(
+                    not isinstance(key, str) or (key not in {'definition', 'data'}
+                    and not key.startswith('data_')) for key in inputs):
+                raise ValueError('Regime research requires definition, data and explicit data_ partitions')
         elif task['entry'] in {'factor_research', 'alpha_discovery'}:
             trees = ('data',) if task['entry'] == 'factor_research' else ('data', 'terminal_funding', 'study')
             allowed_names = {'definition', 'config', *trees}

@@ -65,8 +65,9 @@ class RegimeReplay:
         if not np.isfinite(self.close.to_numpy()).all() or (self.close <= 0).any().any():
             raise ValueError('the declared common hourly study requires complete positive closes')
         definitions = {c['id']: c for c in candidates()}
-        self.targets = target_weights_batch(self.close,
+        self.targets = (target_weights_batch(self.close,
             [definitions[c] for c in specification['signal_candidates']])
+            if 'signal' in specification.get('engines', ['grid', 'signal']) else {})
         self.rules = {}
         for symbol in specification['symbols']:
             filters = {f['filterType']: f for f in panel.metadata[symbol]['contract']['filters']}
@@ -113,17 +114,21 @@ class RegimeReplay:
         rule = self.rules[symbol]
         unit = Decimal(rule['stepSize'])
         capital = execution['capital']
-        quantity = int(capital * settings['order_capital_fraction'] / reference / float(unit))
-        inventory = int(capital * settings['inventory_capital_fraction'] / reference / float(unit))
-        config = GridConfig(mode='geometric', lower=reference*(1-settings['half_width']),
-            upper=reference*(1+settings['half_width']), levels=settings['levels'],
-            initial_price=reference, initial_cash=capital, initial_inventory=0,
-            quantity=quantity, max_inventory=inventory, max_cash_committed=capital,
-            max_turnover=settings['max_turnover'], max_drawdown=settings['max_drawdown'],
-            breakout=settings['breakout'], fee_bps=execution['fee_rate']*10000,
-            slippage_bps=execution['slippage_bps'])
-        rules = GridRules(unit, unit, Decimal(rule['tickSize']),
-                          Decimal(rule['minQty']), Decimal(rule['minNotional']))
+        if 'config' in settings:
+            config = GridConfig(**settings['config'])
+            rules = GridRules(**{key: Decimal(value) for key, value in settings['rules'].items()})
+        else:
+            quantity = int(capital * settings['order_capital_fraction'] / reference / float(unit))
+            inventory = int(capital * settings['inventory_capital_fraction'] / reference / float(unit))
+            config = GridConfig(mode='geometric', lower=reference*(1-settings['half_width']),
+                upper=reference*(1+settings['half_width']), levels=settings['levels'],
+                initial_price=reference, initial_cash=capital, initial_inventory=0,
+                quantity=quantity, max_inventory=inventory, max_cash_committed=capital,
+                max_turnover=settings['max_turnover'], max_drawdown=settings['max_drawdown'],
+                breakout=settings['breakout'], fee_bps=execution['fee_rate']*10000,
+                slippage_bps=execution['slippage_bps'])
+            rules = GridRules(unit, unit, Decimal(rule['tickSize']),
+                              Decimal(rule['minQty']), Decimal(rule['minNotional']))
         # The prior completed close is available at this observation's open.
         lagged = schedule.shift(1).loc[(schedule.index >= start) & (schedule.index < end)]
         budget = pd.DataFrame(dict(target_weight=lagged.risk,
@@ -140,7 +145,11 @@ class RegimeReplay:
                      close=float(r.close), high=float(r.high), low=float(r.low),
                      volume=int(r.volume), completed_bar=True)
                 for t, r in frame.loc[start:end-pd.Timedelta(hours=1)].iterrows()]
-        funding = self.panel.funding[symbol].rename(columns={'mark': 'mark_price'})
+        funding = (self.panel.funding[symbol].rename(columns={'mark': 'mark_price'})
+                   if settings.get('funding', True) else pd.DataFrame({
+                       'timestamp': pd.Series(dtype='datetime64[ns, UTC]'),
+                       'rate': pd.Series(dtype=float),
+                       'mark_price': pd.Series(dtype=float)}))
         _, artifacts = run_experiment(None, bars=bars, config=config, rules=rules,
             capital=capital, fee_rate=execution['fee_rate'], slippage=execution['slippage_bps']/10000,
             participation=execution['participation'], market=Market.BINANCE_USDM,
@@ -150,7 +159,8 @@ class RegimeReplay:
         hourly.index = pd.to_datetime(hourly.index, utc=True)
         daily = hourly.resample('D').last()[['equity', 'cash']]
         daily['fees'] = hourly.fee.resample('D').sum().cumsum()
-        daily['funding'] = hourly.funding.resample('D').sum().cumsum()
+        daily['funding'] = (hourly.funding.resample('D').sum().cumsum()
+                            if settings.get('funding', True) else 0.)
         daily['gross'] = (hourly.net_exposure / hourly.equity).resample('D').mean()
         daily['return'] = daily.equity.pct_change(fill_method=None)
         daily.iloc[0, daily.columns.get_loc('return')] = daily.equity.iloc[0] / capital - 1

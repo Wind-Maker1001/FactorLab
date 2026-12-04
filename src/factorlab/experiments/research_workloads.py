@@ -62,7 +62,8 @@ def execution_parameters(task):
 def admission_task(task, input_root):
     params = execution_parameters(task)
     if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
-                         'stationary_bootstrap', 'overfitting', 'permutation_replay'}:
+                         'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
+                         'parameter_robustness', 'strategy_stress'}:
         from zipfile import ZipFile
         total = 0
         for value in task['inputs'].values():
@@ -76,7 +77,22 @@ def admission_task(task, input_root):
                     total += sum(row.file_size for row in archive.infolist())
             else:
                 total += path.stat().st_size
-        workers = params.get('workers', 1)
+        if task['entry'] == 'regime_optimization':
+            from factorlab.experiments.regime_workloads import study_inputs
+            study_inputs({name: input_path(input_root, value)
+                          for name, value in task['inputs'].items()})
+        study = None
+        if task['entry'] == 'parameter_robustness':
+            from factorlab.experiments.robustness_workloads import validate_inputs
+            validate_inputs({name: input_path(input_root, value)
+                             for name, value in task['inputs'].items()})
+        elif task['entry'] == 'strategy_stress':
+            from factorlab.experiments.stress_workloads import validate_inputs
+            _, study = validate_inputs({name: input_path(input_root, value)
+                                        for name, value in task['inputs'].items()})
+            if study.memory_mb > task['memory_budget_mb']:
+                raise ValueError('Stress study memory exceeds task memory budget')
+        workers = study.workers if study is not None else params.get('workers', 1)
         # Retain panel, transformed scores/labels and bounded per-worker state.
         workspace = total * (16 if task['entry'] in {'factor_research', 'alpha_discovery'} else 8)
         if task['entry'] == 'tier2_mc':
@@ -99,7 +115,15 @@ def admission_task(task, input_root):
         elif task['entry'] == 'permutation_replay':
             workspace *= workers + 1
             workspace += params['paths'] * 65536
-        normalized = dict(params, estimated_host_bytes=workspace + (workers + 1) * 256 * 1024**2)
+        elif task['entry'] == 'strategy_stress':
+            spec = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
+            runs = len(spec['strategies']) * len(study.scenarios) * len(study.path_ids)
+            # The runner retains daily accounts for paired inference after each replay.
+            workspace *= workers + runs
+        estimated = workspace + (workers + 1) * 256 * 1024**2
+        if study is not None:
+            estimated = max(estimated, study.memory_mb * 1024**2)
+        normalized = dict(params, estimated_host_bytes=estimated)
     elif task['entry'] == 'multi_mechanism':
         definition = json.loads(input_path(input_root, task['inputs']['definition']).read_text(encoding='utf-8'))
         panel = definition.get('original', definition)

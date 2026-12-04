@@ -1,0 +1,1742 @@
+{
+  "dispatch": {
+    "state": "SUCCEEDED",
+    "placements": [
+      {
+        "id": "grid-robustness",
+        "selection": {
+          "device": "cpu",
+          "compute_device": "cpu",
+          "reason": "explicit CPU placement; no fallback",
+          "estimated_seconds": null,
+          "estimated_cost_cu": null,
+          "estimated_host_bytes": 536973344,
+          "estimated_gpu_bytes": 0,
+          "evidence": [
+            {
+              "estimated_in_memory_bytes": 536973344,
+              "memory_basis": "declared panel dimensions, score/label workspace and bounded CPU workers"
+            }
+          ]
+        }
+      },
+      {
+        "id": "grid-cost-stress",
+        "selection": {
+          "device": "cpu",
+          "compute_device": "cpu",
+          "reason": "explicit CPU placement; no fallback",
+          "estimated_seconds": null,
+          "estimated_cost_cu": null,
+          "estimated_host_bytes": 1610612736,
+          "estimated_gpu_bytes": 0,
+          "evidence": [
+            {
+              "estimated_in_memory_bytes": 1610612736,
+              "memory_basis": "declared panel dimensions, score/label workspace and bounded CPU workers"
+            }
+          ]
+        }
+      }
+    ],
+    "local": {
+      "schema_version": 1,
+      "commit": "306f37df4f6d71cf410e390419525fca10bf81c2",
+      "provenance": {
+        "commit": "306f37df4f6d71cf410e390419525fca10bf81c2"
+      },
+      "remote": false,
+      "outcomes": [
+        {
+          "id": "grid-robustness",
+          "state": "SUCCEEDED",
+          "selection": {
+            "device": "cpu",
+            "compute_device": "cpu",
+            "reason": "explicit CPU placement; no fallback",
+            "estimated_seconds": null,
+            "estimated_cost_cu": null,
+            "estimated_host_bytes": 536973344,
+            "estimated_gpu_bytes": 0,
+            "evidence": [
+              {
+                "estimated_in_memory_bytes": 536973344,
+                "memory_basis": "declared panel dimensions, score/label workspace and bounded CPU workers"
+              }
+            ]
+          },
+          "exit_code": 0,
+          "elapsed_seconds": 2.532137199988938,
+          "tracker": {
+            "experiment_id": "grid-robustness",
+            "run_id": "grid-robustness",
+            "store": "tracker"
+          }
+        },
+        {
+          "id": "grid-cost-stress",
+          "state": "SUCCEEDED",
+          "selection": {
+            "device": "cpu",
+            "compute_device": "cpu",
+            "reason": "explicit CPU placement; no fallback",
+            "estimated_seconds": null,
+            "estimated_cost_cu": null,
+            "estimated_host_bytes": 1610612736,
+            "estimated_gpu_bytes": 0,
+            "evidence": [
+              {
+                "estimated_in_memory_bytes": 1610612736,
+                "memory_basis": "declared panel dimensions, score/label workspace and bounded CPU workers"
+              }
+            ]
+          },
+          "exit_code": 0,
+          "elapsed_seconds": 13.947365300002275,
+          "tracker": {
+            "experiment_id": "grid-cost-stress",
+            "run_id": "grid-cost-stress",
+            "store": "tracker"
+          }
+        }
+      ],
+      "state": "SUCCEEDED",
+      "elapsed_seconds": 16.730096499988576,
+      "estimated_execution_cu": 0.0
+    },
+    "cloud": {
+      "state": "NOT_STARTED"
+    },
+    "elapsed_seconds": 21.07462439998926
+  },
+  "baseline_composition": {
+    "A": {
+      "daily_equity_max_error": 0.0,
+      "daily_return_max_error": 6.250425524378933e-17
+    },
+    "D": {
+      "daily_equity_max_error": 0.0,
+      "daily_return_max_error": 6.250425524378933e-17
+    }
+  },
+  "stress": {
+    "runs": [
+      {
+        "strategy": "A",
+        "scenario": "baseline",
+        "path_id": 0,
+        "status": "COMPLETED",
+        "metrics": {
+          "net_return": 0.001155012548703871,
+          "sharpe": 3.1654650363728645,
+          "sortino": 5.254297032445961,
+          "max_drawdown": 0.0006111005593280039,
+          "cvar": 0.0005194802686655138,
+          "costs": 0.029387451296000004,
+          "turnover": 0.029371664688526193,
+          "fill_count": 2.0,
+          "fill_rate": 0.05128205128205128,
+          "risk_trigger_count": 0.0,
+          "risk_exit_count": null,
+          "risk_exit_notional": null
+        },
+        "diagnostics": {
+          "fill_rate": 0.05128205128205128,
+          "fill_rate_definition": "orders with a fill / submitted orders",
+          "risk_trigger_count": 0,
+          "account_status": "RUNNING",
+          "funding": "NOT_SIMULATED",
+          "residual_inventory": 0.14
+        },
+        "wall_seconds": 1.6834826999984216
+      },
+      {
+        "strategy": "A",
+        "scenario": "frozen_double_cost",
+        "path_id": 0,
+        "status": "COMPLETED",
+        "metrics": {
+          "net_return": 0.0011256109948163395,
+          "sharpe": 3.0584503707560904,
+          "sortino": 5.014979517083006,
+          "max_drawdown": 0.0006251078373119556,
+          "cvar": 0.0005297329527872059,
+          "costs": 0.05878900518400001,
+          "turnover": 0.029389492119844506,
+          "fill_count": 2.0,
+          "fill_rate": 0.05128205128205128,
+          "risk_trigger_count": 0.0,
+          "risk_exit_count": null,
+          "risk_exit_notional": null
+        },
+        "diagnostics": {
+          "fill_rate": 0.05128205128205128,
+          "fill_rate_definition": "orders with a fill / submitted orders",
+          "risk_trigger_count": 0,
+          "account_status": "RUNNING",
+          "funding": "NOT_SIMULATED",
+          "residual_inventory": 0.14
+        },
+        "wall_seconds": 1.6589974999951664
+      },
+      {
+        "strategy": "D",
+        "scenario": "baseline",
+        "path_id": 0,
+        "status": "COMPLETED",
+        "metrics": {
+          "net_return": 0.001155012548703871,
+          "sharpe": 3.1654650363728645,
+          "sortino": 5.254297032445961,
+          "max_drawdown": 0.0006111005593280039,
+          "cvar": 0.0005194802686655138,
+          "costs": 0.029387451296000004,
+          "turnover": 0.029371664688526193,
+          "fill_count": 2.0,
+          "fill_rate": 0.05128205128205128,
+          "risk_trigger_count": 0.0,
+          "risk_exit_count": null,
+          "risk_exit_notional": null
+        },
+        "diagnostics": {
+          "fill_rate": 0.05128205128205128,
+          "fill_rate_definition": "orders with a fill / submitted orders",
+          "risk_trigger_count": 0,
+          "account_status": "RUNNING",
+          "funding": "NOT_SIMULATED",
+          "residual_inventory": 0.14
+        },
+        "wall_seconds": 1.576964499996393
+      },
+      {
+        "strategy": "D",
+        "scenario": "frozen_double_cost",
+        "path_id": 0,
+        "status": "COMPLETED",
+        "metrics": {
+          "net_return": 0.0011256109948163395,
+          "sharpe": 3.0584503707560904,
+          "sortino": 5.014979517083006,
+          "max_drawdown": 0.0006251078373119556,
+          "cvar": 0.0005297329527872059,
+          "costs": 0.05878900518400001,
+          "turnover": 0.029389492119844506,
+          "fill_count": 2.0,
+          "fill_rate": 0.05128205128205128,
+          "risk_trigger_count": 0.0,
+          "risk_exit_count": null,
+          "risk_exit_notional": null
+        },
+        "diagnostics": {
+          "fill_rate": 0.05128205128205128,
+          "fill_rate_definition": "orders with a fill / submitted orders",
+          "risk_trigger_count": 0,
+          "account_status": "RUNNING",
+          "funding": "NOT_SIMULATED",
+          "residual_inventory": 0.14
+        },
+        "wall_seconds": 1.5928007000038633
+      }
+    ],
+    "comparisons": [
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "net_return",
+        "delta": -2.9401553887531406e-05,
+        "estimate": -2.9401553887531406e-05,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 2000,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": -6.0059023372069364e-05,
+        "bootstrap_ci_upper": 3.230064422043983e-08,
+        "bootstrap_seed": 2345119157,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "sharpe",
+        "delta": -0.10701466561677409,
+        "estimate": -0.10701466561677409,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 1998,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": -0.16136457805454632,
+        "bootstrap_ci_upper": -6.633447058312864e-09,
+        "bootstrap_seed": 3821925703,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "sortino",
+        "delta": -0.23931751536295476,
+        "estimate": -0.23931751536295476,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 1995,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": -0.7382356281084864,
+        "bootstrap_ci_upper": -1.1291657191492367e-07,
+        "bootstrap_seed": 2810620999,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "max_drawdown",
+        "delta": 1.4007277983951738e-05,
+        "estimate": 1.4007277983951738e-05,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 2000,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": 6.267596328046743e-09,
+        "bootstrap_ci_upper": 5.732779654009645e-05,
+        "bootstrap_seed": 1119449498,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "cvar",
+        "delta": 1.0252684121692113e-05,
+        "estimate": 1.0252684121692113e-05,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 2000,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": 4.187958846380014e-09,
+        "bootstrap_ci_upper": 1.5375892384317247e-05,
+        "bootstrap_seed": 1911016827,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "costs",
+        "delta": 0.029401553888000004,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "turnover",
+        "delta": 1.7827431318312437e-05,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "fill_count",
+        "delta": 0.0,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "fill_rate",
+        "delta": 0.0,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "risk_trigger_count",
+        "delta": 0.0,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "risk_exit_count",
+        "delta": null,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "risk_exit_notional",
+        "delta": null,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "net_return",
+        "delta": -2.9401553887531406e-05,
+        "estimate": -2.9401553887531406e-05,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 2000,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": -5.88733741069713e-05,
+        "bootstrap_ci_upper": 4.075395718117211e-08,
+        "bootstrap_seed": 2508602699,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "sharpe",
+        "delta": -0.10701466561677409,
+        "estimate": -0.10701466561677409,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 1999,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": -0.1618395579051993,
+        "bootstrap_ci_upper": -5.790163903895986e-09,
+        "bootstrap_seed": 803295448,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "sortino",
+        "delta": -0.23931751536295476,
+        "estimate": -0.23931751536295476,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 1999,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": -0.6995251714325695,
+        "bootstrap_ci_upper": -6.106983683196179e-08,
+        "bootstrap_seed": 1968544612,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "max_drawdown",
+        "delta": 1.4007277983951738e-05,
+        "estimate": 1.4007277983951738e-05,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 2000,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": 6.2675963308223e-09,
+        "bootstrap_ci_upper": 5.738043624664828e-05,
+        "bootstrap_seed": 2714928841,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "cvar",
+        "delta": 1.0252684121692113e-05,
+        "estimate": 1.0252684121692113e-05,
+        "bootstrap_status": "OK",
+        "bootstrap_valid_repetitions": 2000,
+        "bootstrap_repetitions": 2000,
+        "bootstrap_ci_lower": 1.1341305672374347e-09,
+        "bootstrap_ci_upper": 1.5375892384317247e-05,
+        "bootstrap_seed": 706932295,
+        "method": "stationary_bootstrap",
+        "confidence_level": 0.95,
+        "mean_block_length": 5.0,
+        "block_size": null,
+        "missing_policy": "preserve_calendar_slots_statistic_defined"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "costs",
+        "delta": 0.029401553888000004,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "turnover",
+        "delta": 1.7827431318312437e-05,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "fill_count",
+        "delta": 0.0,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "fill_rate",
+        "delta": 0.0,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "risk_trigger_count",
+        "delta": 0.0,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "risk_exit_count",
+        "delta": null,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "metric": "risk_exit_notional",
+        "delta": null,
+        "bootstrap_status": "NOT_APPLICABLE_EXECUTION_DIAGNOSTIC"
+      }
+    ],
+    "primary_inference": [
+      {
+        "strategy": "A",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "hac_p_value": null,
+        "mean_daily_difference": -9.785169622763175e-07,
+        "historical_slots": 30,
+        "status": "INSUFFICIENT_DATES",
+        "holm_p_value": null
+      },
+      {
+        "strategy": "D",
+        "path_id": 0,
+        "scenario": "frozen_double_cost",
+        "hac_p_value": null,
+        "mean_daily_difference": -9.785169622763175e-07,
+        "historical_slots": 30,
+        "status": "INSUFFICIENT_DATES",
+        "holm_p_value": null
+      }
+    ],
+    "break_even_fee_multiplier": {
+      "A/0": {
+        "sampled_break_even_costs": [],
+        "sign_change_brackets": [],
+        "profitable_sampled_costs": [
+          1.0
+        ],
+        "status": "NOT_IDENTIFIED",
+        "interpolated": false
+      },
+      "D/0": {
+        "sampled_break_even_costs": [],
+        "sign_change_brackets": [],
+        "profitable_sampled_costs": [
+          1.0
+        ],
+        "status": "NOT_IDENTIFIED",
+        "interpolated": false
+      }
+    },
+    "resources": {
+      "peak_tree_rss_bytes": 486522880,
+      "peak_temporary_disk_bytes": 0,
+      "groups": [],
+      "sample_interval_seconds": 0.1,
+      "startup_wall_seconds": null,
+      "startup_tree_cpu_seconds": null,
+      "wall_seconds": 11.214269500007504,
+      "tree_cpu_seconds": 16.8125,
+      "cpu_measurement": "Windows Job user + kernel time, including exited descendants"
+    },
+    "resource_policy": {
+      "scenarios": [
+        {
+          "version": 1,
+          "name": "baseline",
+          "seed": 19101,
+          "components": []
+        },
+        {
+          "version": 1,
+          "name": "frozen_double_cost",
+          "seed": 19101,
+          "components": [
+            {
+              "kind": "fees",
+              "value": 2.0,
+              "unit": "multiplier",
+              "assets": [],
+              "start": null,
+              "stop": null,
+              "parameters": {}
+            },
+            {
+              "kind": "slippage",
+              "value": 2.0,
+              "unit": "multiplier",
+              "assets": [],
+              "start": null,
+              "stop": null,
+              "parameters": {}
+            }
+          ]
+        }
+      ],
+      "seed": 19101,
+      "path_ids": [
+        0
+      ],
+      "workers": 2,
+      "memory_mb": 1536,
+      "worker_memory_mb": 512,
+      "parent_memory_mb": 256,
+      "repetitions": 2000,
+      "mean_block_length": 5.0
+    },
+    "all_required_completed": true
+  },
+  "robustness": {
+    "definition": {
+      "axes": [
+        {
+          "levels": [
+            0.5,
+            0.75,
+            1.0
+          ],
+          "name": "entry_factor",
+          "scale": 0.5
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_id": "0.5",
+          "coordinates": {
+            "entry_factor": 0.5
+          },
+          "purpose": "SEARCH",
+          "strategy_id": "traded-grid"
+        },
+        {
+          "candidate_id": "0.75",
+          "coordinates": {
+            "entry_factor": 0.75
+          },
+          "purpose": "SEARCH",
+          "strategy_id": "traded-grid"
+        },
+        {
+          "candidate_id": "1.0",
+          "coordinates": {
+            "entry_factor": 1.0
+          },
+          "purpose": "SEARCH",
+          "strategy_id": "traded-grid"
+        }
+      ],
+      "context": {
+        "benchmark_id": "same_asset_daily_close",
+        "cost_definition": "1000 USDT; 4bps fee; 6bps slippage; unfunded; no terminal liquidation",
+        "dataset_id": "af0149626e4f87907b723af273d6d14cb149055c950de80d8c03268e877fbc52",
+        "end": "2026-07-13T00:00:00Z",
+        "market_state": "ALL",
+        "periods_per_year": 365,
+        "qualification": "CONDITIONAL_HISTORICAL_REUSE_NOT_NEW_OOS",
+        "role": "VALIDATION",
+        "start": "2026-06-13T00:00:00Z",
+        "window_id": "f1/validation"
+      },
+      "objectives": [
+        {
+          "mode": "SCALAR",
+          "objective_id": "original",
+          "terms": [
+            {
+              "direction": 1,
+              "metric": "mean_net_daily_return",
+              "unit": "fraction/day"
+            }
+          ]
+        },
+        {
+          "mode": "SCALAR",
+          "objective_id": "composite",
+          "terms": [
+            {
+              "direction": 1,
+              "metric": "net_return",
+              "scale": 0.1,
+              "unit": "fraction/window"
+            },
+            {
+              "direction": -1,
+              "metric": "downside_risk",
+              "scale": 0.1,
+              "unit": "annualized fraction",
+              "weight": 0.25
+            },
+            {
+              "direction": -1,
+              "metric": "max_drawdown",
+              "scale": 0.1,
+              "unit": "positive loss fraction",
+              "weight": 0.25
+            },
+            {
+              "direction": -1,
+              "metric": "cvar95",
+              "scale": 0.02,
+              "unit": "daily loss fraction",
+              "weight": 0.25
+            },
+            {
+              "direction": -1,
+              "metric": "turnover",
+              "unit": "notional/initial capital/window",
+              "weight": 0.01
+            },
+            {
+              "direction": -1,
+              "metric": "transaction_cost",
+              "scale": 100,
+              "unit": "account currency",
+              "weight": 0.01
+            },
+            {
+              "absolute": true,
+              "direction": -1,
+              "metric": "beta",
+              "unit": "ratio",
+              "weight": 0.1
+            }
+          ]
+        },
+        {
+          "mode": "PARETO",
+          "objective_id": "pareto",
+          "terms": [
+            {
+              "direction": 1,
+              "metric": "net_return",
+              "scale": 0.1,
+              "unit": "fraction/window"
+            },
+            {
+              "direction": -1,
+              "metric": "max_drawdown",
+              "scale": 0.1,
+              "unit": "positive loss fraction"
+            },
+            {
+              "direction": -1,
+              "metric": "cvar95",
+              "scale": 0.02,
+              "unit": "daily loss fraction"
+            },
+            {
+              "direction": -1,
+              "metric": "turnover",
+              "unit": "notional/initial capital/window"
+            }
+          ]
+        }
+      ],
+      "scope": "post-disclosure diagnostic; existing P19-08 rules; no Test reselection or new accounts",
+      "search_id": "p19-r01-r04b-geometric-conditional-history-v1/reused-validation/objectives",
+      "stability": {
+        "direction": 1,
+        "max_category_contrast": 0.05,
+        "max_decay": 0.05,
+        "max_sensitivity": 0.1,
+        "metric": "net_return",
+        "minimum_coverage": 1.0,
+        "minimum_region_size": 2,
+        "minimum_utility": -0.05
+      },
+      "surface_input": "data"
+    },
+    "surface": {
+      "metric_definitions": {
+        "beta": [
+          "ratio",
+          -1
+        ],
+        "correlation": [
+          "ratio",
+          -1
+        ],
+        "cvar95": [
+          "daily loss fraction",
+          -1
+        ],
+        "downside_risk": [
+          "annualized fraction",
+          -1
+        ],
+        "fees": [
+          "account currency",
+          -1
+        ],
+        "fills": [
+          "executions",
+          1
+        ],
+        "max_drawdown": [
+          "positive loss fraction",
+          -1
+        ],
+        "mean_net_daily_return": [
+          "fraction/day",
+          1
+        ],
+        "net_return": [
+          "fraction/window",
+          1
+        ],
+        "sharpe": [
+          "annualized ratio",
+          1
+        ],
+        "sortino": [
+          "annualized ratio",
+          1
+        ],
+        "transaction_cost": [
+          "account currency",
+          -1
+        ],
+        "turnover": [
+          "notional/initial capital/window",
+          -1
+        ]
+      },
+      "rows": [
+        {
+          "candidate": {
+            "candidate_id": "0.5",
+            "coordinates": {
+              "entry_factor": 0.5
+            },
+            "purpose": "SEARCH",
+            "strategy_id": "traded-grid"
+          },
+          "context": {
+            "benchmark_id": "same_asset_daily_close",
+            "cost_definition": "1000 USDT; 4bps fee; 6bps slippage; unfunded; no terminal liquidation",
+            "dataset_id": "af0149626e4f87907b723af273d6d14cb149055c950de80d8c03268e877fbc52",
+            "end": "2026-07-13T00:00:00Z",
+            "market_state": "ALL",
+            "periods_per_year": 365,
+            "qualification": "CONDITIONAL_HISTORICAL_REUSE_NOT_NEW_OOS",
+            "role": "VALIDATION",
+            "start": "2026-06-13T00:00:00Z",
+            "window_id": "f1/validation"
+          },
+          "metrics": {
+            "beta": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.006975387864485428
+            },
+            "correlation": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.8370377019624322
+            },
+            "cvar95": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.00025265827104923336
+            },
+            "downside_risk": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0014564567320966878
+            },
+            "fees": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.00398999256
+            },
+            "fills": {
+              "reason": "",
+              "status": "OK",
+              "value": 1.0
+            },
+            "max_drawdown": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0003949758951711235
+            },
+            "mean_net_daily_return": {
+              "reason": "",
+              "status": "OK",
+              "value": 1.9005279782407855e-05
+            },
+            "net_return": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0005700286074399319
+            },
+            "sharpe": {
+              "reason": "",
+              "status": "OK",
+              "value": 2.5817187384980675
+            },
+            "sortino": {
+              "reason": "",
+              "status": "OK",
+              "value": 4.76287895665297
+            },
+            "transaction_cost": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.00997139256
+            },
+            "turnover": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.009974981400000001
+            }
+          },
+          "reason": "",
+          "source_receipt": "p19-r01-r04b-geometric-conditional-history-v1/validation/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0",
+          "status": "COMPLETED"
+        },
+        {
+          "candidate": {
+            "candidate_id": "0.75",
+            "coordinates": {
+              "entry_factor": 0.75
+            },
+            "purpose": "SEARCH",
+            "strategy_id": "traded-grid"
+          },
+          "context": {
+            "benchmark_id": "same_asset_daily_close",
+            "cost_definition": "1000 USDT; 4bps fee; 6bps slippage; unfunded; no terminal liquidation",
+            "dataset_id": "af0149626e4f87907b723af273d6d14cb149055c950de80d8c03268e877fbc52",
+            "end": "2026-07-13T00:00:00Z",
+            "market_state": "ALL",
+            "periods_per_year": 365,
+            "qualification": "CONDITIONAL_HISTORICAL_REUSE_NOT_NEW_OOS",
+            "role": "VALIDATION",
+            "start": "2026-06-13T00:00:00Z",
+            "window_id": "f1/validation"
+          },
+          "metrics": {
+            "beta": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.009765577858216657
+            },
+            "correlation": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.8370395052504509
+            },
+            "cvar95": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0003537168786634333
+            },
+            "downside_risk": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.00203900941369957
+            },
+            "fees": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.005585989584
+            },
+            "fills": {
+              "reason": "",
+              "status": "OK",
+              "value": 1.0
+            },
+            "max_drawdown": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0005529527556886737
+            },
+            "mean_net_daily_return": {
+              "reason": "",
+              "status": "OK",
+              "value": 2.660981516807377e-05
+            },
+            "net_return": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.000798040050415949
+            },
+            "sharpe": {
+              "reason": "",
+              "status": "OK",
+              "value": 2.58195023727365
+            },
+            "sortino": {
+              "reason": "",
+              "status": "OK",
+              "value": 4.763382881457353
+            },
+            "transaction_cost": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.013959949584
+            },
+            "turnover": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.01396497396
+            }
+          },
+          "reason": "",
+          "source_receipt": "p19-r01-r04b-geometric-conditional-history-v1/validation/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7",
+          "status": "COMPLETED"
+        },
+        {
+          "candidate": {
+            "candidate_id": "1.0",
+            "coordinates": {
+              "entry_factor": 1.0
+            },
+            "purpose": "SEARCH",
+            "strategy_id": "traded-grid"
+          },
+          "context": {
+            "benchmark_id": "same_asset_daily_close",
+            "cost_definition": "1000 USDT; 4bps fee; 6bps slippage; unfunded; no terminal liquidation",
+            "dataset_id": "af0149626e4f87907b723af273d6d14cb149055c950de80d8c03268e877fbc52",
+            "end": "2026-07-13T00:00:00Z",
+            "market_state": "ALL",
+            "periods_per_year": 365,
+            "qualification": "CONDITIONAL_HISTORICAL_REUSE_NOT_NEW_OOS",
+            "role": "VALIDATION",
+            "start": "2026-06-13T00:00:00Z",
+            "window_id": "f1/validation"
+          },
+          "metrics": {
+            "beta": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.007870373795538848
+            },
+            "correlation": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.6623883724468841
+            },
+            "cvar95": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0005052997546401666
+            },
+            "downside_risk": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0027716142590358743
+            },
+            "fees": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0160223568
+            },
+            "fills": {
+              "reason": "",
+              "status": "OK",
+              "value": 2.0
+            },
+            "max_drawdown": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0007899035865681636
+            },
+            "mean_net_daily_return": {
+              "reason": "",
+              "status": "OK",
+              "value": 4.683921985069922e-06
+            },
+            "net_return": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.00013994404319994658
+            },
+            "sharpe": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.44625695213218575
+            },
+            "sortino": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.6168360257842045
+            },
+            "transaction_cost": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.0400559568
+            },
+            "turnover": {
+              "reason": "",
+              "status": "OK",
+              "value": 0.040055892
+            }
+          },
+          "reason": "",
+          "source_receipt": "p19-r01-r04b-geometric-conditional-history-v1/validation/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda",
+          "status": "COMPLETED"
+        }
+      ],
+      "schema_version": 1
+    },
+    "stability": {
+      "SEARCH": {
+        "adjacency": {
+          "0.5": [
+            {
+              "axis": "entry_factor",
+              "candidate_id": "0.75",
+              "distance": 0.5,
+              "kind": "NUMERIC"
+            }
+          ],
+          "0.75": [
+            {
+              "axis": "entry_factor",
+              "candidate_id": "0.5",
+              "distance": 0.5,
+              "kind": "NUMERIC"
+            },
+            {
+              "axis": "entry_factor",
+              "candidate_id": "1.0",
+              "distance": 0.5,
+              "kind": "NUMERIC"
+            }
+          ],
+          "1.0": [
+            {
+              "axis": "entry_factor",
+              "candidate_id": "0.75",
+              "distance": 0.5,
+              "kind": "NUMERIC"
+            }
+          ]
+        },
+        "axes": [
+          {
+            "kind": "NUMERIC",
+            "levels": [
+              0.5,
+              0.75,
+              1.0
+            ],
+            "links": null,
+            "name": "entry_factor",
+            "scale": 0.5,
+            "transform": "LINEAR"
+          }
+        ],
+        "context": {
+          "benchmark_id": "same_asset_daily_close",
+          "cost_definition": "1000 USDT; 4bps fee; 6bps slippage; unfunded; no terminal liquidation",
+          "dataset_id": "af0149626e4f87907b723af273d6d14cb149055c950de80d8c03268e877fbc52",
+          "end": "2026-07-13T00:00:00Z",
+          "market_state": "ALL",
+          "periods_per_year": 365,
+          "qualification": "CONDITIONAL_HISTORICAL_REUSE_NOT_NEW_OOS",
+          "role": "VALIDATION",
+          "start": "2026-06-13T00:00:00Z",
+          "window_id": "f1/validation"
+        },
+        "coordinates": {
+          "0.5": {
+            "entry_factor": 0.5
+          },
+          "0.75": {
+            "entry_factor": 0.75
+          },
+          "1.0": {
+            "entry_factor": 1.0
+          }
+        },
+        "diagnostics": {
+          "0.5": {
+            "category_contrast": null,
+            "coverage": 1.0,
+            "declared_neighbors": 1,
+            "local_decay": 0.0,
+            "neighborhood_floor": 0.0005700286074399319,
+            "numeric_sensitivity": 0.00045602288595203433,
+            "passes_local_rule": true,
+            "status": "OK",
+            "utility": 0.0005700286074399319,
+            "valid_neighbors": 1
+          },
+          "0.75": {
+            "category_contrast": null,
+            "coverage": 1.0,
+            "declared_neighbors": 2,
+            "local_decay": 0.0006580960072160025,
+            "neighborhood_floor": 0.00013994404319994658,
+            "numeric_sensitivity": 0.001316192014432005,
+            "passes_local_rule": true,
+            "status": "OK",
+            "utility": 0.000798040050415949,
+            "valid_neighbors": 2
+          },
+          "1.0": {
+            "category_contrast": null,
+            "coverage": 1.0,
+            "declared_neighbors": 1,
+            "local_decay": 0.0,
+            "neighborhood_floor": 0.00013994404319994658,
+            "numeric_sensitivity": 0.001316192014432005,
+            "passes_local_rule": true,
+            "status": "OK",
+            "utility": 0.00013994404319994658,
+            "valid_neighbors": 1
+          }
+        },
+        "interpretation": "local stability is not out-of-sample validity",
+        "peak_id": "0.75",
+        "purpose": "SEARCH",
+        "regions": [
+          [
+            "0.5",
+            "0.75",
+            "1.0"
+          ]
+        ],
+        "representative_id": "0.5",
+        "rule": {
+          "direction": 1,
+          "max_category_contrast": 0.05,
+          "max_decay": 0.05,
+          "max_sensitivity": 0.1,
+          "metric": "net_return",
+          "minimum_coverage": 1.0,
+          "minimum_region_size": 2,
+          "minimum_utility": -0.05
+        },
+        "strategy_id": "traded-grid"
+      }
+    },
+    "selections": {
+      "composite": {
+        "components": {
+          "0.5": {
+            "beta": -0.0006975387864485428,
+            "cvar95": -0.003158228388115417,
+            "downside_risk": -0.003641141830241719,
+            "max_drawdown": -0.0009874397379278088,
+            "net_return": 0.005700286074399319,
+            "transaction_cost": -9.97139256e-07,
+            "turnover": -9.974981400000001e-05
+          },
+          "0.75": {
+            "beta": -0.0009765577858216657,
+            "cvar95": -0.004421460983292916,
+            "downside_risk": -0.005097523534248924,
+            "max_drawdown": -0.0013823818892216844,
+            "net_return": 0.00798040050415949,
+            "transaction_cost": -1.3959949584000003e-06,
+            "turnover": -0.0001396497396
+          },
+          "1.0": {
+            "beta": -0.0007870373795538848,
+            "cvar95": -0.006316246933002083,
+            "downside_risk": -0.006929035647589685,
+            "max_drawdown": -0.001974758966420409,
+            "net_return": 0.0013994404319994658,
+            "transaction_cost": -4.00559568e-06,
+            "turnover": -0.00040055892000000003
+          }
+        },
+        "input_receipts": {
+          "0.5": "p19-r01-r04b-geometric-conditional-history-v1/validation/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0",
+          "0.75": "p19-r01-r04b-geometric-conditional-history-v1/validation/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7",
+          "1.0": "p19-r01-r04b-geometric-conditional-history-v1/validation/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda"
+        },
+        "objective": {
+          "candidates": [
+            {
+              "candidate_id": "0.5",
+              "coordinates": {
+                "entry_factor": 0.5
+              },
+              "purpose": "SEARCH",
+              "strategy_id": "traded-grid"
+            },
+            {
+              "candidate_id": "0.75",
+              "coordinates": {
+                "entry_factor": 0.75
+              },
+              "purpose": "SEARCH",
+              "strategy_id": "traded-grid"
+            },
+            {
+              "candidate_id": "1.0",
+              "coordinates": {
+                "entry_factor": 1.0
+              },
+              "purpose": "SEARCH",
+              "strategy_id": "traded-grid"
+            }
+          ],
+          "constraints": [],
+          "context": {
+            "benchmark_id": "same_asset_daily_close",
+            "cost_definition": "1000 USDT; 4bps fee; 6bps slippage; unfunded; no terminal liquidation",
+            "dataset_id": "af0149626e4f87907b723af273d6d14cb149055c950de80d8c03268e877fbc52",
+            "end": "2026-07-13T00:00:00Z",
+            "market_state": "ALL",
+            "periods_per_year": 365,
+            "qualification": "CONDITIONAL_HISTORICAL_REUSE_NOT_NEW_OOS",
+            "role": "VALIDATION",
+            "start": "2026-06-13T00:00:00Z",
+            "window_id": "f1/validation"
+          },
+          "mode": "SCALAR",
+          "objective_id": "composite",
+          "terms": [
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": 1,
+              "metric": "net_return",
+              "scale": 0.1,
+              "unit": "fraction/window",
+              "weight": 1.0
+            },
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": -1,
+              "metric": "downside_risk",
+              "scale": 0.1,
+              "unit": "annualized fraction",
+              "weight": 0.25
+            },
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": -1,
+              "metric": "max_drawdown",
+              "scale": 0.1,
+              "unit": "positive loss fraction",
+              "weight": 0.25
+            },
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": -1,
+              "metric": "cvar95",
+              "scale": 0.02,
+              "unit": "daily loss fraction",
+              "weight": 0.25
+            },
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": -1,
+              "metric": "turnover",
+              "scale": 1.0,
+              "unit": "notional/initial capital/window",
+              "weight": 0.01
+            },
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": -1,
+              "metric": "transaction_cost",
+              "scale": 100,
+              "unit": "account currency",
+              "weight": 0.01
+            },
+            {
+              "absolute": true,
+              "center": 0.0,
+              "direction": -1,
+              "metric": "beta",
+              "scale": 1.0,
+              "unit": "ratio",
+              "weight": 0.1
+            }
+          ]
+        },
+        "objective_identity": "f1e6c6e563eee2fb214bae190693ebf2c88d32964b45e93775985a71e16d98be",
+        "pareto_front": [],
+        "rejected": {},
+        "scores": {
+          "0.5": -0.002884809621590169,
+          "0.75": -0.0040385694229841,
+          "1.0": -0.015012203010246595
+        },
+        "selected_id": "0.5",
+        "status": "SELECTED"
+      },
+      "original": {
+        "components": {
+          "0.5": {
+            "mean_net_daily_return": 1.9005279782407855e-05
+          },
+          "0.75": {
+            "mean_net_daily_return": 2.660981516807377e-05
+          },
+          "1.0": {
+            "mean_net_daily_return": 4.683921985069922e-06
+          }
+        },
+        "input_receipts": {
+          "0.5": "p19-r01-r04b-geometric-conditional-history-v1/validation/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0",
+          "0.75": "p19-r01-r04b-geometric-conditional-history-v1/validation/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7",
+          "1.0": "p19-r01-r04b-geometric-conditional-history-v1/validation/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda"
+        },
+        "objective": {
+          "candidates": [
+            {
+              "candidate_id": "0.5",
+              "coordinates": {
+                "entry_factor": 0.5
+              },
+              "purpose": "SEARCH",
+              "strategy_id": "traded-grid"
+            },
+            {
+              "candidate_id": "0.75",
+              "coordinates": {
+                "entry_factor": 0.75
+              },
+              "purpose": "SEARCH",
+              "strategy_id": "traded-grid"
+            },
+            {
+              "candidate_id": "1.0",
+              "coordinates": {
+                "entry_factor": 1.0
+              },
+              "purpose": "SEARCH",
+              "strategy_id": "traded-grid"
+            }
+          ],
+          "constraints": [],
+          "context": {
+            "benchmark_id": "same_asset_daily_close",
+            "cost_definition": "1000 USDT; 4bps fee; 6bps slippage; unfunded; no terminal liquidation",
+            "dataset_id": "af0149626e4f87907b723af273d6d14cb149055c950de80d8c03268e877fbc52",
+            "end": "2026-07-13T00:00:00Z",
+            "market_state": "ALL",
+            "periods_per_year": 365,
+            "qualification": "CONDITIONAL_HISTORICAL_REUSE_NOT_NEW_OOS",
+            "role": "VALIDATION",
+            "start": "2026-06-13T00:00:00Z",
+            "window_id": "f1/validation"
+          },
+          "mode": "SCALAR",
+          "objective_id": "original",
+          "terms": [
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": 1,
+              "metric": "mean_net_daily_return",
+              "scale": 1.0,
+              "unit": "fraction/day",
+              "weight": 1.0
+            }
+          ]
+        },
+        "objective_identity": "fadd412dbe9e8f79e81be3dabf726afc7d01fb8b95117f1fba58951d3681177e",
+        "pareto_front": [],
+        "rejected": {},
+        "scores": {
+          "0.5": 1.9005279782407855e-05,
+          "0.75": 2.660981516807377e-05,
+          "1.0": 4.683921985069922e-06
+        },
+        "selected_id": "0.75",
+        "status": "SELECTED"
+      },
+      "pareto": {
+        "components": {
+          "0.5": {
+            "cvar95": -0.012632913552461668,
+            "max_drawdown": -0.003949758951711235,
+            "net_return": 0.005700286074399319,
+            "turnover": -0.009974981400000001
+          },
+          "0.75": {
+            "cvar95": -0.017685843933171665,
+            "max_drawdown": -0.0055295275568867375,
+            "net_return": 0.00798040050415949,
+            "turnover": -0.01396497396
+          },
+          "1.0": {
+            "cvar95": -0.02526498773200833,
+            "max_drawdown": -0.007899035865681636,
+            "net_return": 0.0013994404319994658,
+            "turnover": -0.040055892
+          }
+        },
+        "input_receipts": {
+          "0.5": "p19-r01-r04b-geometric-conditional-history-v1/validation/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0",
+          "0.75": "p19-r01-r04b-geometric-conditional-history-v1/validation/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7",
+          "1.0": "p19-r01-r04b-geometric-conditional-history-v1/validation/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda"
+        },
+        "objective": {
+          "candidates": [
+            {
+              "candidate_id": "0.5",
+              "coordinates": {
+                "entry_factor": 0.5
+              },
+              "purpose": "SEARCH",
+              "strategy_id": "traded-grid"
+            },
+            {
+              "candidate_id": "0.75",
+              "coordinates": {
+                "entry_factor": 0.75
+              },
+              "purpose": "SEARCH",
+              "strategy_id": "traded-grid"
+            },
+            {
+              "candidate_id": "1.0",
+              "coordinates": {
+                "entry_factor": 1.0
+              },
+              "purpose": "SEARCH",
+              "strategy_id": "traded-grid"
+            }
+          ],
+          "constraints": [],
+          "context": {
+            "benchmark_id": "same_asset_daily_close",
+            "cost_definition": "1000 USDT; 4bps fee; 6bps slippage; unfunded; no terminal liquidation",
+            "dataset_id": "af0149626e4f87907b723af273d6d14cb149055c950de80d8c03268e877fbc52",
+            "end": "2026-07-13T00:00:00Z",
+            "market_state": "ALL",
+            "periods_per_year": 365,
+            "qualification": "CONDITIONAL_HISTORICAL_REUSE_NOT_NEW_OOS",
+            "role": "VALIDATION",
+            "start": "2026-06-13T00:00:00Z",
+            "window_id": "f1/validation"
+          },
+          "mode": "PARETO",
+          "objective_id": "pareto",
+          "terms": [
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": 1,
+              "metric": "net_return",
+              "scale": 0.1,
+              "unit": "fraction/window",
+              "weight": 1.0
+            },
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": -1,
+              "metric": "max_drawdown",
+              "scale": 0.1,
+              "unit": "positive loss fraction",
+              "weight": 1.0
+            },
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": -1,
+              "metric": "cvar95",
+              "scale": 0.02,
+              "unit": "daily loss fraction",
+              "weight": 1.0
+            },
+            {
+              "absolute": false,
+              "center": 0.0,
+              "direction": -1,
+              "metric": "turnover",
+              "scale": 1.0,
+              "unit": "notional/initial capital/window",
+              "weight": 1.0
+            }
+          ]
+        },
+        "objective_identity": "ec92c6255688a26c1c31b5a72e1eeeef2fcbcd5130407398b7e79ee221ba0f8f",
+        "pareto_front": [
+          "0.5",
+          "0.75"
+        ],
+        "rejected": {},
+        "scores": {
+          "0.5": -0.020857367829773585,
+          "0.75": -0.029199944945898913,
+          "1.0": -0.07182047516569051
+        },
+        "selected_id": "0.5",
+        "status": "SELECTED"
+      }
+    },
+    "search": {
+      "candidates": [
+        {
+          "base_candidate_id": "0.5",
+          "candidate_id": "[\"original\", \"0.5\"]",
+          "objective_identity": "fadd412dbe9e8f79e81be3dabf726afc7d01fb8b95117f1fba58951d3681177e",
+          "parameters": {
+            "entry_factor": 0.5
+          },
+          "selectable": true,
+          "status": "COMPLETED"
+        },
+        {
+          "base_candidate_id": "0.75",
+          "candidate_id": "[\"original\", \"0.75\"]",
+          "objective_identity": "fadd412dbe9e8f79e81be3dabf726afc7d01fb8b95117f1fba58951d3681177e",
+          "parameters": {
+            "entry_factor": 0.75
+          },
+          "selectable": true,
+          "status": "COMPLETED"
+        },
+        {
+          "base_candidate_id": "1.0",
+          "candidate_id": "[\"original\", \"1.0\"]",
+          "objective_identity": "fadd412dbe9e8f79e81be3dabf726afc7d01fb8b95117f1fba58951d3681177e",
+          "parameters": {
+            "entry_factor": 1.0
+          },
+          "selectable": true,
+          "status": "COMPLETED"
+        },
+        {
+          "base_candidate_id": "0.5",
+          "candidate_id": "[\"composite\", \"0.5\"]",
+          "objective_identity": "f1e6c6e563eee2fb214bae190693ebf2c88d32964b45e93775985a71e16d98be",
+          "parameters": {
+            "entry_factor": 0.5
+          },
+          "selectable": true,
+          "status": "COMPLETED"
+        },
+        {
+          "base_candidate_id": "0.75",
+          "candidate_id": "[\"composite\", \"0.75\"]",
+          "objective_identity": "f1e6c6e563eee2fb214bae190693ebf2c88d32964b45e93775985a71e16d98be",
+          "parameters": {
+            "entry_factor": 0.75
+          },
+          "selectable": true,
+          "status": "COMPLETED"
+        },
+        {
+          "base_candidate_id": "1.0",
+          "candidate_id": "[\"composite\", \"1.0\"]",
+          "objective_identity": "f1e6c6e563eee2fb214bae190693ebf2c88d32964b45e93775985a71e16d98be",
+          "parameters": {
+            "entry_factor": 1.0
+          },
+          "selectable": true,
+          "status": "COMPLETED"
+        },
+        {
+          "base_candidate_id": "0.5",
+          "candidate_id": "[\"pareto\", \"0.5\"]",
+          "objective_identity": "ec92c6255688a26c1c31b5a72e1eeeef2fcbcd5130407398b7e79ee221ba0f8f",
+          "parameters": {
+            "entry_factor": 0.5
+          },
+          "selectable": true,
+          "status": "COMPLETED"
+        },
+        {
+          "base_candidate_id": "0.75",
+          "candidate_id": "[\"pareto\", \"0.75\"]",
+          "objective_identity": "ec92c6255688a26c1c31b5a72e1eeeef2fcbcd5130407398b7e79ee221ba0f8f",
+          "parameters": {
+            "entry_factor": 0.75
+          },
+          "selectable": true,
+          "status": "COMPLETED"
+        },
+        {
+          "base_candidate_id": "1.0",
+          "candidate_id": "[\"pareto\", \"1.0\"]",
+          "objective_identity": "ec92c6255688a26c1c31b5a72e1eeeef2fcbcd5130407398b7e79ee221ba0f8f",
+          "parameters": {
+            "entry_factor": 1.0
+          },
+          "selectable": true,
+          "status": "COMPLETED"
+        }
+      ],
+      "complete_search_ledger": true,
+      "cost_definition": "1000 USDT; 4bps fee; 6bps slippage; unfunded; no terminal liquidation",
+      "external_effective_trials": null,
+      "external_effective_trials_basis": "",
+      "return_definition": "net daily account return",
+      "scope": "post-disclosure diagnostic; existing P19-08 rules; no Test reselection or new accounts",
+      "search_id": "p19-r01-r04b-geometric-conditional-history-v1/reused-validation/objectives",
+      "source_receipts": {
+        "0.5": "p19-r01-r04b-geometric-conditional-history-v1/validation/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0",
+        "0.75": "p19-r01-r04b-geometric-conditional-history-v1/validation/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7",
+        "1.0": "p19-r01-r04b-geometric-conditional-history-v1/validation/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda"
+      },
+      "window_id": "f1/validation",
+      "window_identities": {},
+      "window_role": "VALIDATION"
+    }
+  }
+}
