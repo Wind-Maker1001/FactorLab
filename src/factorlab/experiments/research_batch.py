@@ -66,7 +66,13 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
     started = monotonic()
-    if task['entry'] == 'v179_v182_ridge':
+    if task['entry'] == 'model_lifecycle':
+        if device != 'cpu':
+            raise ValueError('Model lifecycle runner placement is CPU-only')
+        from factorlab.experiments.model_lifecycle_tasks import run_model_lifecycle
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        report = run_model_lifecycle(inputs, output, **params)
+    elif task['entry'] == 'v179_v182_ridge':
         if device != 'cpu':
             raise ValueError('Ridge training is CPU-only')
         from factorlab.experiments.ridge_workloads import run_registered_ridge

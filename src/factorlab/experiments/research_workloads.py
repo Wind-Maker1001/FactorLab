@@ -63,7 +63,7 @@ def admission_task(task, input_root):
     params = execution_parameters(task)
     if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                          'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                         'parameter_robustness', 'strategy_stress'}:
+                         'parameter_robustness', 'strategy_stress', 'model_lifecycle'}:
         from zipfile import ZipFile
         total = 0
         for value in task['inputs'].values():
@@ -81,6 +81,10 @@ def admission_task(task, input_root):
             from factorlab.experiments.regime_workloads import study_inputs
             study_inputs({name: input_path(input_root, value)
                           for name, value in task['inputs'].items()})
+        if task['entry'] == 'model_lifecycle':
+            from factorlab.experiments.model_lifecycle_tasks import validate_inputs
+            validate_inputs({name: input_path(input_root, value)
+                             for name, value in task['inputs'].items()}, params['stage'])
         study = None
         if task['entry'] == 'parameter_robustness':
             from factorlab.experiments.robustness_workloads import validate_inputs

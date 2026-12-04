@@ -27,6 +27,18 @@ factorlab-maintenance status --config <config.json> --store <maintenance.sqlite>
 
 `NotReady` 不花费失败重试；`Retryable` 使用有界指数退避；`ValueError` 表示永久合同拒绝。未声明的异常向调用端传播，保留中断位置供下一次核对。工件收据应记录类型、版本、内容身份、有效期和生效边界；类型语义及自动迁移能力属于注册处理器，不由公共调度器推断。
 
+## 通用模型 provider
+
+`provider="models"` 运行于安装 commit-pinned 研究 wheel 的研究端。配置顶层沿用 `resources` 和 `configuration`；后者包含 `id/version/start/commit`、显式 `periods`、`models`、`node_resources`、`retry`、`timeout_seconds`，以及可选 `ensembles/consumers/publication_root`。
+
+每个周期声明 `period/due_at/knowledge_cutoff`。每个模型声明资源及 `snapshots={period: snapshot_path}`。快照包含 `available_at/knowledge_cutoff/training_cutoff`、`train.inputs`、`infer.inputs`、`freeze`、`model_valid_until/prediction_valid_until`。inputs 路径相对快照目录，definition 及数据按摘要固定。训练 inputs 为 definition/data；重用已有工件时为 definition/checkpoint/training，checkpoint 是包裹原保存字节的 tensor-only NPZ，training 是原训练证据。重用路径不拟合模型。freeze 参数见 `freeze_trained_model` API；GRU 输入要求由 ModelSpec 解析。
+
+Runner 任务 `entry="model_lifecycle"` 支持 `stage=train|infer|fuse`。训练 definition 包含 ModelSpec、输入摘要、显式日历及 Train/Validation keys、decision cutoff、成熟标签边界和标签列；推断 definition 包含 target keys、decision times、原工件身份及 provenance。历史重用显式声明 qualification 和 replay_available_at，实际生成及可用时间仍取真实时钟。当前维护执行仅支持 CPU；CUDA 配置明确拒绝，不能绕过 Runner 的 GPU 预算准入。
+
+模型冻结身份独立于账户；预测身份另绑定模型和推断输入。模型有效期绑定冻结结果，推断快照不能续期。可选 `models.<name>.selection={period: definition}` 声明旧候选，definition 包含 `rolling/decisions/universe/candidates`；每个候选声明 receipt 路径、身份及两项有效期。先剔除过期候选，再执行模型级 rolling 选择；不逐证券回填。选择结果保持原回执身份。
+
+融合声明固定 EnsembleDefinition、当期 universes 和 resources；不学习权重。消费者声明 `source/kind/root/periods`，`ensemble_targets` 的周期参数包含 signal_dates、decisions、rolling_definition、expected_universe 及 Top-K 参数。发布按稳定 operation 不覆盖写入；目标构建不代表实例激活。`inactive` 消费者保持等待。通用预测回执不是 V179/V182 的 Ridge Python 策略包，不得直接替换其发布入口。
+
 ## V179/V182
 
 已注册 provider 为 `ridge`。配置顶层：`provider`、`resources={cpu,memory_mb,workers}`、`configuration`。训练在研究端，不能在小型 Azure 交易实例上配置此 provider 执行训练。

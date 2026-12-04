@@ -28,8 +28,7 @@ from factorlab.models.rolling import RollingDefinition, assemble_rolling
 from factorlab.validation.walk_forward import WalkForwardResult
 
 
-def run(study, candidate, source, output):
-    output.mkdir(parents=True, exist_ok=False)
+def reconstruct_inputs(study, candidate, source):
     protocol_path = ROOT / "configs/research/p20_02_neural.json"
     protocol = json.loads(protocol_path.read_text())
     original = json.loads((study / "study.json").read_text())
@@ -51,6 +50,13 @@ def run(study, candidate, source, output):
     dataset = dataset.replace([np.inf, -np.inf], np.nan).sort_values(["date", "symbol"]).reset_index(drop=True)
     assert frame_hash(dataset) == original["dataset_hash"]
     calendar = pd.DatetimeIndex(sorted(bars.date.unique()))
+    return protocol, original, dataset, calendar
+
+
+def run(study, candidate, source, output):
+    output.mkdir(parents=True, exist_ok=False)
+    protocol, original, dataset, calendar = reconstruct_inputs(study, candidate, source)
+    names = protocol['features']
     indexed = dataset.set_index(["date", "symbol"])
     evidence = json.loads((ROOT / "docs/validation/p20-02/evidence.json").read_text())["cpu"]
     assert original["dataset_hash"] == evidence["dataset_hash"]
