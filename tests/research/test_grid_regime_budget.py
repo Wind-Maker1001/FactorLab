@@ -13,11 +13,12 @@ from factorlab.trading.contracts import Market, OrderStatus as S, Side
 from tests.research.test_grid_execution import setup, event, observe, report, make_controller, paper_observe
 
 
-def budget(*, policy='dynamic', scale=1., prices=None, threshold=.01, **changes):
+def budget(*, policy='dynamic', scale=1., prices=None, threshold=.01,
+           research_event_journal=False, **changes):
     original, account = setup(**changes)
     factory = make_budget_factory(volatility_threshold=threshold,
         seed_prices=prices if prices is not None else [100.] * 25,
-        policy=policy, static_scale=scale)
+        policy=policy, static_scale=scale, research_event_journal=research_event_journal)
     kwargs = dict(deployment_id=original.deployment_id, account_id=original.account_id,
         market=original.market, instrument_id=original.instrument_id, initial_equity=original.initial_equity)
     return factory(original.config, original.rules, **kwargs), account
@@ -187,11 +188,12 @@ def test_cancel_race_fill_remains_authoritative_and_full_exit():
     assert engine.state == 'EXITED' and not engine.active
 
 
-def test_checkpoint_restore_and_next_prefix(tmp_path):
-    engine, _ = budget(initial_inventory=0, initial_cash=1000)
+@pytest.mark.parametrize('journal', [False, True])
+def test_checkpoint_restore_and_next_prefix(tmp_path, journal):
+    engine, _ = budget(initial_inventory=0, initial_cash=1000, research_event_journal=journal)
     controller = make_controller(tmp_path / 'budget.sqlite', engine.market)
     paper_observe(engine, controller, event(1, price=90, completed_bar=True, high=100, low=90, close=90))
-    restored, _ = budget(initial_inventory=0, initial_cash=1000)
+    restored, _ = budget(initial_inventory=0, initial_cash=1000, research_event_journal=journal)
     restored.restore(controller)
     assert restored.budget_prices == engine.budget_prices
     assert restored.budget_events == engine.budget_events
@@ -199,6 +201,52 @@ def test_checkpoint_restore_and_next_prefix(tmp_path):
     paper_observe(restored, controller, event(2))
     assert restored.budget_events[-1]['state'] == 'high_down'
     assert len(restored.budget_events) == 2
+
+
+def test_journal_append_rolls_back_with_checkpoint_failure(tmp_path, monkeypatch):
+    engine, _ = budget(initial_inventory=0, initial_cash=1000, research_event_journal=True)
+    controller = make_controller(tmp_path / 'journal.sqlite', engine.market)
+    paper_observe(engine, controller, event(1))
+    before = deepcopy(engine.budget_events)
+    cursor = controller.store.event_cursor()
+    original = BudgetGrid._write_checkpoint
+
+    def fail_after_append(self, *args):
+        original(self, *args)
+        raise RuntimeError('injected checkpoint failure')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(BudgetGrid, '_write_checkpoint', fail_after_append)
+        with pytest.raises(RuntimeError, match='injected checkpoint failure'):
+            paper_observe(engine, controller, event(2))
+    assert engine.budget_events == before
+    assert controller.store.event_cursor() == cursor
+    assert controller.store.db.execute('SELECT count(*) FROM grid_budget_events').fetchone()[0] == 1
+    paper_observe(engine, controller, event(2))
+    restored, _ = budget(initial_inventory=0, initial_cash=1000, research_event_journal=True)
+    restored.restore(controller)
+    assert restored.budget_events == engine.budget_events
+
+
+@pytest.mark.parametrize('corruption', ['payload', 'sequence', 'missing'])
+def test_journal_restore_rejects_altered_history(tmp_path, corruption):
+    engine, _ = budget(initial_inventory=0, initial_cash=1000, research_event_journal=True)
+    controller = make_controller(tmp_path / 'journal.sqlite', engine.market)
+    paper_observe(engine, controller, event(1))
+    from factorlab.trading.storage import dumps
+    altered = dict(engine.budget_events[0], state='altered')
+    if corruption == 'payload':
+        controller.store.db.execute('UPDATE grid_budget_events SET payload=? WHERE sequence=0',
+                                   (dumps(altered),))
+    elif corruption == 'sequence':
+        controller.store.db.execute('UPDATE grid_budget_events SET sequence=7 WHERE sequence=0')
+    else:
+        controller.store.db.execute('DELETE FROM grid_budget_events WHERE sequence=0')
+    restored, _ = budget(initial_inventory=0, initial_cash=1000, research_event_journal=True)
+    with pytest.raises(ValueError, match='corrupt Grid budget event journal'):
+        restored.restore(controller)
+    assert restored.delivery == 0
+    assert restored.budget_events == []
 
 
 def test_committed_budget_reserves_new_and_submitted_buys():

@@ -88,8 +88,11 @@ class FrozenScheduleBudgetPolicy:
 
 class BudgetGrid(GridExecution):
     def __init__(self, *args, seed_prices, volatility_threshold=None, policy='dynamic',
-                 static_scale=1., budget_policy=None, **kwargs):
+                 static_scale=1., budget_policy=None, research_event_journal=False, **kwargs):
         super().__init__(*args, **kwargs)
+        self.research_event_journal = research_event_journal
+        self._journaled_budget_events = 0
+        self._budget_journal_hash = None
         prices = tuple(float(p) for p in seed_prices)
         if len(prices) < 25 or any(not math.isfinite(p) or p <= 0 for p in prices):
             raise ValueError('at least 25 positive finite seed closes required')
@@ -105,7 +108,8 @@ class BudgetGrid(GridExecution):
     def _stage(self):
         staged = super()._stage()
         staged.budget_prices = self.budget_prices.copy()
-        staged.budget_events = deepcopy(self.budget_events)
+        staged.budget_events = (self.budget_events.copy() if self.research_event_journal
+                                else deepcopy(self.budget_events))
         staged.budget_policy = deepcopy(self.budget_policy)
         return staged
 
@@ -185,38 +189,88 @@ class BudgetGrid(GridExecution):
         else:
             definition = dict(policy_type=f'{type(policy).__module__}.{type(policy).__qualname__}',
                 definition=policy.definition() if hasattr(policy, 'definition') else deepcopy(vars(policy)))
+        if self.research_event_journal:
+            definition = definition | dict(research_event_journal=True)
         return super().deployment() | dict(regime_budget=definition | dict(seed_prices=list(self.seed_prices)))
 
+    def _paper_deployment(self, controller):
+        if self.research_event_journal:
+            self._budget_store = controller.store
+            self._budget_store.db.execute('CREATE TABLE IF NOT EXISTS grid_budget_events ('
+                'deployment TEXT NOT NULL, sequence INTEGER NOT NULL, payload TEXT NOT NULL, '
+                'PRIMARY KEY(deployment, sequence))')
+        return super()._paper_deployment(controller)
+
     def _write_checkpoint(self, state, cursor, deployment):
+        if self.research_event_journal:
+            from factorlab.trading.storage import dumps
+            for index in range(self._journaled_budget_events, len(self.budget_events)):
+                item = self.budget_events[index]
+                self._budget_store.db.execute('INSERT INTO grid_budget_events VALUES(?,?,?)',
+                    (self.deployment_id, index, dumps(item)))
+                self._budget_journal_hash = _fingerprint([self._budget_journal_hash, item])
+            self._journaled_budget_events = len(self.budget_events)
         super()._write_checkpoint(state, cursor, deployment)
         saved = state.runtime[_CHECKPOINT]
         saved['checkpoint']['regime_budget'] = dict(prices=self.budget_prices,
-            events=self.budget_events, inventory_multiplier=self.inventory_multiplier,
+            events=(None if self.research_event_journal else self.budget_events),
+            inventory_multiplier=self.inventory_multiplier,
             entry_factor=self.entry_factor, pause_buys=self.pause_buys, state=self.budget_state)
+        if self.research_event_journal:
+            saved['checkpoint']['regime_budget'].update(
+                journal_count=self._journaled_budget_events, journal_hash=self._budget_journal_hash)
         self._revision = saved['revision'] = _fingerprint(saved['checkpoint'])
 
     def restore(self, controller):
+        staged = self._stage()
+        staged._restore_budget(controller)
+        self.__dict__ = staged.__dict__
+
+    def _restore_budget(self, controller):
         super().restore(controller)
         with _paper_snapshot(controller) as (broker, store):
             _, payload = self._read_checkpoint(broker.state, store.event_cursor(), self._paper_deployment(controller))
             budget = payload['regime_budget']
             self.budget_prices, self.budget_events = budget['prices'], budget['events']
+            if budget.get('journal_count') is not None:
+                from factorlab.trading.storage import decode
+                import json
+                self._journaled_budget_events = budget['journal_count']
+                self.budget_events = []
+                journal_hash = None
+                rows = store.db.execute(
+                    'SELECT sequence,payload FROM grid_budget_events WHERE deployment=? ORDER BY sequence',
+                    (self.deployment_id,))
+                for expected, (sequence, encoded) in enumerate(rows):
+                    if sequence != expected:
+                        raise ValueError('corrupt Grid budget event journal')
+                    item = decode(json.loads(encoded))
+                    self.budget_events.append(item)
+                    journal_hash = _fingerprint([journal_hash, item])
+                if len(self.budget_events) != self._journaled_budget_events:
+                    raise ValueError('corrupt Grid budget event journal')
+                if journal_hash != budget['journal_hash']:
+                    raise ValueError('corrupt Grid budget event journal')
+                self._budget_journal_hash = journal_hash
             self.inventory_multiplier, self.entry_factor = budget['inventory_multiplier'], budget['entry_factor']
             self.pause_buys, self.budget_state = budget['pause_buys'], budget['state']
 
 
 def make_budget_factory(*, seed_prices: list[float], volatility_threshold: float = None,
-                        policy='dynamic', static_scale: float = 1.0, budget_policy=None):
+                        policy='dynamic', static_scale: float = 1.0, budget_policy=None,
+                        research_event_journal=False):
     prices = tuple(seed_prices)
 
     def factory(config, rules, **kwargs):
         return BudgetGrid(config, rules, volatility_threshold=volatility_threshold,
                           seed_prices=prices, policy=policy, static_scale=static_scale,
-                          budget_policy=budget_policy, **kwargs)
+                          budget_policy=budget_policy,
+                          research_event_journal=research_event_journal, **kwargs)
 
     return factory
 
 
-def make_schedule_budget_factory(schedule, seed_prices):
+def make_schedule_budget_factory(schedule, seed_prices, *, research_event_journal=False):
     return make_budget_factory(seed_prices=seed_prices,
-                               budget_policy=FrozenScheduleBudgetPolicy(schedule))
+                               budget_policy=FrozenScheduleBudgetPolicy(schedule),
+                               research_event_journal=research_event_journal)
