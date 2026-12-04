@@ -29,7 +29,18 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         label=dict(protocol=task['entry']), windows=dict(train=None, validation=None, test=None),
         walk_forward=dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION'), costs=None)
     qualification = 'UNKNOWN'
-    if task['entry'] == 'regime_optimization':
+    if task['entry'] == 'model_lifecycle':
+        spec = json.loads(definition['parameters']['definition_sources']['definition'])
+        definition['factors'] = spec.get('model_spec', {}).get('features', [])
+        for role in ('train', 'validation'):
+            keys = spec.get(role + '_keys', [])
+            if keys:
+                dates = [key[0] for key in keys]
+                definition['windows'][role] = [min(dates), max(dates)]
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+                                          stage=task['parameters']['stage'])
+        definition['walk_forward']['prediction_qualification'] = spec.get('provenance', {}).get('qualification')
+    elif task['entry'] == 'regime_optimization':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['windows'] = {name: [spec['folds'][0][name][0], spec['folds'][-1][name][1]]
                                  for name in ('train', 'validation', 'test')}

@@ -31,6 +31,7 @@ from factorlab.integrations.binance_futures_trading.demo_market_feed import SOUR
 from factorlab.integrations.binance_futures_trading.demo_strategy_context import DemoStrategyContext
 from factorlab.strategies.decision_runtime import InstanceDecisionRuntime
 from factorlab.strategies.deployment import DeploymentStore
+from factorlab.strategies.deployment_receipts import decode_receipt
 from factorlab.strategies.loader import LoadedStrategy
 from factorlab.strategies.protocol import V2
 from factorlab.trading import Market, OrderStatus
@@ -97,7 +98,7 @@ def bar(at, target=symbol):
                      D(10), seconds, SOURCE)
 
 def records():
-    return [decode(json.loads(row[0])) for row in view.db.execute(
+    return [decode_receipt(view.db, row[0]) for row in view.db.execute(
         'SELECT result FROM instance_decisions WHERE instance_id=? ORDER BY rowid', ('host-proof',))]
 
 if args.mode not in ('resume', 'replay'):

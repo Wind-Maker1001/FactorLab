@@ -62,6 +62,11 @@ class FactorScoreModel(ResearchModel):
     def is_fitted(self) -> bool:
         return self._is_fitted
 
+    def initialize(self) -> "FactorScoreModel":
+        """Activate configured fixed weights without fitting or training evidence."""
+        self._is_fitted = True
+        return self
+
     def fit(
         self, X: pd.DataFrame, y: Optional[pd.Series] = None
     ) -> "FactorScoreModel":

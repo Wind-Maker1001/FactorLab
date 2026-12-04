@@ -6,13 +6,14 @@ import re
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                     'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                    'parameter_robustness', 'strategy_stress', 'model_benchmark')
+                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
     'model_benchmark': {'framework', 'model', 'seed'},
+    'model_lifecycle': {'stage'},
     'regime_optimization': {'workers', 'output_level'},
     'parameter_robustness': set(),
     'strategy_stress': set(),
@@ -223,6 +224,14 @@ def validate_manifest(manifest, root=None):
                     not isinstance(key, str) or (key not in {'definition', 'data'}
                     and not re.fullmatch('data_[a-zA-Z0-9_]+', key)) for key in inputs):
                 raise ValueError('Model benchmark requires definition, data and explicit data_ artifacts')
+        elif task['entry'] == 'model_lifecycle':
+            stage = params.get('stage')
+            expected = {'definition', 'data'} | ({'checkpoint'} if stage == 'infer' else set())
+            if stage == 'fuse':
+                if 'definition' not in inputs or len(inputs) < 2:
+                    raise ValueError('Fusion requires definition and explicit receipt inputs')
+            elif stage not in {'train', 'infer'} or set(inputs) != expected:
+                raise ValueError('Model lifecycle requires train/infer/fuse and explicit model inputs')
         elif task['entry'] == 'parameter_robustness':
             if set(inputs) != {'definition', 'data'}:
                 raise ValueError('Parameter robustness requires definition and frozen surface data')
@@ -257,6 +266,9 @@ def validate_manifest(manifest, root=None):
         if task['entry'] == 'model_benchmark' and root is not None:
             from factorlab.experiments.model_benchmark_workloads import validate_inputs
             validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
+        if root is not None and task['entry'] == 'model_lifecycle':
+            from factorlab.experiments.model_lifecycle_tasks import validate_inputs
+            validate_inputs({name: input_path(root, value) for name, value in inputs.items()}, params['stage'])
         outputs = task['outputs']
         if not isinstance(outputs, list) or not outputs or len(set(outputs)) != len(outputs):
             raise ValueError('Unique declared outputs are required')

@@ -1,6 +1,16 @@
 # P20-R01：同口径模型与净金融价值比较
 
-研究状态：第一阶段模型实现对照完成，30项任务及15组跨环境配对证据已保存。金融协议等待真实数据与经济学准入。历史资格统一为 `HISTORICAL_REUSE_PSEUDO_OOS`；真实前瞻观察天数增加量为 0。
+研究状态：`ENGINEERING_COMPLETE` / `PREDICTION_RESEARCH_COMPLETE` / `FINANCIAL_DATA_LIMITED`。`PROSPECTIVE_OBSERVATION_DAYS_ADDED = 0`。历史资格统一为 `HISTORICAL_REUSE_PSEUDO_OOS`。P20工程集成与研究归档在此收尾，金融数据缺口不延长本专项。
+
+## P20最终集成与归档
+
+最终同步 `origin/main` 的 `981c5bf5`（P20-05，#371），同时保留其前置公共能力。实际冲突位于 `research_tasks.py` 的入口/参数/输入验证注册及 `research_batch.py` 的执行分派；合并后 `model_benchmark` 和 `model_lifecycle` 均保留，`research_workloads.py` 同时提供两者准入。`TrainingRequest.preprocessor` 继续按声明状态转交支持它的模型，保留内部预处理路径；没有覆盖main训练/生命周期实现。
+
+2026-12-05联合回归共200项通过：训练请求、冻结处理器及内部处理互斥、Ridge/LGB/XGB/MLP/GRU、保存重载、公共任务执行、回执/融合与滚动成熟边界，以及离线成交、现金、行动和结算共181项；P20-05模型维护、选择及不可变交付另19项。前组出现2条sklearn特征名警告，无失败。对应入口为 `tests/test_p20_standard_study.py`、`tests/test_model_lifecycle_tasks.py`、`tests/research/test_{training_request,training_prediction_integration,training_pickle_migration,neural_models,tree_training_contract,model_external_contract,prediction_receipts,rolling_predictions,walk_forward_receipts,model_benchmark_workload}.py`、`tests/cross_market/test_{execution_policy,p2_cash_account,contracts}.py` 和 `tests/research/test_maintenance_{models,models_delivery,model_delivery,model_selection}.py`，运行环境为 `D:/Environments/factorlab-py314/Scripts/python.exe -m pytest -q`。
+
+P20-01提供标准特征、预处理与历史采样；P20-02提供公共训练和神经模型；P20-03提供回执、固定融合及因果滚动合同；P20-04提供结构化风险和优化器；P20-05提供生命周期维护与不可变交付。R01保留独立环境比较、冻结研究入口、旧工件适配和最小离线执行策略，不再维护替代融合或第二训练API。原30任务/15配对、90回执、标准语义差分、新84模型/27融合及其他专项既有实验均未重跑；本轮只运行小样本合同回归并读取已保存的逐日证据。
+
+金融准入缺口保留为下文FIXME，不将工程完工解释为金融胜出。前瞻观察须具备可追溯身份、合格名义价/行动、决策前容量及费用、模型实际发布时钟，并在冻结经济学协议后产生独立后续观察；本轮不新增专项、部署或CI门禁。
 
 ## 本地派生产物保留策略
 
@@ -27,7 +37,7 @@ R08 数据下载于 2026-12-03；使用 `adjclose/close` 调整 OHLC，volume �
 
 ## 金融轨道来源调查与准入
 
-账户规则已确定为每日 Top5 等权、下一交易日开盘执行，复用 `cross_market.ExecutionEngine` / `USEquityAdapter` 的现金、结算、持仓成本及行动会计。现有引擎尚不消费成交量容量/滑点；不能把它未实现的限制描述为已执行。金融协议须先完成这些执行合同与真实输入，再确定成本敏感性和最小经济效果。
+账户规则已确定为每日 Top5 等权、下一交易日开盘执行，复用 `cross_market.ExecutionEngine` / `USEquityAdapter` 的现金、结算、持仓成本及行动会计。可选离线策略已接入成交量容量及实际滑点成交价，默认路径不变。真实输入准入后才能冻结成本敏感性和最小经济效果。
 
 公开来源调查记录：
 
@@ -42,7 +52,7 @@ FIXME：金融 Test 尚未准入；补齐23股及基准的名义价格/成交量
 
 研究分支已通过合并提交 `284073ff307addc555e9453c2dc4610bf2bc9346` 同步包含 P20-01、P20-04 的 `origin/main`；沿用 Draft PR #367。第一阶段四因子协议、30项完成任务、15组实现配对、首次失败及 ExperimentTracker 记录保持原身份。报告交付修复直接纳入既有紧凑 JSON / 逐日指标 CSV，不重新训练，不取消大型研究产物忽略规则。
 
-正式训练合同由 P20-02 维护，通用预测回执及融合由 P20-03 维护；本研究仅保留共同输入和历史工件适配。P20-03 公共回执实现为 Draft PR #368、提交 `931e22c1`，提供 `PredictionProvenance`、`PredictionReceipt`、`receipt_from_scores` 和 `upgrade_exchange`；R01 后续只消费其合同，不复制实现。旧回执的历史预测日期与实际训练完成/预测可用时间不得合并或倒填；升级回执另存，不能修改原工件身份。`max_label_exit`（训练拟合成熟边界）与 `selection_used` / `selection_label_exit`（验证选模或早停）必须分开记录；验证成熟时间未知时，不准入因果滚动选择。实时 `completed_at` / `available_at` 与历史信号日期独立保留。当前原30项结果继续保持不可变。
+正式训练合同由 P20-02 维护，通用预测回执及融合由 P20-03 维护；本研究仅保留共同输入和历史工件适配。P20-03 公共回执实现已通过 PR #368 合并，早期适配使用提交 `931e22c1`，提供 `PredictionProvenance`、`PredictionReceipt`、`receipt_from_scores` 和 `upgrade_exchange`；R01 后续只消费其合同，不复制实现。旧回执的历史预测日期与实际训练完成/预测可用时间不得合并或倒填；升级回执另存，不能修改原工件身份。`max_label_exit`（训练拟合成熟边界）与 `selection_used` / `selection_label_exit`（验证选模或早停）必须分开记录；验证成熟时间未知时，不准入因果滚动选择。实时 `completed_at` / `available_at` 与历史信号日期独立保留。当前原30项结果继续保持不可变。
 
 P20-02 正式训练合同已合并至 main，提交 `b249a76a6c76668d95dba2e97aff39834b1dc144`（#369）。其既有 CPU MLP/GRU 工件位于 `E:/FactorLabData/candidates/p20-02-neural-cpu-20261204-v1`，运行环境为 `D:/Environments/factorlab-py314/Scripts/python.exe`；工件族使用六个 Alpha158 特征加 `RAW_RET5`，不是本研究美股23股的共同输入。后续仅将其作为独立工件合同接入，不能计入原等输入实现配对。既有检查点早于 provenance 补充，缺失的身份/时间不得倒填，不重跑训练。
 
@@ -50,11 +60,11 @@ P20-02 正式训练合同已合并至 main，提交 `b249a76a6c76668d95dba2e97af
 
 执行代码盘点表明，最小复用基础仍为 `cross_market.ExecutionEngine`：其结算、现金、持仓成本和行动会计可保留。`multi_mechanism_execution.replay` 已有真实不利成交价、前一根成交量容量及未成交量记录，但账户基础为 Binance 永续，不能替代美股现金账户。`external_validation.replay` 的滑点与容量确实参与成交，不过仍含 QQQ/TQQQ 和周频策略依赖。A股容量合同的冲击是费用扣款而非成交价偏移，也不能冒充同一执行语义。
 
-FIXME：美股完整账户仍缺少窄范围成交策略接线：不利实际成交价、事前已知股数成交量预算、共享容量、部分成交/拒绝及剩余取消记录。费用、现金、持仓成本、结算款和已实现盈亏必须统一使用实际成交价，估值仍保留名义行情；每日等权目标不代表受结算和容量约束后的实际持仓等权。先完成已有数据资格盘点，再决定所需适配，不能以另建通用引擎或合成验证替代真实输入。
+离线成交策略接线已完成，见下文成交验证；金融研究仍受真实输入资格约束。
 
 ## 第三阶段：独立标准模型与金融实证
 
-已同步包含正式 P20-03 公共实现的 `origin/main`（`a9f03684`），不再依赖 Draft checkout 复制接口。标准模型新族与最小离线执行接线正在实施，原30任务、15配对、90回执、标准数值对照以及P20-02/03/04既有实验均不重跑。研究环境具备28逻辑CPU、可用内存约33.55GiB，PyTorch 2.14.1+cu126及一个可用CUDA设备；初始模型预算固定为CPU双worker、每worker两线程，设备比较须另行声明。
+已同步包含正式 P20-03 公共实现的 `origin/main`（`a9f03684`），不再依赖 Draft checkout 复制接口。标准模型新族与最小离线执行接线均已完成，原30任务、15配对、90回执、标准数值对照以及P20-02/03/04既有实验均不重跑。研究环境具备28逻辑CPU、可用内存约33.55GiB，PyTorch 2.14.1+cu126及一个可用CUDA设备；初始模型预算固定为CPU双worker、每worker两线程，设备比较须另行声明。
 
 旧回执新增独立[成熟字段映射](legacy-maturity-mapping.json)，只引用已有核实边界，不重复生成90回执。最后训练信号日、训练标签退出和验证选择标签退出可以明确映射；历史知识截止及历史模型发布缺乏同时期资料，保持未知。把首个Test日当作截止仅能是新回放假设，不是恢复的历史证据，因此原工件仍不具备历史因果滚动准入。真实2026运行时钟不回填成历史时钟。
 
@@ -79,7 +89,17 @@ FIXME：美股完整账户仍缺少窄范围成交策略接线：不利实际成
 
 完整逐候选误差、IC/Rank IC、覆盖、同分、种子、训练损失及资源见 [standard-results.json](standard-results.json)，逐日结果见 [standard-daily-metrics.csv](standard-daily-metrics.csv)。模型/回执保存在 `D:/Code/FactorLab-local/p20-r01-standard-suite-v1`，融合保存在 `D:/Code/FactorLab-local/p20-r01-standard-fusions-v1`。本轮新增模型为FL公共实现；不能把该族比较称为新增Qlib模型配对。跨框架证据仍为原15组及已完成标准特征语义差分。
 
-金融主检验、净收益、实际换手/同分成交路径压力尚无合格输入，未计算HAC/Holm/PSR/DSR/PBO金融结论；预测Rank IC不替代它们。结构化风险算法能力已由P20-04提供，当前无合格基准权重/暴露与收益校准，不重复其合成验证。P20-05不在本次任务范围。真实前瞻所需条件仍为历史/实时身份、名义价和完整行动、事前容量与费用、模型实际可用时钟及独立后续观察。
+金融主检验、净收益、实际换手/同分成交路径压力尚无合格输入，未计算HAC/Holm/PSR/DSR/PBO金融结论；预测Rank IC不替代它们。结构化风险算法能力已由P20-04提供，当前无合格基准权重/暴露与收益校准，不重复其合成验证。最终集成已消费P20-05公共生命周期注册、训练/推理/融合任务及不可变交付合同。真实前瞻所需条件仍为历史/实时身份、名义价和完整行动、事前容量与费用、模型实际可用时钟及独立后续观察。
+
+### 年度、种子与资源解释
+
+以下均来自保留的逐日预测及训练回执，不作金融显著性判断。Alpha158 XGB主种子2023/2024/2025日均Rank IC分别为0.032946/0.034904/0.014062；Alpha360对应0.006941/0.002493/-0.009456，增加特征历史维度并未形成一致增益。新四因子XGB为0.033172/0.016389/0.058609，但敏感性种子变为-0.007348/0.003586/0.036800；2023发生符号翻转，因此不能按主种子三年均值认定稳定优势。
+
+神经模型也有年度与种子差异：四因子MLP在2024由主种子-0.016583变为敏感性种子0.018975；Alpha360 MLP在2023为-0.004316/0.021510、2025为0.014511/-0.001903。Alpha360 GRU两种子在三个年度均为正，主种子0.012542/0.030742/0.006232，敏感性种子0.010816/0.032264/0.006271；这是该冻结输入上的描述性稳定性，而非显著胜出。LightGBM无行列抽样且启用确定性，两种子的日均指标一致，不增加独立证据。
+
+融合并非单调改进：Alpha158 rank融合三个年度为0.027379/0.040938/0.015330，2023低于单独XGB；Alpha360 score融合为0.019735/0.032515/-0.000343，最后一年仍为负。四因子score为0.026751/0.031766/0.021556，2025低于XGB；zscore在2023为-0.001035。固定融合保持原成员及权重，不依Test排名选择方法。
+
+训练回执累计耗时：Ridge1.424秒、LightGBM12.543秒、XGBoost14.502秒、MLP151.737秒、GRU658.313秒，FactorScore约0.002秒。单任务MLP4.943—11.919秒、GRU10.720—82.486秒；GRU占总训练时间约78.5%，更高成本没有对应普遍预测增益。这些是双worker共享CPU下的实际训练段记录，不是隔离性能基准，也不包含数据准备和工件IO；8GiB是每任务准入预算，不是实测峰值。没有执行CPU/GPU性能比较。
 
 ### 第三阶段真实来源补缺
 
@@ -105,7 +125,7 @@ FIXME：美股完整账户仍缺少窄范围成交策略接线：不利实际成
 
 容差 `atol=1e-8, rtol=1e-6` 下，FL float32 与 Qlib float32 provider 的两个子集均无超容差单元，Alpha158最大绝对差约 `4.97e-10`，Alpha360完全一致。FL float64 与 Qlib float32 在 Alpha158的56特征、564161单元上超容差；FL内部 float64/float32 对照得到相同超差特征数和单元数，最大绝对差 `0.9333333333333333`，说明离散滚动输出可能受输入精度显著影响。Alpha360无超容差单元。所有比较的有限值掩码及 NaN/正负无穷类别均一致。后续共同矩阵必须显式固定输入表示，不能把精度差当作公式差异或直接声称float64与Qlib原生provider等价。
 
-逐特征结果见 [standard-feature-diffs.json](standard-feature-diffs.json)，支持/排除字段和有序需求见 [standard-feature-support.json](standard-feature-support.json)。完整输入及provider留在 `D:/Code/FactorLab-local/p20-r01-standard-audit-v1`。新增定向测试3项通过。审计未拟合预处理器；正式拟合须提供封存数据身份、训练键、决策截止与标签成熟边界。序列采样使用既有 `HistorySampler` 的日历与有限/可用掩码，不新增深度模型。
+逐特征结果见 [standard-feature-diffs.json](standard-feature-diffs.json)，支持/排除字段和有序需求见 [standard-feature-support.json](standard-feature-support.json)。紧凑审计证据保留；输入NPZ/provider已按上述保留策略清理，可由同一入口重建。新增定向测试3项通过。审计未拟合预处理器；正式拟合须提供封存数据身份、训练键、决策截止与标签成熟边界。序列采样使用既有 `HistorySampler` 的日历与有限/可用掩码，不新增深度模型。
 
 复现使用 `tools/research/audit_model_benchmark_standard.py`，依次以 FL Python 执行 `prepare`、Qlib Python 执行 `oracle`、FL Python 执行 `compare`，均加 `-I`；新运行向三阶段传入相同的新 `--output`。原始Yahoo快照通过既有来源回执核对，未改写。
 
@@ -124,7 +144,7 @@ Alpaca 分区schema确认具备 `raw_open/raw_high/raw_low/raw_close/raw_volume`
 
 上述本地路径分别以 `D:/Code/` 为 FactorLab 路径前缀。多代缓存不计作独立历史。已有 CNRDS 来源坐标引用 `E:/CNRDS Raw/CNSP_个股日回报率_ALL.zip`，但该目录当前不存在；规范化输出仍在，原始档案位置尚未解析。
 
-本轮盘点未核实完整美股拆股、分红支付及分拆账本。已有名义价候选优先复用，不立即重复下载；其覆盖也不能未经独立协议直接替换旧窗口。FIXME：核查 SIP 缓存字段与证券覆盖、长历史价格口径及行动来源，才可冻结成本、容量与最小经济效果。标准因子语义审计继续；金融状态维持 `DATA_LIMITED`，不执行新模型 Test 或账户金融检验。
+本轮盘点未核实完整美股拆股、分红支付及分拆账本。已有名义价候选优先复用，不立即重复下载；其覆盖也不能未经独立协议直接替换旧窗口。FIXME：金融准入仍须具备完整证券/窗口的名义价、股数口径、行动及历史可用时间，才可冻结成本、容量与最小经济效果。本轮来源核查已结束。标准因子语义审计及冻结模型Test均已完成；金融状态维持 `DATA_LIMITED`，不执行账户金融检验。
 
 ## 实现身份与环境
 

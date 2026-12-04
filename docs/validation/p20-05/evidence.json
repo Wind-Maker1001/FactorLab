@@ -1,0 +1,252 @@
+{
+  "artifact_bytes": 17309952,
+  "cycles": 2,
+  "job_counts": {
+    "model_consumer": 4,
+    "model_freeze": 4,
+    "model_fuse": 6,
+    "model_fusion_inputs": 6,
+    "model_infer": 6,
+    "model_inference_inputs": 6,
+    "model_inputs": 10,
+    "model_publish": 2,
+    "model_receipt": 12,
+    "model_train": 4
+  },
+  "qualification": "HISTORICAL_REUSE_PSEUDO_OOS_ENGINEERING_ONLY",
+  "reload": {
+    "gru": {
+      "bundle_id": "cae2fc36c514c2818576d48f0feee1a0a789b0803ab78f446d534df43597ded2",
+      "checkpoint_id": "77c993042e882f816b23e0cea4dde380db1687bdda10c2671d587a48fcb8c542",
+      "maximum_absolute_error": 1.4901161193847656e-08,
+      "rows": 39
+    },
+    "mlp": {
+      "bundle_id": "62bf017c292208e567870527568651dd6b5933187853be49e545499f6150765e",
+      "checkpoint_id": "43feddbb382f1f3417417fb872214f460c396d9f273efd3a821e5e10e3995811",
+      "maximum_absolute_error": 1.4901161193847656e-08,
+      "rows": 39
+    }
+  },
+  "repeated_tick_seconds": 0.010331900004530326,
+  "tick_seconds": 31.76693999998679,
+  "worker_measurements": [
+    {
+      "contributions": "contributions.parquet",
+      "coverage": "coverage.parquet",
+      "elapsed_seconds": 0.49747250000655185,
+      "prediction": "prediction.json",
+      "receipt_id": "0078fc497ce7738321e7a877bfa81a89db731fac136af6ec76a11ce3a7f93d4a",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.078125,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 177287168
+      },
+      "stage": "fuse"
+    },
+    {
+      "contributions": "contributions.parquet",
+      "coverage": "coverage.parquet",
+      "elapsed_seconds": 0.4977515000064159,
+      "prediction": "prediction.json",
+      "receipt_id": "6659e4394ce271af05bcd13614add0a8f5f76dcc52ab6f47018556515a2ee1d6",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.078125,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 176906240
+      },
+      "stage": "fuse"
+    },
+    {
+      "elapsed_seconds": 4.1544760999968275,
+      "prediction": "prediction.json",
+      "receipt_id": "d3fe56b332f05d82ac10da9dc46ca8a7ee3cd34d7c055baac4a279203d3f7c11",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 3.609375,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 668319744
+      },
+      "stage": "infer"
+    },
+    {
+      "checkpoint": "checkpoint.npz",
+      "checkpoint_sha256": "1482039f266d3cf10d6826cd7b2b5d1c6a9bcda902a81c946acbbb58845f202c",
+      "elapsed_seconds": 0.47933119999652263,
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.125,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 189947904
+      },
+      "stage": "train",
+      "training": "training.json"
+    },
+    {
+      "contributions": "contributions.parquet",
+      "coverage": "coverage.parquet",
+      "elapsed_seconds": 0.5111821999889798,
+      "prediction": "prediction.json",
+      "receipt_id": "e56b169a1016b5569473e4334c2384244a09e2dd593e6ee54fa74f18781ec848",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.09375,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 177221632
+      },
+      "stage": "fuse"
+    },
+    {
+      "elapsed_seconds": 4.288500700000441,
+      "prediction": "prediction.json",
+      "receipt_id": "c9b691157110185485c62ca65adbac0f001877bb85940dafda0a6edcc82378f4",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 3.65625,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 666562560
+      },
+      "stage": "infer"
+    },
+    {
+      "elapsed_seconds": 0.4996182000031695,
+      "prediction": "prediction.json",
+      "receipt_id": "43547081eec1df583546bae2e2def90ebe06fa19474addb2e342460a4dcff39d",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.09375,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 189845504
+      },
+      "stage": "infer"
+    },
+    {
+      "contributions": "contributions.parquet",
+      "coverage": "coverage.parquet",
+      "elapsed_seconds": 0.48535880001145415,
+      "prediction": "prediction.json",
+      "receipt_id": "297521ea7cdb1228072c3b2565168c6d5eb8b6b1fee8f1196cd9e782553ac41f",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.09375,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 176902144
+      },
+      "stage": "fuse"
+    },
+    {
+      "contributions": "contributions.parquet",
+      "coverage": "coverage.parquet",
+      "elapsed_seconds": 0.512237400005688,
+      "prediction": "prediction.json",
+      "receipt_id": "48aa59af17179312fd4ee6635d6d216e69cbf2ff938e7450e6ea2328f12667b7",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.09375,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 177512448
+      },
+      "stage": "fuse"
+    },
+    {
+      "elapsed_seconds": 2.031538900002488,
+      "prediction": "prediction.json",
+      "receipt_id": "62d987adad063918a314eb8bb38dc54491ec0c4910704b09e1ae14cd1e122fd7",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 1.765625,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 666869760
+      },
+      "stage": "infer"
+    },
+    {
+      "contributions": "contributions.parquet",
+      "coverage": "coverage.parquet",
+      "elapsed_seconds": 0.49078860000008717,
+      "prediction": "prediction.json",
+      "receipt_id": "6d5f47ca7f16e174e4536a15004676490b1c901a232c165f79dcdf4a2ceb66ff",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.078125,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 176840704
+      },
+      "stage": "fuse"
+    },
+    {
+      "elapsed_seconds": 4.2891145999892615,
+      "prediction": "prediction.json",
+      "receipt_id": "9cb84ef7e0908a178c0c0628d7eec4ffc35737fafa46b330f2244bc9a36b278d",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 3.6875,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 668094464
+      },
+      "stage": "infer"
+    },
+    {
+      "checkpoint": "checkpoint.npz",
+      "checkpoint_sha256": "9d7d4e63acd51842fc24bf49199e0684921ac9709a91c918093d49c46630dad6",
+      "elapsed_seconds": 0.5135908999945968,
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.09375,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 190377984
+      },
+      "stage": "train",
+      "training": "training.json"
+    },
+    {
+      "elapsed_seconds": 0.5111063000076683,
+      "prediction": "prediction.json",
+      "receipt_id": "af8111122267bf46c6939687e68c6cf0d3f79e7e572d6f9d249791c6b6532365",
+      "resources": {
+        "actual_model_device": "cpu",
+        "cpu_seconds": 0.109375,
+        "cuda_peak_bytes": 0,
+        "memory_measurement": "process_lifetime_high_water_not_stage_allocation",
+        "process_lifetime_peak_working_set_bytes": 189669376
+      },
+      "stage": "infer"
+    }
+  ],
+  "research_commit": "86ca6172b1185f36d697ee413a76588a5566f1f9",
+  "interruption_exit_code": 77,
+  "repeated_tick_same_job_ids": true,
+  "runner_attempt_counts": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ]
+}

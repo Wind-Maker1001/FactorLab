@@ -86,7 +86,10 @@ def validate_contract(contract, registry):
     for node in nodes:
         if (node['handler'], node['version']) not in registry.handlers:
             raise ValueError('Unregistered maintenance handler/version')
-        if not set(node['depends_on']) <= visited:
+        optional = node.get('optional_depends_on', [])
+        if (len(set(optional)) != len(optional) or set(optional) & set(node['depends_on'])):
+            raise ValueError('Optional dependencies must be unique and distinct from required dependencies')
+        if not (set(node['depends_on']) | set(optional)) <= visited:
             raise ValueError('Nodes must be topologically ordered')
         resources = node['resources']
         if resources['cpu'] <= 0 or resources['memory_mb'] <= 0:
@@ -207,7 +210,9 @@ class Coordinator:
                                 continue
                             handler = self.registry.handlers[node['handler'], node['version']]
                             node_context = dict(context, now=now.isoformat(), node=node,
-                                dependencies={name: json.loads(dependencies[name]['receipt']) for name in node['depends_on']})
+                                dependencies={name: json.loads(dependencies[name]['receipt'])
+                                    for name in node['depends_on'] + node.get('optional_depends_on', [])
+                                    if dependencies[name]['state'] == 'SUCCEEDED'})
                             if state['job'] is not None:
                                 record = db.execute('SELECT * FROM jobs WHERE id=?', (state['job'],)).fetchone()
                                 work = Work(**json.loads(record['work']))
