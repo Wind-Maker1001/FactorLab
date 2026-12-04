@@ -6,12 +6,13 @@ import re
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                     'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                    'parameter_robustness', 'strategy_stress', 'model_lifecycle')
+                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
+    'model_benchmark': {'framework', 'model', 'seed'},
     'model_lifecycle': {'stage'},
     'regime_optimization': {'workers', 'output_level'},
     'parameter_robustness': set(),
@@ -194,6 +195,9 @@ def validate_manifest(manifest, root=None):
         if task['entry'] == 'v179_v182_ridge':
             from factorlab.experiments.ridge_workloads import validate_ridge_parameters
             validate_ridge_parameters(params)
+        if task['entry'] == 'model_benchmark':
+            from factorlab.experiments.model_benchmark_workloads import validate_parameters
+            validate_parameters(params)
         if task['entry'] == 'benchmark':
             if params.get('benchmark') not in BENCHMARKS:
                 raise ValueError('Unregistered benchmark configuration')
@@ -215,6 +219,11 @@ def validate_manifest(manifest, root=None):
             from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
             if set(inputs) != RIDGE_INPUTS or any(Path(value).suffix.lower() != '.parquet' for value in inputs.values()):
                 raise ValueError('Ridge requires eight original symbol parquet inputs and ^SP500TR benchmark')
+        elif task['entry'] == 'model_benchmark':
+            if not {'definition', 'data'} <= set(inputs) or any(
+                    not isinstance(key, str) or (key not in {'definition', 'data'}
+                    and not re.fullmatch('data_[a-zA-Z0-9_]+', key)) for key in inputs):
+                raise ValueError('Model benchmark requires definition, data and explicit data_ artifacts')
         elif task['entry'] == 'model_lifecycle':
             stage = params.get('stage')
             expected = {'definition', 'data'} | ({'checkpoint'} if stage == 'infer' else set())
@@ -254,12 +263,19 @@ def validate_manifest(manifest, root=None):
             relative_path(value)
             if root is not None:
                 input_path(root, value)
+        if task['entry'] == 'model_benchmark' and root is not None:
+            from factorlab.experiments.model_benchmark_workloads import validate_inputs
+            validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
         if root is not None and task['entry'] == 'model_lifecycle':
             from factorlab.experiments.model_lifecycle_tasks import validate_inputs
             validate_inputs({name: input_path(root, value) for name, value in inputs.items()}, params['stage'])
         outputs = task['outputs']
         if not isinstance(outputs, list) or not outputs or len(set(outputs)) != len(outputs):
             raise ValueError('Unique declared outputs are required')
+        if task['entry'] == 'model_benchmark':
+            from factorlab.experiments.model_benchmark_workloads import output_files
+            if not output_files(params) <= set(outputs):
+                raise ValueError('Model benchmark outputs must declare summary, predictions and checkpoint files')
         for value in outputs:
             relative_path(value)
     return manifest

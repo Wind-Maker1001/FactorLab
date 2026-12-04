@@ -48,6 +48,7 @@ class TrainingRequest:
     dataset_identity: str | None = None
     feature_identity: tuple = ()
     preprocessing_state: Mapping = field(default_factory=dict)
+    preprocessor: object = None
     model_identity: str | None = None
     input_layout: str = "tabular"
     maximum_iterations: int | None = None
@@ -159,6 +160,12 @@ class ResearchModel(ABC):
                 if actual != value:
                     raise ModelInputError(name + " must match the constructed model specification")
         options = {}
+        if request.preprocessor is not None:
+            if "preprocessor" not in inspect.signature(self.fit).parameters:
+                raise ModelInputError(type(self).__name__ + " does not support preprocessor")
+            if dict(request.preprocessing_state) != request.preprocessor.to_state():
+                raise ModelInputError("Executable preprocessor differs from declared state")
+            options["preprocessor"] = request.preprocessor
         for name, value in (("sample_weight", normalized_sample_weight(request.sample_weight, request.X)),
                             ("validation", request.validation),
                             ("validation_sample_weight", None if request.validation is None else
@@ -213,7 +220,8 @@ class ResearchModel(ABC):
                 request.early_stopping_rounds is not None or hasattr(self, "best_epoch")),
             "selection_label_exit": None if request.validation_label_exit_dates is None else str(pd.DatetimeIndex(request.validation_label_exit_dates).max()),
             "input_layout": request.input_layout,
-            "preprocessing_state": dict(getattr(self, "fitted_preprocessing_state", request.preprocessing_state)),
+            "preprocessing_state": dict(request.preprocessing_state if request.preprocessor is not None
+                                        else getattr(self, "fitted_preprocessing_state", request.preprocessing_state)),
             "decision_cutoff": self.training_result_.decision_cutoff,
             "mature_label_boundary": None if request.mature_label_boundary is None else str(request.mature_label_boundary),
             "weight_normalization": request.weight_normalization,
