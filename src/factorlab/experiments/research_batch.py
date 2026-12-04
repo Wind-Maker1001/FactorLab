@@ -72,6 +72,12 @@ def execute_task(task, device, output, input_root, commit):
         from factorlab.experiments.ridge_workloads import run_registered_ridge
         inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
         report = run_registered_ridge(params, inputs, output, commit)
+    elif task['entry'] == 'regime_optimization':
+        if device != 'cpu':
+            raise ValueError('Regime optimization is CPU-only')
+        from factorlab.experiments.regime_workloads import run_regime_optimization
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        report = run_regime_optimization(inputs, output)
     elif task['entry'] in {'stationary_bootstrap', 'overfitting', 'permutation_replay'}:
         if device != 'cpu':
             raise ValueError('Statistical research is CPU-only')

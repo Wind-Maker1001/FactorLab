@@ -1,0 +1,131 @@
+# P19-R01 — Integrated evidence and research entry
+
+## Scope and state
+
+Baseline: `20472893ad236c88bce02388889b0f9f94c73cf6`. This is the first, partial integration of P19-01–06, not P19 closure. P19-07/08/09, large traded-Grid replay, their joint experiments and final nine-capability assessment remain deferred. No new strategy search or production execution is part of this study.
+
+| Capability | PR | Current use |
+|---|---|---|
+| P19-01 selection bias, PSR/DSR/PBO, minimum lengths | [347](https://github.com/Wind-Maker1001/FactorLab/pull/347) | Reuse P14 candidate diagnosis; validation-family diagnosis in regime entry |
+| P19-02 causal invariants | [345](https://github.com/Wind-Maker1001/FactorLab/pull/345) | Existing timing tests and research contracts; not a financial profitability test |
+| P19-03 stationary bootstrap | [346](https://github.com/Wind-Maker1001/FactorLab/pull/346) | Reuse frozen V179/V182 return resampling; paired regime inference |
+| P19-04 full-strategy market permutation | [352](https://github.com/Wind-Maker1001/FactorLab/pull/352) | Reuse dynamic equity/Grid permutation results; no larger-budget rescue |
+| P19-05 OI and on-chain observations | [348](https://github.com/Wind-Maker1001/FactorLab/pull/348) | Retain retrospective qualification, not strict historical PIT signals |
+| P19-06 frozen state-conditioned optimization | [356](https://github.com/Wind-Maker1001/FactorLab/pull/356) | Public CPU task adapter; existing historical accounts retained unchanged |
+| P19-07/08/09 | Pending integration | No substitute implementation or completion claim |
+
+## Public research workflow
+
+`factorlab-research` is the existing `factorlab.experiments.research_batch:main` CLI. `stationary_bootstrap`, `overfitting` and `permutation_replay` remain registered once. The new `regime_optimization` entry calls the existing `regime_optimization_study.run_study`; it does not implement another backtester or selector.
+
+A task has `parameters: {}`, `device: "cpu"` (or `auto`), and named inputs `definition`, `data`, `data_0`, … . `definition` is the complete frozen protocol; `data` is `data/versions/<data_version>.json`; every selected-symbol partition in that version must be explicitly supplied. The adapter rejects missing/extra partitions and a mismatched version. Input paths retain the existing portable, bounded manifest rules. The existing resource admission, isolated worker, deadline, result bundle and ExperimentTracker lifecycle are reused. ResearchEvaluation retains the actual validation search family, not an invented global tuning count. Synthetic diagnostic qualification is carried into both evaluation and tracker evidence.
+
+For a commit-pinned installed research wheel:
+
+```bash
+python tools/research/prepare_regime_entry_smoke.py \
+  --output <new-input-directory> --commit <full-wheel-commit> \
+  --specification configs/research/p19_06_regime_optimization.json
+factorlab-research validate --manifest <new-input-directory>/manifest.json
+factorlab-research plan --manifest <new-input-directory>/manifest.json
+factorlab-research dispatch --manifest <new-input-directory>/manifest.json \
+  --output <new-output-directory>
+```
+
+The preparation command creates deterministic **CONDITIONAL_SYNTHETIC** bars, funding, execution rules, immutable data version and protocol before outcomes. It runs neither the old historical campaign nor its 100/20 synthetic repetitions. Each new run requires a new output directory. Full task outputs contain `study/selection-lock.json`, all validation candidate panels/selections/diagnoses, all five test-account arms and `study/inference.json`. Batch-level `tracker/` records inputs, definition, source commit, windows, costs, status and reproduction command. Reports serialize unavailable statistics as null while preserving their diagnostic status.
+
+The focused adapter, orchestration, workload, batch and dispatch suite passed **104 tests in 24.25 seconds**. It includes real execute_task, both Grid and signal nonzero fills, all five continuous eight-day test accounts, complete candidate panels, synthetic-qualified ResearchEvaluation and the existing tracker lifecycle. The first schema attempt exposed an empty-set declaration error; the first complete engine execution exposed nonfinite inference values at the batch JSON boundary. Both were corrected without changing the frozen synthetic prices or selection protocol. A commit-pinned installed-wheel dispatch is the remaining engineering acceptance run.
+
+## Financial evidence reused, not rediscovered
+
+### Representative equities
+
+Sources: [data qualification](../../research/empirical-data-qualification.md), [P10-04](../p10-04/REPORT.md), [P19-03](../p19-03/REPORT.md), [P19-04](../p19-04/REPORT.md). Target history: 2023-01-03–2026-11-23, eight names, 10 bp per side; classification **HISTORICAL_REUSE_PSEUDO_OOS**.
+
+| Strategy | Net return | CAGR | Sharpe | SNDK share of dollar profit |
+|---|---:|---:|---:|---:|
+| V69 | 38.83% | 8.83% | 1.84 | 56.1% |
+| V179 | 186.98% | 31.25% | 1.78 | 68.9% |
+| V182 | 177.19% | 30.08% | 1.75 | 65.3% |
+| S&P total return | 98.78% | 19.39% | 1.24 | — |
+
+V179/V182 ex-SNDK returns are 68.62%/70.05%, below S&P 98.78% and 70%-QQQ 93.22%. V179 twenty-year return falls from 748.20% to 397.09% ex-SNDK; CAGR falls from 11.30% at 10 bp to 8.56% at 30 bp, 5.88% at 50 bp and 3.73% under adverse intraday execution. The economic mechanism is plausible, but concentrated outcomes and execution sensitivity weaken generalization. V182 has not established superiority to V179; the champion result remains INCONCLUSIVE with V69 retained.
+
+P19-03 resamples 977 frozen net-return sessions, not the dynamic strategy. At mean block length 20, mean maximum drawdown rises from IID 15.02% to stationary 16.67% for V179 and from 14.88% to 16.60% for V182. Seed-17 stationary Sharpe percentile intervals are [0.619, 2.776] / [0.622, 2.764]. They are sampling intervals under reused paths, not independent OOS evidence or parameter-surface proof.
+
+P19-04 instead reruns the actual frozen strategies on permuted OHLCV. V179 return p-values are 0.1485 joint / 0.1584 independent; V182 0.1980 / 0.1782. All study-family Holm p-values are 1. Positive historical returns therefore do not establish timing-structure advantage against these nulls. There is no reason to add permutations to pursue significance. V69 was not in these P19-03/04 campaigns; no statistics are imputed to it. P19-01's P14 candidate DSR/PBO must not be transferred to these strategies. Parameter stability, state-specific robustness and genuinely independent forward performance remain unestablished by this evidence.
+
+### P14-04 Alpha candidates
+
+Sources: [Alpha study](../../research/p14-04-alpha-discovery.md), [P19-01](../p19-01/REPORT.md). **NO_QUALIFIED_CANDIDATE**, 0/3 validation admissions. Test has 542 daily returns, 2025-05-08–2026-10-31; historical reuse, not fresh OOS.
+
+| Candidate | Base return | Sharpe | Drawdown | Double cost | Execution stress |
+|---|---:|---:|---:|---:|---:|
+| Residual continuation | 11.15% | 0.49 | 18.27% | −2.50% | −3.36% |
+| Crowding failed trend | 14.72% | 0.66 | 10.24% | 1.94% | −3.52% |
+| Isolated liquidity reversal | −7.84% | −1.25 | 11.29% | −15.00% | −14.22% |
+
+Matched controls return 7.70% (skip momentum), 39.79% (simple funding), and −27.20% (residual reversal). All paired incremental moving-block intervals include zero and all three Holm p-values are 1. Beating losing directional equal-weight/inverse-volatility accounts does not establish exposure-matched Alpha. Mechanisms are plausible hypotheses, but residual is uncertain and cost-sensitive, crowding loses to the simpler control, liquidity is losing and sparse. Stable parameters, state-independent skill and fresh OOS are not established; no renewed search is authorized by these results.
+
+| Cost case | DSR: residual / crowding / liquidity | PBO |
+|---|---|---:|
+| Base | 0.30371 / 0.38237 / 0.00627 | 0.742857 |
+| Double cost | 0.06502 / 0.09334 / 0.0000241 | 0.742857 |
+| Execution stress | 0.09831 / 0.09022 / 0.0000954 | 0.914286 |
+
+MinTRL for annual target Sharpe 1 is unreachable for every candidate/cost case. Selection-only MinBTL for three independent trials is 265.45556 daily observations; exceeding it is not skill evidence. BHY reduces both positive base Sharpes to zero. The three-candidate median convention has random-rank PBO baseline 2/3, not universally 1/2. These are scoped diagnoses, not a reconstruction of missing earlier searches.
+
+### Frozen Funding Carry
+
+Source: [Funding Carry study](../../research/p15-r01-funding-carry.md). Base/double-cost/stress retained returns are 39.787227% / 29.245388% / 25.017261%; base Sharpe 1.46, drawdown 5.96%, daily CVaR95 1.45%. Actual-price P&L 3650.011941 USDT plus funding 942.627684 less fees 613.916882 gives net P&L 3978.722742. Execution shortfall 441.412470 is already embedded, not an additional subtraction.
+
+Funding persistence has corrected mechanism evidence, but price P&L is 3.87 times funding income: the return is not pure carry collection. Beta-neutral control's 45.32% did not survive the 31-test Holm family. Capacity returns of 43.13% at 100,000 USDT and 20.32% at 1,000,000 USDT preclude linear scaling. Mean actual gross/net exposures are 0.78418/0.00410. Mechanism plausibility and historical economic performance coexist with execution sensitivity and selection/state uncertainty. Historical reuse adds **zero new prospective observation days**. The forward protocol stays unchanged; the old report's zero complete fresh days is not a claim about today's accrued count.
+
+### P19-06 state-conditioned accounts
+
+Source: [frozen study](../p19-06/REPORT.md). Two folds, one continuous account per arm across 245 test days, 2024-03-01–2024-10-31; **HISTORICAL_REUSE_PSEUDO_OOS**, current exchange-rule assumptions conditional.
+
+Ordinary-signal A/B/C/D/STATIC returns: 5.077% / 2.196% / 2.260% / 1.178% / 4.475%. D−A mean daily net return −0.00015711; HAC 95% [−0.00035895, 0.00004474], one-sided p=0.93644, primary Holm p=1. Stationary interval [−0.00039207, 0.00004957]. D has lower exposure but worse return and drawdown than A/STATIC. This is negative evidence for the declared conditioning benefit, not a prompt to rescue thresholds.
+
+Grid A/B/C/D/STATIC have **zero fills, zero fees/funding/exposure**, terminal equity 10,000 USDT. Orders expire after 100 bars without eligible close quotes, then a later breakout permanently pauses the account. Sharpe is undefined, HAC DEGENERATE_VARIANCE; zero-width bootstrap intervals do not imply effectiveness. The revealed Test is unchanged. State-conditioning is causally implemented and synthetic known-advantage controls are detectable, but financial benefit in traded historical Grid remains unanswered.
+
+### OI and on-chain
+
+Source: [P19-05](../p19-05/REPORT.md). Three fixed OI hypotheses (24h change, OI×price, OI×funding), no sweep; IC intervals all include zero. Reliable historical publication times are absent, so retrospective OI/on-chain snapshots are not strict historical PIT signals and do not enter the regime classifier. Economic interpretations do not supply missing timing or independent strategy evidence.
+
+## Candidate ledger and evidence retention
+
+The full issued candidate identities remain authoritative at their original source, including failures, incomplete searches, duplicated effective maps and negative results. This index is not an invented cross-study trial denominator.
+
+| Search scope | Declared candidates / retained sources |
+|---|---|
+| P14-04 | Three selectable candidates named above; four endpoints each = 12 primary tests per window. Four controls/nonselectable scores retained. Three cost replays are not three new candidate searches. Original account exports: `results/p14-04-alpha-discovery/accounts/{base,double_cost,execution_stress}` in the external research archive. |
+| P19-01 | Fixed three-candidate P14 family only; `../p19-01/historical.json` retains unavailable/failed outcomes. No global earlier-search count inferred. |
+| P19-05 | Three fixed OI hypotheses; original report/artifacts retain all outcomes. |
+| P19-06 Grid | Per fold: 3 fixed + 27 trend + 3 risk declarations; 31/32 effective replays. `historical/grid/{f1,f2}/{fixed,trend,risk}/{declared-search.json,selection.json,candidate_daily.csv,overfitting.json}` under P19-06 evidence. |
+| P19-06 signal | Per fold: 2 fixed + 8 trend + 3 risk; 11/12 effective replays; same per-family layout under `historical/signal/`. |
+| P19-R01 entry smoke | Separate synthetic protocol; full declarations and candidate daily panels retained in its external task output, not mixed with financial-history selections. |
+
+The compact [regime-candidate-ledger.csv](regime-candidate-ledger.csv) indexes **all 92 declared P19-06 candidates** (66 Grid, 26 signal), including selected and nonselected rows, zero-fill results and source pointers to complete parameter maps and final status. Rebuild it without account replay:
+
+```bash
+python -I tools/research/summarize_regime_candidates.py \
+  --source docs/validation/p19-06/historical \
+  --output <new-ledger.csv>
+```
+
+No repeated historical campaign is run here. Existing P19-03/04/06 results answer their stated questions; another identical simulation would add no information. Missing global selection ledgers, dependence on SNDK, undefined zero-trade statistics and absent fresh OOS remain explicit rather than replaced by larger budgets.
+
+## Independent traded Grid preparation
+
+The identified object is original R04B **B/geometric NVDAUSDT**, [2026-05-14, 2026-08-12) UTC, 2,160 hourly bars. Previously observed: 17 fills, 8 normal cycles, NAV 1004.949997 from 1000 USDT; cycle P&L +5.115978 and residual −0.165981. This known-opportunity window is a **conditional historical study**, not new OOS. It is selected from pre-existing traded-account evidence, not a new window sweep.
+
+Source snapshot identity: run `bde00b2f948842e2b8c2a00465a9f8c6`, data version `352d960fad24e50f1423ff173d838a994a29603d2629652f46c7edc76e5e2a83`, bars SHA-256 `16aa66258880efdace966880f59691a29cb74f4f87428240a5ef247ad044a2ab`. Raw monthly bodies and certified snapshot remain external; no duplicate payloads are committed. Existing P19-06 BTC/ETH version `8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3` is a different study input and must not replace this NVDA snapshot.
+
+Chosen economic boundary: preserve original **unfunded economics plus a separate funding sensitivity overlay**; no funding feedback into the reproduced account. A separate funded-feedback experiment would need its own future declaration. Preparation details and pending freeze admissions are recorded in [GRID_PROTOCOL.md](GRID_PROTOCOL.md). Large replay remains deferred until P19-07/08/09 integration.
+
+## Performance and next use
+
+P19-06's resumed history campaign took 2,889.15 seconds, peak 256.25 MiB, excluding reused earlier validation work. Each 245-day Grid account took 524–584 seconds versus 0.256–0.275 seconds for a signal account. The immutable schedule already avoids copying/hashing all schedule rows per event. Reusing exact completed validation accounts and retaining declared duplicate identities avoids redundant execution without hiding trials. Grid event/account cost remains the major replay bottleneck; no accelerator is added here.
+
+Available routine research capabilities are causal timing checks, scoped selection-bias diagnosis, synchronized stationary resampling, full-strategy market permutations, explicitly qualified derivative observations and frozen state-conditioned research through the common local entry. Engineering completion and financial validity are distinct: a working research path can correctly return negative, undefined or insufficient evidence. TODO: after P19-07/08/09 merge, synchronize main, complete their public entry integration, admit the frozen traded-Grid protocol and run only the remaining informative joint experiments before final stage closure.

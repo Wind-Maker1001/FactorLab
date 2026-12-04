@@ -62,7 +62,7 @@ def execution_parameters(task):
 def admission_task(task, input_root):
     params = execution_parameters(task)
     if task['entry'] in {'factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
-                         'stationary_bootstrap', 'overfitting', 'permutation_replay'}:
+                         'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization'}:
         from zipfile import ZipFile
         total = 0
         for value in task['inputs'].values():
@@ -76,6 +76,10 @@ def admission_task(task, input_root):
                     total += sum(row.file_size for row in archive.infolist())
             else:
                 total += path.stat().st_size
+        if task['entry'] == 'regime_optimization':
+            from factorlab.experiments.regime_workloads import study_inputs
+            study_inputs({name: input_path(input_root, value)
+                          for name, value in task['inputs'].items()})
         workers = params.get('workers', 1)
         # Retain panel, transformed scores/labels and bounded per-worker state.
         workspace = total * (16 if task['entry'] in {'factor_research', 'alpha_discovery'} else 8)

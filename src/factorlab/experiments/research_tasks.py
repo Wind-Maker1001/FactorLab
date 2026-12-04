@@ -5,12 +5,13 @@ from pathlib import Path, PurePosixPath
 import re
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
-                    'stationary_bootstrap', 'overfitting', 'permutation_replay')
+                    'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
+    'regime_optimization': set(),
     'stationary_bootstrap': {'paths', 'steps', 'batch_size', 'seed', 'mean_block_length', 'output_level'},
     'overfitting': {'partitions', 'batch_size', 'benchmark_sharpe', 'confidence', 'output_level'},
     'permutation_replay': {'paths', 'seed', 'workers', 'null_variants', 'output_level'},
@@ -184,6 +185,11 @@ def validate_manifest(manifest, root=None):
             from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
             if set(inputs) != RIDGE_INPUTS or any(Path(value).suffix.lower() != '.parquet' for value in inputs.values()):
                 raise ValueError('Ridge requires eight original symbol parquet inputs and ^SP500TR benchmark')
+        elif task['entry'] == 'regime_optimization':
+            if not {'definition', 'data'} <= set(inputs) or any(
+                    not isinstance(key, str) or (key not in {'definition', 'data'}
+                    and not key.startswith('data_')) for key in inputs):
+                raise ValueError('Regime research requires definition, data and explicit data_ partitions')
         elif task['entry'] in {'factor_research', 'alpha_discovery'}:
             trees = ('data',) if task['entry'] == 'factor_research' else ('data', 'terminal_funding', 'study')
             allowed_names = {'definition', 'config', *trees}

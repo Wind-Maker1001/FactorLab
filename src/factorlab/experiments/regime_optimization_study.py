@@ -63,7 +63,8 @@ def diagnose(selection, root, spec):
     context = EvaluationContext(dataset_id=spec['data_version'], universe_id=','.join(spec['symbols']),
         label='not_used', label_id='not_used', benchmark_id='fixed_parameters',
         calendar=tuple(returns.index.strftime('%Y-%m-%d')), holding_days=1,
-        periods_per_year=365, source_kind='REAL_CANDIDATE')
+        periods_per_year=365, source_kind=(
+            'SYNTHETIC' if spec['qualification'] == 'CONDITIONAL_SYNTHETIC' else 'REAL_CANDIDATE'))
     result = ResearchEvaluation(context).overfitting(selection.search.search_id, returns,
         search=selection.search, partitions=spec['overfitting']['partitions'],
         benchmark_sharpe=spec['overfitting']['benchmark_annual_sharpe']/np.sqrt(365))
@@ -268,8 +269,15 @@ def run_study(data_root, specification, output, *, validation_source=None):
     inference = paired_inference(accounts, spec)
     write(root / 'inference.json', inference)
     write(root / 'states.json', diagnostics)
+    if __import__('sys').platform == 'win32':
+        peak_bytes = psutil.Process().memory_info().peak_wset
+    else:
+        import resource
+        peak_bytes = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        if __import__('sys').platform != 'darwin':
+            peak_bytes *= 1024
     performance = dict(seconds=perf_counter()-started,
-        peak_working_set_bytes=psutil.Process().memory_info().peak_wset,
+        peak_working_set_bytes=peak_bytes,
         python=__import__('sys').version, numpy=np.__version__, pandas=pd.__version__)
     write(root / 'performance.json', performance)
     summary = dict(status='COMPLETED', protocol=protocol_id, qualification=spec['qualification'],
