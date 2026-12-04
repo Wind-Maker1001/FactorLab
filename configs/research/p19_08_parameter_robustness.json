@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "study_id": "p19-08-parameter-robustness-v1",
+  "baseline": "20472893",
+  "reference_revision": "9418295328632fbd73759b895cf137eed43f8303",
+  "data_version": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+  "qualification": "HISTORICAL_REUSE_PSEUDO_OOS",
+  "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+  "source_protocol": "configs/research/p19_06_regime_optimization.json",
+  "validation_sources": ["f1", "f2"],
+  "selection_window": "f2",
+  "test": ["2024-07-01T00:00:00Z", "2024-09-01T00:00:00Z"],
+  "test_account_origin": "new account at test start; identical declared policy for each whole test path; not P19-06 continuous March-origin accounts",
+  "historical_reuse": "Validation accounts and candidate universes were already studied in P19-06; Test is disjoint from both reused validation windows and excluded from this study's selection, but the historical data is not a virgin research holdout.",
+  "candidates": {
+    "grid": [{"id":"0.5", "entry_factor":0.5}, {"id":"0.75", "entry_factor":0.75}, {"id":"1.0", "entry_factor":1.0}],
+    "signal": [{"id":"dual_ma_24_168", "horizon_multiplier":1}, {"id":"dual_ma_72_504", "horizon_multiplier":3}]
+  },
+  "axes": {
+    "grid": [{"name":"entry_factor", "levels":[0.5,0.75,1.0], "scale":0.5}],
+    "signal": [{"name":"horizon_multiplier", "levels":[1,3], "scale":2}]
+  },
+  "stability": {
+    "metric":"net_return", "direction":1, "minimum_utility":-0.05,
+    "max_sensitivity":0.1, "max_decay":0.05, "max_category_contrast":0.05,
+    "minimum_coverage":1.0, "minimum_region_size":2
+  },
+  "objectives": [
+    {"objective_id":"original", "mode":"SCALAR", "terms":[{"metric":"mean_net_daily_return", "direction":1, "unit":"fraction/day"}]},
+    {"objective_id":"composite", "mode":"SCALAR", "terms":[
+      {"metric":"net_return", "direction":1, "unit":"fraction/window", "scale":0.1},
+      {"metric":"downside_risk", "direction":-1, "unit":"annualized fraction", "scale":0.1, "weight":0.25},
+      {"metric":"max_drawdown", "direction":-1, "unit":"positive loss fraction", "scale":0.1, "weight":0.25},
+      {"metric":"cvar95", "direction":-1, "unit":"daily loss fraction", "scale":0.02, "weight":0.25},
+      {"metric":"turnover", "direction":-1, "unit":"notional/initial capital/window", "weight":0.01},
+      {"metric":"transaction_cost", "direction":-1, "unit":"account currency", "scale":100, "weight":0.01},
+      {"metric":"beta", "direction":-1, "unit":"ratio", "weight":0.1, "absolute":true}
+    ]},
+    {"objective_id":"pareto", "mode":"PARETO", "terms":[
+      {"metric":"net_return", "direction":1, "unit":"fraction/window", "scale":0.1},
+      {"metric":"max_drawdown", "direction":-1, "unit":"positive loss fraction", "scale":0.1},
+      {"metric":"cvar95", "direction":-1, "unit":"daily loss fraction", "scale":0.02},
+      {"metric":"turnover", "direction":-1, "unit":"notional/initial capital/window"}
+    ]}
+  ],
+  "stable_selector_accounting": "one further policy declaration per candidate; full declared candidate x four-policy family counts even when stable region is empty",
+  "diagnostic_candidates": [],
+  "overfitting": {"partitions":8, "benchmark_annual_sharpe":1.0},
+  "primary_contrasts": ["grid:composite-original", "signal:composite-original"],
+  "inference": {"confidence_level":0.95, "hac_lags":5, "bootstrap_block_days":5, "bootstrap_repetitions":2000, "min_valid_days":30, "min_coverage":1.0, "holding_days":1, "random_seed":1908},
+  "no_test_rescue": true,
+  "production_execution": false
+}
