@@ -8,6 +8,7 @@ from time import time
 from threading import Lock
 
 from .controller_lock import controller_lock
+from .deployment_receipts import create_state_blocks, decode_receipt, encode_receipt
 
 from factorlab.trading.storage import dumps, decode
 from .package import (
@@ -50,14 +51,15 @@ def reduce_deployment_decision(db, event):
                 or content_identity(json.loads(state[1])) != event['previous_checkpoint']
                 or state[2] != event['previous_watermark']):
             raise ValueError('original decision predecessor does not match deployment state')
+        create_state_blocks(db)
         db.execute('INSERT INTO instance_decisions VALUES(?,?,?,?,?)',
-                   (instance, package, watermark, receipt['input_identity'], dumps(receipt)))
+                   (instance, package, watermark, receipt['input_identity'], encode_receipt(db, receipt)))
         db.execute('UPDATE instance_deployment SET checkpoint=?,watermark=? WHERE instance_id=?',
                    (encoded(receipt['decision']['state']).decode(), watermark, instance))
     elif event['kind'] == 'STRATEGY_DECISION_ACKNOWLEDGED':
         saved = db.execute('SELECT result FROM instance_decisions WHERE instance_id=? AND version=? AND watermark=?',
                            (instance, package, watermark)).fetchone()
-        if saved is None or decode(json.loads(saved[0])) != receipt:
+        if saved is None or decode_receipt(db, saved[0]) != receipt:
             raise ValueError('dispatch acknowledgement lacks its original decision')
         db.execute('INSERT OR IGNORE INTO instance_dispatches VALUES(?,?,?)', (instance, package, watermark))
     else:
@@ -134,9 +136,10 @@ class DeploymentStore:
           COMMIT;
         ''')
         with self.atomic():
+            create_state_blocks(self.db)
             if not self.db.execute('SELECT 1 FROM strategy_management_schema WHERE version=3').fetchone():
                 for row in self.db.execute('SELECT instance_id,version,watermark,result FROM instance_decisions').fetchall():
-                    receipt = decode(json.loads(row['result']))
+                    receipt = decode_receipt(self.db, row['result'])
                     receipt['input_identity'] = content_identity(receipt['event'])
                     self.db.execute('UPDATE instance_decisions SET input_identity=?,result=? '
                         'WHERE instance_id=? AND version=? AND watermark=?',
@@ -471,7 +474,7 @@ class DeploymentStore:
             return None
         if row['input_identity'] != input_identity:
             raise ValueError('decision input identity conflict')
-        return decode(json.loads(row['result']))
+        return decode_receipt(self.db, row['result'])
 
     def _runtime_binding(self, package_id):
         return self._rows('runtime_bindings', 'package_id=?', (package_id,)).fetchone()
@@ -518,7 +521,7 @@ class DeploymentStore:
                 self._require_runtime_binding(package_id, binding, original)
 
     def outstanding(self, package_id):
-        return [decode(json.loads(row[0])) for row in self.db.execute('''SELECT d.result FROM instance_decisions d
+        return [decode_receipt(self.db, row[0]) for row in self.db.execute('''SELECT d.result FROM instance_decisions d
             LEFT JOIN instance_dispatches a ON a.instance_id=d.instance_id AND a.version=d.version AND a.watermark=d.watermark
             WHERE d.instance_id=? AND d.version=? AND a.watermark IS NULL ORDER BY d.rowid''',
             (self.instance_id, package_id))]
@@ -544,7 +547,7 @@ class DeploymentStore:
         latest = self.db.execute('SELECT result FROM instance_decisions WHERE instance_id=? '
             'ORDER BY rowid DESC LIMIT 1', (self.instance_id,)).fetchone()
         if latest is not None:
-            previous = decode(json.loads(latest[0]))['event']
+            previous = decode_receipt(self.db, latest[0])['event']
             if event['event_time'] <= previous['event_time'] or event['event_id'] == previous['event_id']:
                 raise StrategyInputUnavailable('model decision must advance the instance event time')
 
@@ -575,7 +578,7 @@ class DeploymentStore:
                 receipt['model'] = model
             if self.event_writer is None:
                 self._require_unreplicated_decision_write()
-                self._insert('decisions', dict(version=package_id, watermark=event_id, input_identity=input_identity, result=dumps(receipt)))
+                self._insert('decisions', dict(version=package_id, watermark=event_id, input_identity=input_identity, result=encode_receipt(self.db, receipt)))
                 self._update('deployment', dict(checkpoint=encoded(decision['state']).decode(), watermark=event_id))
                 return receipt
             original = dict(

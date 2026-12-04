@@ -99,6 +99,8 @@ def _integrity(path, *, recover=False):
     with closing(_connect(path, writable=recover, timeout=5 if recover else 0)) as connection:
         if connection.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
             raise SafetyBlocked(f'SQLite integrity check failed: {path}')
+        from factorlab.strategies.deployment_receipts import validate_receipt_storage
+        validate_receipt_storage(connection)
 
 
 def storage_metrics(root):

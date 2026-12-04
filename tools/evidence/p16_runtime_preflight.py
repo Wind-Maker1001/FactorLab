@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from tools.migrate_p16_01_binance_recovery import policy_probe
+from factorlab.strategies.deployment_receipts import decode_receipt
 
 
 REPLAY = r'''
@@ -58,7 +59,7 @@ def main():
             vectors = []
             state = {}
             for raw, in rows:
-                receipt = decode(json.loads(raw))
+                receipt = decode_receipt(db, raw)
                 from factorlab.strategies.confirmation_replay import terminal_confirmation
                 if terminal_confirmation(receipt['event']) is None:
                     vectors.append(dict(event=receipt['event'], state=state))
