@@ -44,7 +44,30 @@ FIXME：金融 Test 尚未准入；补齐23股及基准的名义价格/成交量
 
 FIXME：美股完整账户仍缺少窄范围成交策略接线：不利实际成交价、事前已知股数成交量预算、共享容量、部分成交/拒绝及剩余取消记录。费用、现金、持仓成本、结算款和已实现盈亏必须统一使用实际成交价，估值仍保留名义行情；每日等权目标不代表受结算和容量约束后的实际持仓等权。先完成已有数据资格盘点，再决定所需适配，不能以另建通用引擎或合成验证替代真实输入。
 
-当前标准因子语义审计及已有金融数据清单仍在形成；金融状态维持 `DATA_LIMITED`，不执行新模型 Test 或账户金融检验。
+### 标准特征实际语义差分
+
+在相同23证券×2011交易日面板上，复用 P20-01 公式目录及 Qlib oracle，引入独立 float32 二进制 provider；不训练模型。无真实 VWAP 的计算子集版本为 `yahoo-standard-audit-v1`，分别为 Alpha158157、Alpha360300，当前仅 `DRAFT` 计算支持，不是冻结模型候选族。
+
+容差 `atol=1e-8, rtol=1e-6` 下，FL float32 与 Qlib float32 provider 的两个子集均无超容差单元，Alpha158最大绝对差约 `4.97e-10`，Alpha360完全一致。FL float64 与 Qlib float32 在 Alpha158的56特征、564161单元上超容差；FL内部 float64/float32 对照得到相同超差特征数和单元数，最大绝对差 `0.9333333333333333`，说明离散滚动输出可能受输入精度显著影响。Alpha360无超容差单元。所有比较的有限值掩码及 NaN/正负无穷类别均一致。后续共同矩阵必须显式固定输入表示，不能把精度差当作公式差异或直接声称float64与Qlib原生provider等价。
+
+逐特征结果见 [standard-feature-diffs.json](standard-feature-diffs.json)，支持/排除字段和有序需求见 [standard-feature-support.json](standard-feature-support.json)。完整输入及provider留在 `D:/Code/FactorLab-local/p20-r01-standard-audit-v1`。新增定向测试3项通过。审计未拟合预处理器；正式拟合须提供封存数据身份、训练键、决策截止与标签成熟边界。序列采样使用既有 `HistorySampler` 的日历与有限/可用掩码，不新增深度模型。
+
+复现使用 `tools/research/audit_model_benchmark_standard.py`，依次以 FL Python 执行 `prepare`、Qlib Python 执行 `oracle`、FL Python 执行 `compare`，均加 `-I`；新运行向三阶段传入相同的新 `--output`。原始Yahoo快照通过既有来源回执核对，未改写。
+
+### 已有金融数据清单
+
+| 已核实材料 | 覆盖与来源证据 | 尚缺资格 |
+| --- | --- | --- |
+| Alpaca 留存 SIP/raw 日线缓存 | `FactorLab-local/private/p11-02/results/production-input-20261129-final/cache`；验收回执记录39证券×252观察；抽查 META manifest 为 SIP、raw、1Day，2025-11-26—2026-11-27，252行 | 尚未逐分区核查 Parquet 字段、23股交集和完整行动；不能直接覆盖原2023—2025窗口 |
+| Alpaca 既有 IEX 历史回执 | `authorized_history_summary.json` 记录部分证券2025-01-02—2026-11-27共478观察 | IEX成交量不是全市场合并成交量，不能与 SIP 容量口径互换 |
+| 既有美股策略历史 | `T:/FactorLab_Audit_Temp/p10-04/packages/v179_v182/Qlib_v182_v179/fixtures/history`：AAPL、BA、C、GE、JPM、QQQ、TQQQ、SNDK，合并日历1999-05-03—2026-11-20共6933交易日；TQQQ始于2010-02-11，SNDK始于2025-02-24 | 混合来源的文件谱系不证明名义价或行动完整；GE重组、SNDK分拆身份不能按同代码拼接 |
+| 中国行动证据 | `FactorLab-archives/primary-local-evidence/FACTORLAB_FINANCIAL_EVIDENCE_20261028` 的来源登记、公告复核、事件完整性与PIT缺口表；`E:/ResearchArchive/CSMAR Raw` 留存分配、股本变动及复权因子ZIP | 属中国证券材料，不证明美股行动覆盖；未读取ZIP内容，不能宣称支付日等字段合格 |
+| CSI500历史研究窗口 | `research-window-readiness-20261026-v1` 回执：2021-09-13—2026-09-11，1211交易日，605500成员日、932证券；CSMAR RAW 605481行，真实交易RAW 604927行，CNRDS 578859行；当时可信HFQ标签为0 | 研究行情与标签资格分别记录，不能因RAW存在而接纳HFQ |
+| 历史指数权重原始文件 | CSMAR Raw 留存 `指数成分股权重文件183523104`、`183558704`、`183633037` ZIP | 历史权重存在；具体CSI500覆盖、官方来源、发布版本及PIT可用时间仍需核验，不表述为完全缺失 |
+
+上述本地路径分别以 `D:/Code/` 为 FactorLab 路径前缀。多代缓存不计作独立历史。已有 CNRDS 来源坐标引用 `E:/CNRDS Raw/CNSP_个股日回报率_ALL.zip`，但该目录当前不存在；规范化输出仍在，原始档案位置尚未解析。
+
+本轮盘点未核实完整美股拆股、分红支付及分拆账本。已有名义价候选优先复用，不立即重复下载；其覆盖也不能未经独立协议直接替换旧窗口。FIXME：核查 SIP 缓存字段与证券覆盖、长历史价格口径及行动来源，才可冻结成本、容量与最小经济效果。标准因子语义审计继续；金融状态维持 `DATA_LIMITED`，不执行新模型 Test 或账户金融检验。
 
 ## 实现身份与环境
 

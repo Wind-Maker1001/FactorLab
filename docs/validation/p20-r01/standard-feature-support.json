@@ -1,0 +1,5544 @@
+{
+  "Alpha158157": {
+    "schema": "yahoo-standard-audit-v1",
+    "status": "DRAFT",
+    "subset": "Alpha158157",
+    "catalog": "Alpha158",
+    "computationally_available": 157,
+    "candidate_frozen": false,
+    "unknowns": [
+      "Quoted volume unchanged alongside adjusted OHLC; economic comparability unresolved",
+      "Adjusted price retrieval vintage is not point-in-time",
+      "Convenience US23 universe is not point-in-time"
+    ],
+    "fields": [
+      {
+        "field": "open",
+        "price_basis": "adjclose/close adjusted OHLC",
+        "unit": "USD",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      },
+      {
+        "field": "high",
+        "price_basis": "adjclose/close adjusted OHLC",
+        "unit": "USD",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      },
+      {
+        "field": "low",
+        "price_basis": "adjclose/close adjusted OHLC",
+        "unit": "USD",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      },
+      {
+        "field": "close",
+        "price_basis": "adjclose/close adjusted OHLC",
+        "unit": "USD",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      },
+      {
+        "field": "volume",
+        "price_basis": "quoted_volume_unchanged_adjustment_basis_unverified",
+        "unit": "quoted shares",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      }
+    ],
+    "preprocessing": {
+      "new": "TrainFittedPreprocessor: finite train mean and population std; sealed state",
+      "old": "Legacy model factory uses train_median; not interchangeable",
+      "fit": "Explicit training keys, dataset identity, decision cutoff and mature labels required; not fitted by audit",
+      "future_sequence": "HistorySampler: explicit calendar, no fill, FINITE_AVAILABLE masks before preprocessing"
+    },
+    "features": [
+      {
+        "name": "KMID",
+        "expression": "(($close-$open)/$open)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "KLEN",
+        "expression": "(($high-$low)/$open)",
+        "input_fields": [
+          "high",
+          "low",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "KMID2",
+        "expression": "(($close-$open)/(($high-$low)+1e-12))",
+        "input_fields": [
+          "close",
+          "high",
+          "low",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "KUP",
+        "expression": "(($high-Greater($open, $close))/$open)",
+        "input_fields": [
+          "close",
+          "high",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "KUP2",
+        "expression": "(($high-Greater($open, $close))/(($high-$low)+1e-12))",
+        "input_fields": [
+          "close",
+          "high",
+          "low",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "KLOW",
+        "expression": "((Less($open, $close)-$low)/$open)",
+        "input_fields": [
+          "close",
+          "low",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "KLOW2",
+        "expression": "((Less($open, $close)-$low)/(($high-$low)+1e-12))",
+        "input_fields": [
+          "close",
+          "high",
+          "low",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "KSFT",
+        "expression": "((((2*$close)-$high)-$low)/$open)",
+        "input_fields": [
+          "close",
+          "high",
+          "low",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "KSFT2",
+        "expression": "((((2*$close)-$high)-$low)/(($high-$low)+1e-12))",
+        "input_fields": [
+          "close",
+          "high",
+          "low"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN0",
+        "expression": "($open/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH0",
+        "expression": "($high/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW0",
+        "expression": "($low/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "ROC5",
+        "expression": "(Ref($close, 5)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "ROC10",
+        "expression": "(Ref($close, 10)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "ROC20",
+        "expression": "(Ref($close, 20)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "ROC30",
+        "expression": "(Ref($close, 30)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "ROC60",
+        "expression": "(Ref($close, 60)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MA5",
+        "expression": "(Mean($close, 5)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MA10",
+        "expression": "(Mean($close, 10)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MA20",
+        "expression": "(Mean($close, 20)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MA30",
+        "expression": "(Mean($close, 30)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MA60",
+        "expression": "(Mean($close, 60)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "STD5",
+        "expression": "(Std($close, 5)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "STD10",
+        "expression": "(Std($close, 10)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "STD20",
+        "expression": "(Std($close, 20)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "STD30",
+        "expression": "(Std($close, 30)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "STD60",
+        "expression": "(Std($close, 60)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "BETA5",
+        "expression": "(Slope($close, 5)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "BETA10",
+        "expression": "(Slope($close, 10)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "BETA20",
+        "expression": "(Slope($close, 20)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "BETA30",
+        "expression": "(Slope($close, 30)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "BETA60",
+        "expression": "(Slope($close, 60)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSQR5",
+        "expression": "Rsquare($close, 5)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSQR10",
+        "expression": "Rsquare($close, 10)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSQR20",
+        "expression": "Rsquare($close, 20)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSQR30",
+        "expression": "Rsquare($close, 30)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSQR60",
+        "expression": "Rsquare($close, 60)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RESI5",
+        "expression": "(Resi($close, 5)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RESI10",
+        "expression": "(Resi($close, 10)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RESI20",
+        "expression": "(Resi($close, 20)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RESI30",
+        "expression": "(Resi($close, 30)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RESI60",
+        "expression": "(Resi($close, 60)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MAX5",
+        "expression": "(Max($high, 5)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MAX10",
+        "expression": "(Max($high, 10)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MAX20",
+        "expression": "(Max($high, 20)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MAX30",
+        "expression": "(Max($high, 30)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MAX60",
+        "expression": "(Max($high, 60)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MIN5",
+        "expression": "(Min($low, 5)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MIN10",
+        "expression": "(Min($low, 10)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MIN20",
+        "expression": "(Min($low, 20)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MIN30",
+        "expression": "(Min($low, 30)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "MIN60",
+        "expression": "(Min($low, 60)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLU5",
+        "expression": "(Quantile($close, 5, 0.8)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLU10",
+        "expression": "(Quantile($close, 10, 0.8)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLU20",
+        "expression": "(Quantile($close, 20, 0.8)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLU30",
+        "expression": "(Quantile($close, 30, 0.8)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLU60",
+        "expression": "(Quantile($close, 60, 0.8)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLD5",
+        "expression": "(Quantile($close, 5, 0.2)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLD10",
+        "expression": "(Quantile($close, 10, 0.2)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLD20",
+        "expression": "(Quantile($close, 20, 0.2)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLD30",
+        "expression": "(Quantile($close, 30, 0.2)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "QTLD60",
+        "expression": "(Quantile($close, 60, 0.2)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RANK5",
+        "expression": "Rank($close, 5)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RANK10",
+        "expression": "Rank($close, 10)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RANK20",
+        "expression": "Rank($close, 20)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RANK30",
+        "expression": "Rank($close, 30)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RANK60",
+        "expression": "Rank($close, 60)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSV5",
+        "expression": "(($close-Min($low, 5))/((Max($high, 5)-Min($low, 5))+1e-12))",
+        "input_fields": [
+          "close",
+          "high",
+          "low"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSV10",
+        "expression": "(($close-Min($low, 10))/((Max($high, 10)-Min($low, 10))+1e-12))",
+        "input_fields": [
+          "close",
+          "high",
+          "low"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSV20",
+        "expression": "(($close-Min($low, 20))/((Max($high, 20)-Min($low, 20))+1e-12))",
+        "input_fields": [
+          "close",
+          "high",
+          "low"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSV30",
+        "expression": "(($close-Min($low, 30))/((Max($high, 30)-Min($low, 30))+1e-12))",
+        "input_fields": [
+          "close",
+          "high",
+          "low"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "RSV60",
+        "expression": "(($close-Min($low, 60))/((Max($high, 60)-Min($low, 60))+1e-12))",
+        "input_fields": [
+          "close",
+          "high",
+          "low"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMAX5",
+        "expression": "(IdxMax($high, 5)/5)",
+        "input_fields": [
+          "high"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMAX10",
+        "expression": "(IdxMax($high, 10)/10)",
+        "input_fields": [
+          "high"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMAX20",
+        "expression": "(IdxMax($high, 20)/20)",
+        "input_fields": [
+          "high"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMAX30",
+        "expression": "(IdxMax($high, 30)/30)",
+        "input_fields": [
+          "high"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMAX60",
+        "expression": "(IdxMax($high, 60)/60)",
+        "input_fields": [
+          "high"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMIN5",
+        "expression": "(IdxMin($low, 5)/5)",
+        "input_fields": [
+          "low"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMIN10",
+        "expression": "(IdxMin($low, 10)/10)",
+        "input_fields": [
+          "low"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMIN20",
+        "expression": "(IdxMin($low, 20)/20)",
+        "input_fields": [
+          "low"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMIN30",
+        "expression": "(IdxMin($low, 30)/30)",
+        "input_fields": [
+          "low"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMIN60",
+        "expression": "(IdxMin($low, 60)/60)",
+        "input_fields": [
+          "low"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMXD5",
+        "expression": "((IdxMax($high, 5)-IdxMin($low, 5))/5)",
+        "input_fields": [
+          "high",
+          "low"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMXD10",
+        "expression": "((IdxMax($high, 10)-IdxMin($low, 10))/10)",
+        "input_fields": [
+          "high",
+          "low"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMXD20",
+        "expression": "((IdxMax($high, 20)-IdxMin($low, 20))/20)",
+        "input_fields": [
+          "high",
+          "low"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMXD30",
+        "expression": "((IdxMax($high, 30)-IdxMin($low, 30))/30)",
+        "input_fields": [
+          "high",
+          "low"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "IMXD60",
+        "expression": "((IdxMax($high, 60)-IdxMin($low, 60))/60)",
+        "input_fields": [
+          "high",
+          "low"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CORR5",
+        "expression": "Corr($close, Log(($volume+1)), 5)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CORR10",
+        "expression": "Corr($close, Log(($volume+1)), 10)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CORR20",
+        "expression": "Corr($close, Log(($volume+1)), 20)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CORR30",
+        "expression": "Corr($close, Log(($volume+1)), 30)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CORR60",
+        "expression": "Corr($close, Log(($volume+1)), 60)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CORD5",
+        "expression": "Corr(($close/Ref($close, 1)), Log((($volume/Ref($volume, 1))+1)), 5)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CORD10",
+        "expression": "Corr(($close/Ref($close, 1)), Log((($volume/Ref($volume, 1))+1)), 10)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CORD20",
+        "expression": "Corr(($close/Ref($close, 1)), Log((($volume/Ref($volume, 1))+1)), 20)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CORD30",
+        "expression": "Corr(($close/Ref($close, 1)), Log((($volume/Ref($volume, 1))+1)), 30)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CORD60",
+        "expression": "Corr(($close/Ref($close, 1)), Log((($volume/Ref($volume, 1))+1)), 60)",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "CNTP5",
+        "expression": "Mean(($close>Ref($close, 1)), 5)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTP10",
+        "expression": "Mean(($close>Ref($close, 1)), 10)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTP20",
+        "expression": "Mean(($close>Ref($close, 1)), 20)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTP30",
+        "expression": "Mean(($close>Ref($close, 1)), 30)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTP60",
+        "expression": "Mean(($close>Ref($close, 1)), 60)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTN5",
+        "expression": "Mean(($close<Ref($close, 1)), 5)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTN10",
+        "expression": "Mean(($close<Ref($close, 1)), 10)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTN20",
+        "expression": "Mean(($close<Ref($close, 1)), 20)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTN30",
+        "expression": "Mean(($close<Ref($close, 1)), 30)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTN60",
+        "expression": "Mean(($close<Ref($close, 1)), 60)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTD5",
+        "expression": "(Mean(($close>Ref($close, 1)), 5)-Mean(($close<Ref($close, 1)), 5))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTD10",
+        "expression": "(Mean(($close>Ref($close, 1)), 10)-Mean(($close<Ref($close, 1)), 10))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTD20",
+        "expression": "(Mean(($close>Ref($close, 1)), 20)-Mean(($close<Ref($close, 1)), 20))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTD30",
+        "expression": "(Mean(($close>Ref($close, 1)), 30)-Mean(($close<Ref($close, 1)), 30))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CNTD60",
+        "expression": "(Mean(($close>Ref($close, 1)), 60)-Mean(($close<Ref($close, 1)), 60))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMP5",
+        "expression": "(Sum(Greater(($close-Ref($close, 1)), 0), 5)/(Sum(Abs(($close-Ref($close, 1))), 5)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMP10",
+        "expression": "(Sum(Greater(($close-Ref($close, 1)), 0), 10)/(Sum(Abs(($close-Ref($close, 1))), 10)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMP20",
+        "expression": "(Sum(Greater(($close-Ref($close, 1)), 0), 20)/(Sum(Abs(($close-Ref($close, 1))), 20)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMP30",
+        "expression": "(Sum(Greater(($close-Ref($close, 1)), 0), 30)/(Sum(Abs(($close-Ref($close, 1))), 30)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMP60",
+        "expression": "(Sum(Greater(($close-Ref($close, 1)), 0), 60)/(Sum(Abs(($close-Ref($close, 1))), 60)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMN5",
+        "expression": "(Sum(Greater((-1*($close-Ref($close, 1))), 0), 5)/(Sum(Abs(($close-Ref($close, 1))), 5)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMN10",
+        "expression": "(Sum(Greater((-1*($close-Ref($close, 1))), 0), 10)/(Sum(Abs(($close-Ref($close, 1))), 10)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMN20",
+        "expression": "(Sum(Greater((-1*($close-Ref($close, 1))), 0), 20)/(Sum(Abs(($close-Ref($close, 1))), 20)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMN30",
+        "expression": "(Sum(Greater((-1*($close-Ref($close, 1))), 0), 30)/(Sum(Abs(($close-Ref($close, 1))), 30)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMN60",
+        "expression": "(Sum(Greater((-1*($close-Ref($close, 1))), 0), 60)/(Sum(Abs(($close-Ref($close, 1))), 60)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMD5",
+        "expression": "((Sum(Greater(($close-Ref($close, 1)), 0), 5)-Sum(Greater((-1*($close-Ref($close, 1))), 0), 5))/(Sum(Abs(($close-Ref($close, 1))), 5)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMD10",
+        "expression": "((Sum(Greater(($close-Ref($close, 1)), 0), 10)-Sum(Greater((-1*($close-Ref($close, 1))), 0), 10))/(Sum(Abs(($close-Ref($close, 1))), 10)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMD20",
+        "expression": "((Sum(Greater(($close-Ref($close, 1)), 0), 20)-Sum(Greater((-1*($close-Ref($close, 1))), 0), 20))/(Sum(Abs(($close-Ref($close, 1))), 20)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMD30",
+        "expression": "((Sum(Greater(($close-Ref($close, 1)), 0), 30)-Sum(Greater((-1*($close-Ref($close, 1))), 0), 30))/(Sum(Abs(($close-Ref($close, 1))), 30)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "SUMD60",
+        "expression": "((Sum(Greater(($close-Ref($close, 1)), 0), 60)-Sum(Greater((-1*($close-Ref($close, 1))), 0), 60))/(Sum(Abs(($close-Ref($close, 1))), 60)+1e-12))",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "VMA5",
+        "expression": "(Mean($volume, 5)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VMA10",
+        "expression": "(Mean($volume, 10)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VMA20",
+        "expression": "(Mean($volume, 20)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VMA30",
+        "expression": "(Mean($volume, 30)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VMA60",
+        "expression": "(Mean($volume, 60)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSTD5",
+        "expression": "(Std($volume, 5)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSTD10",
+        "expression": "(Std($volume, 10)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSTD20",
+        "expression": "(Std($volume, 20)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSTD30",
+        "expression": "(Std($volume, 30)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSTD60",
+        "expression": "(Std($volume, 60)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "WVMA5",
+        "expression": "(Std((Abs((($close/Ref($close, 1))-1))*$volume), 5)/(Mean((Abs((($close/Ref($close, 1))-1))*$volume), 5)+1e-12))",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "WVMA10",
+        "expression": "(Std((Abs((($close/Ref($close, 1))-1))*$volume), 10)/(Mean((Abs((($close/Ref($close, 1))-1))*$volume), 10)+1e-12))",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "WVMA20",
+        "expression": "(Std((Abs((($close/Ref($close, 1))-1))*$volume), 20)/(Mean((Abs((($close/Ref($close, 1))-1))*$volume), 20)+1e-12))",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "WVMA30",
+        "expression": "(Std((Abs((($close/Ref($close, 1))-1))*$volume), 30)/(Mean((Abs((($close/Ref($close, 1))-1))*$volume), 30)+1e-12))",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "WVMA60",
+        "expression": "(Std((Abs((($close/Ref($close, 1))-1))*$volume), 60)/(Mean((Abs((($close/Ref($close, 1))-1))*$volume), 60)+1e-12))",
+        "input_fields": [
+          "close",
+          "volume"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMP5",
+        "expression": "(Sum(Greater(($volume-Ref($volume, 1)), 0), 5)/(Sum(Abs(($volume-Ref($volume, 1))), 5)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMP10",
+        "expression": "(Sum(Greater(($volume-Ref($volume, 1)), 0), 10)/(Sum(Abs(($volume-Ref($volume, 1))), 10)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMP20",
+        "expression": "(Sum(Greater(($volume-Ref($volume, 1)), 0), 20)/(Sum(Abs(($volume-Ref($volume, 1))), 20)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMP30",
+        "expression": "(Sum(Greater(($volume-Ref($volume, 1)), 0), 30)/(Sum(Abs(($volume-Ref($volume, 1))), 30)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMP60",
+        "expression": "(Sum(Greater(($volume-Ref($volume, 1)), 0), 60)/(Sum(Abs(($volume-Ref($volume, 1))), 60)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMN5",
+        "expression": "(Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 5)/(Sum(Abs(($volume-Ref($volume, 1))), 5)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMN10",
+        "expression": "(Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 10)/(Sum(Abs(($volume-Ref($volume, 1))), 10)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMN20",
+        "expression": "(Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 20)/(Sum(Abs(($volume-Ref($volume, 1))), 20)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMN30",
+        "expression": "(Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 30)/(Sum(Abs(($volume-Ref($volume, 1))), 30)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMN60",
+        "expression": "(Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 60)/(Sum(Abs(($volume-Ref($volume, 1))), 60)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMD5",
+        "expression": "((Sum(Greater(($volume-Ref($volume, 1)), 0), 5)-Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 5))/(Sum(Abs(($volume-Ref($volume, 1))), 5)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMD10",
+        "expression": "((Sum(Greater(($volume-Ref($volume, 1)), 0), 10)-Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 10))/(Sum(Abs(($volume-Ref($volume, 1))), 10)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMD20",
+        "expression": "((Sum(Greater(($volume-Ref($volume, 1)), 0), 20)-Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 20))/(Sum(Abs(($volume-Ref($volume, 1))), 20)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMD30",
+        "expression": "((Sum(Greater(($volume-Ref($volume, 1)), 0), 30)-Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 30))/(Sum(Abs(($volume-Ref($volume, 1))), 30)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VSUMD60",
+        "expression": "((Sum(Greater(($volume-Ref($volume, 1)), 0), 60)-Sum(Greater((-1*($volume-Ref($volume, 1))), 0), 60))/(Sum(Abs(($volume-Ref($volume, 1))), 60)+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 60,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      }
+    ],
+    "excluded": [
+      "VWAP0"
+    ],
+    "requirement": {
+      "ordered_columns": [
+        "KMID",
+        "KLEN",
+        "KMID2",
+        "KUP",
+        "KUP2",
+        "KLOW",
+        "KLOW2",
+        "KSFT",
+        "KSFT2",
+        "OPEN0",
+        "HIGH0",
+        "LOW0",
+        "ROC5",
+        "ROC10",
+        "ROC20",
+        "ROC30",
+        "ROC60",
+        "MA5",
+        "MA10",
+        "MA20",
+        "MA30",
+        "MA60",
+        "STD5",
+        "STD10",
+        "STD20",
+        "STD30",
+        "STD60",
+        "BETA5",
+        "BETA10",
+        "BETA20",
+        "BETA30",
+        "BETA60",
+        "RSQR5",
+        "RSQR10",
+        "RSQR20",
+        "RSQR30",
+        "RSQR60",
+        "RESI5",
+        "RESI10",
+        "RESI20",
+        "RESI30",
+        "RESI60",
+        "MAX5",
+        "MAX10",
+        "MAX20",
+        "MAX30",
+        "MAX60",
+        "MIN5",
+        "MIN10",
+        "MIN20",
+        "MIN30",
+        "MIN60",
+        "QTLU5",
+        "QTLU10",
+        "QTLU20",
+        "QTLU30",
+        "QTLU60",
+        "QTLD5",
+        "QTLD10",
+        "QTLD20",
+        "QTLD30",
+        "QTLD60",
+        "RANK5",
+        "RANK10",
+        "RANK20",
+        "RANK30",
+        "RANK60",
+        "RSV5",
+        "RSV10",
+        "RSV20",
+        "RSV30",
+        "RSV60",
+        "IMAX5",
+        "IMAX10",
+        "IMAX20",
+        "IMAX30",
+        "IMAX60",
+        "IMIN5",
+        "IMIN10",
+        "IMIN20",
+        "IMIN30",
+        "IMIN60",
+        "IMXD5",
+        "IMXD10",
+        "IMXD20",
+        "IMXD30",
+        "IMXD60",
+        "CORR5",
+        "CORR10",
+        "CORR20",
+        "CORR30",
+        "CORR60",
+        "CORD5",
+        "CORD10",
+        "CORD20",
+        "CORD30",
+        "CORD60",
+        "CNTP5",
+        "CNTP10",
+        "CNTP20",
+        "CNTP30",
+        "CNTP60",
+        "CNTN5",
+        "CNTN10",
+        "CNTN20",
+        "CNTN30",
+        "CNTN60",
+        "CNTD5",
+        "CNTD10",
+        "CNTD20",
+        "CNTD30",
+        "CNTD60",
+        "SUMP5",
+        "SUMP10",
+        "SUMP20",
+        "SUMP30",
+        "SUMP60",
+        "SUMN5",
+        "SUMN10",
+        "SUMN20",
+        "SUMN30",
+        "SUMN60",
+        "SUMD5",
+        "SUMD10",
+        "SUMD20",
+        "SUMD30",
+        "SUMD60",
+        "VMA5",
+        "VMA10",
+        "VMA20",
+        "VMA30",
+        "VMA60",
+        "VSTD5",
+        "VSTD10",
+        "VSTD20",
+        "VSTD30",
+        "VSTD60",
+        "WVMA5",
+        "WVMA10",
+        "WVMA20",
+        "WVMA30",
+        "WVMA60",
+        "VSUMP5",
+        "VSUMP10",
+        "VSUMP20",
+        "VSUMP30",
+        "VSUMP60",
+        "VSUMN5",
+        "VSUMN10",
+        "VSUMN20",
+        "VSUMN30",
+        "VSUMN60",
+        "VSUMD5",
+        "VSUMD10",
+        "VSUMD20",
+        "VSUMD30",
+        "VSUMD60"
+      ],
+      "nan_policy": "train_mean",
+      "all_missing_training_column": "reject",
+      "target_required": true,
+      "dtype": "float64",
+      "supports_partial_fit": false,
+      "frequency": "day",
+      "market": "US",
+      "price_basis": "YAHOO_ADJUSTED_RETRIEVAL_VINTAGE",
+      "max_lookback": 60,
+      "target_id": null,
+      "representation": "tabular",
+      "sequence_length": 1,
+      "calendar_id": null,
+      "mask_policy": "FINITE_AVAILABLE",
+      "history_policy": "EXPLICIT_CALENDAR_NO_FILL",
+      "availability_column": null
+    }
+  },
+  "Alpha360300": {
+    "schema": "yahoo-standard-audit-v1",
+    "status": "DRAFT",
+    "subset": "Alpha360300",
+    "catalog": "Alpha360",
+    "computationally_available": 300,
+    "candidate_frozen": false,
+    "unknowns": [
+      "Quoted volume unchanged alongside adjusted OHLC; economic comparability unresolved",
+      "Adjusted price retrieval vintage is not point-in-time",
+      "Convenience US23 universe is not point-in-time"
+    ],
+    "fields": [
+      {
+        "field": "open",
+        "price_basis": "adjclose/close adjusted OHLC",
+        "unit": "USD",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      },
+      {
+        "field": "high",
+        "price_basis": "adjclose/close adjusted OHLC",
+        "unit": "USD",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      },
+      {
+        "field": "low",
+        "price_basis": "adjclose/close adjusted OHLC",
+        "unit": "USD",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      },
+      {
+        "field": "close",
+        "price_basis": "adjclose/close adjusted OHLC",
+        "unit": "USD",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      },
+      {
+        "field": "volume",
+        "price_basis": "quoted_volume_unchanged_adjustment_basis_unverified",
+        "unit": "quoted shares",
+        "statistical_scope": "Yahoo daily bars",
+        "source": "Yahoo chart raw JSON and source.json retrieval receipt",
+        "available_at": "retrieval vintage; historical point-in-time availability unresolved",
+        "missing_policy": "shared SPY calendar; no fill; nonfinite retained",
+        "vwap_method": null,
+        "volume_unit": null,
+        "amount_unit": null
+      }
+    ],
+    "preprocessing": {
+      "new": "TrainFittedPreprocessor: finite train mean and population std; sealed state",
+      "old": "Legacy model factory uses train_median; not interchangeable",
+      "fit": "Explicit training keys, dataset identity, decision cutoff and mature labels required; not fitted by audit",
+      "future_sequence": "HistorySampler: explicit calendar, no fill, FINITE_AVAILABLE masks before preprocessing"
+    },
+    "features": [
+      {
+        "name": "CLOSE59",
+        "expression": "(Ref($close, 59)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE58",
+        "expression": "(Ref($close, 58)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 58,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE57",
+        "expression": "(Ref($close, 57)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 57,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE56",
+        "expression": "(Ref($close, 56)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 56,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE55",
+        "expression": "(Ref($close, 55)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 55,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE54",
+        "expression": "(Ref($close, 54)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 54,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE53",
+        "expression": "(Ref($close, 53)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 53,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE52",
+        "expression": "(Ref($close, 52)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 52,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE51",
+        "expression": "(Ref($close, 51)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 51,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE50",
+        "expression": "(Ref($close, 50)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 50,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE49",
+        "expression": "(Ref($close, 49)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 49,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE48",
+        "expression": "(Ref($close, 48)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 48,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE47",
+        "expression": "(Ref($close, 47)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 47,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE46",
+        "expression": "(Ref($close, 46)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 46,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE45",
+        "expression": "(Ref($close, 45)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 45,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE44",
+        "expression": "(Ref($close, 44)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 44,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE43",
+        "expression": "(Ref($close, 43)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 43,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE42",
+        "expression": "(Ref($close, 42)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 42,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE41",
+        "expression": "(Ref($close, 41)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 41,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE40",
+        "expression": "(Ref($close, 40)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 40,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE39",
+        "expression": "(Ref($close, 39)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 39,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE38",
+        "expression": "(Ref($close, 38)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 38,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE37",
+        "expression": "(Ref($close, 37)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 37,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE36",
+        "expression": "(Ref($close, 36)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 36,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE35",
+        "expression": "(Ref($close, 35)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 35,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE34",
+        "expression": "(Ref($close, 34)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 34,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE33",
+        "expression": "(Ref($close, 33)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 33,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE32",
+        "expression": "(Ref($close, 32)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 32,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE31",
+        "expression": "(Ref($close, 31)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 31,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE30",
+        "expression": "(Ref($close, 30)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE29",
+        "expression": "(Ref($close, 29)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE28",
+        "expression": "(Ref($close, 28)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 28,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE27",
+        "expression": "(Ref($close, 27)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 27,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE26",
+        "expression": "(Ref($close, 26)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 26,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE25",
+        "expression": "(Ref($close, 25)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 25,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE24",
+        "expression": "(Ref($close, 24)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 24,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE23",
+        "expression": "(Ref($close, 23)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 23,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE22",
+        "expression": "(Ref($close, 22)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 22,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE21",
+        "expression": "(Ref($close, 21)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 21,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE20",
+        "expression": "(Ref($close, 20)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE19",
+        "expression": "(Ref($close, 19)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE18",
+        "expression": "(Ref($close, 18)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 18,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE17",
+        "expression": "(Ref($close, 17)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 17,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE16",
+        "expression": "(Ref($close, 16)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 16,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE15",
+        "expression": "(Ref($close, 15)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 15,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE14",
+        "expression": "(Ref($close, 14)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 14,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE13",
+        "expression": "(Ref($close, 13)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 13,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE12",
+        "expression": "(Ref($close, 12)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 12,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE11",
+        "expression": "(Ref($close, 11)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 11,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE10",
+        "expression": "(Ref($close, 10)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE9",
+        "expression": "(Ref($close, 9)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE8",
+        "expression": "(Ref($close, 8)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 8,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE7",
+        "expression": "(Ref($close, 7)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 7,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE6",
+        "expression": "(Ref($close, 6)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 6,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE5",
+        "expression": "(Ref($close, 5)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE4",
+        "expression": "(Ref($close, 4)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE3",
+        "expression": "(Ref($close, 3)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 3,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE2",
+        "expression": "(Ref($close, 2)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 2,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE1",
+        "expression": "(Ref($close, 1)/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 1,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "CLOSE0",
+        "expression": "($close/$close)",
+        "input_fields": [
+          "close"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN59",
+        "expression": "(Ref($open, 59)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN58",
+        "expression": "(Ref($open, 58)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 58,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN57",
+        "expression": "(Ref($open, 57)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 57,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN56",
+        "expression": "(Ref($open, 56)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 56,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN55",
+        "expression": "(Ref($open, 55)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 55,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN54",
+        "expression": "(Ref($open, 54)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 54,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN53",
+        "expression": "(Ref($open, 53)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 53,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN52",
+        "expression": "(Ref($open, 52)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 52,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN51",
+        "expression": "(Ref($open, 51)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 51,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN50",
+        "expression": "(Ref($open, 50)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 50,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN49",
+        "expression": "(Ref($open, 49)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 49,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN48",
+        "expression": "(Ref($open, 48)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 48,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN47",
+        "expression": "(Ref($open, 47)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 47,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN46",
+        "expression": "(Ref($open, 46)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 46,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN45",
+        "expression": "(Ref($open, 45)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 45,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN44",
+        "expression": "(Ref($open, 44)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 44,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN43",
+        "expression": "(Ref($open, 43)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 43,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN42",
+        "expression": "(Ref($open, 42)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 42,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN41",
+        "expression": "(Ref($open, 41)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 41,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN40",
+        "expression": "(Ref($open, 40)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 40,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN39",
+        "expression": "(Ref($open, 39)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 39,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN38",
+        "expression": "(Ref($open, 38)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 38,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN37",
+        "expression": "(Ref($open, 37)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 37,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN36",
+        "expression": "(Ref($open, 36)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 36,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN35",
+        "expression": "(Ref($open, 35)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 35,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN34",
+        "expression": "(Ref($open, 34)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 34,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN33",
+        "expression": "(Ref($open, 33)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 33,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN32",
+        "expression": "(Ref($open, 32)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 32,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN31",
+        "expression": "(Ref($open, 31)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 31,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN30",
+        "expression": "(Ref($open, 30)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN29",
+        "expression": "(Ref($open, 29)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN28",
+        "expression": "(Ref($open, 28)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 28,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN27",
+        "expression": "(Ref($open, 27)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 27,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN26",
+        "expression": "(Ref($open, 26)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 26,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN25",
+        "expression": "(Ref($open, 25)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 25,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN24",
+        "expression": "(Ref($open, 24)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 24,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN23",
+        "expression": "(Ref($open, 23)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 23,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN22",
+        "expression": "(Ref($open, 22)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 22,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN21",
+        "expression": "(Ref($open, 21)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 21,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN20",
+        "expression": "(Ref($open, 20)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN19",
+        "expression": "(Ref($open, 19)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN18",
+        "expression": "(Ref($open, 18)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 18,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN17",
+        "expression": "(Ref($open, 17)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 17,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN16",
+        "expression": "(Ref($open, 16)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 16,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN15",
+        "expression": "(Ref($open, 15)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 15,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN14",
+        "expression": "(Ref($open, 14)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 14,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN13",
+        "expression": "(Ref($open, 13)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 13,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN12",
+        "expression": "(Ref($open, 12)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 12,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN11",
+        "expression": "(Ref($open, 11)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 11,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN10",
+        "expression": "(Ref($open, 10)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN9",
+        "expression": "(Ref($open, 9)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN8",
+        "expression": "(Ref($open, 8)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 8,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN7",
+        "expression": "(Ref($open, 7)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 7,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN6",
+        "expression": "(Ref($open, 6)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 6,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN5",
+        "expression": "(Ref($open, 5)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN4",
+        "expression": "(Ref($open, 4)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN3",
+        "expression": "(Ref($open, 3)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 3,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN2",
+        "expression": "(Ref($open, 2)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 2,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN1",
+        "expression": "(Ref($open, 1)/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 1,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "OPEN0",
+        "expression": "($open/$close)",
+        "input_fields": [
+          "close",
+          "open"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH59",
+        "expression": "(Ref($high, 59)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH58",
+        "expression": "(Ref($high, 58)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 58,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH57",
+        "expression": "(Ref($high, 57)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 57,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH56",
+        "expression": "(Ref($high, 56)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 56,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH55",
+        "expression": "(Ref($high, 55)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 55,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH54",
+        "expression": "(Ref($high, 54)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 54,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH53",
+        "expression": "(Ref($high, 53)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 53,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH52",
+        "expression": "(Ref($high, 52)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 52,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH51",
+        "expression": "(Ref($high, 51)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 51,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH50",
+        "expression": "(Ref($high, 50)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 50,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH49",
+        "expression": "(Ref($high, 49)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 49,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH48",
+        "expression": "(Ref($high, 48)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 48,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH47",
+        "expression": "(Ref($high, 47)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 47,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH46",
+        "expression": "(Ref($high, 46)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 46,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH45",
+        "expression": "(Ref($high, 45)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 45,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH44",
+        "expression": "(Ref($high, 44)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 44,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH43",
+        "expression": "(Ref($high, 43)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 43,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH42",
+        "expression": "(Ref($high, 42)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 42,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH41",
+        "expression": "(Ref($high, 41)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 41,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH40",
+        "expression": "(Ref($high, 40)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 40,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH39",
+        "expression": "(Ref($high, 39)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 39,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH38",
+        "expression": "(Ref($high, 38)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 38,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH37",
+        "expression": "(Ref($high, 37)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 37,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH36",
+        "expression": "(Ref($high, 36)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 36,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH35",
+        "expression": "(Ref($high, 35)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 35,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH34",
+        "expression": "(Ref($high, 34)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 34,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH33",
+        "expression": "(Ref($high, 33)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 33,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH32",
+        "expression": "(Ref($high, 32)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 32,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH31",
+        "expression": "(Ref($high, 31)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 31,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH30",
+        "expression": "(Ref($high, 30)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH29",
+        "expression": "(Ref($high, 29)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH28",
+        "expression": "(Ref($high, 28)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 28,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH27",
+        "expression": "(Ref($high, 27)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 27,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH26",
+        "expression": "(Ref($high, 26)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 26,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH25",
+        "expression": "(Ref($high, 25)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 25,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH24",
+        "expression": "(Ref($high, 24)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 24,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH23",
+        "expression": "(Ref($high, 23)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 23,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH22",
+        "expression": "(Ref($high, 22)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 22,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH21",
+        "expression": "(Ref($high, 21)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 21,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH20",
+        "expression": "(Ref($high, 20)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH19",
+        "expression": "(Ref($high, 19)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH18",
+        "expression": "(Ref($high, 18)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 18,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH17",
+        "expression": "(Ref($high, 17)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 17,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH16",
+        "expression": "(Ref($high, 16)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 16,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH15",
+        "expression": "(Ref($high, 15)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 15,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH14",
+        "expression": "(Ref($high, 14)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 14,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH13",
+        "expression": "(Ref($high, 13)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 13,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH12",
+        "expression": "(Ref($high, 12)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 12,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH11",
+        "expression": "(Ref($high, 11)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 11,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH10",
+        "expression": "(Ref($high, 10)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH9",
+        "expression": "(Ref($high, 9)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH8",
+        "expression": "(Ref($high, 8)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 8,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH7",
+        "expression": "(Ref($high, 7)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 7,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH6",
+        "expression": "(Ref($high, 6)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 6,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH5",
+        "expression": "(Ref($high, 5)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH4",
+        "expression": "(Ref($high, 4)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH3",
+        "expression": "(Ref($high, 3)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 3,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH2",
+        "expression": "(Ref($high, 2)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 2,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH1",
+        "expression": "(Ref($high, 1)/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 1,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "HIGH0",
+        "expression": "($high/$close)",
+        "input_fields": [
+          "close",
+          "high"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW59",
+        "expression": "(Ref($low, 59)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW58",
+        "expression": "(Ref($low, 58)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 58,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW57",
+        "expression": "(Ref($low, 57)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 57,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW56",
+        "expression": "(Ref($low, 56)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 56,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW55",
+        "expression": "(Ref($low, 55)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 55,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW54",
+        "expression": "(Ref($low, 54)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 54,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW53",
+        "expression": "(Ref($low, 53)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 53,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW52",
+        "expression": "(Ref($low, 52)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 52,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW51",
+        "expression": "(Ref($low, 51)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 51,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW50",
+        "expression": "(Ref($low, 50)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 50,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW49",
+        "expression": "(Ref($low, 49)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 49,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW48",
+        "expression": "(Ref($low, 48)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 48,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW47",
+        "expression": "(Ref($low, 47)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 47,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW46",
+        "expression": "(Ref($low, 46)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 46,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW45",
+        "expression": "(Ref($low, 45)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 45,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW44",
+        "expression": "(Ref($low, 44)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 44,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW43",
+        "expression": "(Ref($low, 43)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 43,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW42",
+        "expression": "(Ref($low, 42)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 42,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW41",
+        "expression": "(Ref($low, 41)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 41,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW40",
+        "expression": "(Ref($low, 40)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 40,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW39",
+        "expression": "(Ref($low, 39)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 39,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW38",
+        "expression": "(Ref($low, 38)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 38,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW37",
+        "expression": "(Ref($low, 37)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 37,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW36",
+        "expression": "(Ref($low, 36)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 36,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW35",
+        "expression": "(Ref($low, 35)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 35,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW34",
+        "expression": "(Ref($low, 34)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 34,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW33",
+        "expression": "(Ref($low, 33)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 33,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW32",
+        "expression": "(Ref($low, 32)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 32,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW31",
+        "expression": "(Ref($low, 31)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 31,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW30",
+        "expression": "(Ref($low, 30)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW29",
+        "expression": "(Ref($low, 29)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW28",
+        "expression": "(Ref($low, 28)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 28,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW27",
+        "expression": "(Ref($low, 27)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 27,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW26",
+        "expression": "(Ref($low, 26)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 26,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW25",
+        "expression": "(Ref($low, 25)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 25,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW24",
+        "expression": "(Ref($low, 24)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 24,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW23",
+        "expression": "(Ref($low, 23)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 23,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW22",
+        "expression": "(Ref($low, 22)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 22,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW21",
+        "expression": "(Ref($low, 21)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 21,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW20",
+        "expression": "(Ref($low, 20)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW19",
+        "expression": "(Ref($low, 19)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW18",
+        "expression": "(Ref($low, 18)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 18,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW17",
+        "expression": "(Ref($low, 17)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 17,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW16",
+        "expression": "(Ref($low, 16)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 16,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW15",
+        "expression": "(Ref($low, 15)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 15,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW14",
+        "expression": "(Ref($low, 14)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 14,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW13",
+        "expression": "(Ref($low, 13)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 13,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW12",
+        "expression": "(Ref($low, 12)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 12,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW11",
+        "expression": "(Ref($low, 11)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 11,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW10",
+        "expression": "(Ref($low, 10)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW9",
+        "expression": "(Ref($low, 9)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW8",
+        "expression": "(Ref($low, 8)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 8,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW7",
+        "expression": "(Ref($low, 7)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 7,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW6",
+        "expression": "(Ref($low, 6)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 6,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW5",
+        "expression": "(Ref($low, 5)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW4",
+        "expression": "(Ref($low, 4)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW3",
+        "expression": "(Ref($low, 3)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 3,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW2",
+        "expression": "(Ref($low, 2)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 2,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW1",
+        "expression": "(Ref($low, 1)/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 1,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "LOW0",
+        "expression": "($low/$close)",
+        "input_fields": [
+          "close",
+          "low"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_NON_PIT_PRICE"
+      },
+      {
+        "name": "VOLUME59",
+        "expression": "(Ref($volume, 59)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 59,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME58",
+        "expression": "(Ref($volume, 58)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 58,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME57",
+        "expression": "(Ref($volume, 57)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 57,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME56",
+        "expression": "(Ref($volume, 56)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 56,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME55",
+        "expression": "(Ref($volume, 55)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 55,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME54",
+        "expression": "(Ref($volume, 54)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 54,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME53",
+        "expression": "(Ref($volume, 53)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 53,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME52",
+        "expression": "(Ref($volume, 52)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 52,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME51",
+        "expression": "(Ref($volume, 51)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 51,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME50",
+        "expression": "(Ref($volume, 50)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 50,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME49",
+        "expression": "(Ref($volume, 49)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 49,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME48",
+        "expression": "(Ref($volume, 48)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 48,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME47",
+        "expression": "(Ref($volume, 47)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 47,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME46",
+        "expression": "(Ref($volume, 46)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 46,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME45",
+        "expression": "(Ref($volume, 45)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 45,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME44",
+        "expression": "(Ref($volume, 44)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 44,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME43",
+        "expression": "(Ref($volume, 43)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 43,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME42",
+        "expression": "(Ref($volume, 42)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 42,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME41",
+        "expression": "(Ref($volume, 41)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 41,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME40",
+        "expression": "(Ref($volume, 40)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 40,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME39",
+        "expression": "(Ref($volume, 39)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 39,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME38",
+        "expression": "(Ref($volume, 38)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 38,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME37",
+        "expression": "(Ref($volume, 37)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 37,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME36",
+        "expression": "(Ref($volume, 36)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 36,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME35",
+        "expression": "(Ref($volume, 35)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 35,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME34",
+        "expression": "(Ref($volume, 34)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 34,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME33",
+        "expression": "(Ref($volume, 33)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 33,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME32",
+        "expression": "(Ref($volume, 32)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 32,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME31",
+        "expression": "(Ref($volume, 31)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 31,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME30",
+        "expression": "(Ref($volume, 30)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 30,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME29",
+        "expression": "(Ref($volume, 29)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 29,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME28",
+        "expression": "(Ref($volume, 28)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 28,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME27",
+        "expression": "(Ref($volume, 27)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 27,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME26",
+        "expression": "(Ref($volume, 26)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 26,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME25",
+        "expression": "(Ref($volume, 25)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 25,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME24",
+        "expression": "(Ref($volume, 24)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 24,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME23",
+        "expression": "(Ref($volume, 23)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 23,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME22",
+        "expression": "(Ref($volume, 22)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 22,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME21",
+        "expression": "(Ref($volume, 21)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 21,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME20",
+        "expression": "(Ref($volume, 20)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 20,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME19",
+        "expression": "(Ref($volume, 19)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 19,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME18",
+        "expression": "(Ref($volume, 18)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 18,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME17",
+        "expression": "(Ref($volume, 17)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 17,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME16",
+        "expression": "(Ref($volume, 16)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 16,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME15",
+        "expression": "(Ref($volume, 15)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 15,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME14",
+        "expression": "(Ref($volume, 14)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 14,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME13",
+        "expression": "(Ref($volume, 13)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 13,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME12",
+        "expression": "(Ref($volume, 12)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 12,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME11",
+        "expression": "(Ref($volume, 11)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 11,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME10",
+        "expression": "(Ref($volume, 10)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 10,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME9",
+        "expression": "(Ref($volume, 9)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 9,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME8",
+        "expression": "(Ref($volume, 8)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 8,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME7",
+        "expression": "(Ref($volume, 7)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 7,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME6",
+        "expression": "(Ref($volume, 6)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 6,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME5",
+        "expression": "(Ref($volume, 5)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 5,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME4",
+        "expression": "(Ref($volume, 4)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 4,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME3",
+        "expression": "(Ref($volume, 3)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 3,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME2",
+        "expression": "(Ref($volume, 2)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 2,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME1",
+        "expression": "(Ref($volume, 1)/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 1,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      },
+      {
+        "name": "VOLUME0",
+        "expression": "($volume/($volume+1e-12))",
+        "input_fields": [
+          "volume"
+        ],
+        "lookback": 0,
+        "semantics_version": "qlib-standard-v1",
+        "support": "COMPUTATIONAL_ONLY_VOLUME_UNRESOLVED"
+      }
+    ],
+    "excluded": [
+      "VWAP59",
+      "VWAP58",
+      "VWAP57",
+      "VWAP56",
+      "VWAP55",
+      "VWAP54",
+      "VWAP53",
+      "VWAP52",
+      "VWAP51",
+      "VWAP50",
+      "VWAP49",
+      "VWAP48",
+      "VWAP47",
+      "VWAP46",
+      "VWAP45",
+      "VWAP44",
+      "VWAP43",
+      "VWAP42",
+      "VWAP41",
+      "VWAP40",
+      "VWAP39",
+      "VWAP38",
+      "VWAP37",
+      "VWAP36",
+      "VWAP35",
+      "VWAP34",
+      "VWAP33",
+      "VWAP32",
+      "VWAP31",
+      "VWAP30",
+      "VWAP29",
+      "VWAP28",
+      "VWAP27",
+      "VWAP26",
+      "VWAP25",
+      "VWAP24",
+      "VWAP23",
+      "VWAP22",
+      "VWAP21",
+      "VWAP20",
+      "VWAP19",
+      "VWAP18",
+      "VWAP17",
+      "VWAP16",
+      "VWAP15",
+      "VWAP14",
+      "VWAP13",
+      "VWAP12",
+      "VWAP11",
+      "VWAP10",
+      "VWAP9",
+      "VWAP8",
+      "VWAP7",
+      "VWAP6",
+      "VWAP5",
+      "VWAP4",
+      "VWAP3",
+      "VWAP2",
+      "VWAP1",
+      "VWAP0"
+    ],
+    "requirement": {
+      "ordered_columns": [
+        "CLOSE59",
+        "CLOSE58",
+        "CLOSE57",
+        "CLOSE56",
+        "CLOSE55",
+        "CLOSE54",
+        "CLOSE53",
+        "CLOSE52",
+        "CLOSE51",
+        "CLOSE50",
+        "CLOSE49",
+        "CLOSE48",
+        "CLOSE47",
+        "CLOSE46",
+        "CLOSE45",
+        "CLOSE44",
+        "CLOSE43",
+        "CLOSE42",
+        "CLOSE41",
+        "CLOSE40",
+        "CLOSE39",
+        "CLOSE38",
+        "CLOSE37",
+        "CLOSE36",
+        "CLOSE35",
+        "CLOSE34",
+        "CLOSE33",
+        "CLOSE32",
+        "CLOSE31",
+        "CLOSE30",
+        "CLOSE29",
+        "CLOSE28",
+        "CLOSE27",
+        "CLOSE26",
+        "CLOSE25",
+        "CLOSE24",
+        "CLOSE23",
+        "CLOSE22",
+        "CLOSE21",
+        "CLOSE20",
+        "CLOSE19",
+        "CLOSE18",
+        "CLOSE17",
+        "CLOSE16",
+        "CLOSE15",
+        "CLOSE14",
+        "CLOSE13",
+        "CLOSE12",
+        "CLOSE11",
+        "CLOSE10",
+        "CLOSE9",
+        "CLOSE8",
+        "CLOSE7",
+        "CLOSE6",
+        "CLOSE5",
+        "CLOSE4",
+        "CLOSE3",
+        "CLOSE2",
+        "CLOSE1",
+        "CLOSE0",
+        "OPEN59",
+        "OPEN58",
+        "OPEN57",
+        "OPEN56",
+        "OPEN55",
+        "OPEN54",
+        "OPEN53",
+        "OPEN52",
+        "OPEN51",
+        "OPEN50",
+        "OPEN49",
+        "OPEN48",
+        "OPEN47",
+        "OPEN46",
+        "OPEN45",
+        "OPEN44",
+        "OPEN43",
+        "OPEN42",
+        "OPEN41",
+        "OPEN40",
+        "OPEN39",
+        "OPEN38",
+        "OPEN37",
+        "OPEN36",
+        "OPEN35",
+        "OPEN34",
+        "OPEN33",
+        "OPEN32",
+        "OPEN31",
+        "OPEN30",
+        "OPEN29",
+        "OPEN28",
+        "OPEN27",
+        "OPEN26",
+        "OPEN25",
+        "OPEN24",
+        "OPEN23",
+        "OPEN22",
+        "OPEN21",
+        "OPEN20",
+        "OPEN19",
+        "OPEN18",
+        "OPEN17",
+        "OPEN16",
+        "OPEN15",
+        "OPEN14",
+        "OPEN13",
+        "OPEN12",
+        "OPEN11",
+        "OPEN10",
+        "OPEN9",
+        "OPEN8",
+        "OPEN7",
+        "OPEN6",
+        "OPEN5",
+        "OPEN4",
+        "OPEN3",
+        "OPEN2",
+        "OPEN1",
+        "OPEN0",
+        "HIGH59",
+        "HIGH58",
+        "HIGH57",
+        "HIGH56",
+        "HIGH55",
+        "HIGH54",
+        "HIGH53",
+        "HIGH52",
+        "HIGH51",
+        "HIGH50",
+        "HIGH49",
+        "HIGH48",
+        "HIGH47",
+        "HIGH46",
+        "HIGH45",
+        "HIGH44",
+        "HIGH43",
+        "HIGH42",
+        "HIGH41",
+        "HIGH40",
+        "HIGH39",
+        "HIGH38",
+        "HIGH37",
+        "HIGH36",
+        "HIGH35",
+        "HIGH34",
+        "HIGH33",
+        "HIGH32",
+        "HIGH31",
+        "HIGH30",
+        "HIGH29",
+        "HIGH28",
+        "HIGH27",
+        "HIGH26",
+        "HIGH25",
+        "HIGH24",
+        "HIGH23",
+        "HIGH22",
+        "HIGH21",
+        "HIGH20",
+        "HIGH19",
+        "HIGH18",
+        "HIGH17",
+        "HIGH16",
+        "HIGH15",
+        "HIGH14",
+        "HIGH13",
+        "HIGH12",
+        "HIGH11",
+        "HIGH10",
+        "HIGH9",
+        "HIGH8",
+        "HIGH7",
+        "HIGH6",
+        "HIGH5",
+        "HIGH4",
+        "HIGH3",
+        "HIGH2",
+        "HIGH1",
+        "HIGH0",
+        "LOW59",
+        "LOW58",
+        "LOW57",
+        "LOW56",
+        "LOW55",
+        "LOW54",
+        "LOW53",
+        "LOW52",
+        "LOW51",
+        "LOW50",
+        "LOW49",
+        "LOW48",
+        "LOW47",
+        "LOW46",
+        "LOW45",
+        "LOW44",
+        "LOW43",
+        "LOW42",
+        "LOW41",
+        "LOW40",
+        "LOW39",
+        "LOW38",
+        "LOW37",
+        "LOW36",
+        "LOW35",
+        "LOW34",
+        "LOW33",
+        "LOW32",
+        "LOW31",
+        "LOW30",
+        "LOW29",
+        "LOW28",
+        "LOW27",
+        "LOW26",
+        "LOW25",
+        "LOW24",
+        "LOW23",
+        "LOW22",
+        "LOW21",
+        "LOW20",
+        "LOW19",
+        "LOW18",
+        "LOW17",
+        "LOW16",
+        "LOW15",
+        "LOW14",
+        "LOW13",
+        "LOW12",
+        "LOW11",
+        "LOW10",
+        "LOW9",
+        "LOW8",
+        "LOW7",
+        "LOW6",
+        "LOW5",
+        "LOW4",
+        "LOW3",
+        "LOW2",
+        "LOW1",
+        "LOW0",
+        "VOLUME59",
+        "VOLUME58",
+        "VOLUME57",
+        "VOLUME56",
+        "VOLUME55",
+        "VOLUME54",
+        "VOLUME53",
+        "VOLUME52",
+        "VOLUME51",
+        "VOLUME50",
+        "VOLUME49",
+        "VOLUME48",
+        "VOLUME47",
+        "VOLUME46",
+        "VOLUME45",
+        "VOLUME44",
+        "VOLUME43",
+        "VOLUME42",
+        "VOLUME41",
+        "VOLUME40",
+        "VOLUME39",
+        "VOLUME38",
+        "VOLUME37",
+        "VOLUME36",
+        "VOLUME35",
+        "VOLUME34",
+        "VOLUME33",
+        "VOLUME32",
+        "VOLUME31",
+        "VOLUME30",
+        "VOLUME29",
+        "VOLUME28",
+        "VOLUME27",
+        "VOLUME26",
+        "VOLUME25",
+        "VOLUME24",
+        "VOLUME23",
+        "VOLUME22",
+        "VOLUME21",
+        "VOLUME20",
+        "VOLUME19",
+        "VOLUME18",
+        "VOLUME17",
+        "VOLUME16",
+        "VOLUME15",
+        "VOLUME14",
+        "VOLUME13",
+        "VOLUME12",
+        "VOLUME11",
+        "VOLUME10",
+        "VOLUME9",
+        "VOLUME8",
+        "VOLUME7",
+        "VOLUME6",
+        "VOLUME5",
+        "VOLUME4",
+        "VOLUME3",
+        "VOLUME2",
+        "VOLUME1",
+        "VOLUME0"
+      ],
+      "nan_policy": "train_mean",
+      "all_missing_training_column": "reject",
+      "target_required": true,
+      "dtype": "float64",
+      "supports_partial_fit": false,
+      "frequency": "day",
+      "market": "US",
+      "price_basis": "YAHOO_ADJUSTED_RETRIEVAL_VINTAGE",
+      "max_lookback": 59,
+      "target_id": null,
+      "representation": "tabular",
+      "sequence_length": 1,
+      "calendar_id": null,
+      "mask_policy": "FINITE_AVAILABLE",
+      "history_policy": "EXPLICIT_CALENDAR_NO_FILL",
+      "availability_column": null
+    }
+  }
+}
