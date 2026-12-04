@@ -1,0 +1,1574 @@
+{
+  "historical-72-legacy": {
+    "hours": 72,
+    "wall_seconds": 0.25626480000209995,
+    "cpu_seconds": 0.25,
+    "memory": {
+      "rss": 217460736,
+      "vms": 1777872896,
+      "num_page_faults": 72464,
+      "peak_wset": 220344320,
+      "wset": 217460736,
+      "peak_paged_pool": 562736,
+      "paged_pool": 562736,
+      "peak_nonpaged_pool": 72616,
+      "nonpaged_pool": 71936,
+      "pagefile": 1777872896,
+      "peak_pagefile": 1791553536,
+      "private": 1777872896
+    },
+    "metrics": {
+      "net_return": 0.0,
+      "sharpe": null,
+      "max_drawdown": 0.0,
+      "var95": -0.0,
+      "cvar95": 0.0,
+      "turnover": 0.0,
+      "fees": 0.0,
+      "funding": 0.0,
+      "slippage": 0.0,
+      "transaction_cost": 0.0,
+      "average_exposure": 0.0,
+      "fills": 0,
+      "terminal_equity": 10000.0,
+      "days": 3,
+      "termination": "RUNNING",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 48962.64000000001,
+        "upper": 73443.96,
+        "levels": 8,
+        "initial_cash": 10000.0,
+        "initial_inventory": 0,
+        "initial_price": 61203.3,
+        "quantity": 8,
+        "budget": null,
+        "max_inventory": 147,
+        "max_cash_committed": 10000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 10,
+        "breakout": "pause",
+        "max_drawdown": 0.2,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 2.9999999999999996,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.001",
+        "step_size": "0.001",
+        "tick_size": "0.10",
+        "min_quantity": "0.001",
+        "min_notional": "50"
+      },
+      "maximum_inventory": 0.0,
+      "maximum_committed": 1231.8754518,
+      "risk": [],
+      "funding_events": 0
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 12064,
+        "wall_seconds": 0.25621680000040215,
+        "cpu_seconds": 0.25,
+        "process_cpu_seconds": 3.34375,
+        "memory": {
+          "rss": 217460736,
+          "vms": 1777872896,
+          "num_page_faults": 72464,
+          "peak_wset": 220344320,
+          "wset": 217460736,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562736,
+          "peak_nonpaged_pool": 72616,
+          "nonpaged_pool": 71936,
+          "pagefile": 1777872896,
+          "peak_pagefile": 1791553536,
+          "private": 1777872896
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 0.25,
+    "process_tree_peak_rss_upper_bound": 220344320
+  },
+  "synthetic-72-legacy": {
+    "hours": 72,
+    "wall_seconds": 0.41444269999919925,
+    "cpu_seconds": 0.390625,
+    "memory": {
+      "rss": 160501760,
+      "vms": 1668145152,
+      "num_page_faults": 45748,
+      "peak_wset": 160501760,
+      "wset": 160501760,
+      "peak_paged_pool": 532032,
+      "paged_pool": 532032,
+      "peak_nonpaged_pool": 60736,
+      "nonpaged_pool": 60648,
+      "pagefile": 1668145152,
+      "peak_pagefile": 1668145152,
+      "private": 1668145152
+    },
+    "metrics": {
+      "net_return": 0.09842735327999996,
+      "sharpe": 20.553087274092057,
+      "max_drawdown": 0.0,
+      "var95": -0.0037282178807240417,
+      "cvar95": 0.0,
+      "turnover": 1.94397984,
+      "fees": 1.94397984,
+      "funding": -0.03986688,
+      "slippage": 0.38880000000000003,
+      "transaction_cost": 2.3327798399999997,
+      "average_exposure": 0.04775961397403402,
+      "fills": 20,
+      "terminal_equity": 1098.42735328,
+      "days": 3,
+      "termination": "RUNNING",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 83.056,
+        "upper": 124.58399999999999,
+        "levels": 8,
+        "initial_cash": 1000.0,
+        "initial_inventory": 0,
+        "initial_price": 103.82,
+        "quantity": 96,
+        "budget": null,
+        "max_inventory": 770,
+        "max_cash_committed": 1000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 1000.0,
+        "breakout": "pause",
+        "max_drawdown": 0.9,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 10.0,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.01",
+        "step_size": "0.01",
+        "tick_size": "0.01",
+        "min_quantity": "0.01",
+        "min_notional": "1"
+      },
+      "maximum_inventory": 1.92,
+      "maximum_committed": 503.9850816,
+      "risk": [
+        {
+          "time": "2026-01-10T15:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-10T17:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-10T18:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-10T19:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-10T23:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T01:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T02:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T03:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T07:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T09:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T10:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T11:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T15:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T17:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T18:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T19:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T23:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        }
+      ],
+      "funding_events": 4
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 10612,
+        "wall_seconds": 0.4144021999964025,
+        "cpu_seconds": 0.390625,
+        "process_cpu_seconds": 2.59375,
+        "memory": {
+          "rss": 160501760,
+          "vms": 1668145152,
+          "num_page_faults": 45748,
+          "peak_wset": 160501760,
+          "wset": 160501760,
+          "peak_paged_pool": 532032,
+          "paged_pool": 532032,
+          "peak_nonpaged_pool": 60736,
+          "nonpaged_pool": 60648,
+          "pagefile": 1668145152,
+          "peak_pagefile": 1668145152,
+          "private": 1668145152
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 0.390625,
+    "process_tree_peak_rss_upper_bound": 160501760
+  },
+  "historical-72-journal": {
+    "hours": 72,
+    "wall_seconds": 0.2263394000037806,
+    "cpu_seconds": 0.203125,
+    "memory": {
+      "rss": 216875008,
+      "vms": 1779843072,
+      "num_page_faults": 73114,
+      "peak_wset": 219574272,
+      "wset": 216875008,
+      "peak_paged_pool": 562720,
+      "paged_pool": 562720,
+      "peak_nonpaged_pool": 72480,
+      "nonpaged_pool": 71800,
+      "pagefile": 1779843072,
+      "peak_pagefile": 1792966656,
+      "private": 1779843072
+    },
+    "metrics": {
+      "net_return": 0.0,
+      "sharpe": null,
+      "max_drawdown": 0.0,
+      "var95": -0.0,
+      "cvar95": 0.0,
+      "turnover": 0.0,
+      "fees": 0.0,
+      "funding": 0.0,
+      "slippage": 0.0,
+      "transaction_cost": 0.0,
+      "average_exposure": 0.0,
+      "fills": 0,
+      "terminal_equity": 10000.0,
+      "days": 3,
+      "termination": "RUNNING",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 48962.64000000001,
+        "upper": 73443.96,
+        "levels": 8,
+        "initial_cash": 10000.0,
+        "initial_inventory": 0,
+        "initial_price": 61203.3,
+        "quantity": 8,
+        "budget": null,
+        "max_inventory": 147,
+        "max_cash_committed": 10000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 10,
+        "breakout": "pause",
+        "max_drawdown": 0.2,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 2.9999999999999996,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.001",
+        "step_size": "0.001",
+        "tick_size": "0.10",
+        "min_quantity": "0.001",
+        "min_notional": "50"
+      },
+      "maximum_inventory": 0.0,
+      "maximum_committed": 1231.8754518,
+      "risk": [],
+      "funding_events": 0
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 40228,
+        "wall_seconds": 0.22629690000030678,
+        "cpu_seconds": 0.203125,
+        "process_cpu_seconds": 4.0625,
+        "memory": {
+          "rss": 216875008,
+          "vms": 1779843072,
+          "num_page_faults": 73114,
+          "peak_wset": 219574272,
+          "wset": 216875008,
+          "peak_paged_pool": 562720,
+          "paged_pool": 562720,
+          "peak_nonpaged_pool": 72480,
+          "nonpaged_pool": 71800,
+          "pagefile": 1779843072,
+          "peak_pagefile": 1792966656,
+          "private": 1779843072
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 0.203125,
+    "process_tree_peak_rss_upper_bound": 219574272
+  },
+  "synthetic-72-journal": {
+    "hours": 72,
+    "wall_seconds": 0.3003932999999961,
+    "cpu_seconds": 0.296875,
+    "memory": {
+      "rss": 159547392,
+      "vms": 1667055616,
+      "num_page_faults": 45417,
+      "peak_wset": 159547392,
+      "wset": 159547392,
+      "peak_paged_pool": 532032,
+      "paged_pool": 532032,
+      "peak_nonpaged_pool": 60736,
+      "nonpaged_pool": 60648,
+      "pagefile": 1667055616,
+      "peak_pagefile": 1667055616,
+      "private": 1667055616
+    },
+    "metrics": {
+      "net_return": 0.09842735327999996,
+      "sharpe": 20.553087274092057,
+      "max_drawdown": 0.0,
+      "var95": -0.0037282178807240417,
+      "cvar95": 0.0,
+      "turnover": 1.94397984,
+      "fees": 1.94397984,
+      "funding": -0.03986688,
+      "slippage": 0.38880000000000003,
+      "transaction_cost": 2.3327798399999997,
+      "average_exposure": 0.04775961397403402,
+      "fills": 20,
+      "terminal_equity": 1098.42735328,
+      "days": 3,
+      "termination": "RUNNING",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 83.056,
+        "upper": 124.58399999999999,
+        "levels": 8,
+        "initial_cash": 1000.0,
+        "initial_inventory": 0,
+        "initial_price": 103.82,
+        "quantity": 96,
+        "budget": null,
+        "max_inventory": 770,
+        "max_cash_committed": 1000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 1000.0,
+        "breakout": "pause",
+        "max_drawdown": 0.9,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 10.0,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.01",
+        "step_size": "0.01",
+        "tick_size": "0.01",
+        "min_quantity": "0.01",
+        "min_notional": "1"
+      },
+      "maximum_inventory": 1.92,
+      "maximum_committed": 503.9850816,
+      "risk": [
+        {
+          "time": "2026-01-10T15:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-10T17:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-10T18:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-10T19:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-10T23:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T01:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T02:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T03:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T07:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T09:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T10:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T11:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T15:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T17:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T18:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T19:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        },
+        {
+          "time": "2026-01-11T23:00:00+00:00",
+          "kind": "FILL_ADMISSION_DENIED",
+          "order_id": "research-00000025"
+        }
+      ],
+      "funding_events": 4
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 44260,
+        "wall_seconds": 0.30035260001022834,
+        "cpu_seconds": 0.296875,
+        "process_cpu_seconds": 2.765625,
+        "memory": {
+          "rss": 159547392,
+          "vms": 1667055616,
+          "num_page_faults": 45417,
+          "peak_wset": 159547392,
+          "wset": 159547392,
+          "peak_paged_pool": 532032,
+          "paged_pool": 532032,
+          "peak_nonpaged_pool": 60736,
+          "nonpaged_pool": 60648,
+          "pagefile": 1667055616,
+          "peak_pagefile": 1667055616,
+          "private": 1667055616
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 0.296875,
+    "process_tree_peak_rss_upper_bound": 159547392
+  },
+  "historical-720-legacy": {
+    "hours": 720,
+    "wall_seconds": 8.702410800004145,
+    "cpu_seconds": 8.171875,
+    "memory": {
+      "rss": 217575424,
+      "vms": 1778999296,
+      "num_page_faults": 72363,
+      "peak_wset": 220065792,
+      "wset": 217575424,
+      "peak_paged_pool": 562736,
+      "paged_pool": 562736,
+      "peak_nonpaged_pool": 72480,
+      "nonpaged_pool": 71800,
+      "pagefile": 1778999296,
+      "peak_pagefile": 1792319488,
+      "private": 1778999296
+    },
+    "metrics": {
+      "net_return": 0.0,
+      "sharpe": null,
+      "max_drawdown": 0.0,
+      "var95": -0.0,
+      "cvar95": 0.0,
+      "turnover": 0.0,
+      "fees": 0.0,
+      "funding": 0.0,
+      "slippage": 0.0,
+      "transaction_cost": 0.0,
+      "average_exposure": 0.0,
+      "fills": 0,
+      "terminal_equity": 10000.0,
+      "days": 30,
+      "termination": "PAUSED",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 48962.64000000001,
+        "upper": 73443.96,
+        "levels": 8,
+        "initial_cash": 10000.0,
+        "initial_inventory": 0,
+        "initial_price": 61203.3,
+        "quantity": 8,
+        "budget": null,
+        "max_inventory": 147,
+        "max_cash_committed": 10000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 10,
+        "breakout": "pause",
+        "max_drawdown": 0.2,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 2.9999999999999996,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.001",
+        "step_size": "0.001",
+        "tick_size": "0.10",
+        "min_quantity": "0.001",
+        "min_notional": "50"
+      },
+      "maximum_inventory": 0.0,
+      "maximum_committed": 1231.8754518,
+      "risk": [
+        {
+          "time": "2024-03-13T08:00:00+00:00",
+          "kind": "RISK_TRIGGER",
+          "state": "PAUSED",
+          "reason": "BREAKOUT"
+        }
+      ],
+      "funding_events": 0
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 32612,
+        "wall_seconds": 8.702362700001686,
+        "cpu_seconds": 8.171875,
+        "process_cpu_seconds": 11.546875,
+        "memory": {
+          "rss": 217575424,
+          "vms": 1778999296,
+          "num_page_faults": 72363,
+          "peak_wset": 220065792,
+          "wset": 217575424,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562736,
+          "peak_nonpaged_pool": 72480,
+          "nonpaged_pool": 71800,
+          "pagefile": 1778999296,
+          "peak_pagefile": 1792319488,
+          "private": 1778999296
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 8.171875,
+    "process_tree_peak_rss_upper_bound": 220065792
+  },
+  "synthetic-720-legacy": {
+    "hours": 720,
+    "wall_seconds": 21.48996000000625,
+    "cpu_seconds": 20.5,
+    "memory": {
+      "rss": 168624128,
+      "vms": 1675866112,
+      "num_page_faults": 100444,
+      "peak_wset": 173346816,
+      "wset": 168624128,
+      "peak_paged_pool": 532032,
+      "paged_pool": 531808,
+      "peak_nonpaged_pool": 61328,
+      "nonpaged_pool": 61328,
+      "pagefile": 1675866112,
+      "peak_pagefile": 1681199104,
+      "private": 1675866112
+    },
+    "metrics": {
+      "net_return": 1.7714100099840002,
+      "sharpe": 61.63922675773098,
+      "max_drawdown": 0.0,
+      "var95": -0.02248335020549982,
+      "cvar95": -0.021932377955033555,
+      "turnover": 35.085735936,
+      "fees": 35.085735936,
+      "funding": -0.8870380799999995,
+      "slippage": 7.0172159999999995,
+      "transaction_cost": 42.102951936,
+      "average_exposure": 0.05442764525488928,
+      "fills": 361,
+      "terminal_equity": 2771.410009984,
+      "days": 30,
+      "termination": "RUNNING",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 83.056,
+        "upper": 124.58399999999999,
+        "levels": 8,
+        "initial_cash": 1000.0,
+        "initial_inventory": 0,
+        "initial_price": 103.82,
+        "quantity": 96,
+        "budget": null,
+        "max_inventory": 770,
+        "max_cash_committed": 1000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 1000.0,
+        "breakout": "pause",
+        "max_drawdown": 0.9,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 10.0,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.01",
+        "step_size": "0.01",
+        "tick_size": "0.01",
+        "min_quantity": "0.01",
+        "min_notional": "1"
+      },
+      "maximum_inventory": 1.92,
+      "maximum_committed": 503.9850816,
+      "risk": [],
+      "funding_events": 89
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 33156,
+        "wall_seconds": 21.48980660000234,
+        "cpu_seconds": 20.5,
+        "process_cpu_seconds": 22.703125,
+        "memory": {
+          "rss": 168624128,
+          "vms": 1675866112,
+          "num_page_faults": 100444,
+          "peak_wset": 173346816,
+          "wset": 168624128,
+          "peak_paged_pool": 532032,
+          "paged_pool": 531808,
+          "peak_nonpaged_pool": 61328,
+          "nonpaged_pool": 61328,
+          "pagefile": 1675866112,
+          "peak_pagefile": 1681199104,
+          "private": 1675866112
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 20.5,
+    "process_tree_peak_rss_upper_bound": 173346816
+  },
+  "historical-720-journal": {
+    "hours": 720,
+    "wall_seconds": 1.5065265000012005,
+    "cpu_seconds": 1.453125,
+    "memory": {
+      "rss": 215941120,
+      "vms": 1766584320,
+      "num_page_faults": 72436,
+      "peak_wset": 218505216,
+      "wset": 215941120,
+      "peak_paged_pool": 562736,
+      "paged_pool": 562736,
+      "peak_nonpaged_pool": 72480,
+      "nonpaged_pool": 71800,
+      "pagefile": 1766584320,
+      "peak_pagefile": 1779818496,
+      "private": 1766584320
+    },
+    "metrics": {
+      "net_return": 0.0,
+      "sharpe": null,
+      "max_drawdown": 0.0,
+      "var95": -0.0,
+      "cvar95": 0.0,
+      "turnover": 0.0,
+      "fees": 0.0,
+      "funding": 0.0,
+      "slippage": 0.0,
+      "transaction_cost": 0.0,
+      "average_exposure": 0.0,
+      "fills": 0,
+      "terminal_equity": 10000.0,
+      "days": 30,
+      "termination": "PAUSED",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 48962.64000000001,
+        "upper": 73443.96,
+        "levels": 8,
+        "initial_cash": 10000.0,
+        "initial_inventory": 0,
+        "initial_price": 61203.3,
+        "quantity": 8,
+        "budget": null,
+        "max_inventory": 147,
+        "max_cash_committed": 10000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 10,
+        "breakout": "pause",
+        "max_drawdown": 0.2,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 2.9999999999999996,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.001",
+        "step_size": "0.001",
+        "tick_size": "0.10",
+        "min_quantity": "0.001",
+        "min_notional": "50"
+      },
+      "maximum_inventory": 0.0,
+      "maximum_committed": 1231.8754518,
+      "risk": [
+        {
+          "time": "2024-03-13T08:00:00+00:00",
+          "kind": "RISK_TRIGGER",
+          "state": "PAUSED",
+          "reason": "BREAKOUT"
+        }
+      ],
+      "funding_events": 0
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 40228,
+        "wall_seconds": 1.5064760999957798,
+        "cpu_seconds": 1.453125,
+        "process_cpu_seconds": 4.796875,
+        "memory": {
+          "rss": 215941120,
+          "vms": 1766584320,
+          "num_page_faults": 72436,
+          "peak_wset": 218505216,
+          "wset": 215941120,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562736,
+          "peak_nonpaged_pool": 72480,
+          "nonpaged_pool": 71800,
+          "pagefile": 1766584320,
+          "peak_pagefile": 1779818496,
+          "private": 1766584320
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 1.453125,
+    "process_tree_peak_rss_upper_bound": 218505216
+  },
+  "synthetic-720-journal": {
+    "hours": 720,
+    "wall_seconds": 6.2447261000052094,
+    "cpu_seconds": 6.0625,
+    "memory": {
+      "rss": 170127360,
+      "vms": 1677279232,
+      "num_page_faults": 69387,
+      "peak_wset": 171159552,
+      "wset": 170127360,
+      "peak_paged_pool": 532032,
+      "paged_pool": 531808,
+      "peak_nonpaged_pool": 61328,
+      "nonpaged_pool": 61328,
+      "pagefile": 1677279232,
+      "peak_pagefile": 1679368192,
+      "private": 1677279232
+    },
+    "metrics": {
+      "net_return": 1.7714100099840002,
+      "sharpe": 61.63922675773098,
+      "max_drawdown": 0.0,
+      "var95": -0.02248335020549982,
+      "cvar95": -0.021932377955033555,
+      "turnover": 35.085735936,
+      "fees": 35.085735936,
+      "funding": -0.8870380799999995,
+      "slippage": 7.0172159999999995,
+      "transaction_cost": 42.102951936,
+      "average_exposure": 0.05442764525488928,
+      "fills": 361,
+      "terminal_equity": 2771.410009984,
+      "days": 30,
+      "termination": "RUNNING",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 83.056,
+        "upper": 124.58399999999999,
+        "levels": 8,
+        "initial_cash": 1000.0,
+        "initial_inventory": 0,
+        "initial_price": 103.82,
+        "quantity": 96,
+        "budget": null,
+        "max_inventory": 770,
+        "max_cash_committed": 1000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 1000.0,
+        "breakout": "pause",
+        "max_drawdown": 0.9,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 10.0,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.01",
+        "step_size": "0.01",
+        "tick_size": "0.01",
+        "min_quantity": "0.01",
+        "min_notional": "1"
+      },
+      "maximum_inventory": 1.92,
+      "maximum_committed": 503.9850816,
+      "risk": [],
+      "funding_events": 89
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 2556,
+        "wall_seconds": 6.244681199998013,
+        "cpu_seconds": 6.0625,
+        "process_cpu_seconds": 8.34375,
+        "memory": {
+          "rss": 170127360,
+          "vms": 1677279232,
+          "num_page_faults": 69387,
+          "peak_wset": 171159552,
+          "wset": 170127360,
+          "peak_paged_pool": 532032,
+          "paged_pool": 531808,
+          "peak_nonpaged_pool": 61328,
+          "nonpaged_pool": 61328,
+          "pagefile": 1677279232,
+          "peak_pagefile": 1679368192,
+          "private": 1677279232
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 6.0625,
+    "process_tree_peak_rss_upper_bound": 171159552
+  },
+  "traded-historical-1464-legacy": {
+    "hours": 1464,
+    "wall_seconds": 33.77854650000518,
+    "cpu_seconds": 32.640625,
+    "memory": {
+      "rss": 219017216,
+      "vms": 1769705472,
+      "num_page_faults": 71167,
+      "peak_wset": 219017216,
+      "wset": 219017216,
+      "peak_paged_pool": 562736,
+      "paged_pool": 562512,
+      "peak_nonpaged_pool": 72008,
+      "nonpaged_pool": 71800,
+      "pagefile": 1769705472,
+      "peak_pagefile": 1770700800,
+      "private": 1769705472
+    },
+    "metrics": {
+      "net_return": 0.0021271388055519314,
+      "sharpe": 3.3103250465331757,
+      "max_drawdown": 0.0,
+      "var95": 0.0,
+      "cvar95": 0.0,
+      "turnover": 0.04814436816,
+      "fees": 0.14443310448000002,
+      "funding": -0.07988923999999999,
+      "slippage": 0.0962896,
+      "transaction_cost": 0.24072270448000002,
+      "average_exposure": 0.00097846452429989,
+      "fills": 2,
+      "terminal_equity": 10021.27138805552,
+      "days": 61,
+      "termination": "RUNNING",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 48520.96,
+        "upper": 72781.43999999999,
+        "levels": 8,
+        "initial_cash": 10000.0,
+        "initial_inventory": 0,
+        "initial_price": 60651.2,
+        "quantity": 8,
+        "budget": null,
+        "max_inventory": 148,
+        "max_cash_committed": 10000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 10,
+        "breakout": "pause",
+        "max_drawdown": 0.2,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 2.9999999999999996,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.001",
+        "step_size": "0.001",
+        "tick_size": "0.10",
+        "min_quantity": "0.001",
+        "min_notional": "50"
+      },
+      "maximum_inventory": 0.004,
+      "maximum_committed": 1215.35969856,
+      "risk": [],
+      "funding_events": 8
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 8200,
+        "wall_seconds": 33.77850220000255,
+        "cpu_seconds": 32.640625,
+        "process_cpu_seconds": 35.84375,
+        "memory": {
+          "rss": 219017216,
+          "vms": 1769705472,
+          "num_page_faults": 71167,
+          "peak_wset": 219017216,
+          "wset": 219017216,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562512,
+          "peak_nonpaged_pool": 72008,
+          "nonpaged_pool": 71800,
+          "pagefile": 1769705472,
+          "peak_pagefile": 1770700800,
+          "private": 1769705472
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 32.640625,
+    "process_tree_peak_rss_upper_bound": 219017216
+  },
+  "traded-historical-1464-journal": {
+    "hours": 1464,
+    "wall_seconds": 3.0095939000020735,
+    "cpu_seconds": 2.890625,
+    "memory": {
+      "rss": 216981504,
+      "vms": 1778917376,
+      "num_page_faults": 71080,
+      "peak_wset": 217960448,
+      "wset": 216981504,
+      "peak_paged_pool": 562736,
+      "paged_pool": 562736,
+      "peak_nonpaged_pool": 72008,
+      "nonpaged_pool": 71800,
+      "pagefile": 1778917376,
+      "peak_pagefile": 1781780480,
+      "private": 1778917376
+    },
+    "metrics": {
+      "net_return": 0.0021271388055519314,
+      "sharpe": 3.3103250465331757,
+      "max_drawdown": 0.0,
+      "var95": 0.0,
+      "cvar95": 0.0,
+      "turnover": 0.04814436816,
+      "fees": 0.14443310448000002,
+      "funding": -0.07988923999999999,
+      "slippage": 0.0962896,
+      "transaction_cost": 0.24072270448000002,
+      "average_exposure": 0.00097846452429989,
+      "fills": 2,
+      "terminal_equity": 10021.27138805552,
+      "days": 61,
+      "termination": "RUNNING",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 48520.96,
+        "upper": 72781.43999999999,
+        "levels": 8,
+        "initial_cash": 10000.0,
+        "initial_inventory": 0,
+        "initial_price": 60651.2,
+        "quantity": 8,
+        "budget": null,
+        "max_inventory": 148,
+        "max_cash_committed": 10000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 10,
+        "breakout": "pause",
+        "max_drawdown": 0.2,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 2.9999999999999996,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.001",
+        "step_size": "0.001",
+        "tick_size": "0.10",
+        "min_quantity": "0.001",
+        "min_notional": "50"
+      },
+      "maximum_inventory": 0.004,
+      "maximum_committed": 1215.35969856,
+      "risk": [],
+      "funding_events": 8
+    },
+    "accounts": 1,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 21948,
+        "wall_seconds": 3.009544400003506,
+        "cpu_seconds": 2.890625,
+        "process_cpu_seconds": 5.984375,
+        "memory": {
+          "rss": 216981504,
+          "vms": 1778917376,
+          "num_page_faults": 71080,
+          "peak_wset": 217960448,
+          "wset": 216981504,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562736,
+          "peak_nonpaged_pool": 72008,
+          "nonpaged_pool": 71800,
+          "pagefile": 1778917376,
+          "peak_pagefile": 1781780480,
+          "private": 1778917376
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 2.890625,
+    "process_tree_peak_rss_upper_bound": 217960448
+  },
+  "independent-5880-workers-1": {
+    "hours": 5880,
+    "wall_seconds": 59.92228850000538,
+    "cpu_seconds": 57.265625,
+    "memory": {
+      "rss": 230322176,
+      "vms": 1792565248,
+      "num_page_faults": 92703,
+      "peak_wset": 236896256,
+      "wset": 230322176,
+      "peak_paged_pool": 562736,
+      "paged_pool": 562512,
+      "peak_nonpaged_pool": 72888,
+      "nonpaged_pool": 72616,
+      "pagefile": 1792565248,
+      "peak_pagefile": 1797951488,
+      "private": 1792565248
+    },
+    "metrics": {
+      "net_return": 0.0,
+      "sharpe": null,
+      "max_drawdown": 0.0,
+      "var95": -0.0,
+      "cvar95": 0.0,
+      "turnover": 0.0,
+      "fees": 0.0,
+      "funding": 0.0,
+      "slippage": 0.0,
+      "transaction_cost": 0.0,
+      "average_exposure": 0.0,
+      "fills": 0,
+      "terminal_equity": 10000.0,
+      "days": 245,
+      "termination": "PAUSED",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 48962.64000000001,
+        "upper": 73443.96,
+        "levels": 8,
+        "initial_cash": 10000.0,
+        "initial_inventory": 0,
+        "initial_price": 61203.3,
+        "quantity": 8,
+        "budget": null,
+        "max_inventory": 147,
+        "max_cash_committed": 10000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 10,
+        "breakout": "pause",
+        "max_drawdown": 0.2,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 2.9999999999999996,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.001",
+        "step_size": "0.001",
+        "tick_size": "0.10",
+        "min_quantity": "0.001",
+        "min_notional": "50"
+      },
+      "maximum_inventory": 0.0,
+      "maximum_committed": 1231.8754518,
+      "risk": [
+        {
+          "time": "2024-03-13T08:00:00+00:00",
+          "kind": "RISK_TRIGGER",
+          "state": "PAUSED",
+          "reason": "BREAKOUT"
+        }
+      ],
+      "funding_events": 0
+    },
+    "accounts": 5,
+    "workers": 1,
+    "processes": [
+      {
+        "pid": 48000,
+        "wall_seconds": 11.957218300012755,
+        "cpu_seconds": 11.4375,
+        "process_cpu_seconds": 14.625,
+        "memory": {
+          "rss": 216625152,
+          "vms": 1777729536,
+          "num_page_faults": 75968,
+          "peak_wset": 226070528,
+          "wset": 216625152,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562512,
+          "peak_nonpaged_pool": 72480,
+          "nonpaged_pool": 71936,
+          "pagefile": 1777729536,
+          "peak_pagefile": 1791471616,
+          "private": 1777729536
+        }
+      },
+      {
+        "pid": 48000,
+        "wall_seconds": 11.865237299993169,
+        "cpu_seconds": 11.453125,
+        "process_cpu_seconds": 26.078125,
+        "memory": {
+          "rss": 218832896,
+          "vms": 1779662848,
+          "num_page_faults": 80709,
+          "peak_wset": 229126144,
+          "wset": 218832896,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562512,
+          "peak_nonpaged_pool": 72480,
+          "nonpaged_pool": 72208,
+          "pagefile": 1779662848,
+          "peak_pagefile": 1791471616,
+          "private": 1779662848
+        }
+      },
+      {
+        "pid": 48000,
+        "wall_seconds": 11.883452299996861,
+        "cpu_seconds": 11.4375,
+        "process_cpu_seconds": 37.515625,
+        "memory": {
+          "rss": 221265920,
+          "vms": 1782206464,
+          "num_page_faults": 84934,
+          "peak_wset": 231448576,
+          "wset": 221265920,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562512,
+          "peak_nonpaged_pool": 72480,
+          "nonpaged_pool": 72480,
+          "pagefile": 1782206464,
+          "peak_pagefile": 1792950272,
+          "private": 1782206464
+        }
+      },
+      {
+        "pid": 48000,
+        "wall_seconds": 12.055539399996633,
+        "cpu_seconds": 11.53125,
+        "process_cpu_seconds": 49.046875,
+        "memory": {
+          "rss": 226951168,
+          "vms": 1789407232,
+          "num_page_faults": 89029,
+          "peak_wset": 234135552,
+          "wset": 226951168,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562512,
+          "peak_nonpaged_pool": 72752,
+          "nonpaged_pool": 72752,
+          "pagefile": 1789407232,
+          "peak_pagefile": 1795153920,
+          "private": 1789407232
+        }
+      },
+      {
+        "pid": 48000,
+        "wall_seconds": 12.160692400007974,
+        "cpu_seconds": 11.40625,
+        "process_cpu_seconds": 60.453125,
+        "memory": {
+          "rss": 230322176,
+          "vms": 1792565248,
+          "num_page_faults": 92703,
+          "peak_wset": 236896256,
+          "wset": 230322176,
+          "peak_paged_pool": 562736,
+          "paged_pool": 562512,
+          "peak_nonpaged_pool": 72888,
+          "nonpaged_pool": 72616,
+          "pagefile": 1792565248,
+          "peak_pagefile": 1797951488,
+          "private": 1792565248
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 57.265625,
+    "process_tree_peak_rss_upper_bound": 236896256
+  },
+  "independent-5880-workers-2": {
+    "hours": 5880,
+    "wall_seconds": 38.480524899990996,
+    "cpu_seconds": 0.171875,
+    "memory": {
+      "rss": 216588288,
+      "vms": 1768669184,
+      "num_page_faults": 142317,
+      "peak_wset": 236814336,
+      "wset": 216588288,
+      "peak_paged_pool": 575864,
+      "paged_pool": 563528,
+      "peak_nonpaged_pool": 10146000,
+      "nonpaged_pool": 71800,
+      "pagefile": 1768669184,
+      "peak_pagefile": 1790623744,
+      "private": 1768669184
+    },
+    "metrics": {
+      "net_return": 0.0,
+      "sharpe": null,
+      "max_drawdown": 0.0,
+      "var95": -0.0,
+      "cvar95": 0.0,
+      "turnover": 0.0,
+      "fees": 0.0,
+      "funding": 0.0,
+      "slippage": 0.0,
+      "transaction_cost": 0.0,
+      "average_exposure": 0.0,
+      "fills": 0,
+      "terminal_equity": 10000.0,
+      "days": 245,
+      "termination": "PAUSED",
+      "grid_config": {
+        "mode": "geometric",
+        "lower": 48962.64000000001,
+        "upper": 73443.96,
+        "levels": 8,
+        "initial_cash": 10000.0,
+        "initial_inventory": 0,
+        "initial_price": 61203.3,
+        "quantity": 8,
+        "budget": null,
+        "max_inventory": 147,
+        "max_cash_committed": 10000.0,
+        "atr_window": 3,
+        "atr_multiplier": 1.0,
+        "rebuild_threshold": 2.0,
+        "min_rebuild_interval": 3,
+        "max_turnover": 10,
+        "breakout": "pause",
+        "max_drawdown": 0.2,
+        "minimum_price": 0.01,
+        "minimum_quantity": 1,
+        "fee_bps": 2.9999999999999996,
+        "slippage_bps": 2.0,
+        "order_ttl": 100,
+        "center_rule": "last_close",
+        "expiry_reseed_limit": 0,
+        "expiry_reseed_interval": 100
+      },
+      "grid_rules": {
+        "quantity_unit": "0.001",
+        "step_size": "0.001",
+        "tick_size": "0.10",
+        "min_quantity": "0.001",
+        "min_notional": "50"
+      },
+      "maximum_inventory": 0.0,
+      "maximum_committed": 1231.8754518,
+      "risk": [
+        {
+          "time": "2024-03-13T08:00:00+00:00",
+          "kind": "RISK_TRIGGER",
+          "state": "PAUSED",
+          "reason": "BREAKOUT"
+        }
+      ],
+      "funding_events": 0
+    },
+    "accounts": 5,
+    "workers": 2,
+    "processes": [
+      {
+        "pid": 49508,
+        "wall_seconds": 11.481010399991646,
+        "cpu_seconds": 11.046875,
+        "process_cpu_seconds": 13.359375,
+        "memory": {
+          "rss": 192851968,
+          "vms": 1702318080,
+          "num_page_faults": 64163,
+          "peak_wset": 201580544,
+          "wset": 192851968,
+          "peak_paged_pool": 532032,
+          "paged_pool": 532032,
+          "peak_nonpaged_pool": 63776,
+          "nonpaged_pool": 63776,
+          "pagefile": 1702318080,
+          "peak_pagefile": 1709555712,
+          "private": 1702318080
+        }
+      },
+      {
+        "pid": 44464,
+        "wall_seconds": 11.558231499991962,
+        "cpu_seconds": 11.390625,
+        "process_cpu_seconds": 13.578125,
+        "memory": {
+          "rss": 192770048,
+          "vms": 1701023744,
+          "num_page_faults": 64096,
+          "peak_wset": 202096640,
+          "wset": 192770048,
+          "peak_paged_pool": 532032,
+          "paged_pool": 532032,
+          "peak_nonpaged_pool": 63776,
+          "nonpaged_pool": 63776,
+          "pagefile": 1701023744,
+          "peak_pagefile": 1710161920,
+          "private": 1701023744
+        }
+      },
+      {
+        "pid": 49508,
+        "wall_seconds": 11.642764399992302,
+        "cpu_seconds": 11.25,
+        "process_cpu_seconds": 24.640625,
+        "memory": {
+          "rss": 197918720,
+          "vms": 1705414656,
+          "num_page_faults": 78121,
+          "peak_wset": 207900672,
+          "wset": 197918720,
+          "peak_paged_pool": 532224,
+          "paged_pool": 532032,
+          "peak_nonpaged_pool": 489760,
+          "nonpaged_pool": 64456,
+          "pagefile": 1705414656,
+          "peak_pagefile": 1715220480,
+          "private": 1705414656
+        }
+      },
+      {
+        "pid": 44464,
+        "wall_seconds": 11.741655400008312,
+        "cpu_seconds": 11.234375,
+        "process_cpu_seconds": 24.84375,
+        "memory": {
+          "rss": 199704576,
+          "vms": 1707061248,
+          "num_page_faults": 77643,
+          "peak_wset": 209375232,
+          "wset": 199704576,
+          "peak_paged_pool": 532224,
+          "paged_pool": 532032,
+          "peak_nonpaged_pool": 489760,
+          "nonpaged_pool": 64456,
+          "pagefile": 1707061248,
+          "peak_pagefile": 1716436992,
+          "private": 1707061248
+        }
+      },
+      {
+        "pid": 49508,
+        "wall_seconds": 12.66036689998873,
+        "cpu_seconds": 11.953125,
+        "process_cpu_seconds": 36.625,
+        "memory": {
+          "rss": 203714560,
+          "vms": 1712672768,
+          "num_page_faults": 91027,
+          "peak_wset": 214011904,
+          "wset": 203714560,
+          "peak_paged_pool": 532224,
+          "paged_pool": 532032,
+          "peak_nonpaged_pool": 490440,
+          "nonpaged_pool": 65272,
+          "pagefile": 1712672768,
+          "peak_pagefile": 1722720256,
+          "private": 1712672768
+        }
+      }
+    ],
+    "process_tree_cpu_seconds": 61.640625,
+    "process_tree_peak_rss_upper_bound": 660201472
+  }
+}
