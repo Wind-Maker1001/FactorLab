@@ -499,7 +499,8 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                 market=market.value, instrument_id=instrument_id,
                 fee_estimate=[asdict(rule) for rule in grid.fees.rules]))
         if return_artifacts:
-            fill_events = [ev for _, ev in store.order_events() if ev.fill_price is not None]
+            order_events = [ev for _, ev in store.order_events()]
+            fill_events = [ev for ev in order_events if ev.fill_price is not None]
             funding_events_all = [ev for _, ev in store.funding_events()] if hasattr(store, 'funding_events') else []
             artifacts = {
                 'daily': daily,
@@ -507,6 +508,7 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                 'trades': trades,
                 'ledger': ledger,
                 'result': final,
+                'order_events': order_events,
                 'fill_events': fill_events,
                 'funding_events': funding_events_all,
                 **({'funding_ledger': pd.DataFrame(funding_rows, columns=[
