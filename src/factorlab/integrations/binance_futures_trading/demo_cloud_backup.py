@@ -1175,6 +1175,9 @@ def run_scheduled_backup(
     min_valid_copies=DEFAULT_MIN_VALID_COPIES,
     min_free_bytes=MIN_FREE_BYTES,
     reconcile_timeout=DEFAULT_RECONCILE_TIMEOUT,
+    backup_timeout=300,
+    verification_timeout=120,
+    drill_timeout=600,
     drill=False,
     skip_service_control=False,
     recovery_file=None,
@@ -1284,7 +1287,7 @@ def run_scheduled_backup(
                 ['backup', '--state-root', str(state_root), '--destination', str(backup_dest), '--gzip']
                 + (['--task-mailbox', str(task_mailbox)] if task_mailbox is not None else []),
                 state_root=state_root,
-                timeout=300,
+                timeout=backup_timeout,
             )
             if proc.returncode != 0:
                 detail = (proc.stderr or proc.stdout or '').strip()
@@ -1313,7 +1316,7 @@ def run_scheduled_backup(
         verify_proc = runner.run_python_module(
             'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
             ['verify', '--backup', str(backup_dest)],
-            timeout=120,
+            timeout=verification_timeout,
         )
         if verify_proc.returncode != 0:
             detail = (verify_proc.stderr or verify_proc.stdout or '').strip()
@@ -1328,7 +1331,7 @@ def run_scheduled_backup(
             drill_proc = runner.run_python_module(
                 'factorlab.integrations.binance_futures_trading.demo_cloud_backup',
                 ['drill-restore', '--backup', str(backup_dest)],
-                timeout=600,
+                timeout=drill_timeout,
             )
             if drill_proc.returncode != 0:
                 detail = (drill_proc.stderr or drill_proc.stdout or '').strip()
@@ -1407,6 +1410,9 @@ def main(argv=None):
     p_sched.add_argument('--min-valid-copies', type=int, default=DEFAULT_MIN_VALID_COPIES)
     p_sched.add_argument('--min-free-bytes', type=int, default=MIN_FREE_BYTES)
     p_sched.add_argument('--reconcile-timeout', type=float, default=DEFAULT_RECONCILE_TIMEOUT)
+    p_sched.add_argument('--backup-timeout', type=float, default=300)
+    p_sched.add_argument('--verification-timeout', type=float, default=120)
+    p_sched.add_argument('--drill-timeout', type=float, default=600)
     p_sched.add_argument('--drill-restore', action='store_true')
     p_sched.add_argument('--skip-service-control', action='store_true')
     p_sched.add_argument('--recovery-directory', type=Path)
@@ -1457,6 +1463,9 @@ def main(argv=None):
                 min_valid_copies=args.min_valid_copies,
                 min_free_bytes=args.min_free_bytes,
                 reconcile_timeout=args.reconcile_timeout,
+                backup_timeout=args.backup_timeout,
+                verification_timeout=args.verification_timeout,
+                drill_timeout=args.drill_timeout,
                 drill=args.drill_restore,
                 skip_service_control=args.skip_service_control,
                 recovery_file=(args.recovery_directory / os.environ['INVOCATION_ID']
