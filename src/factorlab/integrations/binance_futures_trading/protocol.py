@@ -60,6 +60,14 @@ class SafetyBlocked(PermissionError):
     pass
 
 
+class OrderAdmissionRejected(SafetyBlocked):
+    """A known order-rule refusal before any exchange submission."""
+
+    def __init__(self, reason, *, evidence=None):
+        super().__init__(reason)
+        self.evidence = evidence or {}
+
+
 def rejection_message(payload, *, credentials=None, request=None):
     """Return bounded display text, suppressing credential or request echoes entirely."""
     import re

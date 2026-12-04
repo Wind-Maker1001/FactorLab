@@ -1,9 +1,10 @@
 """Shared portfolio execution through the existing Demo account owner."""
 from dataclasses import replace
 
+from factorlab.trading.control import RiskRejected
 from factorlab.trading.portfolio_execution import SubmissionNotAttempted
 from .demo_allocations import DemoAllocations
-from .protocol import OutcomeUnknown, SafetyBlocked
+from .protocol import OrderAdmissionRejected, OutcomeUnknown, SafetyBlocked
 
 
 class DemoPortfolioAdapter:
@@ -93,14 +94,38 @@ class DemoPortfolioAdapter:
             raise SafetyBlocked('durable instance order ownership required')
         authorization, guard = self.capability(intent, owner)
         options = {} if risk_admission is None else dict(risk_admission=risk_admission)
-        self.session.submit_instance_intent(intent, instance_id=owner[0],
-            allocation_id=owner[1], authorization=authorization, guard=guard, **options)
+        try:
+            self.session.submit_instance_intent(intent, instance_id=owner[0],
+                allocation_id=owner[1], authorization=authorization, guard=guard, **options)
+        except (OrderAdmissionRejected, RiskRejected) as error:
+            if isinstance(error, RiskRejected):
+                if error.decision.reason not in {'QUANTITY_FILTER', 'PRICE_FILTER', 'MIN_NOTIONAL',
+                                                 'UNSUPPORTED_ORDER_TYPE'}:
+                    raise
+                evidence = error.decision.limits_snapshot
+            else:
+                evidence = error.evidence
+            from decimal import Decimal
+            from factorlab.trading import OrderEvent, OrderStatus
+            event = OrderEvent(intent.client_order_id, None, OrderStatus.REJECTED, Decimal('0'),
+                None, self.session._now(), 'demo-local-order-rejection',
+                'demo:order-rejection:' + intent.client_order_id)
+            store = self.session.controller.store
+            with store.transaction():
+                store.record_metadata(event.event_id, dict(event=event, intent=intent,
+                    reason=str(error), evidence=evidence))
+            return event
         return self._confirmed(intent.client_order_id)
 
     def query_order(self, client_order_id):
+        from factorlab.trading.storage import decode
+        import json
         owner = self._owner(client_order_id)
         if owner is None:
             raise SafetyBlocked('durable instance order ownership required')
+        rejected = self.session.controller.store.event_payload('demo:order-rejection:' + client_order_id)
+        if rejected is not None:
+            return decode(json.loads(rejected))['event']
         if client_order_id not in self.session._protocol_ids():
             # The adapter commits its intent before every POST. Missing local
             # evidence plus official absence proves this identity was not sent.

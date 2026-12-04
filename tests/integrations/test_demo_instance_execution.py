@@ -58,6 +58,88 @@ def test_cancel_accepted_unsubmitted_child_retires_original_public_order(tmp_pat
         adapter.store.close()
 
 
+def test_price_band_rejection_completes_decision_and_releases_capital(tmp_path):
+    from contextlib import closing
+    from dataclasses import replace
+    from test_binance_demo_execution import intent, NOW
+    from factorlab.trading import OrderStatus
+    from factorlab.trading.storage import dumps
+    from factorlab.trading.portfolio_execution import PortfolioExecutor, PortfolioStore, ExecutionQuote
+    from factorlab.integrations.binance_futures_trading.demo_portfolio_adapter import DemoPortfolioAdapter
+    adapter, gateway, controller, fake = setup()
+    gateway.rules = replace(gateway.rules, filters=dict(gateway.rules.filters,
+        PERCENT_PRICE=dict(multiplierDown='0.95', multiplierUp='1.05')))
+    offered = []
+    def submit(child, **kwargs):
+        offered.append(child.client_order_id)
+        gateway.check_price_band(child.instrument_id, child.limit_price, D(90))
+        pytest.fail('outside-band order cannot submit')
+    session = SimpleNamespace(adapter=adapter, gateway=gateway, controller=controller,
+        _protocol_ids=lambda: set(), _require_absent=lambda *args, **kwargs: None,
+        _now=lambda: NOW, submit_instance_intent=submit,
+        _fresh_book=lambda **kwargs: dict(bidPrice=D(99), askPrice=D(100), time_utc=NOW))
+    try:
+        with closing(PortfolioStore(tmp_path / 'rejected-capital.sqlite3')) as store:
+            bridge = DemoPortfolioAdapter(session, capability=lambda *args: (object(), object()))
+            executor = PortfolioExecutor(bridge, store, quote_currency='USDT', clock=lambda: NOW)
+            executor.capital_policy.configure(account_id=adapter.account_id, currency='USDT',
+                budget=D(14), fee_rate=D(0), mode='SHARED_SAME_DIRECTION')
+            executor.allocate(account_id=adapter.account_id, strategy_id='one', allocation_id='seven',
+                capital=D(7), initial_cash=D(7), official_equity=D(1000))
+            executor.capital_policy.bind(account_id=adapter.account_id, strategy_id='one',
+                instance_id='one', allocation_id='seven')
+            execution = DemoInstanceExecutionAdapter(session, executor=executor)
+            binding = dict(market=Market.BINANCE_USDM.value, account_id=adapter.account_id,
+                instance_id='one', allocation_id='seven', strategy_id='grid')
+            controller.store.record_metadata('demo:instance:one', dict(binding=binding,
+                symbols=['NVDAUSDT'], allocation=dict(budget_usdt=D(7))))
+            child = intent('outside-band', limit='100', quantity='.05')
+            execution.owners.claim(child, instance_id='one', allocation_id='seven')
+            accepted = dict(receipt=dict(binding=binding, package_id='package', input_identity='input',
+                event_id='signal', decision=dict(kind='orders')), allocation=dict(budget_usdt=D(7)),
+                intents=[child], cancellations=[])
+            controller.store.db.execute('INSERT INTO demo_instance_outbox VALUES(?,?,0)',
+                ('decision', dumps(accepted)))
+            quote = ExecutionQuote('NVDAUSDT', D(99), D(100), NOW, NOW, 'signal', 'OFFICIAL_DEMO')
+            from factorlab.trading.portfolio_execution import InstrumentRules
+            rules = InstrumentRules(D('.001'), D(5), price_tick=D('.01'))
+            for _ in range(2):
+                execution.advance('decision', equity=D(1000), quotes={'NVDAUSDT': quote},
+                                  rules={'NVDAUSDT': rules}, now=NOW)
+            assert controller.store.db.execute('SELECT completed FROM demo_instance_outbox').fetchone()[0] == 1
+            plan_id = store.db.execute('SELECT plan FROM portfolio_orders').fetchone()[0]
+            order, = store.orders(plan_id)
+            assert order['record'].snapshot.status is OrderStatus.REJECTED
+            assert order['record'].snapshot.cumulative_filled_quantity == 0
+            assert executor.capital_policy.snapshot(adapter.account_id, 'one').reserved == 0
+            assert store.cash(adapter.account_id, 'one', reserve=False) == D(7)
+            assert offered == ['outside-band']
+            assert not any(method != 'GET' for method, *_ in fake.calls)
+            executor.allocate(account_id=adapter.account_id, strategy_id='two', allocation_id='other-seven',
+                capital=D(7), initial_cash=D(7), official_equity=D(1000))
+            executor.capital_policy.bind(account_id=adapter.account_id, strategy_id='two',
+                instance_id='two', allocation_id='other-seven')
+            other_binding = dict(binding, instance_id='two', allocation_id='other-seven')
+            controller.store.record_metadata('demo:instance:two', dict(binding=other_binding,
+                symbols=['NVDAUSDT'], allocation=dict(budget_usdt=D(7))))
+            healthy = replace(child, client_order_id='healthy-original')
+            execution.owners.claim(healthy, instance_id='two', allocation_id='other-seven')
+            other = dict(accepted, receipt=dict(accepted['receipt'], binding=other_binding), intents=[healthy])
+            controller.store.db.execute('INSERT INTO demo_instance_outbox VALUES(?,?,0)',
+                ('healthy-decision', dumps(other)))
+            session.submit_instance_intent = lambda child, **kwargs: controller.submit(child)
+            from factorlab.integrations.binance_futures_trading.demo_instance_owner import DemoInstanceOwner
+            owner = DemoInstanceOwner(session, execution)
+            result = owner.advance(equity=D(1000), quotes={'NVDAUSDT': quote},
+                                   rules={'NVDAUSDT': rules}, now=NOW)
+            assert 'healthy-decision' in result
+            assert [params['newClientOrderId'][0] for method, _, params in fake.calls
+                    if method == 'POST'] == ['healthy-original']
+    finally:
+        controller.store.close()
+        adapter.store.close()
+
+
 def test_advance_refreshes_official_quote_before_submission(monkeypatch):
     from datetime import timedelta
     from test_binance_demo_execution import NOW
