@@ -1,9 +1,28 @@
-# P2-01: four-model construction factory
+# Model construction and explicit training
 
-Design baseline: `9d513b0e0439f5b2952176a53b6c30c8bbbae124`.
-Import the new API from `factorlab.models.factory`; package exports and all
-existing callers remain unchanged. The implementation adds only this document,
-`src/factorlab/models/factory.py`, and `tests/research/test_model_factory.py`.
+Import construction from `factorlab.models.factory` and explicit training from
+`factorlab.models.base`. Legacy direct `fit(X,y)` callers retain their defaults.
+
+`legacy-v1` preserves historical parameter identities. `training-v1` adds explicit
+preprocessing to Ridge/LightGBM/XGBoost, Ridge solver and LightGBM deterministic
+controls. `neural-v1` registers `mlp` and `gru` without importing PyTorch until
+training or artifact restoration. Install the optional `research-neural` extra;
+research execution and CPU/CUDA wheel selection are separate from production.
+
+`ResearchModel.train(TrainingRequest(...))` records observed start/completion and
+availability times, losses, best iteration and attempt resources. An exception
+records a failed attempt and propagates; retained previous fitted state is not a
+successful new artifact. Generic weights normalize to mean one; legacy direct
+fit weights keep their native scale. Explicit unsupported options are rejected.
+Train and validation label-exit boundaries are distinct. Validation checkpoint
+or candidate selection is not independent evaluation, and historical cutoffs
+never stand in for real training completion.
+
+Neural checkpoints contain JSON structure/preprocessing metadata and tensor-only
+state, not a pickled PyTorch module. Forward bundles use version 3 for neural
+artifacts while preserving version 2 for legacy models. Loading reconstructs CPU
+models; dependency versions are recorded, not a promise of cross-version binary
+compatibility.
 
 `PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED / NO LIVE MONEY`
 
@@ -25,9 +44,11 @@ validation. No model wrapper or replacement implementation is introduced.
 |Canonical ID|Only accepted alias|Version|Returned class|
 |---|---|---|---|
 |factor_score|FactorScore|legacy-v1|FactorScoreModel|
-|ridge|Ridge|legacy-v1|RidgeResearchModel|
-|lightgbm|LightGBM|legacy-v1|LightGBMResearchModel|
-|xgboost|XGBoost|legacy-v1|XGBoostResearchModel|
+|ridge|Ridge|legacy-v1 / training-v1|RidgeResearchModel|
+|lightgbm|LightGBM|legacy-v1 / training-v1|LightGBMResearchModel|
+|xgboost|XGBoost|legacy-v1 / training-v1|XGBoostResearchModel|
+|mlp|—|neural-v1|MLPResearchModel|
+|gru|—|neural-v1|GRUResearchModel|
 
 Identity matching is exact; no case folding, dotted imports, entry points,
 `latest`, configuration plugins, or user-controlled deserialization occurs.
@@ -35,7 +56,8 @@ Identity matching is exact; no case folding, dotted imports, entry points,
 descriptors only, rejects duplicate `(model_id, version)` even for the same
 descriptor, and refuses further registration after `freeze()`. The resulting
 `ModelCatalogSnapshot` and descriptor defaults contain defensive read-only
-copies. The built-in catalog explicitly registers exactly four descriptors.
+copies. Legacy descriptors coexist with explicitly versioned training and neural
+descriptors; new options do not silently expand the legacy parameter identity.
 
 ```python
 from factorlab.models.factory import (
@@ -79,8 +101,9 @@ assert tree.n_estimators == 40
 `FeatureRef.legacy` supplies compatibility labels with version `legacy-v1` and
 definition_hash `UNVERIFIED`. It asserts no authenticated factor definition.
 Callers may supply explicit references; this constructor validates their shape,
-not their financial provenance. Training binding, actual hashes, target identity,
-market, frequency, price basis, lookback, and admission belong to later services.
+not their financial provenance. Training requests bind supplied identities and
+maturity metadata; market, frequency, price basis and admission remain separate
+from construction.
 `FeatureRequirement` leaves those unknown fields as `None` and states whether
 a supervised target is required. These values do not authorize training.
 
