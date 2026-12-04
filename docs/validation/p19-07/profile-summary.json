@@ -1,0 +1,398 @@
+{
+  "baseline": {
+    "measurement": {
+      "hours": 5880,
+      "wall_seconds": 1054.7004849000077,
+      "cpu_seconds": 1006.0625,
+      "memory": {
+        "rss": 228507648,
+        "vms": 1786609664,
+        "num_page_faults": 8040168,
+        "peak_wset": 241557504,
+        "wset": 228507648,
+        "peak_paged_pool": 566832,
+        "paged_pool": 566160,
+        "peak_nonpaged_pool": 73024,
+        "nonpaged_pool": 72616,
+        "pagefile": 1786609664,
+        "peak_pagefile": 1799241728,
+        "private": 1786609664
+      },
+      "metrics": {
+        "net_return": 0.0,
+        "sharpe": null,
+        "max_drawdown": 0.0,
+        "var95": -0.0,
+        "cvar95": 0.0,
+        "turnover": 0.0,
+        "fees": 0.0,
+        "funding": 0.0,
+        "slippage": 0.0,
+        "transaction_cost": 0.0,
+        "average_exposure": 0.0,
+        "fills": 0,
+        "terminal_equity": 10000.0,
+        "days": 245,
+        "termination": "PAUSED",
+        "grid_config": {
+          "mode": "geometric",
+          "lower": 48962.64000000001,
+          "upper": 73443.96,
+          "levels": 8,
+          "initial_cash": 10000.0,
+          "initial_inventory": 0,
+          "initial_price": 61203.3,
+          "quantity": 8,
+          "budget": null,
+          "max_inventory": 147,
+          "max_cash_committed": 10000.0,
+          "atr_window": 3,
+          "atr_multiplier": 1.0,
+          "rebuild_threshold": 2.0,
+          "min_rebuild_interval": 3,
+          "max_turnover": 10,
+          "breakout": "pause",
+          "max_drawdown": 0.2,
+          "minimum_price": 0.01,
+          "minimum_quantity": 1,
+          "fee_bps": 2.9999999999999996,
+          "slippage_bps": 2.0,
+          "order_ttl": 100,
+          "center_rule": "last_close",
+          "expiry_reseed_limit": 0,
+          "expiry_reseed_interval": 100
+        },
+        "grid_rules": {
+          "quantity_unit": "0.001",
+          "step_size": "0.001",
+          "tick_size": "0.10",
+          "min_quantity": "0.001",
+          "min_notional": "50"
+        },
+        "maximum_inventory": 0.0,
+        "maximum_committed": 1231.8754518,
+        "risk": [
+          {
+            "time": "2024-03-13T08:00:00+00:00",
+            "kind": "RISK_TRIGGER",
+            "state": "PAUSED",
+            "reason": "BREAKOUT"
+          }
+        ],
+        "funding_events": 0
+      }
+    },
+    "hotspots": [
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 44,
+        "function": "_fingerprint",
+        "calls": 29450,
+        "primitive_calls": 29450,
+        "self_seconds": 0.5513381,
+        "cumulative_seconds": 381.4615542
+      },
+      {
+        "file": "/trading/storage.py",
+        "line": 457,
+        "function": "save",
+        "calls": 5891,
+        "primitive_calls": 5891,
+        "self_seconds": 3.3705033,
+        "cumulative_seconds": 297.9274297
+      },
+      {
+        "file": "/experiments/grid_regime_budget.py",
+        "line": 105,
+        "function": "_stage",
+        "calls": 5890,
+        "primitive_calls": 5890,
+        "self_seconds": 1.0395041,
+        "cumulative_seconds": 239.53409230000003
+      },
+      {
+        "file": "/trading/storage.py",
+        "line": 165,
+        "function": "_clone_paper_state",
+        "calls": 11782,
+        "primitive_calls": 11782,
+        "self_seconds": 0.2221411,
+        "cumulative_seconds": 206.4841135
+      },
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 795,
+        "function": "_read_checkpoint",
+        "calls": 5889,
+        "primitive_calls": 5889,
+        "self_seconds": 0.0668131,
+        "cumulative_seconds": 193.4107773
+      },
+      {
+        "file": "/experiments/grid_regime_budget.py",
+        "line": 190,
+        "function": "_write_checkpoint",
+        "calls": 5890,
+        "primitive_calls": 5890,
+        "self_seconds": 0.0355487,
+        "cumulative_seconds": 188.2474376
+      },
+      {
+        "file": "/trading/storage.py",
+        "line": 413,
+        "function": "load",
+        "calls": 5892,
+        "primitive_calls": 5892,
+        "self_seconds": 0.47371090000000005,
+        "cumulative_seconds": 106.82443950000001
+      },
+      {
+        "file": "/experiments/grid_regime_budget.py",
+        "line": 150,
+        "function": "_observe",
+        "calls": 5880,
+        "primitive_calls": 5880,
+        "self_seconds": 0.4615384,
+        "cumulative_seconds": 14.548075800000001
+      },
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 847,
+        "function": "_write_checkpoint",
+        "calls": 5890,
+        "primitive_calls": 5890,
+        "self_seconds": 0.10745110000000001,
+        "cumulative_seconds": 1.0719715
+      },
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 577,
+        "function": "_observe",
+        "calls": 5880,
+        "primitive_calls": 5880,
+        "self_seconds": 0.056321500000000004,
+        "cumulative_seconds": 0.2637282
+      },
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 256,
+        "function": "_stage",
+        "calls": 5890,
+        "primitive_calls": 5890,
+        "self_seconds": 0.0596295,
+        "cumulative_seconds": 0.22211530000000002
+      }
+    ]
+  },
+  "optimized": {
+    "measurement": {
+      "hours": 5880,
+      "wall_seconds": 21.781613499988453,
+      "cpu_seconds": 20.953125,
+      "memory": {
+        "rss": 217784320,
+        "vms": 1777364992,
+        "num_page_faults": 76476,
+        "peak_wset": 226287616,
+        "wset": 217784320,
+        "peak_paged_pool": 566832,
+        "paged_pool": 566832,
+        "peak_nonpaged_pool": 72480,
+        "nonpaged_pool": 71936,
+        "pagefile": 1777364992,
+        "peak_pagefile": 1789251584,
+        "private": 1777364992
+      },
+      "metrics": {
+        "net_return": 0.0,
+        "sharpe": null,
+        "max_drawdown": 0.0,
+        "var95": -0.0,
+        "cvar95": 0.0,
+        "turnover": 0.0,
+        "fees": 0.0,
+        "funding": 0.0,
+        "slippage": 0.0,
+        "transaction_cost": 0.0,
+        "average_exposure": 0.0,
+        "fills": 0,
+        "terminal_equity": 10000.0,
+        "days": 245,
+        "termination": "PAUSED",
+        "grid_config": {
+          "mode": "geometric",
+          "lower": 48962.64000000001,
+          "upper": 73443.96,
+          "levels": 8,
+          "initial_cash": 10000.0,
+          "initial_inventory": 0,
+          "initial_price": 61203.3,
+          "quantity": 8,
+          "budget": null,
+          "max_inventory": 147,
+          "max_cash_committed": 10000.0,
+          "atr_window": 3,
+          "atr_multiplier": 1.0,
+          "rebuild_threshold": 2.0,
+          "min_rebuild_interval": 3,
+          "max_turnover": 10,
+          "breakout": "pause",
+          "max_drawdown": 0.2,
+          "minimum_price": 0.01,
+          "minimum_quantity": 1,
+          "fee_bps": 2.9999999999999996,
+          "slippage_bps": 2.0,
+          "order_ttl": 100,
+          "center_rule": "last_close",
+          "expiry_reseed_limit": 0,
+          "expiry_reseed_interval": 100
+        },
+        "grid_rules": {
+          "quantity_unit": "0.001",
+          "step_size": "0.001",
+          "tick_size": "0.10",
+          "min_quantity": "0.001",
+          "min_notional": "50"
+        },
+        "maximum_inventory": 0.0,
+        "maximum_committed": 1231.8754518,
+        "risk": [
+          {
+            "time": "2024-03-13T08:00:00+00:00",
+            "kind": "RISK_TRIGGER",
+            "state": "PAUSED",
+            "reason": "BREAKOUT"
+          }
+        ],
+        "funding_events": 0
+      },
+      "accounts": 1,
+      "workers": 1,
+      "processes": [
+        {
+          "pid": 11092,
+          "wall_seconds": 21.771399900011602,
+          "cpu_seconds": 20.953125,
+          "process_cpu_seconds": 24.03125,
+          "memory": {
+            "rss": 217300992,
+            "vms": 1776869376,
+            "num_page_faults": 76358,
+            "peak_wset": 226287616,
+            "wset": 217300992,
+            "peak_paged_pool": 566832,
+            "paged_pool": 566832,
+            "peak_nonpaged_pool": 72480,
+            "nonpaged_pool": 71936,
+            "pagefile": 1776869376,
+            "peak_pagefile": 1789251584,
+            "private": 1776869376
+          }
+        }
+      ],
+      "process_tree_cpu_seconds": 20.953125,
+      "process_tree_peak_rss_upper_bound": 226287616
+    },
+    "hotspots": [
+      {
+        "file": "/experiments/grid_regime_budget.py",
+        "line": 154,
+        "function": "_observe",
+        "calls": 5880,
+        "primitive_calls": 5880,
+        "self_seconds": 0.29882800000000004,
+        "cumulative_seconds": 11.2121556
+      },
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 44,
+        "function": "_fingerprint",
+        "calls": 35330,
+        "primitive_calls": 35330,
+        "self_seconds": 0.057666,
+        "cumulative_seconds": 2.3137964
+      },
+      {
+        "file": "/trading/storage.py",
+        "line": 457,
+        "function": "save",
+        "calls": 5891,
+        "primitive_calls": 5891,
+        "self_seconds": 0.0431167,
+        "cumulative_seconds": 1.8136145000000001
+      },
+      {
+        "file": "/experiments/grid_regime_budget.py",
+        "line": 204,
+        "function": "_write_checkpoint",
+        "calls": 5890,
+        "primitive_calls": 5890,
+        "self_seconds": 0.054105900000000005,
+        "cumulative_seconds": 1.7527069000000002
+      },
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 847,
+        "function": "_write_checkpoint",
+        "calls": 5890,
+        "primitive_calls": 5890,
+        "self_seconds": 0.0838374,
+        "cumulative_seconds": 0.8820760000000001
+      },
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 795,
+        "function": "_read_checkpoint",
+        "calls": 5889,
+        "primitive_calls": 5889,
+        "self_seconds": 0.0275658,
+        "cumulative_seconds": 0.8763036000000001
+      },
+      {
+        "file": "/trading/storage.py",
+        "line": 165,
+        "function": "_clone_paper_state",
+        "calls": 11782,
+        "primitive_calls": 11782,
+        "self_seconds": 0.08526840000000001,
+        "cumulative_seconds": 0.6378632000000001
+      },
+      {
+        "file": "/trading/storage.py",
+        "line": 413,
+        "function": "load",
+        "calls": 5892,
+        "primitive_calls": 5892,
+        "self_seconds": 0.0167174,
+        "cumulative_seconds": 0.38761690000000004
+      },
+      {
+        "file": "/experiments/grid_regime_budget.py",
+        "line": 108,
+        "function": "_stage",
+        "calls": 5890,
+        "primitive_calls": 5890,
+        "self_seconds": 0.013515600000000001,
+        "cumulative_seconds": 0.24346900000000002
+      },
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 577,
+        "function": "_observe",
+        "calls": 5880,
+        "primitive_calls": 5880,
+        "self_seconds": 0.0453761,
+        "cumulative_seconds": 0.23342610000000003
+      },
+      {
+        "file": "/strategies/grid_execution.py",
+        "line": 256,
+        "function": "_stage",
+        "calls": 5890,
+        "primitive_calls": 5890,
+        "self_seconds": 0.049670200000000005,
+        "cumulative_seconds": 0.165713
+      }
+    ]
+  }
+}

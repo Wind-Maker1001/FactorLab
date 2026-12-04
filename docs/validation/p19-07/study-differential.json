@@ -1,0 +1,64 @@
+{
+  "selection_lock_identical": true,
+  "accounts": [
+    {
+      "kind": "grid",
+      "arm": "A",
+      "identical": true
+    },
+    {
+      "kind": "grid",
+      "arm": "B",
+      "identical": true
+    },
+    {
+      "kind": "grid",
+      "arm": "C",
+      "identical": true
+    },
+    {
+      "kind": "grid",
+      "arm": "D",
+      "identical": true
+    },
+    {
+      "kind": "grid",
+      "arm": "STATIC",
+      "identical": true
+    },
+    {
+      "kind": "signal",
+      "arm": "A",
+      "identical": true
+    },
+    {
+      "kind": "signal",
+      "arm": "B",
+      "identical": true
+    },
+    {
+      "kind": "signal",
+      "arm": "C",
+      "identical": true
+    },
+    {
+      "kind": "signal",
+      "arm": "D",
+      "identical": true
+    },
+    {
+      "kind": "signal",
+      "arm": "STATIC",
+      "identical": true
+    }
+  ],
+  "performance": {
+    "seconds": 66.05022439999448,
+    "peak_working_set_bytes": 240308224,
+    "workers": 2,
+    "output_level": "summary",
+    "python": "3.14.0 (main, Oct 14 2025, 21:24:05) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.3.4",
+    "pandas": "2.3.3"
+  }
+}

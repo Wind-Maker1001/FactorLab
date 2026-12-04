@@ -55,6 +55,12 @@ def save_account(root, account):
     account.fills.to_csv(root / 'fills.csv', index=False)
     account.events.to_csv(root / 'events.csv', index=False)
     write(root / 'metrics.json', account.metrics)
+    if account.audit is not None:
+        from factorlab.experiments.grid_paper import _write
+        account.audit['daily'].to_csv(root / 'hourly.csv', index=False)
+        account.audit['funding_ledger'].to_csv(root / 'funding.csv', index=False)
+        _write(root / 'account-audit.json', account.audit['result'])
+        _write(root / 'order-events.json', [asdict(event) for event in account.audit['order_events']])
 
 
 def diagnose(selection, root, spec):
@@ -73,7 +79,8 @@ def diagnose(selection, root, spec):
     returns.to_csv(root / 'candidate_daily.csv', index_label='date')
 
 
-def select_fold(engine, kind, fold, classifier, spec, root, protocol_id, replay_source=None):
+def select_fold(engine, kind, fold, classifier, spec, root, protocol_id, replay_source=None,
+                *, workers=1):
     states = classifier.transform(engine.close[spec['regime_asset']])
     valid = states.loc[(states.index >= fold.validation_start) & (states.index < fold.validation_end)]
     counts = valid.trend.value_counts().to_dict()
@@ -83,31 +90,46 @@ def select_fold(engine, kind, fold, classifier, spec, root, protocol_id, replay_
     write(root / 'fit-and-support.json', dict(classifier=classifier, trend_counts=counts,
         high_volatility_count=int(valid.volatility.eq('HIGH').sum()),
         minimum_observations=spec['minimum_state_observations']))
-    cache, calls = {}, []
+    cache, calls, prepared, failures = {}, [], {}, {}
+
+    def reusable_source(key):
+        if replay_source is None:
+            return None
+        source = replay_source / key
+        required = ['metrics.json']
+        if engine.output_level == 'audit':
+            required += ['hourly.csv', 'funding.csv', 'account-audit.json', 'order-events.json']
+        return source if all((source / name).is_file() for name in required) else None
+
     def evaluate(mapping):
         key = identity(mapping)
+        if key in failures:
+            raise failures[key]
         if key not in cache:
             begin = perf_counter()
             schedule = mapping_schedule(states, mapping)
-            source = replay_source / key if replay_source is not None else None
-            if source is not None and (source / 'metrics.json').exists():
+            source = reusable_source(key)
+            if source is not None:
                 from factorlab.research.regime_replay import AccountReplay
                 daily = pd.read_csv(source / 'daily.csv', index_col=0, parse_dates=True)
                 daily.index = pd.to_datetime(daily.index, utc=True)
                 account = AccountReplay(daily, pd.DataFrame(),
                     json.loads((source / 'metrics.json').read_text()), pd.DataFrame())
+            elif key in prepared:
+                account = prepared.pop(key)
             else:
                 account = engine.run(kind, schedule, fold.validation_start, fold.validation_end)
+            replay_seconds = account.metrics.pop('seconds', perf_counter()-begin)
             account.daily['return'].attrs = account.metrics
             sample = account.daily['return'].copy()
             sample.attrs = account.metrics
-            if source is not None and (source / 'metrics.json').exists():
+            if source is not None:
                 import shutil
                 shutil.copytree(source, root / 'replays' / key)
             else:
                 save_account(root / 'replays' / key, account)
             cache[key] = sample
-            calls.append(dict(policy=key, seconds=perf_counter()-begin, **account.metrics))
+            calls.append(dict(policy=key, seconds=replay_seconds, **account.metrics))
             write(root / 'performance.json', calls)
             print(f'{kind}/{fold.fold_id}/validation/{len(calls)} complete', flush=True)
         return cache[key].copy()
@@ -121,6 +143,30 @@ def select_fold(engine, kind, fold, classifier, spec, root, protocol_id, replay_
             'candidates': [{'candidate_id': key, 'parameters': value,
                             'status': 'UNFINISHED', 'reason': 'selection not completed'}
                            for key, value in options.items()]})
+        if workers > 1:
+            from concurrent.futures import ProcessPoolExecutor
+            from multiprocessing import get_context
+            missing = {}
+            for mapping in options.values():
+                key = identity(mapping)
+                source = reusable_source(key)
+                if key not in cache and key not in failures and source is None:
+                    missing[key] = mapping
+            pending = list(missing.items())
+            if pending:
+                with ProcessPoolExecutor(max_workers=workers, mp_context=get_context('spawn')) as pool:
+                    for offset in range(0, len(pending), workers):
+                        batch = pending[offset:offset + workers]
+                        futures = [pool.submit(_replay_account, (engine, kind,
+                            mapping_schedule(states, mapping), fold.validation_start,
+                            fold.validation_end)) for _, mapping in batch]
+                        for (key, mapping), future in zip(batch, futures):
+                            try:
+                                prepared[key] = future.result()
+                            except Exception as error:
+                                failures[key] = error
+                            else:
+                                evaluate(mapping)
         try:
             selection = select_candidates(options, evaluate,
                 search_id=f'p19-06/{kind}/{fold.fold_id}/{name}', scope=f'{kind}/{name}',
@@ -206,8 +252,19 @@ def paired_inference(accounts, spec):
     return rows
 
 
-def run_study(data_root, specification, output, *, validation_source=None):
-    import psutil
+def _replay_account(task):
+    engine, kind, schedule, start, end = task
+    begin = perf_counter()
+    account = engine.run(kind, schedule, start, end)
+    account.metrics['seconds'] = perf_counter() - begin
+    return account
+
+
+def run_study(data_root, specification, output, *, validation_source=None, workers=1,
+              output_level='summary'):
+    from factorlab.experiments.stationary_bootstrap_study import peak_rss
+    if type(workers) is not int or not 1 <= workers <= 2:
+        raise ValueError('research account workers must be 1 or 2')
     started = perf_counter()
     spec = json.loads(Path(specification).read_text(encoding='utf-8'))
     protocol_id = identity(spec)
@@ -222,7 +279,7 @@ def run_study(data_root, specification, output, *, validation_source=None):
     folds = validate_folds(tuple(ResearchFold(f['id'], *f['train'], *f['validation'], *f['test'])
                                   for f in spec['folds']))
     panel = load_public_panel(data_root, spec['data_version'], symbols=spec['symbols'])
-    engine = RegimeReplay(panel, spec)
+    engine = RegimeReplay(panel, spec, output_level=output_level)
     write(root / 'data.json', dict(version=spec['data_version'], qualification=panel.qualification,
         symbols=spec['symbols'], source_identity=panel.source_identity))
     selected = {kind: [] for kind in ('grid', 'signal')}
@@ -234,13 +291,14 @@ def run_study(data_root, specification, output, *, validation_source=None):
             selected[kind].append(select_fold(engine, kind, fold, classifier, spec,
                                               root / kind / fold.fold_id, protocol_id,
                 validation_source / kind / fold.fold_id / 'replays'
-                if validation_source is not None else None))
+                if validation_source is not None else None, workers=workers))
     # No held-out account is executed until all fold-local rules have been frozen.
     write(root / 'selection-lock.json', {k: [dict(policy=p, static_scale=s) for p,s in values]
                                         for k,values in selected.items()})
     accounts, diagnostics = {}, {}
     for kind, policies in selected.items():
         accounts[kind], diagnostics[kind] = {}, []
+        tasks = []
         for arm in spec['arms']:
             base = policies[0][0].mapping('A')
             schedule = mapping_schedule(policies[0][0].classifier.transform(
@@ -259,17 +317,26 @@ def run_study(data_root, specification, output, *, validation_source=None):
                         **regime_diagnostics(states.loc[(states.index >= policy.fold.test_start)
                                                       & (states.index < policy.fold.test_end)])))
             schedule.to_csv(root / kind / f'{arm}-schedule.csv', index_label='bar_open')
-            begin = perf_counter()
-            account = engine.run(kind, schedule, folds[0].test_start, folds[-1].test_end)
-            account.metrics['seconds'] = perf_counter()-begin
-            accounts[kind][arm] = account
-            save_account(root / kind / 'test' / arm, account)
-            print(f'{kind}/test/{arm} complete', flush=True)
+            tasks.append((engine, kind, schedule, folds[0].test_start, folds[-1].test_end))
+        if workers == 1:
+            results = map(_replay_account, tasks)
+            for arm, account in zip(spec['arms'], results):
+                accounts[kind][arm] = account
+                save_account(root / kind / 'test' / arm, account)
+                print(f'{kind}/test/{arm} complete', flush=True)
+        else:
+            from concurrent.futures import ProcessPoolExecutor
+            from multiprocessing import get_context
+            with ProcessPoolExecutor(max_workers=workers, mp_context=get_context('spawn')) as pool:
+                for arm, account in zip(spec['arms'], pool.map(_replay_account, tasks)):
+                    accounts[kind][arm] = account
+                    save_account(root / kind / 'test' / arm, account)
+                    print(f'{kind}/test/{arm} complete', flush=True)
     inference = paired_inference(accounts, spec)
     write(root / 'inference.json', inference)
     write(root / 'states.json', diagnostics)
     performance = dict(seconds=perf_counter()-started,
-        peak_working_set_bytes=psutil.Process().memory_info().peak_wset,
+        peak_working_set_bytes=peak_rss(), workers=workers, output_level=output_level,
         python=__import__('sys').version, numpy=np.__version__, pandas=pd.__version__)
     write(root / 'performance.json', performance)
     summary = dict(status='COMPLETED', protocol=protocol_id, qualification=spec['qualification'],
@@ -286,8 +353,12 @@ def main():
     parser.add_argument('--specification', required=True)
     parser.add_argument('--output', required=True)
     parser.add_argument('--validation-source', help='Reuse completed same-protocol validation replays')
+    parser.add_argument('--workers', type=int, choices=(1, 2), default=1)
+    parser.add_argument('--output-level', choices=('summary', 'audit'), default='summary')
     args = parser.parse_args()
-    run_study(args.data, args.specification, args.output, validation_source=args.validation_source)
+    run_study(args.data, args.specification, args.output,
+              validation_source=args.validation_source, workers=args.workers,
+              output_level=args.output_level)
 
 
 if __name__ == '__main__':

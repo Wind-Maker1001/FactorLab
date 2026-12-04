@@ -1,0 +1,31 @@
+{
+  "attempts": [
+    {
+      "stage": "initial audit benchmark export",
+      "status": "FAILED",
+      "exception": "TypeError: Object of type date is not JSON serializable",
+      "cause": "Trading snapshot codec was used for the Grid research result, whose fee-schedule definitions contain dates.",
+      "resolution": "Reuse grid_paper._write, the existing research receipt serializer. The corrected complete benchmark matrix ran successfully."
+    },
+    {
+      "stage": "initial shared-journal optimization",
+      "status": "SUPERSEDED",
+      "cause": "Budget audit rows would consume the financial journal lifetime event allowance and be decoded by turnover scans.",
+      "resolution": "Use a dedicated append-only audit table in the same SQLite transaction; retain financial journal limits and cursor semantics."
+    }
+  ],
+  "injected_failures": [
+    {
+      "scenario": "exception after audit append and checkpoint generation",
+      "expected": "No new audit row, financial journal cursor change or in-memory budget event survives rollback; the same observation can subsequently succeed."
+    },
+    {
+      "scenario": "altered persisted budget audit row",
+      "expected": "Restore rejects the hash-chain mismatch and leaves the target Grid instance fresh."
+    },
+    {
+      "scenario": "invalid candidate in parallel validation",
+      "expected": "The candidate remains FAILED in the declared ledger and serial and parallel selections and return panels match."
+    }
+  ]
+}
