@@ -1,0 +1,131 @@
+{
+  "rule": {
+    "metric": "net_return",
+    "direction": 1,
+    "minimum_utility": -0.05,
+    "max_sensitivity": 0.1,
+    "max_decay": 0.05,
+    "max_category_contrast": 0.05,
+    "minimum_coverage": 1.0,
+    "minimum_region_size": 2
+  },
+  "axes": [
+    {
+      "name": "entry_factor",
+      "levels": [
+        0.5,
+        0.75,
+        1.0
+      ],
+      "kind": "NUMERIC",
+      "scale": 0.5,
+      "transform": "LINEAR",
+      "links": null
+    }
+  ],
+  "context": {
+    "dataset_id": "8c8f6eff169ae73b1779c9cc6b6508e2b93e1ceb102275ff617d0820590be5c3",
+    "window_id": "heldout",
+    "role": "TEST",
+    "start": "2024-07-01T00:00:00Z",
+    "end": "2024-09-01T00:00:00Z",
+    "market_state": "ALL",
+    "cost_definition": "10000 USDT initial capital; net of funding, 3bps fee, 2bps adverse slippage; no terminal liquidation",
+    "benchmark_id": "BTCUSDT daily close",
+    "periods_per_year": 365,
+    "qualification": "HISTORICAL_REUSE_PSEUDO_OOS"
+  },
+  "strategy_id": "grid",
+  "purpose": "SEARCH",
+  "coordinates": {
+    "0.5": {
+      "entry_factor": 0.5
+    },
+    "0.75": {
+      "entry_factor": 0.75
+    },
+    "1.0": {
+      "entry_factor": 1.0
+    }
+  },
+  "adjacency": {
+    "0.5": [
+      {
+        "candidate_id": "0.75",
+        "axis": "entry_factor",
+        "kind": "NUMERIC",
+        "distance": 0.5
+      }
+    ],
+    "0.75": [
+      {
+        "candidate_id": "0.5",
+        "axis": "entry_factor",
+        "kind": "NUMERIC",
+        "distance": 0.5
+      },
+      {
+        "candidate_id": "1.0",
+        "axis": "entry_factor",
+        "kind": "NUMERIC",
+        "distance": 0.5
+      }
+    ],
+    "1.0": [
+      {
+        "candidate_id": "0.75",
+        "axis": "entry_factor",
+        "kind": "NUMERIC",
+        "distance": 0.5
+      }
+    ]
+  },
+  "diagnostics": {
+    "0.5": {
+      "status": "OK",
+      "utility": 0.00024395319985925923,
+      "coverage": 1.0,
+      "declared_neighbors": 1,
+      "valid_neighbors": 1,
+      "numeric_sensitivity": 0.00032527091514555906,
+      "category_contrast": null,
+      "local_decay": 0.0,
+      "neighborhood_floor": 0.00024395319985925923,
+      "passes_local_rule": true
+    },
+    "0.75": {
+      "status": "OK",
+      "utility": 0.00040658865743203876,
+      "coverage": 1.0,
+      "declared_neighbors": 2,
+      "valid_neighbors": 2,
+      "numeric_sensitivity": 0.00032527095114520677,
+      "category_contrast": null,
+      "local_decay": 0.00016263545757277953,
+      "neighborhood_floor": 0.00024395319985925923,
+      "passes_local_rule": true
+    },
+    "1.0": {
+      "status": "OK",
+      "utility": 0.0005692241330046421,
+      "coverage": 1.0,
+      "declared_neighbors": 1,
+      "valid_neighbors": 1,
+      "numeric_sensitivity": 0.00032527095114520677,
+      "category_contrast": null,
+      "local_decay": 0.00016263547557260338,
+      "neighborhood_floor": 0.00040658865743203876,
+      "passes_local_rule": true
+    }
+  },
+  "regions": [
+    [
+      "0.5",
+      "0.75",
+      "1.0"
+    ]
+  ],
+  "peak_id": "1.0",
+  "representative_id": null,
+  "interpretation": "descriptive Test topology only; no reselection"
+}
