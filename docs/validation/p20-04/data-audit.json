@@ -1,0 +1,271 @@
+{
+  "requested_window": [
+    "2025-01-01",
+    "2025-01-31"
+  ],
+  "source": "existing BigQuant export; not official historical availability certification",
+  "membership": {
+    "table": "cn_stock_index_component",
+    "members_read": [
+      "index/cn_stock_index_component/2025-01-01_2025-01-31.parquet"
+    ],
+    "schema": {
+      "datasource_id": "cn_stock_index_component",
+      "fields": [
+        {
+          "name": "date",
+          "type": "timestamp[ns]"
+        },
+        {
+          "name": "instrument",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "member_code",
+          "type": "string"
+        },
+        {
+          "name": "member_name",
+          "type": "string"
+        }
+      ],
+      "metadata_source": "zero_row_query"
+    },
+    "window_rows": 691807,
+    "window_dates": 18,
+    "target_rows": 9000,
+    "target_dates": 18,
+    "target_assets": 500,
+    "target_duplicate_keys": 0,
+    "observed_index_examples": [
+      "000001.SH",
+      "000002.SH",
+      "000003.SH",
+      "000009.SH",
+      "000010.SH",
+      "000016.SH",
+      "000017.SH",
+      "000020.SH",
+      "000043.SH",
+      "000044.SH"
+    ]
+  },
+  "weights": {
+    "table": "cn_stock_index_weight",
+    "members_read": [
+      "index/cn_stock_index_weight/2025-01-01_2025-01-31.parquet"
+    ],
+    "schema": {
+      "datasource_id": "cn_stock_index_weight",
+      "fields": [
+        {
+          "name": "date",
+          "type": "timestamp[ns]"
+        },
+        {
+          "name": "instrument",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "member_code",
+          "type": "string"
+        },
+        {
+          "name": "member_name",
+          "type": "string"
+        },
+        {
+          "name": "weight",
+          "type": "double"
+        }
+      ],
+      "metadata_source": "zero_row_query"
+    },
+    "window_rows": 376478,
+    "window_dates": 18,
+    "target_rows": 9000,
+    "target_dates": 18,
+    "target_assets": 500,
+    "target_duplicate_keys": 0,
+    "observed_index_examples": [
+      "000001.SH",
+      "000002.SH",
+      "000003.SH",
+      "000009.SH",
+      "000010.SH",
+      "000016.SH",
+      "000017.SH",
+      "000020.SH",
+      "000043.SH",
+      "000044.SH"
+    ],
+    "missing_weights": 0,
+    "negative_weights": 0,
+    "observed_weight_sum_min": 1.0000499999999999,
+    "observed_weight_sum_max": 1.0000499999999999,
+    "unit_status": "UNKNOWN: no unit declared by schema; sums are descriptive, no rescaling",
+    "official_history_status": "UNVERIFIED: export schema has no known_at/publication/revision contract"
+  },
+  "industry": {
+    "table": "cn_stock_industry_component",
+    "members_read": [
+      "industry/cn_stock_industry_component/2025-01-01_2025-01-31.parquet"
+    ],
+    "schema": {
+      "datasource_id": "cn_stock_industry_component",
+      "fields": [
+        {
+          "name": "date",
+          "type": "timestamp[ns]"
+        },
+        {
+          "name": "instrument",
+          "type": "string"
+        },
+        {
+          "name": "industry",
+          "type": "string"
+        },
+        {
+          "name": "industry_name",
+          "type": "string"
+        },
+        {
+          "name": "industry_instrument",
+          "type": "string"
+        },
+        {
+          "name": "industry_level1_code",
+          "type": "string"
+        },
+        {
+          "name": "industry_level1_name",
+          "type": "string"
+        },
+        {
+          "name": "industry_level2_code",
+          "type": "string"
+        },
+        {
+          "name": "industry_level2_name",
+          "type": "string"
+        },
+        {
+          "name": "industry_level3_code",
+          "type": "string"
+        },
+        {
+          "name": "industry_level3_name",
+          "type": "string"
+        }
+      ],
+      "metadata_source": "zero_row_query"
+    },
+    "window_rows": 286413,
+    "window_dates": 18,
+    "classification_systems": [
+      "cs",
+      "sw2014",
+      "sw2021"
+    ],
+    "pit_status": "UNVERIFIED: effective observation date is not a historical known_at"
+  },
+  "prices": {
+    "table": "cn_stock_real_bar1d",
+    "members_read": [
+      "stock/cn_stock_real_bar1d/2025-01-01_2025-01-31.parquet"
+    ],
+    "schema": {
+      "datasource_id": "cn_stock_real_bar1d",
+      "fields": [
+        {
+          "name": "date",
+          "type": "timestamp[ns]"
+        },
+        {
+          "name": "instrument",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "adjust_factor",
+          "type": "double"
+        },
+        {
+          "name": "pre_close",
+          "type": "double"
+        },
+        {
+          "name": "open",
+          "type": "double"
+        },
+        {
+          "name": "close",
+          "type": "double"
+        },
+        {
+          "name": "high",
+          "type": "double"
+        },
+        {
+          "name": "low",
+          "type": "double"
+        },
+        {
+          "name": "volume",
+          "type": "int64"
+        },
+        {
+          "name": "deal_number",
+          "type": "int32"
+        },
+        {
+          "name": "amount",
+          "type": "double"
+        },
+        {
+          "name": "change_ratio",
+          "type": "double"
+        },
+        {
+          "name": "turn",
+          "type": "double"
+        },
+        {
+          "name": "upper_limit",
+          "type": "double"
+        },
+        {
+          "name": "lower_limit",
+          "type": "double"
+        }
+      ],
+      "metadata_source": "zero_row_query"
+    },
+    "window_rows": 97001,
+    "window_dates": 18,
+    "member_days": 9000,
+    "unmatched_member_days": 0,
+    "missing_open_close": 2,
+    "nonfinite_observed_prices": 0,
+    "return_contract": "raw price changes do not establish corporate-action-complete total returns"
+  },
+  "qualification": {
+    "enhanced_index_financial_study": "DATA_LIMITED",
+    "risk_exposures": "statistical risk can be estimated; historical economic style exposure provenance unqualified",
+    "actual_old_holdings": "not supplied as a historical account snapshot; generated targets are not actual holdings",
+    "restrictions_costs": "execution machinery exists; complete historical rules, status and observed account costs not established",
+    "reason": "dated vendor observations alone do not establish official historical weights, PIT industries, or executable total-return accounts"
+  }
+}
