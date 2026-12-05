@@ -337,10 +337,16 @@ also need suitable evidence. A does not substitute for B. No payment dates or
 corporate actions were fabricated and no adjusted-price proxy B accounts were run.
 B's missing data does not block the independent A delivery.
 
-TODO: For P17-05, obtain the missing cash-payment and corporate-action evidence
-before accepting B through the existing public execution/charge machinery. Preserve
-real-share quantities, actual price basis and entitlement versus payment timing;
-complete order lifecycle, recovery and coexistence checks under that contract.
+[P17-05](../validation/p17-05/REPORT.md) retains full B as DATA_LIMITED and
+separates source-backed retrospective split-unit checks from dividend lifecycle
+admission. Current Alpaca deployment identities are V69/V179/V182 and the lifecycle
+package, not the P17 four-sleeve portfolio. Controlled public composition/risk and
+recovery checks do not imply P17 production execution or whole-VM coexistence.
+
+TODO: Obtain complete qualified cash-payment, nominal-price and corporate-action
+evidence before accepting B. Qualify US entitlement chronology without rewriting
+issuer record dates, and establish simultaneous complete-stack resource and
+one-minute scheduling evidence before approving additional production capacity.
 
 ### Retained artifacts and reproduction
 
