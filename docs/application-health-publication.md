@@ -42,7 +42,13 @@ Applications are `binance`, `alpaca` and `tradfi`. Each contains service
 status, market freshness, trading connectivity, reconciliation, risk and
 fixed fault-code lists. `REST_REACHABLE` records recent signed REST evidence
 from Binance reconciliation. Binance readiness comes from its existing
-evaluator, including the V2 instance fleet and disabled legacy grid. A
+evaluator, including the V2 instance fleet and disabled legacy grid. Operational
+market/account freshness uses the existing 90-second observation window; the
+five-second order-admission checks remain unchanged. A running worker whose
+operational evidence is current but whose instantaneous admission is blocked
+publishes `READINESS_BLOCKED` without promoting that condition to a major
+application fault. UNKNOWN orders and actual account recovery failures retain
+their independent protection and alert paths. A
 `BINANCE_PROTECTION_STOP` alert identifies a current process reporting
 `HALTED` or the failed unit invocation's `SAFETY_BLOCKED` refusal record.
 The publisher sends the fixed code and keeps journal messages on the VM.

@@ -114,12 +114,15 @@ def bars(rows, start, end, step, cutoff):
     records = []
     for row in rows:
         if len(row) != 12:
-            raise DataQualityError('expected 12 Binance kline fields')
+            raise DataQualityError('expected 12 Binance kline fields',
+                                   cause_code='FIELDS_MISSING', operation='bars')
         opened, closed = int(row[0]), int(row[6])
         if opened % step or closed != opened + step - 1:
-            raise DataQualityError('kline is not aligned to its UTC interval')
+            raise DataQualityError('kline is not aligned to its UTC interval',
+                                   cause_code='TIMESTAMP_INVALID', operation='bars')
         if not start <= opened < end:
-            raise DataQualityError('kline outside requested range')
+            raise DataQualityError('kline outside requested range',
+                                   cause_code='TIMESTAMP_OUT_OF_RANGE', operation='bars')
         if closed >= cutoff:
             continue
         opened_price, high, low, close = [_decimal(value, nonnegative=True) for value in row[1:5]]

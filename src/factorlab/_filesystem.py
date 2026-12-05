@@ -82,9 +82,11 @@ def append_bounded_jsonl(
     """Append a JSONL record and enforce time-based retention + strict byte cap."""
     now_ts = float(time() if now is None else now)
     encoded = (json.dumps(record, allow_nan=False, sort_keys=True, separators=(',', ':'), default=str) + '\n').encode('utf-8')
+    if len(encoded) > max_bytes:
+        raise ValueError(f'JSONL record exceeds byte budget: {len(encoded)} > {max_bytes}')
     path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
 
-    # Fast path: if file does not exceed 90% of max_bytes and oldest entry is inside retention, append directly.
+    # Append directly while both byte and age limits permit it.
     needs_compact = not path.exists() or (path.stat().st_size + len(encoded) > max_bytes)
     cutoff = now_ts - retention_seconds
     if not needs_compact:
@@ -94,7 +96,7 @@ def append_bounded_jsonl(
             if first_line:
                 first_obj = json.loads(first_line.decode('utf-8', errors='replace'))
                 first_ts = _safe_float(first_obj.get(timestamp_key))
-                if first_ts is not None and first_ts < cutoff - 3600:
+                if first_ts is not None and first_ts < cutoff:
                     needs_compact = True
         except (OSError, ValueError):
             needs_compact = True
@@ -126,8 +128,10 @@ def append_bounded_jsonl(
 
     # Enforce strict byte ceiling by dropping oldest lines first.
     total = sum(len(line) for line in kept)
+    # Reclaim headroom only after reaching the cap, amortizing subsequent appends.
+    target_bytes = max(len(encoded), max_bytes * 9 // 10) if total > max_bytes else max_bytes
     start_idx = 0
-    while total > max_bytes and start_idx < len(kept) - 1:
+    while total > target_bytes and start_idx < len(kept) - 1:
         total -= len(kept[start_idx])
         start_idx += 1
     kept = kept[start_idx:]

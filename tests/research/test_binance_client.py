@@ -50,6 +50,18 @@ def test_nonretryable_http_fails_immediately(status):
     assert not delays
 
 
+@pytest.mark.parametrize(('response', 'cause'), [
+    (Response(403, {}, b'{}'), 'HTTP_ERROR'),
+    (Response(200, {}, b'{'), 'JSON_PARSE_ERROR'),
+])
+def test_public_data_failure_preserves_cause(response, cause):
+    client = PublicClient(transport=lambda *_: response, retries=0)
+    with pytest.raises(DataQualityError) as caught:
+        client.get('ping')
+    assert caught.value.cause_code == cause
+    assert caught.value.operation == 'ping'
+
+
 def test_timeout_retry_exhaustion():
     count = 0
     def transport(*_):

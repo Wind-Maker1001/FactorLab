@@ -153,7 +153,8 @@ class PublicClient:
             except (OSError, URLError, HTTPException, subprocess.TimeoutExpired) as exc:
                 self.status_counts['transport_error'] = self.status_counts.get('transport_error', 0) + 1
                 if attempt == self.retries:
-                    raise DataQualityError(f'public GET exhausted retries: {url}') from exc
+                    raise DataQualityError(f'public GET exhausted retries: {url}',
+                        cause_code='TRANSPORT_ERROR', operation=endpoint) from exc
             if response is not None:
                 status = str(response.status)
                 self.status_counts[status] = self.status_counts.get(status, 0) + 1
@@ -168,14 +169,20 @@ class PublicClient:
                     requests.mkdir(exist_ok=True)
                     _write_json(requests / (uuid.uuid4().hex + '.json'), receipt)
                 if response.status == 200:
-                    value = json.loads(response.body)
+                    try:
+                        value = json.loads(response.body)
+                    except (ValueError, UnicodeError) as error:
+                        raise DataQualityError('public GET returned invalid JSON',
+                            cause_code='JSON_PARSE_ERROR', operation=endpoint) from error
                     if root is not None and cache:
                         _write_json(cached, receipt)
                     return value
                 if response.status not in {429, 500, 502, 503, 504}:
-                    raise DataQualityError(f'public GET HTTP {response.status}: {url}')
+                    raise DataQualityError(f'public GET HTTP {response.status}: {url}',
+                        cause_code='HTTP_ERROR', operation=endpoint)
                 if attempt == self.retries:
-                    raise DataQualityError(f'public GET HTTP {response.status}; retries exhausted: {url}')
+                    raise DataQualityError(f'public GET HTTP {response.status}; retries exhausted: {url}',
+                        cause_code='HTTP_ERROR', operation=endpoint)
             delay = self.backoff * 2 ** attempt
             if response is not None:
                 headers = {k.lower(): v for k, v in response.headers.items()}

@@ -194,8 +194,9 @@ class AlpacaAdapter:
         self._apply(row, activities=activities, emit=False)
         return tuple(activity for activity in self.store.activities() if activity["order_id"] == row["id"])
 
-    def _reject(self, reason):
-        raise RiskRejected(RiskDecision(False, reason))
+    def _reject(self, reason, *, cause_code=None):
+        details = {} if cause_code is None else {'cause_code': cause_code, 'scope': 'ACCOUNT'}
+        raise RiskRejected(RiskDecision(False, reason, details))
 
     def _positions(self):
         rows = self.http.request("GET", "/v2/positions")
@@ -303,7 +304,10 @@ class AlpacaAdapter:
         unresolved = any(uncertain and self.store.get("rejection:" + key) is None
                          for key, (_, _, uncertain, _) in self.store.orders())
         if not self.reconciled or unresolved or any(o.reconcile_required for o in account.open_orders):
-            self._reject("RECONCILE_REQUIRED")
+            cause = ('UNCERTAIN_ORDER' if unresolved else
+                     'ORDER_RECONCILIATION_REQUIRED' if any(o.reconcile_required for o in account.open_orders)
+                     else 'ACCOUNT_RECONCILIATION_UNCONFIRMED')
+            self._reject("RECONCILE_REQUIRED", cause_code=cause)
         current = sum((p.quantity for p in account.positions if p.instrument_id == intent.instrument_id), Z)
         delta = intent.quantity if intent.side == Side.BUY else -intent.quantity
         reducing = current * delta < 0 and abs(delta) <= abs(current)

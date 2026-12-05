@@ -237,6 +237,43 @@ def test_bounded_jsonl_enforces_retention_and_byte_cap(tmp_path):
     assert rows[-1]['seq'] == 14
 
 
+def test_bounded_jsonl_rejects_oversized_record_without_changing_history(tmp_path):
+    path = tmp_path / 'samples.jsonl'
+    now = 1_800_000_000.0
+    append_bounded_jsonl(path, {'observed_at': now},
+                         max_bytes=100, retention_seconds=60, now=now)
+    original = path.read_bytes()
+    with pytest.raises(ValueError, match='exceeds byte budget'):
+        append_bounded_jsonl(path, {'observed_at': now, 'details': '界' * 100},
+                             max_bytes=100, retention_seconds=60, now=now)
+    assert path.read_bytes() == original
+
+
+def test_bounded_jsonl_compaction_failure_preserves_existing_file(tmp_path, monkeypatch):
+    from factorlab import _filesystem
+    path = tmp_path / 'samples.jsonl'
+    path.write_text(json.dumps({'observed_at': 100, 'payload': 'x' * 50}) + '\n')
+    original = path.read_bytes()
+    def interrupted(*_):
+        raise OSError('interrupted replace')
+    monkeypatch.setattr(_filesystem.os, 'replace', interrupted)
+    with pytest.raises(OSError, match='interrupted replace'):
+        append_bounded_jsonl(path, {'observed_at': 101, 'payload': 'x' * 50},
+                             max_bytes=100, retention_seconds=60, now=101)
+    assert path.read_bytes() == original
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_bounded_jsonl_expires_records_without_hour_grace(tmp_path):
+    path = tmp_path / 'samples.jsonl'
+    now = 1_800_000_000.0
+    append_bounded_jsonl(path, {'observed_at': now - 61},
+                         max_bytes=1000, retention_seconds=60, now=now - 61)
+    append_bounded_jsonl(path, {'observed_at': now},
+                         max_bytes=1000, retention_seconds=60, now=now)
+    assert load_jsonl(path) == [{'observed_at': now}]
+
+
 def test_window_summary_24h_72h_7d_restarts_coverage_latency_and_budget():
     now = 1_800_000_000.0
     samples = []
@@ -327,6 +364,44 @@ def test_window_summary_24h_72h_7d_restarts_coverage_latency_and_budget():
     # 72h includes 48h sample (4 -> 8 = 4 POSTs), 7d includes 4d sample (2 -> 8 = 6 POSTs)
     assert windows['72h']['budget_consumption']['posts_consumed_delta'] == 4
     assert windows['7d']['budget_consumption']['posts_consumed_delta'] == 6
+
+
+def test_daily_report_pruning_enforces_age_and_bytes(tmp_path, monkeypatch):
+    from factorlab.integrations.binance_futures_trading import demo_cloud_monitor as module
+    now = datetime(2026, 12, 5, tzinfo=timezone.utc).timestamp()
+    for day in ('2026-01-01', '2026-12-03', '2026-12-04', '2026-12-05'):
+        (tmp_path / f'daily-report-{day}.json').write_bytes(b'x' * 100)
+    (tmp_path / 'daily-report-latest.json').write_bytes(b'x' * 100)
+    evidence = tmp_path / 'financial-ledger.sqlite3'
+    evidence.write_bytes(b'preserve')
+    monkeypatch.setattr(module, 'DEFAULT_MAX_DAILY_REPORTS_BYTES', 250)
+    module._prune_old_reports(tmp_path, keep_days=14, now=now)
+    assert not (tmp_path / 'daily-report-2026-01-01.json').exists()
+    assert not (tmp_path / 'daily-report-2026-12-03.json').exists()
+    assert (tmp_path / 'daily-report-2026-12-05.json').exists()
+    assert sum(p.stat().st_size for p in tmp_path.glob('daily-report-*')) <= 250
+    assert evidence.read_bytes() == b'preserve'
+
+
+def test_operational_protection_and_wrapped_worker_do_not_report_outage():
+    now = 1_800_000_000.0
+    state = dict(active_alerts={}, delivery_timestamps=[])
+    for index in range(12):
+        payload = _make_health_payload(now=now + index * 60, ready=False,
+            execute_healthy=False, dispatch_eligible=False, account_recovered=False,
+            market_fresh=False)
+        payload.update(operational_healthy=True, operational_account_recovered=True,
+                       operational_market_fresh=True, systemd_process_matches=True,
+                       protection_active=True)
+        payload['systemd']['main_pid'] = payload['pid'] - 1
+        sample = sanitize_sample(payload, observed_at=now + index * 60)
+        state, events = evaluate_alerts(sample, state)
+        assert events == []
+        assert state['consecutive_unhealthy'] == 0
+        assert state['consecutive_account_failures'] == 0
+    sample.update(unknown_count=1, operational_healthy=False)
+    state, events = evaluate_alerts(sample, state)
+    assert any(e['alert_key'] == 'order_unknown' and e['severity'] == 'CRITICAL' for e in events)
 
 
 def test_all_seven_alert_classes_dedupe_escalation_ratelimit_and_recovery():
