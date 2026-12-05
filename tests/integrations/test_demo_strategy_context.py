@@ -40,6 +40,44 @@ def test_funding_context_matches_research_without_future_or_forecast_leakage(tmp
     store.close()
 
 
+def test_funding_page_commits_once_and_survives_reopen(tmp_path):
+    path = tmp_path / 'page.sqlite3'
+    store = PaperStore(path)
+    context = DemoStrategyContext(store)
+    rows = [dict(kind='funding_settlement', event_id=str(index), observed_at=NOW,
+        effective_at=NOW - timedelta(hours=index * 8), source='OFFICIAL_DEMO',
+        payload=dict(funding_rate=D('.0001'))) for index in range(100)]
+    before = store.commit_count
+    context.observe_batch('BTCUSDT', [])
+    assert store.commit_count == before
+    context.observe_batch('BTCUSDT', rows)
+    assert store.commit_count == before + 1
+    store.close()
+    store = PaperStore(path)
+    context = DemoStrategyContext(store)
+    assert len(context.history('BTCUSDT', 'funding_settlement', at=NOW,
+        history_limit=100, source='OFFICIAL_DEMO')) == 100
+    context.observe_batch('BTCUSDT', rows)
+    assert store.db.execute('SELECT count(*) FROM demo_strategy_observations').fetchone()[0] == 100
+    store.close()
+
+
+def test_funding_page_conflict_rolls_back_new_rows_and_enrichment(tmp_path):
+    store = PaperStore(tmp_path / 'conflict.sqlite3')
+    context = DemoStrategyContext(store)
+    row = dict(kind='funding_settlement', event_id='existing', observed_at=NOW,
+        effective_at=NOW, source='OFFICIAL_DEMO', payload=dict(funding_rate=D('.0001')))
+    context.observe('BTCUSDT', **row)
+    original = store.db.execute('SELECT payload FROM demo_strategy_observations').fetchone()[0]
+    enriched = dict(row, payload=dict(row['payload'], source_endpoint='/fapi/v1/fundingRate'))
+    new = dict(row, event_id='new')
+    conflict = dict(row, payload=dict(funding_rate=D('.0002')))
+    with pytest.raises(SafetyBlocked, match='identity conflict'):
+        context.observe_batch('BTCUSDT', [enriched, new, conflict])
+    assert store.db.execute('SELECT payload FROM demo_strategy_observations').fetchall() == [(original,)]
+    store.close()
+
+
 def test_public_event_filters_other_instance_data_requirements(tmp_path):
     from types import SimpleNamespace
     store = PaperStore(tmp_path / 'events.sqlite3')

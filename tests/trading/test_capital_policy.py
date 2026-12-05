@@ -148,6 +148,38 @@ def test_pause_preserves_capital_and_other_strategy_admission(tmp_path):
     store.close()
 
 
+def test_account_recovery_skips_orderless_plans_but_rechecks_canceled_orders(tmp_path, monkeypatch):
+    broker, store, executor = setup(tmp_path)
+    broker.mode = 'partial'
+    identity = plan(executor, 'one')
+    run(executor, identity)
+    empty = executor.create(account_id='paper', strategy_id='two', strategy_version='1',
+        trading_session='2026-11-24', weights={'QQQ': D(1)}, owned_symbols=['QQQ'], now=NOW)
+    client_id = broker.posts[0].client_order_id
+    broker.cancel_order(client_id)
+    queried, loaded = [], []
+    original_plan = store.plan
+
+    def load(plan_id):
+        loaded.append(plan_id)
+        return original_plan(plan_id)
+
+    def query(original_id):
+        queried.append(original_id)
+        return broker.query_order(original_id)
+
+    monkeypatch.setattr(store, 'plan', load)
+    with store.transaction():
+        executor._recover_account('paper', query)
+    with store.transaction():
+        executor._recover_account('paper', query)
+    assert queried == [client_id, client_id]
+    assert loaded == [identity, identity]
+    assert original_plan(empty) is not None
+    assert not store.orders(empty)
+    store.close()
+
+
 def test_paused_owner_recovers_terminal_release_after_restart(tmp_path):
     broker, store, executor = setup(tmp_path)
     broker.mode = 'partial'

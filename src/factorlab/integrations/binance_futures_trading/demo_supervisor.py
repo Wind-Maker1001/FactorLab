@@ -50,6 +50,7 @@ class DemoSupervisor:
                 self.feed.collection = self.collection
                 self.collection.start()
             while not self.stopped.is_set() and (deadline is None or monotonic() < deadline):
+                round_started = monotonic()
                 delay = self.poll_seconds
                 if isinstance(self.request_counts, RequestCounts):
                     self.request_counts.phase = 'recovery' if recovering else 'poll'
@@ -92,6 +93,8 @@ class DemoSupervisor:
                         self.collection_requests.drain()
                     self.report(json.dumps(dict(status=self.feed.status, reason=self.feed.reason,
                         source=SOURCE, interval=self.feed.interval, watermarks=self.feed.watermarks(), **result)))
+                    if caught_error is None:
+                        delay = max(0, self.poll_seconds - (monotonic() - round_started))
                     if deadline is not None:
                         delay = min(delay, max(0, deadline - monotonic()))
                     wait_started = monotonic()

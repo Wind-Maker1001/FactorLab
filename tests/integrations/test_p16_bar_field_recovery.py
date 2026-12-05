@@ -17,6 +17,7 @@ from factorlab.trading.strategy import ClosedBar
 
 def host_for(store, now):
     host = object.__new__(DemoInstanceHost)
+    host._completed_bar_field_scans = {}
     host.owner = SimpleNamespace(execution=SimpleNamespace(store=store))
     host.session = SimpleNamespace(_now=lambda: now)
     return host
@@ -71,6 +72,43 @@ def test_pending_legacy_attempt_restart_atomic_recovery_and_duplicate(tmp_path, 
         with pytest.raises(DataQualityError, match='request mismatch'):
             host._complete_bar_field_request('DOGEUSDT', 3600, ['quote_volume'], request,
                                              [replace(completed[0], symbol='XRPUSDT')])
+    finally:
+        store.close()
+
+
+def test_completed_field_scan_reuses_only_unchanged_committed_window(tmp_path):
+    start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    end = start + timedelta(hours=2)
+    bar = ClosedBar('DOGEUSDT', start, start + timedelta(hours=1),
+                    *[Decimal(1)]*5, 3600, SOURCE, quote_volume=Decimal(20))
+    store = PaperStore(tmp_path / 'scan.sqlite3')
+    store.db.execute('CREATE TABLE demo_instance_bars(symbol,interval_seconds,closed_at,payload)')
+    store.db.execute('CREATE TABLE demo_instance_bar_revisions(symbol,interval_seconds,closed_at,identity,payload)')
+    host = host_for(store, end)
+    scans = []
+    store.db.set_trace_callback(lambda sql: scans.append(sql) if 'json_each' in sql else None)
+    try:
+        host.freeze_bar(bar)
+        assert host._bar_field_request(bar.symbol, 3600, ['quote_volume'], [(start, end)]) is None
+        assert len(scans) == 1
+        assert host._bar_field_request(bar.symbol, 3600, ['quote_volume'], [(start, end)]) is None
+        assert len(scans) == 1
+        missing = replace(bar, opened_at=bar.closed_at, closed_at=end, quote_volume=None)
+        host.freeze_bar(missing)
+        request = host._bar_field_request(bar.symbol, 3600, ['quote_volume'], [(start, end)])
+        assert request[:2] == (round(bar.closed_at.timestamp()*1000), 1)
+        host._complete_bar_field_request(bar.symbol, 3600, ['quote_volume'], request, [])
+        assert host._bar_field_request(bar.symbol, 3600, ['quote_volume'], [(start, end)]) is None
+        count = len(scans)
+        assert host._bar_field_request(bar.symbol, 3600, ['quote_volume'], [(start, end)]) is None
+        assert len(scans) == count
+        with store.transaction():
+            assert host._bar_field_request(bar.symbol, 3600, ['quote_volume'], [(start, end)]) is None
+        assert len(scans) == count + 1
+        assert host._bar_field_request(bar.symbol, 3600, ['quote_volume'], [(start, bar.closed_at)]) is None
+        assert len(scans) == count + 2
+        assert host._bar_field_request(bar.symbol, 3600, ['received_at'], [(start, end)]) is not None
+        assert len(scans) == count + 3
     finally:
         store.close()
 

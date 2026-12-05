@@ -407,6 +407,22 @@ def _missing_health_payload(root, *, unit=None, error='HEALTH_SNAPSHOT_UNAVAILAB
     )
 
 
+def _systemd_process_matches(main_pid, worker_pid):
+    if main_pid == worker_pid:
+        return True
+    if not main_pid or not worker_pid:
+        return False
+    main = Path('/proc') / str(main_pid)
+    worker = Path('/proc') / str(worker_pid)
+    try:
+        status = dict(line.split(':', 1) for line in
+                      (worker / 'status').read_text().splitlines())
+        return (int(status['PPid']) == main_pid
+                and (worker / 'cgroup').read_bytes() == (main / 'cgroup').read_bytes())
+    except FileNotFoundError:
+        return False
+
+
 def evaluate_health(root, *, max_age=90, unit=None, allow_missing=False):
     health_path = Path(root) / 'cloud-health.json'
     try:
@@ -425,7 +441,7 @@ def evaluate_health(root, *, max_age=90, unit=None, allow_missing=False):
         systemd_matches = (
             systemd.get('active_state') == 'active'
             and systemd.get('sub_state') == 'running'
-            and systemd.get('main_pid') == payload.get('pid')
+            and _systemd_process_matches(systemd.get('main_pid'), payload.get('pid'))
         )
     desired = payload.get('desired')
     stop_or_halted = (
@@ -486,7 +502,7 @@ def evaluate_health(root, *, max_age=90, unit=None, allow_missing=False):
         alive=alive, ready=ready,
         uptime_seconds=now - payload['started_at'] if alive else None,
         market_fresh=market_fresh, market_batch_age_seconds=market_age,
-        account_recovered=account_recovered,
+        account_recovered=account_recovered, account_age_seconds=account_age,
         positions=payload.get('positions') if account_recovered else None,
         equity=payload.get('equity') if account_recovered else None,
         nav_usdt=payload.get('nav_usdt') if account_recovered else None,

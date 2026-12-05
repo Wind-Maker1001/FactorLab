@@ -39,9 +39,10 @@ def attribute_funding(store, account_id, events, coverage, observed_at):
             'SELECT symbol,initial_quantity FROM portfolio_claims WHERE account=? AND strategy=? '
             'UNION ALL SELECT symbol,initial_quantity FROM portfolio_claim_history WHERE account=? AND strategy=?',
             (account_id, owner, account_id, owner))}
-        plans = [decode(json.loads(raw)) for raw, in store.db.execute(
-            'SELECT payload FROM portfolio_plans WHERE account=? AND strategy=?', (account_id, owner))]
-        starts[owner] = min((plan['created_at'] for plan in plans), default=None)
+        starts[owner] = min((decode(dict(json.loads(raw)['map'])['created_at'])
+            for raw, in store.db.execute(
+                'SELECT payload FROM portfolio_plans WHERE account=? AND strategy=?', (account_id, owner))),
+            default=None)
     order_owners = {identity: (owner, decode(json.loads(raw))['record'].snapshot.intent)
         for identity, owner, raw in store.db.execute(
             'SELECT o.id,p.strategy,o.payload FROM portfolio_orders o '

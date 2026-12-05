@@ -872,8 +872,15 @@ def test_local_pending_outbox_reserves_cash_from_other_strategy(setup):
     assert len(broker.posts) == 1
 
 
-def test_cancel_race_late_fill_recovered_by_successor_plan(setup):
+@pytest.mark.parametrize('batch', [False, True])
+def test_cancel_race_late_fill_recovered_by_successor_plan(setup, batch):
     broker, store, executor = setup
+    batches = []
+    if batch:
+        def query_orders(client_ids):
+            batches.append(tuple(client_ids))
+            return broker.query_order
+        broker.query_orders = query_orders
     broker.cash, broker.positions, broker.mode = D(0), {'AAPL': D(10)}, 'partial'
     identity = create(executor, {'AAPL': D('.5')}, initial={'AAPL': (D(10), D(10))})
     run(executor, identity)
@@ -891,6 +898,8 @@ def test_cancel_race_late_fill_recovered_by_successor_plan(setup):
     assert [(i.side, i.instrument_id) for i in broker.posts] == [(Side.SELL, 'AAPL'), (Side.BUY, 'QQQ')]
     assert broker.positions == {'AAPL': D(5), 'QQQ': D(5)}
     assert broker.cash == 0
+    if batch:
+        assert any(sell.client_order_id in ids for ids in batches)
 
 
 def test_cash_commitment_appearing_before_post_is_readmitted(setup):
