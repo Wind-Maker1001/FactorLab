@@ -770,6 +770,8 @@ def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recov
     owner = SimpleNamespace(market_sources=SimpleNamespace(observe=observe), poll=advance,
                             instances={})
     runtime = GridSupervisorRuntime.__new__(GridSupervisorRuntime)
+    from factorlab.integrations.binance_futures_trading.observability import RequestCounts
+    runtime.requests = RequestCounts()
     runtime.args = SimpleNamespace(observe_symbols=['TSLAUSDT'], poll_seconds=2)
     runtime._account_age_seconds = lambda: account_age
     runtime.observation_sources = owner.market_sources

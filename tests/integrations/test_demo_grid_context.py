@@ -24,8 +24,10 @@ def test_lifecycle_registers_symbol_before_reading_exit_book(monkeypatch):
     executor = NS(store=store, capital_policy=NS(risk_snapshot=lambda *args, **kwargs:
         NS(reconciled=True, strategies=[risk])))
     sources = NS(require=require, book=lambda key: collections[key])
-    session = NS(adapter=NS(read_facts=lambda: NS(usdt=lambda:
-        {'walletBalance': D(10), 'unrealizedProfit': D(0)})),
+    facts = NS(observed_at=0, read_started_monotonic=0,
+        usdt=lambda: {'walletBalance': D(10), 'unrealizedProfit': D(0)})
+    session = NS(adapter=NS(read_facts=lambda **kwargs: facts, clock=lambda: 0,
+        _require_fresh_account_read=lambda *args: None),
         symbol_context=lambda key: NS(rules=NS(filters=filters)),
         _fresh_book=lambda payload, **kwargs: payload,
         controller=NS(limits=NS(max_order_notional=D(7))))

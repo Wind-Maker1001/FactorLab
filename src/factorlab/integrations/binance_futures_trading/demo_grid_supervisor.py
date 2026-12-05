@@ -643,10 +643,12 @@ class GridSupervisorRuntime:
             return
         self.account_recovered = False
         try:
-            self.consumer.before_poll()
+            with self.requests.measure('consumer_recovery_and_history'):
+                self.consumer.before_poll()
             if self.execute and self._effective_desired() == 'RUNNING':
                 from .demo_portfolio_consumer import DemoPortfolioConsumer
-                DemoPortfolioConsumer(self.bridge.session, self.runtime, self.directory).poll()
+                with self.requests.measure('portfolio_mailbox'):
+                    DemoPortfolioConsumer(self.bridge.session, self.runtime, self.directory).poll()
                 owner = self.bridge.session.instance_owner
                 explicit = set(getattr(self.args, 'observe_symbols', ()))
                 if owner is not None or explicit:
@@ -669,11 +671,14 @@ class GridSupervisorRuntime:
                             spec = runtime.strategy.spec
                             symbols.update(spec.symbols)
                             symbols.update(spec.data.get('references', {}))
-                    sources.observe(symbols, book_symbols=explicit)
+                    with self.requests.measure('shared_market_observation'):
+                        sources.observe(symbols, book_symbols=explicit)
                     if owner is not None:
-                        owner.poll()
+                        with self.requests.measure('instance_execution'):
+                            owner.poll()
                 if self._account_age_seconds() + self.args.poll_seconds >= ACCOUNT_READ_SECONDS:
-                    self.bridge.session.recover()
+                    with self.requests.measure('publication_account_recovery'):
+                        self.bridge.session.recover()
             if (self.execute and self._effective_desired() == 'PAUSED'
                     and self.bridge.session.instance_owner is not None):
                 self.bridge.session.instance_owner.reconcile()
@@ -945,6 +950,7 @@ def run(args, *, root=None, credentials=None):
     configuration = dict(mode=mode, interval=args.interval, source=SOURCE, max_backfill=args.max_backfill,
                          settings=settings)
     requests = RequestCounts()
+    requests.enable_rounds()
     with ExitStack() as stack:
         stack.enter_context(operator_lock(directory))
         _check_storage_and_integrity(directory, min_free_bytes=min_free_bytes,
@@ -1075,6 +1081,29 @@ def run_cli(args, *, root=None, credentials=None):
         return run(args, root=root, credentials=credentials)
     except (SafetyBlocked, DemoCredentialStoreError, PersistenceConflict,
             ValueError, OSError, sqlite3.DatabaseError) as error:
+        # Emit locations only: exception messages and frame locals may contain secrets.
+        from contextlib import ExitStack
+        from .demo_runtime import _diagnostic_socket
+        import socket
+        try:
+            with ExitStack() as stack:
+                sink = _diagnostic_socket(stack)
+                if sink is not None:
+                    frames = []
+                    tb = error.__traceback__
+                    while tb is not None and len(frames) < 24:
+                        frames.append(dict(function=tb.tb_frame.f_code.co_name,
+                                           file=tb.tb_frame.f_code.co_filename.rsplit('/', 1)[-1],
+                                           line=tb.tb_lineno))
+                        tb = tb.tb_next
+                    payload = json.dumps(dict(event='startup_failure_location',
+                        type=type(error).__name__, errno=getattr(error, 'errno', None),
+                        sqlite_code=getattr(error, 'sqlite_errorcode', None),
+                        frames=frames)).encode('ascii')
+                    if len(payload) <= 4096:
+                        sink.send(payload, socket.MSG_DONTWAIT | socket.MSG_NOSIGNAL)
+        except Exception:
+            pass
         print(json.dumps(dict(event='grid_start_refused', reason=_refusal_reason(error))), flush=True)
         return CONFIG_ERROR
 

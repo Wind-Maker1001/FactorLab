@@ -537,8 +537,7 @@ class DemoInstanceHost:
             except (DataQualityError, FeedPaused, TimeoutError, ConnectionError):
                 continue
             if observations is not None:
-                for observation in observations:
-                    self.context.observe(symbol, **observation)
+                self.context.observe_batch(symbol, observations.observations)
                 if required_start is not None:
                     if (observations.before is None and observations.after is not None
                             and required_kinds <= observations.kinds):

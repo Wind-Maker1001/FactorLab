@@ -208,11 +208,21 @@ class PaperStore:
     disposable research accounts; it does not relax transaction durability.
     """
     def __init__(self, path, *, max_orders=1000, max_events=10000, continuous_capacity=False,
-                 research_wal=False):
+                 research_wal=False, diagnostic_role="other", diagnostic_sink=None):
         if type(continuous_capacity) is not bool:
             raise ValueError("continuous_capacity must be a bool")
         if not 1 <= max_orders <= 1000 or not 1 <= max_events <= 10000:
             raise ValueError("storage limits exceed paper metadata budget")
+        if diagnostic_role not in {"other", "controller", "protocol"}:
+            raise ValueError("invalid diagnostic role")
+        if diagnostic_sink is not None:
+            import socket
+            if (type(diagnostic_sink) is not socket.socket
+                    or diagnostic_sink.family != socket.AF_UNIX
+                    or diagnostic_sink.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) != socket.SOCK_DGRAM):
+                raise ValueError("diagnostic sink requires a local datagram socket")
+        self.diagnostic_sink = diagnostic_sink
+        self.diagnostic_role = diagnostic_role
         self.continuous_capacity = continuous_capacity
         self.max_orders = None if continuous_capacity else max_orders
         self.max_events = None if continuous_capacity else max_events
@@ -312,25 +322,73 @@ class PaperStore:
         self._cached_payload = (payload, revision)
         self._cached_state = _clone_paper_state(state)
 
+    def _sqlite_failure(self, primary, phase, started, cleanup=None):
+        if not isinstance(primary, sqlite3.Error) and not isinstance(cleanup, sqlite3.Error):
+            return
+        if self.diagnostic_sink is None:
+            return
+        import socket
+
+        def safe_chain(error):
+            result, seen = [], set()
+            while error is not None and id(error) not in seen and len(result) < 8:
+                seen.add(id(error))
+                code = getattr(error, 'sqlite_errorcode', None)
+                name = getattr(error, 'sqlite_errorname', None)
+                result.append(dict(type=next((t.__name__ for t in (
+                    sqlite3.IntegrityError, sqlite3.OperationalError, sqlite3.ProgrammingError,
+                    sqlite3.InternalError, sqlite3.NotSupportedError, sqlite3.DataError,
+                    sqlite3.DatabaseError, sqlite3.InterfaceError, sqlite3.Error)
+                    if isinstance(error, t)), 'non_sqlite_exception'),
+                    code=code if type(code) is int and 0 <= code <= 2147483647 else None,
+                    name=name if isinstance(name, str) and len(name) <= 64 and name.startswith('SQLITE_')
+                    and name.isascii() and all(c.isupper() or c.isdigit() or c == '_' for c in name)
+                    else None))
+                error = error.__cause__ if error.__cause__ is not None else (
+                    None if error.__suppress_context__ else error.__context__)
+            return result
+
+        try:
+            payload = json.dumps(dict(event='sqlite_transaction_failure', role=self.diagnostic_role,
+                phase=phase, elapsed_seconds=time.perf_counter() - started,
+                primary=safe_chain(primary), cleanup_phase='ROLLBACK' if cleanup is not None else None,
+                cleanup=safe_chain(cleanup)), separators=(',', ':')).encode('ascii')
+            if len(payload) <= 4096:
+                self.diagnostic_sink.send(payload, socket.MSG_DONTWAIT | socket.MSG_NOSIGNAL)
+        except Exception:
+            # Drop on full/closed sinks; never retry or replace the transaction exception.
+            pass
+
     @contextmanager
     def transaction(self):
         started_at = datetime.now(timezone.utc)
         started = time.perf_counter()
-        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            self.db.execute("BEGIN IMMEDIATE")
+        except BaseException as primary:
+            self._sqlite_failure(primary, 'BEGIN', started)
+            raise
+        phase = 'BODY'
         try:
             yield
+            phase = 'COMMIT'
             commit_started = time.perf_counter()
             try:
                 self.db.execute("COMMIT")
             finally:
                 self.commit_seconds += time.perf_counter() - commit_started
                 self.commit_count += 1
-        except BaseException:
-            self.db.execute("ROLLBACK")
+        except BaseException as primary:
+            try:
+                self.db.execute("ROLLBACK")
+            except BaseException as cleanup:
+                self._sqlite_failure(primary, phase, started, cleanup)
+                raise
             self._cached_payload = None
             self._cached_state = None
             self._record_cache.clear()
             self._records_loaded = False
+            self._sqlite_failure(primary, phase, started)
             raise
         finally:
             self.transaction_count += 1

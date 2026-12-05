@@ -157,9 +157,10 @@ def test_hourly_funding_warmup_pages_entire_bounded_window():
     values = DemoSymbolCollections._read_funding(reader, 'BTCUSDT', 0,
         {'funding_settlement'}, 1000)
     assert len(values) == 1440
-    assert len(reader.calls) == 2
-    assert reader.calls[1]['startTime'] == 1000 * 3600000 + 1
-    assert reader.calls[0]['endTime'] == reader.calls[1]['endTime'] == reader.end
+    assert len(reader.calls) == 8
+    assert all(call['limit'] == 200 for call in reader.calls)
+    assert reader.calls[1]['startTime'] == 200 * 3600000 + 1
+    assert all(call['endTime'] == reader.end for call in reader.calls)
     assert len({value['event_id'] for value in values}) == 1440
     assert values[0]['received_at'] <= values[-1]['received_at']
     assert all(value['payload']['income_type'] is None for value in values)
@@ -184,7 +185,8 @@ def test_completed_funding_job_retains_original_request_identity():
     assert result.before is None
     assert result.kinds == kinds
     assert len(list(result)) == 441
-    assert len(reader.calls) == 1
+    assert len(reader.calls) == 3
+    assert all(call['limit'] == 200 for call in reader.calls)
     assert reader.calls[0]['startTime'] == 1000 * 3600000
 
 

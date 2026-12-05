@@ -10,6 +10,7 @@ from .demo_market_feed import FeedPaused, MAX_QUOTE_GAP_SECONDS, SYMBOL
 from .observability import RequestCounts
 
 METADATA_REFRESH_SECONDS = 300
+METADATA_REFRESH_AHEAD_SECONDS = 60
 
 
 @dataclass(frozen=True)
@@ -298,7 +299,7 @@ class DemoSymbolCollections:
         if demanded - self.observation_symbols:
             self.metadata_due = 0.
         self.observation_symbols = demanded
-        if self.observation_symbols and monotonic() >= self.metadata_due:
+        if self.observation_symbols and monotonic() >= self.metadata_due - METADATA_REFRESH_AHEAD_SECONDS:
             rows = self._collect(('exchangeInfo',), self._read_instruments,
                                  tuple(sorted(self.observation_symbols)))
             if rows is not None:

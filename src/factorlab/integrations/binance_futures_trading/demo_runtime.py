@@ -871,6 +871,30 @@ def grid_deployment_id(prefix, generation=0):
     return f'{prefix}-g-{generation:05x}' if generation else f'{prefix}-g'
 
 
+def _diagnostic_socket(stack):
+    """Use an explicitly inherited local datagram descriptor; default off."""
+    raw = os.environ.get('FACTORLAB_SQLITE_DIAGNOSTIC_FD')
+    if raw is None:
+        return None
+    import socket
+    sink = None
+    try:
+        fd = int(raw)
+        if fd < 3:
+            return None
+        sink = socket.fromfd(fd, socket.AF_UNIX, socket.SOCK_DGRAM)
+        if (sink.family != socket.AF_UNIX
+                or sink.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) != socket.SOCK_DGRAM):
+            sink.close()
+            return None
+        sink.getpeername()
+        return stack.enter_context(closing(sink))
+    except (ValueError, OSError):
+        if sink is not None:
+            sink.close()
+        return None
+
+
 @contextmanager
 def open_grid_session(root, store, grid_factory=None, *, read_only=False, new_deployment=False,
                       preview=False, continuous=False, request_counts=None, dispatch_gate=None,
@@ -932,8 +956,9 @@ def open_grid_session(root, store, grid_factory=None, *, read_only=False, new_de
         journal = root / journal_id(binding['account_id'])
         journal.mkdir(exist_ok=True)
         capacity = dict(continuous_capacity=True) if continuous else {}
-        protocol_store = stack.enter_context(closing(PaperStore(journal / 'protocol.sqlite3', **capacity)))
-        controller_store = stack.enter_context(closing(PaperStore(journal / 'controller.sqlite3', **capacity)))
+        sink = _diagnostic_socket(stack)
+        protocol_store = stack.enter_context(closing(PaperStore(journal / 'protocol.sqlite3', diagnostic_role='protocol', diagnostic_sink=sink, **capacity)))
+        controller_store = stack.enter_context(closing(PaperStore(journal / 'controller.sqlite3', diagnostic_role='controller', diagnostic_sink=sink, **capacity)))
         saved = saved_grid_deployment(controller_store)
         reconcile_on_open = not read_only and ((automatic and ensure_on_open) or new_deployment
             or (saved is None and grid_factory is not None))

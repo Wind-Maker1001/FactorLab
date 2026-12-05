@@ -89,6 +89,35 @@ def test_margin_snapshot_uses_authoritative_margin_and_funding_not_cash_notional
     store.close()
 
 
+def test_funding_start_reads_only_plan_timestamp_after_reopen(tmp_path, monkeypatch):
+    from factorlab.trading import capital_funding
+
+    path = tmp_path / 'plan-start.sqlite3'
+    store = PortfolioStore(path)
+    executor = PortfolioExecutor(Broker(), store, clock=lambda: NOW)
+    allocate(executor, 'one', '40')
+    plan(executor, 'one')
+    store.close()
+    store = PortfolioStore(path)
+    original_decode = capital_funding.decode
+    decoded = []
+
+    def timestamp_only(value):
+        assert set(value) == {'utc'}
+        decoded.append(value)
+        return original_decode(value)
+
+    monkeypatch.setattr(capital_funding, 'decode', timestamp_only)
+    end = NOW + timedelta(hours=1)
+    result = attribute_funding(store, 'paper', [], coverage(end), end)
+    assert result.complete
+    assert dict(result.amounts) == {'one': D(0)}
+    too_late = dict(coverage(end), covered_from_ms=int((NOW + timedelta(seconds=1)).timestamp() * 1000))
+    assert not attribute_funding(store, 'paper', [], too_late, end).complete
+    assert len(decoded) == 2
+    store.close()
+
+
 def test_missing_funding_coverage_is_not_zero_income(tmp_path):
     store = PortfolioStore(tmp_path / 'funding.sqlite3')
     executor = PortfolioExecutor(Broker(), store, clock=lambda: NOW)
