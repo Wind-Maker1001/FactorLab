@@ -31,6 +31,7 @@ from .demo_runtime import (
     open_grid_session, operator_lock, private_binding, restore_grid, saved_grid_deployment,
     state_root,
 )
+from .adapter import ACCOUNT_READ_SECONDS
 from .demo_session import DEMO
 from .demo_preflight import _book
 from .demo_strategy_supervisor import MarketClient, StrategyControl
@@ -671,6 +672,8 @@ class GridSupervisorRuntime:
                     sources.observe(symbols, book_symbols=explicit)
                     if owner is not None:
                         owner.poll()
+                if self._account_age_seconds() + self.args.poll_seconds >= ACCOUNT_READ_SECONDS:
+                    self.bridge.session.recover()
             if (self.execute and self._effective_desired() == 'PAUSED'
                     and self.bridge.session.instance_owner is not None):
                 self.bridge.session.instance_owner.reconcile()
@@ -770,6 +773,12 @@ class GridSupervisorRuntime:
             startup_recovered=self.startup_recovered,
         )
 
+    def _account_age_seconds(self):
+        session = self.bridge.session
+        facts = session.adapter.facts
+        return max((session._now() - facts.observed_at).total_seconds(),
+                   session.client.monotonic() - facts.read_started_monotonic)
+
     def health_snapshot(self):
         mode_label = 'EXECUTE' if self.execute else 'PREVIEW'
         desired = self._effective_desired()
@@ -812,10 +821,7 @@ class GridSupervisorRuntime:
         if isinstance(last_reconciled, datetime):
             last_reconciled = last_reconciled.isoformat()
         exchange_now = session._now() if session is not None else None
-        account_age = None if facts is None else max(
-            (exchange_now - facts.observed_at).total_seconds(),
-            session.client.monotonic() - facts.read_started_monotonic,
-        )
+        account_age = None if facts is None else self._account_age_seconds()
         return dict(
             version=1,
             pid=os.getpid(),

@@ -730,9 +730,22 @@ def calibrated_worker(network_grid, monkeypatch):
     return run, state, fake, requests
 
 
+@pytest.mark.parametrize('source_age,read_age', [(4., 1.), (1., 4.)])
+def test_account_age_preserves_both_source_and_acquisition_age(source_age, read_age):
+    from factorlab.integrations.binance_futures_trading.demo_grid_supervisor import GridSupervisorRuntime
+
+    runtime = GridSupervisorRuntime.__new__(GridSupervisorRuntime)
+    runtime.consumer = SimpleNamespace(bridge=SimpleNamespace(session=SimpleNamespace(
+        adapter=SimpleNamespace(facts=SimpleNamespace(
+            observed_at=NOW - timedelta(seconds=source_age), read_started_monotonic=100.)),
+        _now=lambda: NOW, client=SimpleNamespace(monotonic=lambda: 100. + read_age))))
+    assert runtime._account_age_seconds() == max(source_age, read_age)
+
+
+@pytest.mark.parametrize('account_age', [0., 3., 5.2])
 @pytest.mark.parametrize('recovery_fails', [False, True])
 @pytest.mark.parametrize('owner_present', [False, True])
-def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recovery_fails, owner_present):
+def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recovery_fails, owner_present, account_age):
     from factorlab.integrations.binance_futures_trading.demo_grid_supervisor import GridSupervisorRuntime
     from factorlab.integrations.binance_futures_trading.demo_portfolio_consumer import DemoPortfolioConsumer
 
@@ -757,7 +770,8 @@ def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recov
     owner = SimpleNamespace(market_sources=SimpleNamespace(observe=observe), poll=advance,
                             instances={})
     runtime = GridSupervisorRuntime.__new__(GridSupervisorRuntime)
-    runtime.args = SimpleNamespace(observe_symbols=['TSLAUSDT'])
+    runtime.args = SimpleNamespace(observe_symbols=['TSLAUSDT'], poll_seconds=2)
+    runtime._account_age_seconds = lambda: account_age
     runtime.observation_sources = owner.market_sources
     runtime._collection = None
     runtime.execute = True
@@ -765,7 +779,8 @@ def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recov
     runtime.runtime = object()
     runtime._effective_desired = lambda: 'RUNNING'
     runtime.consumer = SimpleNamespace(before_poll=recover, bridge=SimpleNamespace(
-        session=SimpleNamespace(instance_owner=owner if owner_present else None, status=lambda: account)))
+        session=SimpleNamespace(instance_owner=owner if owner_present else None, status=lambda: account,
+                                recover=lambda: calls.append('final-recover'))))
     monkeypatch.setattr(DemoPortfolioConsumer, 'poll', lambda self: calls.append('portfolio'))
 
     if recovery_fails:
@@ -775,9 +790,17 @@ def test_owner_advances_only_after_account_recovery(tmp_path, monkeypatch, recov
         assert not runtime.account_recovered
         recovery_fails = False
     runtime.before_poll()
-    expected = ['recover', 'portfolio', 'observe'] + (['advance'] if owner_present else [])
+    expected = (['recover', 'portfolio', 'observe'] + (['advance'] if owner_present else [])
+                + (['final-recover'] if account_age >= 3 else []))
     assert calls[-len(expected):] == expected
     assert runtime.account_recovered
+    if account_age >= 3:
+        def unavailable():
+            raise FeedPaused('RATE_LIMIT')
+        runtime.consumer.bridge.session.recover = unavailable
+        with pytest.raises(FeedPaused, match='RATE_LIMIT'):
+            runtime.before_poll()
+        assert not runtime.account_recovered
 
 
 def test_paused_worker_reconciles_instances_without_market_acquisition_or_dispatch(calibrated_worker, monkeypatch, tmp_path):
