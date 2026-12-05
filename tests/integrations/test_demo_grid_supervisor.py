@@ -951,7 +951,9 @@ def test_expired_session_uses_current_rules_for_new_limit(calibrated_worker, con
     assert run(rounds, execute=True) == 0
 
 
-def test_rules_expiring_during_admission_block_post_and_enter_recovery(calibrated_worker, monkeypatch):
+@pytest.mark.parametrize('reason', ['STALE_RULES', 'STALE_QUOTE'])
+def test_evidence_expiring_during_admission_blocks_post_and_enters_recovery(
+        calibrated_worker, monkeypatch, reason):
     from factorlab.errors import DataQualityError
     run, state, fake, _ = calibrated_worker
 
@@ -969,9 +971,18 @@ def test_rules_expiring_during_admission_block_post_and_enter_recovery(calibrate
             state.seconds += .1
             return price
 
+        submit = session.controller.submit
+
+        def delayed_submit(intent):
+            state.seconds += 6
+            return submit(intent)
+
         with monkeypatch.context() as patch:
-            patch.setattr(session.gateway, 'fresh_mark_price', delayed_mark)
-            with pytest.raises(DataQualityError, match='STALE_RULES'):
+            if reason == 'STALE_RULES':
+                patch.setattr(session.gateway, 'fresh_mark_price', delayed_mark)
+            else:
+                patch.setattr(session.controller, 'submit', delayed_submit)
+            with pytest.raises(DataQualityError, match=reason):
                 consumer.quote(session.gateway.state.quotes['NVDAUSDT'])
         assert not posts(fake)
         assert not session.status()['orders']

@@ -521,8 +521,8 @@ class DemoSession:
         try:
             result = self.controller.submit(intent)
         except RiskRejected as error:
-            if error.decision.reason == 'STALE_RULES':
-                raise DataQualityError('STALE_RULES') from error
+            if error.decision.reason in {'STALE_RULES', 'STALE_QUOTE'}:
+                raise DataQualityError(error.decision.reason) from error
             raise
         if result is None:
             self._mark_write_uncertain(receipt_index, 'POST', intent.client_order_id)
