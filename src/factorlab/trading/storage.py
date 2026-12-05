@@ -499,17 +499,15 @@ class PaperStore:
 
     def order_events(self):
         """Yield authoritative reports in journal insertion order."""
-        for cursor, payload in self.db.execute("SELECT rowid, payload FROM events ORDER BY rowid"):
-            event = decode(json.loads(payload))
-            if isinstance(event, contracts.OrderEvent):
-                yield cursor, event
+        for cursor, payload in self.db.execute(
+                "SELECT rowid, payload FROM events WHERE json_extract(payload, '$.type')='OrderEvent' ORDER BY rowid"):
+            yield cursor, decode(json.loads(payload))
 
     def funding_events(self):
         """Yield authoritative confirmed funding settlements in journal insertion order."""
-        for cursor, payload in self.db.execute("SELECT rowid, payload FROM events ORDER BY rowid"):
-            event = decode(json.loads(payload))
-            if isinstance(event, contracts.FundingEvent):
-                yield cursor, event
+        for cursor, payload in self.db.execute(
+                "SELECT rowid, payload FROM events WHERE json_extract(payload, '$.type')='FundingEvent' ORDER BY rowid"):
+            yield cursor, decode(json.loads(payload))
 
     def record_metadata(self, event_id, value):
         """Append strategy evidence to the existing journal, without economic posting."""
