@@ -42,6 +42,8 @@ DEFAULT_MAX_SAMPLES_BYTES = 48 * 1024 * 1024
 DEFAULT_ALERT_EVENT_RETENTION_DAYS = 14
 DEFAULT_MAX_ALERT_EVENTS_BYTES = 2 * 1024 * 1024  # 2 MiB cap
 DEFAULT_DAILY_REPORT_RETENTION_DAYS = 14
+DEFAULT_MAX_DAILY_REPORT_BYTES = 256 * 1024
+DEFAULT_MAX_DAILY_REPORTS_BYTES = 8 * 1024 * 1024
 DEFAULT_BACKUP_ROOT = '/var/backups/factorlab-demo'
 DEFAULT_MAINTENANCE_MAX_DOWNTIME_SECONDS = 120.0
 
@@ -561,6 +563,13 @@ def sanitize_sample(health_payload: dict, *, observed_at: float | None = None) -
         reason=health_payload.get('reason'),
         alive=bool(health_payload.get('alive', False)),
         ready=bool(health_payload.get('ready', False)),
+        operational_healthy=health_payload.get('operational_healthy', health_payload.get('ready', False)),
+        operational_account_recovered=health_payload.get(
+            'operational_account_recovered', health_payload.get('account_recovered', False)),
+        operational_market_fresh=health_payload.get(
+            'operational_market_fresh', health_payload.get('market_fresh', False)),
+        systemd_process_matches=health_payload.get('systemd_process_matches'),
+        protection_active=health_payload.get('protection_active', False),
         execute_healthy=bool(health_payload.get('execute_healthy', False)),
         dispatch_eligible=bool(health_payload.get('dispatch_eligible', False)),
         demo_execution_ready=bool(health_payload.get('demo_execution_ready', False)),
@@ -591,6 +600,10 @@ def sanitize_sample(health_payload: dict, *, observed_at: float | None = None) -
         recovery=recovery,
         safety_events=safety_events,
         last_exception=health_payload.get('last_exception'),
+        last_diagnostic={key: value for key, value in
+            (health_payload.get('last_diagnostic') or {}).items()
+            if key in {'reason', 'code', 'cause_code', 'scope', 'component',
+                       'operation', 'exception_type'} and isinstance(value, str)},
         campaign=campaign,
         global_budget=global_budget,
         disk_free_bytes=_safe_int(health_payload.get('disk_free_bytes')),
@@ -700,6 +713,8 @@ def backfill_from_journald(
         (json.dumps(row, allow_nan=False, sort_keys=True, separators=(',', ':'), default=str) + '\n').encode('utf-8')
         for row in merged
     ]
+    if any(len(line) > max_bytes for line in encoded_lines):
+        raise ValueError('JSONL record exceeds byte budget during journal import')
     total = sum(len(x) for x in encoded_lines)
     idx = 0
     while total > max_bytes and idx < len(encoded_lines) - 1:
@@ -1222,13 +1237,14 @@ def evaluate_alerts(
 
     # Update streaks
     snapshot_current = sample.get('alive') is True and sample.get('snapshot_error') is None
-    is_healthy = snapshot_current and sample.get('ready') is True
+    is_healthy = snapshot_current and sample.get('operational_healthy', sample.get('ready')) is True
+    account_recovered = sample.get('operational_account_recovered', sample.get('account_recovered'))
     if is_healthy:
         new_state['consecutive_unhealthy'] = 0
     else:
         new_state['consecutive_unhealthy'] = int(new_state.get('consecutive_unhealthy') or 0) + 1
 
-    if sample.get('account_recovered'):
+    if account_recovered:
         new_state['consecutive_account_failures'] = 0
     else:
         new_state['consecutive_account_failures'] = int(new_state.get('consecutive_account_failures') or 0) + 1
@@ -1245,7 +1261,8 @@ def evaluate_alerts(
         or (
             systemd.get('active_state') == 'active'
             and systemd.get('sub_state') == 'running'
-            and systemd.get('main_pid') == sample.get('pid')
+            and (sample.get('systemd_process_matches') is True
+                 or systemd.get('main_pid') == sample.get('pid'))
         )
     )
     if (
@@ -1347,7 +1364,7 @@ def evaluate_alerts(
                 stale_account_events=(sample.get('safety_events') or {}).get('STALE_ACCOUNT'),
             ),
         )
-    elif snapshot_current and sample.get('account_recovered') is True and rec_failures is not None:
+    elif snapshot_current and account_recovered is True and rec_failures is not None:
         recovery_confirmed.add('account_recovery_abnormal')
 
     # 5. Disk space low
@@ -1512,6 +1529,10 @@ def evaluate_alerts(
                 starts=sample.get('starts'),
                 systemd_n_restarts=systemd.get('n_restarts'),
                 restarts_in_window=len(restart_ts),
+                scope='SERVICE',
+                cause_code=('SYSTEMD_AUTOMATIC_RESTART' if restart_reason and 'NRestarts' in restart_reason
+                    else 'PROCESS_IDENTITY_CHANGED' if restart_detected
+                    else (prev_active.get('details') or {}).get('cause_code')),
                 healthy_samples_since_restart=new_state['consecutive_healthy_since_restart'],
                 recovery_required_samples=thresholds.restart_recovery_healthy_samples,
             ),
@@ -1953,25 +1974,41 @@ def generate_daily_report(
     if write_files:
         reports_dir = ensure_monitor_dir(monitor_path / 'daily-reports')
         day_tag = report['report_date_utc']
+        md_text = render_daily_report_markdown(report)
+        encoded_report = (json.dumps(report, allow_nan=False, sort_keys=True,
+            separators=(',', ':'), default=str) + '\n').encode('utf-8')
+        if max(len(encoded_report), len(md_text.encode('utf-8'))) > DEFAULT_MAX_DAILY_REPORT_BYTES:
+            raise ValueError('daily report exceeds byte budget')
         atomic_json(reports_dir / f'daily-report-{day_tag}.json', report)
         atomic_json(reports_dir / 'daily-report-latest.json', report)
-        md_text = render_daily_report_markdown(report)
         _atomic_write_lines(reports_dir / f'daily-report-{day_tag}.md', [md_text.encode('utf-8')])
         _atomic_write_lines(reports_dir / 'daily-report-latest.md', [md_text.encode('utf-8')])
-        _prune_old_reports(reports_dir, keep_days=DEFAULT_DAILY_REPORT_RETENTION_DAYS)
+        _prune_old_reports(reports_dir, keep_days=DEFAULT_DAILY_REPORT_RETENTION_DAYS,
+                           now=now_ts)
 
     return report
 
 
-def _prune_old_reports(reports_dir: Path, *, keep_days: int) -> None:
+def _prune_old_reports(reports_dir: Path, *, keep_days: int, now: float) -> None:
+    cutoff = datetime.fromtimestamp(now - keep_days * 86400, timezone.utc).date().isoformat()
     dated = sorted(
-        [p for p in reports_dir.iterdir() if p.is_file() and p.name.startswith('daily-report-20')],
+        [p for p in reports_dir.iterdir() if p.is_file()
+         and p.name.startswith('daily-report-20') and p.suffix in {'.json', '.md'}],
         key=lambda p: p.name,
     )
-    # Keep at most keep_days * 2 files (.json + .md per date)
-    excess = len(dated) - keep_days * 2
-    for path in dated[:max(0, excess)]:
-        path.unlink(missing_ok=True)
+    retained = []
+    for path in dated:
+        if path.stem.removeprefix('daily-report-') <= cutoff:
+            path.unlink()
+        else:
+            retained.append(path)
+    latest = [reports_dir / ('daily-report-latest' + suffix) for suffix in ('.json', '.md')]
+    total = sum(path.stat().st_size for path in retained + latest if path.exists())
+    for path in retained:
+        if total <= DEFAULT_MAX_DAILY_REPORTS_BYTES:
+            break
+        total -= path.stat().st_size
+        path.unlink()
 
 
 def _fmt_pct(value: float | None) -> str:

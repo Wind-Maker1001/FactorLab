@@ -76,6 +76,30 @@ def test_source_checkers_publish_only_health_dimensions(tmp_path, monkeypatch):
     ]
 
 
+@pytest.mark.parametrize('age', [6, 89, 91])
+def test_binance_observation_health_does_not_grant_instant_admission(tmp_path, monkeypatch, age):
+    monkeypatch.setattr(demo_cloud_runtime, 'time', NOW.timestamp)
+    monkeypatch.setattr(demo_cloud_runtime, 'systemd_unit_state', live_service)
+    write_receipt(tmp_path, 'cloud-health.json', dict(
+        heartbeat_at=NOW.timestamp(), started_at=NOW.timestamp() - 100, pid=7,
+        mode='EXECUTE', status='RUNNING', desired='RUNNING',
+        market_batch_age_seconds=age, account_age_seconds=age,
+        account_recovered=True, unknown_count=0, campaign={'enabled': True},
+        grid={'state': 'RUNNING', 'running': True, 'live_bar': True},
+        global_budget={'state': 'RUNNING', 'remaining_posts': 100, 'remaining_notional': '100'},
+    ))
+    sample, ready = demo_cloud_runtime.evaluate_health(tmp_path, unit=app_health.UNITS['binance'])
+    assert not ready and not sample['dispatch_eligible']
+    assert not sample['account_recovered'] and not sample['market_fresh']
+    assert sample['operational_healthy'] is (age <= 90)
+    published = app_health.binance_health(tmp_path, 'RUNNING', NOW)
+    if age <= 90:
+        assert published['major_fault_codes'] == []
+        assert published['fault_codes'] == ['READINESS_BLOCKED']
+    else:
+        assert published['major_fault_codes'] == ['MARKET_STALE', 'RECONCILIATION_UNCONFIRMED']
+
+
 def test_standby_and_primary_use_same_unit_evidence(tmp_path, monkeypatch):
     state = dict(
         available=True, active_state='inactive', load_state='masked',

@@ -1076,6 +1076,38 @@ def _refusal_reason(error):
     return 'STATE_OR_CONFIGURATION_ERROR'
 
 
+def _refusal_details(error):
+    """Preserve stable causes without exposing exception messages or frame locals."""
+    refusal = dict(reason=_refusal_reason(error))
+    if isinstance(error, sqlite3.DatabaseError):
+        code = getattr(error, 'sqlite_errorcode', None)
+        name = getattr(error, 'sqlite_errorname', None)
+        tb = error.__traceback__
+        while tb is not None and tb.tb_next is not None:
+            tb = tb.tb_next
+        refusal.update(code=refusal['reason'], cause_code=name or 'SQLITE_UNAVAILABLE',
+            scope='SERVICE', component='STORAGE',
+            operation=tb.tb_frame.f_code.co_name if tb is not None else 'startup',
+            exception_type=type(error).__name__,
+            details=dict(sqlite_errorcode=code,
+                sqlite_primary_errorcode=None if code is None else code & 0xff,
+                sqlite_errorname=name))
+    elif refusal['reason'] == 'SAFETY_BLOCKED':
+        causes = {
+            'global Demo loss budget exhausted': 'LOSS_BUDGET_EXHAUSTED',
+            'global Demo trading budget exhausted': 'TRADING_BUDGET_EXHAUSTED',
+            'global Demo trading budget exhausted or reserved for exit': 'EXIT_RESERVE_PROTECTED',
+            'continuous Demo risk halt is latched': 'RISK_HALT_LATCHED',
+            'fresh bound Demo account reconciliation required': 'ACCOUNT_EVIDENCE_NOT_CURRENT',
+            'instance order already attempted; GET recovery required': 'ORDER_RECOVERY_REQUIRED',
+            'instance dispatch already attempted; GET recovery required': 'ORDER_RECOVERY_REQUIRED',
+            'instance dispatch identity mismatch': 'INSTANCE_IDENTITY_MISMATCH',
+        }
+        refusal.update(cause_code=causes.get(str(error), 'UNCLASSIFIED_SAFETY_REFUSAL'),
+                       scope='SERVICE', operation='startup', exception_type=type(error).__name__)
+    return refusal
+
+
 def run_cli(args, *, root=None, credentials=None):
     try:
         return run(args, root=root, credentials=credentials)
@@ -1104,7 +1136,7 @@ def run_cli(args, *, root=None, credentials=None):
                         sink.send(payload, socket.MSG_DONTWAIT | socket.MSG_NOSIGNAL)
         except Exception:
             pass
-        print(json.dumps(dict(event='grid_start_refused', reason=_refusal_reason(error))), flush=True)
+        print(json.dumps(dict(event='grid_start_refused', **_refusal_details(error))), flush=True)
         return CONFIG_ERROR
 
 

@@ -74,19 +74,20 @@ def binance_health(root, service, _now):
     if sample.get('snapshot_error'):
         return unavailable(service, 'HEARTBEAT_MISSING')
     halted = sample['status'] == 'HALTED' or sample.get('desired') == 'HALTED'
-    if halted and sample['systemd']['main_pid'] == sample['pid']:
+    if halted and (sample.get('systemd_process_matches') is True
+                   or sample['systemd']['main_pid'] == sample['pid']):
         return unavailable(service, 'PROTECTION_STOP')
     if not sample['alive']:
         return unavailable(service, 'HEARTBEAT_NOT_CURRENT')
 
     faults = []
     major = []
-    market = 'FRESH' if sample['market_fresh'] else 'STALE'
+    market = 'FRESH' if sample.get('operational_market_fresh', sample['market_fresh']) else 'STALE'
     if market == 'STALE':
         faults.append('MARKET_STALE')
         major.append('MARKET_STALE')
 
-    reconciled = sample['account_recovered']
+    reconciled = sample.get('operational_account_recovered', sample['account_recovered'])
     trading = 'REST_REACHABLE' if reconciled else 'UNKNOWN'
     reconciliation = 'RECONCILED' if reconciled else 'UNCONFIRMED'
     if not reconciled:
@@ -102,7 +103,8 @@ def binance_health(root, service, _now):
         major.append('RISK_BLOCKED')
     if not healthy and not faults:
         faults.append('READINESS_BLOCKED')
-        major.append('READINESS_BLOCKED')
+        if not sample.get('operational_healthy', False):
+            major.append('READINESS_BLOCKED')
     return component(service, market=market, trading=trading, reconciliation=reconciliation,
                      risk=risk, faults=faults, major=major)
 

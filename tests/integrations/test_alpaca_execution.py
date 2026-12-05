@@ -150,8 +150,10 @@ def test_submission_rejection_certainty(tmp_path, status, message, unknown):
         a.submit_order(intent())
     assert a.recover().reconciled is not unknown
     if unknown:
-        with pytest.raises(RiskRejected, match="RECONCILE_REQUIRED"):
+        with pytest.raises(RiskRejected, match="RECONCILE_REQUIRED") as caught:
             a.submit_order(intent("second"))
+        assert caught.value.decision.limits_snapshot == {
+            'cause_code': 'UNCERTAIN_ORDER', 'scope': 'ACCOUNT'}
     else:
         assert a.query_order("alp-test").status == S.REJECTED
         assert not a.read_account().open_orders

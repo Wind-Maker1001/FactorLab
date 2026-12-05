@@ -368,6 +368,26 @@ def test_startup_auth_and_identity_errors_fail_explicitly_with_exit_78(execute_h
     assert out == dict(event='grid_start_refused', reason='IDENTITY_OR_CREDENTIAL_ERROR')
 
 
+def test_sqlite_refusal_preserves_codes_and_operation_without_sql(monkeypatch, capsys):
+    from factorlab.integrations.binance_futures_trading import demo_grid_supervisor as module
+    import sqlite3
+
+    def failing_operation(*args, **kwargs):
+        with sqlite3.connect(':memory:') as db:
+            db.execute('SELECT * FROM secret_token_sentinel')
+
+    monkeypatch.setattr(module, 'run', failing_operation)
+    assert module.run_cli(None) == 78
+    output = capsys.readouterr().out
+    assert 'secret_token_sentinel' not in output
+    event = json.loads(output)
+    assert event['reason'] == 'SQLITE_CORRUPT_OR_UNAVAILABLE'
+    assert event['cause_code'] == 'SQLITE_ERROR'
+    assert event['details']['sqlite_errorcode'] == sqlite3.SQLITE_ERROR
+    assert event['details']['sqlite_primary_errorcode'] == sqlite3.SQLITE_ERROR
+    assert event['operation'] == 'failing_operation'
+
+
 def test_startup_corrupt_sqlite_fails_explicitly_with_exit_78(execute_harness, capsys):
     h = execute_harness
     (h.root / 'runtime.sqlite3').write_bytes(b'corrupted sqlite bytes')

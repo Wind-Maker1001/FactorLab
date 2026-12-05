@@ -39,6 +39,11 @@ class CacheError(FactorLabError):
 class DataQualityError(FactorLabError):
     """Raised when incomplete data would make a result unreliable."""
 
+    def __init__(self, *args, cause_code=None, operation=None):
+        super().__init__(*args)
+        self.cause_code = cause_code
+        self.operation = operation
+
 
 class SecurityStatusDataError(DataQualityError):
     """Raised when date-effective ST/trading/listing evidence is incomplete."""

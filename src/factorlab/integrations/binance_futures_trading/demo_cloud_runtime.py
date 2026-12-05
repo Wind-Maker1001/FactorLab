@@ -184,6 +184,7 @@ class CloudFeed:
         self.session = self.feed = None
         self.status, self.reason = 'STARTING', None
         self.last_exception = None
+        self.last_diagnostic = None
         self.account_recovered = False
         self.refusals = dict(STALE_ACCOUNT=0, STALE_POLL=0, R13_QUOTE_GAP=0)
         self.supervisor = None
@@ -228,7 +229,9 @@ class CloudFeed:
                 try:
                     self.session, _ = self.stack.enter_context(open_session(
                         self.root, self.store, self.runtime, self.requests))
-                except SafetyBlocked:
+                except SafetyBlocked as error:
+                    from .demo_grid_supervisor import _refusal_details
+                    self.last_diagnostic = dict(_refusal_details(error), operation='open_session')
                     self.last_exception = 'BOUND_ACCOUNT_CONFIGURATION_REFUSED'
                     raise ValueError(self.last_exception) from None
             # Two-tier incremental recovery (Tier-1 real-time admission + scheduled Tier-2 historical audit).
@@ -250,8 +253,10 @@ class CloudFeed:
             self.consecutive_failures = 0
             self.status, self.reason = ('PAUSED', 'PAUSED') if desired == 'PAUSED' else ('READ_ONLY', None)
             return result
-        except SafetyBlocked:
-            raise FeedPaused('RECONCILIATION_FAILED') from None
+        except SafetyBlocked as error:
+            from .demo_grid_supervisor import _refusal_details
+            self.last_diagnostic = _refusal_details(error)
+            raise FeedPaused('RECONCILIATION_FAILED') from error
 
     def snapshot(self):
         from .demo_cloud_storage import storage_metrics
@@ -271,6 +276,7 @@ class CloudFeed:
         recovery_state = ('RECOVERING' if self.consecutive_failures
             else 'RECOVERED' if self.last_recovered_at is not None else 'IDLE')
         return dict(version=1, pid=os.getpid(), heartbeat_at=time(), status=self.status, reason=self.reason,
+            last_diagnostic=self.last_diagnostic,
             systemd_unit=self.systemd_unit,
             mode='OFFLINE' if self.offline else 'GET_ONLY', desired=durable_state(self.root, self.runtime),
             last_valid_market_at=metrics.get('last_valid_market_at'),
@@ -464,6 +470,11 @@ def evaluate_health(root, *, max_age=90, unit=None, allow_missing=False):
     market_fresh = alive and market_age is not None and 0 <= market_age <= evidence_age_limit
     account_recovered = (alive and bool(payload.get('account_recovered')) and account_age is not None
         and 0 <= account_age <= evidence_age_limit)
+    operational_market_fresh = alive and market_age is not None and 0 <= market_age <= max_age
+    operational_account_recovered = (
+        alive and bool(payload.get('account_recovered')) and account_age is not None
+        and 0 <= account_age <= max_age
+    )
     offline_healthy = alive and payload['mode'] == 'OFFLINE'
     get_only_healthy = (market_fresh and account_recovered
         and payload['mode'] == 'GET_ONLY' and payload['status'] == 'READ_ONLY')
@@ -499,6 +510,13 @@ def evaluate_health(root, *, max_age=90, unit=None, allow_missing=False):
     ready = offline_healthy or get_only_healthy or execute_healthy
     result = dict(payload,
         systemd=systemd,
+        systemd_process_matches=systemd_matches,
+        operational_market_fresh=operational_market_fresh,
+        operational_account_recovered=operational_account_recovered,
+        operational_healthy=(offline_healthy or (
+            alive and operational_market_fresh and operational_account_recovered
+            and unknown_count == 0)),
+        protection_active=alive and not ready,
         alive=alive, ready=ready,
         uptime_seconds=now - payload['started_at'] if alive else None,
         market_fresh=market_fresh, market_batch_age_seconds=market_age,
@@ -660,8 +678,11 @@ def main(argv=None):
             parser.error('backup requires --destination')
         backup_state(root, args.destination, task_mailbox=args.task_mailbox, compressed=args.gzip)
         return 0
-    except (SafetyBlocked, DemoCredentialStoreError, ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError):
-        print(json.dumps(dict(event='cloud_start_refused', reason='STATE_OR_CONFIGURATION_ERROR')), flush=True)
+    except (SafetyBlocked, DemoCredentialStoreError, ValueError, KeyError, TypeError, OSError, sqlite3.DatabaseError) as error:
+        from .demo_grid_supervisor import _refusal_details
+        diagnostic = _refusal_details(error)
+        print(json.dumps(dict(event='cloud_start_refused', reason='STATE_OR_CONFIGURATION_ERROR',
+                              cause_code=diagnostic.pop('reason'), details=diagnostic)), flush=True)
         return CONFIG_ERROR
 
 
