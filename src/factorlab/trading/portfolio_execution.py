@@ -1423,10 +1423,19 @@ class PortfolioExecutor:
                 self._accept(plan, order, event)
 
     def _recover_account(self, account_id, query_order=None):
-        for identity, _ in self.store.db.execute(
-                '''SELECT DISTINCT p.id, p.rowid FROM portfolio_orders AS o
-                   JOIN portfolio_plans AS p ON p.id=o.plan
-                   WHERE p.account=? ORDER BY p.rowid''', (account_id,)).fetchall():
+        identities = self.store.db.execute(
+            '''SELECT DISTINCT p.id, p.rowid FROM portfolio_orders AS o
+               JOIN portfolio_plans AS p ON p.id=o.plan
+               WHERE p.account=? ORDER BY p.rowid''', (account_id,)).fetchall()
+        batch = getattr(self.adapter, 'query_orders', None)
+        if query_order is None and batch is not None:
+            client_ids = [order['record'].snapshot.intent.client_order_id
+                          for identity, _ in identities for order in self.store.orders(identity)
+                          if order['record'].snapshot.status not in {OrderStatus.FILLED, OrderStatus.REJECTED}
+                          or order['uncertain']]
+            if client_ids:
+                query_order = batch(client_ids)
+        for identity, _ in identities:
             plan = self.store.plan(identity)
             self._recover(plan, query_order)
             self.store.save_plan(plan)

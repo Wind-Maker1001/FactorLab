@@ -117,7 +117,35 @@ class DemoPortfolioAdapter:
             return event
         return self._confirmed(intent.client_order_id)
 
-    def query_order(self, client_order_id):
+    def query_orders(self, client_order_ids):
+        """Read original identities concurrently; consume responses on the owner thread."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        self.session.adapter._validate_network_identity()
+        protocol_ids = self.session._protocol_ids()
+        requests = {}
+        for client_id in client_order_ids:
+            owner = self._owner(client_id)
+            if owner is None:
+                raise SafetyBlocked('durable instance order ownership required')
+            if self.session.controller.store.event_payload('demo:order-rejection:' + client_id) is not None:
+                continue
+            if client_id not in protocol_ids:
+                parameters = dict(symbol=owner[2], origClientOrderId=client_id)
+            else:
+                order = self.session.adapter.order(client_id)
+                parameters = dict(symbol=order.intent.instrument_id)
+                if order.exchange_order_id is None:
+                    parameters['origClientOrderId'] = client_id
+                else:
+                    parameters['orderId'] = order.exchange_order_id
+            requests[client_id] = parameters
+        with ThreadPoolExecutor(max_workers=4, thread_name_prefix='demo-order-recovery') as pool:
+            responses = {client_id: pool.submit(self.session.client.request, 'GET',
+                '/fapi/v1/order', parameters) for client_id, parameters in requests.items()}
+        return lambda client_id: self.query_order(client_id, read=lambda: responses[client_id].result())
+
+    def query_order(self, client_order_id, *, read=None):
         from factorlab.trading.storage import decode
         import json
         owner = self._owner(client_order_id)
@@ -129,9 +157,11 @@ class DemoPortfolioAdapter:
         if client_order_id not in self.session._protocol_ids():
             # The adapter commits its intent before every POST. Missing local
             # evidence plus official absence proves this identity was not sent.
-            self.session._require_absent(client_order_id, symbol=owner[2])
+            options = {} if read is None else dict(read=read)
+            self.session._require_absent(client_order_id, symbol=owner[2], **options)
             raise SubmissionNotAttempted(client_order_id)
-        event = self.session.adapter.query_order(client_order_id)
+        event = (self.session.adapter.query_order(client_order_id) if read is None
+                 else self.session.adapter.query_order(client_order_id, read=read))
         self.session.controller._atomic(lambda: self.session.gateway._confirm(event))
         return self._confirmed(client_order_id)
 

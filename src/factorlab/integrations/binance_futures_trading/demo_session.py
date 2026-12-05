@@ -365,10 +365,13 @@ class DemoSession:
         finally:
             self.last_recovery_seconds = perf_counter() - started
 
-    def _require_absent(self, client_order_id, *, symbol=None):
+    def _require_absent(self, client_order_id, *, symbol=None, read=None):
         symbol = self.symbol if symbol is None else symbol
         try:
-            self.client.request('GET', '/fapi/v1/order', {'symbol': symbol, 'origClientOrderId': client_order_id})
+            if read is None:
+                self.client.request('GET', '/fapi/v1/order', {'symbol': symbol, 'origClientOrderId': client_order_id})
+            else:
+                read()
         except ExchangeError as error:
             if error.code == -2013 and error.category == 'ORDER_NOT_FOUND':
                 return
