@@ -50,9 +50,35 @@ Linux Python 3.13.18、NumPy 2.3.4、pandas 2.3.3、SciPy 1.16.3 的八项组合
 
 冻结 expanded_dynamic 包的首个真实预算激活事件单独尝试加载失败：包固定 NumPy/pandas/SciPy 2.4.6/3.1.0/1.17.1，Linux 环境为 2.3.4/2.3.3/1.16.3。没有重写包声明或绕过依赖校验；不能用 fixture 结果替代真实 P17 Worker。复现时将 `--frozen-scenario` 指向原留存场景，使用 `tools/validation/test_p17_frozen_coexistence.py`。故整机生产共存和 P17 Worker 共存仍未建立。
 
+## #377 合并后接续
+
+接续基线为 `a4d9962c795d6774c24490821916823794f362e1`。独立 Linux venv 使用原 CPython 3.13.18，成功安装原包要求的 NumPy 2.4.6、pandas 3.1.0、SciPy 1.17.1；原包 `e1a3cda15a95fc8bdf3fe87f9db3bcfc9f97379a93245f33723b379b7bbb7b9c` 的身份、声明和依赖校验未改变。首轮五组件测量中真实预算激活 Worker 通过；Alpaca/健康组件因新环境缺 pyarrow 失败，已补齐执行依赖继续测量。该首轮 cgroup peak 281,997,312 bytes，无 OOM/Swap/节流，但不算整体通过。
+
+12:25 UTC 生产只读快照可用内存 503,652,352 bytes、Swap 使用 616,644,608 bytes。Execute、Alpaca、Observer 当前 cgroup 内存分别 142,249,984、78,278,656、14,979,072 bytes；对应 Swap 136,855,552、106,504,192、16,736,256 bytes。12:27 的 cgroup 累计 refault/换页记录同时涉及 Execute、Alpaca 和 Azure OTEL/Monitor/metrics；这些计数对应不同服务生命周期，不直接比较为同一窗口速率。进程树显示 Execute 的轻量诊断父进程与实际 supervisor 子进程，不能仅因有两个 Python 就认定重复执行。Observer 单线程，主要交易进程分别 8/7 线程；Azure Monitor/metrics 有 84/62 tasks。CPU Credits 经已有 VM managed identity 的 Monitor API 查询返回 HTTP 403，未取得积分指标。
+
+补齐 pyarrow 22.0.0、websockets 16.1.1、exchange-calendars 4.13.4 后，真实冻结 Worker 与四组件短时联合运行全部退出 0：wall 21.185307337 s、CPU 5.238368 s、同步 cgroup peak 285,413,376 bytes，公共重叠 0.199526578 s，无 OOM、Swap、限额或节流事件。它只证明原冻结预算激活事件与短时组件并发；持续联合测量另行记录。
+
+12:28:45–12:29:45 UTC 的 60.038 秒同步窗口中，Execute/Alpaca 换入分别 3,207/5,264 pages、换出 2,481/4,346 pages；Azure OTEL/Monitor/metrics 也均发生换页。整机平均 iowait 13.02%，12:29:35–40 达 68.81%；三个健康 oneshot 于 12:29:32 同时启动。该相关性暴露健康命令的非必要依赖加载，但不单凭时间重叠认定全部压力由它造成。Alpaca 健康入口原先导入行情历史服务及 NumPy/pandas/PyArrow，现将服务导入移至实际初始化处，不改健康、新鲜度或交易时序。独立 Linux 进程导入测量的峰值 RSS 从 115,596 KiB 降至 25,032 KiB，wall 从 1.593574398 s 降至 0.536529492 s；尚未部署到生产。
+
+FINRA Rule 11140(b)(1) 自 2024-05-28 起对通常低于 25% 的分派采用工作日登记日为除息日；大额分派及迟报另有规则。既有 CNY/上海登记日收盘权益合同并不是通用美股合同，未全局放宽。官方 Paper 公告已实际观察到同日 record/ex 与独立 payable_date。账户现金入账现在要求唯一现金分红公告及明确支付日关联，并按官方 ex_date 阻断跨界交易，保留原始公告、精确官方 net_amount、共享归属及幂等恢复；不重建未知历史权益。相关运行时、健康、执行及公司行动回归在匹配依赖的 Linux 环境 87 项通过（12.82 s）。Windows 原环境的同一运行时组因缺 websockets 出现 7 项失败、58 项通过，未据此修改共享环境。
+
+12:35:59 UTC 官方 Paper 账户为 ACTIVE/USD，无交易或账户阻断；现金 95,611.24、权益 99,850.31、购买力 195,461.55 USD，持有 AAPL 12.256240064 股、无挂单，近期公司行动账户回执为零。市场关闭，下次开盘为 2026-12-07 09:30 America/New_York。原包 account_id=offline-validation、capital=300000 USD、reference_source=FROZEN_DELIVERY；这些离线配置不是新增账户资金授权，也不能直接作为当前账户部署配置。
+
+首个完整时长持续测量运行 544.750553621 s 后退出 1；cgroup peak 401,911,808 bytes、CPU 4.424816 s，无 OOM、Swap 或节流。其组件明细位于已消失的 Linux `/tmp`，未保留可定位失败的日志，因此不计通过；后续测量改用持久目录及完整标准错误留存。
+
+持久目录重验运行 544.4525392 s，cgroup peak 359,178,240 bytes、CPU 8.627838 s，无 OOM、Swap 或节流。十次一分钟组件调度均完成且未错过截止，对账均成功，第五次调度后完成关闭重开；三次原冻结事件分别耗时 18.64839846、10.75987352、15.83373061 s。最终汇总因遗漏既有 storage.decode、错误读取带类型回放 JSON 而退出 1，未生成最终报告；已修复汇总器并重验，不将该次总体退出码改记为通过。该 workload 是真实组件方法配离线来源、历史事件节奏，不是完整生产守护进程与 Azure 代理栈。
+
+现行共享资本策略 budget=100000 USD，既有 V69/V179/V182/lifecycle 配置资本分别 99900/50/50/20 USD；共享同向模式不能仅将声明资本相加作为实际占用。共享 gross/margin 上限均为 100000 USD，仅 lifecycle 有 allow_short 的实例级 margin policy。原 P17 包同时声明 shorting=true 与 fractional_quantities=true，现有 `StrategyAssets.qualify` 明确拒绝此组合，因为美股做空要求整股；原包也没有匹配的实例级做空政策。现行基准配置为 ^SP500TR 本地快照，而原包声明 FROZEN_SP500_TOTAL_RETURN/FROZEN_DELIVERY。直接部署原离线包并不是可接受配置；不得改声明绕过检查或自行复用其他实例资金。12:48:15 UTC 官方 active US equity 资产清单核查覆盖原包 39 个符号：其中 38 个精确符号均 active/tradable/fractionable/marginable/shortable/easy_to_borrow；原包 BRK-B 无精确身份，官方使用 BRK.B。现有资产资格检查要求精确符号一致，不能未经身份映射将两者直接替换。
+
+修复后的完整持续运行退出 0，wall 544.903409997 s、CPU 8.619875 s、同步峰值 401,596,416 bytes；2 CPU/1 GiB/零 Swap 下，无 OOM、限额或节流，结束无残留进程。十次一分钟调度全部完成，最大组件 tick 0.294038121 s，第五次索引调度关闭重开；三次原冻结 Worker 为 26.011594556、17.675963295、13.831744618 s，均低于一分钟。父进程首末 tick RSS 为 145,506,304/145,899,520 bytes；这是有界窗口首末观测，不是无限期无增长证明。该持续离线组件范围通过，完整生产 VM 容量仍未接受。
+
+当前可继续上线的具体前置配置是：明确 P17 实例/组合及获授权预算和风险限额、与实际账户匹配的 binding、合规整股做空或原策略允许的执行声明、BRK-B/BRK.B 的证券身份映射、真实参考及基准来源资格。不能通过编辑原冻结包绕过这些条件。CPU credits 还需现有身份的 Azure Monitor 指标读取权限；不得用 guest idle 推断。现有生产负载存在活跃换页，且健康导入修复尚未部署，不能以本地组件通过直接批准生产容量。上述是当前官方 Paper 自然执行的实际阻塞，历史完整 B 缺口单独保留。
+
+P17-06 当前优化为研究路径的因果特征复用，尚无已发布的适用 Worker 共享路径改动；其长寿命张量缓存不纳入受限执行环境，不重复实现该优化。
+
 ## 结论边界
 
-A 为继承接受；完整 B 为 DATA_LIMITED；公共执行、恢复和单组件受限合同已通过。P17 未部署到当前生产，生产整机在现有压力、换页和健康 oneshot 状态下没有新增容量批准依据。TODO：补齐完整数据资格、与冻结包依赖一致的 Linux 环境、CPU credits 及同时整机调度证据后，重新评估未完成项。
+A 为继承接受；完整 B 为 DATA_LIMITED；公共执行、恢复和单组件受限合同已通过。原冻结包的依赖匹配 Linux 环境与真实预算激活已恢复。P17 未部署到当前生产，生产整机在现有压力、换页和健康 oneshot 状态下没有新增容量批准依据。TODO：取得持续联合调度结果、CPU credits 及明确的当前 P17 数据/实例/资金配置后，重新评估生产准入；完整历史 B 缺口与当前准入分开处理。
 
 ### 证据范围
 

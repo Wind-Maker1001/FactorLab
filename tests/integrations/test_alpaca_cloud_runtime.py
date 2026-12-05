@@ -1,5 +1,8 @@
 from datetime import datetime, timezone
 import json
+from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -8,6 +11,18 @@ from factorlab.integrations.alpaca.cloud_runtime import (
 )
 from factorlab.integrations.alpaca.http import AlpacaConfig
 from factorlab.integrations.alpaca.market_data.sessions import AlpacaSessionCalendar
+
+
+def test_health_entrypoint_does_not_load_market_numerics(tmp_path):
+    atomic_json(tmp_path / 'health.json', dict(
+        heartbeat=datetime.now(timezone.utc).isoformat(), healthy=True, trade_stream='CONNECTED'))
+    source = str(Path(__file__).resolve().parents[2] / 'src')
+    subprocess.run([sys.executable, '-I', '-c',
+        'import sys; sys.path.insert(0, sys.argv[1]); '
+        'from factorlab.integrations.alpaca.cloud_runtime import health; '
+        'from pathlib import Path; health(Path(sys.argv[2])); '
+        'assert not set(("numpy", "pandas", "pyarrow", "scipy")) & sys.modules.keys()',
+        source, str(tmp_path)], check=True)
 
 
 def calendar():

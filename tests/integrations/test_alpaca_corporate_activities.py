@@ -54,6 +54,8 @@ def test_official_split_batch_and_dividend_post_without_changing_dividend_shares
     announcements = [dict(id=f'ann-{day}', ca_type='split', initiating_symbol='AAPL',
                           ex_date=day, old_rate='1', new_rate='2')
                      for day in ('2026-11-23', '2026-11-24')]
+    announcements.append(dict(id='div-ann', ca_type='dividend', ca_sub_type='cash', initiating_symbol='QQQ',
+                              ex_date='2026-11-23', payable_date='2026-11-24'))
     receipts = [dict(id=f'ssp-{day}', activity_type='SSP', symbol='AAPL',
                      date=day, net_amount='0', qty='10')
                 for day in ('2026-11-23', '2026-11-24')]
@@ -86,7 +88,10 @@ def test_account_receipt_is_apportioned_once_across_shared_owners(tmp_path):
         (), datetime(2026, 11, 24, tzinfo=timezone.utc), True)
     broker = SimpleNamespace(read_account=lambda: account)
     announcements = [dict(id='split', ca_type='split', initiating_symbol='AAPL',
-                          ex_date='2026-11-24', old_rate='1', new_rate='2')]
+                          ex_date='2026-11-24', old_rate='1', new_rate='2'),
+                     dict(id='div-ann', ca_type='dividend', ca_sub_type='cash', initiating_symbol='AAPL',
+                          ex_date='2026-11-20', record_date='2026-11-20',
+                          payable_date='2026-11-23')]
     receipts = [dict(id='div', activity_type='DIV', symbol='AAPL',
                      date='2026-11-23', net_amount='1.01', qty='10'),
                 dict(id='split', activity_type='SSP', symbol='AAPL',
@@ -143,6 +148,80 @@ def test_partially_posted_legacy_receipt_cannot_be_reallocated_in_full(tmp_path)
         announcements=[], receipts=[receipt])
     assert blocked == {'AAPL': 'PARTIALLY_POSTED_ACCOUNT_CORPORATE_RECEIPT'}
     assert store.db.execute('SELECT COUNT(*) FROM portfolio_corporate_actions').fetchone()[0] == 1
+    store.close()
+
+
+@pytest.mark.parametrize('kind', ['DIV', 'DIVNRA', 'DIVFEE'])
+@pytest.mark.parametrize('sides', [('buy',), ('sell',), ('sell', 'buy')])
+def test_dividend_ex_to_payment_orders_block_current_owner_allocation(tmp_path, kind, sides):
+    import json
+    from factorlab.trading.contracts import OrderIntent, OrderSnapshot, OrderType, Side
+    from factorlab.trading.state import OrderRecord
+    from factorlab.trading.storage import encode
+
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+    for owner, quantity in [('alpha', '0'), ('beta', '10')]:
+        store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
+                         ('paper', 'AAPL', owner, quantity, quantity, '100'))
+    for index, side in enumerate(sides):
+        identity = str(index)
+        store.db.execute('INSERT INTO portfolio_plans VALUES (?,?,?,?,?)',
+                         (identity, 'paper', 'alpha' if index == 0 else 'beta', 'session', '{}'))
+        intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side[side.upper()],
+                             OrderType.MARKET, D(10), None, identity)
+        record = OrderRecord(OrderSnapshot(intent),
+                             datetime(2026, 11, 23, 15, tzinfo=timezone.utc), D(100))
+        store.db.execute('INSERT INTO portfolio_orders VALUES (?,?,?,?)',
+                         (identity, identity, json.dumps(encode({'record': record})), 0))
+    receipt = dict(id='div', activity_type=kind, symbol='AAPL',
+                   date='2026-11-24', net_amount='1.01', qty='10')
+    announcements = [dict(id='ann', ca_type='dividend', ca_sub_type='cash', initiating_symbol='AAPL',
+                          ex_date='2026-11-20', record_date='2026-11-20',
+                          payable_date='2026-11-24')]
+    blocked = CorporateReceiptJournal(store, 'paper').reconcile_account(
+        PortfolioExecutor(None, store), announcements=announcements, receipts=[receipt])
+    assert blocked == {'AAPL': 'CORPORATE_ACTION_EXECUTION_CHRONOLOGY_REQUIRED'}
+    assert store.db.execute('SELECT COUNT(*) FROM portfolio_corporate_actions').fetchone()[0] == 0
+    store.close()
+
+
+@pytest.mark.parametrize('association', ['missing', 'missing_ex', 'wrong_payment', 'ambiguous',
+                                         'stock', 'missing_subtype'])
+def test_dividend_requires_unique_payment_association(tmp_path, association):
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+    store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
+                     ('paper', 'AAPL', 'alpha', '10', '10', '100'))
+    announcement = dict(id='ann', ca_type='dividend', ca_sub_type='cash', initiating_symbol='AAPL',
+                        ex_date='2026-11-20', payable_date='2026-11-24')
+    announcements = [announcement]
+    if association == 'missing':
+        announcements = []
+    elif association == 'missing_ex':
+        announcement.pop('ex_date')
+    elif association == 'wrong_payment':
+        announcement['payable_date'] = '2026-11-25'
+    elif association == 'stock':
+        announcement['ca_sub_type'] = 'stock'
+    elif association == 'missing_subtype':
+        announcement.pop('ca_sub_type')
+    else:
+        announcements.append(dict(announcement, id='other'))
+    receipt = dict(id='div', activity_type='DIV', symbol='AAPL',
+                   date='2026-11-24', net_amount='1.01', qty='10')
+    blocked = CorporateReceiptJournal(store, 'paper').reconcile_account(
+        PortfolioExecutor(None, store), announcements=announcements, receipts=[receipt])
+    assert blocked == {'AAPL': 'DIVIDEND_ANNOUNCEMENT_ASSOCIATION_REQUIRED'}
+    assert CorporateReceiptJournal(store, 'paper').read('div') == receipt
+    store.close()
+
+
+def test_dividend_without_any_saved_owner_is_blocked(tmp_path):
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+    receipt = dict(id='div', activity_type='DIV', symbol='AAPL',
+                   date='2026-11-24', net_amount='1.01', qty='10')
+    assert CorporateReceiptJournal(store, 'paper').reconcile_account(
+        PortfolioExecutor(None, store), announcements=[], receipts=[receipt]) == {
+            'AAPL': 'DIVIDEND_ENTITLEMENT_OWNERSHIP_REQUIRED'}
     store.close()
 
 

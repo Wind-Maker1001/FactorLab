@@ -15,7 +15,6 @@ from zoneinfo import ZoneInfo
 from .adapter import AlpacaAdapter
 from .http import AlpacaConfig, AuthenticationError, PaperHTTP, PermissionDenied, RateLimited, ServiceError
 from .market_data.client import Credentials, MarketDataClient, MarketDataError
-from .market_data.service import MarketDataService
 from .market_data.stream import AlpacaStream, StreamDisconnected, StreamRecoveryError
 from .stream import trade_updates
 
@@ -350,6 +349,7 @@ class Supervisor:
             self.health.update(account_recovered=snapshot.reconciled,
                                last_recovery_at=at.isoformat())
             if self.calendar_day != at.date():
+                from .market_data.service import MarketDataService
                 start, end = at.date() - timedelta(days=500), at.date() + timedelta(days=370)
                 self.service = MarketDataService.connect(self.client, None, start=start, end=end)
                 self.calendar_day = at.date()
