@@ -29,6 +29,7 @@ class DemoInstanceHost:
         self.boot_id = uuid4().hex
         self.controllers, self.adapters = {}, {}
         self.instance_status = {}
+        self._completed_bar_field_scans = {}
         path = Path(directory) / 'portfolio.sqlite3'
         from .demo_legacy_migration import account_history_source, start_account_history
         if not path.is_file() and account_history_source(session) is None:
@@ -139,6 +140,7 @@ class DemoInstanceHost:
                 'WHERE symbol=? AND interval_seconds=? AND closed_at=?', key).fetchone()
             if row is None:
                 store.db.execute('INSERT INTO demo_instance_bars VALUES(?,?,?,?)', (*key, dumps(payload)))
+                self._completed_bar_field_scans.pop((bar.symbol, bar.interval_seconds), None)
                 return bar
             original = ClosedBar(**decode(json.loads(row[0])))
             saved = asdict(original)
@@ -157,6 +159,7 @@ class DemoInstanceHost:
             if enriched != saved:
                 store.db.execute('UPDATE demo_instance_bars SET payload=? '
                     'WHERE symbol=? AND interval_seconds=? AND closed_at=?', (dumps(enriched), *key))
+                self._completed_bar_field_scans.pop((bar.symbol, bar.interval_seconds), None)
             return ClosedBar(**enriched)
 
     def closed_bar(self, bar, *, historical=False, replay_acknowledged=True):
@@ -600,7 +603,12 @@ class DemoInstanceHost:
         from factorlab.strategies.identity import content_identity
 
         store = self.owner.execution.store
-        for start, end in sorted(windows):
+        key = symbol, seconds
+        signature = tuple(fields), tuple(sorted(windows))
+        if (not store.db.in_transaction
+                and self._completed_bar_field_scans.get(key) == signature):
+            return None
+        for start, end in signature[1]:
             missing = ' OR '.join(
                 "NOT EXISTS (SELECT 1 FROM json_each(payload,'$.map') AS field "
                 "WHERE json_extract(field.value,'$[0]')=? "
@@ -624,6 +632,8 @@ class DemoInstanceHost:
             if pending:
                 opened = pending[0][0] - timedelta(seconds=seconds)
                 return round(opened.timestamp()*1000), len(pending), tuple(receipt for _, receipt in pending)
+        if not store.db.in_transaction:
+            self._completed_bar_field_scans[key] = signature
         return None
 
     def historical_bar_field_unavailable(self, payload, fields, field):
@@ -680,6 +690,7 @@ class DemoInstanceHost:
                 for opened, bar in by_open.items()):
             raise DataQualityError('bar field acquisition request mismatch')
         store = self.owner.execution.store
+        self._completed_bar_field_scans.pop((symbol, seconds), None)
         with store.transaction():
             for bar in bars:
                 self.freeze_bar(bar, transactional=False)

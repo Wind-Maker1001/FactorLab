@@ -508,7 +508,8 @@ def test_bar_field_acquisition_attempt_is_durable_and_payload_specific(tmp_path)
                         ('A', 3600, closed.isoformat(), dumps({'close': D(10), 'closed_at': closed})))
             store = SimpleNamespace(db=db, event_payload=lambda receipt:
                 db.execute('SELECT receipt FROM attempts WHERE receipt=?', (receipt,)).fetchone())
-            host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(store=store)))
+            host = SimpleNamespace(owner=SimpleNamespace(execution=SimpleNamespace(store=store)),
+                                   _completed_bar_field_scans={})
             request = DemoInstanceHost._bar_field_request(host, 'A', 3600, ['quote_volume'], [(start, end)])
             if not restart:
                 assert request[:2] == (round(start.timestamp() * 1000), 2)
