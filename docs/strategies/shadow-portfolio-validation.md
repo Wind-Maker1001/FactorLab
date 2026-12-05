@@ -454,7 +454,58 @@ P17-06 can use the archived `profile-full-prefix.pstats`, `history-profile.json`
 the profile, use `python -I -m cProfile -o <new-profile.pstats>` before the same
 archived replay script and arguments, selecting development/dynamic, `--sessions 8`
 and a fresh output directory. Profile time is not directly comparable with the
-unprofiled 70-session 258.645-second representative run. TODO: establish an
-all-success, post-serialization-fix baseline before attributing future speedups;
-prove continuous financial equivalence before introducing bounded history, feature
-reuse or shared shadow calculations. No hotspot optimization was implemented.
+unprofiled 70-session 258.645-second representative run.
+
+P17-06 uses main `44d5269c017f6181ddb517455dad1cbe5c16e300` and the repaired
+archived runner. Its initial unprofiled eight-session development/dynamic baseline
+took 31.6695 seconds within the replay and peaked at 148,271,104 bytes working set;
+all reported daily financial fields matched the archived delivery within the
+original absolute tolerances. The maintained Python 3.13 environment uses NumPy
+2.3.4, pandas 2.3.3 and SciPy 1.16.3, unlike the historical environment above;
+comparative runs must use this same environment. Private reproduction and resource
+receipts live under `p17-06/`, beside the existing private P17-04 archive.
+
+The research-only `FrozenFeatureSession` now reuses the input ownership machinery
+of `FeatureSession` and retains original frozen-kernel tensor outputs in memory.
+Each kernel/ordered-pool pair computes once per input-revision scope; consumers
+receive only their causal prefix. NumPy views are read-only and pandas objects are
+caller-owned. No history truncation, covariance estimator replacement, shadow-path
+sharing or production runtime change is involved. Tensor covariance results do not
+fit Registry V2's scalar-factor contract, so they are not serialized through it.
+
+The initial eight-session optimized account used two kernel computations and 62
+memory hits, retaining 23,943,257 feature bytes. All eight financial tables,
+decision sequences and terminal state matched the short baseline under the
+original absolute tolerances. Four synthetic regression cases cover prefix/future
+invariance, missingness, reordered pools, parameter and input-revision isolation,
+and consumer mutation. Private frozen-kernel validation additionally passed 28
+prefix and future-perturbation checks over the actual archived implementations.
+The initial optimized replay took 13.2118 seconds while other baseline workers
+were active; this is development feedback, not a formal speedup measurement.
+
+The repaired three-worker baseline completed all six accounts successfully in
+7,077.2300 seconds of campaign wall time. Per-process launch-to-exit wall times
+were 1,135.4687 / 1,147.2114 seconds (early equal/dynamic), 2,854.6361 /
+2,781.5994 seconds (development equal/dynamic), and 2,711.8350 / 4,222.5920
+seconds (recent equal/dynamic). These are concurrent process durations, not
+additive campaign time. Commands and process CPU/I/O receipts are retained in
+private `p17-06/baseline-six-workers3/`. The matched optimized campaign uses the
+same interpreter, three-worker scheduling order, inputs and numerical threads.
+
+The matched optimized campaign completed all six accounts in 3,954.0313 seconds
+(1.7899 times faster than the baseline campaign). All twelve complete financial
+comparisons passed: each optimized account against both the same-environment
+baseline and the archived P17-04 account. Comparisons cover eight tables, ordered
+decisions and terminal state using the original absolute tolerances. Decimal cost
+basis values stored as JSON strings are compared numerically at USD 1e-5 rather
+than as discrete text; actual discrete state and order fields remain exact.
+Private `p17-06/six-financial-comparisons.json` indexes the detailed receipts.
+
+P17-06's [performance report](../validation/p17-06/REPORT.md) records the matched
+campaigns, three paired short repeats, twelve continuous financial comparisons,
+decision-level future perturbation, daily security-PnL reconciliation and 95
+passing regressions. A separate short three-process Windows Job experiment measured
+393,818,112 peak committed bytes. Full-campaign simultaneous memory and long-lived
+memory growth remain unmeasured; individual account working-set peaks must not be
+presented as simultaneous tree memory. Further inherited-policy feature reuse is
+deferred rather than introducing a new covariance/native framework.
