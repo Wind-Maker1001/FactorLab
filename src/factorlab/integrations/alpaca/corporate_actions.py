@@ -130,6 +130,11 @@ class CorporateReceiptJournal:
                     'SELECT 1 FROM portfolio_corporate_actions WHERE account=? AND strategy=? AND event=?',
                     (self.account_id, strategy_id, identity)).fetchone():
                 continue
+            if self.store.db.execute(
+                    'SELECT 1 FROM portfolio_corporate_actions WHERE account=? AND event=?',
+                    (self.account_id, identity)).fetchone():
+                blocked[symbol] = 'PARTIALLY_POSTED_ACCOUNT_CORPORATE_RECEIPT'
+                continue
             kind = receipt['activity_type']
             if kind not in {'SSP', 'DIV', 'DIVNRA', 'DIVFEE'}:
                 blocked[symbol] = 'OFFICIAL_CORPORATE_ALLOCATION_REQUIRED'
@@ -157,16 +162,31 @@ class CorporateReceiptJournal:
                     continue
                 ratio = new / old
                 evidence['announcement'] = announcement
-            elif kind in {'DIV', 'DIVNRA'} and D(str(receipt['qty'])) != entitlement[symbol]:
-                blocked[symbol] = 'DIVIDEND_ENTITLEMENT_OWNERSHIP_REQUIRED'
-                continue
-            # TODO: consume individual official execution chronology to attribute
-            # date-only entitlements when an order crosses the action boundary.
+            if kind in {'DIV', 'DIVNRA', 'DIVFEE'}:
+                if kind in {'DIV', 'DIVNRA'} and D(str(receipt['qty'])) != entitlement[symbol]:
+                    blocked[symbol] = 'DIVIDEND_ENTITLEMENT_OWNERSHIP_REQUIRED'
+                    continue
+                # Require an explicit payable-date association; missing terms
+                # cannot be replaced with process date or a nearby announcement.
+                matches = [row for row in announcements
+                           if row.get('ca_type', '').lower() == 'dividend'
+                           and row.get('ca_sub_type', '').lower() == 'cash'
+                           and row.get('initiating_symbol') == symbol
+                           and row.get('ex_date')
+                           and row.get('payable_date') == effective_date.isoformat()]
+                if len(matches) != 1:
+                    blocked[symbol] = 'DIVIDEND_ANNOUNCEMENT_ASSOCIATION_REQUIRED'
+                    continue
+                evidence['announcement'] = matches[0]
+                effective_date = date.fromisoformat(matches[0]['ex_date'])
             affected = [o for o in orders if o['record'].snapshot.intent.instrument_id == symbol]
             if any(o['record'].observed_at.astimezone(ZoneInfo('America/New_York')).date()
                    >= effective_date for o in affected):
                 blocked[symbol] = 'CORPORATE_ACTION_EXECUTION_CHRONOLOGY_REQUIRED'
                 continue
+            # An order on ex-date is a crossing trade for US dividends.  The
+            # unchanged pre-ex owner is admitted; reconstructing ownership is
+            # deliberately out of scope, so every crossing remains blocked.
             pending.setdefault(symbol, []).append(dict(id=identity, symbol=symbol, quantity_ratio=ratio,
                 basis_ratio=D(1), cash_flow=cash, evidence=evidence))
         return pending, blocked
@@ -203,6 +223,10 @@ class CorporateReceiptJournal:
         owners = sorted({owner for owner, in self.store.db.execute(
             'SELECT DISTINCT strategy FROM portfolio_claims WHERE account=?', (self.account_id,))})
         grouped, blocked = {}, {}
+        for receipt in receipts:
+            symbol = receipt.get('symbol')
+            if receipt['activity_type'] in {'DIV', 'DIVNRA', 'DIVFEE'} and symbol not in total:
+                blocked[symbol] = 'DIVIDEND_ENTITLEMENT_OWNERSHIP_REQUIRED'
         for owner in owners:
             pending, reasons = self._pending(owner, announcements, receipts, total)
             blocked.update(reasons)

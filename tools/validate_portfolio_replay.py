@@ -27,7 +27,12 @@ def main():
     parser.add_argument('--state-output', type=Path, required=True)
     parser.add_argument('--repetitions', type=int, default=1,
                         help='Repeat the same causal window from its initial checkpoint in one host')
+    parser.add_argument('--event-interval-seconds', type=float, default=0,
+                        help='Monotonic historical event replay pacing, not live calendar time')
     args = parser.parse_args()
+    if args.event_interval_seconds < 0:
+        parser.error('event interval must be nonnegative')
+    replay_started = time.monotonic()
     scenario = json.loads(args.scenario.read_text(encoding='utf-8'))
     root = args.scenario.resolve().parent
     installed, manifest = install_package(root / scenario['package'], args.installed_root)
@@ -43,6 +48,11 @@ def main():
         if path == scenario['events'][0]:
             state = decode(json.loads((root / scenario['initial_state']).read_text(encoding='utf-8'))) if scenario.get('initial_state') else {}
         event = decode(json.loads((root / path).read_text(encoding='utf-8')))
+        scheduled = replay_started + len(reports) * args.event_interval_seconds
+        # Event pacing is deliberately independent of the historical event timestamps.
+        import threading
+        threading.Event().wait(max(0, scheduled - time.monotonic()))
+        lateness = max(0, time.monotonic() - scheduled)
         before = host_snapshot()
         started = time.perf_counter()
         with closing(LoadedStrategy.from_strategy_package(installed, trusted=True, timeout=60)) as loaded:
@@ -58,6 +68,8 @@ def main():
         portfolio = state['checkpoint']['portfolio']
         reports.append(dict(repetition=repetition, event_id=event['event_id'], package_id=manifest['package_id'],
                             wall_seconds=time.perf_counter() - started, worker_receipt=receipt,
+                            schedule_lateness_seconds=lateness,
+                            pacing='historical event replay, not live calendar',
                             host_before=before, host_after_worker_reap=host_snapshot(),
                             completed_returns=len(portfolio['budget']['history']),
                             budget_information_date=portfolio['budget']['information_date'],

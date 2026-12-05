@@ -62,7 +62,20 @@ def main():
     parser.add_argument('--component', choices=COMPONENTS)
     parser.add_argument('--control-fd', type=int)
     parser.add_argument('--frozen-scenario', type=Path)
+    parser.add_argument('--sustained', action='store_true',
+                        help='Run bounded actual component methods instead of fixture suites')
+    parser.add_argument('--ticks', type=int, default=6)
+    parser.add_argument('--tick-seconds', type=float, default=60)
+    parser.add_argument('--event-interval-seconds', type=float, default=60)
     args = parser.parse_args()
+    if args.sustained:
+        if args.frozen_scenario is None:
+            parser.error('--sustained requires --frozen-scenario')
+        os.execv(sys.executable, [sys.executable, '-I',
+            str(Path(__file__).with_name('validate_p17_sustained_components.py')),
+            '--scenario', str(args.frozen_scenario), '--output', str(args.output),
+            '--ticks', str(args.ticks), '--tick-seconds', str(args.tick_seconds),
+            '--event-interval-seconds', str(args.event_interval_seconds)])
     if args.component:
         child(args)
     args.output.mkdir(parents=True, exist_ok=True)
