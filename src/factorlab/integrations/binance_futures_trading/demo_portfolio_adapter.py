@@ -122,7 +122,6 @@ class DemoPortfolioAdapter:
         from concurrent.futures import ThreadPoolExecutor
 
         self.session.adapter._validate_network_identity()
-        protocol_ids = self.session._protocol_ids()
         requests = {}
         for client_id in client_order_ids:
             owner = self._owner(client_id)
@@ -130,16 +129,7 @@ class DemoPortfolioAdapter:
                 raise SafetyBlocked('durable instance order ownership required')
             if self.session.controller.store.event_payload('demo:order-rejection:' + client_id) is not None:
                 continue
-            if client_id not in protocol_ids:
-                parameters = dict(symbol=owner[2], origClientOrderId=client_id)
-            else:
-                order = self.session.adapter.order(client_id)
-                parameters = dict(symbol=order.intent.instrument_id)
-                if order.exchange_order_id is None:
-                    parameters['origClientOrderId'] = client_id
-                else:
-                    parameters['orderId'] = order.exchange_order_id
-            requests[client_id] = parameters
+            requests[client_id] = dict(symbol=owner[2], origClientOrderId=client_id)
         with ThreadPoolExecutor(max_workers=4, thread_name_prefix='demo-order-recovery') as pool:
             responses = {client_id: pool.submit(self.session.client.request, 'GET',
                 '/fapi/v1/order', parameters) for client_id, parameters in requests.items()}

@@ -39,30 +39,20 @@ def test_batch_order_reads_overlap_and_consume_on_owner_thread():
     owner_thread = get_ident()
     barrier = Barrier(4, timeout=5)
     calls = []
-    protocol_ids = {'remote-id', 'client-id'}
-    orders = {
-        'remote-id': SimpleNamespace(intent=SimpleNamespace(instrument_id='ETHUSDT'), exchange_order_id='123'),
-        'client-id': SimpleNamespace(intent=SimpleNamespace(instrument_id='BTCUSDT'), exchange_order_id=None),
-    }
-
     def request(method, path, parameters):
         assert get_ident() != owner_thread
         calls.append((method, path, parameters))
         barrier.wait()
         return parameters
 
-    def order(client_id):
-        assert get_ident() == owner_thread
-        return orders[client_id]
-
     session = SimpleNamespace(controller=controller, gateway=gateway,
-        adapter=SimpleNamespace(_validate_network_identity=lambda: None, order=order),
-        client=SimpleNamespace(request=request), _protocol_ids=lambda: protocol_ids)
+        adapter=SimpleNamespace(_validate_network_identity=lambda: None),
+        client=SimpleNamespace(request=request))
     bridge = DemoPortfolioAdapter(session, capability=lambda *args: pytest.fail('no writes'))
     ids = ['remote-id', 'client-id', 'absent-one', 'absent-two']
     for client_id in ids:
         controller.store.db.execute('INSERT INTO demo_order_owners VALUES (?,?,?,?)',
-            (client_id, 'one', 'funded-one', 'ETHUSDT'))
+            (client_id, 'one', 'funded-one', 'BTCUSDT' if client_id == 'client-id' else 'ETHUSDT'))
 
     def consume(client_id, *, read):
         assert get_ident() == owner_thread
@@ -71,7 +61,7 @@ def test_batch_order_reads_overlap_and_consume_on_owner_thread():
     bridge.query_order = consume
     try:
         read = bridge.query_orders(ids)
-        assert read('remote-id') == dict(symbol='ETHUSDT', orderId='123')
+        assert read('remote-id') == dict(symbol='ETHUSDT', origClientOrderId='remote-id')
         assert read('client-id') == dict(symbol='BTCUSDT', origClientOrderId='client-id')
         assert read('absent-one') == dict(symbol='ETHUSDT', origClientOrderId='absent-one')
         assert read('absent-two') == dict(symbol='ETHUSDT', origClientOrderId='absent-two')
