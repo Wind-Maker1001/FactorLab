@@ -144,6 +144,8 @@ def input_contract(entry, params):
     if entry == 'credit_risk':
         return dict(required=['definition', 'data'],
                     allowed=['definition', 'data', 'events', 'financials'])
+    if entry == 'fixed_income':
+        return dict(required=['definition', 'data'], allowed=['definition', 'data'])
     if entry == 'financial_econometrics':
         return dict(required=['definition', 'data'], allowed=[], additional_pattern=r'[a-z][a-z0-9_]*')
     if entry == 'market_economics':

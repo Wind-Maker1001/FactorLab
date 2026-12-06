@@ -83,6 +83,13 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
             definition['windows']['test'] = [spec['as_of'], spec['as_of']]
         definition['costs'] = dict(mode='NOT_APPLICABLE_PREDICTION')
         qualification = 'SYNTHETIC' if spec['qualification'] == 'CONTROLLED' else 'REAL_CANDIDATE'
+    elif task['entry'] == 'fixed_income':
+        spec = json.loads(definition['parameters']['definition_sources']['definition'])
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            estimand='SCHEDULED_CASHFLOW_CURVE_SCENARIOS', qualification=spec['qualification'],
+            settlement=spec['settlement'], data_identity=spec['data_identity'],
+            historical_actual_return=None)
+        qualification = 'SYNTHETIC' if spec['qualification'] == 'CONTROLLED' else 'UNKNOWN'
     elif task['entry'] == 'financial_econometrics':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
@@ -233,6 +240,16 @@ def finish_task(record, directory, outcome):
         if (directory / 'study.json').is_file():
             artifacts['study.json'] = artifact_receipt(directory / 'study.json')
         validation['metric_status'] = {name: metric['status'] for name, metric in evaluation['metrics'].items()}
+    elif status == 'SUCCEEDED' and validation['research_entry'] == 'fixed_income':
+        study = json.loads((directory / 'study.json').read_text(encoding='utf-8'))
+        artifacts['study.json'] = artifact_receipt(directory / 'study.json')
+        validation['financial_qualification'] = study['qualification']
+        validation['historical_return_evidence'] = False
+        if study['metrics'] is not None:
+            metrics = {key: study['metrics'][key] for key in (
+                'present_value', 'effective_duration', 'effective_convexity', 'dv01')}
+            metrics.update({'scenario/' + row['id'] + '/pnl': row['pnl'] for row in study['scenarios']})
+        validation['metric_status'] = 'DATA_LIMITED' if study['metrics'] is None else 'CONTROLLED_SCENARIO'
     elif status == 'SUCCEEDED' and validation['research_entry'] == 'cross_strategy':
         from hashlib import sha256
         study = json.loads((directory / 'study.json').read_text(encoding='utf-8'))
