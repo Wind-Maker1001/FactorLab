@@ -31,6 +31,21 @@ reference survived result queries. Interpreter-local peak-memory measurement
 replaced the initial virtual-environment launcher measurement. Exact retained
 measurements and compact public evidence accompany REPORT.md.
 
-Repeated actual cross-strategy runs were correctly refused comparison because
-the existing records lack complete financial identity. REPORT.md retains the
-eligible-pair acceptance TODO rather than treating equal inputs as sufficient.
+Repeated historical cross-strategy runs remain correctly refused comparison
+because their records lack complete financial identity.
+
+## Positive comparison follow-up
+
+Independent read-only review inspected the new cross-strategy receipt mapping,
+underlying allocation study, Tracker contracts and installed acceptance path.
+No correctness defect was confirmed. In particular, per-method evaluation windows
+come from each actual result's daily timestamps, rather than input coverage;
+benchmark, effective capital and protocol come from the executed study; and
+scalar metrics are copied from its inference. Input/sample identity remains
+bound without editing historical receipts.
+
+Installed acceptance pinned to commit
+`549f867f7e31bdf25ec6a1517a64f1ef428fe246` completed two new synthetic tasks,
+compared successfully, and verified six metrics per run against study and Tracker
+records. The old incomplete pair was still refused. Targeted regression passed
+12 tests in 4.25 seconds. REPORT.md and positive-comparison.json retain the results.

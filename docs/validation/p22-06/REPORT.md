@@ -84,7 +84,42 @@ input coverage, actual evaluated timestamps and explicit equal-weight benchmark.
 Numeric comparison metrics are copied from the actual study inference, not
 recomputed or supplied by the acceptance script. Historical receipts are untouched.
 
-TODO: Record the installed positive comparison and independent review outcome.
+### Installed positive comparison completed
+
+A provenance-pinned wheel from `549f867f7e31bdf25ec6a1517a64f1ef428fe246`
+was installed and executed two new formal `cross_strategy` tasks through the
+existing Runner/Tracker: `controlled-allocation` and `controlled-replication`.
+The controlled fixture explicitly fixes initial capital 10,000 USD, investment
+95%, transfer cost 5 bps, 252 periods/year, methods equal/minimum_variance and
+its inference/rebalancing parameters. Evidence is SYNTHETIC, with the study's
+CONDITIONAL_SYNTHETIC qualification retained in evaluation and financial protocol.
+
+The experiment definition retains input coverage in its Test window and the
+effective allocation protocol. Terminal evaluation records the actual daily
+result windows for each method, an input-and-evaluated-timestamp sample hash,
+the actual equal method benchmark, protocol identity, capital/currency and costs.
+No existing record was edited or upgraded.
+
+The **installed CLI returned comparable=true with no issues**. For each run,
+all six scalar study-inference metrics were checked for exact equality against
+both the original `study.json` and immutable Tracker terminal record. They include
+the actual volatility and mean-net differences and inference statistics; no
+metrics were recomputed by the acceptance script. The installed CLI also queried
+the old repeated-run pair and the existing real Gate/Bitget Tracker records;
+both returned comparable=false with missing-financial-identity diagnostics.
+The real pair also retains its RUNNING start receipt as a separate reason for
+refusal. Completed Gate/Bitget research was not rerun.
+
+Two-task execution took 9.584 seconds; successful comparison took 0.300 seconds,
+returned 12,600 bytes and used 22.98 MiB peak interpreter memory, excluding workers.
+`positive_comparison.py` reproduces the new-only execution and verification;
+`positive-comparison.json` retains identities, metrics, checks and legacy refusal.
+
+Only the new receipt mapping test and related Tracker discovery/comparison tests
+were run: **12 passed in 4.25 seconds**. The prior 201-test suite was not repeated.
+Independent read-only review of the new mapping and acceptance path found no
+confirmed correctness defect. The remaining installed positive comparison
+acceptance is complete; READY_FOR_MERGE.
 
 Final integrated regression: 201 passed in 15.66 seconds. Newly registered entry
 discovery is covered without adding a second enumeration. A final fetch found no
