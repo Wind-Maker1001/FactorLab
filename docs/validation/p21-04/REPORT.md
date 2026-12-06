@@ -18,12 +18,22 @@ Raw、zscore、rank 和有明确目标尺度的预测分别评价。没有校准
 
 ## 实验与交付状态
 
-- 受控机制实验：待运行。
+- 受控机制实验：真实 Runner 完成 9 场景 × 30 次重复。无漂移对照全程误报率 0；均值、方差、缺失、相关结构、证券池及关系反转检出率均为 100%，尾部变化为 30%（21 次右删失）。对应平均检测延迟依次为 18.5、20、14、22.83、14、24 及 37.89 个会话；尾部延迟只对检出重复计算。合成已知执行成本证据检出率 100%、延迟 4 个会话，不代表仅凭预测可以识别真实账户成本。阈值未回看优化。
 - 保留模型和固定融合历史诊断：完成 3 特征族 × 3 年 × 12 候选，共 108 个摘要，未重新训练模型。
 - 增量预警时间外检验：完成 12,646 个对照观察，45 个预声明检验中 37 个可计算，8 个日期或覆盖不足；8 个平均损失差为正，没有检验通过 Holm 5% 阈值（最小可计算校正 p 值 0.104723）。不支持本轮指标具有稳定增量预警价值。主要终点及完整家族见冻结协议。
-- Research Runner dispatch、Tracker 与结果包：验收中。首次 dispatch 因控制脚本优先导入源码而找不到 wheel provenance，已改为 dispatch 使用已安装包；第二次暴露 `research-portfolio` 缺少 Tracker 所需 PyYAML，已补充声明依赖，失败记录保留。
+- Research Runner dispatch、Tracker 与结果包：提交 `0afe05552939cb997f35c603148f9537464534ca` 的独立 wheel 实际 CPU dispatch 成功，任务及 Tracker run 均为 `controlled`，任务 wall 164.776 秒、dispatch 165.269 秒，既有入口完成结果打包。机器收据见 `runner-state.json`、`controlled-summary.json`。首次 dispatch 因控制脚本优先导入源码而找不到 wheel provenance，已改为 dispatch 使用已安装包；第二次暴露 `research-portfolio` 缺少 Tracker 所需 PyYAML，已补充声明依赖，失败记录保留。
 - 历史计算资源：wall 269.254 秒、CPU 268.328 秒、Windows 进程峰值工作集 1,891,082,240 字节，输出 11,558,226 字节。
 - 定向回归：相邻集成 96 项通过；复核修正后专项 46 项通过，新增反例继续验收。
 - 独立复核：四路复核已完成；确认问题正在修正，真实 Runner 验收尚未完成。
 
 经济归因须具备同模型、账户、区间、币种、估值、基准及费用约定；缺口为 DATA_LIMITED/NOT_COMPUTABLE，不用合成成本或 RankIC 替代实际账户表现。历史金融证据不足的既有缺口沿用 P20-R01，不改变其冻结协议。
+
+## 独立复核及修正
+
+四路独立复核覆盖数学/日历、信息时间、维护恢复和资源/研究接线。确认并修正：历史状态绑定冻结模型与成员身份；预测回执须匹配模型、处理器、特征与训练数据；未发布特征不进入诊断或消费证据身份；空快照保留既有状态；导出历史深拷贝；共同证券上重新排名以避免缺失产生伪分歧；全不可用预测日仍进入覆盖分母；显式观察日历暴露整日缺失；表现告警使用自身策略窗口；预警对照保留原交易日位置；合成准入读取嵌套规模及保留输出。回归反例包括空快照后的活跃告警、跨模型恢复拒绝、整日缺失、全不可用预测覆盖和间断预警信号。所谓空 metrics 必然 KeyError 的候选经验证不成立，未纳入缺陷。
+
+历史计算以完整候选和失败结果登记既有 ExperimentTracker；该登记在计算后进行，记录不追溯伪造 RUNNING 时间或当时未捕获的代码提交身份。机器证据见 `historical-summary.json`、`warning.json`、`resources.json`、`historical-tracker.json`。完整日级/对照与参考工件保留在本机科研结果目录，不作为新增前瞻证据。
+
+## 复现
+
+使用 `tools/validation/p20_r01_standard_study.py prepare` 重建原训练/评价面板后，执行 `tools/validation/p21_04_study.py historical --output <new-directory>`。计算使用冻结协议、保留的 P20-R01 模型及固定融合回执，不调用训练。Runner 使用 `tools/research/build_research_wheel.py --commit <full-commit> --output <new-wheel-directory>` 构建 wheel，安装其 `research-portfolio` 依赖，再执行 `tools/validation/p21_04_study.py dispatch --output <new-directory>`。dispatch 必须使用安装该 wheel 的解释器；任务定义、提交及 wheel provenance 由既有入口绑定。
