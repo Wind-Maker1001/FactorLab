@@ -76,9 +76,15 @@ financial comparability. Identical inputs alone do not repair those missing
 facts. Unit coverage also exercises an eligible fully specified prediction
 comparison and field-level incompatible financial identities.
 
-TODO: Add an installed eligible-pair acceptance when existing research records
-provide a complete financial comparison identity; do not invent a benchmark or
-capital definition to make repeated executions pass.
+The remaining acceptance uses newly generated controlled synthetic records.
+A metadata-only search of 12 existing P21 Tracker stores (23 run records) found
+no successful record carrying sample identity, benchmark and capital definition.
+New cross-strategy receipts now bind the effective existing allocation protocol,
+input coverage, actual evaluated timestamps and explicit equal-weight benchmark.
+Numeric comparison metrics are copied from the actual study inference, not
+recomputed or supplied by the acceptance script. Historical receipts are untouched.
+
+TODO: Record the installed positive comparison and independent review outcome.
 
 Final integrated regression: 201 passed in 15.66 seconds. Newly registered entry
 discovery is covered without adding a second enumeration. A final fetch found no
