@@ -118,7 +118,8 @@ def run(args):
         expected_dataset_identity_hash=result['identity']['dataset_identity']['identity_hash'],
         expected_training_key_hash=result['preprocessing']['training_key_hash'])
     model = RidgeResearchModel.load(checkpoint)
-    original = PredictionReceipt.load(root / 'test_receipt.json')
+    original_path = root / 'test_receipt.json'
+    original = PredictionReceipt.load(original_path, expected_id=read(original_path)['receipt_id'])
     if original.provenance.artifact_id != file_hash(checkpoint) or original.provenance.preprocessor_id != processor.state_hash:
         raise ValueError('Original receipt does not bind checkpoint and preprocessing')
     source_receipt = read(args.source / 'source.json')
@@ -145,7 +146,7 @@ def run(args):
         return evidence
     if tuple(processor.features) != ('MOM20', 'MOM60', 'VOL20', 'PRICE_MA20'):
         raise ValueError('Original model feature order differs from standard fourfactor')
-    transformed = processor.transform(features).astype('float32')
+    transformed = processor.transform_inference(features, expected_state_hash=contract['preprocessor_id']).astype('float32')
     transformed.index = pd.MultiIndex.from_frame(features[['date', 'symbol']])
     scores = model.predict(transformed)
     features.to_parquet(output / 'features.parquet', index=False)

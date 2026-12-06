@@ -100,6 +100,16 @@ class TrainFittedPreprocessor:
         """Return only the fitted feature columns, in their original fit order."""
         if _dataset_hash(dataset) != self.dataset_identity_hash:
             raise SchemaError("Preprocessor dataset identity mismatch")
+        return self.transform_inference(dataset, expected_state_hash=self.state_hash)
+
+    def transform_inference(self, dataset: pd.DataFrame, *, expected_state_hash: str) -> pd.DataFrame:
+        """Apply frozen statistics to separately versioned inference features.
+
+        The caller binds the new source and feature definition independently;
+        new rows must not impersonate the original fitting dataset identity.
+        """
+        if expected_state_hash != self.state_hash:
+            raise SchemaError("Frozen preprocessing identity mismatch")
         values = dataset.loc[:, self.features].to_numpy(dtype=float, copy=True)
         values = np.where(np.isfinite(values), values, np.asarray(self.means))
         values = (values - np.asarray(self.means)) / np.asarray(self.scales)
