@@ -111,14 +111,14 @@ def process_metrics(process):
         peak_rss_bytes=getattr(memory, 'peak_wset', memory.rss))
 
 
-def tick(output, *, interrupt=False, now=None, report='tick'):
+def tick(output, *, interrupt=False, interrupt_handler='model_publish', now=None, report='tick'):
     from factorlab.experiments.maintenance_prospective import build_contract, register
     output = Path(output)
     config = read(output / 'configuration.json')
     registry = Registry()
     register(registry, publication_root=config['publication_root'])
     if interrupt:
-        delegate = registry.handlers['model_publish', '1']
+        delegate = registry.handlers[interrupt_handler, '1']
 
         class InterruptedFreeze:
             prepare = delegate.prepare
@@ -126,10 +126,11 @@ def tick(output, *, interrupt=False, now=None, report='tick'):
 
             def execute(self, work, directory, operation):
                 receipt = delegate.execute(work, directory, operation)
-                write(output / 'interrupted.json', dict(operation=operation, receipt=receipt))
+                filename = 'interrupted.json' if interrupt_handler == 'model_publish' else 'interrupted-evaluation.json'
+                write(output / filename, dict(operation=operation, receipt=receipt))
                 os._exit(77)
 
-        registry.handlers['model_publish', '1'] = InterruptedFreeze()
+        registry.handlers[interrupt_handler, '1'] = InterruptedFreeze()
     store = MaintenanceStore(output / 'maintenance.sqlite')
     coordinator = Coordinator(store, registry, output / 'jobs', cpu=2, memory_mb=4096, workers=1)
     process = psutil.Process()
@@ -190,6 +191,8 @@ def main():
     parser.add_argument('--commit')
     parser.add_argument('--now')
     parser.add_argument('--report', default='tick')
+    parser.add_argument('--interrupt-handler', default='model_publish',
+                        choices=('model_publish', 'prospective_mature'))
     args = parser.parse_args()
     if args.action == 'prepare':
         if not all((args.source, args.protocol, args.commit)):
@@ -198,7 +201,8 @@ def main():
     elif args.action == 'summarize':
         print(encode(summarize(args.output)))
     else:
-        tick(args.output, interrupt=args.action == 'interrupt', now=args.now, report=args.report)
+        tick(args.output, interrupt=args.action == 'interrupt', interrupt_handler=args.interrupt_handler,
+             now=args.now, report=args.report)
 
 
 if __name__ == '__main__':
