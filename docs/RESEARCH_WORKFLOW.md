@@ -33,11 +33,26 @@ Runner and Tracker; the CLI does not require it.
 | `multi_mechanism` / `cross_sectional_replay` | Fixed-target shared-account replay | Existing frozen definition and NPZ |
 | `grid_scan` | Existing frozen-path paired parameter scan | Existing scan definition and NPY |
 | `financial_econometrics` | OLS/rolling, Fama–MacBeth, panel and announcement event studies | Pinned definition plus explicit parquet/CSV tables; event/calendar tables for events |
+| `credit_risk` | Evidence-gated cohort audit and PD; independently declared survival, ratings, financial and portfolio analyses | Versioned definition plus parquet/CSV data; audit accepts optional events/financials, PD accepts optional events |
 
 Econometric workers use the optional `research-econometrics` extra, not production
 execution dependencies. Definitions freeze the complete hypothesis family and
 retain unsuccessful estimations. See [P22-03](validation/p22-03/CONTRACT.md) for
 statistical and temporal qualification.
+
+Credit definitions freeze the endpoint, horizon, label definition, cohort/data versions
+and evidence `as_of`. PD additionally freezes train/calibration/test boundaries,
+evaluation availability, features, calibration/evaluation methods and positive
+minimum issuer/event/non-event counts for each temporal role. Labels are derived
+from eligibility, original feature availability and endpoint follow-up evidence;
+a declared `QUALIFIED` value cannot bypass those gates. Insufficient evidence or
+role counts produce `DATA_LIMITED` without fitting. Controlled cohorts remain
+engineering evidence. Survival inputs declare their own origin, delayed entry,
+duration and censoring contract rather than inheriting qualification from a binary
+PD cohort. Credit workers use the existing `research` and `research-econometrics`
+extras. Comparable completed PD runs bind the actual Test sample and frozen
+endpoint, temporal, calibration and evaluation identities; audits and data-limited
+runs do not supply prediction-comparison evidence.
 
 The original six entry names and their numerical backends remain supported. New
 historical consumers are CPU-only; placement is not permission to change a

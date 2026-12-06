@@ -58,6 +58,18 @@ ENTRY_METADATA = {
                          'Synthetic fixtures and historical prediction reuse are never independent prospective evidence'],
         result_types=['strategy_package_replay_study', 'portfolio_evaluation'],
         required_outputs=['definition.json', 'study.json']),
+    'credit_risk': dict(
+        financial_purpose='Point-in-time issuer credit cohorts, PD, survival, ratings and portfolio research',
+        inputs={'definition': {'formats': ['.json'], 'schema_version': 1,
+                               'required_fields': ['schema_version', 'method', 'qualification', 'as_of',
+                                                   'target_event', 'horizon_days', 'label_definition',
+                                                   'cohort_id', 'data_version']},
+                'data': {'formats': ['.csv', '.parquet']}},
+        additional_inputs='Audit accepts optional events and financials; PD accepts optional events and requires frozen temporal split and evidenced features; other methods declare their consumed tables',
+        evidence_limits=['Definition qualification cannot override cohort evidence gates',
+                         'DATA_LIMITED cohorts do not fit PD models',
+                         'Credit prediction is not trading or lending authorization'],
+        result_types=['credit_risk_study'], required_outputs=['definition.json', 'study.json']),
     'financial_econometrics': dict(
         financial_purpose='Time-series, Fama–MacBeth, panel and announcement-event econometric research',
         inputs={'definition': {'formats': ['.json'], 'schema_version': 1},
@@ -105,7 +117,7 @@ def input_formats(entry, parameters, names):
         elif entry in {'multi_mechanism', 'strategy_replay', 'tier2_mc',
                        'stationary_bootstrap', 'permutation_replay'}:
             formats['data'] = {'formats': ['.npz'], 'payload': 'Named numeric arrays; object arrays prohibited'}
-        elif entry == 'financial_econometrics':
+        elif entry in {'financial_econometrics', 'credit_risk'}:
             formats['data'] = {'formats': ['.csv', '.parquet']}
         elif entry == 'overfitting':
             formats['data'] = {'formats': ['.csv', '.parquet'], 'payload': 'Date-indexed candidate return table'}

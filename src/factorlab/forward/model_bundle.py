@@ -46,12 +46,14 @@ NEURAL_BUNDLE_FORMAT_VERSION = 3
 NEURAL_MODEL_FILENAME = "model.zip"
 _NEURAL_NAMES = frozenset(("mlp", "gru"))
 
-_MODEL_NAMES = frozenset(("factor_score", "ridge", "lightgbm", "xgboost"))
+_BINARY_NAMES = frozenset(('logistic', 'lightgbm_classifier', 'xgboost_classifier'))
+_MODEL_NAMES = frozenset(("factor_score", "ridge", "lightgbm", "xgboost")) | _BINARY_NAMES
 _MODEL_TYPES = {
     "factor_score": "factorlab.models.factor_score.FactorScoreModel",
     "ridge": "factorlab.models.ridge.RidgeResearchModel",
     "lightgbm": "factorlab.models.lightgbm.LightGBMResearchModel",
     "xgboost": "factorlab.models.xgboost.XGBoostResearchModel",
+    **{name: 'factorlab.models.classification.BinaryProbabilityModel' for name in _BINARY_NAMES},
 }
 _VERSION_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
@@ -372,6 +374,9 @@ def _reject_unknown_parameters(
 def _model_class(model_name: str) -> Type[ResearchModel]:
     """Import only the selected implementation; native tree libraries stay lazy."""
 
+    if model_name in _BINARY_NAMES:
+        from factorlab.models.classification import BinaryProbabilityModel
+        return BinaryProbabilityModel
     if model_name in _NEURAL_NAMES:
         from factorlab.models.neural import MLPResearchModel, GRUResearchModel
 
@@ -404,6 +409,13 @@ def _construct_model(
     seed: int,
 ) -> Tuple[ResearchModel, Dict[str, Any]]:
     supplied = _parameter_mapping(params)
+    if model_name in _BINARY_NAMES:
+        from factorlab.models.factory import DEFAULT_CATALOG, FeatureRef, ModelSpec, create_model, validate_spec
+        spec = ModelSpec(model_id=model_name, implementation_version='binary-v1',
+            parameters=supplied, features=tuple(FeatureRef.legacy(name) for name in feature_names),
+            seed=seed, threads=1, profile_id='research_v2')
+        model = create_model(validate_spec(spec))
+        return model, _resolved_model_parameters(model_name, model)
     if model_name in _NEURAL_NAMES:
         _reject_unknown_parameters(model_name, supplied, (*_NEURAL_PARAMETERS, "random_seed"))
         if "random_seed" in supplied and _seed(supplied.pop("random_seed")) != seed:
@@ -732,7 +744,7 @@ def fit_final_model(
     if data.columns.has_duplicates:
         raise ModelBundleError("data must not contain duplicate column names")
     canonical_model_name = _name(model_name, "model_name")
-    if canonical_model_name not in _MODEL_NAMES | _NEURAL_NAMES:
+    if canonical_model_name not in (_MODEL_NAMES - _BINARY_NAMES) | _NEURAL_NAMES:
         raise ModelBundleError(
             "model_name must be one of: factor_score, ridge, lightgbm, xgboost"
         )
@@ -825,6 +837,10 @@ def fit_final_model(
 
 
 def _resolved_model_parameters(model_name: str, model: ResearchModel) -> Dict[str, Any]:
+    if model_name in _BINARY_NAMES:
+        if not model.matches_registration(model_name):
+            raise ModelBundleError('Binary estimator differs from named registration')
+        return {key: value for key, value in model.options.items() if key not in {'random_state', 'n_jobs'}}
     if model_name in _NEURAL_NAMES:
         return {name: (list(getattr(model, name)) if name == "hidden_layers" else getattr(model, name))
                 for name in _NEURAL_PARAMETERS}

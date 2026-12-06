@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "commit": "7b1ab61a95f64cb2e028dac6f989e981b18db7c6",
+  "credit": {
+    "independent": {
+      "qualification": "CONTROLLED",
+      "split_counts": {
+        "train": {
+          "observations": 40,
+          "issuers": 40,
+          "positive_rows": 20,
+          "events": 20,
+          "nonevents": 20
+        },
+        "calibration": {
+          "observations": 40,
+          "issuers": 40,
+          "positive_rows": 20,
+          "events": 20,
+          "nonevents": 20
+        },
+        "test": {
+          "observations": 40,
+          "issuers": 40,
+          "positive_rows": 20,
+          "events": 20,
+          "nonevents": 20
+        }
+      },
+      "status": "COMPLETED"
+    },
+    "shared": {
+      "qualification": "DATA_LIMITED",
+      "split_counts": {
+        "train": {
+          "observations": 40,
+          "issuers": 40,
+          "positive_rows": 20,
+          "events": 1,
+          "nonevents": 20
+        },
+        "calibration": {
+          "observations": 40,
+          "issuers": 40,
+          "positive_rows": 20,
+          "events": 1,
+          "nonevents": 20
+        },
+        "test": {
+          "observations": 40,
+          "issuers": 40,
+          "positive_rows": 20,
+          "events": 1,
+          "nonevents": 20
+        }
+      },
+      "status": "DATA_LIMITED"
+    },
+    "empty": {
+      "qualification": "DATA_LIMITED",
+      "split_counts": {
+        "train": {
+          "observations": 0,
+          "issuers": 0,
+          "positive_rows": 0,
+          "events": 0,
+          "nonevents": 0
+        },
+        "calibration": {
+          "observations": 0,
+          "issuers": 0,
+          "positive_rows": 0,
+          "events": 0,
+          "nonevents": 0
+        },
+        "test": {
+          "observations": 0,
+          "issuers": 0,
+          "positive_rows": 0,
+          "events": 0,
+          "nonevents": 0
+        }
+      },
+      "status": "DATA_LIMITED"
+    }
+  },
+  "train_loss": "binary_log_loss",
+  "prediction": {
+    "predictions": [
+      {
+        "available_at": "2026-12-06T21:14:30.738829+00:00",
+        "date": "2024-01-08T00:00:00",
+        "generated_at": "2026-12-06T21:14:30.738829+00:00",
+        "replay_available_at": "2024-01-08T22:00:00+00:00",
+        "score": 0.9029276245766303,
+        "status": "AVAILABLE",
+        "symbol": "CONTROLLED"
+      }
+    ],
+    "provenance": {
+      "artifact_available_at": "2026-12-06T21:14:19.072547+00:00",
+      "artifact_id": "fb5d0a7cb013ab2791fd73a7d13da6aebe8fdf4d01fd3efdc566146208df17b1",
+      "experiment_id": "controlled-credit-review",
+      "feature_id": "controlled-x-v1",
+      "implementation_id": "binary-v1",
+      "input_geometry_id": null,
+      "max_label_exit": "2024-01-04",
+      "model_id": "logistic",
+      "prediction_data_id": "7baf03b2093243001c53c2d75a7733456790b16b2718ddb60b035ee517ce99c3",
+      "preprocessor_id": null,
+      "qualification": "HISTORICAL_REUSE_PSEUDO_OOS",
+      "role": "inference",
+      "score_semantics": "binary_probability",
+      "selection_label_exit": null,
+      "selection_used": false,
+      "training_completed_at": "2026-12-06T21:14:19.072547+00:00",
+      "training_cutoff": "2024-01-07",
+      "training_data_id": "7baf03b2093243001c53c2d75a7733456790b16b2718ddb60b035ee517ce99c3",
+      "window_id": "test"
+    },
+    "receipt_id": "c9e395ead61269931bb3fb84a11e3e33a97296e5a79aea91a8fab43ebaaf2645",
+    "schema": "FACTORLAB_PREDICTION_RECEIPT_V1",
+    "source_ids": []
+  },
+  "stages": [
+    "registered_train_with_validation",
+    "checkpoint_reload",
+    "registered_infer",
+    "tracker_result"
+  ]
+}

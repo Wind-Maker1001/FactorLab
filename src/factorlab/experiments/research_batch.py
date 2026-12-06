@@ -74,6 +74,14 @@ def execute_task(task, device, output, input_root, commit):
         if admission_bytes(inputs) > task['memory_budget_mb'] * 1024**2:
             raise ValueError('Strategy package study exceeds task memory budget')
         report = run_strategy_package(inputs, output)
+    elif task['entry'] == 'credit_risk':
+        if device != 'cpu':
+            raise ValueError('Credit risk research is CPU-only')
+        from factorlab.experiments.credit_risk import admission_bytes, run_credit_risk
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        if admission_bytes(inputs) > task['memory_budget_mb'] * 1024**2:
+            raise ValueError('Credit risk study exceeds task memory budget')
+        report = run_credit_risk(inputs, output)
     elif task['entry'] == 'fixed_income':
         if device != 'cpu':
             raise ValueError('Fixed-income research is CPU-only')
@@ -274,6 +282,8 @@ def worker(spec_path):
     extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
     if spec['task']['entry'] == 'strategy_package_replay':
         extras = ('research-portfolio', 'cross-market', 'strategy-numeric')
+    if spec['task']['entry'] == 'credit_risk':
+        extras = ('research', 'research-econometrics')
     if spec['task']['entry'] == 'fixed_income':
         extras = ('research-portfolio',)
     if spec['task']['entry'] == 'financial_econometrics':
