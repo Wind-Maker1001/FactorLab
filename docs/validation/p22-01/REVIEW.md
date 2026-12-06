@@ -6,7 +6,7 @@
 
 The bounded comparability inspection also confirmed arbitrary cost labels could hide distinct actual fees. `replay_surface_binding` now provides an economic identity binding market inputs, actual fee contract, account/currency, execution schedule, exact window and risk-free rate. Gross-cap candidate sweeps remain comparable. Existing dataset, benchmark, annualization and synthetic-evidence checks remain in place; P19 surface, stability and frozen-objective implementations are unchanged.
 
-Independent bounded re-review confirmed the exact-window identity closes the same-day pre/post-close collision and found no remaining correctness issue in this scope. Initial source regression passed **8 tests** in 37.57 seconds. Final targeted and fixed-commit installed-wheel results are recorded in `CODEX_ROUND3_ACCEPTANCE.json` when completed. Earlier six corrections and performance evidence are retained unchanged.
+Independent bounded re-review confirmed the exact-window identity closes the same-day pre/post-close collision and found no remaining correctness issue in this scope. Final source regression passed **8 tests** in 45.17 seconds. Fixed-commit wheel `37b6e9b28561ce622193d086b8b56d524321c145` was installed on Python 3.14; isolated installed-module acceptance passed **8 tests** in 46.07 seconds, asserting both site-packages loading and the embedded build commit. Actual replay tests cover both cash markets, USD-M, window/date rejection, fee-identity rejection and comparable P19 selection. Results are recorded in [CODEX_ROUND3_ACCEPTANCE.json](CODEX_ROUND3_ACCEPTANCE.json). Earlier six corrections and performance evidence are retained unchanged.
 
 
 ## Second-round bounded adapter corrections
