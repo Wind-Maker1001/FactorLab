@@ -199,6 +199,18 @@ class StrategySpecV2:
                     or len(set(phase_policy['decision_phases'])) != len(phase_policy['decision_phases'])
                     or not set(phase_policy['decision_phases']) <= TRADING_PHASES):
                 raise ValueError('invalid phase schedule policy')
+        for name in ('phase_feeds', 'phase_history_feeds'):
+            if name not in self.data:
+                continue
+            from factorlab.cross_market.calendar import TRADING_PHASES
+            feeds = self.data[name]
+            supported = {'iex', 'sip', 'otc', 'boats', 'overnight'}
+            if name == 'phase_history_feeds':
+                supported -= {'overnight'}
+            if (phase_policy is None or not isinstance(feeds, dict) or not feeds
+                    or not set(feeds) <= TRADING_PHASES
+                    or any(type(feed) is not str or feed not in supported for feed in feeds.values())):
+                raise ValueError('invalid Alpaca phase feed declaration: ' + name)
         optional_schedule = {'phase_policy'} if phase_policy is not None else set()
         if self.schedule['kind'] == 'interval':
             if (set(self.schedule) != {'kind', 'interval_seconds'} | optional_schedule
@@ -301,6 +313,7 @@ class DecisionV2:
                 or any(not isinstance(o, OrderIntent) or o.instrument_id not in spec.symbols
                        or o.market.value != spec.market or o.order_type.value not in spec.execution['order_types']
                        or o.time_in_force not in spec.execution['time_in_force']
+                       or o.extended_hours != spec.execution.get('extended_hours', False)
                        or o.reduce_only and not spec.execution['reduce_only']
                        or not spec.execution['fractional_quantities'] and o.quantity != o.quantity.to_integral_value()
                        for o in self.orders)

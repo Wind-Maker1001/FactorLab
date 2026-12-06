@@ -27,8 +27,11 @@ class AlpacaSessionCalendar(SessionCalendar):
                 raise ContractError('overlapping phase overrides')
         start, end = session_date(coverage_start), session_date(coverage_end)
         records = []
+        self._settlement_dates = {}
         for row in rows:
             day = session_date(row['date'])
+            if 'settlement_date' in row:
+                self._settlement_dates[day] = session_date(row['settlement_date'])
             times = [pd.Timestamp(f"{day.date()} {row[key]}").tz_localize('America/New_York')
                      for key in ('open', 'close')]
             records.append((day, *times))
@@ -37,6 +40,13 @@ class AlpacaSessionCalendar(SessionCalendar):
         if start > self.schedule.index[0] or end < self.schedule.index[-1] or start > end:
             raise ContractError('schedule outside coverage envelope')
         self._start, self._end = start, end
+
+    def settlement_date(self, trading_date):
+        """Return the broker calendar's settlement label, never an inferred cash state."""
+        day = session_date(trading_date)
+        if not self.is_session(day):
+            raise ContractError('not a trading session')
+        return self._settlement_dates.get(day)
 
     def day_bounds(self, trading_date):
         day = session_date(trading_date)

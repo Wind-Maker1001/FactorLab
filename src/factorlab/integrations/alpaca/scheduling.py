@@ -20,6 +20,15 @@ def _phase_schedule_window(calendar, schedule, at):
     from factorlab.cross_market.calendar import TRADING_PHASES
     phase = calendar.phase_at(at)
     allowed = schedule['phase_policy']['decision_phases']
+    execution_end = phase.end
+    if schedule['kind'] == 'interval':
+        seconds = schedule['interval_seconds']
+        if phase.phase in allowed and (at - phase.start).total_seconds() < seconds:
+            previous = calendar.phase_at(phase.start - pd.Timedelta(nanoseconds=1))
+            if (previous.phase in allowed and previous.phase in TRADING_PHASES
+                    and previous.trading_date == phase.trading_date
+                    and (previous.end - previous.start).total_seconds() % seconds == 0):
+                phase = previous
     if phase.phase not in TRADING_PHASES or phase.phase not in allowed:
         return None
     session = phase.trading_date.date().isoformat()
@@ -45,14 +54,14 @@ def _phase_schedule_window(calendar, schedule, at):
     seconds = schedule['interval_seconds']
     if type(seconds) is not int or seconds < 60 or seconds % 60 or seconds > 3600:
         raise ValueError('Alpaca closed-bar intervals must be whole minutes up to one hour')
-    count = int((at - phase.start).total_seconds()) // seconds
+    count = int((min(at, phase.end) - phase.start).total_seconds()) // seconds
     if not count:
         return None
     cutoff = phase.start + pd.Timedelta(seconds=count * seconds)
     start = cutoff - pd.Timedelta(seconds=seconds)
     identity = f'exh-v1:closed-bar:{session}:{phase.phase}:{cutoff.isoformat()}:{seconds}'
     return ScheduleWindow(identity, session, cutoff.to_pydatetime(), start.to_pydatetime(),
-                          phase.end.to_pydatetime(), seconds, phase.phase.value)
+                          execution_end.to_pydatetime(), seconds, phase.phase.value)
 
 
 def schedule_window(calendar, schedule, at):
@@ -153,4 +162,6 @@ def aggregate_minutes(frame, *, calendar, interval_seconds, now, phase_policy=No
                     row['raw_' + name] = value
             records.append(row)
     columns = list(frame.columns)
+    if phase_policy is not None and 'phase' not in columns:
+        columns.append('phase')
     return pd.DataFrame(records, columns=columns).sort_values(['event_at', 'instrument_id']).reset_index(drop=True)
