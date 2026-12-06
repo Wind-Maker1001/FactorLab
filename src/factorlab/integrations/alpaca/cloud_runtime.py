@@ -281,7 +281,7 @@ class MarketWorker:
                 try:
                     await recover_gap(start=last, end=now())
                     stream = AlpacaStream(api_key=self.config.key_id, secret_key=self.config.secret_key,
-                        feed=feed, subscriptions={'bars': symbols, 'quotes': symbols},
+                        feed=feed, subscriptions={'bars': symbols, 'updatedBars': symbols, 'quotes': symbols},
                         recover_gap=recover_gap, max_reconnects=3)
                     async for event in stream.events():
                         last = event.received_at
@@ -290,7 +290,7 @@ class MarketWorker:
                             if event.channel != 'quotes':
                                 db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
                                            (event.received_at.isoformat(), event.channel, event.symbol,
-                                            json.dumps(event.payload)))
+                                            json.dumps(dict(event.payload, _feed=feed))))
                             retention.prune(now())
                         self.update(state='CONNECTED', last_event_at=event.received_at.isoformat(), error=None)
                         delay = 1
