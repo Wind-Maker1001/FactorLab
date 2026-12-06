@@ -81,6 +81,9 @@ def prepare(source, output, protocol, commit):
             for date, symbol in inference['target_keys']], names=['date', 'symbol'])
         target = data.set_index(['date', 'symbol']).loc[keys, ['RAW_RET5', 'exit_date']].reset_index()
         target = target.rename(columns={'RAW_RET5': 'label', 'exit_date': 'label_exit'})
+        # Explicit simulated Shanghai close; this is not actual historical availability.
+        target['label_exit'] = (pd.to_datetime(target['label_exit']).dt.tz_localize('Asia/Shanghai')
+                                + pd.Timedelta(hours=15)).dt.tz_convert('UTC')
         target['available_at'] = now + timedelta(hours=1)
         path = inputs / f'labels-{cycle}.parquet'
         target.to_parquet(path, index=False)

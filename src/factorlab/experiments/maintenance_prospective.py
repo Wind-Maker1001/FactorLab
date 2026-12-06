@@ -82,9 +82,6 @@ class IncrementalSupplyHandler:
                 files.append(receipts / receipt['raw_path'])
         if acquired and max(acquired) > instant(context['now']):
             raise NotReady('source_acquisition_not_available')
-        expected_version = binding.get('version')
-        if expected_version is None:
-            raise ValueError('Incremental source requires frozen version')
         return Work({str(path): file_hash(path) for path in files},
                     dict(root=str(Path(binding['root']).resolve()), parent=binding.get('parent'),
                          acquired_at=max(acquired).isoformat() if acquired else None),
