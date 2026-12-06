@@ -4,6 +4,49 @@ This document defines the public boundary. `FACTORLAB_DECISION_V1` and
 `factorlab.demo.evaluate/v1` retain their existing payloads, bindings and validation.
 V2 is opt-in; passing a V2 decision to a V1 runtime is an error.
 
+## Opt-in Alpaca trading phases
+
+Alpaca phase scheduling uses a separate policy; omitting it retains regular-session
+scheduling, prior-close signal cutoffs and existing event/checkpoint identities.
+For example:
+
+```python
+schedule = {
+    'kind': 'interval', 'interval_seconds': 60,
+    'phase_policy': {'version': 'EXH_V1', 'decision_phases': ['OVERNIGHT']},
+}
+execution = {
+    'order_types': ['LIMIT'], 'time_in_force': ['DAY'],
+    'shorting': False, 'fractional_quantities': True, 'reduce_only': False,
+    'extended_hours': True,
+    'fill_phase_policy': {
+        'version': 'EXH_V1',
+        'allowed_phases': ['OVERNIGHT', 'PRE_MARKET', 'REGULAR', 'POST_MARKET'],
+    },
+}
+```
+
+Calendar events `phase_open` and `trading_day_open` use the same explicit phase
+policy. `session_open`, `natural_week_open`, and interval schedules without that
+policy retain RTH meaning. New events use an `exh-v1` identity namespace.
+
+Decision eligibility does not constrain an order's subsequent fills. Alpaca's
+extended DAY order can remain eligible until 20:00 New York time on its trading
+date, including subsequent phases. The initial interface therefore requires the
+full four-phase fill envelope; narrower promises are rejected rather than
+approximated by non-atomic cancellation. It supports LIMIT DAY through the strategy
+interface; this does not imply that other documented broker combinations are
+supported by the strategy executor.
+
+A trading date begins at 20:00 on the preceding civil date; Sunday overnight belongs
+to Monday when Monday is a trading session. Settlement dates are separate business
+dates, not UTC midnight or reconciliation dates. NMS exchange maintenance at
+20:00–21:00 does not close Alpaca's ATS-eligible overnight path. Feed coverage and
+account/security permission remain independent of calendar availability.
+
+Official rules: [24/5 Trading](https://docs.alpaca.markets/us/docs/245-trading-for-trading-api.md),
+[NMS 23/5](https://docs.alpaca.markets/us/docs/nms-exchanges-235-overnight-dec-6-2026-faq.md).
+
 ## Identity and authority
 
 A `StrategyBinding` has five required string fields:

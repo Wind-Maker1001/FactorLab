@@ -1,8 +1,32 @@
 """Session labels and timezone-aware instants are separate contracts."""
+from dataclasses import dataclass
 from datetime import datetime, time
+from enum import StrEnum
 from zoneinfo import ZoneInfo
 import pandas as pd
 from .contracts import ContractError, session_date
+
+
+class TradingPhase(StrEnum):
+    OVERNIGHT = 'OVERNIGHT'
+    PRE_MARKET = 'PRE_MARKET'
+    REGULAR = 'REGULAR'
+    POST_MARKET = 'POST_MARKET'
+    MAINTENANCE = 'MAINTENANCE'
+    CLOSED = 'CLOSED'
+    UNKNOWN = 'UNKNOWN'
+
+
+TRADING_PHASES = frozenset(phase.value for phase in (
+    TradingPhase.OVERNIGHT, TradingPhase.PRE_MARKET, TradingPhase.REGULAR, TradingPhase.POST_MARKET))
+
+
+@dataclass(frozen=True)
+class PhaseWindow:
+    phase: TradingPhase
+    start: pd.Timestamp
+    end: pd.Timestamp
+    trading_date: pd.Timestamp | None
 
 
 class SessionCalendar:
