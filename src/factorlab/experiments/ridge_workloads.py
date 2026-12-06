@@ -5,17 +5,17 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-import pandas as pd
-
 from types import SimpleNamespace
 import re
 
-from factorlab.strategies.qlib_blend_ridge import train_monthly_ridge_artifact
-from factorlab.strategies.v179_v182_native import TICKERS
-from factorlab.strategies.v179_v182_runtime import build_v179_package, build_v182_package
+from factorlab.strategies.v69_universe import TICKERS
 
 
 def train_and_build(args, *, inputs=None, target_month=None):
+    import pandas as pd
+    from factorlab.strategies.qlib_blend_ridge import train_monthly_ridge_artifact
+    from factorlab.strategies.v179_v182_runtime import build_v179_package, build_v182_package
+
     if inputs is None:
         close, market_index, file_hashes = load_frozen_market(args.market_dir, args.benchmark, end=args.end)
     else:
@@ -100,6 +100,8 @@ def _file_sha256(path: Path) -> str:
 
 
 def load_frozen_market(market_dir: Path, benchmark_path: Path, *, end: str | None = None):
+    import pandas as pd
+
     bars = {}
     file_hashes = {}
     for symbol in TICKERS:

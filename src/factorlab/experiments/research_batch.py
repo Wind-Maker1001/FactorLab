@@ -434,9 +434,36 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
     return report
 
 
+class ResearchArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        if '--json' in sys.argv[1:]:
+            print(json.dumps(dict(interface_version=1, ok=False, errors=[dict(
+                code='CLI_ARGUMENT_ERROR', path='/cli', message=message)])))
+            raise SystemExit(2)
+        super().error(message)
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('dispatch', 'local', 'remote', 'worker', 'bundle', 'unpack', 'validate', 'plan'))
+    parser = ResearchArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('dispatch', 'local', 'remote', 'worker', 'bundle', 'unpack',
+                                           'validate', 'plan', 'capabilities', 'describe', 'results', 'result', 'status',
+                                           'compare', 'reproduce', 'data', 'match'))
+    parser.add_argument('entry', nargs='?')
+    parser.add_argument('--json', action='store_true', dest='json_output')
+    parser.add_argument('--tracker', type=Path)
+    parser.add_argument('--limit', type=int, default=50)
+    parser.add_argument('--after')
+    parser.add_argument('--model')
+    parser.add_argument('--status', dest='run_status')
+    parser.add_argument('--qualification')
+    parser.add_argument('--run-id', action='append', default=[])
+    parser.add_argument('--inventory', type=Path)
+    parser.add_argument('--version-store', type=Path)
+    parser.add_argument('--data-version')
+    parser.add_argument('--data-source')
+    parser.add_argument('--data-type')
+    parser.add_argument('--offset', type=int, default=0)
+    parser.add_argument('--requirements', type=Path)
     parser.add_argument('--manifest', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--spec', type=Path)
@@ -452,6 +479,68 @@ def main():
     parser.add_argument('--colab', default='colab')
     parser.add_argument('--gpu', default='L4', choices=('T4', 'L4', 'G4', 'H100', 'A100'))
     args = parser.parse_args()
+    if args.action in {'data', 'match'}:
+        from factorlab.experiments.research_data_discovery import inventory_assets, version_assets, match_assets
+        if (args.inventory is None) == (args.version_store is None):
+            parser.error('select exactly one --inventory CSV or --version-store ROOT')
+        if not 1 <= args.limit <= 1000 or args.offset < 0:
+            parser.error('--limit must lie in [1, 1000] and --offset must be nonnegative')
+        if args.data_version is not None and args.version_store is None:
+            parser.error('--data-version requires --version-store')
+        if args.action == 'match' and args.requirements is None:
+            parser.error('match requires --requirements JSON')
+        options = dict(limit=args.limit, offset=args.offset, source=args.data_source, data_type=args.data_type)
+        page = (inventory_assets(args.inventory, **options) if args.inventory is not None else
+                version_assets(args.version_store, version=args.data_version, **options))
+        if args.action == 'match':
+            requirement = json.loads(args.requirements.read_text(encoding='utf-8'))
+            report = match_assets(page['assets'], requirement)
+            report.update(next_offset=page['next_offset'], candidate_scope='SELECTED_PAGE')
+        else:
+            report = page
+        print(json.dumps(report, indent=2, allow_nan=False))
+        return
+    if args.action in {'capabilities', 'describe', 'results', 'result', 'status', 'compare', 'reproduce'}:
+        from factorlab.experiments.research_discovery import capabilities, describe, result_summary
+        if args.action == 'capabilities':
+            report = capabilities()
+        elif args.action == 'describe':
+            if args.entry is None:
+                parser.error('describe requires ENTRY')
+            from factorlab.experiments.research_tasks import ENTRIES
+            if args.entry not in ENTRIES:
+                parser.error('unregistered research entry: ' + args.entry)
+            report = describe(args.entry)
+        elif args.action == 'status':
+            if args.source is None:
+                parser.error('status requires --source RUN_DIRECTORY')
+            report = json.loads((args.source / 'state.json').read_text(encoding='utf-8'))
+        else:
+            if args.tracker is None:
+                parser.error(args.action + ' requires --tracker STORE')
+            from factorlab.experiments.tracker import ExperimentTracker
+            if not (args.tracker / 'index.sqlite3').is_file():
+                parser.error('Tracker index is absent: select an existing indexed store')
+            if not 1 <= args.limit <= 1000:
+                parser.error('--limit must lie in [1, 1000]')
+            tracker = ExperimentTracker(args.tracker, readonly=True)
+            if args.action == 'compare':
+                if not 2 <= len(args.run_id) <= 100 or len(set(args.run_id)) != len(args.run_id):
+                    parser.error('compare requires 2 to 100 distinct --run-id values')
+                report = tracker.comparison_report(args.run_id)
+            elif args.action in {'result', 'reproduce'}:
+                if args.entry is None:
+                    parser.error(args.action + ' requires RUN_ID')
+                report = (result_summary(tracker, args.entry) if args.action == 'result'
+                          else tracker.reproduction(args.entry))
+            else:
+                page = tracker.query_page(limit=args.limit, after=args.after, model=args.model,
+                                          status=args.run_status, qualification=args.qualification)
+                report = dict(interface_version=1, next_cursor=page['next_cursor'],
+                              records=[result_summary(tracker, record['id'], record=record)
+                                       for record in page['records']])
+        print(json.dumps(report, indent=2, allow_nan=False))
+        return
     cloud = json.loads(args.cloud_state.read_text(encoding='utf-8')) if args.cloud_state else None
     if args.action == 'dispatch':
         from factorlab.experiments.research_dispatch import dispatch
@@ -468,14 +557,38 @@ def main():
     elif args.action == 'unpack':
         unpack_results(args.source, args.output)
     elif args.action == 'validate':
-        print(json.dumps(load_manifest(args.manifest), indent=2))
+        if args.manifest is None:
+            parser.error('validate requires --manifest')
+        if args.json_output:
+            from factorlab.experiments.research_discovery import validate_report
+            report = validate_report(args.manifest)
+            print(json.dumps(report, indent=2, allow_nan=False))
+            if not report['valid']:
+                raise SystemExit(2)
+        else:
+            print(json.dumps(load_manifest(args.manifest), indent=2))
     elif args.action == 'plan':
+        if args.manifest is None:
+            parser.error('plan requires --manifest')
         from factorlab.experiments.research_selection import probe_resources, select_task
-        manifest = load_manifest(args.manifest)
+        if args.json_output:
+            from factorlab.experiments.research_discovery import validate_report
+            report = validate_report(args.manifest)
+            if not report['valid']:
+                print(json.dumps(report, indent=2, allow_nan=False))
+                raise SystemExit(2)
+            manifest = report['manifest']
+        else:
+            manifest = load_manifest(args.manifest)
         from factorlab.experiments.research_workloads import admission_task
-        print(json.dumps([dict(id=t['id'], selection=select_task(
+        selections = [dict(id=t['id'], selection=select_task(
             admission_task(t, args.manifest.resolve().parent), probe_resources(t['device'] != 'cpu'), cloud))
-            for t in manifest['tasks']], indent=2))
+            for t in manifest['tasks']]
+        value = (dict(interface_version=1, valid=True, task_count=len(selections), tasks=selections,
+                      reproduction_command=['factorlab-research', 'local', '--manifest', str(args.manifest.resolve()),
+                                            '--output', 'NEW_RUN_DIRECTORY'])
+                 if args.json_output else selections)
+        print(json.dumps(value, indent=2, allow_nan=False))
     else:
         manifest = load_manifest(args.manifest)
         if args.commit is not None and args.commit != manifest['commit']:

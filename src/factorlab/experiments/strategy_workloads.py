@@ -14,8 +14,7 @@ from factorlab.research.external_validation.replay import (
 _FIELDS = ('close', 'opening', 'high', 'low', 'volume')
 _EXECUTION = {'initial_capital', 'fee_rate', 'slippage_bps', 'rebalance_deadband',
               'volume_cap_ratio', 'fill_ratio', 'execution_delay_days', 'open_price_mode', 'gross_cap'}
-MODELS = ('corr_gbm', 'sync_mbb', 'regime_cond_bootstrap', 'down_jump_stress',
-          'corr_shock_stress', 'student_t_garch')
+from factorlab.experiments.research_contracts import TIER2_MODELS as MODELS
 
 
 def validate_strategy_parameters(entry, parameters):

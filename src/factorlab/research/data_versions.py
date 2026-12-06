@@ -5,8 +5,6 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
-import pandas as pd
-
 
 DEFAULT_MARKET_SOURCE = dict(provider='BINANCE_USDM_PUBLIC_MAINNET', frequency='1h', calendar='UTC_CONTINUOUS',
     availability='CLOSED_BARS;SETTLEMENT_STRICTLY_BEFORE_DECISION', pit_status='CONDITIONAL_UNIVERSE',
@@ -24,6 +22,8 @@ def _digest(path):
 
 def read_partition(root, partition):
     """Verify only consumed immutable bytes before decoding their table."""
+    import pandas as pd
+
     content = (Path(root) / partition['path']).read_bytes()
     if sha256(content).hexdigest() != partition['sha256']:
         raise ValueError('partition digest mismatch')
@@ -63,6 +63,8 @@ class DataVersionStore:
             return self._update(normalized_root, parent)
 
     def _update(self, normalized_root, parent):
+        import pandas as pd
+
         source = Path(normalized_root)
         qualification = json.loads((source / 'qualification_manifest.json').read_text())
         previous = self.manifest(parent) if parent or (self.root / 'LATEST').exists() else None

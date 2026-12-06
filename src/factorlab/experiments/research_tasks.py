@@ -4,6 +4,11 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 
+from factorlab.experiments.research_contracts import (
+    ALPHA_STAGES, FACTOR_STAGES, INPUT_FORMATS, MULTI_STAGES,
+    PERMUTATION_VARIANTS, ManifestError, at, input_contract, pointer, validate_common_parameters,
+)
+
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                     'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
                     'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics')
@@ -58,7 +63,7 @@ def relative_path(value):
 
 def input_path(root, value):
     path = relative_path(value)
-    if path.suffix.lower() not in ('.json', '.csv', '.npy', '.npz', '.parquet'):
+    if path.suffix.lower() not in INPUT_FORMATS:
         raise ValueError('Only explicit research data formats may be uploaded')
     if re.search(r'credential|secret|token|password|private|service.account|^\.?env', path.name, re.I):
         raise ValueError('Credential-like inputs are not research data')
@@ -127,177 +132,156 @@ def positive(value, name, integer=False):
 
 def validate_manifest(manifest, root=None):
     allowed = {'schema_version', 'commit', 'timeout_seconds', 'budget_cu', 'tasks'}
-    if set(manifest) != allowed or manifest['schema_version'] != 1:
-        raise ValueError('Unsupported research manifest fields/schema')
+    if not isinstance(manifest, dict):
+        raise ManifestError('Research manifest must be an object', code='INVALID_TYPE')
+    if set(manifest) != allowed:
+        missing, unexpected = sorted(allowed - manifest.keys()), sorted(manifest.keys() - allowed)
+        raise ManifestError('Unsupported research manifest fields/schema',
+                            path='/' + pointer((missing or unexpected)[0]), code='INVALID_FIELDS',
+                            context={'missing': missing, 'unexpected': unexpected})
+    if manifest['schema_version'] != 1:
+        raise ManifestError('Unsupported research manifest fields/schema', path='/schema_version',
+                            context={'allowed': [1]})
     if not isinstance(manifest['commit'], str) or not re.fullmatch('[a-f0-9]{40}', manifest['commit']):
-        raise ValueError('A full Git commit is required')
-    positive(manifest['timeout_seconds'], 'batch timeout')
+        raise ManifestError('A full Git commit is required', path='/commit')
+    at('/timeout_seconds', positive, manifest['timeout_seconds'], 'batch timeout')
     budget = manifest['budget_cu']
     if isinstance(budget, bool) or not isinstance(budget, (int, float)) or not math.isfinite(budget) or budget < 0:
-        raise ValueError('CU budget must be finite and nonnegative')
+        raise ManifestError('CU budget must be finite and nonnegative', path='/budget_cu')
     if not isinstance(manifest['tasks'], list) or not manifest['tasks']:
-        raise ValueError('At least one task is required')
+        raise ManifestError('At least one task is required', path='/tasks')
     ids = set()
-    for task in manifest['tasks']:
+    for index, task in enumerate(manifest['tasks']):
+        base = '/tasks/' + str(index)
         required = {'id', 'entry', 'parameters', 'inputs', 'device', 'memory_budget_mb',
                     'gpu_memory_limit_mb', 'timeout_seconds', 'outputs'}
+        if not isinstance(task, dict):
+            raise ManifestError('Research task must be an object', path=base, code='INVALID_TYPE')
         if set(task) != required:
-            raise ValueError('Unsupported or missing task fields')
+            missing, unexpected = sorted(required - task.keys()), sorted(task.keys() - required)
+            raise ManifestError('Unsupported or missing task fields',
+                                path=base + '/' + pointer((missing or unexpected)[0]), code='INVALID_FIELDS',
+                                context={'missing': missing, 'unexpected': unexpected})
         name = task['id']
         if not isinstance(name, str) or not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}', name) or name.casefold() in ids:
-            raise ValueError('Unique filesystem-safe task IDs are required')
+            raise ManifestError('Unique filesystem-safe task IDs are required', path=base + '/id')
         ids.add(name.casefold())
-        if task['entry'] not in ENTRIES or task['device'] not in DEVICES:
-            raise ValueError('Unregistered research entry or placement')
+        if task['entry'] not in ENTRIES:
+            raise ManifestError('Unregistered research entry or placement', path=base + '/entry',
+                                context={'allowed': list(ENTRIES)})
+        if task['device'] not in DEVICES:
+            raise ManifestError('Unregistered research entry or placement', path=base + '/device',
+                                context={'allowed': list(DEVICES)})
         if task['entry'] in CPU_ENTRIES and task['device'] not in {'cpu', 'auto'}:
-            raise ValueError('Registered historical/account research and scans are CPU-only')
+            raise ManifestError('Registered historical/account research and scans are CPU-only',
+                                path=base + '/device', context={'allowed': ['cpu', 'auto']})
         if task['device'] == 'colab' and budget <= 0:
-            raise ValueError('Colab requires a positive CU budget')
-        positive(task['memory_budget_mb'], 'host memory budget', True)
+            raise ManifestError('Colab requires a positive CU budget', path='/budget_cu')
+        at(base + '/memory_budget_mb', positive, task['memory_budget_mb'], 'host memory budget', True)
         if task['gpu_memory_limit_mb'] is not None:
-            positive(task['gpu_memory_limit_mb'], 'GPU memory budget', True)
-        positive(task['timeout_seconds'], 'task timeout')
+            at(base + '/gpu_memory_limit_mb', positive, task['gpu_memory_limit_mb'], 'GPU memory budget', True)
+        at(base + '/timeout_seconds', positive, task['timeout_seconds'], 'task timeout')
         params = task['parameters']
-        if not isinstance(params, dict) or set(params) - PARAMETERS[task['entry']]:
-            raise ValueError('Unregistered research parameters')
-        if 'output_level' in params:
-            level = params['output_level']
-            levels = ('summary', 'audit') if task['entry'] == 'regime_optimization' else ('summary', 'standard', 'full')
-            if not isinstance(level, str) or level not in levels:
-                raise ValueError('Unsupported output_level for research entry')
-            if task['entry'] == 'grid_scan':
-                output_policy(level)
-        if task['entry'] == 'factor_research' and params.get('stage', 'factors') not in {'qualify', 'universe', 'freeze', 'factors'}:
-            raise ValueError('Unregistered factor research stage')
-        if task['entry'] == 'alpha_discovery' and params.get('stage') not in {'freeze', 'screen', 'test', 'account', 'export'}:
-            raise ValueError('Unregistered Alpha discovery stage')
-        if task['entry'] in {'factor_research', 'alpha_discovery', 'tier2_mc'} and params.get('output_level', 'summary') != 'summary':
-            raise ValueError('This research stage retains its existing summary evidence only')
-        if task['entry'] == 'regime_optimization' and params.get('workers', 1) > 2:
-            raise ValueError('Regime account workers must lie in [1, 2]')
-        if task['entry'] in RESEARCH_ENTRIES and params.get('workers', 1) > 16:
-            raise ValueError('Research workers must lie in [1, 16]')
-        for key in ('paths', 'steps', 'assets', 'batch_size', 'workers', 'block_size'):
-            if key in params:
-                positive(params[key], key, True)
-        if 'seed' in params and (type(params['seed']) is not int or not 0 <= params['seed'] < 2**32):
-            raise ValueError('Seed must be a uint32')
+        if not isinstance(params, dict):
+            raise ManifestError('Unregistered research parameters', path=base + '/parameters', code='INVALID_TYPE')
+        extra = set(params) - PARAMETERS[task['entry']]
+        if extra:
+            raise ManifestError('Unregistered research parameters',
+                                path=base + '/parameters/' + pointer(sorted(extra)[0]), code='UNKNOWN_PARAMETER',
+                                context={'unexpected': sorted(extra), 'allowed': sorted(PARAMETERS[task['entry']])})
+        at(base + '/parameters', validate_common_parameters, task['entry'], params)
+        if task['entry'] == 'factor_research' and params.get('stage', 'factors') not in FACTOR_STAGES:
+            raise ManifestError('Unregistered factor research stage', path=base + '/parameters/stage',
+                                context={'allowed': list(FACTOR_STAGES)})
+        if task['entry'] == 'alpha_discovery' and params.get('stage') not in ALPHA_STAGES:
+            raise ManifestError('Unregistered Alpha discovery stage', path=base + '/parameters/stage',
+                                context={'allowed': list(ALPHA_STAGES)})
         if task['entry'] in {'strategy_replay', 'tier2_mc'}:
             from factorlab.experiments.strategy_workloads import validate_strategy_parameters
-            validate_strategy_parameters(task['entry'], params)
+            at(base + '/parameters', validate_strategy_parameters, task['entry'], params)
         if task['entry'] in {'stationary_bootstrap', 'overfitting'}:
             from factorlab.experiments.statistical_workloads import validate_statistical_parameters
-            validate_statistical_parameters(task['entry'], params)
+            at(base + '/parameters', validate_statistical_parameters, task['entry'], params)
         if task['entry'] == 'permutation_replay' and 'null_variants' in params:
-            from factorlab.experiments.permutation_workloads import VARIANTS
             variants = params['null_variants']
             if (not isinstance(variants, list) or not variants
                     or any(not isinstance(v, str) or not v for v in variants)
-                    or len(set(variants)) != len(variants) or set(variants) - set(VARIANTS)):
-                raise ValueError('null_variants must be a nonempty unique list of registered hypotheses')
+                    or len(set(variants)) != len(variants) or set(variants) - set(PERMUTATION_VARIANTS)):
+                raise ManifestError('null_variants must be a nonempty unique list of registered hypotheses', path=base + '/parameters/null_variants', context={'allowed': list(PERMUTATION_VARIANTS)})
         if task['entry'] == 'v179_v182_ridge':
             from factorlab.experiments.ridge_workloads import validate_ridge_parameters
-            validate_ridge_parameters(params)
+            at(base + '/parameters', validate_ridge_parameters, params)
         if task['entry'] == 'model_benchmark':
             from factorlab.experiments.model_benchmark_workloads import validate_parameters
-            validate_parameters(params)
+            at(base + '/parameters', validate_parameters, params)
         if task['entry'] == 'benchmark':
             if params.get('benchmark') not in BENCHMARKS:
-                raise ValueError('Unregistered benchmark configuration')
+                raise ManifestError('Unregistered benchmark configuration', path=base + '/parameters/benchmark', context={'allowed': list(BENCHMARKS)})
             for key in ('first_seed_only', 'statistics'):
                 if key in params and type(params[key]) is not bool:
-                    raise ValueError(key + ' must be boolean')
-        if task['entry'] == 'multi_mechanism' and params.get('stage') not in {
-                'history', 'overlay_ablation', 'bh_lifecycle', 'cross_sectional_replay'}:
-            raise ValueError('Unregistered multi_mechanism stage; use registered MC entries for accelerator risk')
+                    raise ManifestError(key + ' must be boolean', path=base + '/parameters/' + pointer(key))
+        if task['entry'] == 'multi_mechanism' and params.get('stage') not in MULTI_STAGES:
+            raise ManifestError('Unregistered multi_mechanism stage; use registered MC entries for accelerator risk', path=base + '/parameters/stage', context={'allowed': list(MULTI_STAGES)})
         if task['entry'] == 'multi_mechanism' and 'output_level' in params and params['stage'] != 'cross_sectional_replay':
-            raise ValueError('output_level is supported only for cross-sectional shared-account replay')
+            raise ManifestError('output_level is supported only for cross-sectional shared-account replay', path=base + '/parameters/output_level')
         if task['entry'] == 'multi_mechanism' and 'workers' in params:
             if params['stage'] != 'cross_sectional_replay' or params['workers'] > 16:
-                raise ValueError('Bounded workers are only supported for cross-sectional replay (1-16)')
+                raise ManifestError('Bounded workers are only supported for cross-sectional replay (1-16)', path=base + '/parameters/workers')
         inputs = task['inputs']
         if not isinstance(inputs, dict):
-            raise ValueError('Inputs must be a named mapping')
+            raise ManifestError('Inputs must be a named mapping', path=base + '/inputs', code='INVALID_TYPE')
         if task['entry'] == 'v179_v182_ridge':
             from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
-            if set(inputs) != RIDGE_INPUTS or any(Path(value).suffix.lower() != '.parquet' for value in inputs.values()):
-                raise ValueError('Ridge requires eight original symbol parquet inputs and ^SP500TR benchmark')
-        elif task['entry'] == 'model_benchmark':
-            if not {'definition', 'data'} <= set(inputs) or any(
-                    not isinstance(key, str) or (key not in {'definition', 'data'}
-                    and not re.fullmatch('data_[a-zA-Z0-9_]+', key)) for key in inputs):
-                raise ValueError('Model benchmark requires definition, data and explicit data_ artifacts')
-        elif task['entry'] == 'model_lifecycle':
-            stage = params.get('stage')
-            expected = {'definition', 'data'} | ({'checkpoint'} if stage == 'infer' else set())
-            if stage == 'fuse':
-                if 'definition' not in inputs or len(inputs) < 2:
-                    raise ValueError('Fusion requires definition and explicit receipt inputs')
-            elif stage not in {'train', 'infer'} or set(inputs) != expected:
-                raise ValueError('Model lifecycle requires train/infer/fuse and explicit model inputs')
-        elif task['entry'] in {'cross_strategy', 'model_drift'}:
-            if set(inputs) != {'definition', 'data'}:
-                raise ValueError('Research requires exactly definition and data')
-        elif task['entry'] == 'parameter_robustness':
-            if set(inputs) != {'definition', 'data'}:
-                raise ValueError('Parameter robustness requires definition and frozen surface data')
-        elif task['entry'] == 'market_economics':
-            if 'definition' not in inputs or any(not re.fullmatch('[a-z][a-z0-9_]*', key) for key in inputs):
-                raise ValueError('Economics requires a definition and explicit version partitions')
-        elif task['entry'] == 'strategy_stress':
-            if 'definition' not in inputs or any(
-                    not isinstance(key, str) or not re.fullmatch('[a-zA-Z][a-zA-Z0-9_]*', key)
-                    for key in inputs):
-                raise ValueError('Strategy stress requires a definition and explicit named inputs')
-        elif task['entry'] == 'regime_optimization':
-            if not {'definition', 'data'} <= set(inputs) or any(
-                    not isinstance(key, str) or (key not in {'definition', 'data'}
-                    and not key.startswith('data_')) for key in inputs):
-                raise ValueError('Regime research requires definition, data and explicit data_ partitions')
-        elif task['entry'] in {'factor_research', 'alpha_discovery'}:
-            trees = ('data',) if task['entry'] == 'factor_research' else ('data', 'terminal_funding', 'study')
-            allowed_names = {'definition', 'config', *trees}
-            if any(not isinstance(key, str) or (key not in allowed_names and not any(key.startswith(tree + '_') for tree in trees)) for key in inputs):
-                raise ValueError('Unregistered research input name')
-            required_inputs = ({'data'} if params.get('stage') == 'qualify' else {'definition', 'data'}) if task['entry'] == 'factor_research' else ({'config', 'data'} if params['stage'] == 'freeze' else {'study', 'data'})
-            if not required_inputs <= set(inputs):
-                raise ValueError('Missing research definition or data binding')
+            contract = dict(required=sorted(RIDGE_INPUTS), allowed=sorted(RIDGE_INPUTS))
         else:
-            expected = ({'definition', 'data'} if task['entry'] in {'multi_mechanism', 'grid_scan', 'strategy_replay', 'tier2_mc', 'stationary_bootstrap', 'overfitting', 'permutation_replay'}
-                        else {'definition'} if task['entry'] == 'static_grid'
-                        else ({'returns'} if task['entry'] == 'bootstrap' else set()))
-            if set(inputs) - expected or (task['entry'] in {'static_grid', 'multi_mechanism', 'grid_scan', 'strategy_replay', 'tier2_mc', 'stationary_bootstrap', 'overfitting', 'permutation_replay'} and set(inputs) != expected):
-                raise ValueError('Unexpected or missing registered input')
-        for value in inputs.values():
-            relative_path(value)
+            contract = input_contract(task['entry'], params)
+        missing = set(contract['required']) - inputs.keys()
+        unexpected = [key for key in inputs if contract['allowed'] is not None
+                      and key not in contract['allowed']
+                      and not (isinstance(key, str) and contract.get('additional_pattern')
+                               and re.fullmatch(contract['additional_pattern'], key))]
+        if missing or unexpected or len(inputs) < contract.get('minimum_count', 0):
+            field = sorted(missing or unexpected)[0] if missing or unexpected else ''
+            raise ManifestError('Unexpected or missing registered input',
+                                path=base + '/inputs' + ('/' + pointer(field) if field else ''),
+                                code='INPUT_BINDING', context=dict(missing=sorted(missing),
+                                unexpected=sorted(unexpected), contract=contract))
+        if task['entry'] == 'model_lifecycle' and params.get('stage') not in ('train', 'infer', 'fuse'):
+            raise ManifestError('Model lifecycle requires train/infer/fuse and explicit model inputs',
+                                path=base + '/parameters/stage')
+        for key, value in inputs.items():
+            path = base + '/inputs/' + pointer(key)
+            at(path, relative_path, value)
+            if task['entry'] == 'v179_v182_ridge' and Path(value).suffix.lower() != '.parquet':
+                raise ManifestError('Ridge requires original symbol parquet inputs', path=path)
             if root is not None:
-                input_path(root, value)
+                at(path, input_path, root, value)
         if task['entry'] == 'model_benchmark' and root is not None:
             from factorlab.experiments.model_benchmark_workloads import validate_inputs
-            validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
+            at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})
         if root is not None and task['entry'] == 'model_lifecycle':
             from factorlab.experiments.model_lifecycle_tasks import validate_inputs
-            validate_inputs({name: input_path(root, value) for name, value in inputs.items()}, params['stage'])
+            at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()}, params['stage'])
         if task['entry'] == 'cross_strategy' and root is not None:
             from factorlab.experiments.cross_strategy_workloads import validate_inputs
-            validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
+            at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})
         if task['entry'] == 'market_economics' and root is not None:
             from factorlab.experiments.market_economics import validate_inputs
-            validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
+            at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})
         if task['entry'] == 'model_drift' and root is not None:
             from factorlab.experiments.model_drift_workloads import validate_inputs
-            validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
+            at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})
         outputs = task['outputs']
         if not isinstance(outputs, list) or not outputs or len(set(outputs)) != len(outputs):
-            raise ValueError('Unique declared outputs are required')
+            raise ManifestError('Unique declared outputs are required', path=base + '/outputs')
         if task['entry'] in {'cross_strategy', 'model_drift', 'market_economics'} and not {'definition.json', 'study.json'} <= set(outputs):
-            raise ValueError('Research outputs must declare definition.json and study.json')
+            raise ManifestError('Research outputs must declare definition.json and study.json', path=base + '/outputs', context={'required': ['definition.json', 'study.json']})
         if task['entry'] == 'model_benchmark':
             from factorlab.experiments.model_benchmark_workloads import output_files
             if not output_files(params) <= set(outputs):
-                raise ValueError('Model benchmark outputs must declare summary, predictions and checkpoint files')
-        for value in outputs:
-            relative_path(value)
+                raise ManifestError('Model benchmark outputs must declare summary, predictions and checkpoint files', path=base + '/outputs', context={'required': sorted(output_files(params))})
+        for output_index, value in enumerate(outputs):
+            at(base + '/outputs/' + str(output_index), relative_path, value)
     return manifest
 
 
