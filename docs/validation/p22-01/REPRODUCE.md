@@ -46,4 +46,18 @@ The replay uses existing portfolio ResearchEvaluation with benchmark returns ali
 
 The short synthetic fixture supports financial-contract and onboarding evidence only. P19 statistical-significance or prospective qualification cannot be inferred from it. Cross-strategy risk requires separately aligned net-return histories; TCA requires its execution benchmark inputs; cross-market economics requires its own scenario/cost definitions. None of those conclusions is manufactured automatically from this fixture's NAV.
 
-TODO: add explicit lineage qualification for trained-model reference payloads and receipt adapters into the existing downstream risk/TCA/prospective studies; retained generic artifacts alone are not those studies' acceptance evidence. TODO: share immutable loaded data across independent-account workers when measuring large panels; this measurement uses separate existing Runner processes and does not claim shared-memory efficiency.
+## Follow-up contracts
+
+For a Decimal-only strategy, pass `--runtime-profile lightweight` to the existing fixture preparation command and retain its new package identity. The profile comparison in PERFORMANCE.md keeps the financial protocol unchanged.
+
+Model references use the receipt descriptor documented in CONTRACT.md. Focused executable examples are `test_strategy_package_models.py` (including actual receipt-fed replay and frozen observation registration), `test_strategy_package_receipts.py` (two actual accounts through existing risk/TCA/bootstrap), and `test_strategy_package_funding.py` (native USD-M signed account and interrupted execution recovery). The USD-M Runner submission uses `definition` and `events` rather than cash-equity tables; the engine contract must explicitly name `injected_quote_full_fill_unlevered_usdm`.
+
+```sh
+python -m pytest tests/research/test_strategy_package_models.py \
+  tests/research/test_strategy_package_receipts.py \
+  tests/research/test_strategy_package_funding.py -q
+```
+
+Retain candidate/coverage audits with the model receipt pins. Supply actual package configuration, model/input identities, account and evaluation bindings to `freeze_and_register`; its WAITING state is not an observation. For downstream analysis, call `consume_replay` with the original inputs and an independent account run ID, then `analyze_replays` with explicit weights and analysis clock. Missing original-order lifecycle facts remain DATA_LIMITED.
+
+TODO: evaluate existing FeatureSession/read-only mmap on a genuinely large immutable panel before introducing shared-data machinery. The small fixture's input preparation was approximately 0.06 seconds, versus 32 seconds of avoidable worker dependency imports; it supplies no measured case for a new cache. Independent accounts currently use separate Runner processes, not shared-memory execution.
