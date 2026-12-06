@@ -44,7 +44,7 @@ def test_stage_aware_quote_preserves_causality_and_default_regular_gate():
     calendar = SimpleNamespace(regular_session=lambda at: None, phase_at=lambda at: stage)
     instrument = Instrument('asset', 'AAPL', pd.Timestamp('2026-12-08T01:00Z'))
     kwargs = dict(calendar=calendar, received_at='2026-12-08T01:00:02Z',
-                  now='2026-12-08T01:00:03Z', feed='overnight', required_feed='overnight',
+                  now='2026-12-08T01:00:03Z', feed='boats', required_feed='boats',
                   decision_window=('2026-12-08T01:00Z', '2026-12-08T02:00Z'))
     row = dict(t='2026-12-08T01:00:01Z', bp=100, ap=101)
     assert execution_quote(row, instrument, **kwargs).validity_reasons == ('outside_regular_session',)

@@ -27,7 +27,7 @@ class AlpacaDecisionExecution:
                 if phase.phase not in allowed:
                     raise TimeoutError('reservation quote requires an allowed decision phase')
                 return data.quotes(service, symbols, session=phase.trading_date, decision_at=at,
-                                   decision_window=(phase.start, phase.end))
+                                   decision_window=(phase.start, phase.end), allowed_phases=allowed)
             session = service.calendar.regular_session(at)
             if session is None:
                 raise TimeoutError('market-order reservation requires an open session')

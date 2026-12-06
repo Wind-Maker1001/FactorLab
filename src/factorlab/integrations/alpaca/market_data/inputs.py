@@ -32,7 +32,8 @@ class Instrument:
 
 def normalize_bars(rows: Iterable[Mapping], instrument: Instrument, *,
                    calendar: AlpacaSessionCalendar, timeframe: str, received_at,
-                   feed: str, adjustment: str = 'raw', source: str = 'alpaca') -> pd.DataFrame:
+                   feed: str, adjustment: str = 'raw', source: str = 'alpaca',
+                   allowed_phases=None) -> pd.DataFrame:
     """Normalize raw vendor OHLCV rows; adjusted responses use adjusted_* columns."""
     if timeframe not in {'1Day', '1Min'}:
         raise ValueError('timeframe must be 1Day or 1Min')
@@ -48,6 +49,12 @@ def normalize_bars(rows: Iterable[Mapping], instrument: Instrument, *,
         original = row['t']
         event = instant(original)
         day = event.tz_convert(calendar.timezone).tz_localize(None).normalize()
+        phase = None
+        if timeframe == '1Min' and allowed_phases is not None:
+            stage = calendar.phase_at(event)
+            if stage.phase not in allowed_phases:
+                continue
+            day, phase = stage.trading_date, stage.phase
         if not calendar.is_session(day):
             raise ContractError('bar on unscheduled session')
         opened = calendar.at(day, 'open') if timeframe == '1Day' else event
@@ -64,11 +71,15 @@ def normalize_bars(rows: Iterable[Mapping], instrument: Instrument, *,
             raise ValueError('invalid source OHLCV')
         record.update({prefix + name: row[key] for name, key in
                        [('open', 'o'), ('high', 'h'), ('low', 'l'), ('close', 'c'), ('volume', 'v')]})
+        if allowed_phases is not None:
+            record['phase'] = phase
         records.append(record)
     columns = ['instrument_id', 'symbol', 'identity_asof', 'session', 'event_at',
                'original_event_at', 'received_at', 'opened_at', 'closed_at', 'source',
                'feed', 'adjustment', 'timeframe', 'complete'] + [prefix + x for x in
                                                               ('open', 'high', 'low', 'close', 'volume')]
+    if allowed_phases is not None:
+        columns.append('phase')
     frame = pd.DataFrame(records, columns=columns).sort_values(['event_at', 'instrument_id']).reset_index(drop=True)
     frame['date'] = frame.session
     if adjustment == 'raw':
@@ -176,6 +187,8 @@ def execution_quote(row: Mapping, instrument: Instrument, *, calendar: AlpacaSes
         reasons.append('invalid_spread')
     if feed != required_feed:
         reasons.append('feed_mismatch')
+    if feed == 'overnight':
+        reasons.append('indicative_quote')
     if event > now or received > now:
         reasons.append('future_timestamp')
     if received < event:

@@ -25,6 +25,7 @@ class StrategyInstances:
     def __init__(self, root, adapter, configuration, *, clock, revision='unknown',
                  reference_provider=None, benchmark_provider=None):
         self.root, self.adapter, self.clock = Path(root), adapter, clock
+        self._feed_conflicts = set()
         self.reference_provider = reference_provider
         self.benchmark_provider = benchmark_provider
         if self.benchmark_provider is None and configuration.get('benchmark_source'):
@@ -211,7 +212,65 @@ class StrategyInstances:
         return CorporateReceiptJournal(self.store, account_id).reconcile_account(
             self.runner.executor, announcements=announcements, receipts=receipts)
 
+    def _instance_service(self, instance, service, at):
+        if not instance.spec.execution.get('extended_hours', False):
+            return service
+        from .market_data.client import MarketDataClient
+        from .market_data.service import MarketDataService
+        phase = service.calendar.phase_at(at).phase
+        feeds = instance.spec.data.get('phase_feeds', {})
+        if phase not in feeds:
+            raise ValueError('missing explicit live feed for phase: ' + phase)
+        def client(feed):
+            original = service.client
+            return MarketDataClient(original.credentials, feed=feed, request=original.request,
+                                    timeout=original.timeout, attempts=original.attempts, now=original.now)
+        history_feed = instance.spec.data.get('history_feed', service.history_client.feed)
+        routed = MarketDataService(client(feeds[phase]), service.cache, service.calendar,
+                                   history_client=client(history_feed))
+        routed.phase_history_feeds = dict(instance.spec.data.get('phase_history_feeds', {}))
+        routed.phase_history_clients = {phase: client(feed)
+                                       for phase, feed in routed.phase_history_feeds.items()}
+        return routed
+
+    def market_demand(self, calendar, at, *, default_feed):
+        phase = calendar.phase_at(at).phase
+        regular = phase == 'REGULAR'
+        symbols = set()
+        self._feed_conflicts = set()
+        feed, history_feed = default_feed, default_feed
+        if regular:
+            symbols.update(symbol for native in self.native.values() for symbol in native.strategy.spec.symbols)
+            symbols.update(symbol for instance in self.instances.values()
+                           if not instance.spec.execution.get('extended_hours', False)
+                           for symbol in instance.spec.symbols)
+        for instance in self.instances.values():
+            if instance.runtime is None or not instance.spec.execution.get('extended_hours', False):
+                continue
+            if phase not in instance.spec.schedule['phase_policy']['decision_phases']:
+                continue
+            live = instance.spec.data.get('phase_feeds', {}).get(phase)
+            history = instance.spec.data.get('phase_history_feeds', {}).get(phase)
+            if live is None or history is None or symbols and (live != feed or history != history_feed):
+                self._feed_conflicts.add(instance.binding['instance_id'])
+                instance.state.update(state='PREPARATION_INCOMPLETE', reason='MARKET_FEED_DEMAND_CONFLICT')
+                continue
+            feed, history_feed = live, history
+            symbols.update(instance.spec.symbols)
+        return tuple(sorted(symbols)), feed, history_feed
+
     def _tick_instance(self, owner, instance, service, at, account):
+        if owner in self._feed_conflicts:
+            return instance
+        if instance.spec.execution.get('extended_hours', False):
+            phase = service.calendar.phase_at(at).phase
+            if phase not in instance.spec.schedule['phase_policy']['decision_phases']:
+                return instance
+            try:
+                service = self._instance_service(instance, service, at)
+            except ValueError as error:
+                instance.state.update(state='PREPARATION_INCOMPLETE', reason=str(error))
+                return instance
         view, controller = self.views[owner], self.controllers[owner]
         controller.adapter.market_service = service
         if instance.runtime is not None:
@@ -237,7 +296,8 @@ class StrategyInstances:
             if snapshot['previous'] is not None and not view.outstanding(instance.package_id):
                 view.rollback('PACKAGE_BLOCKED', expected_active=instance.package_id)
             return instance
-        required_feed = instance.spec.data.get('feed')
+        required_feed = (service.client.feed if instance.spec.execution.get('extended_hours', False)
+                         else instance.spec.data.get('feed'))
         if required_feed is not None and required_feed != service.client.feed:
             instance.state.update(state='PREPARATION_INCOMPLETE',
                                   reason='strategy requires its declared Alpaca feed: ' + required_feed)

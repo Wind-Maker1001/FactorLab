@@ -67,7 +67,29 @@ class MarketDataService:
         return cls(client, cache, AlpacaSessionCalendar(rows, coverage_start=start, coverage_end=end,
                                                        version='ALPACA:v2/calendar'))
 
-    def history(self, instrument, start, end, *, timeframe='1Day', adjustment='raw'):
+    def history(self, instrument, start, end, *, timeframe='1Day', adjustment='raw',
+                allowed_phases=None):
+        if allowed_phases is not None and timeframe == '1Min':
+            frames = []
+            for phase in allowed_phases:
+                client = self.phase_history_clients[phase]
+                series = Series(instrument.instrument_id, instrument.symbol, timeframe,
+                                client.feed, adjustment,
+                                instrument.asof.tz_convert('America/New_York').date().isoformat())
+                def fetch(a, b):
+                    begin, _ = self.calendar.day_bounds(a)
+                    _, finish = self.calendar.day_bounds(b)
+                    rows = client.bars([instrument.symbol], begin.isoformat(), finish.isoformat(),
+                                       timeframe=timeframe, adjustment=adjustment, asof=series.asof)
+                    return normalize_bars(rows, instrument, calendar=self.calendar, timeframe=timeframe,
+                                          received_at=client.now(), feed=client.feed, adjustment=adjustment,
+                                          source='ALPACA:' + client.feed, allowed_phases=[phase])
+                # Phase is part of the coverage identity: one phase cannot cover another.
+                phase_series = replace(series, session_scope=phase)
+                frame = self.cache.update(phase_series, fetch, start=start, end=end,
+                    calendar_version=self.calendar.version, captured_at=client.now())[0]
+                frames.append(frame.loc[frame.session.between(pd.Timestamp(start), pd.Timestamp(end))])
+            return pd.concat(frames, ignore_index=True).sort_values('event_at')
         client = self.history_client
         asof = instrument.asof.tz_convert('America/New_York').date().isoformat()
         series = Series(instrument.instrument_id, instrument.symbol, timeframe, client.feed, adjustment, asof)

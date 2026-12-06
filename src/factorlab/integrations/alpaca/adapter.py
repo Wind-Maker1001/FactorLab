@@ -322,7 +322,9 @@ class AlpacaAdapter:
             if phase not in {'OVERNIGHT', 'PRE_MARKET', 'REGULAR', 'POST_MARKET'}:
                 self._reject('OUTSIDE_TRADING_PHASE')
             if phase == 'OVERNIGHT':
-                if not asset.get('overnight_tradable', False) or asset.get('overnight_halted', False):
+                attributes = asset.get('attributes', ())
+                if (not asset.get('overnight_tradable', 'overnight_tradable' in attributes)
+                        or asset.get('overnight_halted', 'overnight_halted' in attributes)):
                     self._reject('ASSET_NOT_OVERNIGHT_TRADABLE')
                 if not reducing:
                     if facts.multiplier is not None and facts.multiplier >= D(2):
