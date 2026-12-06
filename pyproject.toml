@@ -85,6 +85,7 @@ factorlab-maintenance = "factorlab.experiments.maintenance_cli:main"
 [project.entry-points."factorlab.maintenance"]
 ridge = "factorlab.experiments.maintenance_ridge:provider"
 models = "factorlab.experiments.maintenance_models:provider"
+prospective = "factorlab.experiments.maintenance_prospective:provider"
 
 [tool.setuptools.packages.find]
 where = ["src"]

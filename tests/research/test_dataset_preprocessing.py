@@ -55,6 +55,19 @@ def test_order_imputation_and_constant_columns(dataset):
     assert processor.scales == (1, 1, 1)
 
 
+def test_new_inference_source_keeps_original_training_statistics(dataset):
+    processor = fit(dataset)
+    incoming = pd.DataFrame({'x': [5.], 'constant': [7.], 'sparse': [np.nan]})
+    before = processor.to_state()
+    output = processor.transform_inference(incoming, expected_state_hash=processor.state_hash)
+    np.testing.assert_array_equal(output.to_numpy(), [[3., 0., 0.]])
+    assert processor.to_state() == before
+    with pytest.raises(SchemaError, match='Frozen preprocessing identity'):
+        processor.transform_inference(incoming, expected_state_hash='other-model')
+    with pytest.raises(SchemaError):
+        processor.transform(incoming)
+
+
 @pytest.mark.parametrize("role", ["validation", "test", "holdout"])
 def test_only_training_role(dataset, role):
     with pytest.raises(SchemaError, match="role=train"):

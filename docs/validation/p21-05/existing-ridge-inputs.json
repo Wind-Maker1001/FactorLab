@@ -1,0 +1,149 @@
+{
+  "observed_at": "2026-12-06T14:40:50.065605+00:00",
+  "mode": "READ_ONLY_EXISTING_ARTIFACT_AUDIT",
+  "snapshot_sha256": "f52a2f381468e820e090bb20125041104925f13b30dc516bc0aabd3649ac9e4f",
+  "source_available_at": "2026-12-01T21:00:23.531982+00:00",
+  "benchmark_series": "^SP500TR",
+  "inputs": [
+    {
+      "symbol": "AAPL",
+      "sha256": "7ade603fcc218deedb3ccd28669b4e003a2e1eb1f6bf403e7dff5b23d68aa71f",
+      "first_session": "2011-01-03",
+      "last_session": "2026-12-01",
+      "rows": 4002
+    },
+    {
+      "symbol": "BA",
+      "sha256": "4cbbdc144969e451e2217476d9ac2163cca9a8d7b7321e7e633660a883049a96",
+      "first_session": "2011-01-03",
+      "last_session": "2026-12-01",
+      "rows": 4002
+    },
+    {
+      "symbol": "C",
+      "sha256": "d5aebe932895997173b63efef4a00231a89605a03ef797b658d473b1bab33031",
+      "first_session": "2011-01-03",
+      "last_session": "2026-12-01",
+      "rows": 4002
+    },
+    {
+      "symbol": "GE",
+      "sha256": "c6171c0a145688661732b1180b2047bcf54ba64efe77e50b5cd80b62f225f2f5",
+      "first_session": "2011-01-03",
+      "last_session": "2026-12-01",
+      "rows": 4002
+    },
+    {
+      "symbol": "JPM",
+      "sha256": "6a0a4afa5fb180f5c81a64f944f7b52be973f1107b254f405a84aef882e0a194",
+      "first_session": "2011-01-03",
+      "last_session": "2026-12-01",
+      "rows": 4002
+    },
+    {
+      "symbol": "QQQ",
+      "sha256": "299076d769cc01c3aecec89f002abd37a0814b9e2f9f186272f38be00946de00",
+      "first_session": "2011-01-03",
+      "last_session": "2026-12-01",
+      "rows": 4002
+    },
+    {
+      "symbol": "SNDK",
+      "sha256": "b0e8da0cd1cf827e02431bf84982da4c2d18eda9f129a73281f6d90ea19251d6",
+      "first_session": "2025-02-24",
+      "last_session": "2026-12-01",
+      "rows": 446
+    },
+    {
+      "symbol": "TQQQ",
+      "sha256": "3f6cc36239b2500df9fdbee84f4e3cabffbd09db5372d1e908c74bbe56cbed09",
+      "first_session": "2011-01-03",
+      "last_session": "2026-12-01",
+      "rows": 4002
+    },
+    {
+      "symbol": "^SP500TR",
+      "sha256": "07a6ab66da392e5adb3347c60a7368e3bdfc222ffa86e7ba447fab4779ad2cb8",
+      "first_session": "2011-01-03",
+      "last_session": "2026-12-01",
+      "rows": 4002
+    }
+  ],
+  "raw_receipts": [
+    {
+      "symbol": "AAPL",
+      "sha256": "989ec7932453169f7c9009907df2db59da2456144ade24ab78f60fca8fef29c8",
+      "acquired_at": "2026-12-01T21:00:20.252249+00:00"
+    },
+    {
+      "symbol": "BA",
+      "sha256": "d9c3cd19cbac17d0f9abcb7af5c8652f70cb6ae646b14b15abc969e727ab1b65",
+      "acquired_at": "2026-12-01T21:00:20.645478+00:00"
+    },
+    {
+      "symbol": "C",
+      "sha256": "bc2849dbca078340c7660ff758e08046d6da5edb30fcced3b55c574742ecef9d",
+      "acquired_at": "2026-12-01T21:00:21.640307+00:00"
+    },
+    {
+      "symbol": "GE",
+      "sha256": "5a24a6b9cda81f57c37266eadebb0b67b5593a3bf715d6cb986faa811803475c",
+      "acquired_at": "2026-12-01T21:00:22.009984+00:00"
+    },
+    {
+      "symbol": "JPM",
+      "sha256": "055d8262247823ac1839bfb412aebcaea6a8a40b00392573aea1dd766f030f80",
+      "acquired_at": "2026-12-01T21:00:22.325119+00:00"
+    },
+    {
+      "symbol": "QQQ",
+      "sha256": "5b0a5b5e6fb13e49a5e751df50dfa3e5ecb2989ada0cc7a62024161854f6982b",
+      "acquired_at": "2026-12-01T21:00:22.639271+00:00"
+    },
+    {
+      "symbol": "SNDK",
+      "sha256": "b7263d0a5e3501c10322b827c73766a5cba0b5e011573e15c225b71d12b0f89c",
+      "acquired_at": "2026-12-01T21:00:22.940998+00:00"
+    },
+    {
+      "symbol": "TQQQ",
+      "sha256": "56a94d2eed5f0cc4051971aa90b9383e7a578cb7304ddc1b551f4d398babb38c",
+      "acquired_at": "2026-12-01T21:00:23.224051+00:00"
+    },
+    {
+      "symbol": "^SP500TR",
+      "sha256": "e3a4d5684d79e29de49e281e5448af32f53dc265500916cf089515f7c8cd56c2",
+      "acquired_at": "2026-12-01T21:00:23.521128+00:00"
+    }
+  ],
+  "artifact_file_sha256": "baf1e6d9fce3b0bfbd5b46b9183c0d99b94b9a11dd69f596457d71c53d4e779b",
+  "artifact_payload_sha256": "fd8cf8ebc504b0efd9d0bd1361e462dbfad746b1e4f79be8885755a0c28a9560",
+  "generated_at": "2026-12-01T21:07:19.136846+00:00",
+  "training": {
+    "alpha": 80.0,
+    "lookback_sessions": 508,
+    "label_maturity_sessions": 5,
+    "omit_sndk": false
+  },
+  "packages": [
+    {
+      "strategy_id": "V179_TREND_BLEND",
+      "package_id": "35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+      "capital": "50",
+      "strict_model_month": true,
+      "model_artifact_sha256": "fd8cf8ebc504b0efd9d0bd1361e462dbfad746b1e4f79be8885755a0c28a9560"
+    },
+    {
+      "strategy_id": "V182_RECOVERY_BLEND",
+      "package_id": "71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+      "capital": "50",
+      "strict_model_month": true,
+      "model_artifact_sha256": "fd8cf8ebc504b0efd9d0bd1361e462dbfad746b1e4f79be8885755a0c28a9560"
+    }
+  ],
+  "prospective_status": "PENDING_CURRENT_DAILY_INPUT",
+  "latest_verified_session": "2026-12-01",
+  "reason": "Verified source ends on 2026-12-01; a new observation requires subsequent original nine-series daily inputs with actual acquisition clocks.",
+  "independent_prospective_days": 0,
+  "deployment_actions": 0
+}
