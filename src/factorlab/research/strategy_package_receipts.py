@@ -146,12 +146,56 @@ def consume_replay(output_dir, inputs, *, run_id: str, strategy_id: str | None =
              risk_free_rate=definition['evaluation'].get('risk_free_rate', 0.)))
 
 
-def surface_row_from_replay(output_dir, *, candidate, context):
+def replay_surface_binding(output_dir, inputs):
+    """Derive surface bounds, sessions and economic identity from pinned inputs."""
+    study = _json(Path(output_dir) / 'study.json')
+    definition = study['definition']
+    for name, digest in study['input_hashes'].items():
+        if sha256(Path(inputs[name]).read_bytes()).hexdigest() != digest:
+            raise ValueError('immutable input identity mismatch: ' + name)
+    market = definition['market']
+    if market == 'binance_usdm':
+        from .strategy_package_funding import validate_records
+        records = validate_records(_json(inputs['events']))
+        dates = pd.DatetimeIndex(pd.to_datetime(
+            [r['event']['event_time'] for r in records], utc=True)).normalize()
+        start, end = dates.min(), dates.max() + pd.Timedelta(days=1)
+        expected = pd.date_range(start, end, inclusive='left', freq='D')
+        costs = definition['execution']
+    else:
+        from factorlab.cross_market.calendar import SessionCalendar
+        raw = _json(inputs['calendar'])
+        calendar = SessionCalendar(pd.DataFrame(raw['sessions']).set_index('date'),
+            {'us_equity': 'US', 'china_ashare': 'CN'}[market], raw['timezone'], raw['version'])
+        window = definition['window']
+        first, last = pd.Timestamp(window['start']), pd.Timestamp(window['end'])
+        selected = calendar.schedule.loc[(calendar.schedule.close >= first)
+                                         & (calendar.schedule.close <= last)]
+        start, end = first.normalize(), last.normalize() + pd.Timedelta(days=1)
+        expected = pd.DatetimeIndex(pd.to_datetime(selected.index, utc=True))
+        costs = dict(schedule=definition['execution']['schedule'], fees=study['input_hashes']['fees'])
+    market_inputs = (['events'] if market == 'binance_usdm' else
+        ['bars', 'calendar', 'securities', 'actions', definition['evaluation']['benchmark']])
+    economic = dict(market=market, symbols=definition['symbols'], account=definition['account'],
+        decision_window=({k: definition['window'][k] for k in ('start', 'end')}
+                         if market != 'binance_usdm' else None),
+        market_inputs={name: study['input_hashes'][name] for name in market_inputs},
+        costs=costs, risk_free_rate=definition['evaluation'].get('risk_free_rate', 0.))
+    cost_definition = 'replay-economics:' + sha256(json.dumps(
+        economic, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    return dict(start=start, end=end, calendar=tuple(expected.strftime('%Y-%m-%d')),
+                cost_definition=cost_definition)
+
+
+def surface_row_from_replay(output_dir, *, candidate, context, inputs):
     """Map a completed generic replay evaluation to an existing P19 SurfaceRow.
 
-    Uses only retained net-return evaluation receipts without replaying or
-    fabricating missing metrics. Validates dataset, benchmark, annualization
-    and synthetic/real qualification against ``context``. ``maximum_drawdown``
+    Requires original hash-pinned inputs to verify the market calendar, formal
+    half-open civil-date window and economic identity. Obtain cost_definition
+    from replay_surface_binding; human labels cannot replace its identity.
+    Uses retained net-return metrics without fabricating unavailable statistics.
+    Validates dataset, benchmark, annualization and synthetic qualification.
+    ``maximum_drawdown``
     is normalized to a nonnegative loss fraction per P19 ``parameter_surface.METRICS``.
     """
     out = Path(output_dir)
@@ -164,6 +208,31 @@ def surface_row_from_replay(output_dir, *, candidate, context):
         raise ValueError('replay evaluation context differs from surface context')
     if ev_ctx['source_kind'] == 'SYNTHETIC' and 'SYNTHETIC' not in context.qualification.upper():
         raise ValueError('synthetic replay cannot be relabelled as non-synthetic surface qualification')
+    definition = study['definition']
+    expected_dataset = definition['data']['source_id'] + ':' + definition['data']['data_version']
+    default_ppy = 365 if definition['market'] == 'binance_usdm' else 252
+    if (ev_ctx['dataset_id'] != expected_dataset
+            or ev_ctx['benchmark_id'] != definition['evaluation']['benchmark']
+            or ev_ctx['periods_per_year'] != definition['evaluation'].get('periods_per_year', default_ppy)
+            or ev_ctx['risk_free_rate'] != definition['evaluation'].get('risk_free_rate', 0.)
+            or ev_ctx['source_kind'] != definition['data']['source_kind']):
+        raise ValueError('evaluation identity differs from replay definition')
+    binding = replay_surface_binding(out, inputs)
+    if (pd.Timestamp(context.start) != binding['start']
+            or pd.Timestamp(context.end) != binding['end']):
+        raise ValueError('replay evaluation window differs from surface context')
+    if context.cost_definition != binding['cost_definition']:
+        raise ValueError('replay economic identity differs from surface cost definition')
+    daily = pd.DataFrame(evaluation['tables']['daily']['data'])
+    dates = pd.DatetimeIndex(pd.to_datetime(daily['date'], utc=True))
+    if (dates.has_duplicates or not dates.is_monotonic_increasing
+            or not dates.equals(dates.normalize())
+            or tuple(dates.strftime('%Y-%m-%d')) != binding['calendar']
+            or tuple(ev_ctx['calendar']) != binding['calendar']):
+        raise ValueError('replay evaluation calendar differs from complete market calendar')
+    if study['sessions'] != (len(dates) if study['definition']['market'] != 'binance_usdm'
+                              else len(_json(inputs['events']))):
+        raise ValueError('replay session count differs from evaluation window')
     raw = evaluation['metrics']
 
     def pick(key, *, negate=False):

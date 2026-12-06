@@ -1,5 +1,14 @@
 # Independent correctness review
 
+## Third-round surface-window binding
+
+`surface_row_from_replay` now requires original immutable inputs and derives the formal market-session calendar before assigning a P19 context. Both the retained daily dates and declared evaluation calendar must match exactly, with no missing/duplicate sessions or warmup dates. Cash-equity windows use the pinned market session closes and permit weekends/market closures; USD-M retains contiguous UTC-day valuation. Half-open civil-date bounds and exact decision-clock bounds are both bound, preventing even two different windows on the same day from sharing a surface identity.
+
+The bounded comparability inspection also confirmed arbitrary cost labels could hide distinct actual fees. `replay_surface_binding` now provides an economic identity binding market inputs, actual fee contract, account/currency, execution schedule, exact window and risk-free rate. Gross-cap candidate sweeps remain comparable. Existing dataset, benchmark, annualization and synthetic-evidence checks remain in place; P19 surface, stability and frozen-objective implementations are unchanged.
+
+Independent bounded re-review confirmed the exact-window identity closes the same-day pre/post-close collision and found no remaining correctness issue in this scope. Initial source regression passed **8 tests** in 37.57 seconds. Final targeted and fixed-commit installed-wheel results are recorded in `CODEX_ROUND3_ACCEPTANCE.json` when completed. Earlier six corrections and performance evidence are retained unchanged.
+
+
 ## Second-round bounded adapter corrections
 
 - US equity and China A-share evaluation fill tables now declare normalized datetime dates and float64 quantities, prices and costs for empty as well as populated ledgers. Gross turnover is actual fill notional / initial cash; zero-fill studies report zero trades, costs and turnover without synthetic trades or relaxed evaluation validation.

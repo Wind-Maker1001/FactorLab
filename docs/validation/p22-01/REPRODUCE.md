@@ -40,6 +40,17 @@ python -m pytest tests/research/test_strategy_workloads.py \
   tests/research/test_custom_strategy_rejections.py -q
 ```
 
+## Third-round surface-window acceptance
+
+`surface_row_from_replay` requires `inputs=original_inputs`. Derive the required half-open bounds and `cost_definition` with `replay_surface_binding(output_dir, original_inputs)` before creating the P19 `SurfaceContext`; the converter independently checks that binding rather than trusting the supplied context.
+
+```sh
+python -m pytest tests/research/test_strategy_package_surface_window.py \
+  tests/research/test_strategy_package_receipts.py -q
+```
+
+For fixed-commit installed-wheel acceptance, build/install that commit with the commands above, set `FACTORLAB_SURFACE_WHEEL_COMMIT` to its full hash and use `python -I -m pytest -o pythonpath=` with the same test paths. The tests assert the installed module and embedded build commit before binding market calendars. They exercise actual replays, both cash-market closure/weekend gaps, USD-M missing dates, duplicate and inconsistent evaluation calendars, warmup exclusion, different costs, same-day pre/post-close windows, and existing P19 stability/frozen-objective selection of genuinely comparable candidates.
+
 ## Second-round adapter acceptance
 
 Run `tests/research/test_strategy_package_round2.py` alongside the existing replay, funding, model-reference, receipt, workload and discovery suites. It covers both cash markets with HOLD and below-lot targets, observation-only warmup versus forbidden warmup targets, USD-M cash-only benchmark binding, pre-execution historical-event refusal on fresh and interrupted accounts, finite risk-free rates, and consecutive UTC-day valuation coverage.

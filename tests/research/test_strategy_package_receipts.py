@@ -106,7 +106,7 @@ def test_p19_overfitting_and_parameter_robustness_from_actual_replays(tmp_path):
     consumed, rows = [], []
     context = SurfaceContext(
         dataset_id='fixture:1', window_id='w1', role='VALIDATION',
-        start='2026-11-16T00:00:00Z', end='2026-11-21T00:00:00Z',
+        start='2026-11-17T00:00:00Z', end='2026-11-21T00:00:00Z',
         market_state='SYNTHETIC', cost_definition='2bps', benchmark_id='benchmark',
         periods_per_year=252, qualification='SYNTHETIC')
     for idx, (run_id, gross_cap) in enumerate((('cap_08', 0.8), ('cap_10', 1.0))):
@@ -121,7 +121,10 @@ def test_p19_overfitting_and_parameter_robustness_from_actual_replays(tmp_path):
         consumed.append(receipt)
         candidate = Candidate('demo-v2', receipt.strategy.identity.label,
                               coordinates={'gross_cap': gross_cap}, purpose='SEARCH')
-        rows.append(surface_row_from_replay(out, candidate=candidate, context=context))
+        from dataclasses import replace
+        from factorlab.research.strategy_package_receipts import replay_surface_binding
+        context = replace(context, cost_definition=replay_surface_binding(out, inputs)['cost_definition'])
+        rows.append(surface_row_from_replay(out, candidate=candidate, context=context, inputs=inputs))
     labels = [r.strategy.identity.label for r in consumed]
     axes = (ParameterAxis('gross_cap', levels=(0.8, 1.0)),)
     stability = diagnose_stability(rows, axes, StabilityRule(
@@ -154,8 +157,9 @@ def test_p19_overfitting_and_parameter_robustness_from_actual_replays(tmp_path):
     # Reject mismatched context or relabelling SYNTHETIC as non-synthetic.
     bad_ctx = SurfaceContext(
         dataset_id='fixture:1', window_id='w1', role='VALIDATION',
-        start='2026-11-16T00:00:00Z', end='2026-11-21T00:00:00Z',
+        start='2026-11-17T00:00:00Z', end='2026-11-21T00:00:00Z',
         market_state='REAL', cost_definition='2bps', benchmark_id='benchmark',
         periods_per_year=252, qualification='REAL_CANDIDATE')
     with pytest.raises(ValueError, match='synthetic replay cannot be relabelled'):
-        surface_row_from_replay(tmp_path / 'cap_08' / 'out', candidate=rows[0].candidate, context=bad_ctx)
+        surface_row_from_replay(tmp_path / 'cap_08' / 'out', candidate=rows[0].candidate,
+                                context=bad_ctx, inputs=inputs)
