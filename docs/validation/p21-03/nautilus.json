@@ -1,0 +1,285 @@
+{
+  "upstream_version": "1.221.0",
+  "venue_queue": false,
+  "interval_seconds": 60,
+  "fee_semantics": "instrument taker rate",
+  "price_semantics": "side quote, immediate orders, constant one-level quote",
+  "cases": [
+    {
+      "name": "flat_roundtrip",
+      "evidence_class": "SYNTHETIC",
+      "nautilus": {
+        "signals": [
+          {
+            "side": "BUY",
+            "at": 1767225600000000000
+          },
+          {
+            "side": "SELL",
+            "at": 1767225660000000000
+          }
+        ],
+        "events": [
+          {
+            "kind": "OrderInitialized",
+            "at": 1767225600000000000
+          },
+          {
+            "kind": "OrderSubmitted",
+            "at": 1767225600000000000
+          },
+          {
+            "kind": "OrderFilled",
+            "at": 1767225600000000000,
+            "last_qty": "1.000000",
+            "last_px": "100.00",
+            "commission": "0.10000000 USDT"
+          },
+          {
+            "kind": "OrderInitialized",
+            "at": 1767225660000000000
+          },
+          {
+            "kind": "OrderSubmitted",
+            "at": 1767225660000000000
+          },
+          {
+            "kind": "OrderFilled",
+            "at": 1767225660000000000,
+            "last_qty": "1.000000",
+            "last_px": "100.00",
+            "commission": "0.10000000 USDT"
+          }
+        ],
+        "cash": "9999.8",
+        "inventory": "0",
+        "terminal_nav": "9999.8",
+        "order_statuses": [
+          "FILLED",
+          "FILLED"
+        ],
+        "fee_rate": "0.001",
+        "funding": "NOT_APPLICABLE_SPOT",
+        "fills": [
+          {
+            "at": 1767225600000000000,
+            "quantity": "1.000000",
+            "price": "100.00"
+          },
+          {
+            "at": 1767225660000000000,
+            "quantity": "1.000000",
+            "price": "100.00"
+          }
+        ],
+        "fees": "0.20000000",
+        "failure_records": []
+      },
+      "factorlab": {
+        "signals": [
+          {
+            "side": "BUY",
+            "at": 1767225600000000000
+          },
+          {
+            "side": "SELL",
+            "at": 1767225660000000000
+          }
+        ],
+        "cash": "9999.800",
+        "inventory": "0",
+        "terminal_nav": "9999.800",
+        "fees": "0.200",
+        "order_statuses": [
+          "FILLED",
+          "FILLED"
+        ],
+        "fills": [
+          {
+            "at": 1767225600000000000,
+            "quantity": "1",
+            "price": "100"
+          },
+          {
+            "at": 1767225660000000000,
+            "quantity": "1",
+            "price": "100"
+          }
+        ],
+        "failure_records": [],
+        "funding": "NOT_APPLICABLE_SPOT"
+      },
+      "differences": {}
+    },
+    {
+      "name": "spread_roundtrip",
+      "evidence_class": "SYNTHETIC",
+      "nautilus": {
+        "signals": [
+          {
+            "side": "BUY",
+            "at": 1767225600000000000
+          },
+          {
+            "side": "SELL",
+            "at": 1767225660000000000
+          }
+        ],
+        "events": [
+          {
+            "kind": "OrderInitialized",
+            "at": 1767225600000000000
+          },
+          {
+            "kind": "OrderSubmitted",
+            "at": 1767225600000000000
+          },
+          {
+            "kind": "OrderFilled",
+            "at": 1767225600000000000,
+            "last_qty": "1.000000",
+            "last_px": "101.00",
+            "commission": "0.10100000 USDT"
+          },
+          {
+            "kind": "OrderInitialized",
+            "at": 1767225660000000000
+          },
+          {
+            "kind": "OrderSubmitted",
+            "at": 1767225660000000000
+          },
+          {
+            "kind": "OrderFilled",
+            "at": 1767225660000000000,
+            "last_qty": "1.000000",
+            "last_px": "99.00",
+            "commission": "0.09900000 USDT"
+          }
+        ],
+        "cash": "9997.8",
+        "inventory": "0",
+        "terminal_nav": "9997.8",
+        "order_statuses": [
+          "FILLED",
+          "FILLED"
+        ],
+        "fee_rate": "0.001",
+        "funding": "NOT_APPLICABLE_SPOT",
+        "fills": [
+          {
+            "at": 1767225600000000000,
+            "quantity": "1.000000",
+            "price": "101.00"
+          },
+          {
+            "at": 1767225660000000000,
+            "quantity": "1.000000",
+            "price": "99.00"
+          }
+        ],
+        "fees": "0.20000000",
+        "failure_records": []
+      },
+      "factorlab": {
+        "signals": [
+          {
+            "side": "BUY",
+            "at": 1767225600000000000
+          },
+          {
+            "side": "SELL",
+            "at": 1767225660000000000
+          }
+        ],
+        "cash": "9997.800",
+        "inventory": "0",
+        "terminal_nav": "9997.800",
+        "fees": "0.200",
+        "order_statuses": [
+          "FILLED",
+          "FILLED"
+        ],
+        "fills": [
+          {
+            "at": 1767225600000000000,
+            "quantity": "1",
+            "price": "101"
+          },
+          {
+            "at": 1767225660000000000,
+            "quantity": "1",
+            "price": "99"
+          }
+        ],
+        "failure_records": [],
+        "funding": "NOT_APPLICABLE_SPOT"
+      },
+      "differences": {}
+    },
+    {
+      "name": "unfilled_cancel",
+      "evidence_class": "SYNTHETIC",
+      "nautilus": {
+        "signals": [
+          {
+            "side": "BUY",
+            "at": 1767225600000000000
+          }
+        ],
+        "events": [
+          {
+            "kind": "OrderInitialized",
+            "at": 1767225600000000000
+          },
+          {
+            "kind": "OrderSubmitted",
+            "at": 1767225600000000000
+          },
+          {
+            "kind": "OrderAccepted",
+            "at": 1767225600000000000
+          },
+          {
+            "kind": "OrderPendingCancel",
+            "at": 1767225660000000000
+          },
+          {
+            "kind": "OrderCanceled",
+            "at": 1767225660000000000
+          }
+        ],
+        "cash": "10000",
+        "inventory": "0",
+        "terminal_nav": "10000",
+        "order_statuses": [
+          "CANCELED"
+        ],
+        "fee_rate": "0.001",
+        "funding": "NOT_APPLICABLE_SPOT",
+        "fills": [],
+        "fees": "0",
+        "failure_records": []
+      },
+      "factorlab": {
+        "signals": [
+          {
+            "side": "BUY",
+            "at": 1767225600000000000
+          }
+        ],
+        "cash": "10000",
+        "inventory": "0",
+        "terminal_nav": "10000",
+        "fees": "0",
+        "order_statuses": [
+          "CANCELED"
+        ],
+        "fills": [],
+        "failure_records": [],
+        "funding": "NOT_APPLICABLE_SPOT"
+      },
+      "differences": {}
+    }
+  ]
+}
