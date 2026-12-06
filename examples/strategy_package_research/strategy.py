@@ -9,7 +9,7 @@ class MovingAverageReference:
         if type(lookback) is not int or not 2 <= lookback <= 1000:
             raise ValueError('lookback must be an integer in [2, 1000]')
         self.market = market
-        self.symbols = symbols if symbols is not None else ['IWM', 'DIA']
+        self.symbols = symbols if symbols is not None else ['IBM', 'ORCL']
         self.capital = Decimal(capital)
         self.lookback = lookback
 

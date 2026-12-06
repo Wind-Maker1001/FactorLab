@@ -349,8 +349,10 @@ class ExecutionEngine:
                         raise ContractError('invalid long-only target weights')
                     if day != sessions.index[-1]:
                         next_day = self.adapter.calendar.shift(day, 1)
-                        orders[next_day] = dict(weights)
                         close = self.adapter.calendar.at(day, 'close')
+                        if close >= self.adapter.calendar.at(next_day, 'open'):
+                            raise ContractError('signal must precede execution session open')
+                        orders[next_day] = dict(weights)
                         decision_times[next_day] = (dict.fromkeys(weights, close), close)
         return BacktestResult(pd.DataFrame(nav), pd.DataFrame(self.trades), pd.DataFrame(positions),
                               pd.DataFrame(self.rejections), pd.DataFrame(self.action_log), 'total_return_cash_dividends_not_reinvested_automatically',

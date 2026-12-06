@@ -25,7 +25,7 @@ def test_prepare_builds_installed_external_package_and_data_only_manifest(tmp_pa
     exec(compile(source.read_text(), str(source), 'exec'), namespace)
     external = namespace['MovingAverageReference'](**manifest['configuration'])
     assert external.describe() == manifest_spec(manifest)
-    assert external.describe().symbols == ['IWM', 'DIA']
+    assert external.describe().symbols == ['IBM', 'ORCL']
     assert definition['account']['initial_cash'] == 250000
     assert definition['output_level'] == 'full'
     assert json.loads((tmp_path / 'fees.json').read_text())['periods'][0]['buy_bps'] == 7
@@ -38,7 +38,7 @@ def test_prepare_builds_installed_external_package_and_data_only_manifest(tmp_pa
 
 def event(closes, risk_on=True):
     return {'symbols': {symbol: {'history': {'closed_bar': [
-        {'payload': {'close': close}} for close in closes]}} for symbol in ['IWM', 'DIA']},
+        {'payload': {'close': close}} for close in closes]}} for symbol in ['IBM', 'ORCL']},
         'references': {'SYNTHETIC_REGIME': {'history': {'feature': [
             {'payload': {'risk_on': risk_on}}]}}}}
 
@@ -46,10 +46,10 @@ def event(closes, risk_on=True):
 def test_external_strategy_restores_state_and_reference_switches_exposure():
     strategy = MovingAverageReference()
     first = strategy.decide(event([10, 11, 12]), {})
-    assert first.targets == {'IWM': Decimal('.4'), 'DIA': Decimal('.4')}
+    assert first.targets == {'IBM': Decimal('.4'), 'ORCL': Decimal('.4')}
     restored = json.loads(json.dumps(first.state))
     second = MovingAverageReference().decide(event([11, 12, 13], False), restored)
-    assert second.targets == {'IWM': Decimal(0), 'DIA': Decimal(0)}
+    assert second.targets == {'IBM': Decimal(0), 'ORCL': Decimal(0)}
     assert second.state['events'] == 2
     assert second.state['transitions'] == 2
     falling = strategy.decide(event([12, 11, 10]), {})

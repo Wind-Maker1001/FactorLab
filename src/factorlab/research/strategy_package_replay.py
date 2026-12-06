@@ -237,15 +237,22 @@ def run_replay(release_dir, definition, inputs, output_dir):
     journal_path = out / 'decision_receipts.jsonl'
     committed = []
     if checkpoint_path.exists():
-        with journal_path.open(encoding='utf-8') as journal:
-            for line in journal:
+        with journal_path.open('r+b') as journal:
+            for _ in range(checkpoint['committed_count']):
+                line = journal.readline()
+                if not line.endswith(b'\n'):
+                    raise ValueError('checkpoint receipt journal truncated')
                 committed.append(json.loads(line))
-        # A flushed receipt may precede its checkpoint rename on interruption.
-        if len(committed) < checkpoint['committed_count']:
-            raise ValueError('checkpoint receipt journal truncated')
-    if not checkpoint_path.exists():
+            # Only checkpoint-published receipts are committed. Discard an
+            # unpublished append, including a torn final record after a crash.
+            journal.truncate(journal.tell())
+            journal.flush()
+            os.fsync(journal.fileno())
+    else:
+        with journal_path.open('wb') as journal:
+            journal.flush()
+            os.fsync(journal.fileno())
         _save(checkpoint_path, checkpoint)
-        journal_path.touch(exist_ok=False)
     if checkpoint['committed_count'] and committed[checkpoint['committed_count'] - 1]['digest'] != checkpoint['tail_digest']:
         raise ValueError('checkpoint receipt tail mismatch')
     _save(out / 'definition.json', d)

@@ -112,6 +112,8 @@ def test_forward_cash_engine_warmup_reference_and_resume(tmp_path, market, monke
         assert events[3]['account']['available_cash'] < events[3]['account']['cash']
     from factorlab.strategies.loader import LoadedStrategy
     monkeypatch.setattr(LoadedStrategy, 'decide', lambda *args: pytest.fail('committed decision repeated'))
+    with (out / 'decision_receipts.jsonl').open('ab') as journal:
+        journal.write(b'{"interrupted":')
     resumed = run_replay(release, definition, inputs, out)
     assert resumed.pop('performance')['new_worker_decisions'] == 0
     summary.pop('performance')
@@ -121,6 +123,43 @@ def test_forward_cash_engine_warmup_reference_and_resume(tmp_path, market, monke
     inputs['bars'].write_text(json.dumps(changed))
     with pytest.raises(ValueError, match='checkpoint.*identity mismatch'):
         run_replay(release, definition, inputs, out)
+
+
+def test_recovery_after_initial_journal_creation(tmp_path, monkeypatch):
+    from factorlab.research import strategy_package_replay as replay
+    release, definition, inputs = fixture(tmp_path)
+    out = tmp_path / 'out'
+    save = replay._save
+
+    def interrupted_save(path, value):
+        if path.name == 'checkpoint.json':
+            assert (out / 'decision_receipts.jsonl').exists()
+            raise InterruptedError('initial checkpoint publication interrupted')
+        save(path, value)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(replay, '_save', interrupted_save)
+        with pytest.raises(InterruptedError):
+            run_replay(release, definition, inputs, out)
+    assert run_replay(release, definition, inputs, out)['trades'] == 2
+
+
+def test_callback_rejects_overlapping_execution_session(tmp_path):
+    release, definition, inputs = fixture(tmp_path)
+    calendar = json.loads(inputs['calendar'].read_text())
+    calendar['sessions'][2]['open'] = '2026-11-17T20:00:00Z'
+    inputs['calendar'].write_text(json.dumps(calendar))
+    with pytest.raises(ValueError, match='signal must precede execution session open'):
+        run_replay(release, definition, inputs, tmp_path / 'out')
+
+
+def test_research_ashare_identity_does_not_authorize_alpaca_orders():
+    from factorlab.integrations.alpaca.models import order_parameters
+    from factorlab.trading.contracts import Market, OrderIntent, OrderType, Side
+    intent = OrderIntent(Market.CHINA_ASHARE, '600000', Side.BUY, OrderType.MARKET,
+                         Decimal(100), None, 'research-only')
+    with pytest.raises(ValueError, match='Alpaca market identity required'):
+        order_parameters(intent, {})
 
 
 def test_capabilities_refused_before_worker(tmp_path, monkeypatch):

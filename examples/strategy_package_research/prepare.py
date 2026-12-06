@@ -22,7 +22,7 @@ def prepare(output, *, commit, market='us_equity', output_level='standard',
     if type(lookback) is not int or not 2 <= lookback < 31:
         raise ValueError('synthetic fixture requires lookback in [2, 30]')
     china = market == 'china_ashare'
-    symbols = ['600000', '600001'] if china else ['IWM', 'DIA']
+    symbols = ['600000', '600001'] if china else ['IBM', 'ORCL']
     strategy = MovingAverageReference('CHINA_ASHARE' if china else 'ALPACA_US_EQUITY',
                                       symbols, capital, lookback)
     spec = asdict(strategy.describe())
@@ -65,7 +65,7 @@ def prepare(output, *, commit, market='us_equity', output_level='standard',
                                source='synthetic-regime-v1', payload={'risk_on': i % 12 < 9,
                                    'provenance': 'SYNTHETIC_REGIME_V1', 'known_at': sessions[i]['close']}))
     securities = [dict(instrument_id=iid, symbol=symbol, market='CN' if china else 'US',
-        exchange='XSHG' if china else 'ARCX', asset_class='equity', currency='CNY' if china else 'USD',
+        exchange='XSHG' if china else 'XNYS', asset_class='equity', currency='CNY' if china else 'USD',
         security_type='common_stock', listing_date='2010-01-04', delisting_date=None,
         valid_from='2010-01-04', valid_to=None, available_at='2010-01-01T00:00:00+00:00',
         source_identity='SYNTHETIC:' + symbol, evidence='SYNTHETIC_IDENTITY',

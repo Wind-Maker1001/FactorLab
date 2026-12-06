@@ -16,7 +16,7 @@ is trusted executable code, not a sandboxed data format. The manifest carries
 only JSON data inputs and an empty workload parameter object.
 
 `--market china_ashare` selects two synthetic mainland stock identities instead
-of IWM/DIA. `--output-level` accepts `summary`, `standard`, or `full`. Use a fresh
+of IBM/ORCL. `--output-level` accepts `summary`, `standard`, or `full`. Use a fresh
 output directory for each package build.
 
 The same packaged `describe`/`decide` implementation requests bounded raw daily

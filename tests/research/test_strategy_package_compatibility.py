@@ -30,10 +30,14 @@ def _roundtrip(value):
     return decode(json.loads(dumps(value)))
 
 
-def _package(tmp_path, strategy, source, configuration=None):
+def _package(tmp_path, strategy, source, configuration=None, bundled_runtime=None):
     directory = tmp_path / 'source'
     directory.mkdir(parents=True)
     (directory / 'strategy.py').write_text(source, encoding='utf-8')
+    files = {'strategy.py': ''}
+    if bundled_runtime is not None:
+        (directory / 'runtime.py').write_bytes(bundled_runtime.read_bytes())
+        files['runtime.py'] = ''
     spec = strategy.describe()
     fields = asdict(spec)
     requirements = {key: fields[key] for key in ('data', 'schedule', 'state', 'capital', 'execution')}
@@ -43,7 +47,7 @@ def _package(tmp_path, strategy, source, configuration=None):
         strategy_id=spec.strategy_id, strategy_version=spec.version, market=spec.market,
         account_id=spec.account_id, symbols=spec.symbols, execution_mode=spec.decision_kind,
         requirements=requirements, code_commit='a'*40, entrypoint='strategy:Strategy',
-        files={'strategy.py': ''}, configuration=configuration or {}, dependencies=[],
+        files=files, package=bundled_runtime is not None, configuration=configuration or {}, dependencies=[],
         evidence={'fixture': 'synthetic-compatibility'}, migration='wait_flat'), archive)
     release, _ = install_package(archive, tmp_path / 'releases')
     return release, manifest
@@ -151,11 +155,11 @@ def test_native_blend_package_numerical_weekly_checkpoint_and_financial_refusal(
     holdings = dict.fromkeys(ASSETS, D(0))
     holdings['AAPL'] = D(3)
     def observation(day, payload):
-        at = day.strftime('%Y-%m-%dT20:00:00Z')
+        at = pd.Timestamp(day).tz_localize('UTC') + pd.Timedelta(hours=20)
         return dict(effective_at=at, observed_at=at, source='frozen', payload=payload)
     event = dict(protocol=V2, binding=dict(market='ALPACA_US_EQUITY', account_id='research',
         strategy_id=strategy.describe().strategy_id, instance_id='fixture', allocation_id='cash'),
-        event_id='monday', event_time='2026-10-05T13:30:00Z', data_type='closed_bar',
+        event_id='monday', event_time=pd.Timestamp('2026-10-05T13:30:00Z'), data_type='closed_bar',
         account={}, allocation=dict(cash='10000', positions=holdings), symbols={s: dict(history={'closed_bar': [
             observation(day, dict(session=str(day.date()), adjusted_close=float(row.close), adjusted_volume=float(row.volume)))
             for day, row in frame.iterrows()]}) for s, frame in bars.items()},
@@ -164,6 +168,9 @@ def test_native_blend_package_numerical_weekly_checkpoint_and_financial_refusal(
             benchmark={BENCHMARK_SERIES: dict(series_id=BENCHMARK_SERIES,
                 history=[observation(day, dict(session=str(day.date()), close=float(value)))
                          for day, value in benchmark.items()])}))
+    for context in event['symbols'].values():
+        context['watermark'] = '2026-10-02'
+        context['observations'] = {'closed_bar': context['history']['closed_bar'][-1]}
     native = strategy.strategy_cls(artifact).decide(dict(session='2026-10-05', calendar=calendar,
         close=pd.DataFrame({s: b.close for s, b in bars.items()}),
         volume=pd.DataFrame({s: b.volume for s, b in bars.items()}), market_index=benchmark,
@@ -181,7 +188,7 @@ def test_native_blend_package_numerical_weekly_checkpoint_and_financial_refusal(
         assert checkpoint['last_week'] == [2026, 41]
         assert loaded.decide(event, _roundtrip(first.state)).targets == {}
         tuesday = deepcopy(event)
-        tuesday.update(event_id='tuesday', event_time='2026-10-06T13:30:00Z')
+        tuesday.update(event_id='tuesday', event_time=pd.Timestamp('2026-10-06T13:30:00Z'))
         tuesday['context']['execution_session'] = '2026-10-06'
         second = loaded.decide(tuesday, _roundtrip(first.state))
         assert second.targets == {} and second.state == first.state
@@ -196,8 +203,9 @@ def test_funding_package_decision_state_parity_and_financial_refusal(tmp_path):
     config = json.loads((ROOT / 'configs/research/p14_04_alpha_discovery.json').read_text())
     strategy = FundingCarryStrategy('research', config)
     release, manifest = _package(tmp_path, strategy,
-        'from factorlab.strategies.funding_carry_runtime import FundingCarryStrategy\nStrategy = FundingCarryStrategy\n',
-        dict(account_id='research', research_config=config))
+        'from .runtime import FundingCarryStrategy\nStrategy = FundingCarryStrategy\n',
+        dict(account_id='research', research_config=config),
+        bundled_runtime=ROOT / 'src/factorlab/strategies/funding_carry_runtime.py')
     now = pd.Timestamp('2025-01-02T00:00Z')
     symbol = strategy.describe().symbols[0]
     event = dict(event_time=now, data_type='closed_bar', symbols={symbol: dict(history={
@@ -206,10 +214,23 @@ def test_funding_package_decision_state_parity_and_financial_refusal(tmp_path):
         'funding_forecast': [dict(effective_at=now, observed_at=now, payload=dict(funding_rate='999'))],
         'funding_settlement': [dict(effective_at=now, observed_at=now, payload=dict(
             event_id='settled', funding_rate='.001', mark_price='100'))]})})
+    event.update(protocol=V2, binding=dict(market='BINANCE_USDM', account_id='research',
+        strategy_id=strategy.describe().strategy_id, instance_id='fixture', allocation_id='cash'),
+        event_id='funding-warmup', account={}, allocation={}, context={})
+    context = event['symbols'][symbol]
+    # Forecasts are not a declared input: exclusion is tested against direct runtime only.
+    forecast = context['history'].pop('funding_forecast')
+    direct_with_forecast = deepcopy(event)
+    direct_with_forecast['symbols'][symbol]['history']['funding_forecast'] = forecast
+    context.update(watermark=now.isoformat(), observations={})
+    for history in context['history'].values():
+        for observation in history:
+            observation['source'] = 'synthetic-official'
     with closing(LoadedStrategy.from_strategy_package(release, trusted=True)) as loaded:
         assert loaded.spec == strategy.describe()
         first = loaded.decide(event, {})
         assert dumps(asdict(first)) == dumps(asdict(strategy.decide(event, {})))
+        assert first.targets == strategy.decide(direct_with_forecast, {}).targets
         assert len(first.targets) == 30 and set(first.targets.values()) == {D(0)}
         assert len(first.state['funding'][symbol]) == 1
         restored = _roundtrip(first.state)
