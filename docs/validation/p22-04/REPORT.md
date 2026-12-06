@@ -10,6 +10,12 @@ The three-row Revlon fixture supplies actual entity and financial-vintage regres
 
 `data-audit.json` retains the actual stage counts, all 45 audited observation identities and missing-field reasons. No real credit model is fitted to this evidence.
 
+## Codex round 1
+
+The three P2 findings are repaired on the existing branch: event gates count independent positive event groups, model lifecycle loss/metric follow registered capabilities, and legal empty cohorts complete as DATA_LIMITED through the existing result store. Related checks added cross-role issuer/event/entity-group isolation and bidirectional probability semantics. Existing maintenance jobs now freeze and reload the registered classifiers without using regression final-fit. The real cohort qualification and historical evidence above remain unchanged.
+
+The review-focused Python 3.13 suite passed 43 tests; the new Python 3.14 boundary cases passed 11. These are incremental regressions, not replacements for the original 41/30/766 tests and ten installed tasks. `REVIEW.md` records the bounded independent method review and `REPRODUCE.md` the fixed-wheel acceptance command.
+
 ## Engineering and statistical work
 
 The credit consumer is registered in the existing Research Runner and ExperimentTracker. It shares immutable input receipts, resource admission, model training outcomes and registered model identities. Binary log loss is an explicit model capability rather than a regression score renamed as PD. Logistic, regularized Logistic and existing tree libraries expose binary probabilities; independent calibration and final testing are chronological.

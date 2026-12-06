@@ -107,12 +107,12 @@ def main():
             test_end='2024-01-01T00:00:00Z', evaluation_as_of='2025-01-01T00:00:00Z'),
         sample_requirements={f'min_{role}_{kind}': (20 if kind == 'events' else 1)
             for role in ('train', 'calibration', 'test') for kind in ('issuers', 'events', 'nonevents')})
-    write(root / 'credit.json', credit)
+    write(root / 'credit-definition.json', credit)
     tasks = []
     for name, datafile, eventfile in [('independent', 'observations.csv', 'events.csv'),
             ('shared', 'observations.csv', 'shared.csv'), ('empty', 'empty.csv', None)]:
         item = task(name, 'train', {}, ['definition.json', 'study.json'])
-        item.update(entry='credit_risk', parameters={}, inputs={'definition': 'credit.json', 'data': datafile})
+        item.update(entry='credit_risk', parameters={}, inputs={'definition': 'credit-definition.json', 'data': datafile})
         if eventfile:
             item['inputs']['events'] = eventfile
         tasks.append(item)

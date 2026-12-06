@@ -149,6 +149,19 @@ def test_followup_cannot_certify_future_horizon_and_native_lists_are_supported()
     assert build_cohort(obs, None, definition())['rows'][0]['label'] is None
 
 
+def test_empty_cohort_preserves_schema_but_missing_headers_are_invalid():
+    result = build_cohort(pd.DataFrame(columns=['issuer_id', 'observation_at']), None, definition())
+    assert result['qualification'] == 'DATA_LIMITED'
+    assert result['rows'] == result['audit'] == []
+    assert result['counts']['candidate_rows'] == result['counts']['mature_rows'] == 0
+    assert result['counts']['positives'] == result['counts']['negatives'] == 0
+    assert result['row_schema']['label'] == 'Int64'
+    assert result['row_schema']['issuer_id'] == 'string'
+    assert result['row_schema']['observation_at'] == 'datetime64[ns, UTC]'
+    with pytest.raises(ValueError, match='identity required'):
+        build_cohort(pd.DataFrame(), None, definition())
+
+
 def test_timezone_and_duplicate_contracts_fail():
     obs = pd.DataFrame([observation(observation_at='2021-10-01')])
     with pytest.raises(ValueError, match='timezone'):

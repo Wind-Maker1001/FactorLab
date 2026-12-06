@@ -1,5 +1,19 @@
 # Installed-wheel acceptance
 
+## Codex round 1
+
+The fix wheel was built from full commit `7b1ab61a95f64cb2e028dac6f989e981b18db7c6`, installed non-editably into the research environment, and run outside the checkout with isolated Python. Five registered tasks completed successfully: lifecycle train with validation, checkpoint-backed probability inference, sufficient independent-event PD, insufficient shared-event PD, and legal empty PD. Tracker result queries completed for inference and all three credit outcomes.
+
+The lifecycle training context records `binary_log_loss`; checkpoint inference retains `binary_probability` semantics and returns probability **0.9029276245766303** on the controlled target. Source tests additionally cover unregularized/L2 Logistic, both registered tree classifiers, unsupported loss and validation metric rejection, and the existing maintenance training/freeze/load/inference path.
+
+For every credit role, the sufficient input has 40 observations / 40 issuers / 20 positive rows / **20 independent event groups**, and fitting completes. The shared-event input has the same observation and positive-row counts but **one independent event group** per role; frozen minimum 20 remains unchanged and the result is DATA_LIMITED. Empty input reports zero for every count and DATA_LIMITED, with no fabricated predictions. `review-r1-installed.json` retains the exact fixed commit and probability receipt.
+
+The first installed harness completed lifecycle train/infer but reused a filename for the credit definition and manifest. Its corrected rerun used distinct filenames and a fresh output directory with the same pinned wheel; this failed attempt is retained in `failures.json`.
+
+Incremental regression evidence: Python 3.13 **43 passed, 5 deselected**, 11.42 seconds; Python 3.14 new boundaries **11 passed, 19 deselected**, 8.67 seconds. Four additional binary lifecycle cases passed after strengthening explicit loss/metric and semantics rejection assertions. Original evidence below remains unchanged.
+
+## Original installed acceptance
+
 The implementation wheel was built from commit `8bca39bd` with the existing commit-pinned wheel builder, installed non-editably into a fresh Python 3.13 environment, and executed outside the source checkout with Python isolated mode (`-I`). Existing research extras were installed before the wheel. No production dependency or execution service was added.
 
 All ten registered CPU tasks succeeded. The batch took **75.598 seconds**, including worker startup and immutable Tracker receipts. Each task requested a 4096 MiB admission budget and a 180-second timeout; this is a resource limit, not measured peak memory.

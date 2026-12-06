@@ -99,10 +99,17 @@ def test_binary_lifecycle_training_reload_and_loss_validation(tmp_path, model_id
         expected_sha256=report['checkpoint_sha256'], trusted_checkpoint=True)
     assert model.predict(frame[['x']]).between(0, 1).all()
     assert model.training_context_['loss'] == 'binary_log_loss'
-    value['loss'] = 'mse'
+    for field in ('loss', 'validation_metric'):
+        value[field] = 'mse'
+        source.write_text(json.dumps(value))
+        with pytest.raises(ValueError, match='supported by registration'):
+            validate_inputs(inputs, 'train')
+        del value[field]
+    value['provenance'] = {'score_semantics': 'ranking'}
+    value['input_sha256']['checkpoint'] = file_hash(tmp_path / 'train' / 'checkpoint.npz')
     source.write_text(json.dumps(value))
-    with pytest.raises(ValueError, match='supported by registration'):
-        validate_inputs(inputs, 'train')
+    with pytest.raises(ValueError, match='Prediction semantics'):
+        validate_inputs(inputs | {'checkpoint': tmp_path / 'train' / 'checkpoint.npz'}, 'infer')
 
 
 def test_maturity_and_input_identity_fail_before_training(tmp_path):

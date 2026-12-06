@@ -1,5 +1,19 @@
 # Reproduction
 
+## Codex round 1
+
+Build the full fix commit with the same wheel builder below and install it into the research environment. From outside the source checkout, run:
+
+```sh
+<installed-python> -I <checkout>/tools/research/p22_04_review_acceptance.py --output <new-acceptance-directory> --commit <full-fix-commit>
+```
+
+This executes registered lifecycle training with validation, transports and reloads its checkpoint, executes registered probability inference, and queries the Tracker. A separate credit batch fits twenty independent event groups per role, blocks twenty positive rows sharing one group per role, and completes an empty PD cohort as DATA_LIMITED. Every stage uses the fixed wheel commit. The output `acceptance.json` preserves stage and sample evidence; source imports are disabled by isolated mode.
+
+The targeted source regressions are the credit Runner/cohort, model lifecycle and maintenance model tests; exclude the unrelated fixed/neural checkpoint parametrization. Existing broad model and original installed evidence need not be rerun.
+
+## Original acceptance
+
 Build the implementation commit with the existing provenance-aware wheel builder. Use a fresh environment with the existing `research` and `research-econometrics` extras; install the built wheel, not an editable source checkout.
 
 ```sh
