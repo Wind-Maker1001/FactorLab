@@ -26,6 +26,10 @@ Training, calibration and final testing are disjoint chronological roles. Traini
 
 Feature availability must precede each observation. Admission reports observation rows, distinct issuers, positive observation rows and distinct nonblank positive event groups separately. Every frozen `min_*_events` threshold counts independent event groups, never positive rows; unknown group identities contribute zero. All three chronological roles use that same definition. The PD consumer rejects issuer, event-group or supplied `entity_group_id` overlap between any two roles; repeated snapshots within a role cannot create new independent events. A controlled cohort is engineering evidence, not predictive validation. DATA_LIMITED is a completed qualification result and must not be converted to a model-success claim.
 
+## Checkpoint model identity
+
+Binary checkpoint identity includes the actual estimator backend (`model_name`), registered model/version, effective parameters (including Logistic penalty), feature order and seed. Shared wrapper classes do not establish interchangeable model identity. Standalone lifecycle loading and maintenance bundle loading use the same backend/registration predicate; inference provenance must match the declared registered binary model. Existing regression and historical checkpoint bytes are unchanged.
+
 ## Probability and statistical interpretation
 
 Risk ranking and absolute PD calibration are separate. Report ROC-AUC and average precision (the chosen PR-AUC summary), Brier, logarithmic loss, reliability bins, risk groups and applicable score-distribution KS with event prevalence and denominators. A single-class test cannot establish ROC or two-sample KS discrimination. No target AUC determines completion. Calibration curves retain bin counts; sparse bins cannot establish calibration quality. Window reports retain inadequate windows rather than dropping them from stability evidence.

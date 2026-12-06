@@ -838,8 +838,7 @@ def fit_final_model(
 
 def _resolved_model_parameters(model_name: str, model: ResearchModel) -> Dict[str, Any]:
     if model_name in _BINARY_NAMES:
-        expected = model_name.removesuffix('_classifier')
-        if model.model_name != expected:
+        if not model.matches_registration(model_name):
             raise ModelBundleError('Binary estimator differs from named registration')
         return {key: value for key, value in model.options.items() if key not in {'random_state', 'n_jobs'}}
     if model_name in _NEURAL_NAMES:

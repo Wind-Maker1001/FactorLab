@@ -217,7 +217,10 @@ class ModelRegistration:
     def effective_parameters(self, model: ResearchModel) -> Mapping[str, object]:
         """Constructor fields only; the estimator's unchanged fit owns native options."""
         if self.capabilities.prediction_kind == "binary_probability":
-            return MappingProxyType(dict(model.options, feature_names=model.feature_names))
+            if not model.matches_registration(self.model_id):
+                raise InvalidModelSpec('Binary estimator differs from named registration')
+            return MappingProxyType(dict(model.options, feature_names=model.feature_names,
+                                         model_name=model.model_name))
         keys = tuple(self.parameter_defaults)
         values = {key: getattr(model, key) for key in keys}
         if self.model_id == "factor_score":

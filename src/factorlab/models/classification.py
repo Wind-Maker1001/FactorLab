@@ -31,6 +31,9 @@ class BinaryProbabilityModel(ResearchModel):
             raise ModelInputError("Binary classifiers require the binary probability objective")
         self.estimator = None
 
+    def matches_registration(self, model_id):
+        return self.model_name == model_id.removesuffix('_classifier')
+
     @property
     def random_seed(self):
         return self.options.get('random_state', 0)

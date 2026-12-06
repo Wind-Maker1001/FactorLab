@@ -112,6 +112,63 @@ def test_binary_lifecycle_training_reload_and_loss_validation(tmp_path, model_id
         validate_inputs(inputs | {'checkpoint': tmp_path / 'train' / 'checkpoint.npz'}, 'infer')
 
 
+@pytest.mark.parametrize('backend,other', [('lightgbm_classifier', 'xgboost_classifier'),
+                                         ('xgboost_classifier', 'lightgbm_classifier')])
+def test_shared_binary_class_does_not_alias_checkpoint_backend(tmp_path, backend, other):
+    from copy import deepcopy
+    from factorlab.models.factory import DEFAULT_CATALOG
+    from factorlab.experiments.model_lifecycle_tasks import validate_inputs
+    data, value = definition(tmp_path)
+    frame = pd.read_parquet(data)
+    frame['label'] = [0, 1] * 4
+    frame.to_parquet(data)
+    value['input_sha256']['data'] = file_hash(data)
+    value['model_spec'].update(model_id=backend, implementation_version='binary-v1',
+                               parameters={'n_estimators': 2})
+    source = tmp_path / 'definition.json'
+    source.write_text(json.dumps(value))
+    report = run_model_lifecycle({'definition': source, 'data': data}, tmp_path / 'train', stage='train')
+    checkpoint = tmp_path / 'train' / 'checkpoint.npz'
+    kwargs = dict(expected_sha256=report['checkpoint_sha256'], trusted_checkpoint=True)
+    correct = load_checkpoint(checkpoint, value['model_spec'], **kwargs)
+    expected = correct.predict(frame[['x']])
+    pd.testing.assert_series_equal(load_checkpoint(checkpoint, value['model_spec'], **kwargs).predict(frame[['x']]), expected)
+    assert expected.between(0, 1).all()
+    assert DEFAULT_CATALOG.resolve(backend, 'binary-v1').effective_parameters(correct)['model_name'] == backend.removesuffix('_classifier')
+    wrong = deepcopy(value['model_spec'])
+    wrong['model_id'] = other
+    with pytest.raises(ValueError, match='Binary estimator differs'):
+        load_checkpoint(checkpoint, wrong, **kwargs)
+    value.update(input_sha256={'data': file_hash(data), 'checkpoint': file_hash(checkpoint)},
+        model_spec=wrong, checkpoint_sha256=report['checkpoint_sha256'], trusted_checkpoint=True,
+        provenance={'model_id': other, 'implementation_id': 'binary-v1', 'score_semantics': 'binary_probability'})
+    source.write_text(json.dumps(value))
+    output = tmp_path / 'wrong-infer'
+    with pytest.raises(ValueError, match='Binary estimator differs'):
+        run_model_lifecycle({'definition': source, 'data': data, 'checkpoint': checkpoint}, output, stage='infer')
+    assert not (output / 'prediction.json').exists()
+    value['model_spec']['model_id'] = backend
+    source.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match='provenance differs'):
+        validate_inputs({'definition': source, 'data': data, 'checkpoint': checkpoint}, 'infer')
+
+
+def test_logistic_penalty_remains_checkpoint_identity(tmp_path):
+    data, value = definition(tmp_path)
+    frame = pd.read_parquet(data)
+    frame['label'] = [0, 1] * 4
+    frame.to_parquet(data)
+    value['input_sha256']['data'] = file_hash(data)
+    value['model_spec'].update(model_id='logistic', implementation_version='binary-v1', parameters={'penalty': 'none'})
+    source = tmp_path / 'definition.json'
+    source.write_text(json.dumps(value))
+    report = run_model_lifecycle({'definition': source, 'data': data}, tmp_path / 'train', stage='train')
+    value['model_spec']['parameters']['penalty'] = 'l2'
+    with pytest.raises(ValueError, match='Checkpoint parameters differ'):
+        load_checkpoint(tmp_path / 'train' / 'checkpoint.npz', value['model_spec'],
+            expected_sha256=report['checkpoint_sha256'], trusted_checkpoint=True)
+
+
 def test_maturity_and_input_identity_fail_before_training(tmp_path):
     data, value = definition(tmp_path)
     source = tmp_path / 'definition.json'
