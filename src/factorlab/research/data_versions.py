@@ -8,6 +8,12 @@ from uuid import uuid4
 import pandas as pd
 
 
+DEFAULT_MARKET_SOURCE = dict(provider='BINANCE_USDM_PUBLIC_MAINNET', frequency='1h', calendar='UTC_CONTINUOUS',
+    availability='CLOSED_BARS;SETTLEMENT_STRICTLY_BEFORE_DECISION', pit_status='CONDITIONAL_UNIVERSE',
+    price_basis='RAW_USDT', volume_unit='BASE_ASSET', quote_volume_unit='USDT',
+    knowledge_time='ACQUISITION_RECEIPT_ONLY;NO_HISTORICAL_KNOWLEDGE_TIME_INFERENCE')
+
+
 def _json(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), default=str)
 
@@ -80,6 +86,9 @@ class DataVersionStore:
         partitions = dict(previous['partitions']) if previous else {}
         bindings = dict(previous['raw_bindings']) if previous else {}
         symbols = dict(previous['symbols']) if previous else {}
+        if previous:
+            symbols = {symbol: {**info, 'source_identity': info.get('source_identity') or previous['source_identity']}
+                       for symbol, info in symbols.items()}
         changed, revision = [], False
         for symbol, info in qualification['symbols'].items():
             if Path(symbol).name != symbol:
@@ -91,10 +100,13 @@ class DataVersionStore:
 
                 qualification_info['errors'] = prior_symbol.get('qualification', {}).get('errors', []) + info.get('errors', [])
             symbols[symbol] = {'qualification': qualification_info,
-                               'contract': json.loads(rules.read_text()) if rules.exists() else prior_symbol.get('contract')}
+                               'contract': json.loads(rules.read_text()) if rules.exists() else prior_symbol.get('contract'),
+                               'source_identity': qualification.get('source_identity',
+                                   prior_symbol.get('source_identity', previous.get('source_identity') if previous else DEFAULT_MARKET_SOURCE))}
             datasets = qualification.get('datasets', ['bars_1h', 'funding'])
             time_columns = {'bars_1h': 'open_time', 'funding': 'funding_time',
-                            'open_interest': 'observation_time', 'onchain': 'observation_time'}
+                            'open_interest': 'observation_time', 'onchain': 'observation_time',
+                            'financial_facts': 'period_end'}
             for dataset in datasets:
                 time_column = time_columns[dataset]
                 path = source / symbol / (dataset + '.parquet')
@@ -107,8 +119,14 @@ class DataVersionStore:
                 elif dataset == 'onchain':
                     from .onchain import validate_observations
                     incoming = validate_observations(incoming, symbol)
-                if incoming[time_column].duplicated().any():
-                    raise ValueError('duplicate source timestamps')
+                if dataset == 'financial_facts':
+                    from factorlab.data.sec import IDENTITY_KEYS
+                    keys = [time_column, *[key for key in IDENTITY_KEYS if key != time_column]]
+                    incoming[keys[1:]] = incoming[keys[1:]].fillna('')
+                else:
+                    keys = [time_column]
+                if incoming.duplicated(keys).any():
+                    raise ValueError('duplicate source identities')
                 binding_key = str(path.resolve())
                 digest = sha256(content).hexdigest()
                 binding = {'sha256': digest, 'kind': 'normalized', 'source': str(source.resolve()),
@@ -119,9 +137,9 @@ class DataVersionStore:
                 for month, frame in incoming.groupby(incoming[time_column].dt.strftime('%Y-%m')):
                     key = f'{symbol}/{dataset}/{month}'
                     old = partitions.get(key)
-                    frame = frame.set_index(time_column).sort_index()
+                    frame = frame.set_index(keys).sort_index()
                     if old:
-                        prior = read_partition(self.root, old).set_index(time_column)
+                        prior = read_partition(self.root, old).set_index(keys)
                         overlap = frame.index.intersection(prior.index)
                         if dataset in {'open_interest', 'onchain'}:
                             columns = frame.columns.difference(['available_at'])
@@ -135,13 +153,15 @@ class DataVersionStore:
                         if not len(unequal) and not len(added):
                             continue
                         prior_last = max(pd.Timestamp(p['last']) for k, p in partitions.items() if k.startswith(f'{symbol}/{dataset}/'))
-                        revision |= bool(len(unequal) or (len(added) and added.min() <= prior_last))
-                        changed.extend(unequal.tolist() + added.tolist())
+                        added_times = added.get_level_values(time_column)
+                        revision |= bool(len(unequal) or (len(added) and added_times.min() <= prior_last))
+                        changed.extend(unequal.get_level_values(time_column).tolist() + added_times.tolist())
                         frame = pd.concat([prior.loc[~prior.index.isin(frame.index)], frame]).sort_index()
                     else:
                         prior_parts = [p for k, p in partitions.items() if k.startswith(f'{symbol}/{dataset}/')]
-                        revision |= bool(prior_parts and frame.index.min() <= max(pd.Timestamp(p['last']) for p in prior_parts))
-                        changed.extend(frame.index.tolist())
+                        times = frame.index.get_level_values(time_column)
+                        revision |= bool(prior_parts and times.min() <= max(pd.Timestamp(p['last']) for p in prior_parts))
+                        changed.extend(times.tolist())
                     directory = self.root / 'objects'
                     directory.mkdir(parents=True, exist_ok=True)
                     temporary = directory / (uuid4().hex + '.parquet')
@@ -157,12 +177,14 @@ class DataVersionStore:
                         expected = pd.date_range(frame.index.min(), frame.index.max(),
                             freq={'bars_1h': 'h', 'open_interest': '5min', 'onchain': 'D'}[dataset])
                         gaps = [t.isoformat() for t in expected.difference(frame.index)]
+                    times = frame.index.get_level_values(time_column)
                     partitions[key] = dict(path='objects/' + destination.name, sha256=digest,
-                        rows=len(frame), first=frame.index.min().isoformat(), last=frame.index.max().isoformat(),
+                        rows=len(frame), first=times.min().isoformat(), last=times.max().isoformat(),
                         gaps=gaps, coverage={'bars_1h': 'OBSERVED_HOURLY_NO_FILL',
                             'funding': 'OBSERVED_SETTLEMENTS_NO_ASSUMED_SCHEDULE',
                             'open_interest': 'OBSERVED_5MIN_NO_FILL;KNOWLEDGE_AT_ACQUISITION',
-                            'onchain': 'OBSERVED_DAILY_SNAPSHOT_NO_FILL;KNOWLEDGE_AT_ACQUISITION'}[dataset])
+                            'onchain': 'OBSERVED_DAILY_SNAPSHOT_NO_FILL;KNOWLEDGE_AT_ACQUISITION',
+                            'financial_facts': 'ACCESSION_FACTS;SEE_ROW_HISTORICAL_EVIDENCE'}[dataset])
         receipts = Path(qualification.get('receipt_root', source / 'receipts'))
         for receipt_path in (receipts / 'requests').glob('*.json'):
             receipt = json.loads(receipt_path.read_text())
@@ -201,13 +223,23 @@ class DataVersionStore:
         payload = dict(schema_version=1, parent_version=previous['version_id'] if previous else None,
             change_kind=('revision' if revision else 'append') if previous else 'initial',
             changed_from=min(changed).isoformat() if changed else None,
-            source_identity=dict(provider='BINANCE_USDM_PUBLIC_MAINNET', frequency='1h', calendar='UTC_CONTINUOUS',
-                availability='CLOSED_BARS;SETTLEMENT_STRICTLY_BEFORE_DECISION', pit_status='CONDITIONAL_UNIVERSE',
-                price_basis='RAW_USDT', volume_unit='BASE_ASSET', quote_volume_unit='USDT',
-                knowledge_time='ACQUISITION_RECEIPT_ONLY;NO_HISTORICAL_KNOWLEDGE_TIME_INFERENCE'),
+            source_identity=DEFAULT_MARKET_SOURCE,
             partitions=partitions, coverage=coverage, raw_bindings=bindings, symbols=symbols,
             provenance_status='RECEIPTS_PRESENT_NOT_ROW_LEVEL_BINDING' if any(b['kind'] == 'receipt' for b in bindings.values()) else 'NORMALIZED_ONLY_RAW_UNVERIFIED',
             request_coverage=request_coverage)
+        if qualification.get('source_identity'):
+            payload['source_identity'] = qualification['source_identity']
+        elif previous:
+            payload['source_identity'] = previous['source_identity']
+        providers = {info['source_identity']['provider'] for info in symbols.values()
+                     if info.get('source_identity')}
+        if len(providers) > 1:
+            payload['source_identity'] = dict(provider='MULTIPLE_EXPLICIT_SOURCES',
+                calendar='PER_INSTRUMENT', knowledge_time='PER_INSTRUMENT')
+        if any('/financial_facts/' in key for key in partitions):
+            payload.setdefault('dataset_sources', {})['financial_facts'] = dict(
+                provider='SEC_EDGAR', knowledge_time='PER_ACCESSION_EVIDENCE',
+                precision='EXACT_VALUE_TEXT', identity='CIK_ACCESSION_CONCEPT_UNIT_PERIOD_CONTEXT')
         oi_coverage = {}
         for symbol in symbols:
             pieces = [part for key, part in partitions.items() if key.startswith(f'{symbol}/open_interest/')]
@@ -219,9 +251,9 @@ class DataVersionStore:
                     missing_rows=expected-count, scope='FIRST_THROUGH_LAST_OBSERVED;NOT_LISTING_HISTORY')
         if oi_coverage:
             payload['open_interest_coverage'] = oi_coverage
-            payload['dataset_sources'] = {'open_interest': dict(provider='BINANCE_VISION_USDM_METRICS',
+            payload.setdefault('dataset_sources', {})['open_interest'] = dict(provider='BINANCE_VISION_USDM_METRICS',
                 frequency='5min', knowledge_time='FIRST_ACQUISITION;HISTORICAL_PUBLICATION_UNKNOWN',
-                unit='BASE_ASSET', notional_unit='USDT', license='BINANCE_VISION_NONCOMMERCIAL_DATASET_TERMS')}
+                unit='BASE_ASSET', notional_unit='USDT', license='BINANCE_VISION_NONCOMMERCIAL_DATASET_TERMS')
         if any('/onchain/' in key for key in partitions):
             from .onchain import METRICS
             payload.setdefault('dataset_sources', {})['onchain'] = dict(

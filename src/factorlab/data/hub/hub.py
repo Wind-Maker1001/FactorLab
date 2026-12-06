@@ -55,14 +55,15 @@ class DataHub:
         if lo > hi:
             raise DataQualityError("start must not exceed end")
         strategy_query = kind.startswith("strategy_")
-        symbol_pattern = STRATEGY_SYMBOL if strategy_query or kind in {'hourly_bars', 'funding_rates', 'open_interest', 'onchain_metrics'} else CANONICAL_SYMBOL
+        source_native = kind in getattr(adapter, 'native_symbol_kinds', ())
+        symbol_pattern = STRATEGY_SYMBOL if strategy_query or source_native or kind in {'hourly_bars', 'funding_rates', 'open_interest', 'onchain_metrics'} else CANONICAL_SYMBOL
         if symbol is not None and (not isinstance(symbol, str) or not symbol_pattern.fullmatch(symbol)):
             raise DataQualityError("explicit canonical symbol with exchange required")
-        if kind == "corporate_actions":
+        if kind in {"corporate_actions", "financial_facts"}:
             if not isinstance(security_id, str) or not security_id.strip() or symbol is not None:
                 raise DataQualityError("explicit stable security_id required, not a guessed symbol mapping")
         elif security_id is not None:
-            raise UnsupportedQueryError("security_id is only supported for corporate_actions")
+            raise UnsupportedQueryError("security_id is only supported for corporate_actions and financial_facts")
         elif kind == "calendar" and symbol is not None:
             raise UnsupportedQueryError("calendar uses the source's bound benchmark; omit symbol")
         elif kind != "calendar" and symbol is None:
@@ -75,7 +76,12 @@ class DataHub:
             frame = result.data
             if not frame.columns.is_unique:
                 raise DataQualityError("duplicate result columns")
-            if kind == 'hourly_bars':
+            if result.metadata.identity_keys:
+                identity = result.metadata.identity_keys
+                missing = set(identity).difference(frame.columns)
+                if missing:
+                    raise DataQualityError('missing declared result identity columns: %s' % sorted(missing))
+            elif kind == 'hourly_bars':
                 identity = ('symbol', 'open_time')
             elif kind == 'funding_rates':
                 identity = ('symbol', 'funding_time')

@@ -1,0 +1,105 @@
+{
+  "scope": "ACTUAL_BOUNDED_NATIVE_READ; FIRST_FIVE_DATA_ROWS_ONLY; NOT_FULL_WINDOW_COVERAGE",
+  "acquired_at": "UNKNOWN",
+  "provider_available_at": "UNKNOWN",
+  "catalog": "FD/candidates/csmar-601857-2018-20261105/inventory/catalog.json",
+  "relocation": "EXPLICIT_RAW_ROOT_OVERRIDE; ORIGINAL_CATALOG_IDENTITIES_PRESERVED",
+  "samples": [
+    {
+      "family": "FS_Comins",
+      "kind": "financial_statements",
+      "window": [
+        "1991-12-31",
+        "1994-06-30"
+      ],
+      "symbol": "000001",
+      "rows": 5,
+      "source_rows": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "native_identity_fields": [
+        "Typrep",
+        "IfCorrect",
+        "DeclareDate"
+      ],
+      "native_identity_values": "RETAINED_LOCALLY; ROW_VALUES_NOT_REDISTRIBUTED",
+      "reads": [
+        {
+          "archive_id": "CS/FS_Comins",
+          "member": "FS_Comins.xlsx",
+          "sheet": "sheet1",
+          "physical_rows": 5,
+          "first_source_row": 4,
+          "row_limit": 5,
+          "selected_rows": 5,
+          "columns": [
+            "Accper",
+            "Stkcd",
+            "Typrep",
+            "IfCorrect",
+            "DeclareDate",
+            "B001100000",
+            "B001101000"
+          ]
+        }
+      ],
+      "units": {
+        "B001100000": "CNY_AS_NATIVE_WORKSHEET_LABEL",
+        "B001101000": "CNY_AS_NATIVE_WORKSHEET_LABEL"
+      },
+      "known_at": "UNKNOWN",
+      "announcement": "DeclareDate IS CORRECTION_DISCLOSURE_DATE, NOT GENERAL_FIRST_PUBLICATION",
+      "source_version": "be15daca45bfd704e86e63359204bcef8d07041dab4e5ff44b0fb3dccc131b08",
+      "source_version_status": "INHERITED_CATALOG_DECLARATION_NOT_REHASHED",
+      "rights": "LICENSED_INSTITUTION_SCOPE; REDISTRIBUTION_NOT_ESTABLISHED"
+    },
+    {
+      "family": "IDX_Smprat",
+      "kind": "index_weights",
+      "window": [
+        "2022-10-25",
+        "2022-10-25"
+      ],
+      "symbol": "000906",
+      "rows": 5,
+      "source_rows": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "native_identity_fields": [],
+      "native_identity_values": [],
+      "reads": [
+        {
+          "archive_id": "CS/IDX_Smprat",
+          "member": "IDX_Smprat1.xlsx",
+          "sheet": "sheet1",
+          "physical_rows": 5,
+          "first_source_row": 4,
+          "row_limit": 5,
+          "selected_rows": 5,
+          "columns": [
+            "Enddt",
+            "Indexcd",
+            "Stkcd",
+            "Weight"
+          ]
+        }
+      ],
+      "units": {
+        "Weight": "PERCENT_AS_NATIVE_WORKSHEET_LABEL; NOT_RESCALED"
+      },
+      "known_at": "UNKNOWN",
+      "announcement": "UNKNOWN",
+      "source_version": "cf85386e7f31549ac0b04aa9f697c44a83d2a4127e47165e231a25ed78cef809",
+      "source_version_status": "INHERITED_CATALOG_DECLARATION_NOT_REHASHED",
+      "rights": "LICENSED_INSTITUTION_SCOPE; REDISTRIBUTION_NOT_ESTABLISHED"
+    }
+  ]
+}
