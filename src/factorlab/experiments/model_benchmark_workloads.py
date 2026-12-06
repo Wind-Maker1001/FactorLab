@@ -6,13 +6,12 @@ from zipfile import ZipFile
 from factorlab.experiments.research_tasks import relative_path
 
 ROLES = ('train', 'valid', 'test')
-CHECKPOINTS = {'factor_score': 'factor_score.json', 'ridge': 'coefficients.npz',
-               'lightgbm': 'model.txt'}
+from factorlab.experiments.research_contracts import MODEL_CHECKPOINTS as CHECKPOINTS, STANDARD_MODELS
 
 
 def validate_parameters(parameters):
     if parameters.get('framework') == 'standard':
-        if parameters.get('model') not in ('factor_score', 'ridge', 'lightgbm', 'xgboost', 'mlp', 'gru'):
+        if parameters.get('model') not in STANDARD_MODELS:
             raise ValueError('Unregistered standard model')
         return
     if parameters.get('framework', 'fl') not in ('fl', 'qlib'):

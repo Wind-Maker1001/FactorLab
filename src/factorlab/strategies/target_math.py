@@ -5,7 +5,7 @@ its first six entries. Callers retain their model validation and policy composit
 """
 import numpy as np
 
-TICKERS = ('AAPL', 'SNDK', 'BA', 'C', 'JPM', 'GE', 'TQQQ', 'QQQ')
+from .v69_universe import TICKERS
 BASE_TARGET = np.array([.04, .04, .04, .04, .04, .04, .04 / 3, .04], dtype=np.float64)
 V100_LIMIT = .375
 EXPOSURE_SCALE = 4

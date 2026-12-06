@@ -1,0 +1,19 @@
+{
+  "commit": "89261b5d9c5eae12468eaefa15bba24354a9aab9",
+  "task_id": "carry-economics",
+  "experiment_id": "carry-economics",
+  "run_id": "carry-economics",
+  "status": "SUCCEEDED",
+  "financial_qualification": {
+    "cross_account_transfers": false,
+    "estimand": "PREFUNDED_FIXED_EXPOSURE_SCENARIOS",
+    "historical_actual_net_return": null,
+    "qualification": "DATA_LIMITED",
+    "source": "EXPLICIT_PINNED_RESEARCH_DEFINITION"
+  },
+  "large_study_handling": "EXCEEDS_SUMMARY_BYTE_LIMIT",
+  "versions": [
+    "df85bdfacc731debd7801fb89a2de1aa993bc35baffaffc71848fffc424590e8",
+    "8cb44525122304fc062cea330a971ef9be1262d8921e02aa8b78423b0c04084d"
+  ]
+}

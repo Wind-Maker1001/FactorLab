@@ -4,27 +4,7 @@ import math
 from pathlib import Path
 
 
-def validate_statistical_parameters(entry, params):
-    from factorlab.experiments.research_tasks import positive
-    if params.get('output_level', 'summary') != 'summary':
-        raise ValueError('Statistical workloads retain summary and exact diagnostic evidence only')
-    if entry == 'stationary_bootstrap':
-        length = params.get('mean_block_length', 20.0)
-        positive(length, 'mean_block_length')
-        if length < 1:
-            raise ValueError('mean_block_length must be at least one')
-    else:
-        partitions = params.get('partitions', 8)
-        positive(partitions, 'partitions', True)
-        if partitions < 2 or partitions % 2:
-            raise ValueError('partitions must be even and at least two')
-        confidence = params.get('confidence', .95)
-        positive(confidence, 'confidence')
-        if confidence >= 1:
-            raise ValueError('confidence must be below one')
-        benchmark = params.get('benchmark_sharpe', 0.0)
-        if isinstance(benchmark, bool) or not isinstance(benchmark, (int, float)) or not math.isfinite(benchmark):
-            raise ValueError('benchmark_sharpe must be finite')
+from factorlab.experiments.research_contracts import validate_statistical_parameters
 
 
 def run_stationary_bootstrap(definition_path, data_path, output, *, paths=100000,

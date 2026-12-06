@@ -18,7 +18,7 @@ from factorlab.research.permutation import (
     EMPIRICAL_TIE_ATOL, EMPIRICAL_TIE_RTOL, empirical_report, permute_market,
 )
 
-VARIANTS = ('joint_bar', 'independent_template')
+from factorlab.experiments.research_contracts import PERMUTATION_VARIANTS as VARIANTS
 _WORKER = None
 
 

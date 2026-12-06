@@ -1,0 +1,6 @@
+{
+  "data_type": "funding",
+  "symbols": ["GATE__BTC_USDT"],
+  "fields": ["funding_time", "rate", "historical_known_at"],
+  "historical_pit": true
+}
