@@ -160,6 +160,36 @@ def test_supply_recovery_after_version_commit_without_maintenance_receipt(tmp_pa
     assert handler.execute(work, directory, 'stable') == receipt
 
 
+def test_supply_commit_recovers_after_process_exit(tmp_path):
+    import subprocess
+    import sys
+    source = tmp_path / 'normalized'
+    (source / 'BTCUSDT').mkdir(parents=True)
+    pd.DataFrame(dict(open_time=pd.to_datetime(['2026-12-05T00:00Z']), close=[10.])).to_parquet(
+        source / 'BTCUSDT/bars_1h.parquet', index=False)
+    (source / 'qualification_manifest.json').write_text(json.dumps(dict(
+        symbols={'BTCUSDT': {}}, datasets=['bars_1h'])))
+    root = tmp_path / 'versions'
+    package_root = Path(__file__).resolve().parents[2] / 'src'
+    script = ('import sys,os; sys.path.insert(0,sys.argv[1]); '
+              'from factorlab.research.data_versions import DataVersionStore; '
+              'DataVersionStore(sys.argv[2]).update(sys.argv[3]); os._exit(77)')
+    crashed = subprocess.run([sys.executable, '-I', '-c', script, str(package_root), str(root), str(source)])
+    assert crashed.returncode == 77
+    from factorlab.research.data_versions import DataVersionStore
+    original = DataVersionStore(root).manifest()['version_id']
+    context = dict(period='p', now='2026-12-06T00:00:00Z', node=dict(parameters=dict(model='ridge')),
+        configuration=dict(observation=dict(ridge=dict(updates=dict(p=dict(
+            normalized_root=str(source), root=str(root)))))))
+    handler = IncrementalSupplyHandler()
+    work = handler.prepare(context)
+    directory = tmp_path / 'operation'
+    directory.mkdir()
+    result = handler.execute(work, directory, 'recovered')
+    assert result['version'] == original
+    assert handler.recover(work, directory, 'recovered') == result
+
+
 def test_supply_mutation_before_commit_rejected(tmp_path):
     source = tmp_path / 'normalized'
     source.mkdir()

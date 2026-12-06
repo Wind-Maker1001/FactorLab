@@ -133,6 +133,12 @@ def run(args):
         retrieved = utc(source_receipt['symbols'][symbol]['retrieved_at'])
         if not (retrieved <= source_available <= now):
             raise ValueError('Source as-of precedes actual per-symbol retrieval')
+    model_valid_until = utc(contract['model_valid_until'])
+    prediction_valid_until = utc(contract['prediction_valid_until'])
+    if not (entry_at < prediction_valid_until <= model_valid_until):
+        raise ValueError('Frozen validity must cover entry without extending model validity')
+    if contract['artifact_id'] != original.provenance.artifact_id or contract['preprocessor_id'] != processor.state_hash:
+        raise ValueError('Frozen observation artifact or preprocessing differs')
     features, evidence = prepare_features(args.source, protocol, session, source_available)
     if features is None:
         write(output / 'status.json', dict(evidence, natural_cycle_status='pending'))
@@ -154,12 +160,6 @@ def run(args):
         generated_at=generated, available_at=generated)
     path = output / 'prediction.json'
     receipt.save(path)
-    model_valid_until = utc(contract['model_valid_until'])
-    prediction_valid_until = utc(contract['prediction_valid_until'])
-    if not (entry_at < prediction_valid_until <= model_valid_until):
-        raise ValueError('Frozen validity must cover entry without extending model validity')
-    if contract['artifact_id'] != original.provenance.artifact_id or contract['preprocessor_id'] != processor.state_hash:
-        raise ValueError('Frozen observation artifact or preprocessing differs')
     handler = PredictionPublishHandler(output / 'published')
     work = handler.prepare(dict(now=generated, node=dict(parameters=dict(dependency='prediction')),
         dependencies=dict(prediction=dict(receipt_path=str(path.resolve()), receipt_id=receipt.receipt_id,
