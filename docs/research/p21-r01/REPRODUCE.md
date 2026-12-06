@@ -53,5 +53,19 @@ D:/Code/FactorLab-local/p21-02-env/Scripts/python.exe -I \
 
 加`--resume '<ABSOLUTE_SAVED_RESULTS_FINAL_JSON>'`复用保存路径，仅派生诊断与区间，不重新优化。首跑results.json保留20缺skfolio失败，results-complete.json仅补失败，results-final.json统一尾部及派生期末权重；不同执行环境与失败来源均保留，不覆盖原始文件。
 
-A保存首次导出时因Binance缺端点引发NaN的开发失败说明；新增脚本按冻结缺失合同排除端点并保留分母后成功，无正式接口修改。P21-06输入的费用、规则及结算价格为情景假设，复现算术不升级实际历史资格。第二阶段P21-05接续状态见`f/phase2-dependencies.json`。
+A保存首次导出时因Binance缺端点引发NaN的开发失败说明；新增脚本按冻结缺失合同排除端点并保留分母后成功，无正式接口修改。P21-06输入的费用、规则及结算价格为情景假设，复现算术不升级实际历史资格。第二阶段时点的P21-05接续状态保留于`f/phase2-dependencies.json`；最终状态见下节。
+
+## 最终接续：正式 P21-05
+
+固定合并版本 `10cffc557b33e007c841896c73cf6e338095adb5`，消费 `docs/validation/p21-05/` 的 carry-compatibility、carry-native-diagnostics、natural-contract-v3、natural-prediction-v5、natural-maturity-v4、existing-ridge-inputs、current-ridge-inputs-v1/v2 和 external-account-final JSON。逐项来源／截止和当前资格保存在 `f/final-evidence.json`。先导 `f/status.json` 的1日和第二阶段依赖状态仅代表当时读取，不作为当前计数。
+
+此接续是固定证据读取，不调用采集、observe、维护tick或真实标签供应入口。Carry截至12月6日13:00 UTC为5完整槽/0合格日；同一自然预测的两个维护occurrence不重复计数。之后新增证据须另保留版本，不覆盖本次截止。
+
+最终合并树本地集成命令：
+
+```sh
+python -m pytest tests/research/test_prospective_integration.py tests/research/test_maintenance_prospective.py tests/research/test_prospective_carry.py tests/research/test_prospective_contract.py tests/research/test_prospective_natural_labels.py tests/research/test_prospective_natural_model.py tests/research/test_research_data_versions.py
+```
+
+实际使用 `D:/Environments/anaconda3/python.exe`（Python3.12.7、pytest9.1.1），67项通过，13.08秒。环境准备的两次未执行测试尝试分别为 p21-05 安装wheel环境缺pytest，以及旧p21-02解释器路径已不存在；没有实验失败或补算，不改写此前运行环境记录。
 
