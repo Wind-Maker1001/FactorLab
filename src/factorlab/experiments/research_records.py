@@ -51,6 +51,13 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
                                       else {'settlements_input': inputs['events']}))
         definition['parameters']['research']['output_level'] = spec['output_level']
         qualification = spec['data']['source_kind']
+    elif task['entry'] == 'financial_econometrics':
+        spec = json.loads(definition['parameters']['definition_sources']['definition'])
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            qualification=spec['qualification'], method=spec['method'],
+            hypotheses=spec['hypotheses'], family=spec['family'])
+        definition['windows'] = spec.get('windows', definition['windows'])
+        qualification = 'SYNTHETIC' if 'CONTROLLED' in spec['qualification'] else 'REAL_CANDIDATE'
     elif task['entry'] == 'market_economics':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
@@ -75,6 +82,17 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
             qualification=spec['qualification'], strategies=data['strategies'])
         definition['costs'] = dict(transfer_cost_bps=spec['protocol'].get('transfer_cost_bps', 5.),
                                    strategy_costs='EMBEDDED_IN_NET_RETURNS')
+        timestamps = [row['timestamp'] for row in data['observations']]
+        definition['windows']['test'] = [timestamps[0], timestamps[-1]]
+        definition['label'] = dict(protocol='cross_strategy', timestamp_semantics=spec['timestamp_semantics'],
+                                    estimand='FIXED_RETURN_REPLAY')
+        from dataclasses import asdict
+        from factorlab.research.cross_strategy.study import AllocationProtocol
+        controls = dict(spec['protocol'], qualification=spec['qualification'])
+        for name in ('methods', 'risk_budget'):
+            if name in controls:
+                controls[name] = tuple(controls[name])
+        definition['walk_forward']['allocation_protocol'] = asdict(AllocationProtocol(**controls))
         qualification = 'SYNTHETIC' if 'SYNTHETIC' in spec['qualification'].upper() else 'REAL_CANDIDATE'
     elif task['entry'] == 'model_lifecycle':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
@@ -146,12 +164,39 @@ def finish_task(record, directory, outcome):
     environment = json.loads(environment_path.read_text(encoding='utf-8')) if environment_path.is_file() else None
     validation = record.tracker.get_run(record.run_id + '-start')['payload']['run']['validation']
     validation.update(outcome=outcome, financial_result_reference='report.json' if (directory/'report.json').is_file() else None)
-    metrics = None
-    if validation['research_entry'] == 'strategy_package_replay' and status == 'SUCCEEDED':
+    metrics = {}
+    if status == 'SUCCEEDED' and validation['research_entry'] == 'strategy_package_replay':
         evaluation_path = directory / 'evaluation.json'
         evaluation = json.loads(evaluation_path.read_text(encoding='utf-8'))
         metrics = {name: metric['value'] for name, metric in evaluation['metrics'].items()}
         artifacts['evaluation.json'] = artifact_receipt(evaluation_path)
+        if (directory / 'study.json').is_file():
+            artifacts['study.json'] = artifact_receipt(directory / 'study.json')
         validation['metric_status'] = {name: metric['status'] for name, metric in evaluation['metrics'].items()}
+    elif status == 'SUCCEEDED' and validation['research_entry'] == 'cross_strategy':
+        from hashlib import sha256
+        study = json.loads((directory / 'study.json').read_text(encoding='utf-8'))
+        samples = {method: [row['at'] for row in result['daily']]
+                   for method, result in study['methods'].items()}
+        if all(result['status'] == 'COMPLETED' and samples[method]
+               for method, result in study['methods'].items()):
+            protocol = study['protocol']
+            validation['sample_hash'] = sha256(json.dumps(dict(
+                inputs=validation['input_identity'], samples=samples), sort_keys=True).encode()).hexdigest()
+            validation['evaluation'] = dict(
+                protocol_identity=study['protocol_identity'], protocol=protocol,
+                benchmark=dict(method='equal', estimand=study['estimand']),
+                capital_definition=dict(initial_capital=protocol['initial_capital'],
+                                        investment=protocol['investment'],
+                                        currency=study['strategies'][0]['currency'],
+                                        strategy_costs='EMBEDDED_IN_NET_RETURNS'),
+                windows={method: [timestamps[0], timestamps[-1]]
+                         for method, timestamps in samples.items()},
+                qualification=study['qualification'])
+            metrics = {method + '/' + name: value
+                       for method, comparison in study['inference']['comparisons'].items()
+                       for name, value in comparison.items()
+                       if type(value) in (int, float)}
+        artifacts['study.json'] = artifact_receipt(directory / 'study.json')
     return record.finish(status=status, environment=environment, validation=validation,
-                         artifacts=artifacts, portfolio_metrics=metrics)
+                         portfolio_metrics=metrics, artifacts=artifacts)
