@@ -218,3 +218,152 @@ def test_non_utf8_resource_rejected(inputs, runtime):
 def test_rejects_invalid_callable(inputs, runtime):
     with pytest.raises(ValueError, match='signal_function'):
         build_signal_package(**dict(inputs, signal_function='module.function'))
+
+
+def _make_monthly_ridge_artifact(month, *, slope, commit):
+    import pandas as pd
+    from factorlab.strategies.qlib_blend_ridge import (
+        ARTIFACT_KIND, FEATURE_NAMES, LABEL_MATURITY_SESSIONS, MIN_TRAIN_DAYS,
+        RIDGE_ALPHA, SCHEMA_VERSION, TRAIN_LOOKBACK_SESSIONS,
+        canonical_artifact_digest, validate_ridge_artifact,
+    )
+    from factorlab.strategies.v179_v182_native import TICKERS
+
+    eff = pd.Timestamp(month + '-01')
+    cutoff = eff - pd.Timedelta(days=7)
+    start = eff - pd.Timedelta(days=760)
+    artifact = dict(
+        schema_version=SCHEMA_VERSION,
+        kind=ARTIFACT_KIND,
+        alpha=RIDGE_ALPHA,
+        min_train_days=MIN_TRAIN_DAYS,
+        train_lookback_sessions=TRAIN_LOOKBACK_SESSIONS,
+        label_maturity_sessions=LABEL_MATURITY_SESSIONS,
+        feature_names=list(FEATURE_NAMES),
+        eligible_symbols=list(TICKERS),
+        omit_sndk=False,
+        covered_start=str(start.date()),
+        covered_end=month + '-04',
+        covered_months=[month],
+        insufficient_months=[],
+        models={month: dict(
+            month=month,
+            effective_from_signal_date=str(eff.date()),
+            label_maturity_date=str(eff.date()),
+            train_start=str(start.date()),
+            train_cutoff=str(cutoff.date()),
+            train_days=504,
+            train_rows=4000,
+            scaler_mean=[0.0] * len(FEATURE_NAMES),
+            scaler_scale=[1.0] * len(FEATURE_NAMES),
+            ridge_coef=[float(slope)] + [0.0] * (len(FEATURE_NAMES) - 1),
+            ridge_intercept=0.25,
+        )},
+        provenance=dict(source_identity='alpaca-iex', target_month=month, code_commit=commit),
+    )
+    artifact['artifact_sha256'] = canonical_artifact_digest(artifact)
+    return validate_ridge_artifact(artifact)
+
+
+@pytest.mark.parametrize('declare_fitted_months', [True, False])
+def test_signal_model_refresh_syncs_optional_fitted_months_and_preserves_history(
+    tmp_path, inputs, runtime, monkeypatch, declare_fitted_months,
+):
+    from copy import deepcopy
+    from factorlab.strategies.package import (
+        verify_artifact_refresh_packages, verify_packaged_model_artifact,
+    )
+    from factorlab.strategies.qlib_blend_ridge import (
+        append_monthly_ridge_artifact, dump_artifact_python_module,
+    )
+    from factorlab.strategies.signal_package import build_signal_model_refresh
+
+    # Artifact refresh requires preserve state migration on the V2 strategy spec.
+    orig_describe = runtime.ResearchSignalStrategy.describe
+
+    def preserve_describe(self):
+        spec = orig_describe(self)
+        return StrategySpecV2(
+            strategy_id=spec.strategy_id, version=spec.version, market=spec.market,
+            account_id=spec.account_id, symbols=spec.symbols, decision_kind=spec.decision_kind,
+            data=spec.data, schedule=spec.schedule,
+            state=dict(version='1', migration='preserve', from_versions=[]),
+            capital=spec.capital, execution=spec.execution,
+        )
+
+    monkeypatch.setattr(runtime.ResearchSignalStrategy, 'describe', preserve_describe)
+
+    commit = 'a' * 40
+    art_nov = _make_monthly_ridge_artifact('2026-11', slope=1.25, commit=commit)
+    private = inputs['private_source']
+    (private / 'model_artifact.py').write_text(
+        dump_artifact_python_module(art_nov), encoding='utf-8')
+    metadata = dict(
+        file='private_signal/model_artifact.py',
+        kind=art_nov['kind'],
+        schema_version=art_nov['schema_version'],
+        artifact_sha256=art_nov['artifact_sha256'],
+        covered_start=art_nov['covered_start'],
+        covered_end=art_nov['covered_end'],
+        omit_sndk=art_nov['omit_sndk'],
+    )
+    if declare_fitted_months:
+        metadata['fitted_months'] = len(art_nov['models'])
+
+    releases = tmp_path / 'releases'
+    base_archive = tmp_path / 'base.zip'
+    build_signal_package(
+        **dict(inputs, source_files=['entry.py', 'helper.py', 'model_artifact.py'],
+               destination=base_archive,
+               evidence=dict(synthetic=True, model_artifact_sha256=art_nov['artifact_sha256']),
+               model_artifact=metadata),
+    )
+    cur_release, cur_manifest = install_package(base_archive, releases)
+    _, cur_sources = load_package_sources(cur_release)
+    cur_artifact = verify_packaged_model_artifact(cur_manifest, cur_sources)
+    assert ('fitted_months' in cur_manifest['model_artifact']) is declare_fitted_months
+    if declare_fitted_months:
+        assert cur_manifest['model_artifact']['fitted_months'] == 1
+
+    # Append two consecutive months and verify fitted_months + historical parameter preservation.
+    for expected_count, (month, slope) in enumerate([('2026-12', 2.5), ('2027-01', 3.75)], start=2):
+        monthly = _make_monthly_ridge_artifact(month, slope=slope, commit=commit)
+        merged = append_monthly_ridge_artifact(
+            cur_artifact, monthly,
+            provenance=dict(baseline=cur_artifact['artifact_sha256'], monthly=monthly['artifact_sha256']),
+        )
+        next_archive = tmp_path / f'refresh-{month}.zip'
+        refreshed_manifest = build_signal_model_refresh(
+            baseline_release=cur_release,
+            model_artifact=merged,
+            code_commit=commit,
+            destination=next_archive,
+        )
+        next_release, installed_manifest = install_package(next_archive, releases)
+        _, next_sources = load_package_sources(next_release)
+        verify_artifact_refresh_packages(
+            cur_manifest, installed_manifest, old_sources=cur_sources, new_sources=next_sources,
+        )
+        verified_art = verify_packaged_model_artifact(installed_manifest, next_sources)
+        assert installed_manifest == refreshed_manifest
+        assert ('fitted_months' in installed_manifest['model_artifact']) is declare_fitted_months
+        if declare_fitted_months:
+            assert installed_manifest['model_artifact']['fitted_months'] == expected_count
+        cur_release, cur_manifest, cur_sources, cur_artifact = (
+            next_release, installed_manifest, next_sources, verified_art,
+        )
+
+    assert sorted(cur_artifact['models']) == ['2026-11', '2026-12', '2027-01']
+    assert [cur_artifact['models'][m]['ridge_coef'][0] for m in ('2026-11', '2026-12', '2027-01')] == [
+        1.25, 2.5, 3.75,
+    ]
+    assert all(cur_artifact['models'][m]['ridge_intercept'] == 0.25 for m in ('2026-11', '2026-12', '2027-01'))
+
+    # Strict validation remains intact: mismatched fitted_months is still rejected.
+    if declare_fitted_months:
+        from factorlab.strategies.package import digest
+        tampered = deepcopy(cur_manifest)
+        tampered['model_artifact']['fitted_months'] = 2
+        tampered['package_id'] = digest({k: v for k, v in tampered.items() if k != 'package_id'})
+        with pytest.raises(ValueError, match='fitted_months mismatch'):
+            verify_packaged_model_artifact(tampered, cur_sources)

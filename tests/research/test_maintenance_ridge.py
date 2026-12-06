@@ -296,7 +296,7 @@ def _write_actual_frames(root, sessions, *, close_values, raw_close_values=None)
     return frames
 
 
-def _build_minimal_signal_release(releases, *, artifact, commit, version='1.0'):
+def _build_minimal_signal_release(releases, *, artifact, commit, version='1.0', declare_fitted_months=False):
     from factorlab.strategies.package import install_package
     from factorlab.strategies.qlib_blend_ridge import dump_artifact_python_module
     from factorlab.strategies.signal_package import build_signal_package
@@ -314,6 +314,8 @@ def _build_minimal_signal_release(releases, *, artifact, commit, version='1.0'):
         covered_end=artifact['covered_end'],
         omit_sndk=artifact['omit_sndk'],
     )
+    if declare_fitted_months:
+        metadata['fitted_months'] = len(artifact['models'])
     build_signal_package(
         private_source=source,
         source_files=['signal_entry.py', 'model_artifact.py'],
@@ -551,7 +553,9 @@ def test_signal_coordinator_revision_and_multimonth_advancement(tmp_path, monkey
     _write_actual_frames(history, ['2026-11-30'], close_values=[100.0])
 
     base_artifact = _fake_ridge_artifact('2026-11', slope=1.0, commit=commit)
-    _, base_manifest = _build_minimal_signal_release(releases, artifact=base_artifact, commit=commit)
+    _, base_manifest = _build_minimal_signal_release(
+        releases, artifact=base_artifact, commit=commit, declare_fitted_months=True,
+    )
     active_state = {'active': base_manifest['package_id']}
     monkeypatch.setattr(maintenance_owner, 'SSHOwner', lambda configuration:
                         lambda action, message: {'active': active_state['active']})
@@ -650,5 +654,6 @@ def test_signal_coordinator_revision_and_multimonth_advancement(tmp_path, monkey
 
     manifest, sources = load_package_sources(releases / jan_pkg)
     merged = verify_packaged_model_artifact(manifest, sources)
+    assert manifest['model_artifact']['fitted_months'] == 3
     assert sorted(merged['models']) == ['2026-11', '2026-12', '2027-01']
     assert [merged['models'][m]['ridge_coef'][0] for m in ('2026-11', '2026-12', '2027-01')] == [1.0, 2.0, 3.0]

@@ -84,6 +84,8 @@ def build_signal_model_refresh(*, baseline_release, model_artifact, code_commit,
     metadata = manifest['model_artifact']
     for key in ('kind', 'schema_version', 'artifact_sha256', 'covered_start', 'covered_end', 'omit_sndk'):
         metadata[key] = model_artifact[key]
+    if 'fitted_months' in metadata:
+        metadata['fitted_months'] = len(model_artifact['models'])
     payload[metadata['file']] = dump_artifact_python_module(model_artifact).encode('utf-8')
     manifest.update(code_commit=code_commit, migration='artifact_refresh')
     manifest['evidence']['model_artifact_sha256'] = model_artifact['artifact_sha256']
