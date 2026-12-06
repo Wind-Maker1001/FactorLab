@@ -121,7 +121,10 @@ def freeze_and_register(*, contract_path, observation_contract, replay_definitio
     from factorlab.experiments import maintenance_prospective
     from factorlab.forward.prospective import save_contract
 
-    for observation in maintenance_configuration['observation'].values():
+    observations = maintenance_configuration.get('observation')
+    if not observations:
+        raise ValueError('Maintenance observation binding is required')
+    for observation in observations.values():
         paths = observation['protocol_path']
         paths = paths.values() if isinstance(paths, dict) else (paths,)
         if any(Path(path).resolve() != Path(contract_path).resolve() for path in paths):

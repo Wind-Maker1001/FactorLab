@@ -105,7 +105,7 @@ def test_p19_overfitting_and_parameter_robustness_from_actual_replays(tmp_path):
 
     consumed, rows = [], []
     context = SurfaceContext(
-        dataset_id='synthetic:1', window_id='w1', role='VALIDATION',
+        dataset_id='fixture:1', window_id='w1', role='VALIDATION',
         start='2026-11-16T00:00:00Z', end='2026-11-21T00:00:00Z',
         market_state='SYNTHETIC', cost_definition='2bps', benchmark_id='benchmark',
         periods_per_year=252, qualification='SYNTHETIC')
@@ -151,3 +151,11 @@ def test_p19_overfitting_and_parameter_robustness_from_actual_replays(tmp_path):
     assert result['overfitting'] is not None
     assert 'minbtl' in result['overfitting'].metrics
     assert len(result['overfitting'].tables['haircuts']) == 2
+    # Reject mismatched context or relabelling SYNTHETIC as non-synthetic.
+    bad_ctx = SurfaceContext(
+        dataset_id='fixture:1', window_id='w1', role='VALIDATION',
+        start='2026-11-16T00:00:00Z', end='2026-11-21T00:00:00Z',
+        market_state='REAL', cost_definition='2bps', benchmark_id='benchmark',
+        periods_per_year=252, qualification='REAL_CANDIDATE')
+    with pytest.raises(ValueError, match='synthetic replay cannot be relabelled'):
+        surface_row_from_replay(tmp_path / 'cap_08' / 'out', candidate=rows[0].candidate, context=bad_ctx)

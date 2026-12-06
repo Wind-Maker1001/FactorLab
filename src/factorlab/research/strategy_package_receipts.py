@@ -141,19 +141,29 @@ def consume_replay(output_dir, inputs, *, run_id: str, strategy_id: str | None =
     return ReplayReceipts(strategy, account, tuple(analyses), _frame(out / 'rejections.parquet'),
         dict(status='DATA_LIMITED', source=source_class, run_id=run_id, identity=study['identity'],
              formal_admission=False, net_equity_includes_fees=True, tca_fee=float(fees),
-             ledger_fee=float(costs.sum()), fee_residual=float(fees) - float(costs.sum())))
+             ledger_fee=float(costs.sum()), fee_residual=float(fees) - float(costs.sum()),
+             periods_per_year=definition['evaluation'].get('periods_per_year', 252),
+             risk_free_rate=definition['evaluation'].get('risk_free_rate', 0.)))
 
 
 def surface_row_from_replay(output_dir, *, candidate, context):
     """Map a completed generic replay evaluation to an existing P19 SurfaceRow.
 
     Uses only retained net-return evaluation receipts without replaying or
-    fabricating missing metrics. ``maximum_drawdown`` is normalized to a
-    nonnegative loss fraction per P19 ``parameter_surface.METRICS``.
+    fabricating missing metrics. Validates dataset, benchmark, annualization
+    and synthetic/real qualification against ``context``. ``maximum_drawdown``
+    is normalized to a nonnegative loss fraction per P19 ``parameter_surface.METRICS``.
     """
     out = Path(output_dir)
     study = _json(out / 'study.json')
     evaluation = _json(out / 'evaluation.json')
+    ev_ctx = evaluation['context']
+    if (ev_ctx['dataset_id'] != context.dataset_id
+            or ev_ctx['benchmark_id'] != context.benchmark_id
+            or ev_ctx['periods_per_year'] != context.periods_per_year):
+        raise ValueError('replay evaluation context differs from surface context')
+    if ev_ctx['source_kind'] == 'SYNTHETIC' and 'SYNTHETIC' not in context.qualification.upper():
+        raise ValueError('synthetic replay cannot be relabelled as non-synthetic surface qualification')
     raw = evaluation['metrics']
 
     def pick(key, *, negate=False):
@@ -188,7 +198,8 @@ def surface_row_from_replay(output_dir, *, candidate, context):
 
 
 def analyze_replays(receipts, *, weights, at, bootstrap_options=None,
-                    search: SearchEvidence | None = None, overfitting_options=None):
+                    search: SearchEvidence | None = None, overfitting_options=None,
+                    periods_per_year: int | None = None, risk_free_rate: float | None = None):
     """Use existing risk and P19 engines; a replay count is not a search trial count."""
     strategies = tuple(r.strategy for r in receipts)
     accounts = tuple(r.account for r in receipts)
@@ -197,22 +208,36 @@ def analyze_replays(receipts, *, weights, at, bootstrap_options=None,
     intervals = {s.identity.label: bootstrap_uncertainty(s.returns.to_numpy(), np.mean,
         identity=s.identity.label + ':net_mean', **(bootstrap_options or {})) for s in strategies}
     overfitting = None
+    search_status = 'UNAVAILABLE_NO_SEARCH_LEDGER'
     if search is not None:
-        wide = panel.returns.copy()
-        wide.index = pd.DatetimeIndex(wide.index).tz_localize(None).normalize()
-        dataset_ids = sorted({r.evidence['identity'] for r in receipts})
-        source_kinds = {r.evidence['source'] for r in receipts}
-        context = EvaluationContext(
-            dataset_id='strategy_package_replays:' + ','.join(dataset_ids),
-            universe_id=search.search_id, label='portfolio_return',
-            label_id='aligned_net_daily_return', benchmark_id='none',
-            calendar=tuple(wide.index.strftime('%Y-%m-%d')), holding_days=1,
-            periods_per_year=252, risk_free_rate=0.,
-            source_kind='SYNTHETIC' if 'SYNTHETIC' in source_kinds else 'REAL_CANDIDATE')
-        overfitting = evaluate_overfitting(
-            ResearchEvaluation(context), 'strategy_package_replay', wide,
-            search=search, **(overfitting_options or {}))
+        if panel.status == 'UNAVAILABLE' or panel.returns.empty:
+            search_status = 'UNAVAILABLE_INCOMPARABLE_PANEL'
+        else:
+            ppys = {r.evidence.get('periods_per_year', 252) for r in receipts}
+            rfs = {r.evidence.get('risk_free_rate', 0.) for r in receipts}
+            if periods_per_year is None:
+                if len(ppys) != 1:
+                    raise ValueError('mixed periods_per_year across replays requires explicit periods_per_year')
+                periods_per_year = next(iter(ppys))
+            if risk_free_rate is None:
+                if len(rfs) != 1:
+                    raise ValueError('mixed risk_free_rate across replays requires explicit risk_free_rate')
+                risk_free_rate = next(iter(rfs))
+            wide = panel.returns.copy()
+            wide.index = pd.DatetimeIndex(wide.index).tz_localize(None).normalize()
+            dataset_ids = sorted({r.evidence['identity'] for r in receipts})
+            source_kinds = {r.evidence['source'] for r in receipts}
+            context = EvaluationContext(
+                dataset_id='strategy_package_replays:' + ','.join(dataset_ids),
+                universe_id=search.search_id, label='portfolio_return',
+                label_id='aligned_net_daily_return', benchmark_id='none',
+                calendar=tuple(wide.index.strftime('%Y-%m-%d')), holding_days=1,
+                periods_per_year=periods_per_year, risk_free_rate=risk_free_rate,
+                source_kind='SYNTHETIC' if 'SYNTHETIC' in source_kinds else 'REAL_CANDIDATE')
+            overfitting = evaluate_overfitting(
+                ResearchEvaluation(context), 'strategy_package_replay', wide,
+                search=search, **(overfitting_options or {}))
+            search_status = 'DECLARED'
     return dict(status='DATA_LIMITED', aligned=panel, exposures=exposures,
         diagnostics=diagnose_returns(panel, weights), net_mean_uncertainty=intervals,
-        search=search, overfitting=overfitting,
-        search_status='DECLARED' if search is not None else 'UNAVAILABLE_NO_SEARCH_LEDGER')
+        search=search, overfitting=overfitting, search_status=search_status)

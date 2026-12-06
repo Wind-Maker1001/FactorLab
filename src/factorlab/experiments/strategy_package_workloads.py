@@ -37,9 +37,19 @@ def validate_inputs(inputs):
     definition = json.loads(Path(inputs['definition']).read_text(encoding='utf-8'))
     if definition.get('market') == 'binance_usdm':
         from factorlab.research.strategy_package_funding import validate_definition
+        validate_definition(definition)
+        if set(inputs) != {'definition', 'events'}:
+            raise ValueError('USD-M market definition requires exactly definition and events inputs')
+        events = json.loads(Path(inputs['events']).read_text(encoding='utf-8'))
+        if not isinstance(events, list) or not events:
+            raise ValueError('USD-M events input must be a nonempty event list')
     else:
         from factorlab.research.strategy_package_replay import validate_definition
-    validate_definition(definition)
+        validate_definition(definition)
+        required = {'definition', 'bars', 'calendar', 'securities', 'fees', 'actions',
+                    definition['evaluation']['benchmark']}
+        if not required <= set(inputs):
+            raise ValueError('Cash equity definition requires market tables and declared benchmark input')
     release, manifest = trusted_release(definition['package_id'])
     if definition['symbols'] != manifest['symbols']:
         raise ValueError('Research trading symbols must match the fixed package declaration')

@@ -273,7 +273,9 @@ def _study_summary(path, max_bytes):
     fields = ('schema', 'status', 'qualification', 'estimand', 'protocol_identity',
               'methods', 'inference', 'statistics', 'summary', 'result', 'results',
               'limitations', 'data_limitations', 'reason', 'reasons', 'mode', 'as_of',
-              'automatic_actions', 'historical_actual_net_return', 'study')
+              'automatic_actions', 'historical_actual_net_return', 'study',
+              'package_id', 'final_nav', 'sessions', 'trades', 'rejections', 'orders',
+              'metrics', 'evidence', 'execution_scope')
     return dict(reference=str(path), status='READ',
                 summary={key: value[key] for key in fields if key in value})
 

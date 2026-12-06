@@ -49,8 +49,22 @@ def validate_definition(definition):
         raise ValueError('positive USDT collateral required')
     if not 0 <= D(str(definition['execution']['fee_rate'])) < 1:
         raise ValueError('invalid trading fee rate')
-    if definition['data']['source_kind'] not in {'SYNTHETIC', 'REAL_CANDIDATE'}:
-        raise ValueError('explicit research source kind required')
+    if (set(definition['data']) != {'source_kind', 'source_id', 'data_version'}
+            or definition['data']['source_kind'] not in {'SYNTHETIC', 'REAL_CANDIDATE'}
+            or any(not isinstance(definition['data'][k], str) or not definition['data'][k].strip()
+                   for k in ('source_id', 'data_version'))):
+        raise ValueError('explicit research data provenance required')
+    e = definition['evaluation']
+    if (not isinstance(e, dict) or not {'benchmark'} <= set(e)
+            or set(e) - {'benchmark', 'periods_per_year', 'risk_free_rate'}
+            or not isinstance(e['benchmark'], str) or not e['benchmark'].strip()):
+        raise ValueError('explicit USD-M evaluation contract required')
+    ppy = e.get('periods_per_year', 365)
+    if type(ppy) is not int or ppy < 1:
+        raise ValueError('positive integer periods_per_year required')
+    rf = e.get('risk_free_rate', 0.)
+    if isinstance(rf, bool) or not isinstance(rf, (int, float)) or rf != rf or rf <= -1:
+        raise ValueError('invalid risk_free_rate')
     if definition['output_level'] not in {'summary', 'standard', 'full'}:
         raise ValueError('invalid output level')
     return definition
@@ -132,6 +146,7 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
     resumed_count = len(rows)
     new_decisions = 0
     worker_receipts = []
+    full_events = []
     try:
         load_started = time.perf_counter()
         with closing(LoadedStrategy.from_strategy_package(release, trusted=True, persistent=persistent_worker)) as strategy:
@@ -148,8 +163,12 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
                     if observed > now or (now - observed).total_seconds() > controller.limits.max_quote_age_seconds:
                         raise ValueError('quote is future or stale')
                     current_quotes.append(Quote(symbol, D(str(quote['price'])), observed))
-                for quote in current_quotes:
-                    broker.set_quote(quote)
+                # Persist quotes through controller._atomic so book_funding's
+                # store.load() never reverts mark prices to a prior bar.
+                def _apply_quotes():
+                    for quote in current_quotes:
+                        broker.set_quote(quote)
+                controller._atomic(_apply_quotes)
                 pending = _load(pending_path) if pending_path.exists() else None
                 if pending is not None and pending['index'] < index:
                     pending_path.unlink()
@@ -162,7 +181,10 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
                         symbol = settlement['symbol']
                         if at != now or symbol not in spec.symbols:
                             raise ValueError('settlement must be delivered at its causal event clock')
-                        amount = -held.get(symbol, D(0)) * D(str(settlement['mark_price'])) * D(str(settlement['rate']))
+                        mark_price = D(str(settlement['mark_price']))
+                        if mark_price <= 0:
+                            raise ValueError('positive settlement mark_price required')
+                        amount = -held.get(symbol, D(0)) * mark_price * D(str(settlement['rate']))
                         funding.append(dict(account_id=spec.account_id, tran_id=settlement['event_id'],
                             symbol=symbol, asset='USDT', income_type='FUNDING_FEE', amount=str(amount),
                             event_time=at.isoformat(), source='HISTORICAL_SIMULATED_SETTLEMENT',
@@ -193,6 +215,8 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
                             for clock in ('observed_at', 'effective_at'):
                                 observation[clock] = _utc(observation[clock])
                     validate_event(event, spec)
+                    if d['output_level'] == 'full':
+                        full_events.append(json.loads(dumps(event)))
                     decision = strategy.decide(event, checkpoint['state'])
                     new_decisions += 1
                     worker_receipts.append(strategy.last_worker_receipt)
@@ -238,8 +262,9 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
         daily['transaction_cost'] = daily.date.map(fills.groupby('execution_date').transaction_cost.sum()).fillna(0.)
         context = EvaluationContext(dataset_id=d['data']['source_id'] + ':' + d['data']['data_version'],
             universe_id=_identity(d['symbols']), label='portfolio_return', label_id='daily_usdm_total_return',
-            benchmark_id='cash', calendar=tuple(daily.date.dt.strftime('%Y-%m-%d')), holding_days=1,
-            source_kind=d['data']['source_kind'])
+            benchmark_id=d['evaluation']['benchmark'], calendar=tuple(daily.date.dt.strftime('%Y-%m-%d')),
+            holding_days=1, periods_per_year=d['evaluation'].get('periods_per_year', 365),
+            risk_free_rate=d['evaluation'].get('risk_free_rate', 0.), source_kind=d['data']['source_kind'])
         evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', daily, trades=fills).to_dict()
         _save(out / 'evaluation.json', evaluation)
         report = dict(schema_version=1, workload='strategy_package_replay', definition=d,
@@ -265,6 +290,8 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
                 for event in broker.state.confirmations.values() if event.cumulative_filled_quantity])
             _save(out / 'funding.json', [json.loads(dumps(asdict(event)))
                 for event in broker.state.funding_events.values()])
+        if d['output_level'] == 'full' and full_events:
+            _save(out / 'events.json', full_events)
         return report
     finally:
         store.close()

@@ -63,7 +63,12 @@ def test_native_signed_account_funding_fees_and_resume(tmp_path):
     result = run_funding_replay(release, definition, inputs, out)
     accounts = json.loads((out / 'accounts.json').read_text())
     orders = json.loads((out / 'orders.json').read_text())
+    events = json.loads((out / 'events.json').read_text())
+    evaluation = json.loads((out / 'evaluation.json').read_text())
     assert len(orders) == 4  # long, close long, open short, close short
+    # On funding-settlement bar 1 (quote=110), book_funding must NOT revert mark_price to bar 0 (100).
+    assert events[1]['account']['positions']['NEWUSDT']['mark_price'] == '110'
+    assert evaluation['context']['periods_per_year'] == 365
     assert accounts[0]['account']['positions'][0]['quantity'] == '3.996'
     assert D(accounts[1]['account']['positions'][0]['quantity']) < 0
     assert accounts[-1]['account']['positions'] == []

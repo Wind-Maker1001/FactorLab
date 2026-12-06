@@ -648,8 +648,8 @@ class LoadedStrategy:
         # Validate declared frozen model_artifact strictly via pure AST BEFORE spawning any worker or importing code.
         if 'model_artifact' in installed:
             verify_packaged_model_artifact(installed, instance.sources)
-        instance.spec = read_spec(instance._call('describe'))
         try:
+            instance.spec = read_spec(instance._call('describe'))
             if isinstance(instance.spec, StrategySpecV2) != (installed['interface'] == V2):
                 raise ValueError('strategy/package protocol mismatch')
             if instance.spec.strategy_id != installed['strategy_id']:
@@ -927,6 +927,20 @@ class LoadedStrategy:
         return json_value(result)
 
 
+_PERSISTENT_LOCK = threading.Lock()
+_PERSISTENT_SESSIONS: set['_PersistentWorkerSession'] = set()
+
+
+def _shutdown_persistent_sessions():
+    with _PERSISTENT_LOCK:
+        sessions = list(_PERSISTENT_SESSIONS)
+    for session in sessions:
+        session.close(force=True)
+
+
+atexit.register(_shutdown_persistent_sessions)
+
+
 class _PersistentWorkerSession:
     """Isolated research-only persistent worker subprocess bound to one package."""
 
@@ -937,6 +951,8 @@ class _PersistentWorkerSession:
         self._closed = False
         self._stderr_thread = threading.Thread(target=self._drain_stderr, name='factorlab-persistent-stderr', daemon=True)
         self._stderr_thread.start()
+        with _PERSISTENT_LOCK:
+            _PERSISTENT_SESSIONS.add(self)
         self._finalizer = weakref.finalize(self, _reap_persistent_session, proc, tempdir)
 
     def _drain_stderr(self):
@@ -974,32 +990,39 @@ class _PersistentWorkerSession:
             remaining = max(0.01, deadline - time.monotonic())
             worker_thread.join(timeout=remaining)
             if worker_thread.is_alive():
-                self.close()
-                worker_thread.join(timeout=2.0)
+                # Terminate and reap child BEFORE joining IO threads and closing streams
+                # so a blocked stdin.write() never deadlocks on buffered pipe locks.
+                self.close(force=True, join_thread=worker_thread)
                 raise StrategyWorkerError('strategy worker timed out')
             if error_box:
-                self.close()
+                self.close(force=True)
                 raise StrategyWorkerError('strategy worker failed (no decision committed)') from error_box[0]
             if oversized:
-                self.close()
+                self.close(force=True)
                 return b'', True
             return (result[0] if result else b''), False
 
-    def close(self):
+    def close(self, *, force: bool = False, join_thread: threading.Thread | None = None):
         if self._closed:
             return
         self._closed = True
-        try:
-            if self.proc.stdin is not None and not self.proc.stdin.closed:
-                self.proc.stdin.close()
-        except (OSError, ValueError):
-            pass
-        try:
-            self.proc.wait(timeout=0.5)
-        except (subprocess.TimeoutExpired, OSError):
-            pass
-        _terminate_and_reap(self.proc)
-        self._stderr_thread.join(timeout=1.0)
+        with _PERSISTENT_LOCK:
+            _PERSISTENT_SESSIONS.discard(self)
+        if not force:
+            try:
+                if self.proc.stdin is not None and not self.proc.stdin.closed:
+                    self.proc.stdin.close()
+            except (OSError, ValueError):
+                pass
+            try:
+                self.proc.wait(timeout=0.5)
+            except (subprocess.TimeoutExpired, OSError):
+                pass
+        _terminate_and_reap(self.proc, close_streams=False)
+        if join_thread is not None:
+            join_thread.join(timeout=2.0)
+        self._stderr_thread.join(timeout=2.0)
+        _close_proc_streams(self.proc)
         try:
             self.tempdir.cleanup()
         except OSError:

@@ -378,6 +378,10 @@ def _run_persistent(
         except Exception as error:
             receipt.record_failure(error)
             response = dict(error=type(error).__name__ + ': ' + str(error))
+            _write_response(response, dumps, receipt, newline=True)
+            if pinned_manifest is None or len(raw_line) > MAX_REQUEST_BYTES + 1 or not raw_line.endswith(b'\n'):
+                return
+            continue
         _write_response(response, dumps, receipt, newline=True)
 
 
