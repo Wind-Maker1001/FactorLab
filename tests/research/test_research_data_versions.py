@@ -196,7 +196,7 @@ def test_empty_request_coverage_prevents_all_http(tmp_path, monkeypatch):
         raise AssertionError('completed empty coverage must not request HTTP')
     monkeypatch.setattr(module.ReusingClient, 'get', forbidden)
     args = Namespace(start='2025-01-01', end='2025-01-02', parent=None, receipts=None,
-        max_requests=1, max_seconds=90, replay_only=False, revise=False, symbols=['BTCUSDT'])
+        max_requests=1, max_seconds=90, replay_only=False, revise=False, symbols=['BTCUSDT'], http_transport='urllib')
     acquired = module.collect(args, store)
     assert json.loads((acquired / 'qualification_manifest.json').read_text())['request_coverage'] == report['request_coverage']
     original = store.manifest()['version_id']
@@ -205,7 +205,8 @@ def test_empty_request_coverage_prevents_all_http(tmp_path, monkeypatch):
     assert repeated['version_id'] == original
 
 
-def test_collect_merges_saved_lists_with_new_tuple_ranges(tmp_path, monkeypatch):
+@pytest.mark.parametrize('transport', ['urllib', 'powershell'])
+def test_collect_merges_saved_lists_with_new_tuple_ranges(tmp_path, monkeypatch, transport):
     from argparse import Namespace
     script = Path(__file__).resolve().parents[2] / 'tools/research/update_research_data.py'
     monkeypatch.syspath_prepend(str(script.parent))
@@ -223,10 +224,12 @@ def test_collect_merges_saved_lists_with_new_tuple_ranges(tmp_path, monkeypatch)
     store.update(root)
     requested = []
     def empty_request(client, endpoint, **kwargs):
+        from factorlab.integrations.binance import client as binance
+        assert client.client.live.transport is getattr(binance, f'{transport}_transport')
         requested.append((endpoint, kwargs['start'], kwargs['end']))
     monkeypatch.setattr(module, 'paginate', empty_request)
     args = Namespace(start='2025-01-01', end='2025-01-03', parent=None, receipts=None,
-        max_requests=2, max_seconds=90, replay_only=False, revise=False, symbols=['BTCUSDT'])
+        max_requests=2, max_seconds=90, replay_only=False, revise=False, symbols=['BTCUSDT'], http_transport=transport)
     acquired = module.collect(args, store)
     coverage = json.loads((acquired / 'qualification_manifest.json').read_text())['request_coverage']
     assert coverage == {f'BTCUSDT/{d}': [[start, end]] for d in ['bars_1h', 'funding']}

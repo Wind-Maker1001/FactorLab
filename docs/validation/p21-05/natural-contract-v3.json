@@ -1,0 +1,123 @@
+{
+  "activated_at": "2026-12-06T14:28:45.658151+00:00",
+  "artifact_id": "3c913866f9551b6640396fb98ca63dd7faf7ae1a6931de572de9bf91cf14a531",
+  "benchmarks": [
+    "US23_EQUAL_WEIGHT_LABEL_BASELINE"
+  ],
+  "capital": {
+    "mode": "NONE"
+  },
+  "data_sources": [
+    {
+      "availability_rule": "per-symbol actual retrieval receipt",
+      "source_id": "yahoo-US23",
+      "version": "9e1c09a131d24fe4558666202ecf9add4069f7b1e9002460c6f995c250ff9a1d"
+    }
+  ],
+  "decision_at": "2026-12-07T14:00:00Z",
+  "evaluation": {
+    "endpoints": [
+      "IC",
+      "RankIC"
+    ],
+    "minimum_observations": 23,
+    "mode": "DESCRIPTIVE_ONLY",
+    "prediction_arguments": {
+      "calendar": [
+        "2026-12-04"
+      ],
+      "clock": "ACTUAL",
+      "expected_assets": [
+        "AAPL",
+        "ABBV",
+        "AMZN",
+        "BAC",
+        "CAT",
+        "COST",
+        "CVX",
+        "DIS",
+        "HD",
+        "IBM",
+        "JNJ",
+        "JPM",
+        "KO",
+        "MCD",
+        "META",
+        "MSFT",
+        "NVDA",
+        "PEP",
+        "PG",
+        "TSLA",
+        "UNH",
+        "WMT",
+        "XOM"
+      ],
+      "horizon_days": 2,
+      "min_assets": 5,
+      "window_days": 1
+    },
+    "test_family": null,
+    "window": "one signal session"
+  },
+  "execution": {
+    "mode": "RESEARCH_ONLY_NO_CONSUMER"
+  },
+  "feature_id": "3730cead3f5c35bdb32c7fd8c16eeeb61c5113742e3bfa75649ab46edfa2d530",
+  "feature_implementation": {
+    "factorlab.factors.base": "44d207b0c8167f72709383fc3edc3cef90b305a72edcadd2e7f49b1c6cb71651",
+    "factorlab.factors.momentum": "47a7a0ed25bb98d72f4e43790e7cb540a211973858f786ff1716139cb95e0af0",
+    "factorlab.factors.registry": "15f834f6136386e5fec521e92beb90befaebbd9f4ccd6540cb09121cfc1e713b",
+    "factorlab.factors.trend": "db3a5d3c6ae51f750def99c1e2d2c4b435ee922d75a0fa78cb03da9266af83ca",
+    "factorlab.factors.volatility": "86e9819ed176d4f507a82f3de3c5e3b459781dc625bf5640f98f3eb3a36d8338"
+  },
+  "frozen_at": "2026-12-06T14:28:45.658151+00:00",
+  "label_entry_at": "2026-12-07T14:30:00Z",
+  "label_maturity": {
+    "availability": "actual adjusted-open acquisition for all US23",
+    "entry": "2026-12-07T14:30:00Z",
+    "exit": "2026-12-08T14:30:00Z"
+  },
+  "model_id": "804e37b4d2ee50490dae9918039131450348fdf7ef1aebc0100ee45ef55d5e3f",
+  "model_valid_until": "2026-12-09T00:00:00Z",
+  "observation_end": "2026-12-09T00:00:00Z",
+  "parameter_id": "623d45891f0a1c1c3415128ebcb13dfda33431c8ed0f3bb520cd2a047d1415c2",
+  "prediction_valid_until": "2026-12-08T22:00:00Z",
+  "preprocessor_id": "900c2c899a06c1dacdff376a8c55edc67d920a8c443ddf119621577af272a263",
+  "protocol_id": "p21-05-us23-frozen-ridge-natural",
+  "research_id": "p21-05-natural-standard-ridge",
+  "rules": {
+    "exit": "no trading account",
+    "failure": "retain failed observation",
+    "missing": "pending, no imputation",
+    "revision": "new immutable vintage",
+    "termination": "single new observation; no automatic renewal"
+  },
+  "schema": "FACTORLAB_PROSPECTIVE_CONTRACT_V1",
+  "strategy_id": "DESCRIPTIVE_NO_TRADING",
+  "universe": [
+    "AAPL",
+    "ABBV",
+    "AMZN",
+    "BAC",
+    "CAT",
+    "COST",
+    "CVX",
+    "DIS",
+    "HD",
+    "IBM",
+    "JNJ",
+    "JPM",
+    "KO",
+    "MCD",
+    "META",
+    "MSFT",
+    "NVDA",
+    "PEP",
+    "PG",
+    "TSLA",
+    "UNH",
+    "WMT",
+    "XOM"
+  ],
+  "version": "3"
+}
