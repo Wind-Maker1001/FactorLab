@@ -29,7 +29,17 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         label=dict(protocol=task['entry']), windows=dict(train=None, validation=None, test=None),
         walk_forward=dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION'), costs=None)
     qualification = 'UNKNOWN'
-    if task['entry'] == 'model_lifecycle':
+    if task['entry'] == 'cross_strategy':
+        from factorlab.experiments.cross_strategy_workloads import validate_inputs
+        spec, data, _, _ = validate_inputs({name: input_path(manifest_path.parent, value)
+                                          for name, value in task['inputs'].items()})
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            estimand='FIXED_RETURN_REPLAY', timestamp_semantics=spec['timestamp_semantics'],
+            qualification=spec['qualification'], strategies=data['strategies'])
+        definition['costs'] = dict(transfer_cost_bps=spec['protocol'].get('transfer_cost_bps', 5.),
+                                   strategy_costs='EMBEDDED_IN_NET_RETURNS')
+        qualification = 'SYNTHETIC' if 'SYNTHETIC' in spec['qualification'].upper() else 'REAL_CANDIDATE'
+    elif task['entry'] == 'model_lifecycle':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['factors'] = spec.get('model_spec', {}).get('features', [])
         for role in ('train', 'validation'):

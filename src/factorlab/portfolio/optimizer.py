@@ -50,6 +50,8 @@ class OptimizerConfig:
     tracking_error_limit: float | None = None
     benchmark_weight_deviation: float | None = None
     periods_per_year: float | None = None
+    risk_budget: Mapping[str, float] = field(default_factory=dict)
+    cvar_beta: float = 0.95
 
 
 @dataclass(frozen=True)
@@ -135,10 +137,12 @@ class PortfolioOptimizer:
     def optimize(self, data: OptimizationInput) -> OptimizationResult:
         c = self.config
         configuration = asdict(c)
+        skfolio_objective = c.objective in {"risk_budgeting", "risk_parity", "hrp", "cvar"}
         active_objective = c.objective in {"minimum_active_variance", "active_mean_variance"}
         mean_objective = c.objective in {"mean_variance", "active_mean_variance"}
         if c.objective not in {"equal", "score", "minimum_variance", "mean_variance",
-                                "minimum_active_variance", "active_mean_variance"}:
+                                "minimum_active_variance", "active_mean_variance",
+                                "risk_budgeting", "risk_parity", "hrp", "cvar"}:
             _invalid("unknown objective")
         numeric = [c.investment, c.max_weight, c.risk_aversion, c.shrinkage, c.tolerance]
         if not np.isfinite(numeric).all() or not (0 <= c.investment <= 1 and 0 < c.max_weight <= 1
@@ -158,6 +162,25 @@ class PortfolioOptimizer:
         if not names or not _labels(pd.Index(names)):
             _invalid("nonempty unique string symbols required")
         n = len(names)
+        if not np.isfinite(c.cvar_beta) or not 0 < c.cvar_beta < 1:
+            _invalid("cvar_beta must be strictly between zero and one")
+        if c.risk_budget:
+            if c.objective != "risk_budgeting":
+                _invalid("risk_budget is only supported by risk_budgeting")
+            values = _vector(pd.Series(c.risk_budget), names, "risk_budget")
+            if (values <= 0).any() or abs(values.sum()-1) > c.tolerance:
+                _invalid("risk_budget must be strictly positive and sum to one")
+        elif c.objective == "risk_budgeting":
+            _invalid("risk_budgeting requires explicit risk_budget for every symbol")
+        if skfolio_objective:
+            if data.returns is None:
+                _invalid("skfolio objectives require historical returns")
+            if c.investment <= 0:
+                _invalid("skfolio objectives require positive investment")
+            if c.shrinkage != 0:
+                _invalid("skfolio objectives do not support shrinkage")
+            if c.tracking_error_limit is not None:
+                _invalid("skfolio objectives do not support tracking_error_limit")
         decision = _timestamp(data.decision_time)
         benchmark_series = None
         benchmark_record = None
@@ -384,7 +407,13 @@ class PortfolioOptimizer:
             cap = c.tracking_error_limit**2/risk_scale
             constraints.append({"type": "ineq", "fun": lambda x: cap-active_risk(x),
                                 "jac": lambda x: -active_gradient(x)})
-        if c.objective in {"equal", "score"}:
+        if skfolio_objective:
+            from .skfolio_backend import solve
+
+            weights, status = solve(c, data.returns.loc[:, names], minimum, maximum,
+                a[:, :n], b, row_names, previous, exits)
+            solution = np.r_[weights, np.abs(weights-previous)] if turnover_active else weights
+        elif c.objective in {"equal", "score"}:
             if c.objective == "equal":
                 weights = equal_weights(names).to_numpy()*c.investment
             else:
