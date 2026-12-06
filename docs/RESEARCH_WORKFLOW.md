@@ -17,7 +17,9 @@ inventory or version store. `validate --json` returns field-located diagnostics;
 `plan --json` retains the existing admission calculation. Read-only `status`,
 `results`, `result`, `compare` and `reproduce` consume recorded evidence without
 executing research. See the [CLI workflow](validation/p22-06/AGENT_GUIDE.md) for
-bounded queries, evidence restrictions and operation boundaries.
+bounded queries, evidence restrictions and operation boundaries. An optional
+[local stdio MCP adapter](validation/p22-07/AGENT_GUIDE.md) uses the same contracts,
+Runner and Tracker; the CLI does not require it.
 
 ## Registered research consumers
 

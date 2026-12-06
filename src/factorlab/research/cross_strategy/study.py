@@ -11,6 +11,7 @@ from factorlab.portfolio.optimizer import OptimizationInput, OptimizerConfig, Po
 from factorlab.portfolio._contracts import OptimizationError
 from factorlab.metrics.robustness import holm_adjust
 from factorlab.research.monte_carlo.resampling import stationary_indices
+# TODO: move HAC inference to shared statistics so allocation does not import model-training dependencies.
 from factorlab.research.real_model_study import hac_mean_se
 
 
