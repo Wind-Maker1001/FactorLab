@@ -6,13 +6,14 @@ import re
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                     'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy')
+                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
     'cross_strategy': set(),
+    'model_drift': set(),
     'model_benchmark': {'framework', 'model', 'seed'},
     'model_lifecycle': {'stage'},
     'regime_optimization': {'workers', 'output_level'},
@@ -233,9 +234,9 @@ def validate_manifest(manifest, root=None):
                     raise ValueError('Fusion requires definition and explicit receipt inputs')
             elif stage not in {'train', 'infer'} or set(inputs) != expected:
                 raise ValueError('Model lifecycle requires train/infer/fuse and explicit model inputs')
-        elif task['entry'] == 'cross_strategy':
+        elif task['entry'] in {'cross_strategy', 'model_drift'}:
             if set(inputs) != {'definition', 'data'}:
-                raise ValueError('Cross-strategy requires exactly definition and data')
+                raise ValueError('Research requires exactly definition and data')
         elif task['entry'] == 'parameter_robustness':
             if set(inputs) != {'definition', 'data'}:
                 raise ValueError('Parameter robustness requires definition and frozen surface data')
@@ -276,11 +277,14 @@ def validate_manifest(manifest, root=None):
         if task['entry'] == 'cross_strategy' and root is not None:
             from factorlab.experiments.cross_strategy_workloads import validate_inputs
             validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
+        if task['entry'] == 'model_drift' and root is not None:
+            from factorlab.experiments.model_drift_workloads import validate_inputs
+            validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
         outputs = task['outputs']
         if not isinstance(outputs, list) or not outputs or len(set(outputs)) != len(outputs):
             raise ValueError('Unique declared outputs are required')
-        if task['entry'] == 'cross_strategy' and not {'definition.json', 'study.json'} <= set(outputs):
-            raise ValueError('Cross-strategy outputs must declare definition.json and study.json')
+        if task['entry'] in {'cross_strategy', 'model_drift'} and not {'definition.json', 'study.json'} <= set(outputs):
+            raise ValueError('Research outputs must declare definition.json and study.json')
         if task['entry'] == 'model_benchmark':
             from factorlab.experiments.model_benchmark_workloads import output_files
             if not output_files(params) <= set(outputs):

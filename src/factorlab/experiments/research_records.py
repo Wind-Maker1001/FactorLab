@@ -29,7 +29,16 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         label=dict(protocol=task['entry']), windows=dict(train=None, validation=None, test=None),
         walk_forward=dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION'), costs=None)
     qualification = 'UNKNOWN'
-    if task['entry'] == 'cross_strategy':
+    if task['entry'] == 'model_drift':
+        from factorlab.experiments.model_drift_workloads import validate_inputs
+        spec, _ = validate_inputs({name: input_path(manifest_path.parent, value)
+                                   for name, value in task['inputs'].items()})
+        definition['windows']['train'] = [spec['train_start'], spec['train_end']]
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            qualification=spec['qualification'], as_of=spec['as_of'], mode=spec['mode'],
+            automatic_actions=False)
+        qualification = 'SYNTHETIC' if 'SYNTHETIC' in spec['qualification'].upper() else 'REAL_CANDIDATE'
+    elif task['entry'] == 'cross_strategy':
         from factorlab.experiments.cross_strategy_workloads import validate_inputs
         spec, data, _, _ = validate_inputs({name: input_path(manifest_path.parent, value)
                                           for name, value in task['inputs'].items()})

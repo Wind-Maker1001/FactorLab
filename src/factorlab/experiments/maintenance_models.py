@@ -344,6 +344,8 @@ class FusionInputsHandler:
 
 def register(registry, *, dispatch=None, consumers=None, publication_root=None):
     registry.calendar('model_cycles', model_calendar)
+    from factorlab.experiments.maintenance_model_drift import ModelDriftHandler
+    registry.register('model_drift', '1', ModelDriftHandler())
     registry.register('model_inputs', '1', InputHandler())
     registry.register('model_train', '1', TrainHandler(dispatch=dispatch))
     registry.register('model_initialize_fixed', '1', FixedModelHandler())
@@ -375,7 +377,7 @@ def build_contract(config):
                           optional_depends_on=list(optional),
                           parameters=parameters or {}, resources=resources or config['node_resources'],
                           retry=config['retry']))
-    for name, model in config['models'].items():
+    for name, model in config.get('models', {}).items():
         train_inputs, train, freeze = name + '_train_inputs', name + '_train', name + '_model'
         infer_source, infer_inputs, infer = name + '_infer_source', name + '_infer_inputs', name + '_infer'
         node(train_inputs, 'model_inputs', parameters=dict(model=name, stage='train'))
@@ -397,6 +399,9 @@ def build_contract(config):
         node(inputs, 'model_fusion_inputs', members, dict(fusion=name))
         node(computation, 'model_fuse', [inputs], dict(dependency=inputs), fusion['resources'])
         node(name, 'model_receipt', [computation, inputs], dict(prediction=computation, inputs=inputs, stage='fuse'))
+    for name, diagnostic in config.get('diagnostics', {}).items():
+        node(name + '_diagnostic', 'model_drift', parameters=dict(diagnostic=name),
+             resources=diagnostic.get('resources'))
     published = set()
     for name, consumer in config.get('consumers', {}).items():
         source = consumer['source']
