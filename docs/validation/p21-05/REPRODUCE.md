@@ -26,4 +26,36 @@ python -I tools/validation/p21_05_prospective_research.py --action summarize --o
 
 实际自然时间执行不得使用上述工程成熟时钟。自然增量通过原 P21-01 采集入口发布不可变版本；推断消费的版本、分区身份及来源可用时间必须显式绑定。标签退出和实际可用时间未知时，保留等待。
 
+## 已发布预测的成熟队列
+
+使用安装包的既有 `factorlab.experiments.maintenance_cli` 入口，外层配置为：
+
+```json
+{
+  "provider": "prospective",
+  "resources": {"cpu": 1, "memory_mb": 256, "workers": 1},
+  "configuration": {
+    "id": "natural-maturity",
+    "version": "1",
+    "start": "2026-12-06T00:00:00Z",
+    "publication_root": "published",
+    "periods": [{"period": "2026-12-04", "due_at": "2026-12-06T00:00:00Z", "knowledge_cutoff": "2026-12-06T00:00:00Z"}],
+    "models": {}, "ensembles": {}, "consumers": {},
+    "node_resources": {"cpu": 1, "memory_mb": 128},
+    "retry": {"attempts": 3, "backoff_seconds": 1},
+    "observed_predictions": {"ridge": {"2026-12-04": {}}},
+    "observation": {"ridge": {"protocol_path": "contract.json", "labels": {"2026-12-04": "pending-labels.parquet"}, "evaluation": {}}}
+  }
+}
+```
+
+将 `observed_predictions.ridge` 的周期绑定替换为原发布返回的完整对象，包括 `publication_path`、`publication_sha256`、`prediction_sha256`、`receipt_path` 和 `receipt_id`；将 `evaluation` 替换为合同中的 `evaluation.prediction_arguments`。时间取实际合同的激活和来源截止时间，路径使用研究端绝对路径。该接入节点不复制或重新发布预测，审计文件或回执变更会阻塞。运行：
+
+```sh
+python -m factorlab.experiments.maintenance_cli tick --config "$CONFIG" --store "$STORE" --output "$JOBS"
+python -m factorlab.experiments.maintenance_cli status --config "$CONFIG" --store "$STORE" --output "$JOBS"
+```
+
+同一配置及状态库可由现有维护调用方再次执行有限 tick；未成熟评价保持等待，已成功接入不重复执行。不启动独立后台服务。真实标签必须携带 `date,symbol,label,label_exit,available_at`；退出和取得均成熟后方可评价。来源修订保留旧标签文件，并用新配置版本绑定新 vintage，不能覆盖已冻结评价输入。
+
 Carry 兼容审计调用 `factorlab.research.prospective_carry.audit_legacy_protocol`，输入原协议根目录，只读核验原观察链，不重新冻结或激活。导出结果前去除私有路径和账号敏感信息。

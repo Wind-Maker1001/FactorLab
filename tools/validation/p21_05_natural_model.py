@@ -13,7 +13,7 @@ import pandas as pd
 from factorlab.dataset.identity import file_hash, frame_hash
 from factorlab.dataset.preprocessing import TrainFittedPreprocessor
 from factorlab.experiments.maintenance import encode, identity
-from factorlab.experiments.maintenance_model_delivery import PredictionPublishHandler
+from factorlab.experiments.maintenance_prospective import ProspectivePublishHandler
 from factorlab.factors.registry import compute_factors
 from factorlab.models.receipts import PredictionProvenance, PredictionReceipt, receipt_from_scores, utc
 from factorlab.models.ridge import RidgeResearchModel
@@ -26,6 +26,25 @@ def read(path):
 
 def write(path, value):
     Path(path).write_text(encode(value), encoding='utf-8')
+
+
+def feature_implementation():
+    from factorlab.factors import base, registry, momentum, volatility, trend
+    return {module.__name__: file_hash(module.__file__)
+            for module in (base, registry, momentum, volatility, trend)}
+
+
+def validate_input_contract(contract, protocol, source, provenance):
+    if protocol['universe']['symbols'] != contract['universe']:
+        raise ValueError('Source universe differs from frozen observation')
+    binding = dict(source_id='yahoo-US23', version=file_hash(source / 'source.json'))
+    if not any(all(entry.get(key) == value for key, value in binding.items())
+               for entry in contract['data_sources']):
+        raise ValueError('Source receipt differs from frozen observation version')
+    if contract['feature_id'] != provenance.feature_id:
+        raise ValueError('Feature identity differs from original model')
+    if contract['feature_implementation'] != feature_implementation():
+        raise ValueError('Feature implementation differs from frozen observation')
 
 
 def prepare_features(source, protocol, session, decision_at):
@@ -122,6 +141,7 @@ def run(args):
     original = PredictionReceipt.load(original_path, expected_id=read(original_path)['receipt_id'])
     if original.provenance.artifact_id != file_hash(checkpoint) or original.provenance.preprocessor_id != processor.state_hash:
         raise ValueError('Original receipt does not bind checkpoint and preprocessing')
+    validate_input_contract(contract, protocol, args.source, original.provenance)
     source_receipt = read(args.source / 'source.json')
     unknown = [symbol for symbol in protocol['universe']['symbols']
         if not source_receipt['symbols'].get(symbol, {}).get('retrieved_at')]
@@ -161,7 +181,7 @@ def run(args):
         generated_at=generated, available_at=generated)
     path = output / 'prediction.json'
     receipt.save(path)
-    handler = PredictionPublishHandler(output / 'published')
+    handler = ProspectivePublishHandler(output / 'published')
     work = handler.prepare(dict(now=generated, node=dict(parameters=dict(dependency='prediction')),
         dependencies=dict(prediction=dict(receipt_path=str(path.resolve()), receipt_id=receipt.receipt_id,
             model_valid_until=model_valid_until.isoformat(), prediction_valid_until=prediction_valid_until.isoformat()))))

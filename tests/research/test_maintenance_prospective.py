@@ -129,6 +129,12 @@ def test_unrelated_immature_label_does_not_block_target(tmp_path, monkeypatch):
             publication_sha256='publication')))
     work = MaturePredictionHandler().prepare(context)
     assert work.parameters['pending_labels'] == 0
+    labels.loc[0, 'label'] = float('nan')
+    labels.to_parquet(path)
+    with pytest.raises(NotReady, match='labels_not_mature'):
+        MaturePredictionHandler().prepare(context)
+    labels.loc[0, 'label'] = 1.
+    labels.to_parquet(path)
     context['configuration']['observation']['ridge']['evaluation'] = {'horizon_days': 99}
     with pytest.raises(ValueError, match='Evaluation differs'):
         MaturePredictionHandler().prepare(context)
@@ -203,6 +209,70 @@ def test_supply_mutation_before_commit_rejected(tmp_path):
     path.write_text(json.dumps(dict(symbols={}, datasets=[], revision=True)))
     with pytest.raises(ValueError, match='source changed'):
         handler.execute(work, tmp_path, 'operation')
+
+
+def test_failed_supply_isolated_and_protocol_versions_coexist(tmp_path):
+    from factorlab.experiments.maintenance import Coordinator, MaintenanceStore, Registry
+    source = tmp_path / 'normalized'
+    (source / 'BTCUSDT').mkdir(parents=True)
+    pd.DataFrame(dict(open_time=pd.to_datetime(['2026-12-05T00:00Z']), close=[10.])).to_parquet(
+        source / 'BTCUSDT/bars_1h.parquet', index=False)
+    (source / 'qualification_manifest.json').write_text(json.dumps(dict(
+        symbols={'BTCUSDT': {}}, datasets=['bars_1h'])))
+
+    class FaultedSupply(IncrementalSupplyHandler):
+        def prepare(self, context):
+            if context['node']['parameters']['model'] == 'broken':
+                raise ValueError('Declared incompatible source')
+            return super().prepare(context)
+
+    registry = Registry()
+    registry.register('supply', '1', FaultedSupply())
+    store = MaintenanceStore(tmp_path / 'maintenance.sqlite')
+    coordinator = Coordinator(store, registry, tmp_path / 'jobs', cpu=2, memory_mb=128)
+    definition = dict(schema_version=1, id='prospective-isolation', version='1',
+        trigger=dict(kind='interval', start='2026-12-06T00:00:00Z', seconds=86400, catchup_limit=1),
+        configuration=dict(observation=dict(good=dict(updates={
+            '2026-12-06T00:00:00+00:00':dict(normalized_root=str(source), root=str(tmp_path/'versions'))}))),
+        nodes=[dict(id=name, handler='supply', version='1', depends_on=[], parameters=dict(model=name),
+                    resources=dict(cpu=1, memory_mb=32), retry=dict(attempts=1, backoff_seconds=1))
+               for name in ('broken', 'good')])
+    state = coordinator.tick(definition, now='2026-12-06T01:00:00Z')
+    assert {n['name']: n['state'] for n in state['nodes']} == {'broken':'BLOCKED', 'good':'SUCCEEDED'}
+    prior = [j['receipt'] for j in state['jobs'] if j['state']=='SUCCEEDED']
+    definition['version'] = '2'
+    state = coordinator.tick(definition, now='2026-12-06T01:00:00Z')
+    assert len(state['occurrences']) == 2
+    assert len([n for n in state['nodes'] if n['name']=='good' and n['state']=='SUCCEEDED']) == 2
+    assert [j['receipt'] for j in state['jobs'] if j['state']=='SUCCEEDED'] == prior
+
+
+def test_existing_prediction_attachment_rejects_changed_publication(tmp_path):
+    from factorlab.dataset.identity import file_hash
+    from factorlab.experiments.maintenance_prospective import ExistingPredictionHandler
+    path = tmp_path / 'prediction.json'
+    payload = dict(schema='FACTORLAB_PREDICTION_RECEIPT_V1', provenance={}, source_ids=[], predictions=[])
+    receipt_id = identity(payload)
+    path.write_text(json.dumps(dict(payload, receipt_id=receipt_id)))
+    audit = dict(receipt_path=str(path), prediction_sha256=file_hash(path), receipt_id=receipt_id)
+    publication = tmp_path / 'publication.json'
+    publication.write_text(json.dumps(audit))
+    binding = dict(audit, publication_path=str(publication), publication_sha256=file_hash(publication))
+    context = dict(period='cycle', node=dict(parameters=dict(model='ridge')),
+                   configuration=dict(observed_predictions=dict(ridge=dict(cycle=binding))))
+    handler = ExistingPredictionHandler()
+    work = handler.prepare(context)
+    assert handler.recover(work, tmp_path, 'attach') == binding
+    changed = Work(work.inputs, dict(binding, receipt_id='different'), {})
+    with pytest.raises(ValueError, match='publication identity differs'):
+        handler.recover(changed, tmp_path, 'attach')
+    publication.write_text(json.dumps(dict(audit, published_at='backdated')))
+    with pytest.raises(ValueError, match='Observed publication changed'):
+        handler.recover(work, tmp_path, 'attach')
+    publication.write_text(json.dumps(audit))
+    path.write_text('{"changed":true}')
+    with pytest.raises(ValueError, match='Observed prediction changed'):
+        handler.recover(work, tmp_path, 'attach')
 
 
 def test_research_provider_rejects_deployment_consumer():

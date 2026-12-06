@@ -226,6 +226,32 @@ class ProspectivePublishHandler(PredictionPublishHandler):
         return super().execute(work, directory, operation)
 
 
+class ExistingPredictionHandler:
+    """Attach an already published immutable receipt without republishing it."""
+    def prepare(self, context):
+        name = context['node']['parameters']['model']
+        binding = context['configuration']['observed_predictions'][name][context['period']]
+        work = Work(dict(prediction=binding['prediction_sha256'],
+                         publication=binding['publication_sha256']), dict(binding), {})
+        self.recover(work, None, None)
+        return work
+
+    def recover(self, work, directory, operation):
+        binding = work.parameters
+        if file_hash(binding['receipt_path']) != work.inputs['prediction']:
+            raise ValueError('Observed prediction changed')
+        if file_hash(binding['publication_path']) != work.inputs['publication']:
+            raise ValueError('Observed publication changed')
+        audit = _read(binding['publication_path'])
+        if any(binding[key] != value for key, value in audit.items()):
+            raise ValueError('Observed publication identity differs')
+        _receipt(Path(binding['receipt_path']), binding['receipt_id'])
+        return binding
+
+    def execute(self, work, directory, operation):
+        return self.recover(work, directory, operation)
+
+
 class MaturePredictionHandler:
     """Each prediction has a distinct durable evaluation job, not a polling service."""
     def prepare(self, context):
@@ -259,7 +285,7 @@ class MaturePredictionHandler:
         available = pd.to_datetime(target_labels.available_at, utc=True)
         if (available < exits).any():
             raise ValueError('Label availability precedes exit')
-        pending = exits.isna() | available.isna() | (exits > now) | (available > now)
+        pending = target_labels.label.isna() | exits.isna() | available.isna() | (exits > now) | (available > now)
         deadline = binding.get('deadline')
         if pending.any() and (deadline is None or now < instant(deadline)):
             raise NotReady('labels_not_mature')
@@ -319,6 +345,7 @@ def register(registry, *, dispatch=None, publication_root=None, clock=_now):
     registry.register('model_publish', '1', ProspectivePublishHandler(publication_root, clock=clock))
     registry.register('prospective_supply', '1', IncrementalSupplyHandler())
     registry.register('prospective_mature', '1', MaturePredictionHandler())
+    registry.register('prospective_existing', '1', ExistingPredictionHandler())
 
 
 def build_contract(configuration):
@@ -340,6 +367,13 @@ def build_contract(configuration):
         nodes.append(node)
     contract['nodes'] = nodes
     for name, observation in config['observation'].items():
+        if name in config.get('observed_predictions', {}):
+            contract['nodes'].append(dict(id=name + '_publish', handler='prospective_existing', version='1',
+                depends_on=[], parameters=dict(model=name), resources=config['node_resources'], retry=config['retry']))
+            contract['nodes'].append(dict(id=name + '_evaluate', handler='prospective_mature', version='1',
+                depends_on=[name + '_publish'], parameters=dict(model=name),
+                resources=config['node_resources'], retry=config['retry']))
+            continue
         if name not in config['models']:
             raise ValueError('Observation requires a declared frozen model')
         for suffix, handler, dependency in (('_publish', 'model_publish', name),
