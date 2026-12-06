@@ -162,11 +162,27 @@ class MarketWorker:
     def __init__(self, config, root, symbols, stop, *, feed='iex'):
         self.config, self.root, self.symbols, self.stop = config, root, tuple(symbols), stop
         self.feed, self.history_feed = feed, feed
+        self.legacy_demand = self.demand_identity(feed, feed, self.symbols)
         self.loop, self.changed = None, None
         self.lock = threading.Lock()
         self.state = {'state': 'STARTING', 'last_event_at': None, 'last_rest_at': None,
                       'recoveries': 0, 'error': None}
         self.thread = threading.Thread(target=self.run, name='alpaca-market', daemon=True)
+
+    @staticmethod
+    def demand_identity(feed, history_feed, symbols):
+        return json.dumps([feed, history_feed, sorted(set(symbols))], separators=(',', ':'))
+
+    def recovery_start(self, db, demand, *, at):
+        row = db.execute('SELECT through FROM demand_cursors WHERE demand=?', (demand,)).fetchone()
+        if row is not None:
+            return datetime.fromisoformat(row[0])
+        return at - timedelta(minutes=5)
+
+    @staticmethod
+    def record_cursor(db, demand, through):
+        db.execute('INSERT INTO demand_cursors VALUES (?,?) ON CONFLICT(demand) DO UPDATE '
+                   'SET through=MAX(through,excluded.through)', (demand, through.isoformat()))
 
     def update(self, **values):
         with self.lock:
@@ -207,6 +223,7 @@ class MarketWorker:
         db = sqlite3.connect(self.root / 'market-stream.sqlite3')
         db.execute('PRAGMA journal_mode=WAL')
         db.execute('PRAGMA synchronous=NORMAL')
+        legacy = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='demand_cursors'").fetchone() is None
         db.executescript('''
             CREATE TABLE IF NOT EXISTS events (
                 id INTEGER PRIMARY KEY, received_at TEXT NOT NULL, channel TEXT NOT NULL,
@@ -214,15 +231,22 @@ class MarketWorker:
             CREATE INDEX IF NOT EXISTS events_received_at ON events(received_at);
             CREATE TABLE IF NOT EXISTS gaps (
                 start TEXT NOT NULL, end TEXT NOT NULL, rows INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS demand_cursors (
+                demand TEXT PRIMARY KEY, through TEXT NOT NULL);
         ''')
         retention = StreamRetention(db)
         with db:
             retention.prune(now())
-        row = db.execute('SELECT end FROM gaps ORDER BY rowid DESC LIMIT 1').fetchone()
-        last = datetime.fromisoformat(row[0]) if row else now() - timedelta(minutes=5)
+        if legacy and json.loads(self.legacy_demand)[2]:
+            row = db.execute('SELECT end FROM gaps ORDER BY rowid DESC LIMIT 1').fetchone()
+            if row is not None:
+                with db:
+                    self.record_cursor(db, self.legacy_demand, datetime.fromisoformat(row[0]))
 
         client = None
         symbols = ()
+        demand = None
+        last = None
 
         async def recover_gap(*, start, end, **_):
             self.update(state='RECOVERING')
@@ -233,18 +257,23 @@ class MarketWorker:
                 db.executemany('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
                                [(r['received_at'], 'rest-bars', r['symbol'], json.dumps(r)) for r in rows])
                 db.execute('INSERT INTO gaps VALUES (?,?,?)', (start.isoformat(), end.isoformat(), len(rows)))
+                self.record_cursor(db, demand, end)
                 retention.prune(now())
             self.update(state='CONNECTED', last_rest_at=end.isoformat(),
                         recoveries=self.snapshot()['recoveries'] + 1, error=None)
             return True
 
         async def events():
-            nonlocal last, client, symbols
+            nonlocal last, client, symbols, demand
             with self.lock:
                 symbols, feed, history_feed = self.symbols, self.feed, self.history_feed
             if not symbols:
                 self.update(state='IDLE', error=None)
                 await asyncio.Future()
+            demand = self.demand_identity(feed, history_feed, symbols)
+            last = self.recovery_start(db, demand, at=now())
+            with db:
+                self.record_cursor(db, demand, last)
             client = MarketDataClient(Credentials(self.config.key_id, self.config.secret_key),
                                       feed=history_feed, attempts=1)
             delay = 1
@@ -257,6 +286,7 @@ class MarketWorker:
                     async for event in stream.events():
                         last = event.received_at
                         with db:
+                            self.record_cursor(db, demand, last)
                             if event.channel != 'quotes':
                                 db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
                                            (event.received_at.isoformat(), event.channel, event.symbol,

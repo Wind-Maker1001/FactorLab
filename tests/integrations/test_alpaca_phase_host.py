@@ -1,5 +1,7 @@
 """Explicit host phase demand and midnight normalization."""
 import threading
+import sqlite3
+from datetime import timedelta
 from types import SimpleNamespace
 
 import pandas as pd
@@ -41,6 +43,64 @@ def test_worker_demand_reuses_owner_and_explicit_history(tmp_path):
     assert (worker.symbols, worker.feed, worker.history_feed) == (('QQQ',), 'overnight', 'boats')
     worker.replace_demand([], feed='iex')
     assert worker.symbols == ()
+
+
+def test_recovery_cursor_survives_restart_and_isolated_demand_changes(tmp_path):
+    at = pd.Timestamp('2026-12-07T14:00Z').to_pydatetime()
+    saved = at - timedelta(hours=9)
+    path = tmp_path / 'cursors.sqlite3'
+    worker = MarketWorker(AlpacaConfig('fake', 'fake'), tmp_path, ['SPY'], threading.Event())
+    original = worker.demand_identity('iex', 'iex', ['SPY'])
+    night = worker.demand_identity('overnight', 'boats', ['SPY'])
+    other_symbol = worker.demand_identity('iex', 'iex', ['QQQ'])
+    with sqlite3.connect(path) as db:
+        db.execute('CREATE TABLE demand_cursors(demand TEXT PRIMARY KEY, through TEXT NOT NULL)')
+        worker.record_cursor(db, original, saved)
+        worker.record_cursor(db, night, at - timedelta(hours=1))
+    restarted = MarketWorker(AlpacaConfig('fake', 'fake'), tmp_path, ['SPY'], threading.Event())
+    with sqlite3.connect(path) as db:
+        assert restarted.recovery_start(db, original, at=at) == saved
+        assert restarted.recovery_start(db, night, at=at) == at - timedelta(hours=1)
+        assert restarted.recovery_start(db, other_symbol, at=at) == at - timedelta(minutes=5)
+        restarted.record_cursor(db, original, saved - timedelta(hours=1))
+        assert restarted.recovery_start(db, original, at=at) == saved
+    assert original == worker.demand_identity('iex', 'iex', ['SPY', 'SPY'])
+
+
+def test_legacy_gap_migration_does_not_leak_into_new_feed(tmp_path, monkeypatch):
+    import asyncio
+    import factorlab.integrations.alpaca.cloud_runtime as module
+    at = pd.Timestamp('2026-12-07T14:00Z').to_pydatetime()
+    old = at - timedelta(hours=9)
+    with sqlite3.connect(tmp_path / 'market-stream.sqlite3') as db:
+        db.execute('CREATE TABLE gaps(start TEXT,end TEXT,rows INTEGER)')
+        db.execute('INSERT INTO gaps VALUES (?,?,0)', (old.isoformat(), old.isoformat()))
+    starts = []
+    class Client:
+        def __init__(self, *args, **kwargs):
+            pass
+        def bars(self, symbols, start, end, **kwargs):
+            starts.append(start)
+            return []
+    stop = threading.Event()
+    class Stream:
+        def __init__(self, **kwargs):
+            pass
+        async def events(self):
+            stop.set()
+            if False:
+                yield
+    monkeypatch.setattr(module, 'now', lambda: at)
+    monkeypatch.setattr(module, 'MarketDataClient', Client)
+    monkeypatch.setattr(module, 'AlpacaStream', Stream)
+    worker = MarketWorker(AlpacaConfig('fake', 'fake'), tmp_path, ['SPY'], stop)
+    asyncio.run(worker.consume())
+    assert starts == [old.isoformat()]
+    stop.clear()
+    worker = MarketWorker(AlpacaConfig('fake', 'fake'), tmp_path, ['SPY'], stop)
+    worker.replace_demand(['SPY'], feed='overnight', history_feed='boats')
+    asyncio.run(worker.consume())
+    assert starts[-1] == (at - timedelta(minutes=5)).isoformat()
 
 
 def test_night_minutes_keep_trade_date_phase_and_indicative_quotes_reject():
