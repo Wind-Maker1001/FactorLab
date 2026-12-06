@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "attempts": [
+    {
+      "stage": "initial probability/runner/discovery tests",
+      "result": "47 passed, 1 failed",
+      "error": "Tracker requires factor_id, version and definition_hash; a bare credit feature name did not satisfy its existing contract",
+      "resolution": "Bind frozen input-column identities to data version and actual input hash; preserve the Tracker definition contract",
+      "evidence": "probability-runner-tests.xml"
+    },
+    {
+      "stage": "source-directory Research Runner execution",
+      "result": "failed before any task was started",
+      "error": "FileNotFoundError: factorlab/resources/research-build.json",
+      "resolution": "Use the supported installed-wheel Runner with commit-bound build provenance; do not create a fabricated source-tree build receipt",
+      "controlled_input": "720 observations, 147 events, seed 2204"
+    },
+    {
+      "stage": "strict feature-clock regression",
+      "result": "37 passed, 3 failed",
+      "error": "Three probability fixtures supplied features at, not before, the observation instant",
+      "resolution": "Correct fixture availability to the previous day and explicitly test equality rejection; corrected suite passed 41 tests",
+      "evidence": "credit-final-tests.xml; credit-corrected-tests.xml"
+    }
+  ]
+}
