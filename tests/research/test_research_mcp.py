@@ -27,20 +27,22 @@ def session_test(function):
 def test_stdio_discovery_errors_and_no_write(tmp_path):
     async def check(session):
         tools = (await session.list_tools()).tools
-        assert len(tools) == 10
+        assert len(tools) == 11
         assert all(tool.annotations.readOnlyHint == (tool.name != 'submit') for tool in tools)
         discover = next(tool for tool in tools if tool.name == 'discover')
         assert discover.inputSchema['required'] == []
         assert discover.inputSchema['additionalProperties'] is False
-        assert discover.inputSchema['properties']['entry']['type'] == 'string'
+        assert discover.inputSchema['properties'] == {}
+        describe = next(tool for tool in tools if tool.name == 'describe')
+        assert describe.inputSchema['required'] == ['entry']
         for invented in ('list', 'all'):
-            rejected = await session.call_tool('discover', {'entry': invented})
+            rejected = await session.call_tool('describe', {'entry': invented})
             assert rejected.isError
             assert rejected.structuredContent['errors'][0]['path'] == '/entry'
         report = await session.call_tool('discover', {})
         assert report.structuredContent == research_discovery.capabilities()
         assert json.loads(report.content[0].text) == report.structuredContent
-        report = await session.call_tool('discover', {'entry': 'cross_strategy'})
+        report = await session.call_tool('describe', {'entry': 'cross_strategy'})
         assert report.structuredContent == research_discovery.describe('cross_strategy')
         for name, args, path in [('validate', {}, '/manifest'),
                                  ('results', {'tracker': str(tmp_path / 'missing'), 'limit': True}, '/limit'),

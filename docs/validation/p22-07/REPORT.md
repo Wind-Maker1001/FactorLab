@@ -20,7 +20,11 @@ was zero; the research state was FAILED. That pilot remains separate from the
 fresh paired measurement after correcting the workload environment. It is not a
 successful research acceptance run.
 
-The installed-wheel Python 3.13 stdio protocol regression passed 3 tests. Before
+The corrected commit-efefc1ab installed wheel passed all 9 affected MCP/service
+tests on both Python 3.13 and 3.14. Its protocol tests inspect the actual listed
+schema: entry is optional, the object is closed, and list/all are rejected rather
+than treated as aliases. The earlier installed-wheel Python 3.13 stdio protocol
+regression passed 3 tests. Before
 installing the optional dependencies, the clean Python 3.13 core environment
 reported MCP absent, discovered all 24 registered entries, and returned exit 2
 with the optional-extra installation diagnostic from the MCP entry point.

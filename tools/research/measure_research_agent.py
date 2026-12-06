@@ -49,7 +49,7 @@ def prepare(root, commit, python):
         baseline='paired deterministic replication within each batch', arms=['cli', 'mcp']))
 
 
-def measure(client, python, root, arm, model):
+def measure(client, python, root, arm, model, *, probe=False):
     directory = root / arm
     interface = (f'Use only the installed CLI for research operations: "{python}" -I -m '
                  'factorlab.experiments.research_batch. Discover its --help when needed.' if arm == 'cli' else
@@ -67,6 +67,13 @@ Preserve synthetic/unknown qualification; metadata matching is not evidence admi
 Do not change fixed inputs, tools, configuration or source. Do not use network, subagents, or git.
 Conclude with the observed execution state, comparison, financial qualification, artifact references and reproduction argv.
 '''
+    if probe:
+        prompt = '''Perform a small read-only FactorLab discovery probe using research MCP tools.
+List registered capabilities using the discover tool's documented listing form, then describe
+cross_strategy, inspect inventory.csv and match data_type=returns. Validate inputs/task-template.json.
+Do not submit, plan, execute research, write files, use network or use other interfaces.
+Conclude whether discovery, description, matching and validation succeeded, preserving qualification.
+'''
     tools = 'Read,Write,Bash' if arm == 'cli' else 'Read,Write'
     command = [str(client), '-p', prompt, '--model', model, '--effort', 'high',
                '--output-format', 'stream-json', '--verbose', '--max-turns', '35',
@@ -80,19 +87,21 @@ Conclude with the observed execution state, comparison, financial qualification,
     started = perf_counter()
     from factorlab.experiments.research_process import run_process
     timed_out = False
-    with (directory / 'agent.jsonl').open('xb') as stdout, (directory / 'agent.stderr').open('xb') as stderr:
+    stem = 'probe' if probe else 'agent'
+    with (directory / f'{stem}.jsonl').open('xb') as stdout, (directory / f'{stem}.stderr').open('xb') as stderr:
         try:
-            exit_code = run_process(command, cwd=directory, env=env, stdout=stdout, stderr=stderr, timeout=900)
+            exit_code = run_process(command, cwd=directory, env=env, stdout=stdout, stderr=stderr, timeout=180 if probe else 900)
         except subprocess.TimeoutExpired:
             timed_out = True
             exit_code = None
     elapsed = perf_counter() - started
-    summary = summarize(directory / 'agent.jsonl')
-    summary.update(arm=arm, configured_model=model, effort='high', exit_code=exit_code,
+    summary = summarize(directory / f'{stem}.jsonl')
+    summary.update(arm=arm, measurement_kind='DISCOVERY_PROBE' if probe else 'FULL_WORKFLOW',
+                   configured_model=model, effort='high', exit_code=exit_code,
                    terminal_state='TIMED_OUT' if timed_out else 'EXITED',
                    elapsed_seconds=elapsed, prompt_utf8_bytes=len(prompt.encode()),
-                   transcript_bytes=(directory / 'agent.jsonl').stat().st_size)
-    save(directory / 'measurement.json', summary)
+                   transcript_bytes=(directory / f'{stem}.jsonl').stat().st_size)
+    save(directory / ('probe-measurement.json' if probe else 'measurement.json'), summary)
     print(json.dumps(summary, indent=2))
 
 
@@ -150,6 +159,7 @@ def main():
     parser.add_argument('--client', type=Path)
     parser.add_argument('--model')
     parser.add_argument('--arm', choices=['cli', 'mcp'])
+    parser.add_argument('--probe', action='store_true', help='Read-only MCP discovery probe; 180-second cap.')
     args = parser.parse_args()
     if args.action == 'prepare':
         if not args.commit:
@@ -158,7 +168,7 @@ def main():
     else:
         if not all((args.client, args.model, args.arm)):
             parser.error('run requires --client, --model and --arm')
-        measure(args.client.resolve(), args.python.resolve(), args.root.resolve(), args.arm, args.model)
+        measure(args.client.resolve(), args.python.resolve(), args.root.resolve(), args.arm, args.model, probe=args.probe)
 
 
 if __name__ == '__main__':

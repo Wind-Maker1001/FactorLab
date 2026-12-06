@@ -17,10 +17,12 @@ _DATA = dict(inventory=_STRING, version_store=_STRING, version=_STRING, limit=_P
              source=_STRING, data_type=_STRING,
              requirements={'type': 'object', 'description': 'Optional declared metadata requirements; matching is not data admission.'})
 _TOOLS = {
-    'discover': ('Call with {} (omit entry) to list all registered capabilities. To describe one registered entry, pass its exact name, for example {"entry":"cross_strategy"}. Do not pass list, all, help, registry or wildcard names. No algorithm execution.',
-                 _schema({'entry': dict(_STRING, description='Omit this property to list capabilities; otherwise use an exact registered entry name.')})),
-    'data': ('Inspect an explicit inventory or version store, optionally match requirements on the selected page. Follow next_offset with unchanged filters.',
-             _schema(_DATA, oneOf=[{'required': ['inventory']}, {'required': ['version_store']} ])),
+    'discover': ('List all registered research capabilities. Call with {}. Use describe for an exact registered entry. No algorithm execution.',
+                 _schema({})),
+    'describe': ('Describe one exact registered research entry, including its input contract. No list/all aliases.',
+                 _schema({'entry': _STRING}, ['entry'])),
+    'data': ('Inspect metadata and optionally match requirements on the selected page. Supply exactly one of inventory or version_store. Follow next_offset with unchanged filters.',
+             _schema(_DATA)),
     'validate': ('Validate a version-1 manifest and declared inputs; errors retain JSON-pointer paths.',
                  _schema({'manifest': _STRING}, ['manifest'])),
     'plan': ('Read-only resource admission plan. A plan does not authorize cloud use or execute research.',
@@ -64,7 +66,9 @@ def _invoke(name, arguments):
         if key in args and not (name == 'data' and key == 'source'):
             args[key] = Path(args[key])
     if name == 'discover':
-        return _at('/entry', discovery.describe, args['entry']) if 'entry' in args else discovery.capabilities()
+        return discovery.capabilities()
+    if name == 'describe':
+        return _at('/entry', discovery.describe, args['entry'])
     if name == 'validate':
         return discovery.validate_report(args['manifest'])
     if name == 'plan':
