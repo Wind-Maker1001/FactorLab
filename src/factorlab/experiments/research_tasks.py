@@ -29,7 +29,7 @@ PARAMETERS = {
     'stationary_bootstrap': {'paths', 'steps', 'batch_size', 'seed', 'mean_block_length', 'output_level'},
     'overfitting': {'partitions', 'batch_size', 'benchmark_sharpe', 'confidence', 'output_level'},
     'permutation_replay': {'paths', 'seed', 'workers', 'null_variants', 'output_level'},
-    'v179_v182_ridge': {'target_month', 'generated_at', 'end', 'omit_sndk', 'build_packages', 'account_id', 'capital', 'migration'},
+    'v179_v182_ridge': {'target_month', 'target_month_only', 'generated_at', 'end', 'omit_sndk', 'build_packages', 'account_id', 'capital', 'migration', 'source_identity', 'input_identity', 'data_revisions'},
     'gbm': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'bootstrap': {'paths', 'steps', 'assets', 'batch_size', 'seed'},
     'static_grid': {'paths', 'batch_size', 'seed'},

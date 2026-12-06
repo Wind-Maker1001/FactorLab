@@ -44,6 +44,8 @@ def test_rules_preserve_official_margin_facts(tmp_path, facts):
     account.read_asset = lambda symbol: dict(original(symbol), **facts)
     store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
     rule = StrategyAssets(account, store, clock=lambda: NOW).rules(['SPY'])['SPY']
+    assert rule.quantity_step == D('.000000001')
+    assert rule.short_quantity_step == D(1)
     assert rule.marginable is facts.get('marginable', False)
     assert rule.shortable is facts.get('shortable', False)
     assert rule.easy_to_borrow is facts.get('easy_to_borrow', False)
@@ -82,7 +84,8 @@ def test_account_optional_margin_facts_preserve_old_payloads():
     (True, True, D(2), {'shortable': False}, False, 'shorting'),
     (True, True, D(2), {'easy_to_borrow': False}, False, 'shorting'),
     (True, True, D(2), {'marginable': False}, False, 'shorting'),
-    (True, True, D(2), {}, True, 'whole-share'),
+    (True, True, D(2), {}, True, None),
+    (True, True, D(2), {'fractionable': False}, True, 'fractional'),
     (True, True, D(2), {}, False, None),
 ])
 def test_short_qualification_requires_policy_account_and_asset(

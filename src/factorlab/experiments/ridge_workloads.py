@@ -32,6 +32,7 @@ def train_and_build(args, *, inputs=None, target_month=None):
         close,
         market_index,
         omit_sndk=args.omit_sndk,
+        **({'target_month': target_month} if getattr(args, 'target_month_only', False) else {}),
         provenance={
             'benchmark_series': '^SP500TR',
             'market_dir': args.market_dir.name,
@@ -39,6 +40,7 @@ def train_and_build(args, *, inputs=None, target_month=None):
             'input_sha256': file_hashes,
             'requested_end': args.end,
             'generated_at': generated_at,
+            **getattr(args, 'input_provenance', {}),
         },
     )
     if target_month is not None and target_month not in artifact['models']:
@@ -155,7 +157,7 @@ def validate_ridge_parameters(params):
         raise ValueError('generated_at must be an ISO-8601 UTC timestamp')
     if params.get('end') is not None:
         datetime.strptime(params['end'], '%Y-%m-%d')
-    for name in ('omit_sndk', 'build_packages'):
+    for name in ('omit_sndk', 'build_packages', 'target_month_only'):
         if name in params and type(params[name]) is not bool:
             raise ValueError(name + ' must be boolean')
     if params.get('migration', 'artifact_refresh') not in ('artifact_refresh', 'wait_flat'):
@@ -171,6 +173,9 @@ def run_registered_ridge(params, inputs, output, commit):
     args = SimpleNamespace(
         market_dir=Path(inputs[TICKERS[0]]).parent, benchmark=Path(inputs['^SP500TR']),
         end=params.get('end'), generated_at=params['generated_at'],
+        target_month_only=params.get('target_month_only', False),
+        input_provenance={key: params[key] for key in
+                          ('source_identity', 'input_identity', 'data_revisions') if key in params},
         omit_sndk=params.get('omit_sndk', False), output=output / 'ridge_artifact.json',
         build_packages_dir=output / 'packages' if params.get('build_packages', False) else None,
         account_id=params.get('account_id', 'paper-example'), capital=params.get('capital', '50000'),

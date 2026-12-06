@@ -71,10 +71,43 @@ def build_signal_plan(plan_path):
     return results
 
 
+def build_signal_model_refresh(*, baseline_release, model_artifact, code_commit, destination):
+    """Replace only a declared frozen Ridge module in an installed signal release."""
+    from copy import deepcopy
+    from .package import read_package, verify_packaged_model_artifact, verify_artifact_refresh_packages
+    from .qlib_blend_ridge import dump_artifact_python_module
+
+    baseline, payload = read_package(baseline_release)
+    old_sources = {name: data.decode('utf-8') for name, data in payload.items()}
+    verify_packaged_model_artifact(baseline, old_sources)
+    manifest = deepcopy(baseline)
+    metadata = manifest['model_artifact']
+    for key in ('kind', 'schema_version', 'artifact_sha256', 'covered_start', 'covered_end', 'omit_sndk'):
+        metadata[key] = model_artifact[key]
+    if 'fitted_months' in metadata:
+        metadata['fitted_months'] = len(model_artifact['models'])
+    payload[metadata['file']] = dump_artifact_python_module(model_artifact).encode('utf-8')
+    manifest.update(code_commit=code_commit, migration='artifact_refresh')
+    manifest['evidence']['model_artifact_sha256'] = model_artifact['artifact_sha256']
+    with tempfile.TemporaryDirectory(prefix='factorlab-signal-refresh-') as directory:
+        source = Path(directory)
+        for name, data in payload.items():
+            target = source / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        # Qualify before creating the archive, including append-only model history.
+        new_sources = {name: data.decode('utf-8') for name, data in payload.items()}
+        def qualify(candidate):
+            verify_artifact_refresh_packages(baseline, candidate,
+                                            old_sources=old_sources, new_sources=new_sources)
+        return build_package(source, manifest, destination, qualify=qualify)
+
+
 def build_signal_package(*, private_source, source_files, signal_module,
                          configuration, account_id, capital, code_commit,
                          destination, evidence, signal_function='calculate_signal',
-                         dependencies=(), migration='wait_flat', runtime='single'):
+                         dependencies=(), migration='wait_flat', runtime='single',
+                         model_artifact=None):
     """Bundle only allowlisted sources; configuration supplies execution authority.
 
     ``signal_module`` is relative to ``private_source``. Its source closure must
@@ -113,6 +146,8 @@ def build_signal_package(*, private_source, source_files, signal_module,
                     entrypoint='strategy:Strategy', configuration=parameters,
                     files=dict.fromkeys(['strategy.py', *payload], ''),
                     dependencies=list(dependencies), evidence=evidence, migration=migration)
+    if model_artifact is not None:
+        manifest['model_artifact'] = dict(model_artifact)
     with tempfile.TemporaryDirectory(prefix='factorlab-signal-package-') as directory:
         source = Path(directory)
         (source / 'strategy.py').write_text(entrypoint, encoding='utf-8')

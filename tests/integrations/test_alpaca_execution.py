@@ -85,6 +85,32 @@ def test_error_classification(status, error):
         http.request("GET", "/v2/account")
 
 
+@pytest.mark.parametrize('change', [{'tradable': False}, {'fractionable': False}, {'symbol': 'OTHER'}])
+@pytest.mark.parametrize('prepared', [False, True])
+def test_final_admission_revalidates_fresh_asset(tmp_path, change, prepared):
+    class ChangedAsset(Official):
+        changed = False
+
+        def __call__(self, method, path, params, body):
+            status, payload = super().__call__(method, path, params, body)
+            if path.startswith('/v2/assets/') and self.changed:
+                payload.update(change)
+            return status, payload
+
+    official = ChangedAsset()
+    a, _ = adapter(tmp_path, official)
+    try:
+        a.read_asset('AAPL')
+        official.changed = True
+        submit = a.prepare_order_admission if prepared else a.submit_order
+        with pytest.raises(ValueError):
+            submit(intent())
+        assert official.posts == 0
+        assert a.store.order('alp-test') is None
+    finally:
+        a.close()
+
+
 def test_details_keep_accepted_observation(tmp_path):
     a, official = adapter(tmp_path)
     a.submit_order(intent())

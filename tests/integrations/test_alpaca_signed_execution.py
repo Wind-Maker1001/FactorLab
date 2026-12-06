@@ -104,6 +104,189 @@ def decision(executor, targets, event='one', kind='target_weights'):
     return adapter.plan_id(receipt)
 
 
+def run_mixed(executor, identity):
+    quotes = {s: ExecutionQuote(s, D(10), D(10), NOW, NOW, '2026-11-24', 'offline-test')
+              for s in ('SPY', 'IWM')}
+    rules = {s: InstrumentRules(D('.000000001'), D(1), time_in_force='DAY',
+        marginable=True, shortable=True, easy_to_borrow=True,
+        maintenance_margin_requirement=D(30), short_quantity_step=D(1)) for s in quotes}
+    return executor.run_once(identity, equity=D(10000), quotes=quotes, rules=rules, now=NOW)
+
+
+def mixed_plan(executor, delta, event):
+    return executor.create(account_id='paper', strategy_id='alpha', strategy_version='1',
+        trading_session='2026-11-24', rebalance_id=event, weights={}, owned_symbols=['SPY'],
+        quantity_deltas={'SPY': delta}, allocation_policy='original_order',
+        order_sequence=('SPY',), now=NOW)
+
+
+def test_qualified_mixed_decision_uses_official_asset_rules_and_recovers(tmp_path):
+    from factorlab.integrations.alpaca.strategy_assets import StrategyAssets
+    from test_alpaca_instance_runtime import Account
+
+    broker, store, executor = setup_engine(tmp_path)
+    official = Account()
+    broker.read_asset = lambda symbol: dict(official.read_asset(symbol), marginable=True,
+        shortable=True, easy_to_borrow=True, maintenance_margin_requirement='30')
+    broker.read_account_details = lambda: SimpleNamespace(account_id='paper', status='ACTIVE',
+        shorting_enabled=True, multiplier=D(2), trading_blocked=False,
+        account_blocked=False, trade_suspended_by_user=False)
+    original = V69AlpacaStrategy('paper').describe()
+    spec = replace(original, strategy_id='mixed-test', symbols=['SPY', 'IWM'],
+        decision_kind='quantity_deltas', capital=dict(original.capital, requested=D(1000)),
+        execution=dict(original.execution, shorting=True, fractional_quantities=True))
+    binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,
+        instance_id='alpha', allocation_id='alpha-usd')
+    assets = StrategyAssets(broker, store, clock=lambda: NOW,
+        capital_policy=executor.capital_policy)
+    assets.qualify(spec, binding, dict(capital=D(1000)))
+    adapter = AlpacaDecisionExecution(executor, assets, spec, binding, {},
+        clock=lambda: NOW, allocation_policy='original_order')
+    receipt = dict(binding=binding, package_id='offline-mixed', event_id='mixed',
+        input_identity='offline-inputs', event=dict(binding=binding,
+            allocation={'positions': {}}, context={'execution_session': '2026-11-24'}),
+        decision=decision_payload(DecisionV2('quantity_deltas',
+            {'SPY': D('2.75'), 'IWM': D('-3.75')}, order_sequence=('SPY', 'IWM'))))
+    adapter.execute(receipt)
+    identity = adapter.plan_id(receipt)
+    quotes = {s: ExecutionQuote(s, D(10), D(10), NOW, NOW, '2026-11-24', 'offline-test')
+              for s in spec.symbols}
+    rules = assets.rules(spec.symbols, fractional_quantities=True)
+    executor.run_once(identity, equity=D(10000), quotes=quotes, rules=rules, now=NOW)
+    assert executor.run_once(identity, equity=D(10000), quotes=quotes, rules=rules,
+        now=NOW).phase == 'COMPLETE'
+    assert store.holdings('paper', 'alpha') == {'SPY': D('2.75'), 'IWM': D(-3)}
+    store.close()
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+    try:
+        executor = PortfolioExecutor(broker, store, quote_currency='USD', clock=lambda: NOW)
+        adapter = AlpacaDecisionExecution(executor, assets, spec, binding, {},
+            clock=lambda: NOW, allocation_policy='original_order')
+        adapter.execute(receipt)
+        assert executor.run_once(identity, equity=D(10000), quotes=quotes, rules=rules,
+            now=NOW).phase == 'COMPLETE'
+        assert len(broker.posts) == 2
+        assert store.holdings('paper', 'alpha') == {'SPY': D('2.75'), 'IWM': D(-3)}
+    finally:
+        store.close()
+
+
+def test_mixed_precision_reverse_closes_fractional_long_before_integer_short(tmp_path):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        initial = mixed_plan(executor, D('2.75'), 'initial')
+        run_mixed(executor, initial)
+        assert run_mixed(executor, initial).phase == 'COMPLETE'
+        assert store.holdings('paper', 'alpha')['SPY'] == D('2.75')
+        reverse = mixed_plan(executor, D('-5.5'), 'reverse')
+        run_mixed(executor, reverse)
+        assert store.holdings('paper', 'alpha')['SPY'] == 0
+        assert broker.posts[-1].quantity == D('2.75')
+        store.close()
+        store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+        executor = PortfolioExecutor(broker, store, quote_currency='USD', clock=lambda: NOW)
+        run_mixed(executor, reverse)
+        assert run_mixed(executor, reverse).phase == 'COMPLETE'
+        assert broker.posts[-1].quantity == D(2)
+        assert store.holdings('paper', 'alpha')['SPY'] == D(-2)
+        count = len(broker.posts)
+        run_mixed(executor, reverse)
+        assert len(broker.posts) == count
+    finally:
+        store.close()
+
+
+def test_mixed_short_risk_clipping_uses_integer_units(tmp_path):
+    broker, store, executor = setup_engine(tmp_path,
+        policy_changes={'max_gross_exposure': D('25')})
+    try:
+        identity = mixed_plan(executor, D('-10.75'), 'short')
+        run_mixed(executor, identity)
+        assert broker.posts[-1].quantity == D(2)
+        assert store.holdings('paper', 'alpha')['SPY'] == D(-2)
+    finally:
+        store.close()
+
+
+def test_mixed_short_cover_and_reverse_preserve_fractional_quantity(tmp_path):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        initial = mixed_plan(executor, D('-3.75'), 'initial')
+        run_mixed(executor, initial)
+        assert run_mixed(executor, initial).phase == 'COMPLETE'
+        assert store.holdings('paper', 'alpha')['SPY'] == D(-3)
+        cover = mixed_plan(executor, D('.5'), 'cover')
+        run_mixed(executor, cover)
+        assert run_mixed(executor, cover).phase == 'COMPLETE'
+        assert store.holdings('paper', 'alpha')['SPY'] == D('-2.5')
+        reverse = mixed_plan(executor, D('3.75'), 'reverse')
+        run_mixed(executor, reverse)
+        assert broker.posts[-1].quantity == D('2.5')
+        assert store.holdings('paper', 'alpha')['SPY'] == 0
+        run_mixed(executor, reverse)
+        assert run_mixed(executor, reverse).phase == 'COMPLETE'
+        assert broker.posts[-1].quantity == D('1.25')
+        assert store.holdings('paper', 'alpha')['SPY'] == D('1.25')
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize('weight,expected', [(D('-.0275'), D(-2)), (D('.0275'), D('2.75'))])
+def test_mixed_target_weights_use_directional_quantity_grid(tmp_path, weight, expected):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        identity = decision(executor, {'SPY': weight})
+        run_mixed(executor, identity)
+        assert run_mixed(executor, identity).phase == 'COMPLETE'
+        assert store.holdings('paper', 'alpha')['SPY'] == expected
+    finally:
+        store.close()
+
+
+def test_mixed_partial_short_keeps_original_target_after_cancel(tmp_path):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        broker.mode = 'partial'
+        identity = mixed_plan(executor, D('-3.75'), 'short')
+        run_mixed(executor, identity)
+        assert broker.posts[-1].quantity == D(3)
+        assert store.holdings('paper', 'alpha')['SPY'] == D('-1.5')
+        broker.cancel_order(broker.posts[-1].client_order_id)
+        run_mixed(executor, identity)
+        assert store.plan(identity)['targets']['SPY'] == D(-3)
+        assert len(broker.posts) == 1
+    finally:
+        store.close()
+
+
+def test_mixed_subshare_short_has_no_order(tmp_path):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        identity = mixed_plan(executor, D('-.75'), 'short')
+        assert run_mixed(executor, identity).phase == 'COMPLETE'
+        assert not broker.posts
+    finally:
+        store.close()
+
+
+def test_mixed_partial_close_cancel_does_not_open_short(tmp_path):
+    broker, store, executor = setup_engine(tmp_path)
+    try:
+        initial = mixed_plan(executor, D('2.75'), 'initial')
+        run_mixed(executor, initial)
+        assert run_mixed(executor, initial).phase == 'COMPLETE'
+        broker.mode = 'partial'
+        identity = mixed_plan(executor, D('-5.5'), 'reverse')
+        run_mixed(executor, identity)
+        closing = broker.posts[-1]
+        broker.cancel_order(closing.client_order_id)
+        run_mixed(executor, identity)
+        assert store.holdings('paper', 'alpha')['SPY'] == D('1.375')
+        assert len(broker.posts) == 2
+    finally:
+        store.close()
+
+
 def test_short_buying_power_rejection_stays_in_plan(tmp_path):
     broker, store, executor = setup_engine(tmp_path)
     try:

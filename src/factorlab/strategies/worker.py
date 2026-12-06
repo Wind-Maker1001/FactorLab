@@ -268,6 +268,9 @@ def _prepare_runtime(source_root: Path, package: Path, manifest: dict):
             try:
                 import numpy  # noqa: F401
                 import pandas as pd
+                if any(req.split('==', 1)[0].strip().lower() == 'scipy'
+                       for req in manifest.get('dependencies', ())):
+                    import scipy.optimize  # noqa: F401
                 _warm_timezones(manifest, pandas_module=pd)
             except ModuleNotFoundError:
                 _warm_timezones(manifest, pandas_module=None)
