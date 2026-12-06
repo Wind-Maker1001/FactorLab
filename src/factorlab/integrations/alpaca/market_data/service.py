@@ -84,6 +84,8 @@ class MarketDataService:
                     return normalize_bars(rows, instrument, calendar=self.calendar, timeframe=timeframe,
                                           received_at=client.now(), feed=client.feed, adjustment=adjustment,
                                           source='ALPACA:' + client.feed, allowed_phases=[phase])
+                # TODO: revalidate only newly observed minute tails before enabling sustained
+                # multi-symbol EXH workloads; civil-date refresh repeats the active day's bars.
                 # Phase is part of the coverage identity: one phase cannot cover another.
                 phase_series = replace(series, session_scope=phase)
                 frame = self.cache.update(phase_series, fetch, start=start, end=end,
