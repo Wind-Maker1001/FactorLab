@@ -87,6 +87,8 @@ def _references(event, declared):
                     raise ValueError('reference bar provenance mismatch: ' + symbol)
             if kind == 'closed_bar':
                 times = [entry['effective_at'] for entry in history]
+            elif kind == 'prediction' and all(isinstance(entry['payload'].get('date'), str) for entry in history):
+                times = [(entry['payload']['date'], entry['observed_at'], entry['effective_at']) for entry in history]
             else:
                 times = [(entry['observed_at'], entry['effective_at']) for entry in history]
             if times != sorted(set(times)):

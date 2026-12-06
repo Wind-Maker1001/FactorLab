@@ -103,7 +103,7 @@ def assemble_model_references(inputs: tuple[ReceiptInput, ...], *, definition: R
                 available_at=None if pd.isna(row.available_at) else row.available_at.isoformat(),
                 replay_available_at=None if pd.isna(row.replay_available_at) else row.replay_available_at.isoformat())))
     for streams in references.values():
-        streams['prediction'].sort(key=lambda item: (item['observed_at'], item['effective_at']))
+        streams['prediction'].sort(key=lambda item: (item['payload']['date'], item['observed_at'], item['effective_at']))
     return ModelReferences(references, result)
 
 

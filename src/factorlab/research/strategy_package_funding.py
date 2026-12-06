@@ -104,7 +104,8 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
     checkpoint = _load(path) if restoring else dict(identity=identity, state={}, committed_count=0)
     if checkpoint['identity'] != identity:
         raise ValueError('USD-M checkpoint identity mismatch')
-    rows, receipts = [], []
+    rows, receipts, full_events = [], [], []
+    capture_full = d['output_level'] == 'full'
     journal_path = out / 'decision_receipts.jsonl'
     if restoring:
         with journal_path.open('r+b') as journal:
@@ -115,6 +116,10 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
                 entry = json.loads(line)
                 rows.append(entry['row'])
                 receipts.append(entry['receipt'])
+                if capture_full:
+                    if 'event' not in entry:
+                        raise ValueError('USD-M committed journal missing full event audit')
+                    full_events.append(entry['event'])
             journal.truncate(journal.tell())
             journal.flush()
             os.fsync(journal.fileno())
@@ -146,7 +151,6 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
     resumed_count = len(rows)
     new_decisions = 0
     worker_receipts = []
-    full_events = []
     try:
         load_started = time.perf_counter()
         with closing(LoadedStrategy.from_strategy_package(release, trusted=True, persistent=persistent_worker)) as strategy:
@@ -215,14 +219,16 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
                             for clock in ('observed_at', 'effective_at'):
                                 observation[clock] = _utc(observation[clock])
                     validate_event(event, spec)
-                    if d['output_level'] == 'full':
-                        full_events.append(json.loads(dumps(event)))
                     decision = strategy.decide(event, checkpoint['state'])
                     new_decisions += 1
                     worker_receipts.append(strategy.last_worker_receipt)
+                    if capture_full:
+                        pending['event'] = json.loads(dumps(event))
                     pending['receipt'] = json.loads(dumps(dict(binding=binding, package_id=d['package_id'],
                         event_id=event['event_id'], decision=dict(protocol=V2, **asdict(decision)))))
                     _save(pending_path, pending)
+                if capture_full and 'event' not in pending:
+                    raise ValueError('USD-M pending receipt missing full event audit')
                 receipt = pending['receipt']
                 execution.execute(dict(receipt, decision=dict(receipt['decision'],
                     targets={s: D(w) for s, w in receipt['decision']['targets'].items()})))
@@ -236,8 +242,12 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
                     account=json.loads(dumps(asdict(account)))))
                 checkpoint['state'] = pending['receipt']['decision']['state']
                 receipts.append(pending['receipt'])
+                journal_entry = dict(row=rows[-1], receipt=receipts[-1])
+                if capture_full:
+                    full_events.append(pending['event'])
+                    journal_entry['event'] = pending['event']
                 with journal_path.open('ab') as journal:
-                    journal.write((dumps(dict(row=rows[-1], receipt=receipts[-1])) + '\n').encode())
+                    journal.write((dumps(journal_entry) + '\n').encode())
                     journal.flush()
                     os.fsync(journal.fileno())
                 checkpoint['committed_count'] = len(rows)
@@ -251,15 +261,23 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
         daily['strategy_return'] = daily.strategy_nav.pct_change(fill_method=None)
         daily.loc[0, 'strategy_return'] = daily.strategy_nav.iloc[0] - 1
         daily['benchmark_return'], daily['benchmark_nav'] = 0., 1.
-        fills = pd.DataFrame([dict(execution_date=pd.Timestamp(event.event_time).tz_localize(None).normalize(),
+        fill_rows = [dict(execution_date=pd.Timestamp(event.event_time).tz_localize(None).normalize(),
             symbol=broker.state.orders[key].snapshot.intent.instrument_id,
             executed_shares=float(event.cumulative_filled_quantity),
             execution_price=float(event.fill_price), transaction_cost=float(event.cumulative_fee),
             trade_notional=float(event.cumulative_filled_quantity * event.fill_price))
-            for key, event in broker.state.confirmations.items() if event.cumulative_filled_quantity],
-            columns=['execution_date', 'symbol', 'executed_shares', 'execution_price',
-                     'transaction_cost', 'trade_notional'])
+            for key, event in broker.state.confirmations.items() if event.cumulative_filled_quantity]
+        fills = pd.DataFrame({
+            'execution_date': pd.Series([r['execution_date'] for r in fill_rows], dtype='datetime64[ns]'),
+            'symbol': pd.Series([r['symbol'] for r in fill_rows], dtype='object'),
+            'executed_shares': pd.Series([r['executed_shares'] for r in fill_rows], dtype='float64'),
+            'execution_price': pd.Series([r['execution_price'] for r in fill_rows], dtype='float64'),
+            'transaction_cost': pd.Series([r['transaction_cost'] for r in fill_rows], dtype='float64'),
+            'trade_notional': pd.Series([r['trade_notional'] for r in fill_rows], dtype='float64'),
+        })
         daily['transaction_cost'] = daily.date.map(fills.groupby('execution_date').transaction_cost.sum()).fillna(0.)
+        daily['turnover'] = (daily.date.map(fills.groupby('execution_date').trade_notional.sum()).fillna(0.)
+                             / float(capital))
         context = EvaluationContext(dataset_id=d['data']['source_id'] + ':' + d['data']['data_version'],
             universe_id=_identity(d['symbols']), label='portfolio_return', label_id='daily_usdm_total_return',
             benchmark_id=d['evaluation']['benchmark'], calendar=tuple(daily.date.dt.strftime('%Y-%m-%d')),
@@ -290,7 +308,7 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
                 for event in broker.state.confirmations.values() if event.cumulative_filled_quantity])
             _save(out / 'funding.json', [json.loads(dumps(asdict(event)))
                 for event in broker.state.funding_events.values()])
-        if d['output_level'] == 'full' and full_events:
+        if capture_full:
             _save(out / 'events.json', full_events)
         return report
     finally:

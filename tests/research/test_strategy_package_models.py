@@ -225,3 +225,211 @@ def test_pre_session_causal_publication_and_data_version_store_binding(tmp_path)
     bad_desc = replace(pin(tmp_path, bad_r), data_store_path=str(store_root))
     with pytest.raises((FileNotFoundError, ValueError)):
         bad_desc.load()
+
+
+def _prediction_replay_setup(tmp_path, *, history_limit=1, include_pre_session=False):
+    from tests.research.test_strategy_package_replay import fixture
+    from factorlab.strategies.package import build_package, install_package, read_package
+
+    release, definition, inputs = fixture(tmp_path)
+    source = tmp_path / 'source'
+    code_path = source / 'strategy.py'
+    # Allow arbitrary numeric prediction scores (not just == 0) so we can verify exact score per date.
+    code_path.write_text(
+        code_path.read_text(encoding='utf-8')
+        .replace("'feature'", "'prediction'")
+        .replace("'features'", "'receipts'")
+        .replace("assert event['references']['REGIME']['observations']['prediction']['payload']['value'] == 0",
+                 "assert isinstance(event['references']['REGIME']['observations']['prediction']['payload']['score'], (int, float))")
+        .replace("'history_limit': 1", f"'history_limit': {history_limit}"),
+        encoding='utf-8',
+    )
+    manifest, _ = read_package(release)
+    manifest['requirements']['data']['references']['REGIME'] = {
+        'prediction': dict(source='receipts', history_limit=history_limit)}
+    manifest.pop('package_id', None)
+    archive = tmp_path / 'prediction-strategy.zip'
+    manifest = build_package(source, manifest, archive)
+    release, _ = install_package(archive, tmp_path / 'prediction-releases')
+    definition['package_id'] = manifest['package_id']
+    inputs.pop('reference_observations')
+    if include_pre_session:
+        cal = json.loads(inputs['calendar'].read_text(encoding='utf-8'))
+        cal['sessions'].insert(0, dict(
+            date='2026-11-13', open='2026-11-13T14:00:00Z', close='2026-11-13T21:00:00Z'))
+        inputs['calendar'].write_text(json.dumps(cal), encoding='utf-8')
+    return release, definition, inputs
+
+
+def _bind_receipts(tmp_path, inputs, receipt_map, *, rolling=None):
+    bindings = []
+    for name, r in receipt_map.items():
+        descriptor = pin(tmp_path, r)
+        inputs[name] = Path(descriptor.path)
+        bindings.append(dict(input=name, receipt_id=r.receipt_id, model_identity=descriptor.model_identity))
+    inputs['prediction_definition'] = tmp_path / 'prediction_definition.json'
+    inputs['prediction_definition'].write_text(json.dumps(dict(
+        rolling=asdict(rolling or RollingDefinition()), receipts=bindings)), encoding='utf-8')
+
+
+def test_shared_publication_multi_target_binds_exact_session(tmp_path):
+    from factorlab.research.strategy_package_replay import run_replay
+
+    release, definition, inputs = _prediction_replay_setup(tmp_path)
+    days = [str(d.date()) for d in pd.bdate_range('2026-11-16', '2026-11-20')]
+    base = receipt(training_cutoff='2026-11-13', max_label_exit='2026-11-13',
+                   training_completed_at='2026-11-14T00:00:00Z',
+                   artifact_available_at='2026-11-14T00:00:00Z')
+    # Single early publication timestamp shared across all 5 future target sessions.
+    rows = pd.DataFrame([dict(
+        date=day, symbol='REGIME', score=float(idx), status='AVAILABLE',
+        generated_at='2026-11-15T22:00:00Z', available_at='2026-11-15T22:00:00Z')
+        for idx, day in enumerate(days)])
+    r = PredictionReceipt(base.provenance, rows)
+    _bind_receipts(tmp_path, inputs, {'prediction_receipt_batch': r})
+    out = tmp_path / 'out'
+    run_replay(release, definition, inputs, out)
+    events = json.loads((out / 'events.json').read_text(encoding='utf-8'))
+    assert len(events) == len(days)
+    for idx, (event, expected_day) in enumerate(zip(events, days)):
+        payload = event['references']['REGIME']['observations']['prediction']['payload']
+        assert payload['date'] == expected_day
+        assert payload['score'] == float(idx)
+        assert event['event_id'].startswith('close:' + expected_day)
+
+
+def test_missing_current_target_never_falls_back_to_prior_session(tmp_path):
+    from factorlab.research.strategy_package_replay import run_replay
+    from factorlab.strategies.events import ReferenceUnavailable
+
+    release, definition, inputs = _prediction_replay_setup(tmp_path)
+    # Omit 2026-11-18 completely so 2026-11-17 must NOT silently backfill 2026-11-18.
+    present_days = ['2026-11-16', '2026-11-17', '2026-11-19', '2026-11-20']
+    base = receipt()
+    rows = pd.DataFrame([dict(
+        date=day, symbol='REGIME', score=1.0, status='AVAILABLE',
+        generated_at=day + 'T20:00:00Z', available_at=day + 'T20:00:00Z')
+        for day in present_days])
+    r = PredictionReceipt(base.provenance, rows)
+    _bind_receipts(tmp_path, inputs, {'prediction_receipt_gap': r})
+    out = tmp_path / 'out'
+    with pytest.raises(ReferenceUnavailable, match='2026-11-18'):
+        run_replay(release, definition, inputs, out)
+    coverage = pd.read_parquet(out / 'prediction_coverage.parquet')
+    gap_row = coverage.loc[coverage.date == pd.Timestamp('2026-11-18')].iloc[0]
+    assert gap_row['status'] == 'MISSING'
+    assert gap_row['gap_reason'] == 'no_eligible_model'
+
+
+def test_late_published_target_prediction_rejected_without_fallback(tmp_path):
+    from factorlab.research.strategy_package_replay import run_replay
+    from factorlab.strategies.events import ReferenceUnavailable
+
+    release, definition, inputs = _prediction_replay_setup(tmp_path)
+    days = [str(d.date()) for d in pd.bdate_range('2026-11-16', '2026-11-20')]
+    base = receipt()
+    rows = pd.DataFrame([dict(
+        date=day, symbol='REGIME', score=1.0, status='AVAILABLE',
+        generated_at=day + ('T22:00:00Z' if day == '2026-11-18' else 'T20:00:00Z'),
+        available_at=day + ('T22:00:00Z' if day == '2026-11-18' else 'T20:00:00Z'))
+        for day in days])
+    r = PredictionReceipt(base.provenance, rows)
+    _bind_receipts(tmp_path, inputs, {'prediction_receipt_late': r})
+    out = tmp_path / 'out'
+    with pytest.raises(ReferenceUnavailable, match='2026-11-18'):
+        run_replay(release, definition, inputs, out)
+    candidates = pd.read_parquet(out / 'prediction_candidates.parquet')
+    late_row = candidates.loc[candidates.date == pd.Timestamp('2026-11-18')].iloc[0]
+    assert not late_row['eligible']
+    assert 'available_at_after_decision' in tuple(late_row['exclusion_reasons'])
+
+
+def test_qualified_pre_session_prediction_admitted_in_replay(tmp_path):
+    from factorlab.research.strategy_package_replay import run_replay
+
+    release, definition, inputs = _prediction_replay_setup(tmp_path)
+    days = list(pd.bdate_range('2026-11-16', '2026-11-20'))
+    base = receipt()
+    rows = pd.DataFrame([dict(
+        date=str(day.date()), symbol='REGIME', score=float(idx + 10), status='AVAILABLE',
+        generated_at=(day - pd.Timedelta(days=1)).strftime('%Y-%m-%dT22:00:00Z'),
+        available_at=(day - pd.Timedelta(days=1)).strftime('%Y-%m-%dT22:00:00Z'))
+        for idx, day in enumerate(days)])
+    r = PredictionReceipt(base.provenance, rows)
+    _bind_receipts(tmp_path, inputs, {'prediction_receipt_presession': r})
+    out = tmp_path / 'out'
+    assert run_replay(release, definition, inputs, out)['trades'] == 2
+    events = json.loads((out / 'events.json').read_text(encoding='utf-8'))
+    for idx, (event, day) in enumerate(zip(events, days)):
+        obs = event['references']['REGIME']['observations']['prediction']
+        assert obs['payload']['date'] == str(day.date())
+        assert obs['payload']['score'] == float(idx + 10)
+        assert pd.Timestamp(obs['observed_at']) <= pd.Timestamp(event['event_time'])
+
+
+def test_multiple_receipts_match_rolling_admission_selection(tmp_path):
+    from factorlab.research.strategy_package_replay import run_replay
+
+    release, definition, inputs = _prediction_replay_setup(tmp_path)
+    days = [str(d.date()) for d in pd.bdate_range('2026-11-16', '2026-11-20')]
+    older_base = receipt(artifact_id='older-artifact', window_id='w1',
+                         training_cutoff='2026-11-12', max_label_exit='2026-11-12',
+                         training_completed_at='2026-11-13T00:00:00Z',
+                         artifact_available_at='2026-11-13T00:00:00Z')
+    older_rows = pd.DataFrame([dict(
+        date=day, symbol='REGIME', score=1.0, status='AVAILABLE',
+        generated_at='2026-11-15T20:00:00Z', available_at='2026-11-15T20:00:00Z')
+        for day in days])
+    older = PredictionReceipt(older_base.provenance, older_rows)
+
+    newer_base = receipt(artifact_id='newer-artifact', window_id='w2',
+                         training_cutoff='2026-11-17', max_label_exit='2026-11-17',
+                         training_completed_at='2026-11-17T22:00:00Z',
+                         artifact_available_at='2026-11-17T23:00:00Z')
+    newer_rows = pd.DataFrame([dict(
+        date=day, symbol='REGIME', score=9.0, status='AVAILABLE',
+        generated_at='2026-11-18T18:00:00Z', available_at='2026-11-18T18:00:00Z')
+        for day in days[2:]])
+    newer = PredictionReceipt(newer_base.provenance, newer_rows)
+
+    _bind_receipts(tmp_path, inputs, {
+        'prediction_receipt_older': older,
+        'prediction_receipt_newer': newer,
+    })
+    out = tmp_path / 'out'
+    run_replay(release, definition, inputs, out)
+    events = json.loads((out / 'events.json').read_text(encoding='utf-8'))
+    selected_ids = [e['references']['REGIME']['observations']['prediction']['payload']['provenance']['receipt_id']
+                    for e in events]
+    assert selected_ids == [older.receipt_id, older.receipt_id,
+                            newer.receipt_id, newer.receipt_id, newer.receipt_id]
+    scores = [e['references']['REGIME']['observations']['prediction']['payload']['score'] for e in events]
+    assert scores == [1.0, 1.0, 9.0, 9.0, 9.0]
+
+
+def test_bounded_prediction_history_excludes_future_targets(tmp_path):
+    from factorlab.research.strategy_package_replay import run_replay
+
+    release, definition, inputs = _prediction_replay_setup(tmp_path, history_limit=2, include_pre_session=True)
+    all_days = ['2026-11-13', '2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19', '2026-11-20']
+    base = receipt(training_cutoff='2026-11-11', max_label_exit='2026-11-11',
+                   training_completed_at='2026-11-12T00:00:00Z',
+                   artifact_available_at='2026-11-12T00:00:00Z')
+    # All 6 targets published together in advance on 2026-11-12T22:00:00Z.
+    rows = pd.DataFrame([dict(
+        date=day, symbol='REGIME', score=float(idx), status='AVAILABLE',
+        generated_at='2026-11-12T22:00:00Z', available_at='2026-11-12T22:00:00Z')
+        for idx, day in enumerate(all_days)])
+    r = PredictionReceipt(base.provenance, rows)
+    _bind_receipts(tmp_path, inputs, {'prediction_receipt_hist': r})
+    out = tmp_path / 'out'
+    run_replay(release, definition, inputs, out)
+    events = json.loads((out / 'events.json').read_text(encoding='utf-8'))
+    assert len(events) == 5
+    for idx, event in enumerate(events):
+        history = event['references']['REGIME']['history']['prediction']
+        hist_dates = [obs['payload']['date'] for obs in history]
+        expected_pair = [all_days[idx], all_days[idx + 1]]
+        assert hist_dates == expected_pair
+        assert all(d <= all_days[idx + 1] for d in hist_dates)
+        assert event['references']['REGIME']['observations']['prediction']['payload']['date'] == all_days[idx + 1]

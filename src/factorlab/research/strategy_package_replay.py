@@ -215,6 +215,7 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
             raise ValueError('complete bar cross-section required for every replay session')
     references = _load(inputs['reference_observations']) if 'reference_observations' in inputs else {}
     model_references = None
+    receipt_prediction_streams = set()
     if 'prediction_definition' in inputs:
         from factorlab.models.rolling import RollingDefinition
         from factorlab.research.strategy_package_models import ReceiptInput, assemble_model_references
@@ -232,10 +233,16 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
                                            model_identity=item['model_identity']))
         prediction_symbols = [symbol for symbol, streams in spec.data.get('references', {}).items()
                               if 'prediction' in streams]
+        max_pred_history = max(
+            (streams['prediction']['history_limit'] for streams in spec.data.get('references', {}).values()
+             if 'prediction' in streams), default=1)
+        pre_sessions = (calendar.schedule.loc[calendar.schedule.index < selected[0]].index[-(max_pred_history - 1):]
+                        if max_pred_history > 1 else selected[:0])
+        admission_sessions = pre_sessions.append(selected)
         decisions = pd.DataFrame([dict(date=str(day.date()), decision_at=calendar.at(day, 'close'))
-                                  for day in selected])
+                                  for day in admission_sessions])
         expected = pd.DataFrame([dict(date=str(day.date()), symbol=symbol)
-                                 for day in selected for symbol in prediction_symbols])
+                                 for day in admission_sessions for symbol in prediction_symbols])
         model_references = assemble_model_references(tuple(candidates),
             definition=RollingDefinition(**admission['rolling']), decisions=decisions,
             expected_universe=expected, effective_at=None)
@@ -246,9 +253,11 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
             for kind, observations in streams.items():
                 source = spec.data['references'][symbol][kind]['source']
                 dest[kind] = [dict(observation, source=source) for observation in observations]
+                receipt_prediction_streams.add((symbol, kind))
     if set(references) != set(spec.data.get('references', {})):
         raise ValueError('reference inputs differ from package declaration')
     reference_index = {}
+    receipt_prediction_index = {}
     for symbol, streams in spec.data.get('references', {}).items():
         for kind in streams:
             rows = references[symbol].get(kind, [])
@@ -256,12 +265,22 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
                 observed, effective = _utc(row['observed_at']), _utc(row['effective_at'])
                 if observed < effective:
                     raise ValueError('reference observed_at precedes effective_at')
-            rows = sorted(rows, key=(lambda r: _utc(r['effective_at'])) if kind == 'closed_bar'
-                          else (lambda r: (_utc(r['observed_at']), _utc(r['effective_at']))))
-            times = [_utc(row['observed_at']) for row in rows]
-            if times != sorted(times):
-                raise ValueError('reference revisions require monotonically observed effective history')
-            reference_index[symbol, kind] = (times, rows)
+            if (symbol, kind) in receipt_prediction_streams:
+                rows = sorted(rows, key=lambda r: (r['payload']['date'], _utc(r['observed_at']), _utc(r['effective_at'])))
+                by_target = {}
+                for row in rows:
+                    target_date = row['payload']['date']
+                    if target_date in by_target:
+                        raise ValueError('duplicate admitted prediction for target session: ' + symbol + '/' + target_date)
+                    by_target[target_date] = row
+                receipt_prediction_index[symbol, kind] = (rows, by_target)
+            else:
+                rows = sorted(rows, key=(lambda r: _utc(r['effective_at'])) if kind == 'closed_bar'
+                              else (lambda r: (_utc(r['observed_at']), _utc(r['effective_at']))))
+                times = [_utc(row['observed_at']) for row in rows]
+                if times != sorted(times):
+                    raise ValueError('reference revisions require monotonically observed effective history')
+                reference_index[symbol, kind] = (times, rows)
     binding = dict(market=spec.market, account_id=spec.account_id,
                    strategy_id=spec.strategy_id, instance_id='research-' + d['package_id'][:24],
                    allocation_id='research-cash')
@@ -294,6 +313,11 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
     if checkpoint['committed_count'] and committed[checkpoint['committed_count'] - 1]['digest'] != checkpoint['tail_digest']:
         raise ValueError('checkpoint receipt tail mismatch')
     _save(out / 'definition.json', d)
+    if model_references is not None:
+        # Persist candidate exclusions and explicit coverage gaps before replay so
+        # fail-closed coverage gaps still leave complete admission audit artifacts.
+        model_references.rolling.candidates.to_parquet(out / 'prediction_candidates.parquet', index=False)
+        model_references.rolling.coverage.to_parquet(out / 'prediction_coverage.parquet', index=False)
     state, receipts, events = {}, [], []
     history = {symbol: deque(maxlen=spec.data['history_limit']) for symbol in spec.symbols}
     engine = ExecutionEngine(adapter, d['account']['initial_cash'])
@@ -329,14 +353,30 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
             symbols[symbol] = dict(watermark=timestamp, observations={'closed_bar': observation},
                                    history={'closed_bar': list(history[symbol])})
         reference_context = {}
+        day_str = str(day.date())
+        decision_clock = _utc(timestamp)
         for symbol, streams in spec.data.get('references', {}).items():
             histories, observations = {}, {}
             for kind, requirement in streams.items():
-                times, candidates = reference_index[symbol, kind]
-                stop = bisect_right(times, _utc(timestamp))
-                window = candidates[max(0, stop - requirement['history_limit']):stop]
-                if len(window) != requirement['history_limit']:
-                    raise ReferenceUnavailable('incomplete causal reference history: ' + symbol + '/' + kind)
+                if (symbol, kind) in receipt_prediction_index:
+                    ordered_rows, by_target = receipt_prediction_index[symbol, kind]
+                    current = by_target.get(day_str)
+                    if current is None or _utc(current['observed_at']) > decision_clock:
+                        raise ReferenceUnavailable(
+                            'missing admitted prediction for target session: ' + symbol + '/' + day_str)
+                    eligible_history = [
+                        r for r in ordered_rows
+                        if r['payload']['date'] <= day_str and _utc(r['observed_at']) <= decision_clock
+                    ]
+                    window = eligible_history[-requirement['history_limit']:]
+                    if len(window) != requirement['history_limit'] or window[-1]['payload']['date'] != day_str:
+                        raise ReferenceUnavailable('incomplete causal prediction history: ' + symbol + '/' + day_str)
+                else:
+                    times, candidates = reference_index[symbol, kind]
+                    stop = bisect_right(times, decision_clock)
+                    window = candidates[max(0, stop - requirement['history_limit']):stop]
+                    if len(window) != requirement['history_limit']:
+                        raise ReferenceUnavailable('incomplete causal reference history: ' + symbol + '/' + kind)
                 if kind in {'feature', 'prediction'}:
                     for r in window:
                         if not {'provenance', 'known_at'} <= set(r['payload']):
@@ -500,8 +540,6 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
         worker_max_process_peak_memory_bytes=max(memory_peaks(worker_receipts), default=None),
         memory_scope='host process lifetime peak and maximum isolated-worker process peak; not aggregate machine memory')
     if model_references is not None:
-        model_references.rolling.candidates.to_parquet(out / 'prediction_candidates.parquet', index=False)
-        model_references.rolling.coverage.to_parquet(out / 'prediction_coverage.parquet', index=False)
         summary['prediction_admission'] = dict(mode=admission['rolling'].get('mode', 'causal_live'),
             receipt_ids=[item['receipt_id'] for item in admission['receipts']],
             independent_prospective_evidence=False)
