@@ -264,6 +264,34 @@ def test_execution_chronology_splits_offline_interval(store, monkeypatch):
     assert result['simulated'][1]['evidence']['principal']['snapshot_id'].startswith('financing-replay:')
 
 
+def test_cumulative_execution_activities_split_economics_not_observation_time(store, monkeypatch):
+    from factorlab.trading.contracts import OrderEvent, OrderExecution, OrderStatus, Side
+    from factorlab.trading.storage import dumps
+
+    cash, holdings, orders = [D('-1000')], [{}], []
+    monkeypatch.setattr(store, 'cash', lambda *_, **__: cash[0])
+    monkeypatch.setattr(store, 'holdings', lambda *_: holdings[0])
+    monkeypatch.setattr(store, 'account_orders', lambda *_: orders)
+    lifecycle = FinancingLifecycle(store, Adapter(), 'account', config())
+    lifecycle.tick(account(), START)
+    cash[0], holdings[0] = D('-2000'), {'AAPL': D(10)}
+    intent = SimpleNamespace(client_order_id='order', instrument_id='AAPL', side=Side.BUY)
+    snapshot = SimpleNamespace(intent=intent, cumulative_filled_quantity=D(10), cumulative_fee=D(0))
+    orders.append(('A', {'record': SimpleNamespace(snapshot=snapshot), 'filled_notional': D(1000)}))
+    activities = (OrderExecution('night', D(5), D(500), START + timedelta(hours=6)),
+                  OrderExecution('day', D(5), D(500), START + timedelta(hours=18)))
+    for identity in ('observed', 'repeated-cancel'):
+        event = OrderEvent('order', 'official-order', OrderStatus.CANCELED, D(10), D(100),
+            START + timedelta(hours=23), 'BROKER', identity, cumulative_filled_notional=D(1000),
+            execution_activities=activities)
+        store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)', ('account', identity, dumps(event)))
+    result = lifecycle.tick(account(), START + timedelta(days=1))
+    assert not result['pending_intervals']
+    assert [charge['amount'] for charge in result['simulated']] == [D('.25'), D('.75'), D('.50')]
+    assert not FinancingLifecycle(store, Adapter(), 'account', config()).tick(
+        account(), START + timedelta(days=1))['simulated']
+
+
 @pytest.mark.parametrize('status', ['PARTIALLY_FILLED', 'CANCELED'])
 @pytest.mark.parametrize('fee', [D(0), D(1)])
 def test_zero_economic_ack_after_fill_preserves_replay_boundary(store, monkeypatch, status, fee):

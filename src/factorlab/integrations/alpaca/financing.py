@@ -1,4 +1,5 @@
 """Explicitly attributed official Alpaca economic activity receipts."""
+from dataclasses import replace
 from datetime import datetime, timedelta
 from decimal import Decimal
 from hashlib import sha256
@@ -374,10 +375,32 @@ class FinancingLifecycle:
                 action['effective_at'] = posted
         if any('effective_at' not in action for _, _, action in corporate):
             return [(previous, following)]
+        economic_confirmations = []
+        cumulative = {identity: dict(value) for identity, value in previous['executions'].items()}
+        for event in confirmations:
+            baseline = cumulative.get(event.client_order_id, dict(quantity=Decimal(0), fee=Decimal(0), notional=Decimal(0)))
+            if event.execution_activities:
+                quantity, notional = Decimal(0), Decimal(0)
+                for activity in sorted(event.execution_activities, key=lambda item: (item.executed_at, item.activity_id)):
+                    quantity += activity.quantity
+                    notional += activity.notional
+                    if quantity <= baseline['quantity']:
+                        continue
+                    economic_confirmations.append(replace(event,
+                        cumulative_filled_quantity=quantity, cumulative_filled_notional=notional,
+                        cumulative_fee=baseline['fee'], fill_price=activity.notional / activity.quantity,
+                        event_time=activity.executed_at, event_id=event.event_id + ':' + activity.activity_id,
+                        execution_activities=()))
+                if event.cumulative_fee != baseline['fee']:
+                    economic_confirmations.append(replace(event, fill_price=None, execution_activities=()))
+            else:
+                economic_confirmations.append(event)
+            cumulative[event.client_order_id] = dict(quantity=event.cumulative_filled_quantity,
+                notional=event.cumulative_filled_notional, fee=event.cumulative_fee)
         # Match corporate_action_timeline: effective actions precede same-time fills.
         # Within each journal, preserve its durable posting order.
         timeline = [(event.event_time, 1, index, 'execution', event)
-                    for index, event in enumerate(confirmations)]
+                    for index, event in enumerate(economic_confirmations)]
         timeline += [(self._time(entry['result']['observed_at']), 2, rowid, 'capital', entry)
                      for rowid, entry in capital]
         timeline += [(self._time(action['effective_at']), 0, rowid, 'corporate', (owner, action))

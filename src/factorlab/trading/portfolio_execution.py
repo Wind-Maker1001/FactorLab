@@ -94,8 +94,11 @@ class InstrumentRules:
     easy_to_borrow: bool = False
     maintenance_margin_requirement: D | None = None
     short_quantity_step: D | None = None
+    extended_hours: bool = False
 
     def __post_init__(self):
+        if type(self.extended_hours) is not bool:
+            raise ValueError('extended_hours must be boolean')
         decimal_value(self.quantity_step, 'quantity_step', positive=True)
         if self.short_quantity_step is not None:
             decimal_value(self.short_quantity_step, 'short_quantity_step', positive=True)
@@ -747,7 +750,8 @@ class PortfolioExecutor:
                economic_multipliers=None, rebalance_id=None, initial_capital=None,
                quantity_deltas=None, signal_inputs=None, direct_orders=None,
                concurrent_direct_orders=False, record_risk_rejection=False, emergency_only=False,
-               allocation_policy='legacy', order_sequence=None, _prepared_events=None):
+               allocation_policy='legacy', order_sequence=None, _prepared_events=None,
+               extended_hours=False, fill_phase_policy=None):
         """Persist a complete target vector before any external order side effect.
 
         initial_inventory maps explicitly adopted symbols to (quantity, basis).
@@ -810,6 +814,17 @@ class PortfolioExecutor:
                        owned=sorted(owned_symbols), initial=initial, multipliers=multipliers,
                        initial_capital=initial_capital, quantity_deltas=deltas,
                        signal_inputs=signal_inputs)
+        if type(extended_hours) is not bool:
+            raise ValueError('extended_hours must be boolean')
+        if extended_hours:
+            request['extended_hours'] = True
+        if fill_phase_policy is not None:
+            if (fill_phase_policy.get('version') != 'EXH_V1'
+                    or not isinstance(fill_phase_policy.get('allowed_phases'), (list, tuple))
+                    or not all(isinstance(phase, str) for phase in fill_phase_policy['allowed_phases'])):
+                raise ValueError('invalid fill phase policy')
+            request['fill_phase_policy'] = dict(version='EXH_V1',
+                allowed_phases=list(fill_phase_policy['allowed_phases']))
         if allocation_policy == 'original_order':
             request['allocation_policy'] = allocation_policy
             request['order_sequence'] = order_sequence
@@ -1805,6 +1820,7 @@ class PortfolioExecutor:
                 :32 if account.market is Market.BINANCE_USDM else 40]
             intent = OrderIntent(account.market, symbol, side, OrderType.LIMIT,
                 quantity, price, client_id, time_in_force=rules[symbol].time_in_force,
+                extended_hours=request.get('extended_hours', False),
                 reduce_only=account.market is Market.BINANCE_USDM and (
                     (current != ZERO and current * delta < ZERO) if futures else
                     side is Side.SELL and self.store.portfolio_risk.config(account.account_id) is not None))

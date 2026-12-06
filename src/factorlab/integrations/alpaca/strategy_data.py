@@ -333,13 +333,15 @@ class StrategyData:
             event['references'] = references
         return event
 
-    def quotes(self, service, symbols, *, session, decision_at):
+    def quotes(self, service, symbols, *, session, decision_at, decision_window=None, allowed_phases=None):
         if not symbols:
             return {}
         instruments = self.assets.instruments(symbols)
-        observed = service.refresh_quotes(instruments, decision_at=decision_at,
-            decision_window=(service.calendar.at(session, 'open').to_pydatetime(),
-                             service.calendar.at(session, 'close').to_pydatetime()))
+        phase_options = {} if allowed_phases is None else {'allowed_phases': allowed_phases}
+        observed = service.refresh_quotes(instruments, decision_at=decision_at, **phase_options,
+            decision_window=decision_window if decision_window is not None else (
+                service.calendar.at(session, 'open').to_pydatetime(),
+                service.calendar.at(session, 'close').to_pydatetime()))
         return {instrument.symbol: portfolio_quote(observed[instrument.instrument_id],
                 instrument_id=instrument.instrument_id, symbol=instrument.symbol)
                 for instrument in instruments if observed[instrument.instrument_id] is not None}
