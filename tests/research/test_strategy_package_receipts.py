@@ -94,3 +94,60 @@ def test_summary_output_rejected(tmp_path):
     run_replay(release, definition, inputs, out)
     with pytest.raises(ValueError, match='standard/full'):
         consume_replay(out, inputs, run_id='summary')
+
+
+def test_p19_overfitting_and_parameter_robustness_from_actual_replays(tmp_path):
+    from factorlab.evaluation.overfitting import SearchEvidence
+    from factorlab.research.objectives import FrozenObjective, ObjectiveTerm, objective_search_evidence
+    from factorlab.research.parameter_stability import ParameterAxis, StabilityRule, diagnose_stability
+    from factorlab.research.parameter_surface import Candidate, SurfaceContext
+    from factorlab.research.strategy_package_receipts import surface_row_from_replay
+
+    consumed, rows = [], []
+    context = SurfaceContext(
+        dataset_id='synthetic:1', window_id='w1', role='VALIDATION',
+        start='2026-11-16T00:00:00Z', end='2026-11-21T00:00:00Z',
+        market_state='SYNTHETIC', cost_definition='2bps', benchmark_id='benchmark',
+        periods_per_year=252, qualification='SYNTHETIC')
+    for idx, (run_id, gross_cap) in enumerate((('cap_08', 0.8), ('cap_10', 1.0))):
+        root = tmp_path / run_id
+        root.mkdir()
+        release, definition, inputs = fixture(root)
+        definition['output_level'] = 'standard'
+        definition['execution']['gross_cap'] = gross_cap
+        out = root / 'out'
+        run_replay(release, definition, inputs, out)
+        receipt = consume_replay(out, inputs, run_id=run_id)
+        consumed.append(receipt)
+        candidate = Candidate('demo-v2', receipt.strategy.identity.label,
+                              coordinates={'gross_cap': gross_cap}, purpose='SEARCH')
+        rows.append(surface_row_from_replay(out, candidate=candidate, context=context))
+    labels = [r.strategy.identity.label for r in consumed]
+    axes = (ParameterAxis('gross_cap', levels=(0.8, 1.0)),)
+    stability = diagnose_stability(rows, axes, StabilityRule(
+        metric='net_return', direction=1, minimum_utility=-1.0,
+        max_sensitivity=10.0, max_decay=1.0, max_category_contrast=10.0))
+    assert len(stability['diagnostics']) == 2
+    assert stability['peak_id'] in labels
+    objective = FrozenObjective(
+        objective_id='net_ret_obj', candidate_declarations=tuple(r.candidate for r in rows),
+        context=context, terms=(ObjectiveTerm('net_return', 1, 'fraction/window'),))
+    selection = objective.select(rows)
+    assert selection['status'] == 'SELECTED'
+    assert selection['selected_id'] in labels
+    obj_search = objective_search_evidence((objective,), rows, search_id='p22-01-grid', scope='test-cap-sweep')
+    assert isinstance(obj_search, SearchEvidence)
+    search = SearchEvidence(
+        search_id='p22-01-grid', scope='test-cap-sweep',
+        return_definition='daily_cash_net_return', cost_definition='2bps',
+        window_id='w1', window_role='VALIDATION',
+        candidates=tuple(dict(candidate_id=label, selectable=True, status='COMPLETED') for label in labels),
+        source_receipts={r.strategy.identity.label: r.evidence['identity'] for r in consumed})
+    result = analyze_replays(consumed, weights=pd.Series([.5, .5], index=labels),
+        at=pd.Timestamp('2026-11-21T00:00:00Z'),
+        bootstrap_options=dict(repetitions=100, mean_block_length=2),
+        search=search, overfitting_options=dict(partitions=2))
+    assert result['search_status'] == 'DECLARED'
+    assert result['overfitting'] is not None
+    assert 'minbtl' in result['overfitting'].metrics
+    assert len(result['overfitting'].tables['haircuts']) == 2

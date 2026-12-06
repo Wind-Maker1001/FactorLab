@@ -187,3 +187,41 @@ def test_actual_receipt_through_generic_run_replay(tmp_path):
     payload = events[0]['references']['REGIME']['observations']['prediction']['payload']
     assert payload['provenance']['artifact_id'] == 'frozen-artifact'
     assert payload['provenance']['receipt_id'] == r.receipt_id
+
+
+def test_pre_session_causal_publication_and_data_version_store_binding(tmp_path):
+    from factorlab.research.data_versions import DataVersionStore
+    # Build a minimal real DataVersionStore snapshot so training_data_id is hash-verified.
+    normalized = tmp_path / 'normalized'
+    symbol_dir = normalized / 'BTCUSDT'
+    symbol_dir.mkdir(parents=True)
+    idx = pd.date_range('2026-11-10', periods=4, freq='h', tz='UTC')
+    pd.DataFrame(dict(open_time=idx, open=1., high=1., low=1., close=1.,
+                      volume=1., quote_volume=1., taker_buy_volume=1.,
+                      taker_buy_quote_volume=1.)).to_parquet(symbol_dir / 'bars_1h.parquet', index=False)
+    pd.DataFrame(dict(funding_time=idx[:1], funding_rate=[0.], mark_price=[1.])).to_parquet(
+        symbol_dir / 'funding.parquet', index=False)
+    (normalized / 'qualification_manifest.json').write_text(json.dumps(dict(symbols={'BTCUSDT': dict(errors=[])})))
+    store_root = tmp_path / 'versions_store'
+    version_id = DataVersionStore(store_root).update(normalized)['version_id']
+
+    # Publish prediction the evening BEFORE target civil date (2026-11-15T22:00:00Z for 2026-11-16).
+    r = receipt(training_data_id=version_id, artifact_available_at='2026-11-15T21:00:00Z')
+    rows = r.predictions.assign(generated_at='2026-11-15T22:00:00Z', available_at='2026-11-15T22:00:00Z')
+    r = PredictionReceipt(r.provenance, rows)
+    descriptor = replace(pin(tmp_path, r), data_store_path=str(store_root))
+    result = assemble_model_references((descriptor,),
+        definition=RollingDefinition(),
+        decisions=pd.DataFrame([dict(date='2026-11-16', decision_at='2026-11-16T21:00:00Z')]),
+        expected_universe=pd.DataFrame([dict(date='2026-11-16', symbol='REGIME')]),
+        effective_at=None)
+    obs = result.references['REGIME']['prediction'][0]
+    assert obs['observed_at'].startswith('2026-11-15T22:00:00')
+    assert obs['effective_at'] <= obs['observed_at']
+    assert obs['payload']['date'] == '2026-11-16'
+    assert obs['payload']['provenance']['training_data_id'] == version_id
+
+    bad_r = receipt(training_data_id='nonexistent_version')
+    bad_desc = replace(pin(tmp_path, bad_r), data_store_path=str(store_root))
+    with pytest.raises((FileNotFoundError, ValueError)):
+        bad_desc.load()

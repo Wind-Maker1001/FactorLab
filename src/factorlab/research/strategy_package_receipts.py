@@ -10,8 +10,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from factorlab.evaluation.overfitting import SearchEvidence
+from factorlab.evaluation.overfitting import SearchEvidence, evaluate_overfitting
+from factorlab.evaluation.research import EvaluationContext, MetricValue, ResearchEvaluation
 from factorlab.metrics.robustness import bootstrap_uncertainty
+from factorlab.research.parameter_surface import METRICS as SURFACE_METRICS, SurfaceRow, metric as surface_metric
 from factorlab.research.cross_strategy.contracts import (
     AccountEquity, StrategyIdentity, StrategyInput, align_returns, independent_account_returns,
 )
@@ -142,7 +144,51 @@ def consume_replay(output_dir, inputs, *, run_id: str, strategy_id: str | None =
              ledger_fee=float(costs.sum()), fee_residual=float(fees) - float(costs.sum())))
 
 
-def analyze_replays(receipts, *, weights, at, bootstrap_options=None, search: SearchEvidence | None = None):
+def surface_row_from_replay(output_dir, *, candidate, context):
+    """Map a completed generic replay evaluation to an existing P19 SurfaceRow.
+
+    Uses only retained net-return evaluation receipts without replaying or
+    fabricating missing metrics. ``maximum_drawdown`` is normalized to a
+    nonnegative loss fraction per P19 ``parameter_surface.METRICS``.
+    """
+    out = Path(output_dir)
+    study = _json(out / 'study.json')
+    evaluation = _json(out / 'evaluation.json')
+    raw = evaluation['metrics']
+
+    def pick(key, *, negate=False):
+        item = raw.get(key)
+        if item is None:
+            return surface_metric(None, 'not supplied by replay evaluation: ' + key)
+        if item['status'] != 'OK' or item['value'] is None:
+            return MetricValue(None, 'NOT_COMPUTABLE', item.get('reason') or ('unavailable: ' + key))
+        value = float(item['value'])
+        if negate:
+            value = abs(value) if value < 0 else value
+        return surface_metric(value)
+
+    aliases = dict(
+        net_return=('cumulative_return', False),
+        sharpe=('sharpe_ratio', False),
+        sortino=('sortino_ratio', False),
+        max_drawdown=('maximum_drawdown', True),
+        turnover=('portfolio_turnover', False),
+        fees=('total_transaction_cost', False),
+        transaction_cost=('total_transaction_cost', False),
+        fills=('number_of_trades', False),
+    )
+    metrics = {}
+    for name in SURFACE_METRICS:
+        if name in aliases:
+            src, negate = aliases[name]
+            metrics[name] = pick(src, negate=negate)
+        else:
+            metrics[name] = surface_metric(None, 'not supplied by replay evaluation: ' + name)
+    return SurfaceRow(candidate, context, metrics, source_receipt=study['identity'])
+
+
+def analyze_replays(receipts, *, weights, at, bootstrap_options=None,
+                    search: SearchEvidence | None = None, overfitting_options=None):
     """Use existing risk and P19 engines; a replay count is not a search trial count."""
     strategies = tuple(r.strategy for r in receipts)
     accounts = tuple(r.account for r in receipts)
@@ -150,6 +196,23 @@ def analyze_replays(receipts, *, weights, at, bootstrap_options=None, search: Se
     exposures = aggregate_exposures(strategies, accounts, at=at)
     intervals = {s.identity.label: bootstrap_uncertainty(s.returns.to_numpy(), np.mean,
         identity=s.identity.label + ':net_mean', **(bootstrap_options or {})) for s in strategies}
+    overfitting = None
+    if search is not None:
+        wide = panel.returns.copy()
+        wide.index = pd.DatetimeIndex(wide.index).tz_localize(None).normalize()
+        dataset_ids = sorted({r.evidence['identity'] for r in receipts})
+        source_kinds = {r.evidence['source'] for r in receipts}
+        context = EvaluationContext(
+            dataset_id='strategy_package_replays:' + ','.join(dataset_ids),
+            universe_id=search.search_id, label='portfolio_return',
+            label_id='aligned_net_daily_return', benchmark_id='none',
+            calendar=tuple(wide.index.strftime('%Y-%m-%d')), holding_days=1,
+            periods_per_year=252, risk_free_rate=0.,
+            source_kind='SYNTHETIC' if 'SYNTHETIC' in source_kinds else 'REAL_CANDIDATE')
+        overfitting = evaluate_overfitting(
+            ResearchEvaluation(context), 'strategy_package_replay', wide,
+            search=search, **(overfitting_options or {}))
     return dict(status='DATA_LIMITED', aligned=panel, exposures=exposures,
         diagnostics=diagnose_returns(panel, weights), net_mean_uncertainty=intervals,
-        search=search, search_status='DECLARED' if search is not None else 'UNAVAILABLE_NO_SEARCH_LEDGER')
+        search=search, overfitting=overfitting,
+        search_status='DECLARED' if search is not None else 'UNAVAILABLE_NO_SEARCH_LEDGER')

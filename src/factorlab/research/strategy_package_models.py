@@ -30,6 +30,7 @@ class ReceiptInput:
     model_identity: dict
     bundle_path: str | None = None
     bundle_id: str | None = None
+    data_store_path: str | None = None
 
     def load(self):
         receipt = PredictionReceipt.load(self.path, expected_id=self.receipt_id)
@@ -45,6 +46,11 @@ class ReceiptInput:
             if (bundle.metadata['content_sha256'] != self.bundle_id
                     or actual['artifact_id'] != self.bundle_id):
                 raise ValueError('Frozen bundle identity differs from receipt artifact')
+        if self.data_store_path is not None:
+            from factorlab.research.data_versions import DataVersionStore
+            manifest = DataVersionStore(self.data_store_path).manifest(actual['training_data_id'])
+            if manifest['version_id'] != actual['training_data_id']:
+                raise ValueError('Frozen training data identity differs from DataVersionStore')
         return receipt
 
 
@@ -56,11 +62,14 @@ class ModelReferences:
 
 def assemble_model_references(inputs: tuple[ReceiptInput, ...], *, definition: RollingDefinition,
                               decisions: pd.DataFrame, expected_universe: pd.DataFrame,
-                              effective_at: dict[str, str]) -> ModelReferences:
+                              effective_at: dict[str, str] | None = None) -> ModelReferences:
     """Admit existing receipts, then expose only AVAILABLE selected predictions.
 
     effective_at maps civil target dates to explicit reference-effective UTC
-    clocks (not an invented session timezone). It must not exceed knowledge time.
+    clocks (not an invented session timezone). When omitted, each target's
+    reference effective clock is min(target_date_utc_midnight, known_at) so
+    causal pre-session publications remain admissible while payload.date keeps
+    the exact civil target session. It must never exceed knowledge time.
     Save ``references`` as the existing reference_observations JSON logical input;
     retain rolling.candidates and rolling.coverage as audit artifacts. No result
     here constitutes independent prospective evidence.
@@ -75,7 +84,11 @@ def assemble_model_references(inputs: tuple[ReceiptInput, ...], *, definition: R
         if row.status != 'AVAILABLE':
             continue
         known = utc(selected.loc[(row.date, row.receipt_id), 'effective_available_at'])
-        effective = utc(effective_at[row.date.date().isoformat()])
+        if effective_at is not None:
+            effective = utc(effective_at[row.date.date().isoformat()])
+        else:
+            target_utc = pd.Timestamp(row.date).tz_localize('UTC')
+            effective = min(target_utc, known)
         if effective > known:
             raise ValueError('Reference effective_at exceeds admitted knowledge time')
         p = provenance[row.receipt_id]

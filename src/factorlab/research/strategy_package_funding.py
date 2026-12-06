@@ -6,8 +6,11 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import time
 
 import pandas as pd
+
+from factorlab._process_memory import peak_memory_bytes
 
 from factorlab.strategies.events import validate_event
 from factorlab.strategies.loader import LoadedStrategy
@@ -77,17 +80,19 @@ def run_funding_replay(release, definition, inputs, output_dir):
         raise ValueError('nonempty strictly ordered event clocks required')
     if len({row['event']['event_id'] for row in records}) != len(records):
         raise ValueError('unique event identities required')
-    identity = _identity(dict(definition=d, inputs={
-        'events': sha256(Path(inputs['events']).read_bytes()).hexdigest()}))
+    started = time.perf_counter()
+    input_hashes = {'events': sha256(Path(inputs['events']).read_bytes()).hexdigest()}
+    identity = _identity(dict(definition=d, inputs=input_hashes))
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     path = out / 'checkpoint.json'
-    checkpoint = _load(path) if path.exists() else dict(identity=identity, state={}, committed_count=0)
+    restoring = path.exists()
+    checkpoint = _load(path) if restoring else dict(identity=identity, state={}, committed_count=0)
     if checkpoint['identity'] != identity:
         raise ValueError('USD-M checkpoint identity mismatch')
     rows, receipts = [], []
     journal_path = out / 'decision_receipts.jsonl'
-    if path.exists():
+    if restoring:
         with journal_path.open('r+b') as journal:
             for _ in range(checkpoint['committed_count']):
                 line = journal.readline()
@@ -107,13 +112,16 @@ def run_funding_replay(release, definition, inputs, output_dir):
     binding = dict(market=spec.market, account_id=spec.account_id, strategy_id=spec.strategy_id,
                    instance_id=identity, allocation_id='research:' + identity)
     capital = D(str(d['account']['initial_cash']))
-    now = times[0]
+    now = times[len(rows)] if len(rows) < len(times) else times[-1]
     store = PaperStore(str(out / 'account.sqlite'))
     broker = PaperBroker(Market.BINANCE_USDM, spec.account_id,
         tuple(Instrument(symbol, 'USDT') for symbol in spec.symbols), {'USDT': capital},
         fee_rate=D(str(d['execution']['fee_rate'])))
     controller = TradingController(broker, store, clock=lambda: now,
         limits=RiskLimits(capital * 2, capital * 2, capital * 2, max(100, len(spec.symbols) * 4)))
+    if restoring:
+        # Local paper store restart marks reconciled=False until explicit local reconcile.
+        controller.reconcile()
     current_quotes = []
     execution = PaperStrategyExecution(controller, binding=binding,
         steps={s: D(str(v)) for s, v in d['execution']['steps'].items()},
@@ -121,8 +129,14 @@ def run_funding_replay(release, definition, inputs, output_dir):
     execution.qualify(spec, binding, {})
     pending_path = out / 'pending.json'
     _save(out / 'definition.json', d)
+    resumed_count = len(rows)
+    new_decisions = 0
+    worker_receipts = []
     try:
+        load_started = time.perf_counter()
         with closing(LoadedStrategy.from_strategy_package(release, trusted=True)) as strategy:
+            cold_load_seconds = time.perf_counter() - load_started
+            worker_receipts.append(strategy.last_worker_receipt)
             for index in range(len(rows), len(records)):
                 record, now = records[index], times[index]
                 quotes = record['quotes']
@@ -180,6 +194,8 @@ def run_funding_replay(release, definition, inputs, output_dir):
                                 observation[clock] = _utc(observation[clock])
                     validate_event(event, spec)
                     decision = strategy.decide(event, checkpoint['state'])
+                    new_decisions += 1
+                    worker_receipts.append(strategy.last_worker_receipt)
                     pending['receipt'] = json.loads(dumps(dict(binding=binding, package_id=d['package_id'],
                         event_id=event['event_id'], decision=dict(protocol=V2, **asdict(decision)))))
                     _save(pending_path, pending)
@@ -227,19 +243,27 @@ def run_funding_replay(release, definition, inputs, output_dir):
         evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', daily, trades=fills).to_dict()
         _save(out / 'evaluation.json', evaluation)
         report = dict(schema_version=1, workload='strategy_package_replay', definition=d,
-            identity=identity, package_id=d['package_id'], sessions=len(rows),
+            identity=identity, input_hashes=input_hashes, package_id=d['package_id'],
+            output_level=d['output_level'], sessions=len(rows),
             final_nav=rows[-1]['nav'], final_cash=str(broker.state.cash['USDT']),
             funding=str(broker.state.funding.get('USDT', D(0))), orders=len(orders),
+            metrics=evaluation['metrics'],
             execution_scope=SIMULATION, evidence=['NO LIVE MONEY', 'HISTORICAL_SIMULATION',
                 'NOT_PROSPECTIVE', 'FORMAL_ADMISSION_BLOCKED'])
         _save(out / 'study.json', report)
-        _save(out / 'accounts.json', rows)
-        _save(out / 'decisions.json', receipts)
-        _save(out / 'orders.json', orders)
-        _save(out / 'fills.json', [json.loads(dumps(asdict(event)))
-            for event in broker.state.confirmations.values() if event.cumulative_filled_quantity])
-        _save(out / 'funding.json', [json.loads(dumps(asdict(event)))
-            for event in broker.state.funding_events.values()])
+        _save(out / 'performance.json', dict(
+            elapsed_seconds=time.perf_counter() - started, cold_load_seconds=cold_load_seconds,
+            new_worker_decisions=new_decisions, resumed_decisions=resumed_count,
+            host_lifetime_peak_memory_bytes=peak_memory_bytes()))
+        _save(out / 'worker_receipts.json', worker_receipts)
+        if d['output_level'] in {'standard', 'full'}:
+            _save(out / 'accounts.json', rows)
+            _save(out / 'decisions.json', receipts)
+            _save(out / 'orders.json', orders)
+            _save(out / 'fills.json', [json.loads(dumps(asdict(event)))
+                for event in broker.state.confirmations.values() if event.cumulative_filled_quantity])
+            _save(out / 'funding.json', [json.loads(dumps(asdict(event)))
+                for event in broker.state.funding_events.values()])
         return report
     finally:
         store.close()

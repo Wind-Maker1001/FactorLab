@@ -99,3 +99,40 @@ def test_recovery_after_execution_before_checkpoint(tmp_path, monkeypatch):
     recovered = run_funding_replay(release, definition, inputs, tmp_path / 'out')
     cold = run_funding_replay(release, definition, inputs, tmp_path / 'cold')
     assert recovered == cold
+
+
+def test_recovery_after_committed_step_reconciles_and_matches_cold(tmp_path, monkeypatch):
+    from factorlab.research import strategy_package_funding as module
+    release, definition, inputs = fixture(tmp_path)
+    original = module._save
+    def interrupt_second(path, value):
+        # Allow index 0 to commit completely (committed_count == 1), then crash at index 1.
+        if path.name == 'pending.json' and value.get('index') == 1 and value.get('receipt') is not None:
+            raise RuntimeError('interrupted at second decision after first committed')
+        original(path, value)
+    monkeypatch.setattr(module, '_save', interrupt_second)
+    with pytest.raises(RuntimeError, match='interrupted at second'):
+        run_funding_replay(release, definition, inputs, tmp_path / 'mid')
+    checkpoint = json.loads((tmp_path / 'mid' / 'checkpoint.json').read_text())
+    assert checkpoint['committed_count'] == 1
+    monkeypatch.setattr(module, '_save', original)
+    recovered = run_funding_replay(release, definition, inputs, tmp_path / 'mid')
+    cold = run_funding_replay(release, definition, inputs, tmp_path / 'cold')
+    assert recovered == cold
+
+
+def test_output_level_summary_retains_identical_financials(tmp_path):
+    release, definition, inputs = fixture(tmp_path)
+    full_out = tmp_path / 'full'
+    summary_out = tmp_path / 'summary'
+    full_res = run_funding_replay(release, definition, inputs, full_out)
+    summary_def = dict(definition, output_level='summary')
+    summary_res = run_funding_replay(release, summary_def, inputs, summary_out)
+    for key in ('final_nav', 'final_cash', 'funding', 'orders', 'metrics'):
+        assert summary_res[key] == full_res[key]
+    assert (full_out / 'accounts.json').is_file()
+    assert (full_out / 'orders.json').is_file()
+    assert not (summary_out / 'accounts.json').exists()
+    assert not (summary_out / 'orders.json').exists()
+    assert (summary_out / 'study.json').is_file()
+    assert (summary_out / 'evaluation.json').is_file()

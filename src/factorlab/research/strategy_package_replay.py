@@ -238,9 +238,7 @@ def run_replay(release_dir, definition, inputs, output_dir):
                                  for day in selected for symbol in prediction_symbols])
         model_references = assemble_model_references(tuple(candidates),
             definition=RollingDefinition(**admission['rolling']), decisions=decisions,
-            expected_universe=expected,
-            effective_at={str(day.date()): pd.Timestamp(day).tz_localize('UTC').isoformat()
-                          for day in selected})
+            expected_universe=expected, effective_at=None)
         for symbol, streams in model_references.references.items():
             dest = references.setdefault(symbol, {})
             if set(dest) & set(streams):
