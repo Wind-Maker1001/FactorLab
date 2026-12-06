@@ -93,6 +93,16 @@ def test_inference_cannot_switch_frozen_identity(monkeypatch, mismatch):
         prospective.VersionedInputHandler().prepare(context)
 
 
+def test_actual_reloaded_artifact_is_checked_before_inference(monkeypatch):
+    from factorlab.experiments import maintenance_models as models
+    from factorlab.experiments import maintenance_prospective as prospective
+    work = Work({}, dict(definition=dict(provenance=dict(artifact_id='actual'))),
+                dict(source=dict(prospective_protocol=dict(artifact_id='stale'))))
+    monkeypatch.setattr(models.InferenceInputsHandler, 'prepare', lambda *a: work)
+    with pytest.raises(ValueError, match='Reloaded checkpoint differs'):
+        prospective.ProspectiveInferenceInputsHandler().prepare({})
+
+
 def test_unrelated_immature_label_does_not_block_target(tmp_path, monkeypatch):
     from types import SimpleNamespace
     from factorlab.models.receipts import PredictionReceipt

@@ -66,6 +66,7 @@ def prepare(source, output, protocol, commit):
         write(inputs / f'ridge-train-{cycle}.json', definition)
         inference = read(source / f'inputs/ridge-infer-{cycle}.json')
         inference['provenance']['qualification'] = REUSE
+        inference['provenance']['artifact_id'] = training['checkpoint_sha256']
         inference['input_sha256']['data'] = file_hash(inputs / 'data.parquet')
         write(inputs / f'ridge-infer-{cycle}.json', inference)
         snapshot['available_at'] = now.isoformat()

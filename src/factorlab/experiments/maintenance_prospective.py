@@ -180,6 +180,18 @@ class VersionedInputHandler(models.InputHandler):
         return receipt
 
 
+class ProspectiveInferenceInputsHandler(models.InferenceInputsHandler):
+    def prepare(self, context):
+        work = super().prepare(context)
+        source = work.payload['source']
+        if 'prospective_protocol' not in source:
+            return work
+        protocol = source['prospective_protocol']
+        if work.parameters['definition']['provenance']['artifact_id'] != protocol['artifact_id']:
+            raise ValueError('Reloaded checkpoint differs from frozen observation artifact')
+        return work
+
+
 class ProspectivePublishHandler(PredictionPublishHandler):
     """Retain a conservative actual publication clock beyond prediction expiry."""
     def recover(self, work, directory, operation):
@@ -301,6 +313,7 @@ class MaturePredictionHandler:
 def register(registry, *, dispatch=None, publication_root=None, clock=_now):
     models.register(registry, dispatch=dispatch)
     registry.handlers['model_inputs', '1'] = VersionedInputHandler()
+    registry.handlers['model_inference_inputs', '1'] = ProspectiveInferenceInputsHandler()
     registry.register('model_publish', '1', ProspectivePublishHandler(publication_root, clock=clock))
     registry.register('prospective_supply', '1', IncrementalSupplyHandler())
     registry.register('prospective_mature', '1', MaturePredictionHandler())
