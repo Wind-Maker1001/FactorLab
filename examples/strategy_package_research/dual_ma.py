@@ -32,6 +32,8 @@ class DailyDualMA:
                            fractional_quantities=False, reduce_only=False))
 
     def decide(self, event, state):
+        if event.get('historical', False):
+            return DecisionV2('target_weights', state=dict(state))
         rows = event['symbols'][self.symbol]['history']['closed_bar']
         targets = {}
         if len(rows) >= 21:
