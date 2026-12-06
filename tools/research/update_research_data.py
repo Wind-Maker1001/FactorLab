@@ -52,8 +52,11 @@ def collect(args, store):
     previous = store.manifest(args.parent) if args.parent or (store.root / 'LATEST').exists() else None
     receipts = args.receipts or store.root / 'receipts'
     receipts.mkdir(parents=True, exist_ok=True)
+    from factorlab.integrations.binance.client import powershell_transport, urllib_transport
+    live = PublicClient(retries=0, max_requests=args.max_requests, max_seconds=args.max_seconds,
+                        transport=powershell_transport if args.http_transport == 'powershell' else urllib_transport)
     client = ReusingClient(receipts, max_requests=args.max_requests, max_seconds=args.max_seconds,
-                           replay_only=args.replay_only, revise=args.revise)
+                           replay_only=args.replay_only, revise=args.revise, live=live)
     source = store.root / 'acquisitions' / uuid4().hex
     source.mkdir(parents=True)
     contracts = {s: info['contract'] for s, info in previous['symbols'].items()} if previous else {}
