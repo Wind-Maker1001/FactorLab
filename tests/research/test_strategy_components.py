@@ -123,6 +123,17 @@ def test_component_runtime_mismatch_rejected_before_strategy_code(tmp_path):
         LoadedStrategy.from_strategy_package(release, trusted=True)
 
 
+def test_dispatch_preserves_pre_task_failure_reason(monkeypatch):
+    import factorlab.experiments.research_dispatch as dispatch_module
+    from factorlab.research.strategy_component_study import _dispatch_candidate
+
+    monkeypatch.setattr(dispatch_module, 'dispatch', lambda *_: {
+        'state': 'FAILED', 'local': {'state': 'FAILED', 'error': 'explicit Tracker failure'}})
+    result = _dispatch_candidate(('manifest.json', 'output'))
+    assert result['status'] == 'FAILED'
+    assert result['reason'] == 'explicit Tracker failure'
+
+
 def test_runner_continues_after_failed_candidate(tmp_path, monkeypatch):
     inputs, factory, config = study_fixture(tmp_path)
     source = Path(__file__).resolve().parents[2] / 'examples/strategy_package_research'

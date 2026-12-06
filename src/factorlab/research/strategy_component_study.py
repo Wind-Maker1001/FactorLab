@@ -102,7 +102,8 @@ def _dispatch_candidate(arguments):
                       'UNFINISHED' if state == 'NOT_STARTED' else 'FAILED',
                       runner_state=state, elapsed_seconds=perf_counter() - started)
         if result['status'] != 'COMPLETED':
-            result['reason'] = outcome.get('reason') or outcome.get('error') or report.get('error') or state
+            result['reason'] = (outcome.get('reason') or outcome.get('error')
+                                or report['local'].get('error') or report.get('error') or state)
         if 'tracker' in outcome:
             result['tracker'] = outcome['tracker']
         return result

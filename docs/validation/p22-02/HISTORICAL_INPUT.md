@@ -9,6 +9,12 @@ assumption of 2 bps each side, not a claim about historical broker tariffs.
 
 Original Yahoo chart responses supply `indicators.quote` OHLCV. The preparation
 tool does not consume the adjusted Qlib panel or scale prices by `adjclose/close`.
+The original source receipt's method describes that upstream adjusted panel, not
+this tool's quote basis; the original receipt is preserved rather than rewritten.
+Independent raw-response inspection confirms the distinction: on 2018-01-02,
+MSFT quote close is 85.94999695 versus adjclose 78.40058899, COST is 188.32000732
+versus 163.15565491, and PEP is 118.05999756 versus 89.69093323. Using adjclose here
+would embed distributions while the account also receives explicit cash dividends.
 CompaniesMarketCap's split histories state the most recent splits as 2003-02-18
 (MSFT), 2000-01-14 (COST) and 1996-05-29 (PEP), before the research interval. No
 in-window split reconstruction or split-driven share adjustment is applied.
@@ -41,5 +47,11 @@ passing direct-replay tests. The parser whitelist is now extended, with a target
 manifest regression test. The failed-attempt ledgers remain separate from later
 campaigns; no completed return series is attributed to them.
 
+The subsequent wheel campaign passed manifest admission but stopped before task
+execution: Tracker rejected the distinct `HISTORICAL_REUSE` qualification. Tracker
+now accepts and preserves that label without granting `VERIFIED` admission. The
+study helper also retains dispatch-level pre-task errors in candidate reasons.
+The failed campaign remains a failed campaign, not financial-performance evidence.
+
 TODO: Bind the successful installed-wheel campaign and its machine-readable
-financial/resource receipts after the parser regression and new wheel build.
+financial/resource receipts after the Tracker regression and new wheel build.

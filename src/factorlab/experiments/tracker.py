@@ -62,7 +62,7 @@ def _run(value):
         raise ValueError("Invalid run fields")
     if value["status"] not in STATES or value["test_status"] not in STATES:
         raise ValueError("Invalid execution/test status")
-    if value["qualification"] not in {"UNKNOWN", "SYNTHETIC", "REAL_CANDIDATE"}:
+    if value["qualification"] not in {"UNKNOWN", "SYNTHETIC", "REAL_CANDIDATE", "HISTORICAL_REUSE"}:
         raise ValueError("Formal VERIFIED admission is unavailable; evidence is not authorization")
     for key in ("code", "environment", "validation", "prediction_metrics", "portfolio_metrics", "artifacts"):
         if not isinstance(value[key], dict):

@@ -34,6 +34,15 @@ def test_create_query_read_and_repeat(tmp_path, definition):
     assert tracker.compare(["r1", "r2"])["comparable"]
 
 
+def test_historical_reuse_qualification_is_preserved(tmp_path, definition):
+    tracker = ExperimentTracker(tmp_path)
+    tracker.create_experiment('e1', definition)
+    add(tracker, qualification='HISTORICAL_REUSE')
+    assert tracker.get_run('r1')['payload']['run']['qualification'] == 'HISTORICAL_REUSE'
+    assert len(tracker.query(qualification='HISTORICAL_REUSE')) == 1
+    assert tracker.query(qualification='REAL_CANDIDATE') == []
+
+
 def test_identity_and_artifacts(tmp_path, definition):
     tracker = ExperimentTracker(tmp_path / "store")
     tracker.create_experiment("e1", definition)
