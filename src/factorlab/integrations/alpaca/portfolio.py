@@ -115,7 +115,8 @@ class AlpacaPortfolioAdapter:
             cumulative_filled_notional=notional,
             execution_activities=tuple(OrderExecution(row['id'], D(row['qty']),
                 D(row['qty']) * D(row['price']), instant(row['transaction_time']))
-                for row in sorted(unique.values(), key=lambda row: (row['transaction_time'], row['id']))))
+                for row in sorted(unique.values(), key=lambda row: (row['transaction_time'], row['id'])))
+                if intent.extended_hours else ())
 
     def submit_risk_checked(self, intent, admit):
         return self.submit_order(intent, risk_admission=admit)
