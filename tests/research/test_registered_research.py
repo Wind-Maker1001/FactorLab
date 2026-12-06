@@ -41,8 +41,11 @@ def test_registered_entries_validate_and_reject_gpu(tmp_path, entry):
         fixture_configuration(tmp_path)
         inputs = dict(definition='ridge-train.json', data='data.parquet')
         parameters = dict(stage='train')
+    if entry == 'strategy_package_replay':
+        inputs = {name: name + '.json' for name in
+                  ('definition', 'bars', 'calendar', 'securities', 'fees', 'actions')}
     manifest = submission(entry, inputs, parameters)
-    if entry in {'cross_strategy', 'model_drift', 'market_economics'}:
+    if entry in {'cross_strategy', 'model_drift', 'market_economics', 'strategy_package_replay'}:
         manifest['tasks'][0]['outputs'] = ['definition.json', 'study.json']
     if entry == 'model_benchmark':
         from factorlab.experiments.model_benchmark_workloads import output_files

@@ -6,12 +6,13 @@ import re
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                     'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics')
+                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'strategy_package_replay')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
+    'strategy_package_replay': set(),
     'market_economics': set(),
     'cross_strategy': set(),
     'model_drift': set(),
@@ -218,7 +219,11 @@ def validate_manifest(manifest, root=None):
         inputs = task['inputs']
         if not isinstance(inputs, dict):
             raise ValueError('Inputs must be a named mapping')
-        if task['entry'] == 'v179_v182_ridge':
+        if task['entry'] == 'strategy_package_replay':
+            required_inputs = {'definition', 'bars', 'calendar', 'securities', 'fees', 'actions'}
+            if not required_inputs <= set(inputs) or set(inputs) - required_inputs - {'reference_observations', 'benchmark'}:
+                raise ValueError('Package research requires explicit market tables and optional reference or benchmark inputs')
+        elif task['entry'] == 'v179_v182_ridge':
             from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
             if set(inputs) != RIDGE_INPUTS or any(Path(value).suffix.lower() != '.parquet' for value in inputs.values()):
                 raise ValueError('Ridge requires eight original symbol parquet inputs and ^SP500TR benchmark')
@@ -272,6 +277,9 @@ def validate_manifest(manifest, root=None):
             relative_path(value)
             if root is not None:
                 input_path(root, value)
+        if task['entry'] == 'strategy_package_replay' and root is not None:
+            from factorlab.experiments.strategy_package_workloads import validate_inputs
+            validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
         if task['entry'] == 'model_benchmark' and root is not None:
             from factorlab.experiments.model_benchmark_workloads import validate_inputs
             validate_inputs({name: input_path(root, value) for name, value in inputs.items()})
@@ -290,7 +298,7 @@ def validate_manifest(manifest, root=None):
         outputs = task['outputs']
         if not isinstance(outputs, list) or not outputs or len(set(outputs)) != len(outputs):
             raise ValueError('Unique declared outputs are required')
-        if task['entry'] in {'cross_strategy', 'model_drift', 'market_economics'} and not {'definition.json', 'study.json'} <= set(outputs):
+        if task['entry'] in {'cross_strategy', 'model_drift', 'market_economics', 'strategy_package_replay'} and not {'definition.json', 'study.json'} <= set(outputs):
             raise ValueError('Research outputs must declare definition.json and study.json')
         if task['entry'] == 'model_benchmark':
             from factorlab.experiments.model_benchmark_workloads import output_files
