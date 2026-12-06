@@ -68,6 +68,16 @@ single-process measurements, not scheduler startup or isolated installed-worker
 measurements. Historical rules, payments, costs and FX remain unknown regardless
 of the arithmetic closure.
 
+The installed wheel pinned to `e7622dc19c4aac74102f05c85909ce3d17db64cc`
+passed registered validation, admission and local worker execution with `PYTHONPATH`
+unset. The runner and immutable tracker recorded SUCCEEDED; financial qualification
+remained DATA_LIMITED. Worker execution took 20.219 seconds and the complete runner
+20.922 seconds. Computation took 13.287 seconds with 177,147,904 bytes peak working
+set. [INSTALLED_RESULTS.json](INSTALLED_RESULTS.json) independently passed the same
+zero-residual acceptance checks. The dedicated virtual environment installed the
+wheel's declared research extras. The registration structural suite passed all 30
+cases after fixture correction.
+
 ## Other instruments
 
 Deliverable futures need evidenced expiry, delivery/settlement and roll cashflows;
