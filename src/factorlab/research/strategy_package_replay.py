@@ -145,7 +145,7 @@ def _capabilities(spec, definition, calendar, calendar_id):
             raise ValueError('unsupported reference capability: funding/quote streams unsupported')
 
 
-def run_replay(release_dir, definition, inputs, output_dir):
+def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker=True):
     """Replay a pinned V2 release; resume durable decisions by reconstructing engine state.
 
     Logical inputs are immutable JSON/parquet paths. A checkpoint binds all input
@@ -298,7 +298,7 @@ def run_replay(release_dir, definition, inputs, output_dir):
     history = {symbol: deque(maxlen=spec.data['history_limit']) for symbol in spec.symbols}
     engine = ExecutionEngine(adapter, d['account']['initial_cash'])
     load_started = time.perf_counter()
-    strategy = LoadedStrategy.from_strategy_package(release_dir, trusted=True)
+    strategy = LoadedStrategy.from_strategy_package(release_dir, trusted=True, persistent=persistent_worker)
     cold_load_seconds = time.perf_counter() - load_started
     worker_receipts = [strategy.last_worker_receipt]
     decision_seconds = []
@@ -485,6 +485,7 @@ def run_replay(release_dir, definition, inputs, output_dir):
         for stage in (receipt.get('telemetry') or {}).get('stages', []):
             worker_stages[stage['name']] = worker_stages.get(stage['name'], 0.) + stage['duration_ns'] / 1e9
     summary['performance'] = dict(
+        worker_mode='persistent_research_worker' if persistent_worker else 'one_shot_worker',
         stages_seconds=dict(package_validation=package_validation_seconds,
             input_preparation=preparation_seconds, loader=cold_load_seconds,
             worker_process_spawn=spawn_seconds, worker_reported=worker_stages,

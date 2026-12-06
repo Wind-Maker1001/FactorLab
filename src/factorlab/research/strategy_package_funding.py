@@ -56,7 +56,7 @@ def validate_definition(definition):
     return definition
 
 
-def run_funding_replay(release, definition, inputs, output_dir):
+def run_funding_replay(release, definition, inputs, output_dir, *, persistent_worker=True):
     """Consume causal V2 events and explicit quotes; do not infer intrabar fills.
 
     Each input record contains event, quotes and settlements. Settlements contain
@@ -134,7 +134,7 @@ def run_funding_replay(release, definition, inputs, output_dir):
     worker_receipts = []
     try:
         load_started = time.perf_counter()
-        with closing(LoadedStrategy.from_strategy_package(release, trusted=True)) as strategy:
+        with closing(LoadedStrategy.from_strategy_package(release, trusted=True, persistent=persistent_worker)) as strategy:
             cold_load_seconds = time.perf_counter() - load_started
             worker_receipts.append(strategy.last_worker_receipt)
             for index in range(len(rows), len(records)):
@@ -252,6 +252,7 @@ def run_funding_replay(release, definition, inputs, output_dir):
                 'NOT_PROSPECTIVE', 'FORMAL_ADMISSION_BLOCKED'])
         _save(out / 'study.json', report)
         _save(out / 'performance.json', dict(
+            worker_mode='persistent_research_worker' if persistent_worker else 'one_shot_worker',
             elapsed_seconds=time.perf_counter() - started, cold_load_seconds=cold_load_seconds,
             new_worker_decisions=new_decisions, resumed_decisions=resumed_count,
             host_lifetime_peak_memory_bytes=peak_memory_bytes()))

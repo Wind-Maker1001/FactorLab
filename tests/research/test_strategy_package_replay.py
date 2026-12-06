@@ -195,3 +195,33 @@ def test_gross_cap_and_future_knowledge_are_not_silent(tmp_path):
     inputs['bars'].write_text(json.dumps(rows))
     with pytest.raises(ValueError, match='noncausal observation'):
         run_replay(release, definition, inputs, tmp_path / 'future')
+
+
+def test_persistent_research_worker_matches_one_shot_and_preserves_production_default(tmp_path):
+    from factorlab.strategies.loader import LoadedStrategy
+
+    release, definition, inputs = fixture(tmp_path)
+    prod = LoadedStrategy.from_strategy_package(release, trusted=True)
+    try:
+        assert prod._persistent is False
+    finally:
+        prod.close()
+
+    oneshot_out = tmp_path / 'oneshot'
+    persist_out = tmp_path / 'persistent'
+    oneshot = run_replay(release, definition, inputs, oneshot_out, persistent_worker=False)
+    persist = run_replay(release, definition, inputs, persist_out, persistent_worker=True)
+
+    assert oneshot['performance']['worker_mode'] == 'one_shot_worker'
+    assert persist['performance']['worker_mode'] == 'persistent_research_worker'
+    # Verify exact numerical and decision parity across every retained artifact.
+    for table in ('nav', 'trades', 'positions', 'rejections'):
+        pd.testing.assert_frame_equal(
+            pd.read_parquet(oneshot_out / (table + '.parquet')),
+            pd.read_parquet(persist_out / (table + '.parquet')),
+        )
+    assert json.loads((oneshot_out / 'decisions.json').read_text()) == json.loads((persist_out / 'decisions.json').read_text())
+    assert json.loads((oneshot_out / 'evaluation.json').read_text()) == json.loads((persist_out / 'evaluation.json').read_text())
+    oneshot.pop('performance')
+    persist.pop('performance')
+    assert oneshot == persist

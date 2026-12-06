@@ -147,7 +147,7 @@ class _ResourceReceipt:
         )
 
 
-def _write_response(response, dumps, receipt):
+def _write_response(response, dumps, receipt, *, newline=False):
     # This stage measures payload serialization, not the self-containing envelope.
     with receipt.stage('response_payload_serialization'):
         encoded = dumps(response)
@@ -161,7 +161,11 @@ def _write_response(response, dumps, receipt):
     if len(encoded) > _MAX_MESSAGE_BYTES:
         error = dumps(dict(error='ValueError: strategy response exceeds size limit'))
         encoded = error[:-2] + ',' + telemetry[len('{"map":['):]
-    sys.stdout.write(encoded)
+    if newline:
+        sys.stdout.write(encoded + '\n')
+        sys.stdout.flush()
+    else:
+        sys.stdout.write(encoded)
 
 
 _MAX_MESSAGE_BYTES = 4 * 1024 * 1024
@@ -335,9 +339,52 @@ def _execute_request(
     return dict(value=value)
 
 
+def _run_persistent(
+    source_root: Path, package: Path, initial_receipt: _ResourceReceipt, *,
+    decode, dumps, MAX_REQUEST_BYTES, protocol_types, validate_event, strategy_event, LinearModel, observe,
+):
+    """Research-only persistent NDJSON loop; one isolated process per pinned package."""
+    pinned_manifest = None
+    module = None
+    first = True
+    while True:
+        raw_line = sys.stdin.buffer.readline(MAX_REQUEST_BYTES + 2)
+        if not raw_line:
+            return
+        receipt = initial_receipt if first else _ResourceReceipt()
+        first = False
+        try:
+            with receipt.stage('request_decode'):
+                if len(raw_line) > MAX_REQUEST_BYTES + 1 or not raw_line.endswith(b'\n'):
+                    raise ValueError('strategy request exceeds size limit')
+                request = decode(json.loads(raw_line))
+                manifest = request['manifest']
+            if pinned_manifest is None:
+                with receipt.stage('prepare_runtime_dependencies'):
+                    _prepare_runtime(source_root, package, manifest)
+                with receipt.stage('package_module_load'):
+                    module = _load_strategy_module(package, manifest)
+                pinned_manifest = manifest
+            elif manifest != pinned_manifest:
+                raise ValueError('persistent worker manifest mismatch')
+            with observe(receipt), receipt.stage('execute_decision'):
+                response = _execute_request(
+                    module, package, manifest, request,
+                    protocol_types=protocol_types,
+                    validate_event=validate_event,
+                    strategy_event=strategy_event,
+                    LinearModel=LinearModel,
+                )
+        except Exception as error:
+            receipt.record_failure(error)
+            response = dict(error=type(error).__name__ + ': ' + str(error))
+        _write_response(response, dumps, receipt, newline=True)
+
+
 def main():
     receipt = _ResourceReceipt()
     source_root, package = (Path(p).resolve() for p in sys.argv[1:3])
+    persistent = '--persistent' in sys.argv[3:]
     sys.path.insert(0, str(source_root))
     with receipt.stage('framework_imports'):
         from factorlab.trading.storage import decode, dumps
@@ -352,6 +399,14 @@ def main():
         Decision, StrategySpec, DecisionV2, StrategySpecV2,
         decision_payload, spec_payload, json_value,
     )
+    if persistent:
+        _run_persistent(
+            source_root, package, receipt,
+            decode=decode, dumps=dumps, MAX_REQUEST_BYTES=MAX_REQUEST_BYTES,
+            protocol_types=protocol_types, validate_event=validate_event,
+            strategy_event=strategy_event, LinearModel=LinearModel, observe=observe,
+        )
+        return
 
     try:
         with receipt.stage('request_decode'):
