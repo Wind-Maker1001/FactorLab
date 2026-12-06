@@ -1,4 +1,6 @@
 """Lightweight constraints shared by registered validation and discovery."""
+import math
+
 INPUT_FORMATS = ('.json', '.csv', '.npy', '.npz', '.parquet')
 POSITIVE_INTEGERS = ('paths', 'steps', 'assets', 'batch_size', 'workers', 'block_size')
 FACTOR_STAGES = ('qualify', 'universe', 'freeze', 'factors')
@@ -151,3 +153,48 @@ def input_contract(entry, params):
         'permutation_replay'} else ['definition'] if entry == 'static_grid'
         else ['returns'] if entry == 'bootstrap' else [])
     return dict(required=[] if entry == 'bootstrap' else names, allowed=names)
+
+
+def validate_strategy_parameters(entry, parameters):
+    """Validate the registered adapter controls before loading history or fitting."""
+    allowed = ({'output_level'} if entry == 'strategy_replay' else
+               {'paths', 'steps', 'seed', 'workers', 'model', 'block_size', 'output_level'})
+    if entry not in {'strategy_replay', 'tier2_mc'} or set(parameters) - allowed:
+        raise ValueError('Unregistered strategy workload parameters')
+    level = parameters.get('output_level', 'full' if entry == 'strategy_replay' else 'summary')
+    if level not in ('summary', 'standard', 'full') or (entry == 'tier2_mc' and level != 'summary'):
+        raise ValueError('Tier-2 supports compact summary only; replay supports summary, standard, full')
+    for key in ('paths', 'steps', 'workers', 'block_size'):
+        if key in parameters and (type(parameters[key]) is not int or parameters[key] < 1):
+            raise ValueError(key + ' must be a positive integer')
+    if 'seed' in parameters and (type(parameters['seed']) is not int or not 0 <= parameters['seed'] < 2**32):
+        raise ValueError('seed must be uint32')
+    if parameters.get('model', 'sync_mbb') not in TIER2_MODELS:
+        raise ValueError('Unregistered Tier-2 model')
+
+
+
+
+def validate_statistical_parameters(entry, params):
+    from factorlab.experiments.research_tasks import positive
+    if params.get('output_level', 'summary') != 'summary':
+        raise ValueError('Statistical workloads retain summary and exact diagnostic evidence only')
+    if entry == 'stationary_bootstrap':
+        length = params.get('mean_block_length', 20.0)
+        positive(length, 'mean_block_length')
+        if length < 1:
+            raise ValueError('mean_block_length must be at least one')
+    else:
+        partitions = params.get('partitions', 8)
+        positive(partitions, 'partitions', True)
+        if partitions < 2 or partitions % 2:
+            raise ValueError('partitions must be even and at least two')
+        confidence = params.get('confidence', .95)
+        positive(confidence, 'confidence')
+        if confidence >= 1:
+            raise ValueError('confidence must be below one')
+        benchmark = params.get('benchmark_sharpe', 0.0)
+        if isinstance(benchmark, bool) or not isinstance(benchmark, (int, float)) or not math.isfinite(benchmark):
+            raise ValueError('benchmark_sharpe must be finite')
+
+

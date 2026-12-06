@@ -197,10 +197,10 @@ def validate_manifest(manifest, root=None):
             raise ManifestError('Unregistered Alpha discovery stage', path=base + '/parameters/stage',
                                 context={'allowed': list(ALPHA_STAGES)})
         if task['entry'] in {'strategy_replay', 'tier2_mc'}:
-            from factorlab.experiments.strategy_workloads import validate_strategy_parameters
+            from factorlab.experiments.research_contracts import validate_strategy_parameters
             at(base + '/parameters', validate_strategy_parameters, task['entry'], params)
         if task['entry'] in {'stationary_bootstrap', 'overfitting'}:
-            from factorlab.experiments.statistical_workloads import validate_statistical_parameters
+            from factorlab.experiments.research_contracts import validate_statistical_parameters
             at(base + '/parameters', validate_statistical_parameters, task['entry'], params)
         if task['entry'] == 'permutation_replay' and 'null_variants' in params:
             variants = params['null_variants']

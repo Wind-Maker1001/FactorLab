@@ -490,14 +490,22 @@ def main():
         if args.action == 'match' and args.requirements is None:
             parser.error('match requires --requirements JSON')
         options = dict(limit=args.limit, offset=args.offset, source=args.data_source, data_type=args.data_type)
-        page = (inventory_assets(args.inventory, **options) if args.inventory is not None else
-                version_assets(args.version_store, version=args.data_version, **options))
-        if args.action == 'match':
-            requirement = json.loads(args.requirements.read_text(encoding='utf-8'))
-            report = match_assets(page['assets'], requirement)
-            report.update(next_offset=page['next_offset'], candidate_scope='SELECTED_PAGE')
-        else:
-            report = page
+        try:
+            page = (inventory_assets(args.inventory, **options) if args.inventory is not None else
+                    version_assets(args.version_store, version=args.data_version, **options))
+            if args.action == 'match':
+                requirement = json.loads(args.requirements.read_text(encoding='utf-8'))
+                report = match_assets(page['assets'], requirement)
+                report.update(next_offset=page['next_offset'], candidate_scope='SELECTED_PAGE')
+            else:
+                report = page
+        except (OSError, ValueError) as error:
+            if not args.json_output:
+                raise
+            print(json.dumps(dict(interface_version=1, ok=False, errors=[dict(
+                code='DATA_INPUT_ERROR', path='/requirements' if args.action == 'match' else '/data',
+                message=str(error))])))
+            raise SystemExit(2)
         print(json.dumps(report, indent=2, allow_nan=False))
         return
     if args.action in {'capabilities', 'describe', 'results', 'result', 'status', 'compare', 'reproduce'}:
@@ -581,10 +589,27 @@ def main():
         else:
             manifest = load_manifest(args.manifest)
         from factorlab.experiments.research_workloads import admission_task
-        selections = [dict(id=t['id'], selection=select_task(
-            admission_task(t, args.manifest.resolve().parent), probe_resources(t['device'] != 'cpu'), cloud))
-            for t in manifest['tasks']]
-        value = (dict(interface_version=1, valid=True, task_count=len(selections), tasks=selections,
+        from factorlab.experiments.research_selection import ResourceRefusal
+        selections = []
+        for index, task in enumerate(manifest['tasks']):
+            normalized = admission_task(task, args.manifest.resolve().parent)
+            try:
+                selection = select_task(normalized, probe_resources(task['device'] != 'cpu'), cloud)
+            except ResourceRefusal as error:
+                if not args.json_output:
+                    raise
+                selections.append(dict(id=task['id'], state='REFUSED', diagnostics=[dict(
+                    code='RESOURCE_REFUSED', path='/tasks/' + str(index), message=str(error),
+                    context={key: task[key] for key in ('device', 'memory_budget_mb',
+                                                       'gpu_memory_limit_mb', 'timeout_seconds')})]))
+            else:
+                item = dict(id=task['id'], selection=selection)
+                if args.json_output:
+                    item['state'] = 'PLANNED'
+                selections.append(item)
+        value = (dict(interface_version=1, valid=True, runnable=all(
+                          item['state'] == 'PLANNED' for item in selections),
+                      task_count=len(selections), tasks=selections,
                       reproduction_command=['factorlab-research', 'local', '--manifest', str(args.manifest.resolve()),
                                             '--output', 'NEW_RUN_DIRECTORY'])
                  if args.json_output else selections)

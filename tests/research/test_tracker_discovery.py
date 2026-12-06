@@ -30,6 +30,22 @@ def test_page_filters_before_limit_and_bounds_authoritative_reads(tmp_path, defi
     assert reader.query_page(qualification='UNKNOWN')['records'] == []
 
 
+def test_large_index_page_does_not_open_unselected_records_or_artifacts(tmp_path, definition, monkeypatch):
+    tracker = ExperimentTracker(tmp_path)
+    tracker.create_experiment('e1', definition)
+    artifact = tmp_path / 'account.jsonl'
+    with artifact.open('wb') as stream:
+        stream.truncate(1024 ** 3)
+    add(tracker, 'a-selected', artifacts={'account': {'path': str(artifact)}})
+    with tracker._db() as db:
+        db.executemany('INSERT INTO records VALUES (?,?,?,?)',
+                       [('runs', f'z{i:06}', 'e1', '{}') for i in range(10000)])
+    reader = ExperimentTracker(tmp_path, readonly=True)
+    page = reader.query_page(limit=1)
+    assert [record['id'] for record in page['records']] == ['a-selected']
+    assert page['next_cursor'] == 'a-selected'
+
+
 def test_readonly_missing_store_does_not_create_it(tmp_path):
     root = tmp_path / 'missing'
     reader = ExperimentTracker(root, readonly=True)

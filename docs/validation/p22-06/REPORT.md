@@ -12,10 +12,24 @@ with `mode=ro` and does not create store directories or an index.
 Execution defaults are shared by discovery, admission and execution through
 `research_workloads.execution_defaults`.
 
-TODO: Complete capability and input contracts, structured validation, data
-matching, CLI result queries and comparison diagnostics before publishing the
-interface contract.
+Discovery, structured manifest diagnostics, metadata data matching, CLI result
+queries and financial comparison diagnostics are implemented. Initial integrated
+local regression: 148 passed in 11.47 seconds. This includes existing Runner,
+Tracker and DataVersionStore tests plus the new interface tests.
 
-TODO: Run installed-wheel Runner/Tracker acceptance, real data matching,
-compatibility regressions, bounded-read and process-resource measurements, and
-independent review. No acceptance or performance result is claimed yet.
+First installed-wheel acceptance completed through the actual registered
+`cross_strategy` Runner, using explicitly synthetic observations. Submission took
+6.403 seconds; the two-record query took 0.256 seconds and returned 10,481 bytes.
+Existing successful records, DATA_LIMITED results and a failed dispatch state were
+queried without execution. These measurements precede the independent-review
+corrections and are not the final performance baseline.
+
+Independent review identified and corrected heavy imports during capability
+invocation, incorrect adapter format declarations and unstructured resource
+refusal. Capability invocation now has a cold-process numerical-import regression.
+
+TODO: Complete final installed-wheel acceptance, real version matching and
+submission, comparable-pair evidence, and final process-resource measurements.
+The first Windows measurement captured the virtual-environment launcher rather
+than its interpreter child; those peak-memory values are not valid interpreter
+memory measurements.

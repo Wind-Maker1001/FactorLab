@@ -36,6 +36,22 @@ def test_json_argument_diagnostics_do_not_create_missing_tracker(tmp_path):
     assert not root.exists()
 
 
+def test_json_plan_explains_resource_refusal(tmp_path):
+    task = dict(id='risk', entry='gbm', parameters={}, inputs={}, device='cpu',
+                memory_budget_mb=1, gpu_memory_limit_mb=None, timeout_seconds=30,
+                outputs=['report.json'])
+    manifest = tmp_path / 'manifest.json'
+    manifest.write_text(json.dumps(dict(schema_version=1, commit='a' * 40,
+                                       timeout_seconds=60, budget_cu=0, tasks=[task])))
+    result = cli('plan', '--manifest', str(manifest))
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report['valid'] and not report['runnable']
+    assert report['tasks'][0]['id'] == 'risk'
+    assert report['tasks'][0]['diagnostics'][0]['code'] == 'RESOURCE_REFUSED'
+    assert report['tasks'][0]['diagnostics'][0]['context']['memory_budget_mb'] == 1
+
+
 def test_metadata_imports_do_not_load_numerical_research_environment():
     result = subprocess.run([sys.executable, '-I', '-c',
         "import sys; import factorlab.experiments.research_discovery; "

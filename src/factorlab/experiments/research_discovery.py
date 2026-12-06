@@ -59,6 +59,41 @@ ENTRY_METADATA = {
 }
 
 
+def input_formats(entry, parameters, names):
+    """Actual adapter payload formats, distinct from the upload allowlist."""
+    formats = {name: {'formats': ['.json']} for name in names}
+    if entry == 'v179_v182_ridge':
+        return {name: {'formats': ['.parquet']} for name in names}
+    if 'data' in formats:
+        if entry == 'grid_scan':
+            formats['data'] = {'formats': ['.npy'], 'payload': 'float64 path-by-observation matrix'}
+        elif entry in {'multi_mechanism', 'strategy_replay', 'tier2_mc',
+                       'stationary_bootstrap', 'permutation_replay'}:
+            formats['data'] = {'formats': ['.npz'], 'payload': 'Named numeric arrays; object arrays prohibited'}
+        elif entry == 'overfitting':
+            formats['data'] = {'formats': ['.csv', '.parquet'], 'payload': 'Date-indexed candidate return table'}
+        elif entry == 'model_lifecycle':
+            formats['data'] = {'formats': ['.parquet']}
+        elif entry in {'factor_research', 'alpha_discovery'}:
+            formats['data'].update(filename='qualification_manifest.json',
+                                   additional_artifacts=['Explicit symbol bars_1h.parquet and funding.parquet',
+                                                         'Explicit current_rules.json when present'])
+        elif entry == 'regime_optimization':
+            formats['data'].update(filename='versions/<data_version>.json',
+                                   additional_artifacts=['Every selected-symbol frozen Parquet partition'])
+        elif entry == 'model_benchmark':
+            formats['data'].update(filename='manifest.json', additional_artifacts=[
+                'Explicit train/valid/test CSV and NPZ matrices, or standard panel.parquet'])
+    if entry == 'bootstrap':
+        formats['returns'] = {'formats': ['.npz'], 'payload': 'returns numeric matrix'}
+    if 'checkpoint' in formats:
+        formats['checkpoint'] = {'formats': ['.npz'], 'payload': 'Trusted declared model checkpoint'}
+    if entry == 'strategy_stress':
+        formats['definition']['additional_artifacts'] = [
+            'Strategy-specific JSON definitions, NPZ market arrays and Parquet bars/weights/funding; explicitly bound by definition']
+    return formats
+
+
 def describe(entry):
     """Project every actual registered entry, including entries added by other work."""
     if entry not in tasks.ENTRIES:
@@ -79,8 +114,14 @@ def describe(entry):
     if entry == 'model_benchmark':
         from factorlab.experiments.model_benchmark_workloads import output_files
         required_outputs = sorted(output_files(defaults | example_parameters))
-    inputs = {name: name + ('.parquet' if entry == 'v179_v182_ridge' else '.json')
-              for name in contract['required']}
+    formats = input_formats(entry, defaults | example_parameters, contract['required'])
+    inputs = {name: name + formats[name]['formats'][0] for name in contract['required']}
+    if entry in {'factor_research', 'alpha_discovery'}:
+        inputs['data'] = 'qualification_manifest.json'
+    if entry == 'model_benchmark':
+        inputs['data'] = 'manifest.json'
+    if entry == 'regime_optimization':
+        inputs['data'] = 'versions/REPLACE_WITH_DATA_VERSION.json'
     example = dict(id='research', entry=entry, parameters=example_parameters,
                    inputs=inputs, device='cpu', memory_budget_mb=2048,
                    gpu_memory_limit_mb=None, timeout_seconds=300, outputs=required_outputs)
@@ -95,14 +136,16 @@ def describe(entry):
     variants = []
     if entry in {'factor_research', 'alpha_discovery', 'model_lifecycle'}:
         for stage in parameter_definitions['stage']['enum']:
-            variants.append(dict(when={'stage': stage}, contract=input_contract(entry, {'stage': stage})))
+            stage_contract = input_contract(entry, {'stage': stage})
+            variants.append(dict(when={'stage': stage}, contract=stage_contract,
+                                 inputs=input_formats(entry, {'stage': stage}, stage_contract['required'])))
     return dict(interface_version=1, entry=entry,
                 financial_purpose=metadata.get('financial_purpose', PURPOSES.get(entry)),
                 parameters=parameter_definitions,
                 devices=[device for device in tasks.DEVICES
                          if entry not in tasks.CPU_ENTRIES or device in ('cpu', 'auto')],
-                inputs=metadata.get('inputs', {name: {'formats': list(INPUT_FORMATS)}
-                                             for name in contract['required']}),
+                inputs={name: dict(formats.get(name, {}), **details)
+                        for name, details in metadata.get('inputs', formats).items()},
                 input_contract=contract, conditional_input_contracts=variants,
                 additional_inputs=metadata.get('additional_inputs'),
                 supported_upload_formats=list(INPUT_FORMATS),
@@ -163,6 +206,28 @@ def _financial_summary(run, max_bytes=262144):
               'metrics', 'summary', 'statistics', 'inference', 'paired_statistics',
               'comparisons', 'limitations', 'reason', 'reasons', 'financial_result',
               'net_return', 'total_return', 'sharpe', 'maximum_drawdown')
+    report = dict(reference=str(path), status='READ',
+                  summary={key: value[key] for key in fields if key in value})
+    if reference == 'report.json' and run['validation'].get('research_entry') in {
+            'cross_strategy', 'model_drift', 'market_economics'}:
+        study_path = Path(directory) / 'study.json'
+        if study_path.is_file():
+            report['study'] = _study_summary(study_path, max_bytes)
+    return report
+
+
+def _study_summary(path, max_bytes):
+    if path.stat().st_size > max_bytes:
+        return dict(reference=str(path), status='EXCEEDS_SUMMARY_BYTE_LIMIT', max_bytes=max_bytes)
+    with path.open('rb') as stream:
+        content = stream.read(max_bytes + 1)
+    if len(content) > max_bytes:
+        return dict(reference=str(path), status='EXCEEDS_SUMMARY_BYTE_LIMIT', max_bytes=max_bytes)
+    value = json.loads(content)
+    fields = ('schema', 'status', 'qualification', 'estimand', 'protocol_identity',
+              'methods', 'inference', 'statistics', 'summary', 'result', 'results',
+              'limitations', 'data_limitations', 'reason', 'reasons', 'mode', 'as_of',
+              'automatic_actions', 'historical_actual_net_return', 'study')
     return dict(reference=str(path), status='READ',
                 summary={key: value[key] for key in fields if key in value})
 

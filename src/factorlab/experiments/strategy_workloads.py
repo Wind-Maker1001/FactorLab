@@ -17,22 +17,7 @@ _EXECUTION = {'initial_capital', 'fee_rate', 'slippage_bps', 'rebalance_deadband
 from factorlab.experiments.research_contracts import TIER2_MODELS as MODELS
 
 
-def validate_strategy_parameters(entry, parameters):
-    """Validate the registered adapter controls before loading history or fitting."""
-    allowed = ({'output_level'} if entry == 'strategy_replay' else
-               {'paths', 'steps', 'seed', 'workers', 'model', 'block_size', 'output_level'})
-    if entry not in {'strategy_replay', 'tier2_mc'} or set(parameters) - allowed:
-        raise ValueError('Unregistered strategy workload parameters')
-    level = parameters.get('output_level', 'full' if entry == 'strategy_replay' else 'summary')
-    if level not in ('summary', 'standard', 'full') or (entry == 'tier2_mc' and level != 'summary'):
-        raise ValueError('Tier-2 supports compact summary only; replay supports summary, standard, full')
-    for key in ('paths', 'steps', 'workers', 'block_size'):
-        if key in parameters and (type(parameters[key]) is not int or parameters[key] < 1):
-            raise ValueError(key + ' must be a positive integer')
-    if 'seed' in parameters and (type(parameters['seed']) is not int or not 0 <= parameters['seed'] < 2**32):
-        raise ValueError('seed must be uint32')
-    if parameters.get('model', 'sync_mbb') not in MODELS:
-        raise ValueError('Unregistered Tier-2 model')
+from factorlab.experiments.research_contracts import validate_strategy_parameters
 
 
 def _write_json(path, value):

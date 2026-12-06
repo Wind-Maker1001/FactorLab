@@ -21,6 +21,33 @@ def test_every_registered_entry_has_structurally_valid_example():
     assert describe('model_drift')['inputs']['data']['formats'] == ['.json']
 
 
+def test_capabilities_call_cold_does_not_import_numeric_environment():
+    import os
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    environment = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[2] / 'src'))
+    result = subprocess.run([sys.executable, '-c',
+        "import sys; from factorlab.experiments.research_discovery import capabilities; "
+        "capabilities(); assert not ({'numpy','pandas','scipy'} & sys.modules.keys())"],
+        env=environment, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize('entry,suffixes', [
+    ('grid_scan', ['.npy']), ('strategy_replay', ['.npz']), ('tier2_mc', ['.npz']),
+    ('stationary_bootstrap', ['.npz']), ('permutation_replay', ['.npz']),
+    ('overfitting', ['.csv', '.parquet']), ('model_lifecycle', ['.parquet']),
+    ('parameter_robustness', ['.json']), ('cross_strategy', ['.json']),
+])
+def test_actual_data_formats_and_example_suffixes(entry, suffixes):
+    contract = describe(entry)
+    assert contract['inputs']['data']['formats'] == suffixes
+    assert contract['minimal_configuration']['task']['inputs']['data'].endswith(suffixes[0])
+    assert contract['supported_upload_formats'] != suffixes
+
+
 def test_new_registered_entry_is_not_hidden(monkeypatch):
     monkeypatch.setattr(tasks, 'ENTRIES', tasks.ENTRIES + ('future',))
     monkeypatch.setitem(tasks.PARAMETERS, 'future', set())
@@ -55,6 +82,22 @@ def test_missing_named_input_and_file_are_actionable(tmp_path):
     value = manifest('cross_strategy')
     path.write_text(json.dumps(value))
     assert validate_report(path)['diagnostics'][0]['path'] == '/tasks/0/inputs/definition'
+
+
+def test_financial_wrapper_projects_bounded_study_and_preserves_negative_results(tmp_path):
+    from factorlab.experiments.research_discovery import _financial_summary
+
+    (tmp_path / 'report.json').write_text(json.dumps({'entry': 'model_drift'}))
+    (tmp_path / 'study.json').write_text(json.dumps({
+        'qualification': 'DATA_LIMITED', 'study': {'net_return': -0.2}, 'account_traces': [1, 2]}))
+    run = {'validation': {'financial_result_reference': 'report.json',
+                           'results_directory': str(tmp_path), 'research_entry': 'model_drift'}}
+    report = _financial_summary(run)
+    assert report['study']['summary']['study']['net_return'] == -0.2
+    assert report['study']['summary']['qualification'] == 'DATA_LIMITED'
+    assert 'account_traces' not in report['study']['summary']
+    (tmp_path / 'study.json').write_bytes(b'x' * 262145)
+    assert _financial_summary(run)['study']['status'] == 'EXCEEDS_SUMMARY_BYTE_LIMIT'
 
 
 def test_normal_manifest_and_invalid_json(tmp_path):

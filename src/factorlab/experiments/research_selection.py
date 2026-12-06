@@ -165,6 +165,10 @@ def _report_evidence(task, resources):
     return None
 
 
+class ResourceRefusal(RuntimeError):
+    """A declared placement cannot fit observed resources and authorized budgets."""
+
+
 def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -> dict:
     """Choose cpu/local_gpu/colab, or raise ValueError/RuntimeError on refusal.
 
@@ -259,16 +263,16 @@ def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -
     selected_gpu = None
     if choice == "cpu":
         if not local_host:
-            raise RuntimeError("explicit CPU placement: insufficient available host RAM or memory budget")
+            raise ResourceRefusal("explicit CPU placement: insufficient available host RAM or memory budget")
         device, reason = "cpu", "explicit CPU placement; no fallback"
     elif choice == "local_gpu":
         if not eligible:
-            raise RuntimeError("explicit local GPU placement: GPU or host memory unavailable")
+            raise ResourceRefusal("explicit local GPU placement: GPU or host memory unavailable")
         selected_gpu = eligible[0]
         device, reason = "local_gpu", "explicit local GPU placement; no fallback"
     elif choice == "colab":
         if not cloud_ok:
-            raise RuntimeError(f"explicit Colab placement: {cloud_error}")
+            raise ResourceRefusal(f"explicit Colab placement: {cloud_error}")
         device, reason = "colab", "explicit authorized Colab placement; no fallback"
     elif cloud_ok and (not local_host or (resources.get("gpus") and not idle)
                        or task.get("throughput_opt_in") is True or advantage):
@@ -284,7 +288,7 @@ def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -
         reason = ("matched cold-process report favors CPU for one-off workload" if measured and measured["scope"] == "cold_process"
                   else "conservative CPU placement; no matched lifecycle evidence establishes an accelerator advantage")
     else:
-        raise RuntimeError("no authorized placement fits available host/GPU memory and budgets")
+        raise ResourceRefusal("no authorized placement fits available host/GPU memory and budgets")
 
     if selected_gpu is not None and task['entry'] == 'benchmark' and 'cells' in task['parameters']:
         host, gpu, memory = _memory(dict(task, device='local_gpu',
