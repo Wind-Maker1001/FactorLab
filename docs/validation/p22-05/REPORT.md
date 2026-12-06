@@ -16,21 +16,20 @@ and explicit rejection boundaries.
 
 ## Evidence recorded so far
 
-- Python 3.13专项 tests: 35 passed, including workflow, calendar-boundary,
-  pre-valuation-admission and Tracker-metric regressions.
-- Independent formula, finite-difference and QuantLib comparisons completed on
-  Python 3.13; detailed tolerances and results are in `numerical-py313.json`.
-- Python 3.14 validation receipts are recorded separately.
-- An initial broad regression using an older shared installed distribution had
-  175 passes and four subprocess CLI failures: that installed package predates
-  P22-06 discovery/results commands. Installed-wheel acceptance must use the new
-  isolated environments rather than that stale package.
-- Independent financial/code review found and corrected two defects; see
-  [REVIEW.md](REVIEW.md).
+- Python 3.13 affected-contract regression: 215 passed, including 36 fixed-income
+  tests, existing research CLI, data-version, evaluation and workload contracts.
+- Both Python 3.13 and 3.14 completed 66 independent formula, finite-difference
+  and QuantLib comparisons with no tolerance failures; see
+  [NUMERICAL_VALIDATION.md](NUMERICAL_VALIDATION.md).
+- Commit-pinned wheel acceptance on both interpreters executed discovery,
+  validation, planning, both research tasks and Tracker result/reproduction
+  queries. Each retained CONTROLLED and DATA_LIMITED qualifications separately.
+- Independent financial/code review found and corrected two defects; an additional
+  zero-discount-time YTM degeneracy was corrected during boundary validation.
+  See [REVIEW.md](REVIEW.md).
 
-Installed-wheel Runner/Tracker acceptance and final affected-contract regression
-are pending the commit-pinned build. This report will be updated with those actual
-outcomes and resource measurements.
+Final installed-wheel revalidation after the zero-time YTM fix is pending its
+commit-pinned build. Resource receipts will be refreshed for that code version.
 
 [DEPENDENCIES.md](DEPENDENCIES.md) records library selection, license terms,
 Python compatibility and dependency footprints. No production runtime dependency

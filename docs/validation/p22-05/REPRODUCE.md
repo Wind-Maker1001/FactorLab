@@ -67,7 +67,8 @@ python -m pytest tests/research/test_fixed_income.py tests/research/test_fixed_i
 python -m pytest tests/research/test_research_batch.py tests/research/test_research_cli_inputs.py tests/research/test_research_discovery.py tests/research/test_research_workloads.py tests/research/test_research_evaluation.py tests/research/test_research_query_cli.py tests/research/test_research_data_versions.py tests/research/test_registered_research.py -q
 ```
 
-The data-version regression needs the existing `pyarrow>=17,<23` test dependency.
+The broad regression needs the existing `pyarrow>=17,<23` data-version and
+`scikit-learn>=1.6,<1.8` model/evaluation test dependencies.
 CLI subprocess regressions use the installed distribution, so install the tested
 wheel rather than relying on pytest's source-tree path. Dependency auditing reads
 PyPI metadata only; it does not acquire financial data. Existing-data qualification

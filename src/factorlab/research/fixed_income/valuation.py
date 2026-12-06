@@ -55,6 +55,10 @@ def yield_from_price(bond, settlement, price, convention, *, price_type='clean',
     target = price + (accrued_interest(bond, settlement)/bond.face*100 if price_type == 'clean' else 0)
     if target <= 0 or not any(f.payment_date > settlement for f in cashflows(bond)):
         raise ValueError('YTM requires positive dirty price and future cashflows')
+    if not any(f.amount > 0 and f.payment_date > settlement and
+               year_fraction(settlement, f.payment_date, convention.day_count) > 0
+               for f in cashflows(bond)):
+        raise ValueError('YTM is unidentifiable when all positive cashflows have zero discount time')
     low, high = bracket
     number(low, 'lower yield'); number(high, 'upper yield')
     number(xtol, 'xtol', positive=True)

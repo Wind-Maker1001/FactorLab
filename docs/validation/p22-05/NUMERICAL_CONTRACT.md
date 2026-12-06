@@ -46,7 +46,9 @@ all cashflow rows carry SCHEDULED_NOT_OBSERVED.
 
 Brent's bracketed solver is used; the caller supplies a bracket wholly inside
 y > -m. No search silently widens it. Positive dirty price and remaining flows
-are necessary. A clean price can be negative if dirty remains positive. Invalid
+are necessary. At least one positive cashflow must have positive discount time;
+30E/360 can collapse adjacent calendar dates to zero time, in which case a yield
+cannot be identified. A clean price can be negative if dirty remains positive. Invalid
 domain, no sign change, overflow and exhausted iteration budget surface as failed
 solves. The default bracket is [-0.5, 1.0], absolute yield tolerance 1e-12 and
 100 iterations, not a claim that every possible yield lies in that interval.
@@ -73,7 +75,13 @@ certificate. The registered study currently rejects REAL_CANDIDATE valuation
 until a source adapter binds licensed market quote, time and instrument receipts.
 DATA_LIMITED audits remain executable and do not substitute controlled curves.
 The existing DataVersionStore is specialized to normalized bars/funding; its
-crypto source contract is not reused as bond provenance.
+crypto source contract is not reused as bond provenance. DataHub's explicit-source
+routing and knowledge-cutoff semantics remain unchanged: no bond capability is
+advertised on an equity/crypto adapter. Existing market-economics quantity and
+currency conversions describe linear/inverse trading contracts and Decimal ledger
+amounts, not coupon-bearing securities; they are not coerced into bond face,
+nominal-yield or payment-calendar contracts. The numerical layer uses floats with
+explicit units and independent tolerance checks, not money-ledger arithmetic.
 
 ## Risk and portfolios
 

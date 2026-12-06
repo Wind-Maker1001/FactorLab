@@ -74,6 +74,15 @@ def test_zero_boundary_and_negative_yield(bond):
         yield_metrics(b,b.issue-timedelta(days=1),.05,c)
 
 
+def test_zero_discount_time_yield_is_unidentifiable(bond):
+    b=replace(bond,kind='zero',coupon=0,frequency=0,day_count='ACT/365F',
+        issue=date(2024,1,30),maturity=date(2024,1,31))
+    convention=YieldConvention(2,'30E/360')
+    assert yield_metrics(b,b.issue,.05,convention)['dirty_price']==100
+    with pytest.raises(ValueError,match='unidentifiable'):
+        yield_from_price(b,b.issue,100,convention)
+
+
 def test_derivatives(bond):
     settlement, y, h = date(2024,3,17), .047, 1e-4
     c = YieldConvention(2, 'ACT/365F')
