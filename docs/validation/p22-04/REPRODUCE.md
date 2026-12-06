@@ -1,5 +1,21 @@
 # Reproduction
 
+## Codex round 2
+
+Build and install the fixed implementation wheel using the existing builder. From outside the checkout:
+
+```sh
+<installed-python> -I <checkout>/tools/research/p22_04_backend_acceptance.py --output <new-backend-acceptance-directory> --commit <full-backend-fix-commit>
+```
+
+The registered Runner trains and infers LightGBM, XGBoost, unregularized Logistic, L2 Logistic and Ridge. Correct loads preserve probabilities/scores; two separate inference batches deliberately swap the tree-backend specification while retaining all other parameters and checkpoint bytes. Both must fail before writing a prediction receipt. The machine-readable acceptance file separates these expected identity rejections from successful compatible tasks.
+
+Targeted regressions:
+
+```sh
+python -m pytest tests/test_model_lifecycle_tasks.py tests/research/test_maintenance_models.py -q -k 'shared_binary or logistic_penalty or binary_lifecycle or train_reload or binary_maintenance'
+```
+
 ## Codex round 1
 
 Build the full fix commit with the same wheel builder below and install it into the research environment. From outside the source checkout, run:

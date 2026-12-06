@@ -10,6 +10,10 @@ The three-row Revlon fixture supplies actual entity and financial-vintage regres
 
 `data-audit.json` retains the actual stage counts, all 45 audited observation identities and missing-field reasons. No real credit model is fitted to this evidence.
 
+## Codex round 2
+
+Binary checkpoint identity now includes and validates the actual estimator backend, using the same registration predicate as maintenance bundle loading. Identical LightGBM/XGBoost options no longer alias through their shared wrapper class; Logistic penalty remains part of effective identity. Binary inference provenance must match the validated model/version. Fixed-wheel installed acceptance at `43e293cd` completed ten compatible train/infer tasks and rejected both deliberate cross-backend inference substitutions before writing predictions. Targeted Python 3.13/3.14 tests passed 9/4 cases, and independent bounded review found no additional concrete defect. The real 45-issuer research remains DATA_LIMITED.
+
 ## Codex round 1
 
 The three P2 findings are repaired on the existing branch: event gates count independent positive event groups, model lifecycle loss/metric follow registered capabilities, and legal empty cohorts complete as DATA_LIMITED through the existing result store. Related checks added cross-role issuer/event/entity-group isolation and bidirectional probability semantics. Existing maintenance jobs now freeze and reload the registered classifiers without using regression final-fit. The real cohort qualification and historical evidence above remain unchanged.

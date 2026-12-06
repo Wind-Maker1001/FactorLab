@@ -1,5 +1,13 @@
 # Installed-wheel acceptance
 
+## Codex round 2: backend identity
+
+The isolated installed Runner used implementation commit `43e293cdec971556bc760fe0464bdbda36f9894d`. Five registered training tasks and five corresponding inference tasks succeeded: LightGBM classifier, XGBoost classifier, unregularized Logistic, L2 Logistic and Ridge. Reloaded scores match the compatible inference receipts; binary receipts retain their actual registered model and `binary_probability` semantics. Ridge retains its original ranking semantics and score 1.38.
+
+Two additional Runner inference tasks deliberately supplied LightGBM bytes under an XGBoost specification and vice versa, with the same effective options, seed, threads and features. Both failed with `Binary estimator differs from named registration`; neither emitted a prediction receipt. These are expected rejection outcomes, not numerical fitting failures. `review-r2-installed.json` records the exact commit, compatible results and both rejections.
+
+Python 3.13 targeted tests passed 9 cases; Python 3.14 passed 4 cases. Independent bounded review found no remaining concrete defect. Historical artifact fields and regression parameter comparison remain unchanged; no historical data or broad test evidence was replaced.
+
 ## Codex round 1
 
 The fix wheel was built from full commit `7b1ab61a95f64cb2e028dac6f989e981b18db7c6`, installed non-editably into the research environment, and run outside the checkout with isolated Python. Five registered tasks completed successfully: lifecycle train with validation, checkpoint-backed probability inference, sufficient independent-event PD, insufficient shared-event PD, and legal empty PD. Tracker result queries completed for inference and all three credit outcomes.
