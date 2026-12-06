@@ -9,9 +9,6 @@ import hashlib
 import json
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
-
 from factorlab.errors import SchemaError
 
 
@@ -26,6 +23,9 @@ def json_hash(value):
 
 def frame_hash(frame):
     """Exact values/schema/column order; independent of input row/index order."""
+    import numpy as np
+    import pandas as pd
+
     if not frame.columns.is_unique:
         raise SchemaError("Identity inputs require unique columns")
     schema = [(str(name), str(dtype)) for name, dtype in frame.dtypes.items()]
@@ -107,6 +107,8 @@ def verify_dataset_artifacts(processed_path, features_dir, *, expected_binding,
     Call through DatasetBuilder.read_artifacts to derive expected_binding from
     the explicitly selected snapshot, refs, context, versions and calendar.
     """
+    import pandas as pd
+
     destination, features = Path(processed_path), Path(features_dir)
     try:
         identity = json.loads(destination.with_suffix(".identity.json").read_text(encoding="utf-8"))

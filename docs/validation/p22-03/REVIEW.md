@@ -1,5 +1,10 @@
 # Independent scientific review
 
+## Integration with merged P22-06
+
+After fetching main at `d850de3a` (merged PR #388), the actual content conflict was confined to `src/factorlab/experiments/research_tasks.py`: named-input validation, adapter error wrapping, and required output checks. Resolution retains P22-06's shared `input_contract` and structured `ManifestError` paths, adds financial_econometrics to the shared contract and required-output checks, and wraps its adapter validation with the same field-path mechanism. Formal discovery metadata declares CSV/Parquet data, definition/study outputs, optional event/calendar/audit bindings and unchanged research qualifications. The focused discovery/consumer suite passes 22 tests (`merge-discovery-tests.xml`). Original historical study outputs are unchanged.
+
+
 An independent read-only review examined the econometric contracts, estimators, event influence construction and numerical tests. It identified and prompted these corrections before installed-worker acceptance:
 
 - Estimated-beta provenance now rejects an empty source identity, availability before the estimation-window end, and missing decision timestamps. Window endpoints and actual availability remain distinct.

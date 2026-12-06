@@ -1,0 +1,141 @@
+{
+  "commit": "89261b5d9c5eae12468eaefa15bba24354a9aab9",
+  "measurements": [
+    {
+      "command": "capabilities",
+      "exit_code": 0,
+      "elapsed_seconds": 0.31706329999724403,
+      "stdout_bytes": 81193,
+      "peak_working_set_bytes": 24195072,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "describe-cross_strategy",
+      "exit_code": 0,
+      "elapsed_seconds": 0.25801249998039566,
+      "stdout_bytes": 2466,
+      "peak_working_set_bytes": 21782528,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "describe-market_economics",
+      "exit_code": 0,
+      "elapsed_seconds": 0.2761187999858521,
+      "stdout_bytes": 2049,
+      "peak_working_set_bytes": 21671936,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "describe-model_drift",
+      "exit_code": 0,
+      "elapsed_seconds": 0.281693400000222,
+      "stdout_bytes": 2349,
+      "peak_working_set_bytes": 21745664,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "existing-results-0",
+      "exit_code": 0,
+      "elapsed_seconds": 0.29883780001546256,
+      "stdout_bytes": 30544,
+      "peak_working_set_bytes": 25964544,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "existing-state-0",
+      "exit_code": 0,
+      "elapsed_seconds": 0.23560029998770915,
+      "stdout_bytes": 1108,
+      "peak_working_set_bytes": 21618688,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "incomparable",
+      "exit_code": 0,
+      "elapsed_seconds": 0.3090436999918893,
+      "stdout_bytes": 11202,
+      "peak_working_set_bytes": 24104960,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "local",
+      "exit_code": 0,
+      "elapsed_seconds": 18.184798400005093,
+      "stdout_bytes": 63,
+      "peak_working_set_bytes": 58503168,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "plan",
+      "exit_code": 0,
+      "elapsed_seconds": 0.8130308999971021,
+      "stdout_bytes": 909,
+      "peak_working_set_bytes": 49090560,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "reproduce",
+      "exit_code": 0,
+      "elapsed_seconds": 0.30165159999160096,
+      "stdout_bytes": 18642,
+      "peak_working_set_bytes": 24317952,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "result",
+      "exit_code": 0,
+      "elapsed_seconds": 0.2972009000077378,
+      "stdout_bytes": 15023,
+      "peak_working_set_bytes": 24518656,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "results",
+      "exit_code": 0,
+      "elapsed_seconds": 0.31843479999224655,
+      "stdout_bytes": 30545,
+      "peak_working_set_bytes": 25919488,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "status",
+      "exit_code": 0,
+      "elapsed_seconds": 0.24286120000761002,
+      "stdout_bytes": 1115,
+      "peak_working_set_bytes": 21876736,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "validate",
+      "exit_code": 0,
+      "elapsed_seconds": 0.38966409998829477,
+      "stdout_bytes": 3028,
+      "peak_working_set_bytes": 24182784,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "funding-match",
+      "exit_code": 0,
+      "elapsed_seconds": 0.29411019998951815,
+      "stdout_bytes": 4458,
+      "peak_working_set_bytes": 24190976,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "missing-input",
+      "exit_code": 2,
+      "elapsed_seconds": 0.25290530000347644,
+      "stdout_bytes": 534,
+      "peak_working_set_bytes": 21827584,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    },
+    {
+      "command": "invalid-parameter",
+      "exit_code": 2,
+      "elapsed_seconds": 0.24780569999711588,
+      "stdout_bytes": 337,
+      "peak_working_set_bytes": 21786624,
+      "peak_scope": "INTERPRETER_PROCESS_EXCLUDING_WORKERS"
+    }
+  ]
+}

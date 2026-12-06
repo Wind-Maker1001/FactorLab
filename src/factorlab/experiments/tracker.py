@@ -87,6 +87,19 @@ def _run(value):
     return value
 
 
+def _comparison_differences(expected, actual, run_id, path=''):
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        issues = []
+        for key in sorted(expected.keys() | actual.keys()):
+            pointer = path + '/' + key.replace('~', '~0').replace('/', '~1')
+            issues.extend(_comparison_differences(expected.get(key), actual.get(key), run_id, pointer))
+        return issues
+    if expected != actual:
+        return [dict(run_id=run_id, field=path, code='INCOMPATIBLE_COMPARISON_IDENTITY',
+                     expected=expected, actual=actual)]
+    return []
+
+
 class ExperimentTracker:
     """Keep a private local store. JSON records are authoritative, never overwritten.
 
@@ -94,17 +107,20 @@ class ExperimentTracker:
     absolute; checksums are integrity receipts, not financial qualifications.
     """
 
-    def __init__(self, root):
+    def __init__(self, root, *, readonly=False):
         self.root = Path(root).resolve()
-        for name in ("experiments", "runs"):
-            (self.root / name).mkdir(parents=True, exist_ok=True)
+        self.readonly = readonly
         self.index = self.root / "index.sqlite3"
-        with self._db() as db:
-            db.execute("CREATE TABLE IF NOT EXISTS records (kind TEXT, id TEXT, experiment_id TEXT, payload TEXT, PRIMARY KEY(kind,id))")
+        if not readonly:
+            for name in ("experiments", "runs"):
+                (self.root / name).mkdir(parents=True, exist_ok=True)
+            with self._db() as db:
+                db.execute("CREATE TABLE IF NOT EXISTS records (kind TEXT, id TEXT, experiment_id TEXT, payload TEXT, PRIMARY KEY(kind,id))")
 
     @contextmanager
     def _db(self):
-        connection = sqlite3.connect(self.index)
+        connection = (sqlite3.connect(self.index.as_uri() + '?mode=ro', uri=True)
+                      if self.readonly else sqlite3.connect(self.index))
         try:
             with connection:
                 yield connection
@@ -145,6 +161,8 @@ class ExperimentTracker:
         db.execute("INSERT INTO records VALUES (?,?,?,?)", (record["kind"], record["id"], record["experiment_id"], json.dumps(record, allow_nan=False)))
 
     def _publish(self, kind, identifier, experiment_id, payload):
+        if self.readonly:
+            raise PermissionError('Tracker is read-only')
         record = {"schema": "FACTORLAB_EXPERIMENT_V1", "kind": kind, "id": _id(identifier), "experiment_id": _id(experiment_id), "payload": _json(payload)}
         record["sha256"] = json_hash(record)
         self._validate(record)
@@ -214,6 +232,34 @@ class ExperimentTracker:
             result.append(record)
         return result
 
+    def query_page(self, *, limit=50, after=None, model=None, status=None,
+                   qualification=None, experiment_id=None):
+        """Select a bounded page in the existing index, then verify authoritative records.
+
+        ``after`` is the last run ID from the preceding page. Ordering is by ID,
+        not execution time. This method never opens referenced result artifacts.
+        """
+        if type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError('limit must be an integer in [1, 1000]')
+        clauses = ["r.kind='runs'", "e.kind='experiments'"]
+        values = []
+        for expression, value in (
+                ('r.id > ?', _id(after) if after is not None else None),
+                ('r.experiment_id = ?', experiment_id),
+                ("json_extract(e.payload, '$.payload.model') = ?", model),
+                ("json_extract(r.payload, '$.payload.run.status') = ?", status),
+                ("json_extract(r.payload, '$.payload.run.qualification') = ?", qualification)):
+            if value is not None:
+                clauses.append(expression)
+                values.append(value)
+        sql = ('SELECT r.id FROM records r JOIN records e ON e.id=r.experiment_id '
+               'WHERE ' + ' AND '.join(clauses) + ' ORDER BY r.id LIMIT ?')
+        with self._db() as db:
+            identifiers = db.execute(sql, values + [limit + 1]).fetchall()
+        records = [self.get_run(identifier) for (identifier,) in identifiers[:limit]]
+        return dict(records=records,
+                    next_cursor=records[-1]['id'] if len(identifiers) > limit else None)
+
     def compare(self, run_ids):
         if len(run_ids) < 2:
             raise ValueError("At least two runs required")
@@ -240,6 +286,56 @@ class ExperimentTracker:
         if any(b != bindings[0] for b in bindings[1:]):
             raise ValueError("Incomparable dataset, Test window, label, walk-forward or costs")
         return {"comparable": True, "binding": bindings[0], "rows": rows, "safety": SAFETY.copy()}
+
+    def comparison_report(self, run_ids):
+        """Explain financial comparison eligibility without ranking ineligible runs.
+
+        Financial runs require explicit benchmark and capital definitions in the
+        existing validation.evaluation identity. Prediction-only evaluation with
+        NOT_APPLICABLE_PREDICTION costs does not assert account performance.
+        """
+        if not isinstance(run_ids, list) or not 2 <= len(run_ids) <= 100:
+            raise ValueError('Provide between 2 and 100 run IDs')
+        if len(set(run_ids)) != len(run_ids):
+            raise ValueError('Comparison requires distinct runs')
+        bindings, rows, issues = [], [], []
+        for identifier in run_ids:
+            record = self.get_run(identifier)
+            definition = self.get_experiment(record['experiment_id'])['payload']
+            run = record['payload']['run']
+            binding = {key: definition[key] for key in ('dataset', 'label', 'costs', 'walk_forward')}
+            binding.update(test=definition['windows']['test'], qualification=run['qualification'],
+                           sample_hash=run['validation'].get('sample_hash'),
+                           evaluation=run['validation'].get('evaluation'))
+            rows.append(dict(run_id=identifier, experiment_id=record['experiment_id'],
+                             model=definition['model'], parameters=definition['parameters'],
+                             status=run['status'], qualification=run['qualification'],
+                             financial_qualification=definition['walk_forward'],
+                             prediction_metrics=run['prediction_metrics'],
+                             portfolio_metrics=run['portfolio_metrics'],
+                             artifacts=run['artifacts']))
+            for field, value in binding.items():
+                if value is None or value == {} or value == 'UNKNOWN':
+                    issues.append(dict(run_id=identifier, field='/' + field,
+                                       code='UNKNOWN_COMPARISON_IDENTITY', actual=value))
+            if run['status'] != 'SUCCEEDED':
+                issues.append(dict(run_id=identifier, field='/status', code='RUN_NOT_SUCCEEDED',
+                                   actual=run['status']))
+            prediction_only = definition['costs'] == {'mode': 'NOT_APPLICABLE_PREDICTION'}
+            if not prediction_only:
+                evaluation = binding['evaluation'] or {}
+                for field in ('benchmark', 'capital_definition'):
+                    if evaluation.get(field) in (None, '', 'UNKNOWN', {}):
+                        issues.append(dict(run_id=identifier, field='/evaluation/' + field,
+                                           code='UNKNOWN_FINANCIAL_IDENTITY', actual=evaluation.get(field)))
+            bindings.append(binding)
+        for identifier, binding in zip(run_ids[1:], bindings[1:]):
+            issues.extend(_comparison_differences(bindings[0], binding, identifier))
+        if issues:
+            return dict(comparable=False, issues=issues, rows=rows, safety=SAFETY.copy())
+        report = self.compare(run_ids)
+        report.update(issues=[], rows=rows)
+        return report
 
     def reproduction(self, run_id, *, expected_code=None, expected_dataset=None, verify_artifacts=False):
         record = self.get_run(run_id)

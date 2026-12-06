@@ -1,6 +1,16 @@
 # ExperimentTracker
 
-The local experiment recorder, independent of financial engines. Registered
+The local experiment recorder, independent of financial engines.
+
+For machine-readable inspection use `factorlab-research results --tracker STORE
+--limit 50 --json`, then pass `next_cursor` as `--after`. `result RUN_ID`,
+`reproduce RUN_ID` and `compare --run-id A --run-id B` also take `--tracker STORE`.
+These commands open an existing index read-only and do not rebuild it or execute
+research. The Python equivalents are `ExperimentTracker(root, readonly=True)`,
+`query_page` and `comparison_report`; existing methods retain their contracts.
+See [research CLI workflow](validation/p22-06/AGENT_GUIDE.md) for qualification
+and financial-comparison rules.
+ Registered
 `factorlab-research` batches create a store at `<batch-output>/tracker`; each task
 has an immutable `<task-id>-start` receipt and terminal `<task-id>` receipt, including
 resource refusal, timeout and Worker failure. Batch outcomes reference these IDs.

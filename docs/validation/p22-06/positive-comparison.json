@@ -1,0 +1,431 @@
+{
+  "verification": {
+    "commit": "549f867f7e31bdf25ec6a1517a64f1ef428fe246",
+    "checks": [
+      {
+        "run_id": "controlled-allocation",
+        "metric_count": 6,
+        "metrics_equal_original": true,
+        "qualification": "SYNTHETIC"
+      },
+      {
+        "run_id": "controlled-replication",
+        "metric_count": 6,
+        "metrics_equal_original": true,
+        "qualification": "SYNTHETIC"
+      }
+    ],
+    "comparable": true,
+    "legacy_comparable": false,
+    "qualification": "CONDITIONAL_SYNTHETIC"
+  },
+  "binding": {
+    "dataset": {
+      "inputs": {
+        "data": {
+          "path": "data.json",
+          "sha256": "59e5771878a4fb34bc78312e45c803e60aaedc1280bed2f45230e4d9a655736e"
+        },
+        "definition": {
+          "path": "definition.json",
+          "sha256": "6cf3c01cf062ef1158f5f195158fc0898a0dbe151d8d8ee0c1eaf64fb7ee6f70"
+        }
+      }
+    },
+    "label": {
+      "estimand": "FIXED_RETURN_REPLAY",
+      "protocol": "cross_strategy",
+      "timestamp_semantics": "INTERVAL_START"
+    },
+    "costs": {
+      "strategy_costs": "EMBEDDED_IN_NET_RETURNS",
+      "transfer_cost_bps": 5.0
+    },
+    "walk_forward": {
+      "allocation_protocol": {
+        "bootstrap_paths": 32,
+        "cvar_beta": 0.95,
+        "initial_capital": 10000.0,
+        "investment": 0.95,
+        "lookback": 10,
+        "max_weight": 1.0,
+        "mean_block_length": 20.0,
+        "methods": [
+          "equal",
+          "minimum_variance"
+        ],
+        "periods_per_year": 252,
+        "qualification": "CONDITIONAL_SYNTHETIC",
+        "rebalance_every": 5,
+        "risk_budget": [],
+        "seed": 2206,
+        "transfer_cost_bps": 5.0
+      },
+      "estimand": "FIXED_RETURN_REPLAY",
+      "qualification": "CONDITIONAL_SYNTHETIC",
+      "source": "EXPLICIT_PINNED_RESEARCH_DEFINITION",
+      "strategies": [
+        {
+          "account_id": "controlled-offline",
+          "calendar": "UTC_CONTINUOUS",
+          "currency": "USD",
+          "evidence_status": "SYNTHETIC",
+          "return_period": "daily",
+          "strategy_id": "a",
+          "version": "1"
+        },
+        {
+          "account_id": "controlled-offline",
+          "calendar": "UTC_CONTINUOUS",
+          "currency": "USD",
+          "evidence_status": "SYNTHETIC",
+          "return_period": "daily",
+          "strategy_id": "b",
+          "version": "1"
+        }
+      ],
+      "timestamp_semantics": "INTERVAL_START"
+    },
+    "test": [
+      "2025-01-01T00:00:00+00:00",
+      "2025-03-21T00:00:00+00:00"
+    ],
+    "qualification": "SYNTHETIC",
+    "sample_hash": "282e324f4ef8241b94088982357e4a126919e3c89ea4d6dc8224d4b59fd3942f",
+    "evaluation": {
+      "benchmark": {
+        "estimand": "FIXED_RETURN_REPLAY",
+        "method": "equal"
+      },
+      "capital_definition": {
+        "currency": "USD",
+        "initial_capital": 10000.0,
+        "investment": 0.95,
+        "strategy_costs": "EMBEDDED_IN_NET_RETURNS"
+      },
+      "protocol": {
+        "bootstrap_paths": 32,
+        "cvar_beta": 0.95,
+        "initial_capital": 10000.0,
+        "investment": 0.95,
+        "lookback": 10,
+        "max_weight": 1.0,
+        "mean_block_length": 20.0,
+        "methods": [
+          "equal",
+          "minimum_variance"
+        ],
+        "periods_per_year": 252,
+        "qualification": "CONDITIONAL_SYNTHETIC",
+        "rebalance_every": 5,
+        "risk_budget": [],
+        "seed": 2206,
+        "transfer_cost_bps": 5.0
+      },
+      "protocol_identity": "3a3ae9466feeb7fda4110de2822421294f4d51b23e43c9346e48f91085e6858d",
+      "qualification": "CONDITIONAL_SYNTHETIC",
+      "windows": {
+        "equal": [
+          "2025-01-12 00:00:00+00:00",
+          "2025-03-21 00:00:00+00:00"
+        ],
+        "minimum_variance": [
+          "2025-01-12 00:00:00+00:00",
+          "2025-03-21 00:00:00+00:00"
+        ]
+      }
+    }
+  },
+  "issues": [],
+  "rows": [
+    {
+      "run_id": "controlled-allocation",
+      "experiment_id": "controlled-allocation",
+      "status": "SUCCEEDED",
+      "qualification": "SYNTHETIC",
+      "financial_qualification": {
+        "allocation_protocol": {
+          "bootstrap_paths": 32,
+          "cvar_beta": 0.95,
+          "initial_capital": 10000.0,
+          "investment": 0.95,
+          "lookback": 10,
+          "max_weight": 1.0,
+          "mean_block_length": 20.0,
+          "methods": [
+            "equal",
+            "minimum_variance"
+          ],
+          "periods_per_year": 252,
+          "qualification": "CONDITIONAL_SYNTHETIC",
+          "rebalance_every": 5,
+          "risk_budget": [],
+          "seed": 2206,
+          "transfer_cost_bps": 5.0
+        },
+        "estimand": "FIXED_RETURN_REPLAY",
+        "qualification": "CONDITIONAL_SYNTHETIC",
+        "source": "EXPLICIT_PINNED_RESEARCH_DEFINITION",
+        "strategies": [
+          {
+            "account_id": "controlled-offline",
+            "calendar": "UTC_CONTINUOUS",
+            "currency": "USD",
+            "evidence_status": "SYNTHETIC",
+            "return_period": "daily",
+            "strategy_id": "a",
+            "version": "1"
+          },
+          {
+            "account_id": "controlled-offline",
+            "calendar": "UTC_CONTINUOUS",
+            "currency": "USD",
+            "evidence_status": "SYNTHETIC",
+            "return_period": "daily",
+            "strategy_id": "b",
+            "version": "1"
+          }
+        ],
+        "timestamp_semantics": "INTERVAL_START"
+      },
+      "portfolio_metrics": {
+        "minimum_variance/annualized_volatility_difference": 0.004983709139458515,
+        "minimum_variance/hac_se": 0.00030823608734576775,
+        "minimum_variance/holm_p": 1.0,
+        "minimum_variance/mean_daily_net_difference": 0.00018663156512986712,
+        "minimum_variance/observations": 69,
+        "minimum_variance/risk_reduction_p": 1.0
+      }
+    },
+    {
+      "run_id": "controlled-replication",
+      "experiment_id": "controlled-replication",
+      "status": "SUCCEEDED",
+      "qualification": "SYNTHETIC",
+      "financial_qualification": {
+        "allocation_protocol": {
+          "bootstrap_paths": 32,
+          "cvar_beta": 0.95,
+          "initial_capital": 10000.0,
+          "investment": 0.95,
+          "lookback": 10,
+          "max_weight": 1.0,
+          "mean_block_length": 20.0,
+          "methods": [
+            "equal",
+            "minimum_variance"
+          ],
+          "periods_per_year": 252,
+          "qualification": "CONDITIONAL_SYNTHETIC",
+          "rebalance_every": 5,
+          "risk_budget": [],
+          "seed": 2206,
+          "transfer_cost_bps": 5.0
+        },
+        "estimand": "FIXED_RETURN_REPLAY",
+        "qualification": "CONDITIONAL_SYNTHETIC",
+        "source": "EXPLICIT_PINNED_RESEARCH_DEFINITION",
+        "strategies": [
+          {
+            "account_id": "controlled-offline",
+            "calendar": "UTC_CONTINUOUS",
+            "currency": "USD",
+            "evidence_status": "SYNTHETIC",
+            "return_period": "daily",
+            "strategy_id": "a",
+            "version": "1"
+          },
+          {
+            "account_id": "controlled-offline",
+            "calendar": "UTC_CONTINUOUS",
+            "currency": "USD",
+            "evidence_status": "SYNTHETIC",
+            "return_period": "daily",
+            "strategy_id": "b",
+            "version": "1"
+          }
+        ],
+        "timestamp_semantics": "INTERVAL_START"
+      },
+      "portfolio_metrics": {
+        "minimum_variance/annualized_volatility_difference": 0.004983709139458515,
+        "minimum_variance/hac_se": 0.00030823608734576775,
+        "minimum_variance/holm_p": 1.0,
+        "minimum_variance/mean_daily_net_difference": 0.00018663156512986712,
+        "minimum_variance/observations": 69,
+        "minimum_variance/risk_reduction_p": 1.0
+      }
+    }
+  ],
+  "legacy_refusal": {
+    "comparable": false,
+    "issues": [
+      {
+        "run_id": "controlled-allocation",
+        "field": "/test",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "controlled-allocation",
+        "field": "/sample_hash",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "controlled-allocation",
+        "field": "/evaluation",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "controlled-allocation",
+        "field": "/evaluation/benchmark",
+        "code": "UNKNOWN_FINANCIAL_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "controlled-allocation",
+        "field": "/evaluation/capital_definition",
+        "code": "UNKNOWN_FINANCIAL_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "controlled-replication",
+        "field": "/test",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "controlled-replication",
+        "field": "/sample_hash",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "controlled-replication",
+        "field": "/evaluation",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "controlled-replication",
+        "field": "/evaluation/benchmark",
+        "code": "UNKNOWN_FINANCIAL_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "controlled-replication",
+        "field": "/evaluation/capital_definition",
+        "code": "UNKNOWN_FINANCIAL_IDENTITY",
+        "actual": null
+      }
+    ]
+  },
+  "measurements": {
+    "local": {
+      "exit_code": 0,
+      "elapsed_seconds": 9.583989399980055,
+      "stdout_bytes": 62,
+      "peak_working_set_bytes": 167473152,
+      "peak_scope": "CLI_PROCESS_ONLY"
+    },
+    "positive-comparison": {
+      "exit_code": 0,
+      "elapsed_seconds": 0.2996287999849301,
+      "stdout_bytes": 12600,
+      "peak_working_set_bytes": 24092672,
+      "peak_scope": "CLI_PROCESS_ONLY"
+    },
+    "legacy-refusal": {
+      "exit_code": 0,
+      "elapsed_seconds": 0.2526349000108894,
+      "stdout_bytes": 7865,
+      "peak_working_set_bytes": 23846912,
+      "peak_scope": "CLI_PROCESS_ONLY"
+    }
+  },
+  "real_legacy_refusal": {
+    "comparable": false,
+    "issues": [
+      {
+        "run_id": "carry-economics",
+        "field": "/test",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "carry-economics",
+        "field": "/qualification",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": "UNKNOWN"
+      },
+      {
+        "run_id": "carry-economics",
+        "field": "/sample_hash",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "carry-economics",
+        "field": "/evaluation",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "carry-economics",
+        "field": "/evaluation/benchmark",
+        "code": "UNKNOWN_FINANCIAL_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "carry-economics",
+        "field": "/evaluation/capital_definition",
+        "code": "UNKNOWN_FINANCIAL_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "carry-economics-start",
+        "field": "/test",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "carry-economics-start",
+        "field": "/qualification",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": "UNKNOWN"
+      },
+      {
+        "run_id": "carry-economics-start",
+        "field": "/sample_hash",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "carry-economics-start",
+        "field": "/evaluation",
+        "code": "UNKNOWN_COMPARISON_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "carry-economics-start",
+        "field": "/status",
+        "code": "RUN_NOT_SUCCEEDED",
+        "actual": "RUNNING"
+      },
+      {
+        "run_id": "carry-economics-start",
+        "field": "/evaluation/benchmark",
+        "code": "UNKNOWN_FINANCIAL_IDENTITY",
+        "actual": null
+      },
+      {
+        "run_id": "carry-economics-start",
+        "field": "/evaluation/capital_definition",
+        "code": "UNKNOWN_FINANCIAL_IDENTITY",
+        "actual": null
+      }
+    ]
+  }
+}
