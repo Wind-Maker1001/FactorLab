@@ -24,4 +24,12 @@ Both installed Python 3.13 and 3.14 runs completed all 43 registered tasks, usin
 
 Python 3.14 batch elapsed time was 139.26 seconds; Python 3.13 was 144.47 seconds. For Python 3.14, summed numerical worker CPU time was 37.69 seconds and summed numerical wall time 39.55 seconds. Maximum individual worker peak working set was 192,008,192 bytes, not a simultaneous process-tree peak. Batch storage was 28,851,134 bytes and prepared input storage 3,820,162 bytes. Detailed resource evidence is in `performance.json`.
 
+## Final bounded delivery review
+
+The final event-boundary increment at `5d6e3a5cfadc761ddcd2238d9c24a362fcf59ca4` leaves event-window coverage, announcement mapping, missing event-return rejection and market-model estimation qualification unchanged. Market-adjusted studies no longer construct an unused historical estimation index. No new future input is read. The focused event/Runner suite passes 11 tests (`event-boundary-tests.xml`). A rebuilt wheel was installed in the Python 3.14 environment and invoked with `-I`: the calendar-start fixture produces market-adjusted CAR 0.012 while market-model still rejects `window_outside_calendar` (`event-boundary-installed.json`). The original 43-task studies and financial results were not rerun.
+
+Retained broad regression receipts contain 91 passing tests on Python 3.14 and 90 on Python 3.13; the later collection test accounts for the count difference. The 20-distribution dependency/license closure and original measured resources remain applicable to the unchanged research extra. No P21 prospective protocol or financial qualification was modified.
+
+Latest fetched origin/main was `913a874e8c8a0d517e5948af0afe76b47a052b87`. A three-way merge-tree compatibility check completed without conflicts; main introduces no additional paths relative to this branch's base.
+
 Two initial installed starts failed before any fit: missing PyYAML and a Tracker qualification vocabulary mismatch. The research extra and lifecycle mapping were corrected before the accepted runs; financial DATA_LIMITED semantics remain separate from Tracker's existing classification.
