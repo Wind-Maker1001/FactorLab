@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from factorlab.research.cross_strategy.study import AllocationProtocol, replay_allocations
+from factorlab.research.cross_strategy.study import AllocationProtocol, replay_allocations, compare_allocations
 from factorlab.research.cross_strategy.stress import JointStress, joint_bootstrap, transform_returns
 
 
@@ -56,3 +56,17 @@ def test_joint_paths_and_economic_stress():
     concentration = transform_returns(frame, JointStress('s', 'strategy_loss', .1, 'a'))['returns']
     assert concentration.iloc[-1].a == frame.iloc[-1].a-.1
     np.testing.assert_array_equal(concentration.b, frame.b)
+
+
+def test_primary_centered_bootstrap_direction_and_fixed_family():
+    rng = np.random.default_rng(217)
+    baseline = rng.normal(0, .02, 200)
+    outcomes = {}
+    for method, values in [('equal', baseline), ('minimum_variance', baseline*.5), ('cvar', baseline*1.5)]:
+        outcomes[method] = {'status': 'COMPLETED',
+            'daily': [{'at': str(i), 'net_return': float(r)} for i, r in enumerate(values)]}
+    protocol = AllocationProtocol(methods=('equal', 'minimum_variance', 'cvar'), bootstrap_paths=99)
+    results = compare_allocations(outcomes, protocol)['comparisons']
+    assert results['minimum_variance']['risk_reduction_p'] <= .02
+    assert results['cvar']['risk_reduction_p'] >= .98
+    assert results['minimum_variance']['holm_p'] <= .04

@@ -58,7 +58,7 @@ def validate_inputs(inputs):
             raise ValueError(name + ' must be finite numeric')
         if ((name in {'initial_capital', 'investment', 'max_weight'} and value <= 0)
                 or (name in {'investment', 'max_weight'} and value > 1)
-                or (name == 'transfer_cost_bps' and value < 0)
+                or (name == 'transfer_cost_bps' and not 0 <= value < 10000)
                 or (name == 'mean_block_length' and value < 1)
                 or (name == 'cvar_beta' and not 0 < value < 1)):
             raise ValueError('Invalid allocation protocol ' + name)

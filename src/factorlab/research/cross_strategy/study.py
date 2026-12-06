@@ -42,7 +42,7 @@ class AllocationProtocol:
         if (not np.isfinite([self.initial_capital, self.investment, self.max_weight,
                              self.transfer_cost_bps, self.mean_block_length]).all()
                 or self.initial_capital <= 0 or not 0 < self.investment <= 1
-                or not 0 < self.max_weight <= 1 or self.transfer_cost_bps < 0
+                or not 0 < self.max_weight <= 1 or not 0 <= self.transfer_cost_bps < 10000
                 or self.mean_block_length < 1 or not 0 < self.cvar_beta < 1):
             raise ValueError('invalid capital, cost, budget or inference protocol')
         if type(self.seed) is not int or not 0 <= self.seed < 2**32:
