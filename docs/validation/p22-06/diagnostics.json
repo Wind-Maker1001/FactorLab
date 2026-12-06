@@ -1,0 +1,46 @@
+{
+  "missing-input": {
+    "interface_version": 1,
+    "valid": false,
+    "diagnostics": [
+      {
+        "code": "INPUT_BINDING",
+        "path": "/tasks/0/inputs/data",
+        "message": "Unexpected or missing registered input",
+        "context": {
+          "missing": [
+            "data"
+          ],
+          "unexpected": [],
+          "contract": {
+            "required": [
+              "definition",
+              "data"
+            ],
+            "allowed": [
+              "definition",
+              "data"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "invalid-parameter": {
+    "interface_version": 1,
+    "valid": false,
+    "diagnostics": [
+      {
+        "code": "UNKNOWN_PARAMETER",
+        "path": "/tasks/0/parameters/unknown",
+        "message": "Unregistered research parameters",
+        "context": {
+          "unexpected": [
+            "unknown"
+          ],
+          "allowed": []
+        }
+      }
+    ]
+  }
+}

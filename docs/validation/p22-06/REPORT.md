@@ -28,8 +28,59 @@ Independent review identified and corrected heavy imports during capability
 invocation, incorrect adapter format declarations and unstructured resource
 refusal. Capability invocation now has a cold-process numerical-import regression.
 
-TODO: Complete final installed-wheel acceptance, real version matching and
-submission, comparable-pair evidence, and final process-resource measurements.
-The first Windows measurement captured the virtual-environment launcher rather
-than its interpreter child; those peak-memory values are not valid interpreter
-memory measurements.
+## Installed acceptance
+
+The corrected wheel pins commit `89261b5d9c5eae12468eaefa15bba24354a9aab9`.
+The existing Gate/Bitget immutable inputs completed `market_economics` through
+the installed Runner. Task, experiment and run ID are `carry-economics`;
+execution is SUCCEEDED and financial qualification remains DATA_LIMITED.
+`real-submission.json` records the exact versions and qualification. A first
+attempt lacking the entry's declared research dependencies produced a genuine
+FAILED record; installing those dependencies allowed a new execution directory
+to succeed. Existing failed state queries preserve that failure without rerunning.
+
+Funding-only matching uses the native `GATE__BTC_USDT` identity, not an inferred
+cross-provider alias. Both selected monthly partitions report
+HISTORICAL_QUALIFICATION_INSUFFICIENT and independently retain unknown field
+schema. No source or historical qualification is substituted. See
+`funding-match.json` and `diagnostics.json` for installed CLI outputs.
+
+## Final measurements
+
+Windows 11, CPython 3.13.9; isolated installed CLI invocation. The measurement
+wrapper executes the unchanged CLI module and reads the interpreter's own peak
+working set before exit. It excludes Runner worker descendants. The initial
+launcher-only measurements above were superseded by this method.
+
+| Command | Seconds | JSON bytes | Peak interpreter MiB |
+| --- | ---: | ---: | ---: |
+| capabilities | 0.317 | 81,193 | 23.07 |
+| funding match, limit 2 | 0.294 | 4,458 | 23.07 |
+| results, limit 2 | 0.318 | 30,545 | 24.72 |
+| result | 0.297 | 15,023 | 23.38 |
+| real-data local submission | 18.185 | 63 | 55.79 |
+
+`measurements.json` contains measured values, exit codes and memory scope.
+The 6.5 MB economics study is returned as EXCEEDS_SUMMARY_BYTE_LIMIT with its
+artifact reference. The compact report still reports DATA_LIMITED. The bounded
+index regression includes 10,000 unselected indexed records without authoritative
+JSON and a 1 GiB trajectory artifact; querying one selected record succeeds
+without opening either unselected records or that trajectory.
+
+## Comparison and compatibility
+
+Two actual repeated synthetic allocation executions were queried together.
+Both succeeded, but the retained Runner records lack test window, sample hash,
+evaluation benchmark and capital definition, so comparison correctly refuses
+financial comparability. Identical inputs alone do not repair those missing
+facts. Unit coverage also exercises an eligible fully specified prediction
+comparison and field-level incompatible financial identities.
+
+TODO: Add an installed eligible-pair acceptance when existing research records
+provide a complete financial comparison identity; do not invent a benchmark or
+capital definition to make repeated executions pass.
+
+Final integrated regression: 201 passed in 15.66 seconds. Newly registered entry
+discovery is covered without adding a second enumeration. A final fetch found no
+new origin/main commits beyond the branch baseline. No financial algorithm,
+execution algorithm, manifest schema or existing command format was changed.
