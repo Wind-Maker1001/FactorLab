@@ -58,4 +58,16 @@ python -m factorlab.experiments.maintenance_cli status --config "$CONFIG" --stor
 
 同一配置及状态库可由现有维护调用方再次执行有限 tick；未成熟评价保持等待，已成功接入不重复执行。不启动独立后台服务。真实标签必须携带 `date,symbol,label,label_exit,available_at`；退出和取得均成熟后方可评价。来源修订保留旧标签文件，并用新配置版本绑定新 vintage，不能覆盖已冻结评价输入。
 
+真实标签来源到达后，用以下有界入口生成新标签 vintage 和下一版维护配置：
+
+```sh
+python -I tools/validation/p21_05_natural_labels.py \
+  --source "$NEW_ACTUAL_US23_SOURCE" --contract "$CONTRACT" \
+  --maintenance-config "$CONFIG" --output "$NEW_LABEL_VINTAGE"
+python -m factorlab.experiments.maintenance_cli tick \
+  --config "$NEW_LABEL_VINTAGE/maintenance.json" --store "$STORE" --output "$JOBS"
+```
+
+该入口需要原研究依赖及 `maintenance-ridge` 的交易所日历依赖；复用原标准研究来源加载与标签计算，不训练模型或重算预测。它要求每个标的真实取得时间不早于合同退出、不得晚于当前真实时刻，完整包含原信号/入场/退出三个交易日，且日历开盘严格匹配合同。标签沿用原调整开盘收益及横截面总体标准化；不将原始收益替代模型训练标签。原文件哈希、新来源收据、实际可用时间和合同哈希形成新 vintage；新配置版本绑定该 vintage，旧配置与等待记录保留。
+
 Carry 兼容审计调用 `factorlab.research.prospective_carry.audit_legacy_protocol`，输入原协议根目录，只读核验原观察链，不重新冻结或激活。导出结果前去除私有路径和账号敏感信息。

@@ -11,12 +11,12 @@ from .standard import FAMILIES, load_protocol
 from .standard_audit import definitions, SUBSETS
 
 
-def prepare_standard(source, protocol_path, destination):
-    protocol = load_protocol(protocol_path)
-    source, destination = Path(source), Path(destination)
+def load_standard_bars(source, symbols):
+    """Load the original adjusted US panel and its verified raw identities."""
+    source = Path(source)
     receipt = json.loads((source / 'source.json').read_text(encoding='utf-8'))
     parts, provenance = [], {}
-    for symbol in protocol['universe']['symbols']:
+    for symbol in symbols:
         path = source / 'raw' / (symbol + '.json')
         digest = file_hash(path)
         if digest != receipt['symbols'][symbol]['sha256']:
@@ -36,15 +36,28 @@ def prepare_standard(source, protocol_path, destination):
         parts.append(frame)
         provenance[symbol] = digest
     bars = pd.concat(parts, ignore_index=True).sort_values(['symbol', 'date']).reset_index(drop=True)
-    if not bars.groupby('date').symbol.nunique().eq(len(protocol['universe']['symbols'])).all():
+    if not bars.groupby('date').symbol.nunique().eq(len(symbols)).all():
         raise ValueError('Incomplete common US23 calendar')
-    calendar = pd.DatetimeIndex(sorted(bars.date.unique()))
+    return bars, provenance
+
+
+def standard_labels(bars):
+    """Original next-open to second-open, population-standardized labels."""
     grouped = bars.groupby('symbol', sort=False)
     keys = bars[['date', 'symbol']].copy()
     keys['exit_date'] = grouped.date.shift(-2)
     keys['economic_label'] = grouped.adjusted_open.shift(-2).astype('float64') / grouped.adjusted_open.shift(-1).astype('float64') - 1
     daily = keys.groupby('date').economic_label
     keys['label'] = (keys.economic_label - daily.transform('mean')) / daily.transform(lambda v: v.std(ddof=0)).replace(0, np.nan)
+    return keys
+
+
+def prepare_standard(source, protocol_path, destination):
+    protocol = load_protocol(protocol_path)
+    destination = Path(destination)
+    bars, provenance = load_standard_bars(source, protocol['universe']['symbols'])
+    calendar = pd.DatetimeIndex(sorted(bars.date.unique()))
+    keys = standard_labels(bars)
     destination.mkdir(parents=True, exist_ok=False)
     for family in FAMILIES:
         if family == 'fourfactor':
