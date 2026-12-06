@@ -1,0 +1,1444 @@
+{
+  "qualification": "HISTORICAL_REUSE_PSEUDO_OOS",
+  "candidate_count": 108,
+  "contrast_count": 12646,
+  "baseline_diagnostics": [
+    {
+      "baseline": "no_warning",
+      "hypotheses": 15,
+      "computable": 12,
+      "positive_means": 1,
+      "holm_passes": 0,
+      "paired_rows": 4327,
+      "baseline_mse": 0.0041250090487361495,
+      "augmented_mse": 0.0050191499522781735
+    },
+    {
+      "baseline": "recent_mature_rank_ic",
+      "hypotheses": 15,
+      "computable": 13,
+      "positive_means": 6,
+      "holm_passes": 0,
+      "paired_rows": 3992,
+      "baseline_mse": 0.004707419549640736,
+      "augmented_mse": 0.0058793456635222435
+    },
+    {
+      "baseline": "fixed_calendar_maintenance",
+      "hypotheses": 15,
+      "computable": 12,
+      "positive_means": 1,
+      "holm_passes": 0,
+      "paired_rows": 4327,
+      "baseline_mse": 0.004111409622045851,
+      "augmented_mse": 0.005014150360703298
+    }
+  ],
+  "stability": [
+    {
+      "family": "Alpha158157",
+      "model": "fusion_rank",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.027379416789112484,
+          "rank_ic_valid_days": 90
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.040938032960340605,
+          "rank_ic_valid_days": 176
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.015330498483038486,
+          "rank_ic_valid_days": 214
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.02560753447730212
+    },
+    {
+      "family": "Alpha158157",
+      "model": "fusion_score",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.015766798418972328,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.01819828722002635,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.010897456330485784,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.007300830889540564
+    },
+    {
+      "family": "Alpha158157",
+      "model": "fusion_zscore",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.024044795783926216,
+          "rank_ic_valid_days": 90
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.04543208767517068,
+          "rank_ic_valid_days": 176
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.007771231206826492,
+          "rank_ic_valid_days": 214
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.03766085646834419
+    },
+    {
+      "family": "Alpha158157",
+      "model": "gru",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.008237154150197634,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.011642041533345878,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.0018408134642356206,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.013482854997581499
+    },
+    {
+      "family": "Alpha158157",
+      "model": "gru",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.011964426877470355,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.028832580463015248,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.009498916231034046,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.019333664231981202
+    },
+    {
+      "family": "Alpha158157",
+      "model": "lightgbm",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": -0.012758883412979335,
+          "rank_ic_valid_days": 140
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.03801969006400365,
+          "rank_ic_valid_days": 204
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.029365900169941575,
+          "rank_ic_valid_days": 214
+        }
+      ],
+      "negative_years": 2,
+      "annual_range": 0.06738559023394522
+    },
+    {
+      "family": "Alpha158157",
+      "model": "lightgbm",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": -0.012758883412979335,
+          "rank_ic_valid_days": 140
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.03801969006400365,
+          "rank_ic_valid_days": 204
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.029365900169941575,
+          "rank_ic_valid_days": 214
+        }
+      ],
+      "negative_years": 2,
+      "annual_range": 0.06738559023394522
+    },
+    {
+      "family": "Alpha158157",
+      "model": "mlp",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.008521739130434785,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.03256948365644018,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.011542936376386592,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.0240477445260054
+    },
+    {
+      "family": "Alpha158157",
+      "model": "mlp",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.012600790513833992,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.020123596210552732,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.0168163396637199,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.0075228056967187405
+    },
+    {
+      "family": "Alpha158157",
+      "model": "ridge",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.02397233201581028,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.009465775770123594,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.010694249649368865,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.014506556245686685
+    },
+    {
+      "family": "Alpha158157",
+      "model": "xgboost",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.03294648721292036,
+          "rank_ic_valid_days": 104
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.0349044324132174,
+          "rank_ic_valid_days": 178
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.014062006006945686,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.02084242640627171
+    },
+    {
+      "family": "Alpha158157",
+      "model": "xgboost",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.014828915341546367,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.036674063381969116,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.011115129561451942,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.04778919294342106
+    },
+    {
+      "family": "Alpha360300",
+      "model": "fusion_rank",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.009343583571380288,
+          "rank_ic_valid_days": 111
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.03165099874755763,
+          "rank_ic_valid_days": 238
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.004840072446528936,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.036491071194086566
+    },
+    {
+      "family": "Alpha360300",
+      "model": "fusion_score",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.019735177865612644,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.032514586862412945,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.000342662246589316,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.032857249109002264
+    },
+    {
+      "family": "Alpha360300",
+      "model": "fusion_zscore",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.006454082541039062,
+          "rank_ic_valid_days": 111
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.028286611087122597,
+          "rank_ic_valid_days": 238
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.00017531556802244296,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.028111295519100153
+    },
+    {
+      "family": "Alpha360300",
+      "model": "gru",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.01254186143395832,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.030742486644397587,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.0062316715542522026,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.024510815090145383
+    },
+    {
+      "family": "Alpha360300",
+      "model": "gru",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.010815641439013746,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.032263630089717055,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.006270619956859907,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.025993010132857146
+    },
+    {
+      "family": "Alpha360300",
+      "model": "lightgbm",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.020832492967950676,
+          "rank_ic_valid_days": 247
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.0012691593185668517,
+          "rank_ic_valid_days": 251
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.010108154608558191,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.019563333649383823
+    },
+    {
+      "family": "Alpha360300",
+      "model": "lightgbm",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.020832492967950676,
+          "rank_ic_valid_days": 247
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.0012691593185668517,
+          "rank_ic_valid_days": 251
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.010108154608558191,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.019563333649383823
+    },
+    {
+      "family": "Alpha360300",
+      "model": "mlp",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": -0.0043162055335968395,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.03618090846351715,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.014511347698584724,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.04049711399711399
+    },
+    {
+      "family": "Alpha360300",
+      "model": "mlp",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.021509881422924898,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.019194271911663213,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.0019025647663025635,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.02341244618922746
+    },
+    {
+      "family": "Alpha360300",
+      "model": "ridge",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.017513833992094868,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.013724198506807202,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.00935149177610608,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.02686532576820095
+    },
+    {
+      "family": "Alpha360300",
+      "model": "xgboost",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.006940718846248891,
+          "rank_ic_valid_days": 111
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.002493040146559533,
+          "rank_ic_valid_days": 239
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.009456400806896312,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.016397119653145203
+    },
+    {
+      "family": "Alpha360300",
+      "model": "xgboost",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.02612909219425518,
+          "rank_ic_valid_days": 248
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.016237737420255888,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": -0.007093252695950698,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.03322234489020588
+    },
+    {
+      "family": "fourfactor",
+      "model": "fusion_rank",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.018377380904182856,
+          "rank_ic_valid_days": 168
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.02457245783538553,
+          "rank_ic_valid_days": 199
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.030103162162036717,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.011725781257853861
+    },
+    {
+      "family": "fourfactor",
+      "model": "fusion_score",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.02675098814229249,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.03176563774389861,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.021555845977304606,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.010209791766594003
+    },
+    {
+      "family": "fourfactor",
+      "model": "fusion_zscore",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": -0.0010351966873706076,
+          "rank_ic_valid_days": 168
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.022300236359663935,
+          "rank_ic_valid_days": 199
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.01949987249776871,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.023335433047034542
+    },
+    {
+      "family": "fourfactor",
+      "model": "gru",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.006687747035573123,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.034561453039713905,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.006829338263419608,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.027873706004140783
+    },
+    {
+      "family": "fourfactor",
+      "model": "gru",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.004584980237154154,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.04541141225923835,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.01313090647036507,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.0408264320220842
+    },
+    {
+      "family": "fourfactor",
+      "model": "lightgbm",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.015491703394753708,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.025761822902095215,
+          "rank_ic_valid_days": 249
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.027069562107111343,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.011577858712357635
+    },
+    {
+      "family": "fourfactor",
+      "model": "lightgbm",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.015491703394753708,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.025761822902095215,
+          "rank_ic_valid_days": 249
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.027069562107111343,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.011577858712357635
+    },
+    {
+      "family": "fourfactor",
+      "model": "mlp",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.01669960474308301,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": -0.016582752995796472,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.011467231926558715,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.033282357738879484
+    },
+    {
+      "family": "fourfactor",
+      "model": "mlp",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.010980237154150195,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.018974684735554304,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.021563814866760168,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.010583577712609973
+    },
+    {
+      "family": "fourfactor",
+      "model": "ridge",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.0016245059288537505,
+          "rank_ic_valid_days": 250
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.030503011481272352,
+          "rank_ic_valid_days": 252
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.010443229631518555,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.028878505552418603
+    },
+    {
+      "family": "fourfactor",
+      "model": "xgboost",
+      "seed": 20261203,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": 0.03317184321485609,
+          "rank_ic_valid_days": 168
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.01638915947165762,
+          "rank_ic_valid_days": 199
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.05860894244909238,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 0,
+      "annual_range": 0.042219782977434755
+    },
+    {
+      "family": "fourfactor",
+      "model": "xgboost",
+      "seed": 20261204,
+      "annual": [
+        {
+          "year": 2023,
+          "status": "OK",
+          "rank_ic_mean": -0.007348338982679807,
+          "rank_ic_valid_days": 224
+        },
+        {
+          "year": 2024,
+          "status": "OK",
+          "rank_ic_mean": 0.0035861105242931367,
+          "rank_ic_valid_days": 199
+        },
+        {
+          "year": 2025,
+          "status": "OK",
+          "rank_ic_mean": 0.036799639660599265,
+          "rank_ic_valid_days": 248
+        }
+      ],
+      "negative_years": 1,
+      "annual_range": 0.04414797864327907
+    }
+  ],
+  "fixed_fusion_comparisons": [
+    {
+      "family": "fourfactor",
+      "year": 2023,
+      "fusion": "fusion_score",
+      "rank_ic": 0.02675098814229249,
+      "member_mean_rank_ic": 0.014735080863423938,
+      "descriptive_difference": 0.012015907278868553
+    },
+    {
+      "family": "fourfactor",
+      "year": 2023,
+      "fusion": "fusion_zscore",
+      "rank_ic": -0.0010351966873706076,
+      "member_mean_rank_ic": 0.014735080863423938,
+      "descriptive_difference": -0.015770277550794545
+    },
+    {
+      "family": "fourfactor",
+      "year": 2023,
+      "fusion": "fusion_rank",
+      "rank_ic": 0.018377380904182856,
+      "member_mean_rank_ic": 0.014735080863423938,
+      "descriptive_difference": 0.003642300040758918
+    },
+    {
+      "family": "fourfactor",
+      "year": 2024,
+      "fusion": "fusion_score",
+      "rank_ic": 0.03176563774389861,
+      "member_mean_rank_ic": 0.018126538779788523,
+      "descriptive_difference": 0.013639098964110086
+    },
+    {
+      "family": "fourfactor",
+      "year": 2024,
+      "fusion": "fusion_zscore",
+      "rank_ic": 0.022300236359663935,
+      "member_mean_rank_ic": 0.018126538779788523,
+      "descriptive_difference": 0.004173697579875412
+    },
+    {
+      "family": "fourfactor",
+      "year": 2024,
+      "fusion": "fusion_rank",
+      "rank_ic": 0.02457245783538553,
+      "member_mean_rank_ic": 0.018126538779788523,
+      "descriptive_difference": 0.0064459190555970075
+    },
+    {
+      "family": "fourfactor",
+      "year": 2025,
+      "fusion": "fusion_score",
+      "rank_ic": 0.021555845977304606,
+      "member_mean_rank_ic": 0.02288366087554012,
+      "descriptive_difference": -0.0013278148982355138
+    },
+    {
+      "family": "fourfactor",
+      "year": 2025,
+      "fusion": "fusion_zscore",
+      "rank_ic": 0.01949987249776871,
+      "member_mean_rank_ic": 0.02288366087554012,
+      "descriptive_difference": -0.00338378837777141
+    },
+    {
+      "family": "fourfactor",
+      "year": 2025,
+      "fusion": "fusion_rank",
+      "rank_ic": 0.030103162162036717,
+      "member_mean_rank_ic": 0.02288366087554012,
+      "descriptive_difference": 0.007219501286496597
+    },
+    {
+      "family": "Alpha158157",
+      "year": 2023,
+      "fusion": "fusion_score",
+      "rank_ic": 0.015766798418972328,
+      "member_mean_rank_ic": 0.012183765819276745,
+      "descriptive_difference": 0.003583032599695583
+    },
+    {
+      "family": "Alpha158157",
+      "year": 2023,
+      "fusion": "fusion_zscore",
+      "rank_ic": 0.024044795783926216,
+      "member_mean_rank_ic": 0.012183765819276745,
+      "descriptive_difference": 0.011861029964649472
+    },
+    {
+      "family": "Alpha158157",
+      "year": 2023,
+      "fusion": "fusion_rank",
+      "rank_ic": 0.027379416789112484,
+      "member_mean_rank_ic": 0.012183765819276745,
+      "descriptive_difference": 0.01519565096983574
+    },
+    {
+      "family": "Alpha158157",
+      "year": 2024,
+      "fusion": "fusion_score",
+      "rank_ic": 0.01819828722002635,
+      "member_mean_rank_ic": 0.025320284687426142,
+      "descriptive_difference": -0.007121997467399794
+    },
+    {
+      "family": "Alpha158157",
+      "year": 2024,
+      "fusion": "fusion_zscore",
+      "rank_ic": 0.04543208767517068,
+      "member_mean_rank_ic": 0.025320284687426142,
+      "descriptive_difference": 0.020111802987744537
+    },
+    {
+      "family": "Alpha158157",
+      "year": 2024,
+      "fusion": "fusion_rank",
+      "rank_ic": 0.040938032960340605,
+      "member_mean_rank_ic": 0.025320284687426142,
+      "descriptive_difference": 0.015617748272914463
+    },
+    {
+      "family": "Alpha158157",
+      "year": 2025,
+      "fusion": "fusion_score",
+      "rank_ic": 0.010897456330485784,
+      "member_mean_rank_ic": 0.0010184956797047895,
+      "descriptive_difference": 0.009878960650780994
+    },
+    {
+      "family": "Alpha158157",
+      "year": 2025,
+      "fusion": "fusion_zscore",
+      "rank_ic": 0.007771231206826492,
+      "member_mean_rank_ic": 0.0010184956797047895,
+      "descriptive_difference": 0.006752735527121702
+    },
+    {
+      "family": "Alpha158157",
+      "year": 2025,
+      "fusion": "fusion_rank",
+      "rank_ic": 0.015330498483038486,
+      "member_mean_rank_ic": 0.0010184956797047895,
+      "descriptive_difference": 0.014312002803333695
+    },
+    {
+      "family": "Alpha360300",
+      "year": 2023,
+      "fusion": "fusion_score",
+      "rank_ic": 0.019735177865612644,
+      "member_mean_rank_ic": 0.010702540341331182,
+      "descriptive_difference": 0.009032637524281462
+    },
+    {
+      "family": "Alpha360300",
+      "year": 2023,
+      "fusion": "fusion_zscore",
+      "rank_ic": 0.006454082541039062,
+      "member_mean_rank_ic": 0.010702540341331182,
+      "descriptive_difference": -0.00424845780029212
+    },
+    {
+      "family": "Alpha360300",
+      "year": 2023,
+      "fusion": "fusion_rank",
+      "rank_ic": 0.009343583571380288,
+      "member_mean_rank_ic": 0.010702540341331182,
+      "descriptive_difference": -0.0013589567699508944
+    },
+    {
+      "family": "Alpha360300",
+      "year": 2024,
+      "fusion": "fusion_score",
+      "rank_ic": 0.032514586862412945,
+      "member_mean_rank_ic": 0.016881958615969667,
+      "descriptive_difference": 0.015632628246443278
+    },
+    {
+      "family": "Alpha360300",
+      "year": 2024,
+      "fusion": "fusion_zscore",
+      "rank_ic": 0.028286611087122597,
+      "member_mean_rank_ic": 0.016881958615969667,
+      "descriptive_difference": 0.01140465247115293
+    },
+    {
+      "family": "Alpha360300",
+      "year": 2024,
+      "fusion": "fusion_rank",
+      "rank_ic": 0.03165099874755763,
+      "member_mean_rank_ic": 0.016881958615969667,
+      "descriptive_difference": 0.01476904013158796
+    },
+    {
+      "family": "Alpha360300",
+      "year": 2025,
+      "fusion": "fusion_score",
+      "rank_ic": -0.000342662246589316,
+      "member_mean_rank_ic": 0.002408656255678545,
+      "descriptive_difference": -0.002751318502267861
+    },
+    {
+      "family": "Alpha360300",
+      "year": 2025,
+      "fusion": "fusion_zscore",
+      "rank_ic": 0.00017531556802244296,
+      "member_mean_rank_ic": 0.002408656255678545,
+      "descriptive_difference": -0.002233340687656102
+    },
+    {
+      "family": "Alpha360300",
+      "year": 2025,
+      "fusion": "fusion_rank",
+      "rank_ic": -0.004840072446528936,
+      "member_mean_rank_ic": 0.002408656255678545,
+      "descriptive_difference": -0.007248728702207481
+    }
+  ],
+  "insufficient_tests": [
+    {
+      "model": "xgboost",
+      "signal": "mean_feature_psi",
+      "baseline": "no_warning",
+      "calendar_slots": 589,
+      "signal_dates": 92,
+      "valid_dates": 92,
+      "missing_metric_dates": 0,
+      "coverage": 1.0,
+      "mean": -0.001782461763560962,
+      "status": "INSUFFICIENT_DATES",
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "hac_p_value": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "bootstrap_status": "NOT_RUN",
+      "bootstrap_valid_repetitions": 0,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": 3902575230,
+      "eligible_origins": 92,
+      "holm_p_value": null
+    },
+    {
+      "model": "xgboost",
+      "signal": "mean_feature_psi",
+      "baseline": "recent_mature_rank_ic",
+      "calendar_slots": 589,
+      "signal_dates": 92,
+      "valid_dates": 92,
+      "missing_metric_dates": 0,
+      "coverage": 1.0,
+      "mean": 0.0017055009857963159,
+      "status": "INSUFFICIENT_DATES",
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "hac_p_value": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "bootstrap_status": "NOT_RUN",
+      "bootstrap_valid_repetitions": 0,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": 2082223079,
+      "eligible_origins": 92,
+      "holm_p_value": null
+    },
+    {
+      "model": "xgboost",
+      "signal": "mean_feature_psi",
+      "baseline": "fixed_calendar_maintenance",
+      "calendar_slots": 589,
+      "signal_dates": 92,
+      "valid_dates": 92,
+      "missing_metric_dates": 0,
+      "coverage": 1.0,
+      "mean": -0.0018639430765560682,
+      "status": "INSUFFICIENT_DATES",
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "hac_p_value": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "bootstrap_status": "NOT_RUN",
+      "bootstrap_valid_repetitions": 0,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": 1986588909,
+      "eligible_origins": 92,
+      "holm_p_value": null
+    },
+    {
+      "model": "xgboost",
+      "signal": "mean_normalized_wasserstein",
+      "baseline": "no_warning",
+      "calendar_slots": 589,
+      "signal_dates": 92,
+      "valid_dates": 92,
+      "missing_metric_dates": 0,
+      "coverage": 1.0,
+      "mean": -0.0015451559908455793,
+      "status": "INSUFFICIENT_DATES",
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "hac_p_value": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "bootstrap_status": "NOT_RUN",
+      "bootstrap_valid_repetitions": 0,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": 425799053,
+      "eligible_origins": 92,
+      "holm_p_value": null
+    },
+    {
+      "model": "xgboost",
+      "signal": "mean_normalized_wasserstein",
+      "baseline": "recent_mature_rank_ic",
+      "calendar_slots": 589,
+      "signal_dates": 92,
+      "valid_dates": 92,
+      "missing_metric_dates": 0,
+      "coverage": 1.0,
+      "mean": 0.002077758413187285,
+      "status": "INSUFFICIENT_DATES",
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "hac_p_value": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "bootstrap_status": "NOT_RUN",
+      "bootstrap_valid_repetitions": 0,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": 879052414,
+      "eligible_origins": 92,
+      "holm_p_value": null
+    },
+    {
+      "model": "xgboost",
+      "signal": "mean_normalized_wasserstein",
+      "baseline": "fixed_calendar_maintenance",
+      "calendar_slots": 589,
+      "signal_dates": 92,
+      "valid_dates": 92,
+      "missing_metric_dates": 0,
+      "coverage": 1.0,
+      "mean": -0.0015827523238779496,
+      "status": "INSUFFICIENT_DATES",
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "hac_p_value": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "bootstrap_status": "NOT_RUN",
+      "bootstrap_valid_repetitions": 0,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": 2761909782,
+      "eligible_origins": 92,
+      "holm_p_value": null
+    },
+    {
+      "model": "xgboost",
+      "signal": "rank_disagreement",
+      "baseline": "no_warning",
+      "calendar_slots": 648,
+      "signal_dates": 350,
+      "valid_dates": 279,
+      "missing_metric_dates": 71,
+      "coverage": 0.7971428571428572,
+      "mean": -0.0005016187757961861,
+      "status": "INSUFFICIENT_COVERAGE",
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "hac_p_value": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "bootstrap_status": "NOT_RUN",
+      "bootstrap_valid_repetitions": 0,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": 2433033621,
+      "eligible_origins": 279,
+      "holm_p_value": null
+    },
+    {
+      "model": "xgboost",
+      "signal": "rank_disagreement",
+      "baseline": "fixed_calendar_maintenance",
+      "calendar_slots": 648,
+      "signal_dates": 350,
+      "valid_dates": 279,
+      "missing_metric_dates": 71,
+      "coverage": 0.7971428571428572,
+      "mean": -0.0005053345789423036,
+      "status": "INSUFFICIENT_COVERAGE",
+      "hac_standard_error": null,
+      "hac_statistic": null,
+      "hac_p_value": null,
+      "hac_ci_lower": null,
+      "hac_ci_upper": null,
+      "bootstrap_status": "NOT_RUN",
+      "bootstrap_valid_repetitions": 0,
+      "bootstrap_ci_lower": null,
+      "bootstrap_ci_upper": null,
+      "bootstrap_seed": 2992326299,
+      "eligible_origins": 279,
+      "holm_p_value": null
+    }
+  ],
+  "economic_status": "DATA_LIMITED",
+  "market_risk_status": "NOT_COMPUTABLE",
+  "prospective_observation_days_added": 0,
+  "inputs": [
+    {
+      "path": "D:\\Code\\FactorLab-independent-candidate\\.claude\\worktrees\\agent-a93b664c7854832eb\\docs\\validation\\p21-04\\historical-summary.json",
+      "sha256": "6c762ef636bdfc06135614268fdedb3e9581abe32ef592d15156a9e9870ed444"
+    },
+    {
+      "path": "D:\\Code\\FactorLab-independent-candidate\\.claude\\worktrees\\agent-a93b664c7854832eb\\docs\\validation\\p21-04\\warning.json",
+      "sha256": "93fb3bc9cb62987e40f1ea5a997b4b11fdef6f2cfaa887b745d2d190b43216c5"
+    },
+    {
+      "path": "D:\\Code\\FactorLab-local\\p21-04-historical-v2\\warning-contrasts.csv",
+      "sha256": "c8d88a7e3b145a587a872d123a6e99dad0b86b08edb7f30859e55975935ad828"
+    },
+    {
+      "path": "D:\\Code\\FactorLab-independent-candidate\\.claude\\worktrees\\agent-a93b664c7854832eb\\docs\\research\\p21-r01\\d\\protocol.json",
+      "sha256": "e66777ef2ec871bbba24dc2f291bdb02f48636eacc2b7a850f56c4403dbc709f"
+    }
+  ]
+}

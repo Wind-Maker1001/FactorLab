@@ -1,0 +1,450 @@
+{
+  "qualification": "HISTORICAL_REUSE_MODELED_AVAILABILITY",
+  "estimand": "FIXED_RETURN_REPLAY",
+  "protocol_identity": "9b5eb677aff76c1572062de94fa532aa981ea8a4ec5892bb8ef1d3836c7619a5",
+  "environment": {
+    "python": "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 13:17:27) [MSC v.1929 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26340-SP0",
+    "numpy": "1.26.4",
+    "pandas": "2.2.2"
+  },
+  "inputs": [
+    {
+      "path": "D:\\Code\\FactorLab-local\\p21-02-historical-v2\\study.json",
+      "sha256": "7cfbcb3296fb8d8a5ec07aa59a3b1b92dd9d5da0d4033e670db0110fb7bd2ffe"
+    },
+    {
+      "path": "D:\\Code\\FactorLab-local\\p21-02-historical-v2\\protocol.json",
+      "sha256": "0b72050b74caa64ebf2517da78a167cd09a821d884f997201910ad0fd1efb790"
+    },
+    {
+      "path": "D:\\Code\\FactorLab-local\\p21-02-historical-v2\\cohort.json",
+      "sha256": "6d2e164ecb310f6df5d0bb2b4e45a231ad4c09a23091394339b9abaf4d97af47"
+    },
+    {
+      "path": "T:\\FactorLab_Audit_Temp\\p10-04\\packages\\v179_v182\\Qlib_v182_v179\\accounts\\v179\\target\\normal\\daily.parquet",
+      "sha256": "e03cc4cd9b5fc8b5a41c3b674d621e0bc747893ac2b26ba49076e42221969bec"
+    },
+    {
+      "path": "T:\\FactorLab_Audit_Temp\\p10-04\\packages\\v179_v182\\Qlib_v182_v179\\accounts\\v182\\target\\normal\\daily.parquet",
+      "sha256": "32196448c44feffa9c26e8d350d3ab65d62715c81d2b5c8e9f39201f140de34d"
+    }
+  ],
+  "common_tail_dates": [
+    "2026-06-05 00:00:00+00:00",
+    "2025-10-10 00:00:00+00:00",
+    "2025-11-13 00:00:00+00:00",
+    "2026-06-23 00:00:00+00:00",
+    "2024-08-02 00:00:00+00:00",
+    "2025-11-20 00:00:00+00:00",
+    "2026-06-26 00:00:00+00:00",
+    "2024-09-03 00:00:00+00:00",
+    "2024-08-05 00:00:00+00:00",
+    "2024-12-18 00:00:00+00:00",
+    "2026-02-04 00:00:00+00:00",
+    "2026-07-02 00:00:00+00:00",
+    "2026-02-10 00:00:00+00:00",
+    "2025-02-21 00:00:00+00:00",
+    "2024-07-18 00:00:00+00:00",
+    "2026-03-03 00:00:00+00:00",
+    "2025-05-21 00:00:00+00:00",
+    "2024-09-06 00:00:00+00:00",
+    "2026-08-19 00:00:00+00:00",
+    "2024-04-12 00:00:00+00:00",
+    "2025-11-04 00:00:00+00:00",
+    "2024-08-01 00:00:00+00:00",
+    "2025-02-20 00:00:00+00:00",
+    "2025-10-30 00:00:00+00:00",
+    "2025-09-24 00:00:00+00:00",
+    "2023-08-02 00:00:00+00:00",
+    "2026-03-05 00:00:00+00:00",
+    "2026-09-14 00:00:00+00:00",
+    "2024-10-01 00:00:00+00:00",
+    "2024-10-31 00:00:00+00:00",
+    "2024-07-11 00:00:00+00:00",
+    "2026-04-21 00:00:00+00:00",
+    "2025-08-01 00:00:00+00:00",
+    "2024-01-31 00:00:00+00:00",
+    "2026-07-01 00:00:00+00:00",
+    "2026-01-14 00:00:00+00:00",
+    "2026-08-20 00:00:00+00:00",
+    "2026-01-08 00:00:00+00:00",
+    "2024-10-15 00:00:00+00:00",
+    "2025-01-02 00:00:00+00:00",
+    "2023-12-20 00:00:00+00:00",
+    "2026-05-12 00:00:00+00:00",
+    "2026-04-28 00:00:00+00:00"
+  ],
+  "methods": {
+    "equal": {
+      "inherited_metrics": {
+        "net_return": 1.383315390683896,
+        "annualized_volatility": 0.1530888550886057,
+        "sharpe": 1.7570739037461467,
+        "maximum_drawdown": -0.14465378574925258,
+        "var95": 0.013386490594001321,
+        "cvar95": 0.02099703512428838,
+        "transfer_cost": 5.552273445129311,
+        "mean_capital_employed": 14916.966669852905,
+        "mean_budget_deviation": 0.007732594422326938
+      },
+      "windows": [
+        {
+          "first": "2023-07-06 00:00:00+00:00",
+          "last": "2024-08-20 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.22917000196406323,
+          "annualized_volatility": 0.11169635740538747,
+          "cvar95": 0.01669459354739865
+        },
+        {
+          "first": "2024-08-21 00:00:00+00:00",
+          "last": "2025-10-08 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.4202262326365378,
+          "annualized_volatility": 0.1316949669175584,
+          "cvar95": 0.017864452816723813
+        },
+        {
+          "first": "2025-10-09 00:00:00+00:00",
+          "last": "2026-11-23 00:00:00+00:00",
+          "observations": 283,
+          "net_return": 0.3652495268551108,
+          "annualized_volatility": 0.20168444264130012,
+          "cvar95": 0.02701977405660503
+        }
+      ],
+      "decisions": 41,
+      "weights_v179": {
+        "mean": 0.47500000000000003,
+        "min": 0.475,
+        "max": 0.475
+      },
+      "mean_adjacent_target_l1": 0.0,
+      "common_tail_mean_loss": 0.020917951148474345,
+      "common_tail_mean_return_difference_vs_equal": 0.0,
+      "cost_scenarios": {
+        "0": {
+          "observations": 851,
+          "net_return": 1.3845597113679755,
+          "annualized_volatility": 0.1530827626618254,
+          "cvar95": 0.02099698045467479
+        },
+        "5": {
+          "observations": 851,
+          "net_return": 1.3833153906838866,
+          "annualized_volatility": 0.15308885508860576,
+          "cvar95": 0.020997035124288382
+        },
+        "10": {
+          "observations": 851,
+          "net_return": 1.3820722141583444,
+          "annualized_volatility": 0.15309537198329712,
+          "cvar95": 0.020997089845887506
+        }
+      },
+      "baseline_replay_max_absolute_error": 4.440892098500626e-16,
+      "common_tail_loss_components": {
+        "v179": 0.010555409610267096,
+        "v182": 0.010362486658967447,
+        "transfer_cost": 5.4879239802066104e-08
+      }
+    },
+    "minimum_variance": {
+      "inherited_metrics": {
+        "net_return": 1.3216564810451445,
+        "annualized_volatility": 0.15171402270057394,
+        "sharpe": 1.7204350572003761,
+        "maximum_drawdown": -0.14945703085112438,
+        "var95": 0.013245337710514615,
+        "cvar95": 0.021019571983916043,
+        "transfer_cost": 89.51355880166749,
+        "mean_capital_employed": 14714.826621405426,
+        "mean_budget_deviation": 0.9786815180586184
+      },
+      "windows": [
+        {
+          "first": "2023-07-06 00:00:00+00:00",
+          "last": "2024-08-20 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.22217083268785842,
+          "annualized_volatility": 0.11230275902198035,
+          "cvar95": 0.016908984200437575
+        },
+        {
+          "first": "2024-08-21 00:00:00+00:00",
+          "last": "2025-10-08 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.4172973810111462,
+          "annualized_volatility": 0.13162480370017393,
+          "cvar95": 0.017948982514524633
+        },
+        {
+          "first": "2025-10-09 00:00:00+00:00",
+          "last": "2026-11-23 00:00:00+00:00",
+          "observations": 283,
+          "net_return": 0.3403093927704701,
+          "annualized_volatility": 0.19823391832118806,
+          "cvar95": 0.026852055553927445
+        }
+      ],
+      "decisions": 41,
+      "weights_v179": {
+        "mean": 0.3576872545319124,
+        "min": 0.0,
+        "max": 0.9500000000000006
+      },
+      "mean_adjacent_target_l1": 0.3498044629049485,
+      "common_tail_mean_loss": 0.020898268652110173,
+      "common_tail_mean_return_difference_vs_equal": 1.96824963641696e-05,
+      "cost_scenarios": {
+        "0": {
+          "observations": 851,
+          "net_return": 1.3391451955096842,
+          "annualized_volatility": 0.15176954073443646,
+          "cvar95": 0.021019518110106987
+        },
+        "5": {
+          "observations": 851,
+          "net_return": 1.3216564810451374,
+          "annualized_volatility": 0.15171402270057396,
+          "cvar95": 0.021019571983916043
+        },
+        "10": {
+          "observations": 851,
+          "net_return": 1.3042989923217747,
+          "annualized_volatility": 0.15167075991122927,
+          "cvar95": 0.02101962590895392
+        }
+      },
+      "baseline_replay_max_absolute_error": 4.440892098500626e-16,
+      "common_tail_loss_components": {
+        "v179": 0.005699716998780164,
+        "v182": 0.015198497564620857,
+        "transfer_cost": 5.408870915027503e-08
+      }
+    },
+    "risk_parity": {
+      "inherited_metrics": {
+        "net_return": 1.3829357332290857,
+        "annualized_volatility": 0.15308112890863776,
+        "sharpe": 1.7568465621000116,
+        "maximum_drawdown": -0.14467010778881217,
+        "var95": 0.013384514993495522,
+        "cvar95": 0.020997442055488875,
+        "transfer_cost": 6.009094098031566,
+        "mean_capital_employed": 14915.671086214452,
+        "mean_budget_deviation": 1.0008742845163804e-06
+      },
+      "windows": [
+        {
+          "first": "2023-07-06 00:00:00+00:00",
+          "last": "2024-08-20 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.22916644073205572,
+          "annualized_volatility": 0.11169734618052614,
+          "cvar95": 0.016694922401718364
+        },
+        {
+          "first": "2024-08-21 00:00:00+00:00",
+          "last": "2025-10-08 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.4202048526632223,
+          "annualized_volatility": 0.1316962558611166,
+          "cvar95": 0.017865105977669823
+        },
+        {
+          "first": "2025-10-09 00:00:00+00:00",
+          "last": "2026-11-23 00:00:00+00:00",
+          "observations": 283,
+          "net_return": 0.36505654961548717,
+          "annualized_volatility": 0.20166545375418485,
+          "cvar95": 0.027020822915708845
+        }
+      ],
+      "decisions": 41,
+      "weights_v179": {
+        "mean": 0.47238078013469564,
+        "min": 0.46000026919936193,
+        "max": 0.47866528347976245
+      },
+      "mean_adjacent_target_l1": 0.002555124193311996,
+      "common_tail_mean_loss": 0.02091831247127313,
+      "common_tail_mean_return_difference_vs_equal": -3.6132279878681043e-07,
+      "cost_scenarios": {
+        "0": {
+          "observations": 851,
+          "net_return": 1.3842352158312994,
+          "annualized_volatility": 0.1530749652542941,
+          "cvar95": 0.02099738739834818
+        },
+        "5": {
+          "observations": 851,
+          "net_return": 1.382935733229087,
+          "annualized_volatility": 0.15308112890863784,
+          "cvar95": 0.020997442055488875
+        },
+        "10": {
+          "observations": 851,
+          "net_return": 1.3816374608226196,
+          "annualized_volatility": 0.15308771747108907,
+          "cvar95": 0.020997496764603288
+        }
+      },
+      "baseline_replay_max_absolute_error": 3.3306690738754696e-16,
+      "common_tail_loss_components": {
+        "v179": 0.0104919500090971,
+        "v182": 0.01042630759532791,
+        "transfer_cost": 5.486684813766838e-08
+      }
+    },
+    "hrp": {
+      "inherited_metrics": {
+        "net_return": 1.3825139772816781,
+        "annualized_volatility": 0.1530732999573179,
+        "sharpe": 1.7565860105464657,
+        "maximum_drawdown": -0.14469008024009344,
+        "var95": 0.013382539623900125,
+        "cvar95": 0.020997848283344514,
+        "transfer_cost": 6.755345596096775,
+        "mean_capital_employed": 14914.2359397957,
+        "mean_budget_deviation": 0.007732594422326933
+      },
+      "windows": [
+        {
+          "first": "2023-07-06 00:00:00+00:00",
+          "last": "2024-08-20 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.2291561093566954,
+          "annualized_volatility": 0.11169830281448127,
+          "cvar95": 0.016695251324353753
+        },
+        {
+          "first": "2024-08-21 00:00:00+00:00",
+          "last": "2025-10-08 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.4201734217877324,
+          "annualized_volatility": 0.1316970121304845,
+          "cvar95": 0.017865758986539908
+        },
+        {
+          "first": "2025-10-09 00:00:00+00:00",
+          "last": "2026-11-23 00:00:00+00:00",
+          "observations": 283,
+          "net_return": 0.3648566257440722,
+          "annualized_volatility": 0.20164659688118194,
+          "cvar95": 0.02702186986305313
+        }
+      ],
+      "decisions": 41,
+      "weights_v179": {
+        "mean": 0.4697643384564547,
+        "min": 0.44503061429112045,
+        "max": 0.48233037662169925
+      },
+      "mean_adjacent_target_l1": 0.005107655571703981,
+      "common_tail_mean_loss": 0.02091867310292066,
+      "common_tail_mean_return_difference_vs_equal": -7.219544463159481e-07,
+      "cost_scenarios": {
+        "0": {
+          "observations": 851,
+          "net_return": 1.3839104914502576,
+          "annualized_volatility": 0.15306718657326926,
+          "cvar95": 0.02099779363867009
+        },
+        "5": {
+          "observations": 851,
+          "net_return": 1.3825139772816737,
+          "annualized_volatility": 0.15307329995731808,
+          "cvar95": 0.020997848283344535
+        },
+        "10": {
+          "observations": 851,
+          "net_return": 1.3811187929324542,
+          "annualized_volatility": 0.15307983924616508,
+          "cvar95": 0.020997902979980703
+        }
+      },
+      "baseline_replay_max_absolute_error": 4.440892098500626e-16,
+      "common_tail_loss_components": {
+        "v179": 0.010428515791427628,
+        "v182": 0.010490102457030104,
+        "transfer_cost": 5.485446291601006e-08
+      }
+    },
+    "cvar": {
+      "inherited_metrics": {
+        "net_return": 1.3617944797114103,
+        "annualized_volatility": 0.1533499201638467,
+        "sharpe": 1.7368023841014184,
+        "maximum_drawdown": -0.14404761853131176,
+        "var95": 0.013510762175077184,
+        "cvar95": 0.02110734975097834,
+        "transfer_cost": 101.98557542836993,
+        "mean_capital_employed": 14840.127221339226,
+        "mean_budget_deviation": 0.9999996799058871
+      },
+      "windows": [
+        {
+          "first": "2023-07-06 00:00:00+00:00",
+          "last": "2024-08-20 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.2310999267875844,
+          "annualized_volatility": 0.1109008545239605,
+          "cvar95": 0.016491877191684642
+        },
+        {
+          "first": "2024-08-21 00:00:00+00:00",
+          "last": "2025-10-08 00:00:00+00:00",
+          "observations": 284,
+          "net_return": 0.4172973810029892,
+          "annualized_volatility": 0.13162480370042925,
+          "cvar95": 0.017948982514528162
+        },
+        {
+          "first": "2025-10-09 00:00:00+00:00",
+          "last": "2026-11-23 00:00:00+00:00",
+          "observations": 283,
+          "net_return": 0.35359210647237815,
+          "annualized_volatility": 0.20277355094236046,
+          "cvar95": 0.02728489606197044
+        }
+      ],
+      "decisions": 41,
+      "weights_v179": {
+        "mean": 0.37073185558036575,
+        "min": 3.0705228133069734e-12,
+        "max": 0.9499999999986983
+      },
+      "mean_adjacent_target_l1": 0.28500002532198904,
+      "common_tail_mean_loss": 0.021029712347726527,
+      "common_tail_mean_return_difference_vs_equal": -0.00011176119925218415,
+      "cost_scenarios": {
+        "0": {
+          "observations": 851,
+          "net_return": 1.3765209528302313,
+          "annualized_volatility": 0.1533858379637536,
+          "cvar95": 0.02110729587716926
+        },
+        "5": {
+          "observations": 851,
+          "net_return": 1.3617944797114094,
+          "annualized_volatility": 0.15334992016384671,
+          "cvar95": 0.02110734975097834
+        },
+        "10": {
+          "observations": 851,
+          "net_return": 1.3471597386633563,
+          "annualized_volatility": 0.15332495593009565,
+          "cvar95": 0.021107403676016205
+        }
+      },
+      "baseline_replay_max_absolute_error": 4.440892098500626e-16,
+      "common_tail_loss_components": {
+        "v179": 0.008390430459079475,
+        "v182": 0.012639227799937912,
+        "transfer_cost": 5.4088709150620734e-08
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "study": "P21-R01",
+  "protocol_version": 1,
+  "baseline_commit": "72e0969404d84563ba292a5603f1cc3e8b262586",
+  "date": "2026-12-06",
+  "scope": "Integrated financial evidence; no production policy changes or general infrastructure",
+  "inherited_disclosed_evidence": {
+    "allocation_days": 977,
+    "allocation_evaluation_intervals": 851,
+    "allocation_holm_p": 0.188,
+    "drift_candidate_summaries": 108,
+    "drift_warning_comparisons": 12646,
+    "drift_holm_005_rejections": 0,
+    "binance_identifiable_decision_cost_records": 17,
+    "carry_audited_fills": 618,
+    "gate_bitget_history_days_each": 90
+  },
+  "evidence_classes": ["DESCRIPTION", "ENGINEERING_VALIDATION", "HISTORICAL_EXPLORATION", "HISTORICAL_REUSE", "FROZEN_UNREVEALED_VALIDATION", "INDEPENDENT_NATURAL_TIME_PROSPECTIVE"],
+  "inference_policy": {
+    "previously_disclosed_samples": "Exploration, attribution or reuse only",
+    "new_formal_experiment": "Freeze hypothesis, primary metric, controls, sample, estimation window, family, exclusions, trading/cost contract, missing/failure treatment before outcome access",
+    "multiplicity": "Keep full declared candidate denominator and failures; use existing suitable inference, not every available test",
+    "selection": "No post-outcome primary-test choice; no broad optimization search",
+    "unknowns": "Retain null/UNKNOWN/DATA_LIMITED, never substitute zero"
+  },
+  "streams": {
+    "A": {"initial_scope": "Economic identity and comparability audit, bounded historical descriptions, preregistration", "account_economics_dependency": "Official merged P21-06 fixed version and actual results"},
+    "B": {"initial_scope": "Finite historical allocation friction and instability attribution", "methods": ["equal_weight", "fixed_capital", "minimum_variance", "risk_parity", "HRP", "existing_CVaR_if_comparable"], "independence": "977-day sample already disclosed"},
+    "C": {"initial_scope": "Reuse nine capacity scenarios; classify realized, counterfactual and assumed impacts", "deployment_capacity": "Not identified without calibrated impact"},
+    "D": {"initial_scope": "Synthesize original drift inference and bounded prediction-quality attribution", "original_test": "No threshold or horizon reselection"},
+    "E": {"initial_scope": "Only evidence that changes historical PIT or full financial-contract eligibility", "default_qualification": "DATA_LIMITED until evidenced otherwise"},
+    "F": {"dependency": "Official merged P21-05 fixed version", "maturity": "Actual new observation days and mature labels only; preserve original 120-day funding-carry gate"}
+  },
+  "resources": {"environment": "Existing local research environment", "production_vm_compute": false, "persistent_services": false},
+  "delivery": {"directory": "docs/research/p21-r01", "publication": "Pilot evidence then commit, push, separate Draft PR; no automatic merge"}
+}

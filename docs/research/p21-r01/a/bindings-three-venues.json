@@ -1,0 +1,5 @@
+{
+  "gate": {"root": "E:/FactorLabData/research/p21-01/gate", "version": "df85bdfacc731debd7801fb89a2de1aa993bc35baffaffc71848fffc424590e8", "symbol": "GATE__BTC_USDT"},
+  "bitget": {"root": "E:/FactorLabData/research/p21-01/bitget", "version": "8cb44525122304fc062cea330a971ef9be1262d8921e02aa8b78423b0c04084d", "symbol": "BITGET__BTCUSDT"},
+  "binance": {"root": "T:/FactorLab-archives/P14-03/binance-hourly", "version": "d24299b8dd75f0b731db8a20225d3aeee1089e9aa2230e7e82ea3c7017f8ef6a", "symbol": "BTCUSDT"}
+}
