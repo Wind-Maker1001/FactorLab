@@ -86,6 +86,7 @@ def train_monthly_ridge_artifact(
     *,
     omit_sndk: bool = False,
     provenance: Mapping | None = None,
+    target_month: str | None = None,
 ) -> dict:
     """Offline-only monthly causal StandardScaler + Ridge(alpha=80) trainer.
 
@@ -138,8 +139,13 @@ def train_monthly_ridge_artifact(
     models = {}
     insufficient_months = []
 
+    if target_month is not None:
+        if str(pd.Period(target_month, freq='M')) != target_month or target_month not in set(map(str, months)):
+            raise ValueError('target_month must identify a month present in the input calendar')
     for month in months.unique():
         month_key = str(month)
+        if target_month is not None and month_key != target_month:
+            continue
         days = calendar[months == month]
         i = calendar.get_loc(days[0])
         if i < LABEL_MATURITY_SESSIONS:
@@ -189,6 +195,31 @@ def train_monthly_ridge_artifact(
     }
     artifact['artifact_sha256'] = canonical_artifact_digest(artifact)
     return validate_ridge_artifact(artifact)
+
+
+def append_monthly_ridge_artifact(baseline: Mapping, monthly: Mapping, *, provenance: Mapping) -> dict:
+    """Append newly fitted months without refitting or replacing frozen history."""
+    old = validate_ridge_artifact(baseline)
+    addition = validate_ridge_artifact(monthly)
+    identity_fields = ('schema_version', 'kind', 'alpha', 'min_train_days',
+                       'train_lookback_sessions', 'label_maturity_sessions',
+                       'feature_names', 'eligible_symbols', 'omit_sndk')
+    for key in identity_fields:
+        if old[key] != addition[key]:
+            raise ModelArtifactError(f'incompatible Ridge artifact metadata: {key}')
+    models = dict(old['models'])
+    for month, entry in addition['models'].items():
+        if month in models and models[month] != entry:
+            raise ModelArtifactError(f'cannot replace frozen historical month: {month}')
+        models[month] = entry
+    merged = dict(old, models=dict(sorted(models.items())),
+                  covered_end=max(old['covered_end'], addition['covered_end']),
+                  covered_months=sorted(set(old['covered_months']) | set(addition['models'])),
+                  insufficient_months=[month for month in old['insufficient_months'] if month not in models],
+                  provenance=dict(provenance))
+    merged['artifact_sha256'] = canonical_artifact_digest(merged)
+    verify_ridge_artifact_compatibility(old, merged)
+    return validate_ridge_artifact(merged)
 
 
 def validate_ridge_artifact(artifact: Mapping, *, expected_omit_sndk: bool | None = None) -> dict:
@@ -273,8 +304,9 @@ def select_causal_month_model(
     covered_end = artifact.get('covered_end')
     if month_key in insufficient:
         return month_key, None
-    if covered_end is not None and day <= pd.Timestamp(covered_end).normalize():
-        # Historical date prior to first fitted month (e.g. shorter slice or warmup).
+    if (covered_end is not None and day <= pd.Timestamp(covered_end).normalize()
+            and models and month_key < min(models)):
+        # Dates before the first fitted model retain the original warm-up semantics.
         return month_key, None
 
     if strict_month_coverage:

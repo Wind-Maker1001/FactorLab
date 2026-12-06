@@ -93,9 +93,14 @@ class InstrumentRules:
     shortable: bool = False
     easy_to_borrow: bool = False
     maintenance_margin_requirement: D | None = None
+    short_quantity_step: D | None = None
 
     def __post_init__(self):
         decimal_value(self.quantity_step, 'quantity_step', positive=True)
+        if self.short_quantity_step is not None:
+            decimal_value(self.short_quantity_step, 'short_quantity_step', positive=True)
+            if self.short_quantity_step % self.quantity_step:
+                raise ValueError('short quantity step must be a multiple of quantity step')
         decimal_value(self.minimum_notional, 'minimum_notional')
         decimal_value(self.limit_price_tolerance, 'limit_price_tolerance')
         if not ZERO <= self.limit_price_tolerance < D(1):
@@ -1685,6 +1690,20 @@ class PortfolioExecutor:
                     prices=prices, steps=steps, owned_symbols=eligible,
                     quote_currency=self.quote_currency, margin=margin):
                 plan['targets'].setdefault(leg.symbol, leg.target)
+        if margin and not futures:
+            filled = {}
+            for order in orders:
+                snapshot = order['record'].snapshot
+                symbol = snapshot.intent.instrument_id
+                sign = 1 if snapshot.intent.side == Side.BUY else -1
+                filled[symbol] = filled.get(symbol, ZERO) + sign * snapshot.cumulative_filled_quantity
+            for symbol in eligible:
+                short_step = rules[symbol].short_quantity_step
+                target = plan['targets'][symbol]
+                initial = owned[symbol] - filled.get(symbol, ZERO)
+                if short_step is not None and target < min(initial, ZERO):
+                    opening = min(initial, ZERO) - target
+                    plan['targets'][symbol] = min(initial, ZERO) - (opening // short_step) * short_step
         attempted = {}
         for order in orders:
             symbol = order['record'].snapshot.intent.instrument_id
@@ -1762,6 +1781,9 @@ class PortfolioExecutor:
                 rounding = ROUND_FLOOR if side == Side.SELL else ROUND_CEILING
                 price = (price / tick).to_integral_value(rounding=rounding) * tick
             step = rules[symbol].quantity_step
+            if (margin and not futures and side == Side.SELL and current <= ZERO
+                    and rules[symbol].short_quantity_step is not None):
+                step = rules[symbol].short_quantity_step
             quantity = (abs(delta) // step) * step
             if side == Side.SELL and not margin:
                 available = self.store.available_inventory(request['account'], request['strategy'], symbol)

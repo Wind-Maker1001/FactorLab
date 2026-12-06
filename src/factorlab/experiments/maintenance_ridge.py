@@ -92,6 +92,11 @@ def prepare_research(context):
     snapshot = frozen['snapshot']
     parameters = dict(target_month=context['period'], generated_at=context['now'],
                       end=context['session'], omit_sndk=False)
+    if config.get('consumer_kind') == 'signal':
+        parameters['target_month_only'] = True
+        parameters['source_identity'] = snapshot['source_identity']
+        parameters['input_identity'] = snapshot['input_identity']
+        parameters['data_revisions'] = snapshot['revisions']
     task = dict(id='train', entry='v179_v182_ridge', parameters=parameters,
                 inputs=snapshot['inputs'], device='cpu', memory_budget_mb=config.get('memory_mb', 4096),
                 gpu_memory_limit_mb=None, timeout_seconds=config.get('timeout_seconds', 1800),
@@ -149,6 +154,59 @@ class PackageHandler:
         return receipt
 
 
+class SignalPackageHandler:
+    """Artifact-only consumer of an installed portfolio release and monthly training."""
+    def prepare(self, context):
+        from factorlab.strategies.package import load_package
+        parameters = dict(context['node']['parameters'])
+        config = context['configuration']
+        if parameters.get('follow_active', False):
+            from factorlab.experiments.maintenance_owner import SSHOwner
+            active = SSHOwner(config['owner'])('snapshot', dict(
+                database=config['owner']['database'], instance_id=parameters['instance_id']))['active']
+            if active is None:
+                raise NotReady('Signal model refresh requires an active baseline')
+            baseline = Path(config['releases']) / active
+        else:
+            baseline = Path(parameters['baseline_release']).resolve()
+        manifest = load_package(baseline)
+        artifact = context['dependencies']['train']['artifacts']['train/ridge_artifact.json']
+        return Work(inputs=dict(baseline=manifest['package_id'], artifact=artifact['sha256']),
+                    parameters=dict(commit=context['configuration']['commit']),
+                    payload=dict(baseline=str(baseline), artifact=artifact,
+                                 releases=context['configuration']['releases']))
+
+    def recover(self, work, directory, operation):
+        path = directory / 'receipt.json'
+        return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+
+    def execute(self, work, directory, operation):
+        from factorlab.strategies.package import (
+            load_package_sources, verify_packaged_model_artifact, install_package,
+        )
+        from factorlab.strategies.qlib_blend_ridge import append_monthly_ridge_artifact
+        from factorlab.strategies.signal_package import build_signal_model_refresh
+        manifest, sources = load_package_sources(work.payload['baseline'])
+        if manifest['package_id'] != work.inputs['baseline']:
+            raise ValueError('Portfolio baseline changed')
+        baseline = verify_packaged_model_artifact(manifest, sources)
+        path = Path(work.payload['artifact']['path'])
+        if sha256(path.read_bytes()).hexdigest() != work.inputs['artifact']:
+            raise ValueError('Frozen Ridge artifact changed')
+        monthly = json.loads(path.read_text(encoding='utf-8'))
+        artifact = append_monthly_ridge_artifact(baseline, monthly, provenance=dict(
+            baseline_artifact=baseline['artifact_sha256'], monthly_artifact=monthly['artifact_sha256'],
+            monthly_provenance=monthly['provenance']))
+        destination = directory / 'package.zip'
+        build_signal_model_refresh(baseline_release=work.payload['baseline'], model_artifact=artifact,
+                                   code_commit=work.parameters['commit'], destination=destination)
+        installed, refreshed = install_package(destination, work.payload['releases'])
+        receipt = dict(package_path=str(installed.resolve()), archive_path=str(destination.resolve()),
+                       package_id=refreshed['package_id'], expected_active=work.inputs['baseline'])
+        (directory / 'receipt.json').write_text(encode(receipt), encoding='utf-8')
+        return receipt
+
+
 class PeriodDeploymentHandler:
     def __init__(self, delegate):
         self.delegate = delegate
@@ -158,6 +216,11 @@ class PeriodDeploymentHandler:
         baseline = params.pop('baselines', {}).get(context['period'], {})
         if baseline.get('expected_active'):
             params['expected_active'] = baseline['expected_active']
+        package = context['dependencies'][params['dependency']]
+        if 'expected_active' in package:
+            if params.get('expected_active', package['expected_active']) != package['expected_active']:
+                raise ValueError('Deployment baseline differs from packaged model baseline')
+            params['expected_active'] = package['expected_active']
         return self.delegate.prepare(dict(context, node=dict(context['node'], parameters=params)))
 
     def execute(self, work, directory, operation):
@@ -169,11 +232,14 @@ class PeriodDeploymentHandler:
 
 def register(registry, *, dispatch=None, deployment=None):
     from factorlab.experiments.maintenance_ridge_data import YahooSnapshotHandler
+    from factorlab.experiments.maintenance_signal_data import ActualSnapshotHandler
     registry.register('ridge_yahoo_snapshot', '1', YahooSnapshotHandler())
+    registry.register('ridge_actual_snapshot', '1', ActualSnapshotHandler())
     registry.calendar('v179_v182_monthly', monthly_calendar)
     registry.register('ridge_snapshot', '1', SnapshotHandler())
     registry.register('ridge_train', '1', ResearchHandler(prepare_research, dispatch=dispatch))
     registry.register('ridge_package', '1', PackageHandler())
+    registry.register('ridge_signal_package', '1', SignalPackageHandler())
     if deployment is not None:
         registry.register('ridge_deployment', '1', PeriodDeploymentHandler(deployment))
 
@@ -189,8 +255,13 @@ def build_contract(config):
         return dict(id=name, handler=handler, version='1', depends_on=dependencies,
                     parameters=parameters or {}, resources=dict(cpu=1, memory_mb=config.get('memory_mb', 4096)),
                     retry=dict(attempts=3, backoff_seconds=60))
-    acquisition = bool(config.get('research_history_root'))
-    nodes = ([node('acquire', 'ridge_yahoo_snapshot', [])] if acquisition else [])
+    yahoo_acquisition = bool(config.get('research_history_root'))
+    actual_acquisition = bool(config.get('actual_history_root'))
+    if yahoo_acquisition and actual_acquisition:
+        raise ValueError('A maintenance history must have one source identity')
+    acquisition = yahoo_acquisition or actual_acquisition
+    nodes = ([node('acquire', 'ridge_actual_snapshot' if actual_acquisition else 'ridge_yahoo_snapshot', [])]
+             if acquisition else [])
     nodes.extend([node('freeze', 'ridge_snapshot', ['acquire'] if acquisition else []),
                   node('train', 'ridge_train', ['freeze'])])
     for entry in nodes:
@@ -198,11 +269,21 @@ def build_contract(config):
                                    validity=dict(period='occurrence'), effective_from='first_month_session',
                                    expires='first_next_month_signal', compatibility='append_only_history')]
     consumers = config['consumers']
-    if {consumer['strategy'] for consumer in consumers} != {'v179', 'v182'} or len(consumers) != 2:
-        raise ValueError('Exactly the V179 and V182 consumers are required')
+    consumer_kind = config.get('consumer_kind', 'v179_v182')
+    if consumer_kind == 'v179_v182':
+        if {consumer['strategy'] for consumer in consumers} != {'v179', 'v182'} or len(consumers) != 2:
+            raise ValueError('Exactly the V179 and V182 consumers are required')
+    elif consumer_kind == 'signal':
+        names = [consumer['strategy'] for consumer in consumers]
+        if not names or len(set(names)) != len(names):
+            raise ValueError('Distinct signal consumers are required')
+        if yahoo_acquisition:
+            raise ValueError('Signal consumers require same-source acquisition, not frozen Yahoo history')
+    else:
+        raise ValueError('Unsupported Ridge consumer kind')
     for consumer in consumers:
         package = consumer['strategy'] + '_package'
-        package_node = node(package, 'ridge_package', ['train'], consumer)
+        package_node = node(package, 'ridge_signal_package' if consumer_kind == 'signal' else 'ridge_package', ['train'], consumer)
         package_node['artifacts'] = [dict(kind='strategy_package', schema_version=1,
                                          validity=dict(period='occurrence'), effective_from='first_month_session',
                                          expires='first_next_month_signal', compatibility='artifact_refresh')]

@@ -71,6 +71,15 @@ def inputs(tmp_path):
                                    fractional_quantities=False, reduce_only=False)))
 
 
+def test_declared_model_must_belong_to_selected_source_closure(inputs, runtime):
+    model = dict(kind='qlib_v100_monthly_ridge', schema_version=1,
+                 file='private_signal/model_artifact.py', artifact_sha256='a' * 64,
+                 covered_start='2026-01-02', covered_end='2026-12-01')
+    with pytest.raises(ValueError, match='invalid model_artifact metadata fields'):
+        build_signal_package(**inputs, model_artifact=model)
+    assert not inputs['destination'].exists()
+
+
 def test_allowlist_release_and_discovery_do_not_execute_private_source(tmp_path, inputs, runtime, monkeypatch):
     manifest = build_signal_package(**inputs)
     with zipfile.ZipFile(inputs['destination']) as archive:

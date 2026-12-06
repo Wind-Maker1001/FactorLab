@@ -35,8 +35,6 @@ class StrategyAssets:
                     or account.trading_blocked or account.account_blocked
                     or account.trade_suspended_by_user):
                 raise StrategyAssetIneligible('Alpaca account is not enabled for margin shorting')
-            if spec.execution['fractional_quantities']:
-                raise StrategyAssetIneligible('Alpaca short sales require whole-share quantities')
         if (spec.execution['reduce_only']
                 or not spec.execution['order_types']
                 or not set(spec.execution['order_types']) <= {'LIMIT', 'MARKET'}
@@ -102,6 +100,7 @@ class StrategyAssets:
             rules[symbol] = InstrumentRules(
                 D('.000000001') if fractional_quantities and asset['fractionable'] else D(1),
                 D(1), tradable=asset['tradable'], time_in_force='DAY', price_tick=tick,
+                short_quantity_step=D(1),
                 limit_price_tolerance=D('.001'),
                 marginable=asset.get('marginable', False),
                 shortable=asset.get('shortable', False),

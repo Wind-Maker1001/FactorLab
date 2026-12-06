@@ -297,7 +297,7 @@ class AlpacaAdapter:
                                maintenance_requirements=requirements,
                                initial_requirements=initial_requirements)
 
-    def _admission(self, intent, price, account, facts, *, enforce_sellable=False, margin_policy=None):
+    def _admission(self, intent, price, account, facts, *, asset, enforce_sellable=False, margin_policy=None):
         if (facts.status != "ACTIVE" or facts.account_blocked or facts.trading_blocked
                 or facts.trade_suspended_by_user):
             self._reject("ACCOUNT_BLOCKED")
@@ -308,6 +308,7 @@ class AlpacaAdapter:
                      'ORDER_RECONCILIATION_REQUIRED' if any(o.reconcile_required for o in account.open_orders)
                      else 'ACCOUNT_RECONCILIATION_UNCONFIRMED')
             self._reject("RECONCILE_REQUIRED", cause_code=cause)
+        order_parameters(intent, asset)
         current = sum((p.quantity for p in account.positions if p.instrument_id == intent.instrument_id), Z)
         delta = intent.quantity if intent.side == Side.BUY else -intent.quantity
         reducing = current * delta < 0 and abs(delta) <= abs(current)
@@ -315,7 +316,6 @@ class AlpacaAdapter:
             if not reducing:
                 if facts.multiplier is None or facts.multiplier < D(2) or facts.equity < D(2000):
                     self._reject('MARGIN_ACCOUNT_REQUIRED')
-                asset = self.read_asset(intent.instrument_id, refresh=True)
                 if not asset.get('marginable', False):
                     self._reject('ASSET_NOT_MARGINABLE')
                 if current + delta < Z:
@@ -384,8 +384,9 @@ class AlpacaAdapter:
         if self.store.order(intent.client_order_id) is not None:
             raise ValueError('original adapter identity discovered during recovery; GET recovery required')
         margin_policy = None if risk_admission is None else risk_admission(account)
+        asset = self.read_asset(intent.instrument_id, refresh=True)
         with self.store.transaction():
-            self._admission(intent, price, account, facts, enforce_sellable=risk_admission is not None,
+            self._admission(intent, price, account, facts, asset=asset, enforce_sellable=risk_admission is not None,
                             margin_policy=margin_policy)
             at = datetime.now(timezone.utc).timestamp()
             recent = [t for t in self.store.get('submissions') or [] if at - t < 60]
@@ -410,8 +411,9 @@ class AlpacaAdapter:
         # REST refresh before admission includes orders placed outside this process.
         account, facts = self.recover(with_details=True)
         margin_policy = None if risk_admission is None else risk_admission(account)
+        asset = self.read_asset(intent.instrument_id, refresh=True)
         with self.store.transaction():
-            self._admission(intent, price, account, facts, enforce_sellable=risk_admission is not None,
+            self._admission(intent, price, account, facts, asset=asset, enforce_sellable=risk_admission is not None,
                             margin_policy=margin_policy)
             now = datetime.now(timezone.utc).timestamp()
             recent = [t for t in self.store.get("submissions") or [] if now - t < 60]
