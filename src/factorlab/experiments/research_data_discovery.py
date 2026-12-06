@@ -29,12 +29,17 @@ def inventory_assets(path, *, limit=50, offset=0, source=None, data_type=None):
     path = Path(path)
 
     def rows(stream):
-        for row in csv.DictReader(stream):
+        for row in stream:
             if source is not None and row['source'] != source:
                 continue
             if data_type is not None and row['table'] != data_type:
                 continue
             schemas = json.loads(row['fields']) if row.get('fields', '').startswith('{') else None
+            if schemas is not None and any(not isinstance(schema, dict) or
+                    not isinstance(schema.get('headers'), list) or
+                    not all(isinstance(field, str) for field in schema['headers'])
+                    for schema in schemas.values()):
+                raise ValueError('Inventory fields must map schema names to string header lists')
             headers = ([schema['headers'] for schema in schemas.values()] if schemas else [])
             fields = headers[0] if headers and all(h == headers[0] for h in headers) else None
             license_info = ('LICENSED_INSTITUTION_SCOPE; REDISTRIBUTION_NOT_ESTABLISHED'
@@ -54,7 +59,10 @@ def inventory_assets(path, *, limit=50, offset=0, source=None, data_type=None):
                        accessibility='NOT_CHECKED', evidence='INVENTORY_CLAIM')
 
     with path.open(encoding='utf-8-sig', newline='') as stream:
-        return _page(rows(stream), limit=limit, offset=offset)
+        reader = csv.DictReader(stream)
+        if not {'source', 'asset', 'table'} <= set(reader.fieldnames or ()):
+            raise ValueError('Inventory requires source, asset and table columns')
+        return _page(rows(reader), limit=limit, offset=offset)
 
 
 def version_assets(root, *, version=None, limit=50, offset=0, source=None, data_type=None):
