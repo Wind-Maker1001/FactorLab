@@ -1,5 +1,32 @@
 # Independent correctness review
 
+## Codex PR #387 review remediation & re-review (`46c6ff60`)
+
+Codex reviewed `bf1dc7d4` on Draft PR `#387` and reported 1 P1 and 2 P2 defects. All three were fixed in commit `46c6ff602befb101b1db7234715776914f551f59`:
+
+1. **(P1) Model prediction target-session binding** (`strategy_package_replay.py`, `strategy_package_models.py`, `strategies/events.py`):
+   - **Root cause**: Receipt-derived prediction streams were sliced only by `observed_at` (`bisect_right`), allowing multi-target batch publications with a shared early `observed_at` to deliver a future target session's prediction to an earlier decision or silently reuse a prior session's prediction on a coverage gap.
+   - **Fix**: Indexed receipt-derived prediction streams separately by target civil date (`payload.date`), strictly requiring the current target session `day_str` to be admitted with `observed_at <= decision_clock` (raising `ReferenceUnavailable` with zero fallback on missing or late targets), persisting `prediction_candidates.parquet` and `prediction_coverage.parquet` prior to `engine.run` so fail-closed gaps retain full audit tables, admitting up to `history_limit - 1` preceding calendar sessions causally for `history_limit > 1` while excluding all future targets (`date > day_str`), and keeping non-receipt reference streams untouched.
+   - **Regression coverage (`test_strategy_package_models.py`)**: 6 new tests covering shared-publication multi-target exact binding, missing-target non-fallback + coverage gap persistence, late-publication rejection without fallback, pre-session causal admission, multi-receipt rolling selection parity, and `history_limit=2` bounded history excluding future targets.
+2. **(P2) USD-M zero-fill evaluation failure** (`strategy_package_funding.py`):
+   - **Root cause**: Empty `fills` DataFrames defaulted to `object` dtype columns, causing `ResearchEvaluation.portfolio`'s `_finite` check to reject valid zero-trade HOLD studies.
+   - **Fix**: Explicitly typed `fills` columns (`execution_date: datetime64[ns]`, `symbol: object`, `executed_shares`/`execution_price`/`transaction_cost`/`trade_notional: float64`) and computed `daily['turnover'] = trade_notional / initial_cash` without inserting fake zero-amount trades or relaxing `ResearchEvaluation`.
+   - **Regression coverage (`test_strategy_package_funding.py`)**: parameterized HOLD and below-step zero-fill tests asserting `orders == 0`, `fills.json == []`, `number_of_trades == 0.0`, `total_transaction_cost == 0.0`, `portfolio_turnover == 0.0`, `final_nav == 1.0`, while preserving exact filled-run fees/orders/NAV.
+3. **(P2) USD-M `full` event audit recovery** (`strategy_package_funding.py`):
+   - **Root cause**: `full_events` reinitialized empty on restart, omitting committed prefix events and pending-receipt events on recovery.
+   - **Fix**: Persisted the original strategy decision `event` into `pending.json` and `decision_receipts.jsonl` only when `output_level == 'full'` (zero extra overhead for `summary`/`standard`), restored the complete event prefix up to `committed_count` while truncating torn/uncommitted tails, preserved pending events across restarts without re-invoking `strategy.decide` or fabricating historical events, and always wrote `events.json` in `full` mode even when all decisions committed prior to interruption.
+   - **Regression coverage (`test_strategy_package_funding.py`)**: 5-scenario fault-injection suite (post-multi-commit crash, post-pending-receipt crash before execution, post-all-committed crash before `events.json`, torn uncommitted journal tail, and repeated multi-stage crashes), verifying byte-for-byte equality across all 8 artifacts (`events.json`, `decisions.json`, `accounts.json`, `orders.json`, `fills.json`, `funding.json`, `study.json`, `evaluation.json`) against an uninterrupted cold run.
+
+### Verification & bounded independent re-review (`46c6ff60`)
+
+- Targeted source-tree regression (`test_strategy_package_models.py`, `test_strategy_package_funding.py`, `test_strategy_package_replay.py`, `test_strategy_package_receipts.py`, `test_strategy_package_workloads.py`, `test_research_discovery.py`): **62 passed**.
+- Installed-wheel P22-06 CLI & discovery regression (`test_research_query_cli.py`, `test_research_discovery.py` on `46c6ff60` wheel): **25 passed**.
+- Commit-pinned wheel (`46c6ff60`, Python 3.14) installed acceptance ([CODEX_FIXES_ACCEPTANCE.json](CODEX_FIXES_ACCEPTANCE.json)):
+  - Multi-target `PredictionReceipt` via installed Runner (32 sessions sharing `2024-01-05T22:00:00Z`): every session received exact target date and unique score (`19` trades, `final_nav=1.0465949802999999`, `unpack=SUCCEEDED`), and gap day refused fallback with `status=MISSING` retained in `prediction_coverage.parquet`.
+  - USD-M zero-fill HOLD via installed Runner: `orders=0`, `final_nav=1.0`, `number_of_trades=0.0`, `total_transaction_cost=0.0`, `portfolio_turnover=0.0`, `tracker_records=2`, `events_count=3`, `unpack=SUCCEEDED`.
+  - USD-M `full` multi-interruption recovery vs continuous cold run in installed wheel: exact equality across all 8 audit artifacts (`events_count=3`, `orders=4`, `funding=-0.153540`, `final_cash=1052.001640`, `final_nav=1.05200164`).
+- Bounded independent re-review of `46c6ff60`: **Approved (0 CRITICAL, 0 MODERATE)**. One non-blocking minor note recorded: if a single strategy declares distinct `history_limit` values across multiple prediction symbols and a pre-window date has a gap on the shorter-limit symbol, `eligible_history[-k:]` may reach one earlier admitted session while remaining strictly causal and recording the gap in `prediction_coverage.parquet`.
+
 ## Follow-up validation, independent review and installed-wheel acceptance (`61672a47`)
 
 ### Bounded independent review and fixes
