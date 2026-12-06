@@ -10,6 +10,12 @@ The three-row Revlon fixture supplies actual entity and financial-vintage regres
 
 `data-audit.json` retains the actual stage counts, all 45 audited observation identities and missing-field reasons. No real credit model is fitted to this evidence.
 
+## Shared Runner integration after P22-05
+
+Merge commit `61002eb060f8f1477923106783c5d08e8721af73` incorporates main at `fc5a6a5e82161d848547ad15f18da86bdc80bb4e`. Focused conflict regressions passed 86 tests in 11.95 seconds; two Torch-dependent cases were skipped because Torch was unavailable. The four repaired boundaries remain covered: distinct event-group admission, registered lifecycle loss and metric, typed empty cohorts, and binary checkpoint backend identity.
+
+A commit-pinned, non-editable wheel executed outside the checkout with isolated Python discovered and described both research entries, validated a combined manifest, and completed all three tasks through the shared Runner and Tracker: empty credit PD remained DATA_LIMITED, fixed-income controlled scenarios remained CONTROLLED, and fixed-income insufficient evidence remained DATA_LIMITED. Both entries were queried through the existing result-summary surface. `merge-installed.json` records the pinned execution and targeted test results. Historical financial evidence and previous installed acceptance records remain unchanged.
+
 ## Codex round 2
 
 Binary checkpoint identity now includes and validates the actual estimator backend, using the same registration predicate as maintenance bundle loading. Identical LightGBM/XGBoost options no longer alias through their shared wrapper class; Logistic penalty remains part of effective identity. Binary inference provenance must match the validated model/version. Fixed-wheel installed acceptance at `43e293cd` completed ten compatible train/infer tasks and rejected both deliberate cross-backend inference substitutions before writing predictions. Targeted Python 3.13/3.14 tests passed 9/4 cases, and independent bounded review found no additional concrete defect. The real 45-issuer research remains DATA_LIMITED.
