@@ -13,6 +13,18 @@ python tools/research/p22_03_results.py --manifest <new-manifest-directory>/mani
 python tools/research/p22_03_receipts.py --batch <new-batch-directory> --output <receipt-file>
 ```
 
+## P22-06 merge compatibility
+
+Merge commit `5d3b1799d0f70dd7738997b946597c0698aff5d5` includes main `d850de3aab1221e5fb4f67d03a8aff9c08d28dca`. Build/install its wheel as above, then query the installed formal interface:
+
+```bash
+python -I -m factorlab.experiments.research_batch capabilities --json
+python -I -m factorlab.experiments.research_batch describe financial_econometrics --json
+python -m pytest tests/research/test_research_discovery.py tests/research/test_financial_econometrics_runner.py -q
+```
+
+The bounded installed acceptance replaces describe's placeholder inputs with a controlled 32-row OLS CSV and version-1 definition, pins the manifest to this merge commit, then uses existing `validate`, `plan` and `local --wheel` commands. Its Tracker and standard bundle receipt is `merge-installed.json`. It is a single new engineering fixture, not a historical-study rerun.
+
 ## Final event-boundary increment
 
 The historical commands above intentionally pin the original study evidence. To build the corrected event implementation, use the full commit `5d6e3a5cfadc761ddcd2238d9c24a362fcf59ca4` with `build_research_wheel.py`. Install its wheel using `uv pip install --python <environment-python> --no-deps --reinstall <wheel-file>`; these uv-created environments do not include pip. Run the focused source regression with:
