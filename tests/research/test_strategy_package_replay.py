@@ -103,6 +103,9 @@ def test_forward_cash_engine_warmup_reference_and_resume(tmp_path, market, monke
     assert (trades.fee > 0).all()
     assert summary['warmup_decisions'] == 1
     assert summary['trades'] == 2
+    assert summary['metrics']['number_of_trades']['value'] == 2
+    assert summary['metrics']['total_transaction_cost']['value'] == pytest.approx(trades.fee.sum())
+    assert summary['metrics']['average_holdings']['value'] > 0
     assert summary['final_cash'] > 10000
     events = json.loads((out / 'events.json').read_text())
     assert [event['historical'] for event in events] == [True, False, False, False, False]

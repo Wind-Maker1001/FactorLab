@@ -125,7 +125,7 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
                         environment=dict(python=sys.version, platform=platform.platform(), parent_executable=sys.executable)),
         command=command, qualification=qualification,
         validation=dict(research_entry=task['entry'], input_identity=inputs,
-            results_directory=str((output/task['id']).resolve()), output_level=task['parameters'].get('output_level')))
+            results_directory=str((output/task['id']).resolve()), output_level=definition['parameters']['research'].get('output_level')))
 
 
 def finish_task(record, directory, outcome):
@@ -139,5 +139,12 @@ def finish_task(record, directory, outcome):
     environment = json.loads(environment_path.read_text(encoding='utf-8')) if environment_path.is_file() else None
     validation = record.tracker.get_run(record.run_id + '-start')['payload']['run']['validation']
     validation.update(outcome=outcome, financial_result_reference='report.json' if (directory/'report.json').is_file() else None)
+    metrics = None
+    if validation['research_entry'] == 'strategy_package_replay' and status == 'SUCCEEDED':
+        evaluation_path = directory / 'evaluation.json'
+        evaluation = json.loads(evaluation_path.read_text(encoding='utf-8'))
+        metrics = {name: metric['value'] for name, metric in evaluation['metrics'].items()}
+        artifacts['evaluation.json'] = artifact_receipt(evaluation_path)
+        validation['metric_status'] = {name: metric['status'] for name, metric in evaluation['metrics'].items()}
     return record.finish(status=status, environment=environment, validation=validation,
-                         artifacts=artifacts)
+                         artifacts=artifacts, portfolio_metrics=metrics)

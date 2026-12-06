@@ -397,7 +397,16 @@ def run_replay(release_dir, definition, inputs, output_dir):
         benchmark_id=d['evaluation']['benchmark'], calendar=tuple(nav.date.dt.strftime('%Y-%m-%d')),
         holding_days=1, periods_per_year=d['evaluation'].get('periods_per_year', 252),
         risk_free_rate=d['evaluation'].get('risk_free_rate', 0.), source_kind=d['data']['source_kind'])
-    evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', nav)
+    fills = pd.DataFrame(result.trades, columns=['date', 'instrument_id', 'side', 'quantity', 'price', 'fee'])
+    fills = fills.rename(columns={'date': 'execution_date', 'instrument_id': 'symbol',
+                                  'quantity': 'executed_shares', 'price': 'execution_price',
+                                  'fee': 'transaction_cost'})
+    fills['trade_notional'] = fills.executed_shares * fills.execution_price
+    costs = fills.groupby('execution_date').transaction_cost.sum()
+    nav['transaction_cost'] = nav.date.map(costs).fillna(0.)
+    held = result.positions.groupby('date').instrument_id.nunique() if not result.positions.empty else pd.Series(dtype=float)
+    nav['holdings'] = nav.date.map(held).fillna(0.)
+    evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', nav, trades=fills)
     _save(out / 'evaluation.json', evaluation.to_dict())
     summary = dict(schema_version=1, workload='strategy_package_replay', definition=d,
                    package_id=d['package_id'], identity=identity, input_hashes=input_hashes,
