@@ -40,7 +40,7 @@ research = [
 ]
 research-portfolio = [
     "numpy>=1.26.4,<2.4", "pandas>=2.2.3,<3", "scipy>=1.13.1,<1.17",
-    "psutil>=5.9,<8", "packaging>=24,<27",
+    "psutil>=5.9,<8", "packaging>=24,<27", "PyYAML>=6.0.2,<7",
 ]
 research-skfolio = [
     "skfolio>=1.15.10,<1.16", "numpy>=2.1,<2.4", "pandas>=2.2.3,<3",
