@@ -6,9 +6,9 @@ The preparation entry point is `tools/research/p22_03_studies.py`. It reads exis
 
 | Venue | Archive root | Frozen version | Symbol | Observed hourly bars / funding events |
 |---|---|---|---|---|
-| Gate | `E:/FactorLabData/research/p21-01/gate` | `df85bdfacc731debd7801fb89a2de1aa993bc35baffaffc71848fffc424590e8` | `GATE__BTC_USDT` | 2160 / 270 |
-| Bitget | `E:/FactorLabData/research/p21-01/bitget` | `8cb44525122304fc062cea330a971ef9be1262d8921e02aa8b78423b0c04084d` | `BITGET__BTCUSDT` | 2160 / 268 |
-| Binance | `T:/FactorLab-archives/P14-03/binance-hourly` | `d24299b8dd75f0b731db8a20225d3aeee1089e9aa2230e7e82ea3c7017f8ef6a` | `BTCUSDT` | 2064 / 258 |
+| Gate | `--gate` archive | `df85bdfacc731debd7801fb89a2de1aa993bc35baffaffc71848fffc424590e8` | `GATE__BTC_USDT` | 2160 / 270 |
+| Bitget | `--bitget` archive | `8cb44525122304fc062cea330a971ef9be1262d8921e02aa8b78423b0c04084d` | `BITGET__BTCUSDT` | 2160 / 268 |
+| Binance | `--binance` archive | `d24299b8dd75f0b731db8a20225d3aeee1089e9aa2230e7e82ea3c7017f8ef6a` | `BTCUSDT` | 2064 / 258 |
 
 The inherited window is `[2026-09-07, 2026-12-06)` UTC. Binance ends at the December 1 23:00 hourly bar; the later archive head is not substituted. Gate and Bitget cover 90 days, Binance 86. The identities are linear BTC/USDT perpetuals, not a common executable or account contract.
 
@@ -38,7 +38,7 @@ R2 real research remains `DATA_LIMITED`: the chosen scope preserves the genuine 
 
 ## R3: SEC and controlled events
 
-The original SEC root is `E:/FactorLabData/research/p21-01/sec`, version `411c1ce710dd665f492250f69634da6b8bb6bb122cf4b6faf49a9aae0a247212`, with issuer `SEC__0000040545`. The approved evidence audit identifies only the original filing and its amendment. Accession acceptance establishes filing availability, not the first public earnings announcement. A qualified real return panel and matching historical exchange-session calendar have not been bound to those events. Real financial conclusions remain `DATA_LIMITED`.
+The existing SEC archive is version `411c1ce710dd665f492250f69634da6b8bb6bb122cf4b6faf49a9aae0a247212`, with issuer `SEC__0000040545`. The approved evidence audit identifies only the original filing and its amendment. Accession acceptance establishes filing availability, not the first public earnings announcement. A qualified real return panel and matching historical exchange-session calendar have not been bound to those events. Real financial conclusions remain `DATA_LIMITED`.
 
 Engineering preparation separately produces 12 explicitly synthetic issuers and 260 supplied artificial UTC sessions. The supplied clock intentionally makes no claim to US exchange holidays. Timestamped events span before-open, intraday and after-close cases; a repeated issuer overlaps an event window; a date-only event exercises the frozen exclusion policy. The deterministic return generator is independent of external data, and every definition labels this sample `CONTROLLED_SYNTHETIC_NOT_FINANCIAL_EVIDENCE`.
 
@@ -49,5 +49,5 @@ The CLI accepts archive roots as arguments rather than embedding drive locations
 Reproduction, using a new empty output location:
 
 ```text
-python -I tools/research/p22_03_studies.py --gate E:/FactorLabData/research/p21-01/gate --bitget E:/FactorLabData/research/p21-01/bitget --binance T:/FactorLab-archives/P14-03/binance-hourly --protocol docs/validation/p22-03/PROTOCOL.json --output <new-output-directory>
+python -I tools/research/p22_03_studies.py --gate <gate-archive> --bitget <bitget-archive> --binance <binance-archive> --protocol docs/validation/p22-03/PROTOCOL.json --output <new-output-directory>
 ```

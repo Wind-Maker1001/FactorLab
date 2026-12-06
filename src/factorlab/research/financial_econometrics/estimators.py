@@ -97,7 +97,9 @@ def rolling_ols(data, design, *, window, min_observations=None, covariance="HC1"
         result = (failure_result("ols", "INSUFFICIENT_WINDOW_OBSERVATIONS", sample=sample, design=local)
             if len(accepted) < minimum else fit_ols(subset, local, covariance=covariance, hac_lags=hac_lags))
         result["window_end"] = slots[-1].isoformat()
-        result["available_at"] = clean_json(max([slots[-1], *[pd.to_datetime(accepted[c], utc=True).max() for c in design.availability.values() if len(accepted)]]))
+        known_columns = list(design.availability.values()) + ([design.outcome_available_at] if design.outcome_available_at else [])
+        result['available_at'] = clean_json(max([slots[-1], *[pd.to_datetime(accepted[c], utc=True).max() for c in known_columns if len(accepted)]]))
+        result['availability_qualification'] = 'BOUND_TO_OUTCOME_AND_REGRESSOR_TIMES' if design.outcome_available_at else 'OUTCOME_AVAILABILITY_UNVERIFIED_NOT_A_DECISION_TIME_MODEL'
         rows.append(result)
     return {"schema_version": 1, "method": "rolling_ols", "window_slots": window, "windows": rows}
 

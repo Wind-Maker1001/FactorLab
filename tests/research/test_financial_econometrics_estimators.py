@@ -56,6 +56,36 @@ def test_hac_keeps_missing_calendar_slots():
     assert result["diagnostics"]["serial_diagnostic_status"] == "GAPPED_CALENDAR_NO_ADJACENCY_COMPRESSION"
 
 
+@pytest.mark.parametrize('invalid', ['empty_source', 'availability_before_window_end', 'missing_decision'])
+def test_estimated_beta_rejects_incoherent_information_chain(invalid):
+    frame = series_fixture().assign(entity='A', start='2023-01-01', end='2023-12-01',
+        known='2023-12-02', decision='2024-01-01')
+    source = 'frozen-first-pass'
+    if invalid == 'empty_source':
+        source = ''
+    elif invalid == 'availability_before_window_end':
+        frame['known'] = '2023-11-30'
+    else:
+        frame['decision'] = None
+    design = design_for(frame, decision_time='decision', beta_provenance={'x':dict(
+        source_identity=source, window_start='start', window_end='end', available_at='known')})
+    with pytest.raises(ValueError, match='source identity|historical'):
+        fit_fama_macbeth(frame, design, regressor_kind='estimated_beta')
+
+
+def test_forward_outcomes_are_isolated_by_estimation_cutoff():
+    frame = series_fixture()
+    frame['label_known'] = pd.to_datetime(frame.time, utc=True) + pd.Timedelta(days=2)
+    design = design_for(frame, outcome_available_at='label_known', estimation_as_of='2024-01-07T00:00:00Z')
+    original = fit_ols(frame, design)
+    frame.loc[frame.label_known > pd.Timestamp(design.estimation_as_of), 'y'] = 1e10
+    changed = fit_ols(frame, design)
+    assert changed['coefficients'] == original['coefficients']
+    assert changed['sample']['observations'] == 5
+    rolling = rolling_ols(frame, replace(design, estimation_as_of=None), window=5)
+    assert pd.Timestamp(rolling['windows'][0]['available_at']) > pd.Timestamp(rolling['windows'][0]['window_end'])
+
+
 def test_robust_coefficient_inference_does_not_claim_calibrated_cusum():
     frame = series_fixture()
     result = fit_ols(frame, design_for(frame), covariance='HC1')

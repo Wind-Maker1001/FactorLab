@@ -11,7 +11,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
-    pending = ['linearmodels', 'statsmodels', 'numpy', 'pandas', 'scipy', 'pyarrow', 'psutil', 'packaging', 'tzdata']
+    pending = ['linearmodels', 'statsmodels', 'numpy', 'pandas', 'scipy', 'pyarrow', 'psutil', 'packaging', 'tzdata', 'PyYAML']
     records = {}
     while pending:
         name = pending.pop()

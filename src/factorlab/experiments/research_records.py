@@ -35,7 +35,7 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
             qualification=spec['qualification'], method=spec['method'],
             hypotheses=spec['hypotheses'], family=spec['family'])
         definition['windows'] = spec.get('windows', definition['windows'])
-        qualification = 'SYNTHETIC' if 'CONTROLLED' in spec['qualification'] else 'DATA_LIMITED'
+        qualification = 'SYNTHETIC' if 'CONTROLLED' in spec['qualification'] else 'REAL_CANDIDATE'
     elif task['entry'] == 'market_economics':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',

@@ -67,7 +67,8 @@ def prepare_r1(roots: dict[str, Path], output: Path) -> tuple[list[dict], dict]:
                 "log_quote_turnover": liquidity.reindex(origin).to_numpy(),
                 "common_market_return": market.reindex(origin).to_numpy(),
                 "forward_relative_return": relative.reindex(endpoint).to_numpy()-relative.reindex(origin).to_numpy(),
-                "forward_own_return": log_close[left].reindex(endpoint).to_numpy()-log_close[left].reindex(origin).to_numpy()})
+                "forward_own_return": log_close[left].reindex(endpoint).to_numpy()-log_close[left].reindex(origin).to_numpy(),
+                "outcome_available_at": endpoint})
             frame["funding_volatility"] = frame.funding_difference * frame.historical_volatility
             variables = ["forward_relative_return", "forward_own_return", "funding_difference", *CONTROLS]
             missing = frame[variables].isna()
@@ -95,6 +96,7 @@ def prepare_r1(roots: dict[str, Path], output: Path) -> tuple[list[dict], dict]:
                                   "log_quote_turnover": "log_USDT_24h_turnover", "common_market_return": "24h_log_return_fraction",
                                   "funding_volatility": "settlement_rate_fraction_times_hourly_log_return_standard_deviation"},
                         "currency": "USDT", "availability": {}, "point_in_time": "historical_publication_unknown",
+                        "outcome_available_at": "outcome_available_at",
                         "purpose": "association", "windows": {"start": START.isoformat(), "end_exclusive": END.isoformat()},
                         "missing_reasons": {v: "unavailable_historical_control_or_endpoint:"+v for v in variables}},
                     "options": {"covariance": "HAC", "hac_lags": 9},
@@ -174,10 +176,16 @@ def prepare(roots: dict[str, Path], output: Path, protocol_path: Path) -> None:
         task_definition = {"schema_version": 1, "method": definition["method"],
             "qualification": definition.get("evidence_class", "CONDITIONAL_HISTORICAL_ASSOCIATION_HISTORICAL_REUSE"),
             "hypotheses": [name], "family": families[family], "options": definition["options"]}
+        task_definition['inference'] = definition.get('inference', 'frozen_family_test')
+        task_definition['primary_coefficient'] = definition.get('primary_coefficient')
+        task_definition['protocol'] = protocol
+        task_definition['preparation_audit'] = evidence if definition['method'] != 'event' else {'source': 'controlled_synthetic'}
         if "design" in definition:
             task_definition["design"] = definition["design"]
         (output / f"{name}_definition.json").write_text(json.dumps(task_definition, indent=2), encoding="utf-8")
         inputs = {"definition": f"{name}_definition.json", **definition.get("inputs", {"data": definition.get("input")})}
+        if definition['method'] != 'event':
+            inputs['audit'] = Path(inputs['data']).stem + '_candidates.parquet'
         tasks.append({"id": name, "method": definition["method"], "inputs": inputs})
     manifest = {"study": "P22-03", "protocol": protocol, "tasks": tasks,
                 "source_roots": {k: str(v) for k, v in roots.items()},

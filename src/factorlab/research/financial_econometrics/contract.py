@@ -23,6 +23,8 @@ class EconometricDesign:
     missing_reasons: Mapping[str, str] = field(default_factory=dict)
     beta_provenance: Mapping[str, Any] = field(default_factory=dict)
     point_in_time: str = "unverified"
+    outcome_available_at: str | None = None
+    estimation_as_of: str | None = None
 
     def __post_init__(self):
         if not self.x or len(set(self.x)) != len(self.x) or self.y in self.x or "const" in self.x:
@@ -66,6 +68,10 @@ def prepare_sample(data, design):
         columns.append(design.weights)
     if design.decision_time:
         columns.append(design.decision_time)
+    if design.outcome_available_at:
+        columns.append(design.outcome_available_at)
+    if design.estimation_as_of and not design.outcome_available_at:
+        raise ValueError('estimation cutoff requires outcome availability')
     absent = set(columns) - set(data.columns)
     if absent:
         raise ValueError("missing columns: " + ", ".join(sorted(absent)))
@@ -97,6 +103,16 @@ def prepare_sample(data, design):
         if design.decision_time:
             decision = pd.to_datetime(frame[design.decision_time], utc=True)
             exclude(decision.isna() | (available > decision), "unavailable_at_decision:" + name)
+    if design.outcome_available_at:
+        known = pd.to_datetime(frame[design.outcome_available_at], utc=True)
+        exclude(known.isna(), 'missing_outcome_availability')
+        if design.estimation_as_of:
+            cutoff = pd.Timestamp(design.estimation_as_of)
+            if cutoff.tzinfo is None or pd.isna(cutoff):
+                raise ValueError('estimation cutoff must be timezone aware')
+            exclude(known > cutoff, 'outcome_not_mature_at_estimation')
+            for column in design.availability.values():
+                exclude(pd.to_datetime(frame[column], utc=True) > cutoff, 'regressor_not_known_at_estimation')
     accepted = np.array([not r for r in reasons], dtype=bool)
     exclusions = [{"row": i, "time": frame.iloc[i][design.time], "reasons": r} for i, r in enumerate(reasons) if r]
     sample = {"input_rows": len(frame), "observations": int(accepted.sum()), "calendar_slots": len(calendar), "exclusions": exclusions}

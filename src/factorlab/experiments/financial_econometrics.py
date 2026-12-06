@@ -21,6 +21,8 @@ def validate_inputs(inputs):
     if not isinstance(hypotheses, list) or not hypotheses or not set(hypotheses) <= set(family):
         raise ValueError('hypotheses must belong to frozen family')
     expected = {'definition', 'data', 'events', 'calendar'} if definition['method'] == 'event' else {'definition', 'data'}
+    if 'audit' in inputs:
+        expected.add('audit')
     if set(inputs) != expected:
         raise ValueError('declare exactly the consumed econometric inputs')
     if definition['method'] != 'event':
@@ -74,10 +76,26 @@ def run_financial_econometrics(inputs, output):
             options['options'] = RobustnessOptions(**options['options'])
         function = {'ols': fit_ols, 'rolling': rolling_ols, 'fama_macbeth': fit_fama_macbeth, 'panel': fit_panel}[method]
         result = function(data, design, **options)
+    inference = definition.get('inference', 'frozen_family_test')
+    if inference in {'descriptive_only', 'coefficient_path_only'}:
+        def suppress(value):
+            if isinstance(value, dict):
+                for key in list(value):
+                    if key in {'p_value', 'ci_lower', 'ci_upper', 'cusum_p_value', 'breusch_pagan_p_value'}:
+                        value[key] = None
+                    else:
+                        suppress(value[key])
+            elif isinstance(value, list):
+                for item in value:
+                    suppress(item)
+        suppress(result)
+    audit = table('audit').to_dict(orient='records') if 'audit' in inputs else None
     memory = psutil.Process().memory_info()
     study = clean_json(dict(schema_version=1, method=method,
         qualification=definition['qualification'], hypotheses=definition['hypotheses'],
-        family=definition['family'], result=result,
+        family=definition['family'], result=result, inference=inference,
+        primary_coefficient=definition.get('primary_coefficient'), candidate_audit=audit,
+        preparation_audit=definition.get('preparation_audit'),
         performance=dict(wall_seconds=monotonic()-started, cpu_seconds=process_time()-cpu,
             peak_working_set_bytes=getattr(memory, 'peak_wset', None), resident_bytes_after_computation=memory.rss)))
     save(Path(output) / 'definition.json', definition)
