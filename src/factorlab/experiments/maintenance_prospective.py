@@ -289,6 +289,10 @@ class MaturePredictionHandler:
         deadline = binding.get('deadline')
         if pending.any() and (deadline is None or now < instant(deadline)):
             raise NotReady('labels_not_mature')
+        cutoff = (instant(deadline) if pending.any() else
+                  max(exits.max().to_pydatetime(), available.max().to_pydatetime()))
+        if binding.get('matures_at'):
+            cutoff = max(cutoff, instant(binding['matures_at']))
         protocol = _protocol(observation, context['period'])
         for field in ('model_id', 'artifact_id', 'feature_id'):
             if getattr(receipt.provenance, field) != protocol[field]:
@@ -300,7 +304,7 @@ class MaturePredictionHandler:
             raise ValueError('Evaluation differs from frozen observation specification')
         return Work(dict(prediction=file_hash(path), labels=file_hash(label_path),
                          publication=publication['publication_sha256'], protocol=identity(protocol)),
-                    dict(protocol=protocol, evaluation=evaluation, as_of=now.isoformat(),
+                    dict(protocol=protocol, evaluation=evaluation, as_of=cutoff.isoformat(),
                          pending_labels=int(pending.sum()), publication=publication),
                     dict(prediction=str(path.resolve()), labels=str(label_path.resolve())))
 

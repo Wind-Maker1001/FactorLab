@@ -77,8 +77,11 @@ def prepare_features(source, protocol, session, decision_at):
             missing_assets=sorted(set(symbols) - set(current.symbol)))
     if bars.groupby('symbol').size().min() < 61:
         return None, dict(status='PENDING_CONTINUOUS_INPUT', reason='MOM60_requires_61_observed_sessions')
-    close_bound = pd.Timestamp(session).tz_localize('America/New_York') + pd.Timedelta(hours=16)
-    if decision_at < close_bound.tz_convert('UTC'):
+    from factorlab.cross_market.calendar import us_calendar
+    schedule = us_calendar(session, session + pd.Timedelta(days=1)).schedule
+    close_bound = utc(schedule.loc[session, 'close'])
+    if (decision_at < close_bound or any(
+            utc(receipt['symbols'][symbol]['retrieved_at']) < close_bound for symbol in symbols)):
         return None, dict(status='PENDING_SESSION_CLOSE', session=str(session.date()))
     names = ['MOM20', 'MOM60', 'VOL20', 'PRICE_MA20']
     computed = compute_factors(bars, names)

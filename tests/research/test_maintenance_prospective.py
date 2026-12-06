@@ -129,6 +129,11 @@ def test_unrelated_immature_label_does_not_block_target(tmp_path, monkeypatch):
             publication_sha256='publication')))
     work = MaturePredictionHandler().prepare(context)
     assert work.parameters['pending_labels'] == 0
+    context['now'] = '2026-12-06T00:00:00Z'
+    later = MaturePredictionHandler().prepare(context)
+    assert identity(dict(inputs=work.inputs, parameters=work.parameters)) == identity(
+        dict(inputs=later.inputs, parameters=later.parameters))
+    assert work.parameters['as_of'] == '2026-12-03T00:00:00+00:00'
     labels.loc[0, 'label'] = float('nan')
     labels.to_parquet(path)
     with pytest.raises(NotReady, match='labels_not_mature'):
