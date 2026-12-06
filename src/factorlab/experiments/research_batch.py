@@ -232,6 +232,8 @@ def worker(spec_path):
     extras = (('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else
               () if spec['task']['entry'] == 'model_benchmark' else None)
     extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
+    if spec['task']['entry'] == 'cross_strategy':
+        extras = ('research-portfolio',)
     if spec['task']['entry'] == 'model_lifecycle':
         from factorlab.experiments.research_tasks import input_path
         definition = json.loads(input_path(Path(spec['input_root']),

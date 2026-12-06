@@ -38,6 +38,10 @@ research = [
     "scikit-learn>=1.5.2,<1.8", "pyarrow>=17,<23", "matplotlib>=3.8.4,<3.11",
     "PyYAML>=6.0.2,<7", "lightgbm>=4.5,<4.7", "xgboost==2.1.4",
 ]
+research-portfolio = [
+    "numpy>=1.26.4,<2.4", "pandas>=2.2.3,<3", "scipy>=1.13.1,<1.17",
+    "psutil>=5.9,<8", "packaging>=24,<27",
+]
 research-skfolio = [
     "skfolio>=1.15.10,<1.16", "numpy>=2.1,<2.4", "pandas>=2.2.3,<3",
     "scipy>=1.15.2,<1.17", "scikit-learn>=1.6,<1.8",
