@@ -66,7 +66,15 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
     started = monotonic()
-    if task['entry'] == 'market_economics':
+    if task['entry'] == 'financial_econometrics':
+        if device != 'cpu':
+            raise ValueError('Financial econometrics research is CPU-only')
+        from factorlab.experiments.financial_econometrics import admission_bytes, run_financial_econometrics
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        if admission_bytes(inputs) > task['memory_budget_mb'] * 1024**2:
+            raise ValueError('Econometric study exceeds task memory budget')
+        report = run_financial_econometrics(inputs, output)
+    elif task['entry'] == 'market_economics':
         if device != 'cpu':
             raise ValueError('Market economics research is CPU-only')
         from factorlab.experiments.market_economics import admission_bytes, run_market_economics
@@ -248,6 +256,8 @@ def worker(spec_path):
     extras = (('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else
               () if spec['task']['entry'] == 'model_benchmark' else None)
     extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
+    if spec['task']['entry'] == 'financial_econometrics':
+        extras = ('research-econometrics',)
     if spec['task']['entry'] == 'market_economics':
         extras = ('research',)
     if spec['task']['entry'] == 'cross_strategy':

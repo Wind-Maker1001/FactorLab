@@ -1,0 +1,35 @@
+{
+  "state": "SUCCEEDED",
+  "elapsed_seconds": 3.352688999992097,
+  "statuses": {
+    "SUCCEEDED": 1
+  },
+  "workers": [
+    {
+      "task": "controlled-merge",
+      "state": "SUCCEEDED",
+      "python": "3.14.0 (main, Oct 14 2025, 21:24:05) [MSC v.1944 64 bit (AMD64)]",
+      "installed_distribution": true,
+      "artifacts": [
+        "environment.json",
+        "report.json",
+        "results",
+        "status.json",
+        "worker.log"
+      ],
+      "tracker_qualification": "SYNTHETIC",
+      "elapsed_seconds": 3.0284408000006806
+    }
+  ],
+  "bundle_files": [
+    {
+      "name": "report.json",
+      "bytes": 1886
+    },
+    {
+      "name": "samples.npz",
+      "bytes": 12120
+    }
+  ],
+  "bundled_artifacts": 14
+}

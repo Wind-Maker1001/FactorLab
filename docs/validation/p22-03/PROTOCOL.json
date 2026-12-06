@@ -1,0 +1,63 @@
+{
+  "study": "P22-03",
+  "version": 2,
+  "amendment": "Before any P22-03 fit: add the requested left-venue own-return controlled family and 24h volatility interactions; retain real R2 DATA_LIMITED following explicit scope decision; reconcile calendar-slot inference API.",
+  "status": "FROZEN_BEFORE_P22_03_FITTING",
+  "evidence_class": "HISTORICAL_REUSE",
+  "independence": "Historical inputs and P21-R01 phase2 descriptions were previously examined. This protocol is not a prospective or unrevealed-data preregistration.",
+  "no_download": true,
+  "R1": {
+    "question": "Does observed funding differential retain conditional association with subsequent relative BTC perpetual prices after lagged relative-price, volatility, qualified quote-turnover and common-market controls?",
+    "purpose": "association",
+    "window": ["2026-09-07T00:00:00Z", "2026-12-06T00:00:00Z"],
+    "pairs": [["gate", "bitget"], ["gate", "binance"], ["bitget", "binance"]],
+    "horizons_hours": [8, 24, 72],
+    "funding": "right minus left observed settlement-rate fraction; exact shared funding timestamps only; not annualized, no timing rounding or rate imputation",
+    "outcome": "log(left close / right close) at origin plus horizon minus origin; only completed hourly bars at or before each endpoint, with exact elapsed-hour grid and no gap bridging",
+    "models": {
+      "single": ["funding_difference"],
+      "conditional": ["funding_difference", "relative_price", "historical_volatility", "log_quote_turnover", "common_market_return"]
+    },
+    "controls": {
+      "relative_price": "origin log(left/right), not spot/index basis or settlement mark",
+      "historical_volatility": "arithmetic mean of pair venues' trailing 72 completed hourly log-return sample standard deviations; all 72 hourly returns required",
+      "log_quote_turnover": "arithmetic mean of log trailing 24 completed-hour USDT quote-volume sums across the pair; all 24 observations required, sums strictly positive; turnover, not spread/depth/execution liquidity",
+      "common_market_return": "arithmetic mean of all three venues' trailing 24-hour BTC log returns; all endpoints required; historical market control, not future realized return"
+    },
+    "sample": "Nested models use the same complete conditional-control sample within each pair/horizon, preserving exclusions and unavailable endpoints separately.",
+    "primary_family": {"size": 9, "tests": "conditional-model funding coefficient = 0, two-sided; all 3 pairs times 3 horizons", "adjustment": "Holm over all 9 declarations; failed fits remain in denominator"},
+    "nested_family": {"size": 9, "tests": "single-model funding coefficient = 0, two-sided", "adjustment": "Holm separately; descriptive nested reference, not independent replication"},
+    "own_return_family": {"size": 9, "tests": "controlled-model funding coefficient = 0 for subsequent left-venue own log return, same ordered pairs and horizons; two-sided Holm separately over nine declarations; not both legs or additional universe"},
+    "volatility_interaction": "At fixed 24h only, each of three pairs adds funding_difference times historical_volatility to the conditional relative-return specification, retaining both main effects. Three descriptive coefficients, no significance/threshold selection or independent evidence claim.",
+    "covariance": "HAC with 9 declared shared-event calendar-slot lags; excluded observations retain their calendar slots; actual shared-event spacing is irregular and is not asserted to be an equal eight-hour settlement clock",
+    "stability": "fixed rolling 60 shared-event calendar slots, minimum 60 complete observations; conditional relative-return funding coefficient path only, failed windows retained; no additional significance search",
+    "economic_magnitude": "funding coefficient times 0.0001 (one bp differential), expressed as subsequent relative log-price bp; no profitability or causal interpretation",
+    "qualification": "CONDITIONAL_HISTORICAL_ASSOCIATION; historical publication unknown; settlement marks, rules vintages, fees and executable quotes unresolved; Binance original 86 days retained",
+    "phase2_distinction": "P21-R01 phase2 already reports unconditioned Pearson correlations at the same 8/24/72-hour horizons. Those horizons are inherited, not reselected. New work is the declared conditional mechanism model and fixed-window coefficient stability, not a claim that the unconditional association is new."
+  },
+  "R2": {
+    "status": "DATA_LIMITED",
+    "candidate": "Binance historical 30-symbol observed panel",
+    "eligibility": "CONDITIONAL_UNIVERSE; historical listing/exit inventory incomplete; acquisition receipt is not historical publication availability",
+    "decision": "Preserve the real research gap; no conditional-subset substitution. Fama–MacBeth engineering/numerical validation remains separate from real R2. No current-universe backfill and no controlled-data replacement for real R2.",
+    "model_family": null,
+    "fit_allowed": false
+  },
+  "R3": {
+    "real_evidence_status": "DATA_LIMITED",
+    "reason": "One issuer with original and amendment SEC accessions is not a first-earnings-announcement population and has no qualified bound return/calendar panel.",
+    "engineering_evidence": "CONTROLLED_SYNTHETIC_NOT_FINANCIAL_EVIDENCE",
+    "models": ["market_adjusted", "market_model"],
+    "estimation_window": [-120, -21],
+    "event_window": [-1, 1],
+    "min_estimation_observations": 60,
+    "hac_lags": 5,
+    "min_event_blocks": 10,
+    "unknown_time_policy": "exclude",
+    "calendar": "Explicit supplied synthetic UTC sessions; not a US exchange holiday calendar",
+    "controlled_cases": "12 synthetic issuers, separated events plus repeated-issuer overlapping events; timestamped before-open, during-session and after-close announcements, and a date-precision exclusion",
+    "interpretation": "AR/CAR/AAR/CAAR and event block handling are engineering outputs only; no real SEC aggregate significance claim"
+  },
+  "missing_and_failures": "No funding synthesis, interpolation, endpoint advancement, mark substitution, automatic alternate models or dropped failed hypotheses. Retain counts/reasons. Statistical failure and DATA_LIMITED are reportable results.",
+  "selection": "No fitting during preparation; no outcome-driven window/model/variable choice; coefficient paths and both nested model outputs retained."
+}

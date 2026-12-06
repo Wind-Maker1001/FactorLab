@@ -11,12 +11,13 @@ from factorlab.experiments.research_contracts import (
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                     'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics')
+                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
+    'financial_econometrics': set(),
     'market_economics': set(),
     'cross_strategy': set(),
     'model_drift': set(),
@@ -265,6 +266,9 @@ def validate_manifest(manifest, root=None):
         if task['entry'] == 'cross_strategy' and root is not None:
             from factorlab.experiments.cross_strategy_workloads import validate_inputs
             at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})
+        if task['entry'] == 'financial_econometrics' and root is not None:
+            from factorlab.experiments.financial_econometrics import validate_inputs
+            at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})
         if task['entry'] == 'market_economics' and root is not None:
             from factorlab.experiments.market_economics import validate_inputs
             at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})
@@ -274,7 +278,7 @@ def validate_manifest(manifest, root=None):
         outputs = task['outputs']
         if not isinstance(outputs, list) or not outputs or len(set(outputs)) != len(outputs):
             raise ManifestError('Unique declared outputs are required', path=base + '/outputs')
-        if task['entry'] in {'cross_strategy', 'model_drift', 'market_economics'} and not {'definition.json', 'study.json'} <= set(outputs):
+        if task['entry'] in {'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics'} and not {'definition.json', 'study.json'} <= set(outputs):
             raise ManifestError('Research outputs must declare definition.json and study.json', path=base + '/outputs', context={'required': ['definition.json', 'study.json']})
         if task['entry'] == 'model_benchmark':
             from factorlab.experiments.model_benchmark_workloads import output_files

@@ -29,7 +29,14 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         label=dict(protocol=task['entry']), windows=dict(train=None, validation=None, test=None),
         walk_forward=dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION'), costs=None)
     qualification = 'UNKNOWN'
-    if task['entry'] == 'market_economics':
+    if task['entry'] == 'financial_econometrics':
+        spec = json.loads(definition['parameters']['definition_sources']['definition'])
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            qualification=spec['qualification'], method=spec['method'],
+            hypotheses=spec['hypotheses'], family=spec['family'])
+        definition['windows'] = spec.get('windows', definition['windows'])
+        qualification = 'SYNTHETIC' if 'CONTROLLED' in spec['qualification'] else 'REAL_CANDIDATE'
+    elif task['entry'] == 'market_economics':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
             estimand='PREFUNDED_FIXED_EXPOSURE_SCENARIOS', qualification='DATA_LIMITED',

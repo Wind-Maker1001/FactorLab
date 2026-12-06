@@ -31,6 +31,14 @@ PURPOSES = {
 
 
 ENTRY_METADATA = {
+    'financial_econometrics': dict(
+        financial_purpose='Time-series, Fama–MacBeth, panel and announcement-event econometric research',
+        inputs={'definition': {'formats': ['.json'], 'schema_version': 1},
+                'data': {'formats': ['.csv', '.parquet']}},
+        additional_inputs='Event studies require events and calendar tables; optional candidate audit table',
+        evidence_limits=['Historical association is not causal or executable net-return evidence',
+                         'Data qualification and inference suppression remain binding'],
+        result_types=['econometric_study'], required_outputs=['definition.json', 'study.json']),
     'cross_strategy': dict(
         financial_purpose='Fixed-return cross-strategy allocation and capital-risk comparison',
         inputs={'definition': {'formats': ['.json'], 'schema_version': 1,
@@ -70,6 +78,8 @@ def input_formats(entry, parameters, names):
         elif entry in {'multi_mechanism', 'strategy_replay', 'tier2_mc',
                        'stationary_bootstrap', 'permutation_replay'}:
             formats['data'] = {'formats': ['.npz'], 'payload': 'Named numeric arrays; object arrays prohibited'}
+        elif entry == 'financial_econometrics':
+            formats['data'] = {'formats': ['.csv', '.parquet']}
         elif entry == 'overfitting':
             formats['data'] = {'formats': ['.csv', '.parquet'], 'payload': 'Date-indexed candidate return table'}
         elif entry == 'model_lifecycle':

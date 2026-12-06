@@ -135,6 +135,8 @@ def input_contract(entry, params):
             return dict(required=['definition'], allowed=None, minimum_count=2)
         names = ['definition', 'data'] + (['checkpoint'] if params.get('stage') == 'infer' else [])
         return dict(required=names, allowed=names)
+    if entry == 'financial_econometrics':
+        return dict(required=['definition', 'data'], allowed=[], additional_pattern=r'[a-z][a-z0-9_]*')
     if entry == 'market_economics':
         return dict(required=['definition'], allowed=[], additional_pattern=r'[a-z][a-z0-9_]*')
     if entry == 'strategy_stress':

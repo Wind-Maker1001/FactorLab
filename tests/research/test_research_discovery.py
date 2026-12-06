@@ -21,6 +21,20 @@ def test_every_registered_entry_has_structurally_valid_example():
     assert describe('model_drift')['inputs']['data']['formats'] == ['.json']
 
 
+def test_econometrics_discovery_uses_formal_contract():
+    contract = describe('financial_econometrics')
+    assert contract['metadata_status'] == 'DECLARED'
+    assert contract['inputs']['data']['formats'] == ['.csv', '.parquet']
+    assert contract['required_outputs'] == ['definition.json', 'study.json']
+    value = manifest('financial_econometrics')
+    value['tasks'][0]['inputs'].update(events='events.csv', calendar='calendar.csv', audit='audit.parquet')
+    tasks.validate_manifest(value)
+    del value['tasks'][0]['inputs']['data']
+    with pytest.raises(ManifestError) as caught:
+        tasks.validate_manifest(value)
+    assert caught.value.to_dict()['path'] == '/tasks/0/inputs/data'
+
+
 def test_capabilities_call_cold_does_not_import_numeric_environment():
     import os
     from pathlib import Path
