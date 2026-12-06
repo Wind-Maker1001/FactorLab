@@ -26,7 +26,7 @@ Required logical inputs are `definition`, `bars`, `calendar`, `securities`, `fee
 
 Calendar, security identities, dated fees and action coverage use existing cross-market contracts. Empty action events still require explicit coverage. Calendar coverage includes settlement sessions beyond the replay end; those sessions are not strategy observations.
 
-Reference observations carry canonical UTC observed/effective times, declared source and payload. Feature/prediction provenance is retained. A future funding forecast target does not make the forecast knowable early; knowledge time is independently bounded. The current adapter must reject a declared funding execution requirement it cannot account for.
+Reference observations carry canonical UTC observed/effective times, declared source and payload. Feature/prediction provenance is retained; `known_at` must not exceed the decision time. This is an observation eligibility check, not an audit of model training lineage. A future funding forecast target does not make the forecast knowable early; knowledge time is independently bounded. The current adapter must reject a declared funding execution requirement it cannot account for.
 
 ## Financial capability boundary
 
@@ -41,3 +41,11 @@ Existing `strategy_replay`, Tier-2 and Custom Strategy contracts are unchanged. 
 Only complete, available observations enter a bounded V2 event. The strategy never receives the future table or a full-history growing prefix. The account projection is the simulated account at the decision time. Orders generated at a close cannot use the next session's opening data in their decision.
 
 `historical: true` is reserved for observation-only warmup, not all research decisions. Checkpoints remain JSON and package-bound. Recovery must bind the same definition, input identities and committed decision prefix; reconstruction of the existing financial ledger must not invoke strategy code for already committed decisions.
+
+## Evidence
+
+- [Compatibility and explicit refusals](COMPATIBILITY.md)
+- [Installed measurement](PERFORMANCE.md), [raw timings](PERFORMANCE.json), [preparation](PREPARATION.json)
+- [Final installed dispatch, Tracker metrics and bundle receipts](INSTALLED_RUN.json)
+- [Reproduction and downstream evidence boundaries](REPRODUCE.md)
+- [Independent correctness review and regressions](REVIEW.md)
