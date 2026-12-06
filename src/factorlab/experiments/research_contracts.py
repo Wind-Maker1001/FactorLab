@@ -138,7 +138,8 @@ def input_contract(entry, params):
     if entry == 'strategy_package_replay':
         return dict(required=['definition'],
                     allowed=['definition', 'bars', 'calendar', 'securities', 'fees', 'actions',
-                             'benchmark', 'reference_observations', 'prediction_definition', 'events'],
+                             'benchmark', 'reference_observations', 'prediction_definition', 'events',
+                             'historical_provenance'],
                     additional_pattern=r'prediction_receipt_[a-zA-Z0-9_]+',
                     minimum_count=2)
     if entry == 'financial_econometrics':

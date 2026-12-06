@@ -72,7 +72,7 @@ def validate_definition(definition):
         raise ValueError('unsupported execution schedule; previous_close_next_open required')
     _positive(d['execution']['gross_cap'], 'gross_cap', 1)
     if (set(d['data']) != {'source_kind', 'source_id', 'data_version'}
-            or d['data']['source_kind'] not in {'SYNTHETIC', 'REAL_CANDIDATE'}
+            or d['data']['source_kind'] not in {'SYNTHETIC', 'REAL_CANDIDATE', 'HISTORICAL_REUSE'}
             or any(not isinstance(d['data'][k], str) or not d['data'][k].strip()
                    for k in ('source_id', 'data_version'))):
         raise ValueError('explicit data provenance required')
@@ -155,6 +155,9 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
     d = validate_definition(definition)
     required = {'bars', 'calendar', 'securities', 'fees', 'actions', d['evaluation']['benchmark']}
     optional = {'reference_observations', 'prediction_definition'}
+    historical_reuse = d['data']['source_kind'] == 'HISTORICAL_REUSE'
+    if historical_reuse:
+        required.add('historical_provenance')
     receipt_inputs = {name for name in inputs if name.startswith('prediction_receipt_')}
     if not required <= set(inputs) or set(inputs) - required - optional - receipt_inputs:
         raise ValueError('invalid logical replay inputs')
@@ -176,6 +179,10 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
     _capabilities(spec, d, calendar, c.get('calendar_id', c['version']))
     bars = _frame(inputs['bars'])
     bars['date'] = pd.to_datetime(bars.date)
+    if historical_reuse:
+        from .historical_reuse import project_clocks, validate_provenance
+        validate_provenance(_load(inputs['historical_provenance']), d['data'])
+        bars = project_clocks(bars, 'bars', calendar)
     if d['data']['source_kind'] == 'REAL_CANDIDATE' and 'available_at' not in bars:
         raise ValueError('REAL_CANDIDATE bars require explicit point-in-time available_at')
     if 'available_at' in bars:
@@ -189,12 +196,19 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
     for column in ('raw_open', 'raw_close'):
         if not pd.to_numeric(bars[column], errors='raise').map(lambda x: math.isfinite(x) and x > 0).all():
             raise ValueError('positive finite raw prices required')
-    registry = IdentityRegistry(_frame(inputs['securities']))
+    securities = _frame(inputs['securities'])
+    if historical_reuse:
+        securities = project_clocks(securities, 'securities', calendar)
+    registry = IdentityRegistry(securities)
     universe = DynamicUniverse(registry, market, 'STRATEGY_PACKAGE_REPLAY')
     fees_data = _load(inputs['fees'])
     fees = DatedFees([FeePeriod(**period) for period in fees_data['periods']], fees_data['version'])
     a = _load(inputs['actions'])
-    actions = ActionLedger(pd.DataFrame(a['events'], columns=ActionLedger.COLUMNS if not a['events'] else None),
+    action_columns = ActionLedger.COLUMNS + (['replay_available_at'] if historical_reuse else [])
+    action_frame = pd.DataFrame(a['events'], columns=action_columns if not a['events'] else None)
+    if historical_reuse:
+        action_frame = project_clocks(action_frame, 'actions', calendar)
+    actions = ActionLedger(action_frame,
                            coverage_start=a['coverage_start'], coverage_end=a['coverage_end'],
                            instrument_ids=a['instrument_ids'], version=a['version'])
     adapter = (USEquityAdapter(calendar, universe, actions, fees) if market == 'US'

@@ -610,6 +610,9 @@ class LoadedStrategy:
                 raise ValueError('strategy package manifest differs from installed release')
         if installed['interface'] not in {V1, V2}:
             raise ValueError('decision StrategyPackage required')
+        component_runtime = installed['evidence'].get('component_runtime_sha256')
+        if component_runtime is not None and component_runtime != runtime_identity():
+            raise ValueError('component runtime differs from StrategyPackage evidence')
         entry_file, class_name = package_entrypoint_file(installed)
         instance = cls.__new__(cls)
         instance.timeout = timeout

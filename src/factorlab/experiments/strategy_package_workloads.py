@@ -47,6 +47,13 @@ def validate_inputs(inputs):
         validate_definition(definition)
         required = {'definition', 'bars', 'calendar', 'securities', 'fees', 'actions',
                     definition['evaluation']['benchmark']}
+        if definition['data']['source_kind'] == 'HISTORICAL_REUSE':
+            from factorlab.research.historical_reuse import validate_provenance
+            required.add('historical_provenance')
+            if 'historical_provenance' not in inputs:
+                raise ValueError('Historical reuse requires explicit provenance and clock policy')
+            validate_provenance(json.loads(Path(inputs['historical_provenance']).read_text(encoding='utf-8')),
+                                definition['data'])
         if not required <= set(inputs):
             raise ValueError('Cash equity definition requires market tables and declared benchmark input')
     release, manifest = trusted_release(definition['package_id'])
