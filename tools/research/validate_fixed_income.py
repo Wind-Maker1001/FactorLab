@@ -54,6 +54,18 @@ def validate():
         high=yield_metrics(bond,settlement,y+h,convention)['dirty_price']
         record(f'FD_duration_{y}',result['modified_duration'],(low-high)/(2*h*result['dirty_price']),1e-6)
         record(f'FD_convexity_{y}',result['convexity'],(low+high-2*result['dirty_price'])/(h*h*result['dirty_price']),1e-5)
+    counters={'ACT/365F':ql.Actual365Fixed(),'ACT/360':ql.Actual360(),
+              '30E/360':ql.Thirty360(ql.Thirty360.European),'ACT/ACT ICMA':basis}
+    for frequency in (1,2,4,12):
+        schedule=ql.Schedule(qdate(issue),qdate(maturity),ql.Period(12//frequency,ql.Months),
+            ql.NullCalendar(),ql.Unadjusted,ql.Unadjusted,ql.DateGeneration.Backward,False)
+        for name,counter in counters.items():
+            b=replace(bond,frequency=frequency,day_count=name)
+            reference=ql.FixedRateBond(0,100,schedule,[.05],counter)
+            record(f'QuantLib_coupon_total_{frequency}_{name}',sum(f.coupon for f in cashflows(b)),
+                sum(f.amount() for f in reference.cashflows())-100,1e-9)
+            record(f'QuantLib_accrual_{frequency}_{name}',accrued_interest(b,settlement),
+                reference.accruedAmount(qdate(settlement)),1e-9)
     record('closed_form_par',yield_metrics(bond,issue,.05,YieldConvention(2,'30E/360'))['dirty_price'],100,1e-10)
     z=replace(bond,kind='zero',coupon=0,frequency=0,day_count='ACT/365F')
     t=(maturity-issue).days/365

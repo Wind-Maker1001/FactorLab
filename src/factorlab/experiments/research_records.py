@@ -180,6 +180,16 @@ def finish_task(record, directory, outcome):
         if (directory / 'study.json').is_file():
             artifacts['study.json'] = artifact_receipt(directory / 'study.json')
         validation['metric_status'] = {name: metric['status'] for name, metric in evaluation['metrics'].items()}
+    elif status == 'SUCCEEDED' and validation['research_entry'] == 'fixed_income':
+        study = json.loads((directory / 'study.json').read_text(encoding='utf-8'))
+        artifacts['study.json'] = artifact_receipt(directory / 'study.json')
+        validation['financial_qualification'] = study['qualification']
+        validation['historical_return_evidence'] = False
+        if study['metrics'] is not None:
+            metrics = {key: study['metrics'][key] for key in (
+                'present_value', 'effective_duration', 'effective_convexity', 'dv01')}
+            metrics.update({'scenario/' + row['id'] + '/pnl': row['pnl'] for row in study['scenarios']})
+        validation['metric_status'] = 'DATA_LIMITED' if study['metrics'] is None else 'CONTROLLED_SCENARIO'
     elif status == 'SUCCEEDED' and validation['research_entry'] == 'cross_strategy':
         from hashlib import sha256
         study = json.loads((directory / 'study.json').read_text(encoding='utf-8'))

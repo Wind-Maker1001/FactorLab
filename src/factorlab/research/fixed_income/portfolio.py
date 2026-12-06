@@ -98,16 +98,16 @@ def duration_match(asset_risks, liability_pv, liability_duration, liability_conv
         interpretation='LOCAL_PARALLEL_MATCH_NOT_GENERAL_IMMUNITY')
 
 
-def benchmark_yield_spread(*, bond_id, benchmark_bond_id, maturity, benchmark_maturity,
+def benchmark_yield_spread(*, bond_id, benchmark_bond_id, benchmark_curve_id, maturity, benchmark_maturity,
                            as_of, benchmark_as_of, currency, benchmark_currency,
                            bond_yield, benchmark_yield, convention, benchmark_convention):
     """Matched-maturity yield spread, not a credit-only attribution or default probability."""
-    if not bond_id or not benchmark_bond_id or (maturity, as_of, currency, convention) != (
+    if not bond_id or not benchmark_bond_id or not benchmark_curve_id or (maturity, as_of, currency, convention) != (
             benchmark_maturity, benchmark_as_of, benchmark_currency, benchmark_convention):
         raise ValueError('explicit identities and matched maturity/time/currency/convention required')
     if as_of.utcoffset() is None:
         raise ValueError('timezone-aware spread observation required')
-    return dict(bond_id=bond_id, benchmark_bond_id=benchmark_bond_id,
+    return dict(bond_id=bond_id, benchmark_bond_id=benchmark_bond_id, benchmark_curve_id=benchmark_curve_id,
         maturity=maturity.isoformat(), as_of=as_of.isoformat(), currency=currency,
         spread_bps=(number(bond_yield, 'bond yield')-number(benchmark_yield, 'benchmark yield'))*1e4,
         interpretation='MATCHED_YIELD_SPREAD_NOT_DEFAULT_PROBABILITY')

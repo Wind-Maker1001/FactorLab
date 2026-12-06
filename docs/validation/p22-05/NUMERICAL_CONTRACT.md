@@ -91,6 +91,6 @@ aggregate; multi-currency calls reject rather than invent FX. Yield duration and
 convexity are market-value weighted, and monetary DV01 sums. Two-asset matching
 solves PV and duration equations and reports long-only feasibility and a local
 parallel convexity condition; this is not general immunity to nonparallel changes.
-Matched-yield spreads require explicit bond/benchmark identities and matching
+Matched-yield spreads require explicit bond/benchmark and benchmark-curve identities and matching
 maturity, timestamp, currency and yield convention. They are not pure credit-risk
 attribution, a Z-spread, or default probabilities.

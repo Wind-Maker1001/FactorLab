@@ -16,8 +16,8 @@ and explicit rejection boundaries.
 
 ## Evidence recorded so far
 
-- Python 3.13专项 tests: 34 passed, including workflow, calendar-boundary and
-  pre-valuation-admission regressions.
+- Python 3.13专项 tests: 35 passed, including workflow, calendar-boundary,
+  pre-valuation-admission and Tracker-metric regressions.
 - Independent formula, finite-difference and QuantLib comparisons completed on
   Python 3.13; detailed tolerances and results are in `numerical-py313.json`.
 - Python 3.14 validation receipts are recorded separately.

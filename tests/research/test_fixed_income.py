@@ -180,7 +180,7 @@ def test_modified_following_coverage_boundary():
 
 
 def test_spread(curve):
-    kwargs=dict(bond_id='CREDIT',benchmark_bond_id='GOVT',maturity=date(2029,1,1),
+    kwargs=dict(bond_id='CREDIT',benchmark_bond_id='GOVT',benchmark_curve_id='GOVT_CURVE',maturity=date(2029,1,1),
         benchmark_maturity=date(2029,1,1),as_of=curve.as_of,benchmark_as_of=curve.as_of,
         currency='USD',benchmark_currency='USD',bond_yield=.05,benchmark_yield=.04,
         convention='periodic:2:ACT365F',benchmark_convention='periodic:2:ACT365F')

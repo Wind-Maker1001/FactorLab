@@ -56,6 +56,25 @@ def test_data_limited_never_invents_risk(prepared,tmp_path):
     assert study['candidate_audit']['missing_requirements']
 
 
+def test_tracker_preserves_scenario_metrics_and_qualification(prepared,tmp_path):
+    from factorlab.experiments.research_records import start_task, finish_task
+    from factorlab.experiments.tracker import ExperimentTracker
+    manifest=load_manifest(prepared/'manifest.json')
+    output=tmp_path/'run'
+    task=manifest['tasks'][0]
+    record=start_task(task,manifest,prepared/'manifest.json',output,{})
+    directory=output/task['id']
+    directory.mkdir()
+    run_fixed_income(inputs(prepared,'controlled'),directory)
+    finish_task(record,directory,{'state':'SUCCEEDED'})
+    results=ExperimentTracker(output/'tracker').query(model='fixed_income',status='SUCCEEDED')
+    assert len(results)==1
+    run=results[0]['payload']['run']
+    assert run['validation']['financial_qualification']=='CONTROLLED'
+    assert run['portfolio_metrics']['scenario/parallel-up-100bp/pnl']<0
+    assert 'study.json' in run['artifacts']
+
+
 def test_market_qualification_rejected(prepared):
     paths=inputs(prepared,'controlled')
     definition=json.loads(paths['definition'].read_text())
