@@ -14,7 +14,7 @@ and controlled engineering task are deliberately separate. See
 missing inputs, and [NUMERICAL_CONTRACT.md](NUMERICAL_CONTRACT.md) for conventions
 and explicit rejection boundaries.
 
-## Evidence recorded so far
+## Validation evidence
 
 - Python 3.13 affected-contract regression: 215 passed, including 36 fixed-income
   tests, existing research CLI, data-version, evaluation and workload contracts.
@@ -28,8 +28,17 @@ and explicit rejection boundaries.
   zero-discount-time YTM degeneracy was corrected during boundary validation.
   See [REVIEW.md](REVIEW.md).
 
-Final installed-wheel revalidation after the zero-time YTM fix is pending its
-commit-pinned build. Resource receipts will be refreshed for that code version.
+Final installed-wheel acceptance passed on both interpreters at implementation
+commit `0906c7d71a8f37cdc4688c2b2bf79b78c8dbe43e`, after the zero-time YTM fix;
+all 36 fixed-income tests passed on each. See
+[INSTALLED_ACCEPTANCE.md](INSTALLED_ACCEPTANCE.md) for measured time/memory and
+links to the complete machine-readable receipts.
+
+The controlled USD portfolio has PV 3547.989575882731, effective duration
+3.900385909329739 and DV01 1.3838528548221802 USD/bp. Full revaluation gives
+-135.06096702674876 USD for a +100bp parallel shift and +141.83552589506704 USD
+for -100bp. These are invented-contract sensitivity results, not historical
+returns. The separate DATA_LIMITED task retains no numerical risk metrics.
 
 [DEPENDENCIES.md](DEPENDENCIES.md) records library selection, license terms,
 Python compatibility and dependency footprints. No production runtime dependency
