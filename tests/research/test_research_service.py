@@ -41,6 +41,30 @@ def test_plan_preserves_structured_refusal_and_legacy_exception(tmp_path):
         service.plan(manifest, json_output=False)
 
 
+@pytest.mark.parametrize('contents', [None, '{invalid'])
+def test_status_json_input_errors_match_mcp(tmp_path, monkeypatch, capsys, contents):
+    import sys
+    from factorlab.experiments import research_batch, research_mcp
+    source = tmp_path / 'missing'
+    if contents is not None:
+        source.mkdir()
+        (source / 'state.json').write_text(contents)
+    monkeypatch.setattr(sys, 'argv', ['factorlab-research', 'status', '--source', str(source), '--json'])
+    with pytest.raises(SystemExit) as exit:
+        research_batch.main()
+    assert exit.value.code == 2
+    report = json.loads(capsys.readouterr().out)
+    assert report['ok'] is False
+    assert report['errors'][0]['code'] == 'RESEARCH_INPUT_ERROR'
+    assert report['errors'][0]['path'] == '/source'
+    with pytest.raises(research_mcp.ResearchInputError) as error:
+        research_mcp._invoke('status', {'source': str(source)})
+    assert error.value.path == '/source'
+    assert str(error.value) == report['errors'][0]['message']
+    if contents is None:
+        assert not source.exists()
+
+
 def test_match_accepts_structured_requirements(monkeypatch):
     from factorlab.experiments import research_data_discovery as discovery
     requirement = {'required': 'contract'}

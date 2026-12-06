@@ -78,11 +78,18 @@ Conclude with the observed execution state, comparison, financial qualification,
     env = dict(os.environ)
     env.pop('CLAUDECODE', None)
     started = perf_counter()
+    from factorlab.experiments.research_process import run_process
+    timed_out = False
     with (directory / 'agent.jsonl').open('xb') as stdout, (directory / 'agent.stderr').open('xb') as stderr:
-        result = subprocess.run(command, cwd=directory, env=env, stdout=stdout, stderr=stderr, timeout=900)
+        try:
+            exit_code = run_process(command, cwd=directory, env=env, stdout=stdout, stderr=stderr, timeout=900)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            exit_code = None
     elapsed = perf_counter() - started
     summary = summarize(directory / 'agent.jsonl')
-    summary.update(arm=arm, configured_model=model, effort='high', exit_code=result.returncode,
+    summary.update(arm=arm, configured_model=model, effort='high', exit_code=exit_code,
+                   terminal_state='TIMED_OUT' if timed_out else 'EXITED',
                    elapsed_seconds=elapsed, prompt_utf8_bytes=len(prompt.encode()),
                    transcript_bytes=(directory / 'agent.jsonl').stat().st_size)
     save(directory / 'measurement.json', summary)
@@ -90,7 +97,18 @@ Conclude with the observed execution state, comparison, financial qualification,
 
 
 def summarize(path):
-    events = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+    lines = path.read_text(encoding='utf-8', errors='replace').splitlines()
+    events = []
+    truncated_final_event = False
+    for index, line in enumerate(lines):
+        if not line.strip():
+            continue
+        try:
+            events.append(json.loads(line))
+        except json.JSONDecodeError:
+            if index != len(lines) - 1:
+                raise
+            truncated_final_event = True
     calls = []
     result_bytes = 0
     assistant_steps = 0
@@ -120,7 +138,7 @@ def summarize(path):
         tool_argument_utf8_bytes=sum(len(json.dumps(call['arguments'], ensure_ascii=False).encode()) for call in calls),
         tool_result_utf8_bytes=result_bytes, tool_errors=errors,
         served_models=sorted(models), reported_usage=usage or 'UNKNOWN',
-        completion=completion, calls=calls)
+        completion=completion, truncated_final_event=truncated_final_event, calls=calls)
 
 
 def main():

@@ -66,6 +66,20 @@ def test_inventory_streaming_filter_and_paging(tmp_path):
         inventory_assets(path, limit=0)
 
 
+@pytest.mark.parametrize('content', [
+    'asset,table\na,returns\n',
+    'asset,source,table,fields\na,test,returns\n',
+    'asset,source,table\na\n',
+    'asset,source,table\na,test,returns,extra\n',
+    'asset,source,table\na,,returns\n',
+])
+def test_malformed_inventory_is_an_input_error(tmp_path, content):
+    path = tmp_path / 'inventory.csv'
+    path.write_text(content)
+    with pytest.raises(ValueError, match='Inventory'):
+        inventory_assets(path)
+
+
 def test_verified_version_metadata_does_not_open_objects(tmp_path):
     payload = dict(schema_version=1, source_identity=dict(provider='BINANCE',
                    knowledge_time='ACQUISITION_ONLY', pit_status='CONDITIONAL_UNIVERSE'),

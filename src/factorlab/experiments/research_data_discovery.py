@@ -30,6 +30,10 @@ def inventory_assets(path, *, limit=50, offset=0, source=None, data_type=None):
 
     def rows(stream):
         for row in stream:
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError('Inventory record has missing or excess cells')
+            if not row['source'] or not row['asset']:
+                raise ValueError('Inventory source and asset must be nonempty')
             if source is not None and row['source'] != source:
                 continue
             if data_type is not None and row['table'] != data_type:

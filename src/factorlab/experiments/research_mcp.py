@@ -17,8 +17,8 @@ _DATA = dict(inventory=_STRING, version_store=_STRING, version=_STRING, limit=_P
              source=_STRING, data_type=_STRING,
              requirements={'type': 'object', 'description': 'Optional declared metadata requirements; matching is not data admission.'})
 _TOOLS = {
-    'discover': ('List registered capabilities, or describe one entry including its input contract. No algorithm execution.',
-                 _schema({'entry': _STRING})),
+    'discover': ('Call with {} (omit entry) to list all registered capabilities. To describe one registered entry, pass its exact name, for example {"entry":"cross_strategy"}. Do not pass list, all, help, registry or wildcard names. No algorithm execution.',
+                 _schema({'entry': dict(_STRING, description='Omit this property to list capabilities; otherwise use an exact registered entry name.')})),
     'data': ('Inspect an explicit inventory or version store, optionally match requirements on the selected page. Follow next_offset with unchanged filters.',
              _schema(_DATA, oneOf=[{'required': ['inventory']}, {'required': ['version_store']} ])),
     'validate': ('Validate a version-1 manifest and declared inputs; errors retain JSON-pointer paths.',
@@ -78,7 +78,11 @@ def _invoke(name, arguments):
             return dict(interface_version=1, valid=False, diagnostics=[error.to_dict()])
         except FileExistsError as error:
             raise ResearchInputError('/output', error) from error
-        except (OSError, ValueError) as error:
+        except OSError as error:
+            field = ('/output' if error.filename and
+                     Path(error.filename).resolve().is_relative_to(args['output'].resolve()) else '/manifest')
+            raise ResearchInputError(field, error) from error
+        except ValueError as error:
             raise ResearchInputError('/manifest', error) from error
         return dict(interface_version=1, execution_mode='SYNCHRONOUS_LOCAL',
                     source=str(args['output'].resolve()), tracker=str((args['output'] / 'tracker').resolve()),

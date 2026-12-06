@@ -539,7 +539,14 @@ def main():
         elif args.action == 'status':
             if args.source is None:
                 parser.error('status requires --source RUN_DIRECTORY')
-            report = service.status(args.source)
+            try:
+                report = service.status(args.source)
+            except (OSError, ValueError) as error:
+                if not args.json_output:
+                    raise
+                print(json.dumps(dict(interface_version=1, ok=False, errors=[dict(
+                    code='RESEARCH_INPUT_ERROR', path='/source', message=str(error))])))
+                raise SystemExit(2)
         else:
             if args.tracker is None:
                 parser.error(args.action + ' requires --tracker STORE')

@@ -29,6 +29,14 @@ def test_stdio_discovery_errors_and_no_write(tmp_path):
         tools = (await session.list_tools()).tools
         assert len(tools) == 10
         assert all(tool.annotations.readOnlyHint == (tool.name != 'submit') for tool in tools)
+        discover = next(tool for tool in tools if tool.name == 'discover')
+        assert discover.inputSchema['required'] == []
+        assert discover.inputSchema['additionalProperties'] is False
+        assert discover.inputSchema['properties']['entry']['type'] == 'string'
+        for invented in ('list', 'all'):
+            rejected = await session.call_tool('discover', {'entry': invented})
+            assert rejected.isError
+            assert rejected.structuredContent['errors'][0]['path'] == '/entry'
         report = await session.call_tool('discover', {})
         assert report.structuredContent == research_discovery.capabilities()
         assert json.loads(report.content[0].text) == report.structuredContent
