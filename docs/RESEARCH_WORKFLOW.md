@@ -19,6 +19,12 @@ and shared start/terminal lifecycle implementation.
 | `tier2_mc` | Existing historical calibration and persistent Tier2StudyPool | Definition and numeric MarketPanel NPZ |
 | `multi_mechanism` / `cross_sectional_replay` | Fixed-target shared-account replay | Existing frozen definition and NPZ |
 | `grid_scan` | Existing frozen-path paired parameter scan | Existing scan definition and NPY |
+| `financial_econometrics` | OLS/rolling, Fama–MacBeth, panel and announcement event studies | Pinned definition plus explicit parquet/CSV tables; event/calendar tables for events |
+
+Econometric workers use the optional `research-econometrics` extra, not production
+execution dependencies. Definitions freeze the complete hypothesis family and
+retain unsuccessful estimations. See [P22-03](validation/p22-03/CONTRACT.md) for
+statistical and temporal qualification.
 
 The original six entry names and their numerical backends remain supported. New
 historical consumers are CPU-only; placement is not permission to change a
