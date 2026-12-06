@@ -247,7 +247,6 @@ class MarketWorker:
                 await asyncio.Future()
             client = MarketDataClient(Credentials(self.config.key_id, self.config.secret_key),
                                       feed=history_feed, attempts=1)
-            last = now() - timedelta(minutes=5)
             delay = 1
             while not self.stop.is_set():
                 try:
