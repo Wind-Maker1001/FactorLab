@@ -1,0 +1,212 @@
+{
+  "schema": "FUNDING_CARRY_LEGACY_COMPATIBILITY_V1",
+  "independent_start_utc": "2026-12-01T00:00:00+00:00",
+  "end_exclusive_utc": "2026-12-06T13:00:00+00:00",
+  "elapsed_days": 5.541666666666667,
+  "calendar_days": 5,
+  "qualified_days": 0,
+  "legacy_fresh_complete_days": 5,
+  "corrected_calendar_slots": 5,
+  "days": [
+    {
+      "day_utc": "2026-12-01T00:00:00+00:00",
+      "qualified": false,
+      "reasons": [
+        "DECISION_TIME_AVAILABILITY_NOT_EVIDENCED",
+        "VINTAGE_FIRST_OBSERVED_AFTER_EXECUTION"
+      ],
+      "returns": {
+        "negative_funding_sum_168": 0.0,
+        "DYNAMIC_EQUAL_WEIGHT": 0.0,
+        "DYNAMIC_INVERSE_VOLATILITY": 0.0
+      },
+      "hourly_account_evidence": {
+        "negative_funding_sum_168": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_EQUAL_WEIGHT": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_INVERSE_VOLATILITY": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        }
+      }
+    },
+    {
+      "day_utc": "2026-12-02T00:00:00+00:00",
+      "qualified": false,
+      "reasons": [
+        "DECISION_TIME_AVAILABILITY_NOT_EVIDENCED",
+        "VINTAGE_FIRST_OBSERVED_AFTER_EXECUTION"
+      ],
+      "returns": {
+        "negative_funding_sum_168": 0.0010013398649948,
+        "DYNAMIC_EQUAL_WEIGHT": -0.0103238729810615,
+        "DYNAMIC_INVERSE_VOLATILITY": -0.0089333876821425
+      },
+      "hourly_account_evidence": {
+        "negative_funding_sum_168": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_EQUAL_WEIGHT": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_INVERSE_VOLATILITY": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        }
+      }
+    },
+    {
+      "day_utc": "2026-12-03T00:00:00+00:00",
+      "qualified": false,
+      "reasons": [
+        "DECISION_TIME_AVAILABILITY_NOT_EVIDENCED",
+        "VINTAGE_FIRST_OBSERVED_AFTER_EXECUTION"
+      ],
+      "returns": {
+        "negative_funding_sum_168": 0.0105121238444649,
+        "DYNAMIC_EQUAL_WEIGHT": -0.0157783835231166,
+        "DYNAMIC_INVERSE_VOLATILITY": -0.0201453573150319
+      },
+      "hourly_account_evidence": {
+        "negative_funding_sum_168": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_EQUAL_WEIGHT": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_INVERSE_VOLATILITY": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        }
+      }
+    },
+    {
+      "day_utc": "2026-12-04T00:00:00+00:00",
+      "qualified": false,
+      "reasons": [
+        "DECISION_TIME_AVAILABILITY_NOT_EVIDENCED",
+        "VINTAGE_FIRST_OBSERVED_AFTER_EXECUTION"
+      ],
+      "returns": {
+        "negative_funding_sum_168": -0.0001251559620668,
+        "DYNAMIC_EQUAL_WEIGHT": -0.1209878102176099,
+        "DYNAMIC_INVERSE_VOLATILITY": -0.1124105329750064
+      },
+      "hourly_account_evidence": {
+        "negative_funding_sum_168": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_EQUAL_WEIGHT": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_INVERSE_VOLATILITY": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        }
+      }
+    },
+    {
+      "day_utc": "2026-12-05T00:00:00+00:00",
+      "qualified": false,
+      "reasons": [
+        "DECISION_TIME_AVAILABILITY_NOT_EVIDENCED",
+        "VINTAGE_FIRST_OBSERVED_AFTER_EXECUTION"
+      ],
+      "returns": {
+        "negative_funding_sum_168": 0.0116602786435273,
+        "DYNAMIC_EQUAL_WEIGHT": -0.0100085012837634,
+        "DYNAMIC_INVERSE_VOLATILITY": -0.0123001115267363
+      },
+      "hourly_account_evidence": {
+        "negative_funding_sum_168": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_EQUAL_WEIGHT": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        },
+        "DYNAMIC_INVERSE_VOLATILITY": {
+          "expected_slots": 24,
+          "observed_slots": 24,
+          "missing_slots": []
+        }
+      }
+    }
+  ],
+  "compatibility_issues": [],
+  "input_versions": [
+    {
+      "version": "179c92a0ce4185b02f7a742a99ed60322149e41d14f638a04080a124a35bed40",
+      "status": "MANIFEST_VERIFIED",
+      "end_exclusive_utc": "2026-12-01T09:00:00+00:00"
+    },
+    {
+      "version": "a41fc25ea6ad04715bd78a9ca98d37b48464e8b3908706e52515a18955bf6df8",
+      "status": "MANIFEST_VERIFIED",
+      "end_exclusive_utc": "2026-12-01T10:00:00+00:00"
+    },
+    {
+      "version": "d24299b8dd75f0b731db8a20225d3aeee1089e9aa2230e7e82ea3c7017f8ef6a",
+      "status": "MANIFEST_VERIFIED",
+      "end_exclusive_utc": "2026-12-02T00:00:00+00:00"
+    },
+    {
+      "version": "f2896939fe0e36bc5894981fb0708667fcf1d1d1e7466a8c0ce863c9c0522b26",
+      "status": "MANIFEST_VERIFIED",
+      "end_exclusive_utc": "2026-12-06T13:00:00+00:00"
+    }
+  ],
+  "observation_chain_length": 4,
+  "accounting_passed": true,
+  "accounting_evidence": "LEGACY_INDEPENDENT_AUDIT_RECEIPTS_NOT_NEW_RECONSTRUCTION",
+  "frozen_inference": {
+    "annualization_days": 365,
+    "bootstrap_block_days": 20,
+    "bootstrap_repetitions": 2000,
+    "confidence_level": 0.95,
+    "hac_lags": 20,
+    "min_valid_days": 60,
+    "random_seed": 1501
+  },
+  "primary_family": {
+    "adjustment": "HOLM",
+    "alternative": "GREATER_THAN_ZERO",
+    "metrics": [
+      "net_daily_return",
+      "daily_excess_over_dynamic_equal_weight",
+      "daily_excess_over_dynamic_inverse_volatility"
+    ],
+    "p_max": 0.05,
+    "size": 3
+  },
+  "minimum_qualified_days": 120,
+  "primary_gate_evaluated": false,
+  "financial_status": "INSUFFICIENT_QUALIFIED_PROSPECTIVE_EVIDENCE",
+  "automatic_deployment": false
+}

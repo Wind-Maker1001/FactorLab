@@ -1,0 +1,108 @@
+{
+  "checkpoint_reuse": true,
+  "mode": "HISTORICAL_REUSE",
+  "natural_cycle_status": "pending",
+  "qualification": "HISTORICAL_REUSE_PSEUDO_OOS",
+  "recovered_operation": "e771e200bf1b05ae6aca979062ecf830d2b9c4fed9a55c6691a482fcbbad4ed5",
+  "repeated_tick": {
+    "cpu_seconds": 0.0,
+    "new_operations": 0,
+    "peak_rss_bytes": 174854144,
+    "wall_seconds": 0.01256540001486428
+  },
+  "states": [
+    {
+      "name": "ridge_train_inputs",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_train",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_model",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_infer_source",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_infer_inputs",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_infer",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_publish",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_evaluate",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_train_inputs",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_train",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_model",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_infer_source",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_infer_inputs",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_infer",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_publish",
+      "reason": null,
+      "state": "SUCCEEDED"
+    },
+    {
+      "name": "ridge_evaluate",
+      "reason": null,
+      "state": "SUCCEEDED"
+    }
+  ],
+  "evaluation_fault_exit": 77,
+  "publication_fault_exit": 77,
+  "commit": "1385246c254091759105f7c851370962b42ca67d"
+}
