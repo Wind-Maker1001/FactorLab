@@ -1,0 +1,58 @@
+{
+  "versions": {
+    "gate": "df85bdfacc731debd7801fb89a2de1aa993bc35baffaffc71848fffc424590e8",
+    "bitget": "8cb44525122304fc062cea330a971ef9be1262d8921e02aa8b78423b0c04084d",
+    "sec": "da1ced028e3f677838a1b519519f376abd1cd68788c5146e736de9a373a9f2ed"
+  },
+  "window": "[2026-09-07,2026-12-06)",
+  "markets": {
+    "gate": {
+      "bars": 2160,
+      "missing_hours": 0,
+      "funding_events": 270,
+      "first_bar": "2026-09-07 00:00:00+00:00",
+      "last_bar": "2026-12-05 23:00:00+00:00"
+    },
+    "bitget": {
+      "bars": 2160,
+      "missing_hours": 0,
+      "funding_events": 268,
+      "first_bar": "2026-09-07 00:00:00+00:00",
+      "last_bar": "2026-12-05 23:00:00+00:00"
+    }
+  },
+  "funding_comparison": {
+    "common_settlements": 225,
+    "mean_gate_minus_bitget": -8.742222222222222e-06,
+    "interpretation": "Observed settlement-rate comparison, not a tradable carry return."
+  },
+  "sec": {
+    "snapshot_rows": 40899,
+    "original_evidenced_rows": 414,
+    "cutoffs": {
+      "2009-11-02T21:05:47Z": {
+        "rows": 0,
+        "accessions": []
+      },
+      "2009-11-02T21:05:48Z": {
+        "rows": 207,
+        "accessions": [
+          "0000040545-09-000071"
+        ]
+      },
+      "2009-11-06T16:58:11Z": {
+        "rows": 207,
+        "accessions": [
+          "0000040545-09-000071"
+        ]
+      },
+      "2009-11-06T16:58:12Z": {
+        "rows": 414,
+        "accessions": [
+          "0000040545-09-000071",
+          "0000040545-09-000074"
+        ]
+      }
+    }
+  }
+}
