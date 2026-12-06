@@ -7,6 +7,9 @@
   "new_significance_tests": 0,
   "streams": {
     "A": {
+      "phase2_status": "MECHANISM_ATTRIBUTION_COMPLETE_ACCOUNT_ECONOMICS_DATA_LIMITED",
+      "phase2_protocol": "a/phase2/protocol.json",
+      "phase2_results": "a/phase2/mechanism-results.json",
       "status": "DESCRIPTIVE_COMPLETE_ACCOUNT_ECONOMICS_DATA_LIMITED",
       "evidence_class": "HISTORICAL_EXPLORATION",
       "protocol": "a/protocol.json",
@@ -15,6 +18,11 @@
       "remaining": ["settlement economic-time mapping", "funding persistence/reversal and forward relative-price limited protocol", "funding marks and historical execution contract", "official merged P21-06"]
     },
     "B": {
+      "phase2_status": "FREQUENCY_WINDOW_MECHANISM_COMPLETE",
+      "phase2_protocol": "b/phase2/protocol.json",
+      "phase2_results": "b/phase2/results-final.json",
+      "phase2_cells": 42,
+      "phase2_evaluation_observations": 725,
       "status": "BOUNDED_ATTRIBUTION_COMPLETE",
       "evidence_class": "HISTORICAL_REUSE",
       "protocols": ["b/PROTOCOL.md", "b/fixed-capital-protocol.json"],

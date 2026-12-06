@@ -25,4 +25,33 @@ A绑定`E:/FactorLabData/research/p21-01/{gate,bitget}`与`T:/FactorLab-archives
 
 E是已保存数据审计、原生样本与适配器合同的资格复核，不重新扫描大型档案；完整来源和原审计入口保存在`e/qualification-matrix.json`。F是原activation/observation/evaluation记录的读取，不执行采集tick，不把原1日改写为今日新证据；本地绑定见`f/status.json`。
 
-统计解释沿用原P21-02/P21-04正式检验及置信区间，新算术不新增p值。主基线文档为`docs/validation/p21-{01,02,03,04}`。新增原始数据、正式P21-05/P21-06版本或独立评价样本必须另绑定和冻结，不覆盖本轮先导结果。
+先导统计解释沿用原P21-02/P21-04正式检验及置信区间，新算术不新增p值。主基线文档为`docs/validation/p21-{01,02,03,04}`。新增原始数据或独立评价样本必须另绑定和冻结，不覆盖先导结果。
+
+## 第二阶段：正式P21-06与配置机制
+
+主线接口固定于`092d6b450923be96c7818337af0ac2be53adec2c`，先导输入身份不变。以下A只消费保存的24组详细轨迹，**不调用账户replay**。先验证本地详细study与正式摘要一致，才分析机制。B新增共同725日窗口和有限频率/估计窗，是新增有效对照而非重跑原851日实验。
+
+```sh
+D:/Code/FactorLab-local/p21-06-installed-env/Scripts/python.exe -I \
+  docs/research/p21-r01/a/phase2/mechanisms.py \
+  --repo '<ABSOLUTE_RESEARCH_CHECKOUT>' \
+  --bindings docs/research/p21-r01/a/bindings-three-venues.json \
+  --study D:/Code/FactorLab-local/p21-06-study-v3/study.json \
+  --summary docs/validation/p21-06/RESULTS.json \
+  --output '<NEW_A_PHASE2_JSON>'
+```
+
+B全量复现（42新单元，不是原851日实验）：
+
+```sh
+D:/Code/FactorLab-local/p21-02-env/Scripts/python.exe -I \
+  docs/research/p21-r01/b/phase2/analyze.py \
+  --source-repo '<ABSOLUTE_RESEARCH_CHECKOUT>' \
+  --study-root D:/Code/FactorLab-local/p21-02-historical-v2 \
+  --output '<NEW_B_PHASE2_JSON>'
+```
+
+加`--resume '<ABSOLUTE_SAVED_RESULTS_FINAL_JSON>'`复用保存路径，仅派生诊断与区间，不重新优化。首跑results.json保留20缺skfolio失败，results-complete.json仅补失败，results-final.json统一尾部及派生期末权重；不同执行环境与失败来源均保留，不覆盖原始文件。
+
+A保存首次导出时因Binance缺端点引发NaN的开发失败说明；新增脚本按冻结缺失合同排除端点并保留分母后成功，无正式接口修改。P21-06输入的费用、规则及结算价格为情景假设，复现算术不升级实际历史资格。第二阶段P21-05接续状态见`f/phase2-dependencies.json`。
+
