@@ -21,6 +21,13 @@ class AlpacaDecisionExecution:
     def bind_market(self, service, data):
         def quotes(symbols):
             at = self.clock()
+            if self.spec.execution.get('extended_hours', False):
+                phase = service.calendar.phase_at(at)
+                allowed = self.spec.schedule['phase_policy']['decision_phases']
+                if phase.phase not in allowed:
+                    raise TimeoutError('reservation quote requires an allowed decision phase')
+                return data.quotes(service, symbols, session=phase.trading_date, decision_at=at,
+                                   decision_window=(phase.start, phase.end))
             session = service.calendar.regular_session(at)
             if session is None:
                 raise TimeoutError('market-order reservation requires an open session')
@@ -116,6 +123,8 @@ class AlpacaDecisionExecution:
             economic_multipliers=multipliers or None,
             quantity_deltas=deltas, direct_orders=direct, record_risk_rejection=True,
             allocation_policy=self.allocation_policy,
+            extended_hours=self.spec.execution.get('extended_hours', False),
+            fill_phase_policy=self.spec.execution.get('fill_phase_policy'),
             order_sequence=(decision.order_sequence if self.allocation_policy == 'original_order' else None),
             signal_inputs=dict(package_id=receipt['package_id'], event_id=receipt['event_id'],
                                input_identity=receipt['input_identity']))

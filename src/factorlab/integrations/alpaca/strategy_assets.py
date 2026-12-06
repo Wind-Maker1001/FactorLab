@@ -22,6 +22,9 @@ class StrategyAssets:
         spec.require_binding(binding)
         if spec.market != Market.ALPACA_US_EQUITY.value or spec.capital['currency'] != 'USD':
             raise StrategyAssetIneligible('Alpaca US equity USD binding required')
+        if spec.execution.get('extended_hours', False) and (set(spec.execution['order_types']) != {'LIMIT'}
+                                    or set(spec.execution['time_in_force']) != {'DAY'}):
+            raise StrategyAssetIneligible('extended-hours execution requires LIMIT DAY')
         shorting = spec.execution['shorting']
         if shorting:
             policy = (None if self.capital_policy is None else
@@ -92,7 +95,8 @@ class StrategyAssets:
         at = self.clock() if at is None else at
         return tuple(Instrument(self.assets[symbol]['id'], symbol, at) for symbol in symbols)
 
-    def rules(self, symbols, *, prices=None, legacy_v69=False, fractional_quantities=True):
+    def rules(self, symbols, *, prices=None, legacy_v69=False, fractional_quantities=True,
+              extended_hours=False):
         rules = {}
         for symbol in symbols:
             asset = self.resolve(symbol)
@@ -100,7 +104,7 @@ class StrategyAssets:
             rules[symbol] = InstrumentRules(
                 D('.000000001') if fractional_quantities and asset['fractionable'] else D(1),
                 D(1), tradable=asset['tradable'], time_in_force='DAY', price_tick=tick,
-                short_quantity_step=D(1),
+                short_quantity_step=D(1), extended_hours=extended_hours,
                 limit_price_tolerance=D('.001'),
                 marginable=asset.get('marginable', False),
                 shortable=asset.get('shortable', False),

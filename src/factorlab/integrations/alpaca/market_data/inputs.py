@@ -151,6 +151,7 @@ class InstrumentQuote:
     session: pd.Timestamp | None
     decision_window: tuple[pd.Timestamp, pd.Timestamp]
     validity_reasons: tuple[str, ...]
+    phase: str | None = None
 
     @property
     def valid(self) -> bool:
@@ -161,7 +162,7 @@ def execution_quote(row: Mapping, instrument: Instrument, *, calendar: AlpacaSes
                     received_at, now, feed: str, required_feed: str,
                     decision_window: tuple, opening: OpeningObservation | None = None,
                     max_age=pd.Timedelta(seconds=30), source: str = 'alpaca',
-                    decision_at=None) -> InstrumentQuote:
+                    decision_at=None, allowed_phases=None) -> InstrumentQuote:
     if row.get('symbol', row.get('S', instrument.symbol)) != instrument.symbol:
         raise ValueError('quote instrument mismatch')
     event, received, now = instant(row['t']), instant(received_at), instant(now)
@@ -181,8 +182,17 @@ def execution_quote(row: Mapping, instrument: Instrument, *, calendar: AlpacaSes
         reasons.append('receipt_before_event')
     if now - event > pd.Timedelta(max_age):
         reasons.append('stale_event')
-    if session is None:
-        reasons.append('outside_regular_session')
+    phase = None
+    if allowed_phases is None:
+        if session is None:
+            reasons.append('outside_regular_session')
+    else:
+        stage = calendar.phase_at(event)
+        phase, session = stage.phase, stage.trading_date
+        current = calendar.phase_at(now)
+        if (phase not in allowed_phases or current.phase != phase
+                or current.trading_date != session):
+            reasons.append('outside_allowed_phase')
     if not (start <= event < end and start <= received < end and start <= now < end):
         reasons.append('outside_decision_window')
     if decision_at is not None and (event <= instant(decision_at) or received <= instant(decision_at)):
@@ -195,4 +205,4 @@ def execution_quote(row: Mapping, instrument: Instrument, *, calendar: AlpacaSes
         if event <= max(opening.event_at, opening.received_at) or received <= max(opening.event_at, opening.received_at):
             reasons.append('not_after_opening_observation')
     return InstrumentQuote(instrument, bid, ask, event, received, source, feed, session,
-                           (start, end), tuple(reasons))
+                           (start, end), tuple(reasons), phase)

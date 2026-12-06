@@ -49,14 +49,17 @@ def intent_from_order(row):
     return OrderIntent(Market.ALPACA_US_EQUITY, row["symbol"], Side(row["side"].upper()),
                        OrderType(row["type"].upper()), D(row["qty"]),
                        D(row["limit_price"]) if row["limit_price"] else None,
-                       row["client_order_id"], row["time_in_force"].upper())
+                       row["client_order_id"], row["time_in_force"].upper(),
+                       extended_hours=row.get('extended_hours', False))
 
 
 class AlpacaAdapter:
-    def __init__(self, http, store, *, limits=RiskLimits()):
+    def __init__(self, http, store, *, limits=RiskLimits(), calendar=None,
+                 clock=lambda: datetime.now(timezone.utc)):
         self.http = http
         self.store = store if isinstance(store, AlpacaStore) else AlpacaStore(store)
         self.limits = limits
+        self.calendar, self.clock = calendar, clock
         self.reconciled = False
         self._asset_cache = {}
 
@@ -312,6 +315,23 @@ class AlpacaAdapter:
         current = sum((p.quantity for p in account.positions if p.instrument_id == intent.instrument_id), Z)
         delta = intent.quantity if intent.side == Side.BUY else -intent.quantity
         reducing = current * delta < 0 and abs(delta) <= abs(current)
+        if intent.extended_hours:
+            if self.calendar is None:
+                raise ValueError('extended-hours admission requires the official session calendar')
+            phase = self.calendar.phase_at(self.clock()).phase
+            if phase not in {'OVERNIGHT', 'PRE_MARKET', 'REGULAR', 'POST_MARKET'}:
+                self._reject('OUTSIDE_TRADING_PHASE')
+            if phase == 'OVERNIGHT':
+                if not asset.get('overnight_tradable', False) or asset.get('overnight_halted', False):
+                    self._reject('ASSET_NOT_OVERNIGHT_TRADABLE')
+                if not reducing:
+                    if facts.multiplier is not None and facts.multiplier >= D(2):
+                        power = min(facts.buying_power, facts.regt_buying_power or Z,
+                                    max(Z, facts.equity - (facts.initial_margin or Z)) * D(2))
+                    else:
+                        power = min(facts.buying_power, facts.cash)
+                    if intent.quantity * price > power:
+                        self._reject('INSUFFICIENT_OVERNIGHT_BUYING_POWER')
         if margin_policy is not None or reducing and current < Z:
             if not reducing:
                 if facts.multiplier is None or facts.multiplier < D(2) or facts.equity < D(2000):
@@ -404,7 +424,6 @@ class AlpacaAdapter:
         if self.store.db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dr_replay_identity'").fetchone():
             raise PermissionError('replicated Alpaca execution remains disabled')
-        params = order_parameters(intent, self.read_asset(intent.instrument_id))
         price = intent.limit_price if intent.limit_price is not None else reservation_price
         if price is None or not isinstance(price, D) or not price.is_finite() or price <= 0:
             raise ValueError("market orders require an explicit positive reservation_price")
@@ -412,6 +431,7 @@ class AlpacaAdapter:
         account, facts = self.recover(with_details=True)
         margin_policy = None if risk_admission is None else risk_admission(account)
         asset = self.read_asset(intent.instrument_id, refresh=True)
+        params = order_parameters(intent, asset)
         with self.store.transaction():
             self._admission(intent, price, account, facts, asset=asset, enforce_sellable=risk_admission is not None,
                             margin_policy=margin_policy)

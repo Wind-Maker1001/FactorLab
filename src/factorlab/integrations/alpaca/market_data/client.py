@@ -66,7 +66,7 @@ class Credentials:
 class MarketDataClient:
     data_url = 'https://data.alpaca.markets'
     paper_url = 'https://paper-api.alpaca.markets'
-    feeds = frozenset({'iex', 'sip', 'otc', 'boats'})
+    feeds = frozenset({'iex', 'sip', 'otc', 'boats', 'overnight'})
 
     def __init__(self, credentials, *, feed, request=transport, timeout=20,
                  attempts=3, sleep=time.sleep, now=lambda: datetime.now(timezone.utc)):
@@ -86,6 +86,9 @@ class MarketDataClient:
             '/v2/stocks/snapshots', '/v1/corporate-actions'}
         if path not in allowed:
             raise ValueError('not a read-only market data endpoint')
+        if (not paper and self.feed == 'overnight' and path.startswith('/v2/stocks/')
+                and path not in {'/v2/stocks/quotes/latest', '/v2/stocks/trades/latest'}):
+            raise ValueError('overnight feed supports latest quotes/trades, not history or snapshots')
         params = dict(params or {})
         if path.startswith('/v2/stocks/'):
             params['feed'] = self.feed

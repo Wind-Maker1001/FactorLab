@@ -38,6 +38,12 @@ A first observed RTH trade/minute open is not necessarily the official primary-e
 
 Select a feed explicitly. IEX prices and volume describe one exchange, not consolidated US activity. SIP historical access, SIP live access and delayed SIP streaming are distinct entitlements. Permission failures do not trigger feed replacement. BOATS and derived overnight data are separate sources and are not RTH substitutes.
 
+`feed="overnight"` permits REST latest quotes/trades only: free latest quotes are realtime indicative prices, while trades are delayed 15 minutes. Historical overnight requests are rejected; explicitly choose `boats` for its delayed 15-minute historical data and use a separate history client. Delayed trades do not substitute for a fresh execution quote. Overnight is 20:00–04:00 ET. NMS exchanges have a 20:00–21:00 maintenance interval while ATS remains open; overnight SIP 21:00–04:00 excludes ATS.
+
+`refresh_quotes(..., allowed_phases=[...])` opts into phase-aware validation using the official calendar. The quote retains phase, trade date, source/feed, vendor event time and local receipt time. Event and current phase must agree, and the original spread, causality, decision-window and freshness checks still apply. Omitting the argument preserves the RTH-only gate.
+
+Official references (retrieved 2026-12-07): [24/5 trading](https://docs.alpaca.markets/us/docs/245-trading-for-trading-api), [NMS overnight FAQ](https://docs.alpaca.markets/us/docs/nms-exchanges-235-overnight-dec-6-2026-faq), [orders](https://docs.alpaca.markets/us/docs/orders-at-alpaca), [Paper trading](https://docs.alpaca.markets/us/docs/paper-trading), [fractional trading](https://docs.alpaca.markets/us/docs/fractional-trading).
+
 Calendar responses become the existing `SessionCalendar`; session labels remain civil dates while opens/closes are UTC instants. Actual schedules govern holidays, DST and early closes. `first_session(..., period="week")` uses actual sessions and ISO week identity, including cross-year weeks. Clock disagreements are diagnostic results, not silently corrected schedules.
 
 Vendor daily OHLCV is retained as vendor scope. To study RTH-only prices/volume, filter minute observations by the day's actual open/close and aggregate separately; do not label an unverified daily aggregate RTH-only. Missing minute bars can reflect no eligible trades, halts or data gaps. They are not synthesized.

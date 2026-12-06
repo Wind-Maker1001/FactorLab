@@ -143,7 +143,7 @@ class MarketDataService:
         return PreparedHistory(bars, *matrices, adjustment_basis, now)
 
     def refresh_quotes(self, instruments, *, decision_at, decision_window,
-                       max_age=pd.Timedelta(seconds=5), openings=None):
+                       max_age=pd.Timedelta(seconds=5), openings=None, allowed_phases=None):
         """One batch after portfolio formation; all quotes share one TTL observation time."""
         instruments = tuple(instruments)
         payload, received = self.client.latest('quotes', [i.symbol for i in instruments])
@@ -155,6 +155,7 @@ class MarketDataService:
                 row, instrument, calendar=self.calendar, received_at=received, now=now,
                 feed=self.client.feed, required_feed=self.client.feed,
                 decision_window=decision_window, decision_at=decision_at, max_age=max_age,
+                allowed_phases=allowed_phases,
                 opening=(openings or {}).get(instrument.instrument_id), source='ALPACA:' + self.client.feed)
         return quotes
 
