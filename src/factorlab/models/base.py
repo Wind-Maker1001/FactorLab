@@ -99,8 +99,8 @@ def _validate_training_boundary(request):
         raise ModelInputError("Validation weights require validation")
     if request.input_layout not in {"tabular", "sequence"}:
         raise ModelInputError("Explicit tabular or sequence layout required")
-    if request.loss != "mse" or request.validation_metric != "mse":
-        raise ModelInputError("Only declared mse training/evaluation is supported")
+    if request.loss not in {"mse", "binary_log_loss"} or request.validation_metric != request.loss:
+        raise ModelInputError("Matching declared mse or binary_log_loss is required")
     if request.weight_normalization != "mean_one":
         raise ModelInputError("Generic training requires mean_one weights")
     for X, role in ((request.X, "train"),
@@ -149,6 +149,8 @@ class ResearchModel(ABC):
     def train(self, request: TrainingRequest) -> TrainingResult:
         """Execute one explicit attempt, preserving legacy ``fit`` semantics."""
         _validate_training_boundary(request)
+        if request.loss not in getattr(self, "supported_losses", ("mse",)):
+            raise ModelInputError(type(self).__name__ + " does not support " + request.loss)
         for name, value, attributes in (
                 ("seed", request.seed, ("random_seed",)),
                 ("device", request.device, ("device",)),
@@ -200,9 +202,14 @@ class ResearchModel(ABC):
                      request.validation_sample_weight)):
                 if X is not None:
                     target = validate_target(y, pd.DataFrame(index=_input_index(X)))
-                    residual = self.predict(X).to_numpy() - target
-                    losses[role] = {"mse": [float(np.average(residual ** 2,
-                        weights=normalized_sample_weight(weights, X)))]}
+                    prediction = self.predict(X).to_numpy()
+                    weight = normalized_sample_weight(weights, X)
+                    if request.loss == "binary_log_loss":
+                        from sklearn.metrics import log_loss
+                        value = log_loss(target, prediction, labels=[0, 1], sample_weight=weight)
+                    else:
+                        value = np.average((prediction - target) ** 2, weights=weight)
+                    losses[role] = {request.loss: [float(value)]}
         completed = datetime.now(timezone.utc).isoformat()
         best = getattr(self, "best_iteration_", None)
         self.training_result_ = TrainingResult(

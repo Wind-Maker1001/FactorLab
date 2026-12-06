@@ -1,0 +1,23 @@
+# P22-04 — issuer credit research
+
+## Research conclusion
+
+The real historical issuer study is **DATA_LIMITED**. Re-reading the frozen candidate CSVs, original-header JSON, supplemental cover records and the subsequent follow-up checkpoint gives 46 accessions / 45 issuers; the incorporation/nonfinancial-SIC prescreen moves from 31 to 35 issuers. Neither count is a qualified model denominator. Of the fixed 20-item pilot, nine cover checks have been recorded: six positive covers, two explicit failures and one unresolved item. Complete endpoint-specific follow-up has not been established for any issuer; qualified model negatives are zero.
+
+The bounded Chinese sample consists of ten historical SCP instruments, five verified repaid and five unknown. That is not ten independent issuers, and repayment of those instruments does not establish issuer-level nondefault. No commercial raw data are redistributed.
+
+The three-row Revlon fixture supplies actual entity and financial-vintage regression evidence, not a cohort augmentation. Its 2021-06-30 parent cash value of USD 109.8 million is available under the documented conservative daily proxy before the October anchor; USD 73.3 million belongs to the later filing and cannot replace it. Subsidiary values remain separate. The June 15, 2022 Chapter 11 filing is a bankruptcy endpoint, not a substituted company/bond-default label.
+
+`data-audit.json` retains the actual stage counts, all 45 audited observation identities and missing-field reasons. No real credit model is fitted to this evidence.
+
+## Engineering and statistical work
+
+The credit consumer is registered in the existing Research Runner and ExperimentTracker. It shares immutable input receipts, resource admission, model training outcomes and registered model identities. Binary log loss is an explicit model capability rather than a regression score renamed as PD. Logistic, regularized Logistic and existing tree libraries expose binary probabilities; independent calibration and final testing are chronological.
+
+The implementation includes evidence-qualified cohort labels, separate financial versions, mature temporal partitions, probability evaluation, source-aware survival/rating inputs, and explicitly sourced expected-loss scenarios. Financial distress scores remain scores. Cause-specific hazards remain hazards. Unknown exits and right censoring do not become binary negatives.
+
+## Validation record
+
+The first cohort/time-evidence suite passed nine tests. The initial probability/Runner/discovery run passed 47 of 48 tests and exposed a Tracker factor-identity contract violation before any installed-wheel acceptance; the failed run is retained in `probability-runner-tests.xml`. Fix and final validation results are recorded below as they complete.
+
+Controlled experiments use a separately identified 720-observation, disjoint-issuer, chronological cohort with seed 2204. Their purpose is numerical and execution-path validation, not a claim about actual issuer credit predictability. Source experiments, independent methodological review and installed-wheel Runner/Tracker acceptance are in progress.

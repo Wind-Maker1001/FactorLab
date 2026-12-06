@@ -127,6 +127,8 @@ class ModelCapabilities:
     supports_sample_weight: bool = False
     supports_validation: bool = False
     supports_early_stopping: bool = False
+    supported_losses: tuple[str, ...] = ("mse",)
+    prediction_kind: str = "score"
 
 
 @dataclass(frozen=True)
@@ -214,6 +216,8 @@ class ModelRegistration:
 
     def effective_parameters(self, model: ResearchModel) -> Mapping[str, object]:
         """Constructor fields only; the estimator's unchanged fit owns native options."""
+        if self.capabilities.prediction_kind == "binary_probability":
+            return MappingProxyType(dict(model.options, feature_names=model.feature_names))
         keys = tuple(self.parameter_defaults)
         values = {key: getattr(model, key) for key in keys}
         if self.model_id == "factor_score":
@@ -273,6 +277,13 @@ class ModelRegistry:
     def freeze(self) -> ModelCatalogSnapshot:
         self._frozen = True
         return ModelCatalogSnapshot(self._registrations)
+
+
+def build_binary(spec: ModelSpec) -> ResearchModel:
+    from .classification import BinaryProbabilityModel
+    name = spec.model_id.removesuffix("_classifier")
+    options = dict(spec.parameters, random_state=spec.seed, n_jobs=spec.threads)
+    return BinaryProbabilityModel(tuple(ref.column for ref in spec.features), model=name, options=options)
 
 
 def build_factor_score(spec: ModelSpec) -> FactorScoreModel:
@@ -347,6 +358,12 @@ def _legacy_catalog() -> ModelCatalogSnapshot:
         dict(neural, hidden_size=16, num_layers=1, sequence_length=20), build_gru,
         ModelCapabilities(input_representation="sequence", supports_sample_weight=True,
                           supports_validation=True, supports_early_stopping=True)))
+    for identity, defaults in (("logistic", {"penalty": "none", "C": 1.0, "max_iter": 1000}),
+                               ("lightgbm_classifier", {"n_estimators": 100}),
+                               ("xgboost_classifier", {"n_estimators": 100})):
+        registry.register(ModelRegistration(identity, "binary-v1", defaults, build_binary,
+            ModelCapabilities(supports_sample_weight=True, supported_losses=("binary_log_loss",),
+                              prediction_kind="binary_probability")))
     return registry.freeze()
 
 
@@ -397,7 +414,7 @@ def validate_spec(spec: ModelSpec, catalog: ModelCatalogSnapshot = DEFAULT_CATAL
     for key, value in parameters.items():
         if key == "weights":
             continue
-        if key in ("preprocessing", "solver", "device"):
+        if key in ("preprocessing", "solver", "device", "penalty"):
             _text(value, key)
         elif key == "hidden_layers":
             if not value or any(type(width) is not int or width < 1 for width in value):
