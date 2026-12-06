@@ -29,7 +29,13 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         label=dict(protocol=task['entry']), windows=dict(train=None, validation=None, test=None),
         walk_forward=dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION'), costs=None)
     qualification = 'UNKNOWN'
-    if task['entry'] == 'model_drift':
+    if task['entry'] == 'market_economics':
+        spec = json.loads(definition['parameters']['definition_sources']['definition'])
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            estimand='PREFUNDED_FIXED_EXPOSURE_SCENARIOS', qualification='DATA_LIMITED',
+            historical_actual_net_return=None, cross_account_transfers=False)
+        definition['costs'] = dict(scenarios=spec['scenarios'], historical_actual_costs=None)
+    elif task['entry'] == 'model_drift':
         from factorlab.experiments.model_drift_workloads import validate_inputs
         spec, _ = validate_inputs({name: input_path(manifest_path.parent, value)
                                    for name, value in task['inputs'].items()})

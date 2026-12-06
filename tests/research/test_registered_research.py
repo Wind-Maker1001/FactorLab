@@ -42,7 +42,12 @@ def test_registered_entries_validate_and_reject_gpu(tmp_path, entry):
         inputs = dict(definition='ridge-train.json', data='data.parquet')
         parameters = dict(stage='train')
     manifest = submission(entry, inputs, parameters)
-    assert tasks.validate_manifest(manifest, tmp_path) is manifest
+    if entry in {'cross_strategy', 'model_drift', 'market_economics'}:
+        manifest['tasks'][0]['outputs'] = ['definition.json', 'study.json']
+    if entry == 'model_benchmark':
+        from factorlab.experiments.model_benchmark_workloads import output_files
+        manifest['tasks'][0]['outputs'] = sorted(output_files(parameters))
+    assert tasks.validate_manifest(manifest) is manifest
     for device in ('local_gpu', 'colab'):
         rejected = deepcopy(manifest)
         rejected['tasks'][0]['device'] = device
