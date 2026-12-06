@@ -1,5 +1,16 @@
 {
   "schema_version": 1,
+  "followup_runtime_profile_comparison": {
+    "scope": "source-tree; same strategy, financial contract, data and output level; runtime profile changes package identity",
+    "default_seconds": 47.79726269998355,
+    "lightweight_seconds": 15.320623699983116,
+    "default_dependency_preparation_seconds": 32.1681979,
+    "lightweight_dependency_preparation_seconds": 1.3449621,
+    "default_worker_peak_bytes": 94932992,
+    "lightweight_worker_peak_bytes": 33382400,
+    "exact_equal": ["nav", "trades", "positions", "rejections", "decision_payloads", "state"],
+    "persistent_worker": false
+  },
   "copies": 2,
   "workers": 2,
   "source_lines": 47,

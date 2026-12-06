@@ -12,7 +12,7 @@ from examples.strategy_package_research.strategy import MovingAverageReference
 
 
 def prepare(output, *, commit, market='us_equity', output_level='standard',
-            capital='100000', fee_bps=2.0, lookback=3):
+            capital='100000', fee_bps=2.0, lookback=3, runtime_profile=None):
     if market not in {'us_equity', 'china_ashare'}:
         raise ValueError('unsupported market')
     if output_level not in {'summary', 'standard', 'full'}:
@@ -37,6 +37,8 @@ def prepare(output, *, commit, market='us_equity', output_level='standard',
         configuration=dict(market=spec['market'], symbols=symbols, capital=capital, lookback=lookback),
         evidence={'source_kind': 'SYNTHETIC', 'purpose': 'external package compatibility example'},
         migration='wait_flat', dependencies=[], files={'strategy.py': ''})
+    if runtime_profile is not None:
+        manifest['runtime_profile'] = runtime_profile
     package = build_package(Path(__file__).parent, manifest, output / 'strategy.zip')
     install_package(output / 'strategy.zip', output / 'releases')
     tz = ZoneInfo('Asia/Shanghai' if china else 'America/New_York')
@@ -112,6 +114,7 @@ def main():
     command.add_argument('--capital', default='100000')
     command.add_argument('--fee-bps', type=float, default=2.)
     command.add_argument('--lookback', type=int, default=3)
+    command.add_argument('--runtime-profile', choices=['lightweight'])
     args = vars(parser.parse_args())
     args.pop('command')
     print(prepare(**args))

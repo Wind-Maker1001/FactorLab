@@ -221,8 +221,13 @@ def validate_manifest(manifest, root=None):
             raise ValueError('Inputs must be a named mapping')
         if task['entry'] == 'strategy_package_replay':
             required_inputs = {'definition', 'bars', 'calendar', 'securities', 'fees', 'actions'}
-            if not required_inputs <= set(inputs) or set(inputs) - required_inputs - {'reference_observations', 'benchmark'}:
-                raise ValueError('Package research requires explicit market tables and optional reference or benchmark inputs')
+            receipt_inputs = {name for name in inputs if re.fullmatch('prediction_receipt_[a-zA-Z0-9_]+', name)}
+            optional_inputs = {'reference_observations', 'benchmark', 'prediction_definition'} | receipt_inputs
+            if set(inputs) != {'definition', 'events'} and (
+                    not required_inputs <= set(inputs) or set(inputs) - required_inputs - optional_inputs):
+                raise ValueError('Package research requires explicit market tables or USD-M events and named reference artifacts')
+            if receipt_inputs and 'prediction_definition' not in inputs:
+                raise ValueError('Prediction receipts require a pinned admission definition')
         elif task['entry'] == 'v179_v182_ridge':
             from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
             if set(inputs) != RIDGE_INPUTS or any(Path(value).suffix.lower() != '.parquet' for value in inputs.values()):

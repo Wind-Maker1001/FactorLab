@@ -34,8 +34,11 @@ def trusted_release(package_id):
 
 def validate_inputs(inputs):
     """Validate data and local release identities without executing package Python."""
-    from factorlab.research.strategy_package_replay import validate_definition
     definition = json.loads(Path(inputs['definition']).read_text(encoding='utf-8'))
+    if definition.get('market') == 'binance_usdm':
+        from factorlab.research.strategy_package_funding import validate_definition
+    else:
+        from factorlab.research.strategy_package_replay import validate_definition
     validate_definition(definition)
     release, manifest = trusted_release(definition['package_id'])
     if definition['symbols'] != manifest['symbols']:
@@ -61,8 +64,11 @@ def admission_bytes(inputs):
 
 
 def run_strategy_package(inputs, output):
-    from factorlab.research.strategy_package_replay import run_replay
     definition, release, manifest = validate_inputs(inputs)
+    if definition['market'] == 'binance_usdm':
+        from factorlab.research.strategy_package_funding import run_funding_replay as run_replay
+    else:
+        from factorlab.research.strategy_package_replay import run_replay
     report = run_replay(release, definition,
                         {name: path for name, path in inputs.items() if name != 'definition'}, output)
     report['entry'] = ENTRY

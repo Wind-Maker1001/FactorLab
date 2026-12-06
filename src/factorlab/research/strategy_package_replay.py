@@ -154,10 +154,16 @@ def run_replay(release_dir, definition, inputs, output_dir):
     started = time.perf_counter()
     d = validate_definition(definition)
     required = {'bars', 'calendar', 'securities', 'fees', 'actions', d['evaluation']['benchmark']}
-    if not required <= set(inputs) or set(inputs) - required - {'reference_observations'}:
+    optional = {'reference_observations', 'prediction_definition'}
+    receipt_inputs = {name for name in inputs if name.startswith('prediction_receipt_')}
+    if not required <= set(inputs) or set(inputs) - required - optional - receipt_inputs:
         raise ValueError('invalid logical replay inputs')
+    if receipt_inputs and 'prediction_definition' not in inputs:
+        raise ValueError('prediction receipt inputs require a pinned admission definition')
     input_hashes = {name: sha256(Path(path).read_bytes()).hexdigest() for name, path in inputs.items()}
+    package_started = time.perf_counter()
     manifest, _ = read_package(release_dir)
+    package_validation_seconds = time.perf_counter() - package_started
     if manifest['package_id'] != d['package_id'] or manifest['interface'] != V2:
         raise ValueError('pinned V2 StrategyPackage required')
     c = _load(inputs['calendar'])
@@ -208,6 +214,40 @@ def run_replay(release_dir, definition, inputs, output_dir):
         if day not in groups or set(groups[day].index) != set(d['symbols']):
             raise ValueError('complete bar cross-section required for every replay session')
     references = _load(inputs['reference_observations']) if 'reference_observations' in inputs else {}
+    model_references = None
+    if 'prediction_definition' in inputs:
+        from factorlab.models.rolling import RollingDefinition
+        from factorlab.research.strategy_package_models import ReceiptInput, assemble_model_references
+        admission = _load(inputs['prediction_definition'])
+        if set(admission) != {'rolling', 'receipts'}:
+            raise ValueError('prediction definition requires rolling and pinned receipts only')
+        names = [item['input'] for item in admission['receipts']]
+        if len(set(names)) != len(names) or set(names) != receipt_inputs:
+            raise ValueError('prediction receipt bindings differ from named inputs')
+        candidates = []
+        for item in admission['receipts']:
+            if set(item) != {'input', 'receipt_id', 'model_identity'}:
+                raise ValueError('prediction receipt requires input, receipt_id and model_identity')
+            candidates.append(ReceiptInput(path=str(inputs[item['input']]), receipt_id=item['receipt_id'],
+                                           model_identity=item['model_identity']))
+        prediction_symbols = [symbol for symbol, streams in spec.data.get('references', {}).items()
+                              if 'prediction' in streams]
+        decisions = pd.DataFrame([dict(date=str(day.date()), decision_at=calendar.at(day, 'close'))
+                                  for day in selected])
+        expected = pd.DataFrame([dict(date=str(day.date()), symbol=symbol)
+                                 for day in selected for symbol in prediction_symbols])
+        model_references = assemble_model_references(tuple(candidates),
+            definition=RollingDefinition(**admission['rolling']), decisions=decisions,
+            expected_universe=expected,
+            effective_at={str(day.date()): pd.Timestamp(day).tz_localize('UTC').isoformat()
+                          for day in selected})
+        for symbol, streams in model_references.references.items():
+            dest = references.setdefault(symbol, {})
+            if set(dest) & set(streams):
+                raise ValueError('manual and receipt-based prediction references overlap')
+            for kind, observations in streams.items():
+                source = spec.data['references'][symbol][kind]['source']
+                dest[kind] = [dict(observation, source=source) for observation in observations]
     if set(references) != set(spec.data.get('references', {})):
         raise ValueError('reference inputs differ from package declaration')
     reference_index = {}
@@ -264,10 +304,13 @@ def run_replay(release_dir, definition, inputs, output_dir):
     cold_load_seconds = time.perf_counter() - load_started
     worker_receipts = [strategy.last_worker_receipt]
     decision_seconds = []
+    stage_seconds = dict(event_preparation=0., checkpoint_publication=0., decision_callback=0.)
+    preparation_seconds = load_started - started - package_validation_seconds
     trade_cursor = 0
 
     def decide(day, projection, historical):
         nonlocal state, trade_cursor
+        callback_started = time.perf_counter()
         timestamp = calendar.at(day, 'close').isoformat()
         symbols = {}
         for symbol in spec.symbols:
@@ -330,6 +373,7 @@ def run_replay(release_dir, definition, inputs, output_dir):
         event_hash = _identity(event)
         previous = _identity(state)
         index = len(receipts)
+        stage_seconds['event_preparation'] += time.perf_counter() - callback_started
         if index < len(committed):
             receipt = committed[index]
             if receipt['event_hash'] != event_hash or receipt['previous_state'] != previous:
@@ -359,14 +403,18 @@ def run_replay(release_dir, definition, inputs, output_dir):
         if d['output_level'] == 'full':
             events.append(event)
         if index >= len(committed):
+            checkpoint_started = time.perf_counter()
             with journal_path.open('a', encoding='utf-8') as journal:
                 journal.write(_encoded(receipt) + '\n')
                 journal.flush()
                 os.fsync(journal.fileno())
             _save(checkpoint_path, dict(schema_version=1, identity=identity,
                                        committed_count=len(receipts), tail_digest=receipt['digest']))
+            stage_seconds['checkpoint_publication'] += time.perf_counter() - checkpoint_started
+        stage_seconds['decision_callback'] += time.perf_counter() - callback_started
         return None if historical or not weights else weights
 
+    execution_started = time.perf_counter()
     try:
         for day in warm_sessions.index:
             decide(day, dict(nav=1., cash=engine.cash, available_cash=engine.available_cash(),
@@ -376,6 +424,8 @@ def run_replay(release_dir, definition, inputs, output_dir):
                             on_close=lambda owner, day, projection: decide(day, projection, False))
     finally:
         strategy.close()
+    execution_seconds = time.perf_counter() - execution_started
+    evaluation_started = time.perf_counter()
     if len(receipts) != len(committed) and len(committed) > len(receipts):
         raise ValueError('checkpoint contains events beyond replay window')
     benchmark = _frame(inputs[d['evaluation']['benchmark']])
@@ -428,13 +478,34 @@ def run_replay(release_dir, definition, inputs, output_dir):
             for item in value:
                 yield from memory_peaks(item)
 
+    worker_stages = {}
+    spawn_seconds = 0.
+    for receipt in worker_receipts:
+        if receipt is None:
+            continue
+        spawn_seconds += (receipt['spawned_monotonic_ns'] - receipt['spawn_requested_monotonic_ns']) / 1e9
+        for stage in (receipt.get('telemetry') or {}).get('stages', []):
+            worker_stages[stage['name']] = worker_stages.get(stage['name'], 0.) + stage['duration_ns'] / 1e9
     summary['performance'] = dict(
+        stages_seconds=dict(package_validation=package_validation_seconds,
+            input_preparation=preparation_seconds, loader=cold_load_seconds,
+            worker_process_spawn=spawn_seconds, worker_reported=worker_stages,
+            decision_roundtrips=sum(decision_seconds), event_preparation=stage_seconds['event_preparation'],
+            checkpoint_publication=stage_seconds['checkpoint_publication'],
+            account_execution=execution_seconds - stage_seconds['decision_callback'],
+            evaluation=time.perf_counter() - evaluation_started),
         elapsed_seconds=time.perf_counter() - started, cold_load_seconds=cold_load_seconds,
         first_decision_seconds=decision_seconds[0] if decision_seconds else None,
         new_worker_decisions=len(decision_seconds), resumed_decisions=len(committed),
         host_lifetime_peak_memory_bytes=peak_memory_bytes(),
         worker_max_process_peak_memory_bytes=max(memory_peaks(worker_receipts), default=None),
         memory_scope='host process lifetime peak and maximum isolated-worker process peak; not aggregate machine memory')
+    if model_references is not None:
+        model_references.rolling.candidates.to_parquet(out / 'prediction_candidates.parquet', index=False)
+        model_references.rolling.coverage.to_parquet(out / 'prediction_coverage.parquet', index=False)
+        summary['prediction_admission'] = dict(mode=admission['rolling'].get('mode', 'causal_live'),
+            receipt_ids=[item['receipt_id'] for item in admission['receipts']],
+            independent_prospective_evidence=False)
     _save(out / 'worker_receipts.json', worker_receipts)
     _save(out / 'study.json', summary)
     if d['output_level'] in {'standard', 'full'}:

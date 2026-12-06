@@ -34,14 +34,21 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         from factorlab.strategies.package import strategy_package_identity
         spec, _, package = validate_inputs({name: input_path(manifest_path.parent, value)
                                            for name, value in task['inputs'].items()})
-        definition['windows']['test'] = [spec['window']['start'], spec['window']['end']]
+        if spec['market'] == 'binance_usdm':
+            events = json.loads(input_path(manifest_path.parent, task['inputs']['events']).read_text(encoding='utf-8'))
+            window = dict(start=events[0]['event']['event_time'], end=events[-1]['event']['event_time'],
+                          warmup_start=None)
+        else:
+            window = spec['window']
+        definition['windows']['test'] = [window['start'], window['end']]
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
             estimand='CAUSAL_STRATEGY_PACKAGE_ACCOUNT_REPLAY',
-            warmup_start=spec['window']['warmup_start'], data=spec['data'],
+            warmup_start=window['warmup_start'], data=spec['data'],
             package_identity=strategy_package_identity(package),
             trusted_local_code=True, market=spec['market'])
         definition['costs'] = dict(execution=spec['execution'],
-                                   fees_input=inputs['fees'])
+                                   **({'fees_input': inputs['fees']} if spec['market'] != 'binance_usdm'
+                                      else {'settlements_input': inputs['events']}))
         definition['parameters']['research']['output_level'] = spec['output_level']
         qualification = spec['data']['source_kind']
     elif task['entry'] == 'market_economics':

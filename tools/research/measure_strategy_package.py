@@ -14,13 +14,14 @@ from factorlab.strategies.package import read_package
 
 def _run(arguments):
     manifest, output = arguments
-    started = perf_counter()
+    stage_started = perf_counter()
     result = dispatch(Path(manifest), Path(output))
+    dispatch_seconds = perf_counter() - stage_started
     if result['state'] != 'SUCCEEDED':
         raise RuntimeError('Measured Research Runner dispatch failed: ' + str(output))
     submission = load_manifest(manifest)
     study = json.loads((Path(output) / 'local' / submission['tasks'][0]['id'] / 'study.json').read_text(encoding='utf-8'))
-    return dict(elapsed_seconds=perf_counter() - started, account={
+    return dict(elapsed_seconds=dispatch_seconds, account={
         key: study[key] for key in ('final_nav', 'final_cash', 'final_available_cash', 'trades', 'rejections')},
         replay_performance=study['performance'])
 

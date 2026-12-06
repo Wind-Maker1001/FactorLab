@@ -1,5 +1,13 @@
 # Independent correctness review
 
+## Follow-up validation
+
+Targeted source-tree tests exercised model identity and causal rolling admission, future training/selection/publication exclusions, historical-reuse clocks, freeze/WAITING-state registration, actual receipt-fed package replay, two actual cash accounts into risk/TCA/P19 bootstrap, explicit missing execution facts, fee reconciliation and code-upload rejection. The additional USD-M tests exercised signed positions, funding, fees, independent accounts and recovery after account execution but before checkpoint publication. Its append journal retains only checkpoint-published rows on recovery.
+
+TODO: complete a bounded independent review and installed-wheel acceptance of the follow-up changes. The original review below applies only to the original delivery.
+
+## Original delivery
+
 Independent review covered the replay controller, existing-engine callback, operator trust resolution, Runner registration and Tracker integration.
 
 Three concrete findings were corrected:

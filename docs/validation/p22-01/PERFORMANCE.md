@@ -1,5 +1,30 @@
 # Installed-environment measurement
 
+## Follow-up phase instrumentation
+
+Replay now separates package verification, input preparation, loader, worker spawn, child-reported stages, decision roundtrips, causal event preparation, checkpoint publication, account execution and evaluation. Worker stage timings reuse the existing P18 resource receipts; they are nested measurements, not additive wall-time categories. The P18 capacity pool governs leases and cancellation, not persistent interpreters. A persistent research worker therefore requires a separate bounded equivalence experiment, not a hidden change to the production loader.
+
+A source-tree comparison of the same Decimal-only external strategy, inputs, financial protocol and output level measured **47.797 s** with the default profile and **15.321 s** with the existing package `runtime_profile=lightweight` (**3.120×**). Both executed 32 isolated worker decisions. Exact DataFrame comparisons passed for NAV, trades, positions and rejections; decision payloads and states were equal. Package identities differ because the runtime profile is part of the manifest.
+
+| Nested stage | Default (s) | Lightweight (s) |
+| --- | ---: | ---: |
+| Package verification | 0.00425 | 0.00445 |
+| Input preparation | 0.06714 | 0.05563 |
+| Loader | 1.65754 | 0.68446 |
+| Worker process spawn | 0.23541 | 0.24870 |
+| Worker dependency preparation | 32.16820 | 1.34496 |
+| Worker strategy execution | 0.00842 | 0.00834 |
+| Decision roundtrips | 45.44903 | 13.94530 |
+| Checkpoint publication | 0.36608 | 0.36704 |
+| Account execution | 0.19390 | 0.19587 |
+| Evaluation | 0.03327 | 0.04142 |
+
+Maximum isolated-worker peak memory fell from 94,932,992 to 33,382,400 bytes; host lifetime peaks were 156,557,312 and 157,409,280 bytes respectively. The principal measured cost was unnecessary dependency preparation, not strategy computation or account matching. This comparison reuses the existing explicit lightweight profile without changing worker isolation or the production default; it does not introduce a persistent interpreter. These are source-tree follow-up measurements, separate from the installed-wheel measurements below.
+
+Follow-up model, downstream receipt and complex-account adapters are being integrated against existing contracts. The original measurements below remain pinned and are not relabelled as measurements of the follow-up implementation.
+
+## Original installed baseline
+
 Measured implementation: `da7ae73c75660a101a7d0af69c687744ec257bdf`, commit-pinned wheel installed into an isolated Python 3.14 research environment on Windows. Inputs are the deterministic synthetic example, 32 decision sessions (3 warmup, 29 evaluation), two trading symbols, 2 bps fees per side and 100,000 initial cash. Raw measurements are in `PERFORMANCE.json`; preparation timing and commit are in `PREPARATION.json`.
 
 The new external package contains **47 Python source lines**, **one submission manifest** and **eight named JSON inputs**. It requires no new core strategy registration or strategy-specific research runner. Source count excludes the reusable fixture generator. Strategy configuration is the existing package configuration, not an executable workload parameter.
