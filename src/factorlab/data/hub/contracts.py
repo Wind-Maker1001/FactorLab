@@ -33,6 +33,7 @@ class SourceMetadata:
         "PIT_UNVERIFIED", "HFQ_UNVERIFIED", "FORMAL_ADMISSION_BLOCKED",
     )
     field_semantics: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    identity_keys: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

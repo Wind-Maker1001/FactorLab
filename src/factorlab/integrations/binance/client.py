@@ -91,6 +91,7 @@ class PublicClient:
     source = 'BINANCE_USDM'
     kline_limit = 1500
     endpoints = ENDPOINTS
+    retry_statuses = frozenset({429, 500, 502, 503, 504})
 
     def __init__(self, *, transport=urllib_transport, timeout=30, retries=3,
                  backoff=1.0, sleep=time.sleep, clock=time.time,
@@ -106,6 +107,7 @@ class PublicClient:
         self.monotonic, self.started = monotonic, monotonic()
         self.attempts, self.cache_hits = 0, 0
         self.status_counts = {}
+        self.response_bytes = 0
 
     def _budget(self, reserve=0):
         if self.max_requests is not None and self.attempts >= self.max_requests:
@@ -114,8 +116,7 @@ class PublicClient:
                 and self.monotonic() - self.started + reserve >= self.max_seconds):
             raise DataQualityError('task wall-clock budget exhausted')
 
-    def get(self, endpoint, params=None, *, archive=None, cache=False):
-        params = dict(params or {})
+    def _request_url(self, endpoint, params, cache):
         if endpoint not in self.endpoints or not set(params) <= PARAMETERS[endpoint]:
             raise ValueError('only allowlisted public market-data GET requests are supported')
         if cache:
@@ -133,6 +134,14 @@ class PublicClient:
         url = self.host + self.api_path + endpoint
         if params:
             url += '?' + urlencode(sorted(params.items()))
+        return url
+
+    def _decode(self, body, endpoint):
+        return json.loads(body)
+
+    def get(self, endpoint, params=None, *, archive=None, cache=False):
+        params = dict(params or {})
+        url = self._request_url(endpoint, params, cache)
         key = sha256(url.encode())
         root = Path(archive) if archive is not None else None
         cached = root / 'requests' / (key + '.json') if root else None
@@ -142,7 +151,7 @@ class PublicClient:
             if sha256(body) != receipt['sha256']:
                 raise DataQualityError('cached raw response digest mismatch')
             self.cache_hits += 1
-            return json.loads(body)
+            return self._decode(body, endpoint)
         for attempt in range(self.retries + 1):
             # Reserve the subprocess transport's maximum teardown allowance too.
             self._budget(self.timeout + 15)
@@ -156,6 +165,7 @@ class PublicClient:
                     raise DataQualityError(f'public GET exhausted retries: {url}',
                         cause_code='TRANSPORT_ERROR', operation=endpoint) from exc
             if response is not None:
+                self.response_bytes += len(response.body)
                 status = str(response.status)
                 self.status_counts[status] = self.status_counts.get(status, 0) + 1
                 if root is not None:
@@ -170,14 +180,14 @@ class PublicClient:
                     _write_json(requests / (uuid.uuid4().hex + '.json'), receipt)
                 if response.status == 200:
                     try:
-                        value = json.loads(response.body)
+                        value = self._decode(response.body, endpoint)
                     except (ValueError, UnicodeError) as error:
                         raise DataQualityError('public GET returned invalid JSON',
                             cause_code='JSON_PARSE_ERROR', operation=endpoint) from error
                     if root is not None and cache:
                         _write_json(cached, receipt)
                     return value
-                if response.status not in {429, 500, 502, 503, 504}:
+                if response.status not in self.retry_statuses:
                     raise DataQualityError(f'public GET HTTP {response.status}: {url}',
                         cause_code='HTTP_ERROR', operation=endpoint)
                 if attempt == self.retries:

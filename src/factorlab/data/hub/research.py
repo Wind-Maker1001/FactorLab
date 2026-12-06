@@ -10,7 +10,7 @@ from .contracts import QueryResult, SourceMetadata, UnsupportedQueryError
 class ResearchDataAdapter:
     """Expose observed bars and settlements without inventing missing observations."""
 
-    capabilities = frozenset({'hourly_bars', 'funding_rates', 'open_interest', 'onchain_metrics'})
+    capabilities = frozenset({'hourly_bars', 'funding_rates', 'open_interest', 'onchain_metrics', 'financial_facts'})
 
     def __init__(self, root, version=None):
         self.root = Path(root)
@@ -53,6 +53,28 @@ class ResearchDataAdapter:
             evidence_status=('ACQUISITION_KNOWLEDGE_ONLY', 'HISTORICAL_PUBLICATION_UNKNOWN')))
 
     def read(self, kind, *, symbol, security_id, start, end, knowledge_as_of):
+        if kind == 'financial_facts':
+            from factorlab.data.sec import COLUMNS, IDENTITY_KEYS, select_facts
+            if symbol is not None or security_id is None:
+                raise UnsupportedQueryError('financial facts require a CIK security_id')
+            storage_symbol = 'SEC__' + str(int(security_id)).zfill(10)
+            frames = [read_partition(self.root, part)
+                      for key, part in sorted(self.manifest['partitions'].items())
+                      if key.startswith(f'{storage_symbol}/financial_facts/')
+                      and pd.Timestamp(part['first']).date() <= pd.Timestamp(end).date()
+                      and pd.Timestamp(part['last']).date() >= pd.Timestamp(start).date()]
+            frame = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=COLUMNS)
+            frame['period_end'] = pd.to_datetime(frame.period_end).dt.strftime('%Y-%m-%d')
+            frame = select_facts(frame, security_id=security_id, start=start, end=end,
+                                 knowledge_as_of=knowledge_as_of)
+            return QueryResult(frame, SourceMetadata(
+                source_id='SEC_EDGAR', data_version=self.manifest['version_id'],
+                coverage='ACCESSION_FACTS_NO_FILL', identity_keys=IDENTITY_KEYS,
+                time_fields={'accepted_at': 'SEC_FILING_ACCEPTANCE_UTC',
+                             'period_end': 'FISCAL_PERIOD_END_NOT_AVAILABILITY'},
+                provenance={'parent_version': self.manifest['parent_version']},
+                evidence_status=('ACCESSION_EVIDENCE_FILTERED',) if knowledge_as_of else
+                                ('RETROSPECTIVE', 'PIT_UNVERIFIED')))
         if kind not in self.capabilities or security_id is not None:
             raise UnsupportedQueryError('unsupported research data query')
         if kind in {'open_interest', 'onchain_metrics'}:
@@ -74,7 +96,8 @@ class ResearchDataAdapter:
         frame[column] = pd.to_datetime(frame[column], utc=True)
         frame = frame.loc[frame[column].ge(lo) & frame[column].lt(hi)].sort_values(column).reset_index(drop=True)
         frame.insert(0, 'symbol', symbol)
-        identity = self.manifest['source_identity']
+        identity = self.manifest['symbols'].get(symbol, {}).get('source_identity') or self.manifest['source_identity']
+        quote_unit = identity.get('quote_volume_unit', 'USDT')
         return QueryResult(frame, SourceMetadata(
             source_id=identity['provider'], data_version=self.manifest['version_id'],
             calendar_id=identity['calendar'], calendar_kind='UTC_CONTINUOUS',
@@ -84,10 +107,10 @@ class ResearchDataAdapter:
             provenance={'source_identity': identity, 'parent_version': self.manifest['parent_version'],
                         'provenance_status': self.manifest.get('provenance_status', 'UNKNOWN'),
                         'qualification': self.manifest['symbols'].get(symbol, {}).get('qualification')},
-            field_semantics={'open': {'price_basis': 'RAW', 'unit': 'USDT'},
-                             'high': {'price_basis': 'RAW', 'unit': 'USDT'},
-                             'low': {'price_basis': 'RAW', 'unit': 'USDT'},
-                             'close': {'price_basis': 'RAW', 'unit': 'USDT'},
-                             'mark_price': {'price_basis': 'RAW_SETTLEMENT_MARK', 'unit': 'USDT'},
-                             'volume': {'unit': 'BASE_ASSET'}, 'quote_volume': {'unit': 'USDT'},
+            field_semantics={'open': {'price_basis': 'RAW', 'unit': quote_unit},
+                             'high': {'price_basis': 'RAW', 'unit': quote_unit},
+                             'low': {'price_basis': 'RAW', 'unit': quote_unit},
+                             'close': {'price_basis': 'RAW', 'unit': quote_unit},
+                             'mark_price': {'price_basis': 'RAW_SETTLEMENT_MARK', 'unit': quote_unit},
+                             'volume': {'unit': 'BASE_ASSET'}, 'quote_volume': {'unit': quote_unit},
                              'funding_rate': {'unit': 'FRACTION_PER_OBSERVED_SETTLEMENT'}}))

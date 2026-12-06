@@ -1,0 +1,13 @@
+# Exchange history acquisition
+
+`exchange_history.collect_history` accepts an explicit `Contract`, `bars_1h` or `funding`, millisecond UTC exclusive boundaries, a receipt client, an archive directory, a page budget and an identity-bound continuation path. It returns normalized rows and durable status. No instrument selection is implicit.
+
+The client protocol is `get(full_https_url, params, archive=..., cache=True)`. Transport, request/time budgets, receipt reuse and raw response storage reuse the existing public client through its source-specific URL hook. Real Gate and Bitget acquisitions cover the selected 90 complete UTC days; the OKX contract probe returned HTTP 403.
+
+Normalized rows are staged to a UUID Parquet batch before the continuation pointer is atomically replaced. Resuming reopens that accumulated batch, including a completed acquisition whose version publication was interrupted. A failed invocation retains its initial cursor so receipt replay recovers unpublished rows. Bitget relative funding pages bypass historical response caching and validate the current first-page identity before reusing a saved page cursor.
+
+The returned `coverage` records exhausted request windows, not observed completeness. `completed`, `no_data`, `partial` and `failed` remain distinct. Listing time bounds the applicable window when explicitly supplied; absent listing metadata is not inferred from the earliest returned observation. Empty history can reflect venue retention and is not proof a contract did not exist. API retention and historical contract-rule validity remain unverified.
+
+OKX uses historical hourly candles with explicit confirmation and funding-history cursors. Bitget uses historical candles and funding page numbers without a page-50 cutoff. Gate uses bounded UTC range requests and contract-native volume multipliers. Funding intervals are not inferred, and funding marks and unsupported trade/taker counts remain null. Gate base volume is not estimated from quote turnover divided by close. Linear Gate contracts become base volume through the explicit base-denominated multiplier; inverse contract volume becomes quote volume, with base volume unavailable. OKX inverse volume follows the same explicit denomination rule. All timestamps use epoch UTC; archive daily UTC+8 partitions are not used by this REST collector.
+
+`probe_open_interest` makes one receipt-backed request and returns metadata only. OKX and Bitget endpoints are snapshots, not historical evidence. Gate contract statistics expose limited historical capability. `response_json_bytes` measures compact reencoded decoded JSON, not network transfer; exact wire receipt bytes must be reported by the receipt transport. No OI time series is published by this probe.

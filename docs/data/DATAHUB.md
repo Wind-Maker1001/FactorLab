@@ -102,5 +102,37 @@ it does not infer an exchange calendar or fill interior gaps. Status/market
 windows retain missing rows as missing. Existing downstream completeness checks
 remain authoritative. Optional [data governance](DATA_GOVERNANCE.md) adapters
 bind explicit archived versions and provide separate conflict diagnostics without
-changing `read` or existing adapter selection. General announcements, automatic
-cross-source fusion and additional native CSMAR families remain unsupported.
+changing `read` or existing adapter selection. General announcements and automatic
+cross-source fusion remain unsupported.
+
+## Financial facts and venue research
+
+`SourceMetadata.identity_keys` declares the complete row identity when a table is
+not a daily security panel. Every declared column must exist, and duplicate
+identities are rejected. Native asset readers retain physical archive/member/row
+identity, so unresolved financial conflicts remain separate observations rather
+than being silently collapsed by `(date, symbol)`.
+
+`LocalFinancialAssetsAdapter` composes existing adapters and catalog-bound
+`NativeTable` readers. Index weights retain native units; industry classification
+systems, statement types and revision fields remain in their original columns.
+Native effective/disclosure dates do not authorize a knowledge cutoff. The adapter's
+`native_symbol_kinds` explicitly permits source-native identifiers for its bound
+tables (for example `000001`); delegated adapters retain canonical-symbol rules.
+
+`SECCompanyFactsAdapter` uses `financial_facts` and a CIK `security_id`, with no
+symbol inference. Identity includes accession, taxonomy/concept/unit, fiscal
+period and frame. Numeric values persist as exact text with `value_type` and can
+be restored using `decode_value`. `knowledge_as_of` selects only facts matched to
+original accession-bound XBRL instances with actual acceptance strictly before
+the cutoff. All qualifying accessions remain visible; this is not an automatic
+latest-value reduction. Snapshot-only facts remain retrospective. Inline XBRL
+and unsupported contexts are not promoted to historical evidence.
+
+`ResearchDataAdapter` exposes fixed-version `financial_facts`, hourly bars and
+funding from `DataVersionStore`. Venue-prefixed storage symbols isolate contract
+identities; each instrument retains its source envelope. Explicit current
+contract specifications are not historical rule vintages. Funding timestamps
+mean actual settlements; inferred regular schedules and estimated base volume
+are not substituted for observations. See [P21-01](../validation/p21-01/REPORT.md)
+for actual source coverage and qualification.
