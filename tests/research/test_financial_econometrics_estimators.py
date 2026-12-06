@@ -175,12 +175,13 @@ def test_few_clusters_suppress_all_inference_but_retain_estimates():
     assert set(result["qualification_reasons"]) >= {"FEW_CLUSTERS:entity", "FEW_CLUSTERS:time"}
 
 
-def test_entity_invariant_regressor_is_reported_absorbed():
+@pytest.mark.parametrize('effects', ['entity', 'time', 'twoway'])
+def test_effect_invariant_regressor_is_reported_absorbed(effects):
     frame = panel_fixture()
-    frame["z"] = frame.entity.astype(float)
+    frame['z'] = frame.entity.astype(float) if effects != 'time' else frame.time.dt.day.astype(float)
     design = replace(design_for(frame), x=("x", "z"), units={"y": "return", "x": "unit", "z": "unit"})
     with pytest.warns(Warning, match="absorbed"):
-        result = fit_panel(frame, design, effects="entity", cluster="none")
+        result = fit_panel(frame, design, effects=effects, cluster="none")
     assert "z" in result["absorbed"]
     assert "z" not in result["coefficients"]
 

@@ -1,0 +1,27 @@
+# Financial econometrics and mechanism research
+
+## R1: funding carry mechanisms
+
+The frozen historical study estimates associations, not executable carry profit or causal effects. It reuses the original Binance/Gate/Bitget inputs without filling asynchronous settlements, missing marks, exchange rules or trading costs. Historical reuse is exploratory rather than prospective evidence. The full 27 primary tests are retained in three predeclared nine-test Holm families; interactions and rolling paths are descriptive.
+
+For controlled relative-price returns, Gate–Bitget has the clearest negative association. Its 72-hour coefficient is −0.7311 (HAC SE 0.2563, 95% interval [−1.2335, −0.2288], family-adjusted p=0.0390, N=214). A one-basis-point larger funding difference corresponds to approximately −0.7311 basis points of subsequent relative log return. The 24-hour coefficient is −0.8477, but its adjusted p=0.0551; the 8-hour coefficient is −0.2943 with adjusted p=1. Neither pair involving Binance has a controlled relative-return test below 0.05 after its declared adjustment. These differences do not establish a stable cross-venue pricing law.
+
+Own-venue return regressions exhibit much larger and directionally inconsistent conditional associations. For example, Gate–Bitget at 24 hours has coefficient 167.33 (95% interval [86.02, 248.65], adjusted p=0.000440), while Bitget–Binance at 24 hours has coefficient −176.34 (interval [−251.47, −101.21], adjusted p=0.0000380). These are different outcomes from relative carry; they cannot be substituted for a hedged net-return conclusion. The funding-only nested fits, controls, residual diagnostics and fixed rolling paths are retained in `results.json` rather than selected into a new testing family.
+
+Gate–Bitget contributes 214 common eligible observations per horizon; Gate–Binance contributes 107/106/103 and Bitget–Binance 125/124/121 at 8/24/72 hours. Missing common market controls and unavailable forward endpoints remain exclusions. The original thin-edge, mark/rule/cost qualifications remain unchanged.
+
+## R2: historical factor pricing
+
+Real-study qualification remains **DATA_LIMITED**. Qualified historical cross-sectional membership and the required availability chain are missing; today's universe is not projected backward and no conditional-universe substitute is presented. The controlled Fama–MacBeth case exercises period regressions, failed-period retention and HAC aggregation. It is engineering evidence, not an empirical risk premium. Estimated-beta research additionally requires historical first-pass provenance and does not claim generated-regressor or weak-identification correction.
+
+## R3: announcement events
+
+Real-study qualification remains **DATA_LIMITED**: SEC accession acceptance does not establish the first public earnings announcement, and the available materials do not support the required population of qualified events and returns. The controlled market-adjusted and market-model studies complete the registered pipeline. Their events form only one independent event block, so aggregate standard errors, confidence intervals and p-values are suppressed. Shared-date influence arithmetic is tested independently; this does not establish general sampling calibration.
+
+## Engineering evidence
+
+Both installed Python 3.13 and 3.14 runs completed all 43 registered tasks, using the wheel pinned to `66ce5e01b0bb65ae1705460329ff1dda0052931b`. Tracker terminal records match task outcomes. Each standard Runner bundle contains 434 artifacts in `report.json` and `samples.npz`; receipts retain the actual worker installation and bundle sizes. Successful task execution is distinct from econometric inference eligibility: the controlled two-way panel suppresses inference because its covariance is ineligible.
+
+Python 3.14 batch elapsed time was 139.26 seconds; Python 3.13 was 144.47 seconds. For Python 3.14, summed numerical worker CPU time was 37.69 seconds and summed numerical wall time 39.55 seconds. Maximum individual worker peak working set was 192,008,192 bytes, not a simultaneous process-tree peak. Batch storage was 28,851,134 bytes and prepared input storage 3,820,162 bytes. Detailed resource evidence is in `performance.json`.
+
+Two initial installed starts failed before any fit: missing PyYAML and a Tracker qualification vocabulary mismatch. The research extra and lifecycle mapping were corrected before the accepted runs; financial DATA_LIMITED semantics remain separate from Tracker's existing classification.

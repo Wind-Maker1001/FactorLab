@@ -10,4 +10,4 @@ The independent event arithmetic checks include a separately calculated Bartlett
 
 The reviewer found no further verified shared-date/nuisance or missing-calendar defect. Real R2 remains DATA_LIMITED rather than being replaced by conditional-universe evidence; real R3 remains DATA_LIMITED rather than treating accession acceptance as the first earnings announcement.
 
-Installed-worker and real-study evidence is recorded separately after execution; this review does not promote historical reuse to prospective evidence.
+Integration review also prompted complete-family Holm collection, explicit retention and enforcement of descriptive-only inference, and preservation of candidate/source audits through installed inputs. Result collection distinguishes completed aggregate outputs without a scalar model status from genuinely missing artifacts. Installed-worker and real-study evidence is recorded in REPORT.md and the machine-readable receipts; this review does not promote historical reuse to prospective evidence.

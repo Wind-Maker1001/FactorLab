@@ -21,7 +21,7 @@ def collect(manifest_path, batch, output):
         estimate=result.get('coefficients',{}).get(coefficient,{})
         row=dict(task=task['id'],hypothesis=hypothesis,method=definition['method'],
             qualification=definition['qualification'],inference=definition.get('inference','engineering'),
-            primary_coefficient=coefficient,status=result.get('status','MISSING'),
+            primary_coefficient=coefficient,status=result.get('status', 'COMPLETED' if study else 'MISSING'),
             coefficients=result.get('coefficients'),covariance=result.get('covariance'),
             diagnostics=result.get('diagnostics'),sample=result.get('sample'),
             performance=study.get('performance') if study else None,
@@ -32,7 +32,7 @@ def collect(manifest_path, batch, output):
             value=estimate.get('estimate')
             row['effect_for_one_bp_regressor']=None if value is None else value*.0001
         if definition['method']=='rolling':
-            row['coefficient_path']=[dict(window_end=w['window_end'],status=w['status'],
+            row['coefficient_path']=[dict(window_end=w['window_end'],available_at=w.get('available_at'),status=w['status'],
                 coefficients=w.get('coefficients'),sample=w.get('sample')) for w in result.get('windows',[])]
         if definition['method']=='event':
             row['event_results']=result
