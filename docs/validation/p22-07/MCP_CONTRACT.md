@@ -14,7 +14,8 @@ is handled by the optional Python MCP SDK.
 
 | MCP tool | CLI operations | Arguments / defaults |
 |---|---|---|
-| `discover` | `capabilities`, `describe ENTRY` | Optional `entry`; omission lists all registered contracts |
+| `discover` | `capabilities` | Empty object `{}` lists registered contracts |
+| `describe` | `describe ENTRY` | Required exact registered `entry`; no list/all aliases |
 | `data` | `data`, `match` | Exactly one `inventory` or `version_store`; optional `version`, `source`, `data_type`, `requirements`; `limit=50`, `offset=0` |
 | `validate` | `validate --json` | `manifest` |
 | `plan` | `plan --json` | `manifest`; existing local resource probe |

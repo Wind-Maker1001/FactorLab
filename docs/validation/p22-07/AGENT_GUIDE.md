@@ -34,7 +34,7 @@ DotInfra functionality or persistent server is required.
 
 ## Workflow
 
-1. Call `discover`, then `discover` with the selected registered `entry`.
+1. Call `discover` with `{}`, then `describe` with the selected exact registered `entry`.
 2. Call `data` with an explicit inventory/version store and declared requirements.
    Traverse pages as necessary; matching is not evidence qualification.
 3. Prepare the existing manifest and declared input files using the client's

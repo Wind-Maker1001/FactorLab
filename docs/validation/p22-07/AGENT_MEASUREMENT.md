@@ -45,7 +45,11 @@ independently verified bill. Byte counts serialize captured tool arguments and
 result content, not full network traffic. Batched shell calls are not equivalent
 to individual research operations.
 
-Both runs were reported comparable, with no issues. Minimum variance minus equal
+Both runs were reported comparable, with no issues. Direct parsed comparison of
+the two persisted study.json artifacts found exact equality of the entire study,
+including protocol identity, daily trajectories, decisions and inference; no
+normalization or numerical tolerance was needed. This verifies within-CLI
+deterministic replication, not CLI/MCP equivalence. Minimum variance minus equal
 allocation had annualized volatility difference +0.0049837091 over 69 paired
 observations, risk-reduction p=1 and Holm p=1. The observed direction is adverse
 to the proposed risk reduction. The qualification remains SYNTHETIC /
@@ -90,3 +94,44 @@ workflow, not complete cross-arm numerical equivalence. Lower MCP byte/call coun
 reflect incomplete work and cannot support an efficiency or token-savings claim.
 CLI remains the demonstrated working entry for this task. A fresh complete pair
 is required before making a positive MCP workflow-utility conclusion.
+
+## Bounded corrected discovery probes
+
+Two subsequent read-only probes used the same client/model/effort and a 180-second
+cap. They retain separate exclusive transcript files, and are explicitly marked
+DISCOVERY_PROBE rather than full-workflow measurements.
+
+| Installed commit | Calls | Assistant events | Argument bytes | Result bytes | Error flags | Wall seconds | Outcome |
+|---|---:|---:|---:|---:|---:|---:|---|
+| efefc1ab | 8 | 12 | 197 | 6,298 | 4 | 180.540 | TIMED_OUT |
+| e665ee30 | 4 | 4 | 166 | 5,466 | 0 | 180.596 | TIMED_OUT |
+
+The first probe still invented entry names. Its native client initialization
+listed no data tool, although direct SDK tools/list exposed it. The data schema
+used top-level oneOf. The next installed commit removed that combinator, retained
+exactly-one-source validation in the existing shared service, and split discover
+(empty object) from describe (required exact entry). No business aliases were
+added. These are interface/schema changes; the original full-workflow prompt was
+not revised into a new CLI baseline.
+
+The final probe correctly called discover {}, describe cross_strategy, data with
+returns requirements, then validate. Captured results confirm successful capability
+listing, description and EXACT_MATCH metadata-only matching. No validate result
+was captured before timeout. Direct installed validation of the same absolute
+manifest completed successfully. The cause of the missing client-visible response
+is unresolved; neither an adapter deadlock nor a provider fault is established.
+The native discovery response was persisted by the client as an oversized output
+(about 49.4 KB); the visible-byte metric counts its preview/reference, not the full
+payload. Therefore those bytes do not represent total protocol traffic.
+
+Both probes lack final aggregate usage/cost records: token usage and cost are
+UNKNOWN. No Runner submission occurred, no corrected full CLI/MCP pair was
+launched, and no cross-arm financial equivalence is claimed. Further paid probes
+were stopped after the second bounded attempt. The optional adapter remains
+experimental for this client/model combination; CLI is the primary research
+interface. Full MCP Agent acceptance is not complete.
+
+Raw original failure and probe transcripts remain in distinct local evidence
+directories and were not overwritten. They are not published because native
+client records include private machine/session context. Public tables retain
+failed attempts and timeouts rather than presenting partial-work metrics as wins.

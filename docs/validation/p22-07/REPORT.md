@@ -9,8 +9,11 @@ planning, state, data and result-query orchestration. Submission remains the
 existing synchronous local batch operation. No durable asynchronous submission,
 restart ownership or cancellation API is added.
 
-The latest affected data-discovery, shared-service and MCP regression run passed
-32 tests on Windows Python 3.14. An earlier broader targeted run passed 136 tests.
+The final Windows Python 3.14 targeted regression passed 146 tests, covering MCP,
+shared services, data/discovery, Tracker, batch execution and strategy-package
+trust boundaries. The final e665ee30 installed-wheel MCP/service regression passed
+9 tests on Python 3.13; Python 3.14 installed stdio tests also passed. An earlier
+affected regression passed 32 tests and broader targeted run passed 136 tests.
 Independent source re-review confirmed the malformed-inventory and benchmark
 timeout-accounting fixes, with no remaining concrete defect in that recheck.
 
@@ -35,8 +38,18 @@ reproduction sequence. The paired MCP session timed out at 900 seconds before
 submission; aggregate token usage is UNKNOWN because no final usage record was
 emitted. This is not a successful MCP end-to-end acceptance or a demonstrated
 cost improvement. See [actual Agent evidence](AGENT_MEASUREMENT.md). A clarified
-discover description addresses observed optional-argument confusion; a complete
-fresh pair and cross-arm numerical verification remain required.
+discover description did not resolve the first bounded probe. Final installed
+commit e665ee30 splits discover/describe and uses a portable data schema. A second
+180-second probe successfully listed/described/matched but timed out awaiting a
+visible validation result. Further paid repetitions stopped. A corrected full
+pair, MCP Runner acceptance and cross-arm numerical verification are NOT complete;
+this Draft is an experimental adapter, not a completed positive MCP acceptance.
+CLI remains the primary research interface.
+
+TODO: localize the missing client-visible validate response in the existing
+client/model/stdio path before any further paid full-pair acceptance. Do not
+promote MCP readiness or efficiency claims without completing Runner submission,
+state/results/comparison/reproduction and cross-arm financial verification.
 
 The reported CLI status defect is also fixed: missing or malformed state with
 `status --json` returns RESEARCH_INPUT_ERROR at /source and exits 2, matching MCP
