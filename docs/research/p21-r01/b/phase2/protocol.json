@@ -1,0 +1,19 @@
+{
+  "study": "P21-R01 phase2 R01-B",
+  "status": "FROZEN_BEFORE_NEW_COMPUTATION",
+  "evidence_class": "HISTORICAL_EXPLORATION_NOT_INDEPENDENT_VALIDATION",
+  "inputs": "D:/Code/FactorLab-local/p21-02-historical-v2/{study,protocol,cohort}.json and cohort source parquet",
+  "design": "One factor at a time anchored at lookback126/rebalance21; no Cartesian search, no winner selection",
+  "configurations": [[126,21],[126,1],[126,5],[63,21],[252,21]],
+  "methods": ["equal","minimum_variance","risk_parity","hrp"],
+  "transfer_cost_bps": [0,5],
+  "fixed_initial": {"capital_usd":10000,"sleeve_weights":[0.475,0.475],"cash_weight":0.05,"subsequent_rebalance":false,"entry_cost_applies":true},
+  "common_window": "All arms start fresh at row252 of exact common977-row source, giving725 evaluation rows; history strictly before decision and modeled availability strictly before decision. No pre-evaluation PnL or inherited allocations.",
+  "denominators": {"dynamic_cells":40,"fixed_cells":2,"total_cells":42,"unique_configuration_method_cells_before_cost":20,"within_configuration_non_equal_contrasts_per_cost":15,"all_nonbaseline_contrasts_per_cost":20,"new_confirmatory_tests":0,"original_holm_family":4,"original_holm_p":0.188},
+  "capital_interface": "Reuse PortfolioOptimizer.optimize, OptimizationInput, OptimizerConfig and exact existing post-cost NAV equation. A research-only scheduling loop starts all arms at252. Formal AllocationProtocol rejects rebalance_every1; record its minimal reproduction, do not alter interface or availability or invent optimizer.",
+  "diagnostics": ["target weight mean/range/std and adjacent L1","scheduled covariance relative Frobenius change","covariance adjacent half-window discrepancy as descriptive sampling-error/nonstationarity proxy, not identified pure error","executed L1 turnover divided by pretransfer NAV and USD notional divided by initial10000","entry and subsequent USD cost","cumulative net return, annualized252 volatility, daily CVaR95, initial-inclusive maximum drawdown","three chronological evaluation thirds 242/242/241 and sleeve correlations","common tail fixed by anchor equal5bp worst ceil(.05*725) dates"],
+  "inference": "Reuse hac_mean_se and stationary_indices with999 paths, mean block20, seed2102, synchronous indices across all arms. Report paired percentile95 intervals for daily mean and annualized volatility differences vs anchor equal same cost, plus HAC SE. No new p-values or new Holm decision. Within-configuration equal comparison can be derived from preserved paths; no independent-test claim.",
+  "failure_policy": "Retain every declared cell, partial records and exact exception; no fallback weights or reduced family. Missing source dates or returns invalidate common cohort rather than fill/delete.",
+  "interpretation": "Underlying security costs already embedded in net_daily.0/5bp are incremental sleeve capital-transfer costs, not market impact. Fixed-initial differs in cash and sleeve drift as well as transfers. Two-sleeve similarity can make risk parity/HRP nearly equal. Original851-day experiment is not rerun; original Holm.188 conclusion unchanged.",
+  "workflow": "Read docs/RESEARCH_WORKFLOW.md; research-only custom script with full daily/decision evidence, no registered production consumer or VM/interface changes. Outputs restricted to docs/research/p21-r01/b/phase2."
+}

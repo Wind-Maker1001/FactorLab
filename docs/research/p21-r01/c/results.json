@@ -1,0 +1,183 @@
+{
+  "study": "R01-C",
+  "source": "D:\\Code\\FactorLab-independent-candidate\\.claude\\worktrees\\agent-a2b616c50d2781694\\docs\\validation\\p21-03\\capacity\\capacity.jsonl",
+  "capacity_usdt": null,
+  "minimum_order_elasticity": null,
+  "participation_elasticity": null,
+  "results": [
+    {
+      "capital": "10000",
+      "coefficient": "0",
+      "evidence_class": "SAVED_REPLAY_DERIVATION_WITH_SCENARIO_OVERLAY",
+      "net_return": "-0.063701694644445900000000",
+      "impact_bps_initial_capital": "0E-65",
+      "turnover": "31.9799633554999999904",
+      "effective_fee_bps": "5.000000000000000001500939806",
+      "embedded_slippage_bps": "3.505721734378364460964084379",
+      "fees_bps_initial_capital": "159.89981677750000",
+      "slippage_bps_initial_capital": "112.11285260000",
+      "funding_bps_initial_capital": "119.871161533041030000",
+      "funding_to_execution_cost": "0.4406822733932421059184236195",
+      "residual_before_funding_and_costs": "-484.87543860000003",
+      "residual_return": "-0.048487543860000003",
+      "no_fee_no_slippage_fixed_fill_return": "-0.0365004277066959",
+      "return_change_per_extra_fee_bp": "-0.00319799633554999999904",
+      "accepted_attempt_rate": 0.812089356110381,
+      "trades": 618,
+      "rejected_attempts": 143,
+      "maximum_lagged_proxy_participation": "0.002863286008246316766133849809",
+      "fee_counterfactuals": [
+        {
+          "multiplier": "0",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.0477117129666959"
+        },
+        {
+          "multiplier": "0.5",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.0557067038055709"
+        },
+        {
+          "multiplier": "1",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.0637016946444459"
+        },
+        {
+          "multiplier": "2",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.0796916763221959"
+        }
+      ]
+    },
+    {
+      "capital": "10000",
+      "coefficient": "0.5",
+      "evidence_class": "SAVED_REPLAY_DERIVATION_WITH_SCENARIO_OVERLAY",
+      "net_return": "-0.0662203582727823350586482901",
+      "impact_bps_initial_capital": "25.18663628336435058648290068"
+    },
+    {
+      "capital": "10000",
+      "coefficient": "1",
+      "evidence_class": "SAVED_REPLAY_DERIVATION_WITH_SCENARIO_OVERLAY",
+      "net_return": "-0.0687390219011187701172965801",
+      "impact_bps_initial_capital": "50.37327256672870117296580118"
+    },
+    {
+      "capital": "100000",
+      "coefficient": "0",
+      "evidence_class": "SAVED_REPLAY_DERIVATION_WITH_SCENARIO_OVERLAY",
+      "net_return": "-0.08973563928030100000000",
+      "impact_bps_initial_capital": "0E-64",
+      "turnover": "29.5501030051349999272",
+      "effective_fee_bps": "5.000000000000000012318061969",
+      "embedded_slippage_bps": "3.475109020505116866519692388",
+      "fees_bps_initial_capital": "147.7505150256750000",
+      "slippage_bps_initial_capital": "102.689829510000",
+      "funding_bps_initial_capital": "119.665926092665470000",
+      "funding_to_execution_cost": "0.4778220790046036984728343682",
+      "residual_before_funding_and_costs": "-7665.8197436000047",
+      "residual_return": "-0.076658197436000047",
+      "no_fee_no_slippage_fixed_fill_return": "-0.0646916048267335",
+      "return_change_per_extra_fee_bp": "-0.00295501030051349999272",
+      "accepted_attempt_rate": 0.8618988902589396,
+      "trades": 699,
+      "rejected_attempts": 112,
+      "maximum_lagged_proxy_participation": "0.01232300928683094550826222303",
+      "fee_counterfactuals": [
+        {
+          "multiplier": "0",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.0749605877777335"
+        },
+        {
+          "multiplier": "0.5",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.08234811352901725"
+        },
+        {
+          "multiplier": "1",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.089735639280301"
+        },
+        {
+          "multiplier": "2",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.1045106907828685"
+        }
+      ]
+    },
+    {
+      "capital": "100000",
+      "coefficient": "0.5",
+      "evidence_class": "SAVED_REPLAY_DERIVATION_WITH_SCENARIO_OVERLAY",
+      "net_return": "-0.0958361022177340808234180634",
+      "impact_bps_initial_capital": "61.00462937433080823418063443"
+    },
+    {
+      "capital": "100000",
+      "coefficient": "1",
+      "evidence_class": "SAVED_REPLAY_DERIVATION_WITH_SCENARIO_OVERLAY",
+      "net_return": "-0.1019365651551671616468361269",
+      "impact_bps_initial_capital": "122.0092587486616164683612690"
+    },
+    {
+      "capital": "1000000",
+      "coefficient": "0",
+      "evidence_class": "SAVED_REPLAY_DERIVATION_WITH_SCENARIO_OVERLAY",
+      "net_return": "-0.0984081659879594000000",
+      "impact_bps_initial_capital": "0E-64",
+      "turnover": "19.05561560757440003158",
+      "effective_fee_bps": "4.999999999999999991713728737",
+      "embedded_slippage_bps": "3.343011817087593390951873496",
+      "fees_bps_initial_capital": "95.2780780378720000",
+      "slippage_bps_initial_capital": "63.7031481580000",
+      "funding_bps_initial_capital": "121.110759120279020000",
+      "funding_to_execution_cost": "0.7617928356588792043522422735",
+      "residual_before_funding_and_costs": "-94621.119280400102",
+      "residual_return": "-0.094621119280400102",
+      "no_fee_no_slippage_fixed_fill_return": "-0.0825100433683722",
+      "return_change_per_extra_fee_bp": "-0.001905561560757440003158",
+      "accepted_attempt_rate": 0.9390862944162437,
+      "trades": 925,
+      "rejected_attempts": 60,
+      "maximum_lagged_proxy_participation": "0.04675800292239124417186044314",
+      "fee_counterfactuals": [
+        {
+          "multiplier": "0",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.0888803581841722"
+        },
+        {
+          "multiplier": "0.5",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.0936442620860658"
+        },
+        {
+          "multiplier": "1",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.0984081659879594"
+        },
+        {
+          "multiplier": "2",
+          "evidence_class": "FIXED_FILL_COUNTERFACTUAL",
+          "net_return": "-0.1079359737917466"
+        }
+      ]
+    },
+    {
+      "capital": "1000000",
+      "coefficient": "0.5",
+      "evidence_class": "SAVED_REPLAY_DERIVATION_WITH_SCENARIO_OVERLAY",
+      "net_return": "-0.1050210769290331772438380551",
+      "impact_bps_initial_capital": "66.12910941073777243838055081"
+    },
+    {
+      "capital": "1000000",
+      "coefficient": "1",
+      "evidence_class": "SAVED_REPLAY_DERIVATION_WITH_SCENARIO_OVERLAY",
+      "net_return": "-0.1116339878701069544876761102",
+      "impact_bps_initial_capital": "132.2582188214755448767611024"
+    }
+  ]
+}

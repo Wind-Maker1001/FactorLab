@@ -1,0 +1,99 @@
+{
+  "study": "P21-R01",
+  "delivery": "FINAL_INTEGRATED_FINANCIAL_EVIDENCE",
+  "final_main_commit": "10cffc557b33e007c841896c73cf6e338095adb5",
+  "engineering_research_scope": "COMPLETE",
+  "merge_readiness": "READY_FOR_MERGE",
+  "independent_review": {"fixed_commit": "b0417cf1", "completed_tasks": 3, "material_findings": 0},
+  "financial_admission": "NOT_ESTABLISHED",
+  "new_deployable_alpha": false,
+  "automatic_merge": false,
+  "baseline_commit": "72e0969404d84563ba292a5603f1cc3e8b262586",
+  "new_independent_validation_samples": 0,
+  "new_natural_time_days_generated": 0,
+  "new_significance_tests": 0,
+  "streams": {
+    "A": {
+      "phase2_status": "MECHANISM_ATTRIBUTION_COMPLETE_ACCOUNT_ECONOMICS_DATA_LIMITED",
+      "phase2_protocol": "a/phase2/protocol.json",
+      "phase2_results": "a/phase2/mechanism-results.json",
+      "status": "DESCRIPTIVE_COMPLETE_ACCOUNT_ECONOMICS_DATA_LIMITED",
+      "evidence_class": "HISTORICAL_EXPLORATION",
+      "protocol": "a/protocol.json",
+      "results": ["a/descriptive-v1.json", "a/descriptive-three-venues-v1.json", "a/raw-receipt-audit.json"],
+      "account_net_return": null,
+      "remaining": ["historical settlement economic-time mapping", "funding marks and historical execution contract", "qualified independent sample"]
+    },
+    "B": {
+      "phase2_status": "FREQUENCY_WINDOW_MECHANISM_COMPLETE",
+      "phase2_protocol": "b/phase2/protocol.json",
+      "phase2_results": "b/phase2/results-final.json",
+      "phase2_cells": 42,
+      "phase2_evaluation_observations": 725,
+      "status": "BOUNDED_ATTRIBUTION_COMPLETE",
+      "evidence_class": "HISTORICAL_REUSE",
+      "protocols": ["b/PROTOCOL.md", "b/fixed-capital-protocol.json"],
+      "results": ["b/attribution.json", "b/fixed-capital.json", "b/inherited-inference.json"],
+      "original_methods": 5,
+      "original_comparison_family": 4,
+      "cost_cells": 15,
+      "additional_fixed_initial_capital_control": 1,
+      "inherited_holm_p_min_variance": 0.188,
+      "inference": "No significant risk improvement or new Alpha; fixed-path friction is not the whole return sacrifice",
+      "remaining": ["independent unrevealed sample"]
+    },
+    "C": {
+      "status": "REUSE_COMPLETE_DEPLOYABLE_CAPACITY_UNIDENTIFIED",
+      "evidence_class": "HISTORICAL_REUSE_AND_COUNTERFACTUAL_SCENARIOS",
+      "protocol": "c/freeze.json",
+      "results": ["c/results.json"],
+      "reused_scenarios": 9,
+      "rerun_original_experiments": 0,
+      "deployable_capacity": null,
+      "remaining": ["calibrated impact", "paired minimum-order and participation controls", "Alpaca order-level cost identification"]
+    },
+    "D": {
+      "status": "REUSE_COMPLETE_ECONOMIC_RELATION_DATA_LIMITED",
+      "evidence_class": "HISTORICAL_REUSE_PSEUDO_OOS",
+      "protocol": "d/protocol.json",
+      "results": ["d/results.json"],
+      "inherited_candidates": 108,
+      "inherited_contrasts": 12646,
+      "inherited_tests": 45,
+      "inherited_insufficient_tests": 8,
+      "inherited_holm_005_rejections": 0,
+      "economic_value_increment": null,
+      "remaining": ["actual mature natural-time labels and evaluation", "matched executed-account economics"]
+    },
+    "E": {
+      "status": "DATA_LIMITED",
+      "evidence_class": "QUALIFICATION_AUDIT_OF_EXISTING_EVIDENCE",
+      "results": ["e/qualification-matrix.json"],
+      "real_enhanced_index_net_return_improvement": null,
+      "tracking_error_improvement": null,
+      "information_ratio_improvement": null
+    },
+    "F": {
+      "status": "MERGED_EVIDENCE_CONSUMED_LONG_TERM_ACCUMULATION_CONTINUES",
+      "results": ["f/status.json", "f/phase2-dependencies.json", "f/final-evidence.json"],
+      "current_complete_date_slots": 5,
+      "current_qualified_prospective_days": 0,
+      "current_carry_cutoff": "2026-12-06T13:00:00+00:00",
+      "minimum_qualified_days": 120,
+      "inherited_local_observation_days": 1,
+      "inherited_cutoff": "2026-12-02T00:00:00+00:00",
+      "new_days_generated_by_R01": 0,
+      "P21_05_mature_evaluations": 0,
+      "official_account_health": "UNKNOWN",
+      "official_account_snapshot": null
+    }
+  },
+  "hypotheses_for_independent_validation": [
+    "Cross-venue matched-delta funding compensation survives basis, fees and segregated collateral under qualified execution",
+    "Finite lower-turnover or more stable allocation changes reduce return sacrifice on unrevealed data",
+    "Drift improves frozen-target forecast loss beyond recent mature RankIC in natural time",
+    "Fixed fusion reduces actual trading-path instability rather than merely rank ties",
+    "Common market risk and execution costs explain part of drift/disagreement-to-net-loss association"
+  ],
+  "review_record": "REVIEW.md"
+}

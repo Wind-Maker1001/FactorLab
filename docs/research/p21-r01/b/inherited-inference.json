@@ -1,0 +1,163 @@
+{
+  "source": "D:\\Code\\FactorLab-local\\p21-02-historical-v2\\study.json",
+  "evidence_class": "INHERITED_DISCLOSED_INFERENCE",
+  "inference": {
+    "primary": "annualized_volatility_reduction_vs_equal",
+    "alternative": "method_minus_equal_less_than_zero",
+    "family": [
+      "minimum_variance",
+      "risk_parity",
+      "hrp",
+      "cvar"
+    ],
+    "comparisons": {
+      "minimum_variance": {
+        "status": "ESTIMATED",
+        "observations": 851,
+        "annualized_volatility_difference": -0.00137483238803176,
+        "volatility_difference_interval95": [
+          -0.0030755831042535964,
+          0.00019434868069608888
+        ],
+        "risk_reduction_p": 0.047,
+        "mean_daily_net_difference": -3.164408296668035e-05,
+        "hac_se": 1.3533366551947712e-05,
+        "mean_net_difference_interval95": [
+          -5.8891326683724244e-05,
+          -6.522923414994026e-06
+        ],
+        "holm_p": 0.188
+      },
+      "risk_parity": {
+        "status": "ESTIMATED",
+        "observations": 851,
+        "annualized_volatility_difference": -7.726179967939033e-06,
+        "volatility_difference_interval95": [
+          -1.7151123514620602e-05,
+          1.8820194247637307e-06
+        ],
+        "risk_reduction_p": 0.054,
+        "mean_daily_net_difference": -1.9197295649056005e-07,
+        "hac_se": 1.379770756126341e-07,
+        "mean_net_difference_interval95": [
+          -4.682306237482577e-07,
+          8.110038862461171e-08
+        ],
+        "holm_p": 0.188
+      },
+      "hrp": {
+        "status": "ESTIMATED",
+        "observations": 851,
+        "annualized_volatility_difference": -1.5555131287807092e-05,
+        "volatility_difference_interval95": [
+          -3.439764558482748e-05,
+          3.735661077436982e-06
+        ],
+        "risk_reduction_p": 0.054,
+        "mean_daily_net_difference": -4.048211799882242e-07,
+        "hac_se": 2.749935719294925e-07,
+        "mean_net_difference_interval95": [
+          -9.525661649130478e-07,
+          1.479545268538086e-07
+        ],
+        "holm_p": 0.188
+      },
+      "cvar": {
+        "status": "ESTIMATED",
+        "observations": 851,
+        "annualized_volatility_difference": 0.0002610650752409934,
+        "volatility_difference_interval95": [
+          -0.0013850717560999325,
+          0.002204951969721462
+        ],
+        "risk_reduction_p": 0.64,
+        "mean_daily_net_difference": -1.0515576540608974e-05,
+        "hac_se": 1.467676494617732e-05,
+        "mean_net_difference_interval95": [
+          -4.1225882802332666e-05,
+          1.6055480535094756e-05
+        ],
+        "holm_p": 0.64
+      }
+    }
+  },
+  "economic_metrics": {
+    "equal": {
+      "net_return": 1.383315390683896,
+      "annualized_volatility": 0.1530888550886057,
+      "sharpe": 1.7570739037461467,
+      "maximum_drawdown": -0.14465378574925258,
+      "var95": 0.013386490594001321,
+      "cvar95": 0.02099703512428838,
+      "transfer_cost": 5.552273445129311,
+      "mean_capital_employed": 14916.966669852905,
+      "mean_budget_deviation": 0.007732594422326938
+    },
+    "minimum_variance": {
+      "net_return": 1.3216564810451445,
+      "annualized_volatility": 0.15171402270057394,
+      "sharpe": 1.7204350572003761,
+      "maximum_drawdown": -0.14945703085112438,
+      "var95": 0.013245337710514615,
+      "cvar95": 0.021019571983916043,
+      "transfer_cost": 89.51355880166749,
+      "mean_capital_employed": 14714.826621405426,
+      "mean_budget_deviation": 0.9786815180586184
+    },
+    "risk_parity": {
+      "net_return": 1.3829357332290857,
+      "annualized_volatility": 0.15308112890863776,
+      "sharpe": 1.7568465621000116,
+      "maximum_drawdown": -0.14467010778881217,
+      "var95": 0.013384514993495522,
+      "cvar95": 0.020997442055488875,
+      "transfer_cost": 6.009094098031566,
+      "mean_capital_employed": 14915.671086214452,
+      "mean_budget_deviation": 1.0008742845163804e-06
+    },
+    "hrp": {
+      "net_return": 1.3825139772816781,
+      "annualized_volatility": 0.1530732999573179,
+      "sharpe": 1.7565860105464657,
+      "maximum_drawdown": -0.14469008024009344,
+      "var95": 0.013382539623900125,
+      "cvar95": 0.020997848283344514,
+      "transfer_cost": 6.755345596096775,
+      "mean_capital_employed": 14914.2359397957,
+      "mean_budget_deviation": 0.007732594422326933
+    },
+    "cvar": {
+      "net_return": 1.3617944797114103,
+      "annualized_volatility": 0.1533499201638467,
+      "sharpe": 1.7368023841014184,
+      "maximum_drawdown": -0.14404761853131176,
+      "var95": 0.013510762175077184,
+      "cvar95": 0.02110734975097834,
+      "transfer_cost": 101.98557542836993,
+      "mean_capital_employed": 14840.127221339226,
+      "mean_budget_deviation": 0.9999996799058871
+    }
+  },
+  "protocol": {
+    "methods": [
+      "equal",
+      "minimum_variance",
+      "risk_parity",
+      "hrp",
+      "cvar"
+    ],
+    "lookback": 126,
+    "rebalance_every": 21,
+    "initial_capital": 10000.0,
+    "investment": 0.95,
+    "max_weight": 1.0,
+    "transfer_cost_bps": 5.0,
+    "periods_per_year": 252,
+    "bootstrap_paths": 999,
+    "mean_block_length": 20.0,
+    "seed": 2102,
+    "risk_budget": [],
+    "cvar_beta": 0.95,
+    "qualification": "HISTORICAL_REUSE_MODELED_AVAILABILITY"
+  }
+}

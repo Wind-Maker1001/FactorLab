@@ -1,0 +1,17 @@
+{
+  "study": "R01-B fixed-capital control",
+  "version": 1,
+  "evidence_class": "HISTORICAL_EXPLORATION",
+  "freeze": "Written before computing this control; original five arms and underlying sample already disclosed",
+  "hypothesis": "A no-transfer fixed-initial-capital control may distinguish allocation maintenance from initial sleeve exposure",
+  "primary_metrics": ["cumulative_net_return", "annualized_volatility", "daily_CVaR95"],
+  "control": "Original equal-weight arm: same two sleeves, same 851 dates, 252 annualization, 10000 USD initial capital, 95% invested and 5% zero-interest cash",
+  "new_arm": "Invest 47.5% each in V179/V182 at first evaluation boundary after 5bp L1 entry fee on post-cost NAV; thereafter no transfers or terminal liquidation",
+  "fee_equation": "post_cost_NAV=10000/(1+0.0005*0.95)",
+  "source": "Same cohort source parquet and study.json as original five arms; sleeve net returns already include their costs",
+  "estimation_window": "No estimator; preserve original 126-day warmup by using only original 851 evaluation dates",
+  "family": {"new_descriptive_arms": 1, "new_significance_tests": 0},
+  "exclusions": "No additional dates, securities, fill-zero, interpolation, parameter or ratio search",
+  "missing_or_failure": "Missing/non-finite sleeve returns or unequal source dates fail this control; report failure, never substitute equal-weight",
+  "interpretation": "Fixed-return replay, not actual shared-account execution or independent validation; weights drift and 5% cash is initial only"
+}
