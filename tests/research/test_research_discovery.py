@@ -21,6 +21,25 @@ def test_every_registered_entry_has_structurally_valid_example():
     assert describe('model_drift')['inputs']['data']['formats'] == ['.json']
 
 
+def test_strategy_package_discovery_uses_formal_contract():
+    contract = describe('strategy_package_replay')
+    assert contract['metadata_status'] == 'DECLARED'
+    assert contract['required_outputs'] == ['definition.json', 'study.json']
+    assert contract['devices'] == ['cpu', 'auto']
+    assert len(contract['conditional_input_contracts']) == 2
+    value = manifest('strategy_package_replay')
+    tasks.validate_manifest(value)
+    value['tasks'][0]['inputs'].update(prediction_definition='pd.json', prediction_receipt_r1='r1.json')
+    tasks.validate_manifest(value)
+    del value['tasks'][0]['inputs']['prediction_definition']
+    with pytest.raises(ManifestError) as caught:
+        tasks.validate_manifest(value)
+    assert caught.value.to_dict()['path'] == '/tasks/0/inputs/prediction_definition'
+    usdm = manifest('strategy_package_replay')
+    usdm['tasks'][0]['inputs'] = dict(definition='definition.json', events='events.json')
+    tasks.validate_manifest(usdm)
+
+
 def test_econometrics_discovery_uses_formal_contract():
     contract = describe('financial_econometrics')
     assert contract['metadata_status'] == 'DECLARED'

@@ -135,6 +135,12 @@ def input_contract(entry, params):
             return dict(required=['definition'], allowed=None, minimum_count=2)
         names = ['definition', 'data'] + (['checkpoint'] if params.get('stage') == 'infer' else [])
         return dict(required=names, allowed=names)
+    if entry == 'strategy_package_replay':
+        return dict(required=['definition'],
+                    allowed=['definition', 'bars', 'calendar', 'securities', 'fees', 'actions',
+                             'benchmark', 'reference_observations', 'prediction_definition', 'events'],
+                    additional_pattern=r'prediction_receipt_[a-zA-Z0-9_]+',
+                    minimum_count=2)
     if entry == 'financial_econometrics':
         return dict(required=['definition', 'data'], allowed=[], additional_pattern=r'[a-z][a-z0-9_]*')
     if entry == 'market_economics':

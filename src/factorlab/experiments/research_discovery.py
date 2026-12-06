@@ -31,6 +31,22 @@ PURPOSES = {
 
 
 ENTRY_METADATA = {
+    'strategy_package_replay': dict(
+        financial_purpose='Trusted V2 StrategyPackage causal historical account replay (US/China daily cash equity and bounded USD-M)',
+        inputs={'definition': {'formats': ['.json'], 'schema_version': 1,
+                               'required_fields': ['schema_version', 'package_id', 'market', 'symbols',
+                                                   'account', 'execution', 'data', 'evaluation', 'output_level']},
+                'bars': {'formats': ['.parquet', '.json']},
+                'calendar': {'formats': ['.json']},
+                'securities': {'formats': ['.parquet', '.json']},
+                'fees': {'formats': ['.json']},
+                'actions': {'formats': ['.json']}},
+        additional_inputs='Daily cash equity also accepts benchmark, reference_observations, prediction_definition and prediction_receipt_<id> files; bounded USD-M mode uses definition and events (.json) only, requires evaluation.benchmark=cash (zero return, NAV=1), rejects historical=True warmup events before execution, and requires quote coverage on every UTC calendar day in its evaluation span. Strategy packages resolve locally from FACTORLAB_RESEARCH_STRATEGY_ROOT and are never uploaded.',
+        evidence_limits=['Research evidence is not production trading authorization or formal admission',
+                         'Unsupported decision kinds, schedules or execution contracts fail explicitly',
+                         'Synthetic fixtures and historical prediction reuse are never independent prospective evidence'],
+        result_types=['strategy_package_replay_study', 'portfolio_evaluation'],
+        required_outputs=['definition.json', 'study.json']),
     'financial_econometrics': dict(
         financial_purpose='Time-series, Fama–MacBeth, panel and announcement-event econometric research',
         inputs={'definition': {'formats': ['.json'], 'schema_version': 1},
@@ -94,6 +110,12 @@ def input_formats(entry, parameters, names):
         elif entry == 'model_benchmark':
             formats['data'].update(filename='manifest.json', additional_artifacts=[
                 'Explicit train/valid/test CSV and NPZ matrices, or standard panel.parquet'])
+    if entry == 'strategy_package_replay':
+        for name in ('bars', 'securities', 'benchmark'):
+            if name in formats:
+                formats[name] = {'formats': ['.parquet', '.json']}
+        if 'events' in formats:
+            formats['events'] = {'formats': ['.json']}
     if entry == 'bootstrap':
         formats['returns'] = {'formats': ['.npz'], 'payload': 'returns numeric matrix'}
     if 'checkpoint' in formats:
@@ -132,6 +154,10 @@ def describe(entry):
         inputs['data'] = 'manifest.json'
     if entry == 'regime_optimization':
         inputs['data'] = 'versions/REPLACE_WITH_DATA_VERSION.json'
+    if entry == 'strategy_package_replay':
+        inputs = dict(definition='definition.json', bars='bars.parquet', calendar='calendar.json',
+                      securities='securities.parquet', fees='fees.json', actions='actions.json',
+                      benchmark='benchmark.parquet')
     example = dict(id='research', entry=entry, parameters=example_parameters,
                    inputs=inputs, device='cpu', memory_budget_mb=2048,
                    gpu_memory_limit_mb=None, timeout_seconds=300, outputs=required_outputs)
@@ -144,6 +170,18 @@ def describe(entry):
     if 'benchmark' in parameter_definitions:
         parameter_definitions['benchmark'].update(type='string', enum=list(tasks.BENCHMARKS), required=True)
     variants = []
+    if entry == 'strategy_package_replay':
+        cash_required = ['definition', 'bars', 'calendar', 'securities', 'fees', 'actions']
+        cash_allowed = cash_required + ['benchmark', 'reference_observations', 'prediction_definition']
+        variants.append(dict(when={'market': ['us_equity', 'china_ashare']},
+                             contract=dict(required=cash_required, allowed=cash_allowed,
+                                           additional_pattern=r'prediction_receipt_[a-zA-Z0-9_]+'),
+                             inputs=input_formats(entry, {}, cash_required)))
+        variants.append(dict(when={'market': 'binance_usdm'},
+                             contract=dict(required=['definition', 'events'], allowed=['definition', 'events'],
+                                           evaluation_benchmark='cash', historical_observations=False,
+                                           valuation_calendar='UTC_DAILY_CONTIGUOUS'),
+                             inputs=input_formats(entry, {}, ['definition', 'events'])))
     if entry in {'factor_research', 'alpha_discovery', 'model_lifecycle'}:
         for stage in parameter_definitions['stage']['enum']:
             stage_contract = input_contract(entry, {'stage': stage})
@@ -219,7 +257,7 @@ def _financial_summary(run, max_bytes=262144):
     report = dict(reference=str(path), status='READ',
                   summary={key: value[key] for key in fields if key in value})
     if reference == 'report.json' and run['validation'].get('research_entry') in {
-            'cross_strategy', 'model_drift', 'market_economics'}:
+            'cross_strategy', 'model_drift', 'market_economics', 'strategy_package_replay'}:
         study_path = Path(directory) / 'study.json'
         if study_path.is_file():
             report['study'] = _study_summary(study_path, max_bytes)
@@ -237,7 +275,9 @@ def _study_summary(path, max_bytes):
     fields = ('schema', 'status', 'qualification', 'estimand', 'protocol_identity',
               'methods', 'inference', 'statistics', 'summary', 'result', 'results',
               'limitations', 'data_limitations', 'reason', 'reasons', 'mode', 'as_of',
-              'automatic_actions', 'historical_actual_net_return', 'study')
+              'automatic_actions', 'historical_actual_net_return', 'study',
+              'package_id', 'final_nav', 'sessions', 'trades', 'rejections', 'orders',
+              'metrics', 'evidence', 'execution_scope')
     return dict(reference=str(path), status='READ',
                 summary={key: value[key] for key in fields if key in value})
 

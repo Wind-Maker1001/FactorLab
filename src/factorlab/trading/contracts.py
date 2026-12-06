@@ -17,6 +17,7 @@ class Market(StrEnum):
     BINANCE_SPOT = "BINANCE_SPOT"
     BINANCE_EQUITY = "BINANCE_EQUITY"
     ALPACA_US_EQUITY = "ALPACA_US_EQUITY"
+    CHINA_ASHARE = "CHINA_ASHARE"  # Research cash-account identity; no production adapter.
 
 
 class Side(StrEnum):

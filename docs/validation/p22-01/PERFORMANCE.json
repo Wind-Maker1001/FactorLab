@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "followup_runtime_profile_comparison": {
+    "scope": "source-tree; same strategy, financial contract, data and output level; runtime profile changes package identity",
+    "default_seconds": 47.79726269998355,
+    "lightweight_seconds": 15.320623699983116,
+    "default_dependency_preparation_seconds": 32.1681979,
+    "lightweight_dependency_preparation_seconds": 1.3449621,
+    "default_worker_peak_bytes": 94932992,
+    "lightweight_worker_peak_bytes": 33382400,
+    "exact_equal": ["nav", "trades", "positions", "rejections", "decision_payloads", "state"],
+    "persistent_worker": false
+  },
+  "copies": 2,
+  "workers": 2,
+  "source_lines": 47,
+  "declared_input_files": 8,
+  "submission_files": 1,
+  "sequential_seconds": 103.65345059998799,
+  "parallel_seconds": 57.869530900003156,
+  "speedup": 1.7911576089859462,
+  "parallel_efficiency": 0.8955788044929731,
+  "sequential": [
+    {
+      "elapsed_seconds": 52.57002059998922,
+      "account": {
+        "final_nav": 1.0465949802999999,
+        "final_cash": 20895.29802999999,
+        "final_available_cash": 20735.97989999999,
+        "trades": 19,
+        "rejections": 0
+      },
+      "replay_performance": {
+        "cold_load_seconds": 1.7195608000038192,
+        "elapsed_seconds": 50.154182300000684,
+        "first_decision_seconds": 1.3985658999881707,
+        "host_lifetime_peak_memory_bytes": 154566656,
+        "memory_scope": "host process lifetime peak and maximum isolated-worker process peak; not aggregate machine memory",
+        "new_worker_decisions": 32,
+        "resumed_decisions": 0,
+        "worker_max_process_peak_memory_bytes": 94855168
+      }
+    },
+    {
+      "elapsed_seconds": 51.083355300012045,
+      "account": {
+        "final_nav": 1.0465949802999999,
+        "final_cash": 20895.29802999999,
+        "final_available_cash": 20735.97989999999,
+        "trades": 19,
+        "rejections": 0
+      },
+      "replay_performance": {
+        "cold_load_seconds": 2.0342519999830984,
+        "elapsed_seconds": 47.78535610000836,
+        "first_decision_seconds": 1.4087651000008918,
+        "host_lifetime_peak_memory_bytes": 154398720,
+        "memory_scope": "host process lifetime peak and maximum isolated-worker process peak; not aggregate machine memory",
+        "new_worker_decisions": 32,
+        "resumed_decisions": 0,
+        "worker_max_process_peak_memory_bytes": 94945280
+      }
+    }
+  ],
+  "parallel": [
+    {
+      "elapsed_seconds": 57.30190950000542,
+      "account": {
+        "final_nav": 1.0465949802999999,
+        "final_cash": 20895.29802999999,
+        "final_available_cash": 20735.97989999999,
+        "trades": 19,
+        "rejections": 0
+      },
+      "replay_performance": {
+        "cold_load_seconds": 2.037973200000124,
+        "elapsed_seconds": 52.02153230001568,
+        "first_decision_seconds": 1.546531900006812,
+        "host_lifetime_peak_memory_bytes": 154226688,
+        "memory_scope": "host process lifetime peak and maximum isolated-worker process peak; not aggregate machine memory",
+        "new_worker_decisions": 32,
+        "resumed_decisions": 0,
+        "worker_max_process_peak_memory_bytes": 94883840
+      }
+    },
+    {
+      "elapsed_seconds": 57.29158540000208,
+      "account": {
+        "final_nav": 1.0465949802999999,
+        "final_cash": 20895.29802999999,
+        "final_available_cash": 20735.97989999999,
+        "trades": 19,
+        "rejections": 0
+      },
+      "replay_performance": {
+        "cold_load_seconds": 2.0391931000049226,
+        "elapsed_seconds": 52.02304030000232,
+        "first_decision_seconds": 1.547050399996806,
+        "host_lifetime_peak_memory_bytes": 154431488,
+        "memory_scope": "host process lifetime peak and maximum isolated-worker process peak; not aggregate machine memory",
+        "new_worker_decisions": 32,
+        "resumed_decisions": 0,
+        "worker_max_process_peak_memory_bytes": 95064064
+      }
+    }
+  ],
+  "protocol": "identical package, data, fees, calendar and cash; independent accounts and Tracker stores",
+  "original_strategy_replay_comparison": "NOT_COMPARABLE: legacy weekly eight-symbol provider and quantity-delta LIMIT packages are different execution contracts"
+}

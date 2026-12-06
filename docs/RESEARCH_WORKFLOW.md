@@ -26,6 +26,7 @@ bounded queries, evidence restrictions and operation boundaries.
 | `factor_research` | Existing cross-sectional factor study; qualify/freeze/universe/factors stages | Definition plus collector manifest and explicitly named panel files |
 | `alpha_discovery` | Frozen Alpha freeze/screen/test/account/export stages | Config or frozen study artifacts, plus explicitly bound main/terminal data |
 | `strategy_replay` | Native V69/V179/V182 providers and independent backtester | Definition and numeric MarketPanel NPZ |
+| `strategy_package_replay` | Trusted V2 package decisions connected to existing daily equity accounts | Pinned package ID, explicit market tables and bounded reference observations; [contract](validation/p22-01/CONTRACT.md) |
 | `tier2_mc` | Existing historical calibration and persistent Tier2StudyPool | Definition and numeric MarketPanel NPZ |
 | `multi_mechanism` / `cross_sectional_replay` | Fixed-target shared-account replay | Existing frozen definition and NPZ |
 | `grid_scan` | Existing frozen-path paired parameter scan | Existing scan definition and NPY |

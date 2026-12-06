@@ -11,12 +11,13 @@ from factorlab.experiments.research_contracts import (
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                     'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics')
+                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'strategy_package_replay')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
+    'strategy_package_replay': set(),
     'financial_econometrics': set(),
     'market_economics': set(),
     'cross_strategy': set(),
@@ -231,22 +232,40 @@ def validate_manifest(manifest, root=None):
         inputs = task['inputs']
         if not isinstance(inputs, dict):
             raise ManifestError('Inputs must be a named mapping', path=base + '/inputs', code='INVALID_TYPE')
-        if task['entry'] == 'v179_v182_ridge':
-            from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
-            contract = dict(required=sorted(RIDGE_INPUTS), allowed=sorted(RIDGE_INPUTS))
-        else:
+        if task['entry'] == 'strategy_package_replay':
             contract = input_contract(task['entry'], params)
-        missing = set(contract['required']) - inputs.keys()
-        unexpected = [key for key in inputs if contract['allowed'] is not None
-                      and key not in contract['allowed']
-                      and not (isinstance(key, str) and contract.get('additional_pattern')
-                               and re.fullmatch(contract['additional_pattern'], key))]
-        if missing or unexpected or len(inputs) < contract.get('minimum_count', 0):
-            field = sorted(missing or unexpected)[0] if missing or unexpected else ''
-            raise ManifestError('Unexpected or missing registered input',
-                                path=base + '/inputs' + ('/' + pointer(field) if field else ''),
-                                code='INPUT_BINDING', context=dict(missing=sorted(missing),
-                                unexpected=sorted(unexpected), contract=contract))
+            required_cash = {'definition', 'bars', 'calendar', 'securities', 'fees', 'actions'}
+            receipt_inputs = {name for name in inputs if re.fullmatch('prediction_receipt_[a-zA-Z0-9_]+', name)}
+            optional_cash = {'reference_observations', 'benchmark', 'prediction_definition'} | receipt_inputs
+            if set(inputs) != {'definition', 'events'}:
+                missing_cash = sorted(required_cash - set(inputs))
+                unexpected_cash = sorted(set(inputs) - required_cash - optional_cash)
+                if missing_cash or unexpected_cash:
+                    field = (missing_cash or unexpected_cash)[0]
+                    raise ManifestError('Package research requires explicit market tables or USD-M events and named reference artifacts',
+                                        path=base + '/inputs/' + pointer(field), code='INPUT_BINDING',
+                                        context=dict(missing=missing_cash, unexpected=unexpected_cash, contract=contract))
+                if receipt_inputs and 'prediction_definition' not in inputs:
+                    raise ManifestError('Prediction receipts require a pinned admission definition',
+                                        path=base + '/inputs/prediction_definition', code='INPUT_BINDING',
+                                        context=dict(missing=['prediction_definition'], unexpected=[], contract=contract))
+        else:
+            if task['entry'] == 'v179_v182_ridge':
+                from factorlab.experiments.ridge_workloads import RIDGE_INPUTS
+                contract = dict(required=sorted(RIDGE_INPUTS), allowed=sorted(RIDGE_INPUTS))
+            else:
+                contract = input_contract(task['entry'], params)
+            missing = set(contract['required']) - inputs.keys()
+            unexpected = [key for key in inputs if contract['allowed'] is not None
+                          and key not in contract['allowed']
+                          and not (isinstance(key, str) and contract.get('additional_pattern')
+                                   and re.fullmatch(contract['additional_pattern'], key))]
+            if missing or unexpected or len(inputs) < contract.get('minimum_count', 0):
+                field = sorted(missing or unexpected)[0] if missing or unexpected else ''
+                raise ManifestError('Unexpected or missing registered input',
+                                    path=base + '/inputs' + ('/' + pointer(field) if field else ''),
+                                    code='INPUT_BINDING', context=dict(missing=sorted(missing),
+                                    unexpected=sorted(unexpected), contract=contract))
         if task['entry'] == 'model_lifecycle' and params.get('stage') not in ('train', 'infer', 'fuse'):
             raise ManifestError('Model lifecycle requires train/infer/fuse and explicit model inputs',
                                 path=base + '/parameters/stage')
@@ -257,6 +276,9 @@ def validate_manifest(manifest, root=None):
                 raise ManifestError('Ridge requires original symbol parquet inputs', path=path)
             if root is not None:
                 at(path, input_path, root, value)
+        if task['entry'] == 'strategy_package_replay' and root is not None:
+            from factorlab.experiments.strategy_package_workloads import validate_inputs
+            at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})
         if task['entry'] == 'model_benchmark' and root is not None:
             from factorlab.experiments.model_benchmark_workloads import validate_inputs
             at(base + '/inputs', validate_inputs, {name: input_path(root, value) for name, value in inputs.items()})
@@ -278,7 +300,7 @@ def validate_manifest(manifest, root=None):
         outputs = task['outputs']
         if not isinstance(outputs, list) or not outputs or len(set(outputs)) != len(outputs):
             raise ManifestError('Unique declared outputs are required', path=base + '/outputs')
-        if task['entry'] in {'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics'} and not {'definition.json', 'study.json'} <= set(outputs):
+        if task['entry'] in {'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'strategy_package_replay'} and not {'definition.json', 'study.json'} <= set(outputs):
             raise ManifestError('Research outputs must declare definition.json and study.json', path=base + '/outputs', context={'required': ['definition.json', 'study.json']})
         if task['entry'] == 'model_benchmark':
             from factorlab.experiments.model_benchmark_workloads import output_files

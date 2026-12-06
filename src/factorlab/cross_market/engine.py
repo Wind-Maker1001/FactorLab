@@ -257,7 +257,7 @@ class ExecutionEngine:
                 source_version=getattr(r,'source_version',ledger.version), evidence_status=getattr(r,'evidence_status','DECLARED_V1'),
                 target_id=r.target_id, target_quantity_after=self.quantity(r.target_id) if isinstance(r.target_id,str) else 0.))
 
-    def run(self, bars, targets, start, end):
+    def run(self, bars, targets, start, end, *, on_close=None):
         if self._used:
             raise ContractError('execution engines are single-run accounting objects')
         self._used = True
@@ -341,6 +341,19 @@ class ExecutionEngine:
             nav.append(dict(date=day, valuation_at=self.adapter.calendar.at(day, 'close'), nav=(self.cash + market_value + receivable) / self.initial_cash,
                             cash=self.cash, available_cash=self.available_cash(), unsettled_cash=sum(p['amount'] for p in self.pending),
                             dividend_receivable=receivable, currency=self.adapter.currency))
+            if on_close is not None:
+                weights = on_close(self, day, dict(nav[-1]))
+                if weights is not None:
+                    if (not all(math.isfinite(w) and w >= 0 for w in weights.values())
+                            or sum(weights.values()) > 1 + 1e-8):
+                        raise ContractError('invalid long-only target weights')
+                    if day != sessions.index[-1]:
+                        next_day = self.adapter.calendar.shift(day, 1)
+                        close = self.adapter.calendar.at(day, 'close')
+                        if close >= self.adapter.calendar.at(next_day, 'open'):
+                            raise ContractError('signal must precede execution session open')
+                        orders[next_day] = dict(weights)
+                        decision_times[next_day] = (dict.fromkeys(weights, close), close)
         return BacktestResult(pd.DataFrame(nav), pd.DataFrame(self.trades), pd.DataFrame(positions),
                               pd.DataFrame(self.rejections), pd.DataFrame(self.action_log), 'total_return_cash_dividends_not_reinvested_automatically',
                               pd.DataFrame(self.execution_audit))

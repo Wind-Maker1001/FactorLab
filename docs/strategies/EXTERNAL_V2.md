@@ -56,6 +56,12 @@ OHLCV、调整口径和基准身份由数据生产者负责。更换来源、复
 
 发布新模型时保留原包，使用新的包和模型版本，并通过现有部署路径切换。模型决策收据记录工件版本、摘要与生效时间。活动实例只为推进时钟的新事件执行模型，重复输入返回已有收据，回滚恢复旧包的 checkpoint。P10-04 可将旧收据对应的包和原事件交给隔离 worker 重放。
 
+## 通用历史研究
+
+Research Runner 的 `strategy_package_replay` 通过固定 `package_id` 连接现有日线账户，不需要登记新的策略名称或新增专用 runner。操作方用 `FACTORLAB_RESEARCH_STRATEGY_ROOT` 指定已接受的本地发布目录；提交文件只包含行情、身份、费用、日历和研究定义，不能自行授权 Python。构造参数沿用包 `configuration`，修改参数后使用新包身份。
+
+[研究合同与金融能力边界](../validation/p22-01/CONTRACT.md)；[外部策略示例](../../examples/strategy_package_research/README.md)。不支持的订单或资金费合同明确拒绝，不会转成近似信号。旧 `strategy_replay` 和 Custom Strategy 的复现合同保持不变。
+
 ## 本地运行和验证入口
 
 从 checkout 根目录执行，使用相同环境中安装的 FactorLab，或把 `src` 加入 `PYTHONPATH`。

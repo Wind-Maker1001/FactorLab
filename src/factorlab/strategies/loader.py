@@ -529,6 +529,8 @@ class LoadedStrategy:
             raise ValueError('explicit trusted=True is required for Python strategy code')
         self.timeout = timeout
         self._closed = False
+        self._persistent = False
+        self._persistent_session = None
         self.last_worker_receipt = None
         self._active_slots: set[_ExecutionSlot] = set()
         self._finalizer = weakref.finalize(self, _cleanup_slots, self._active_slots)
@@ -570,18 +572,25 @@ class LoadedStrategy:
 
     @classmethod
     def from_strategy_package(cls, release_dir, manifest=None, *, trusted=False, timeout=15, qualify=None,
-                              demo_validation=False):
-        """Load a verified S03 StrategyPackage using the S01 isolated worker process."""
+                              demo_validation=False, persistent=False):
+        """Load a verified S03 StrategyPackage using the S01 isolated worker process.
+
+        Production callers use the default one-shot worker (``persistent=False``).
+        Research replay may opt into a package-bound isolated persistent worker
+        subprocess (``persistent=True``) to amortize interpreter and dependency
+        startup across sequential decisions of one replay run.
+        """
         if trusted is not True:
             raise ValueError('explicit trusted=True is required for Python strategy code')
         try:
             return cls._from_strategy_package(release_dir, manifest, timeout=timeout, qualify=qualify,
-                                             demo_validation=demo_validation)
+                                             demo_validation=demo_validation, persistent=bool(persistent))
         except (OSError, ValueError, TypeError, KeyError, ArithmeticError) as error:
             raise StrategyPackageError(str(error)) from error
 
     @classmethod
-    def _from_strategy_package(cls, release_dir, manifest, *, timeout, qualify, demo_validation):
+    def _from_strategy_package(cls, release_dir, manifest, *, timeout, qualify, demo_validation,
+                               persistent=False):
         from .package import (
             digest,
             manifest_spec,
@@ -605,6 +614,8 @@ class LoadedStrategy:
         instance = cls.__new__(cls)
         instance.timeout = timeout
         instance._closed = False
+        instance._persistent = bool(persistent)
+        instance._persistent_session = None
         instance.last_worker_receipt = None
         instance._active_slots = set()
         instance._finalizer = weakref.finalize(instance, _cleanup_slots, instance._active_slots)
@@ -637,8 +648,8 @@ class LoadedStrategy:
         # Validate declared frozen model_artifact strictly via pure AST BEFORE spawning any worker or importing code.
         if 'model_artifact' in installed:
             verify_packaged_model_artifact(installed, instance.sources)
-        instance.spec = read_spec(instance._call('describe'))
         try:
+            instance.spec = read_spec(instance._call('describe'))
             if isinstance(instance.spec, StrategySpecV2) != (installed['interface'] == V2):
                 raise ValueError('strategy/package protocol mismatch')
             if instance.spec.strategy_id != installed['strategy_id']:
@@ -677,6 +688,8 @@ class LoadedStrategy:
         return instance
 
     def _call(self, operation, event=None, state=None):
+        if getattr(self, '_persistent', False):
+            return self._call_persistent(operation, event, state)
         requested_at = time.monotonic_ns()
         self.last_worker_receipt = None
         request = dict(operation=operation, manifest=self.manifest, event=event, state=state)
@@ -778,7 +791,97 @@ class LoadedStrategy:
                 from factorlab._filesystem import record_worker_receipt
                 record_worker_receipt(monitor_dir, dict(receipt, observed_at=time.time()))
 
+    def _ensure_persistent_session(self):
+        session = self._persistent_session
+        if session is not None and session.proc.poll() is None:
+            return session, None
+        self._close_persistent_session()
+        tempdir = tempfile.TemporaryDirectory(prefix='factorlab-strategy-research-')
+        root = Path(tempdir.name)
+        for name, source in self.sources.items():
+            dest = root / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(source, encoding='utf-8')
+        if self._model_payload is not None:
+            dest = root / self.manifest['model']['file']
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(self._model_payload)
+        environment = {key: os.environ[key] for key in ('SYSTEMROOT', 'WINDIR') if key in os.environ}
+        environment.update(OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1',
+                           OMP_NUM_THREADS='1', NUMEXPR_NUM_THREADS='1')
+        spawn_requested_at = time.monotonic_ns()
+        proc = subprocess.Popen(
+            [sys.executable, '-I', '-B', str(WORKER), str(SOURCE_ROOT), str(root), '--persistent'],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            cwd=root,
+            env=environment,
+            close_fds=True,
+        )
+        spawned_at = time.monotonic_ns()
+        session = _PersistentWorkerSession(proc, tempdir)
+        self._persistent_session = session
+        return session, (spawn_requested_at, spawned_at)
+
+    def _close_persistent_session(self):
+        session = getattr(self, '_persistent_session', None)
+        if session is not None:
+            self._persistent_session = None
+            session.close()
+
+    def _call_persistent(self, operation, event=None, state=None):
+        if self._closed or _WORKER_POOL.is_shutting_down():
+            raise StrategyWorkerError('strategy loader is closed')
+        requested_at = time.monotonic_ns()
+        self.last_worker_receipt = None
+        request = dict(operation=operation, manifest=self.manifest, event=event, state=state)
+        payload_bytes = dumps(request).encode('utf-8')
+        if len(payload_bytes) > MAX_REQUEST_BYTES or b'\n' in payload_bytes:
+            raise StrategyWorkerError('strategy request exceeds size limit')
+        deadline = time.monotonic() + float(self.timeout)
+        receipt = dict(operation=operation, requested_monotonic_ns=requested_at,
+                       requested_at=time.time(), parent_pid=os.getpid(), code_sha256=self.code_sha256,
+                       package_id=getattr(self, 'package_manifest', {}).get('package_id'),
+                       telemetry=None, outcome='failed', persistent_worker=True)
+        try:
+            session, spawned = self._ensure_persistent_session()
+            now_ns = time.monotonic_ns()
+            receipt.update(
+                pid=session.proc.pid,
+                spawn_requested_monotonic_ns=spawned[0] if spawned else now_ns,
+                spawned_monotonic_ns=spawned[1] if spawned else now_ns,
+            )
+            stdout_line, oversized = session.exchange(payload_bytes + b'\n', deadline=deadline)
+            if self._closed:
+                self._close_persistent_session()
+                raise StrategyWorkerError('strategy loader is closed')
+            if oversized or not stdout_line or len(stdout_line) > _MAX_RESPONSE_BYTES:
+                self._close_persistent_session()
+                raise StrategyWorkerError('strategy worker failed (no decision committed)')
+            try:
+                response = decode(json.loads(stdout_line.decode('utf-8')))
+                receipt['telemetry'] = response.get('telemetry')
+                if response.get('error'):
+                    self._close_persistent_session()
+                    raise StrategyWorkerError(response['error'])
+                value = response['value']
+                receipt['outcome'] = 'succeeded'
+                return value
+            except (KeyError, UnicodeDecodeError, json.JSONDecodeError) as error:
+                self._close_persistent_session()
+                raise StrategyWorkerError('invalid strategy worker response') from error
+        except StrategyWorkerError:
+            raise
+        except Exception as error:
+            self._close_persistent_session()
+            raise StrategyWorkerError('strategy worker failed (no decision committed)') from error
+        finally:
+            receipt['completed_monotonic_ns'] = time.monotonic_ns()
+            self.last_worker_receipt = receipt
+
     def close(self):
+        self._close_persistent_session()
         _WORKER_POOL.close_strategy(self)
         finalizer = getattr(self, '_finalizer', None)
         if finalizer is not None:
@@ -822,6 +925,118 @@ class LoadedStrategy:
         if not isinstance(result, dict):
             raise ValueError('migrated state must be a JSON object')
         return json_value(result)
+
+
+_PERSISTENT_LOCK = threading.Lock()
+_PERSISTENT_SESSIONS: set['_PersistentWorkerSession'] = set()
+
+
+def _shutdown_persistent_sessions():
+    with _PERSISTENT_LOCK:
+        sessions = list(_PERSISTENT_SESSIONS)
+    for session in sessions:
+        session.close(force=True)
+
+
+atexit.register(_shutdown_persistent_sessions)
+
+
+class _PersistentWorkerSession:
+    """Isolated research-only persistent worker subprocess bound to one package."""
+
+    def __init__(self, proc: subprocess.Popen, tempdir: tempfile.TemporaryDirectory):
+        self.proc = proc
+        self.tempdir = tempdir
+        self._lock = threading.Lock()
+        self._closed = False
+        self._stderr_thread = threading.Thread(target=self._drain_stderr, name='factorlab-persistent-stderr', daemon=True)
+        self._stderr_thread.start()
+        with _PERSISTENT_LOCK:
+            _PERSISTENT_SESSIONS.add(self)
+        self._finalizer = weakref.finalize(self, _reap_persistent_session, proc, tempdir)
+
+    def _drain_stderr(self):
+        try:
+            while self.proc.stderr is not None:
+                chunk = self.proc.stderr.read(8192)
+                if not chunk:
+                    break
+        except (OSError, ValueError):
+            pass
+
+    def exchange(self, payload_line: bytes, *, deadline: float) -> tuple[bytes, bool]:
+        with self._lock:
+            if self._closed or self.proc.poll() is not None:
+                raise StrategyWorkerError('strategy worker failed (no decision committed)')
+            result: list[bytes] = []
+            oversized = False
+            error_box: list[BaseException] = []
+
+            def _roundtrip():
+                nonlocal oversized
+                try:
+                    self.proc.stdin.write(payload_line)
+                    self.proc.stdin.flush()
+                    line = self.proc.stdout.readline(_MAX_RESPONSE_BYTES + 2)
+                    if len(line) > _MAX_RESPONSE_BYTES + 1 or (line and not line.endswith(b'\n')):
+                        oversized = True
+                        return
+                    result.append(line.rstrip(b'\r\n'))
+                except BaseException as exc:
+                    error_box.append(exc)
+
+            worker_thread = threading.Thread(target=_roundtrip, name='factorlab-persistent-io', daemon=True)
+            worker_thread.start()
+            remaining = max(0.01, deadline - time.monotonic())
+            worker_thread.join(timeout=remaining)
+            if worker_thread.is_alive():
+                # Terminate and reap child BEFORE joining IO threads and closing streams
+                # so a blocked stdin.write() never deadlocks on buffered pipe locks.
+                self.close(force=True, join_thread=worker_thread)
+                raise StrategyWorkerError('strategy worker timed out')
+            if error_box:
+                self.close(force=True)
+                raise StrategyWorkerError('strategy worker failed (no decision committed)') from error_box[0]
+            if oversized:
+                self.close(force=True)
+                return b'', True
+            return (result[0] if result else b''), False
+
+    def close(self, *, force: bool = False, join_thread: threading.Thread | None = None):
+        if self._closed:
+            return
+        self._closed = True
+        with _PERSISTENT_LOCK:
+            _PERSISTENT_SESSIONS.discard(self)
+        if not force:
+            try:
+                if self.proc.stdin is not None and not self.proc.stdin.closed:
+                    self.proc.stdin.close()
+            except (OSError, ValueError):
+                pass
+            try:
+                self.proc.wait(timeout=0.5)
+            except (subprocess.TimeoutExpired, OSError):
+                pass
+        _terminate_and_reap(self.proc, close_streams=False)
+        if join_thread is not None:
+            join_thread.join(timeout=2.0)
+        self._stderr_thread.join(timeout=2.0)
+        _close_proc_streams(self.proc)
+        try:
+            self.tempdir.cleanup()
+        except OSError:
+            pass
+        if self._finalizer.alive:
+            self._finalizer.detach()
+
+
+def _reap_persistent_session(proc: subprocess.Popen, tempdir: tempfile.TemporaryDirectory):
+    _terminate_and_reap(proc)
+    try:
+        tempdir.cleanup()
+    except OSError:
+        pass
 
 
 def _cleanup_slots(slots: set[_ExecutionSlot]):

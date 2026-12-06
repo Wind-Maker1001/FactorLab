@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "implementation_commit": "37b6e9b28561ce622193d086b8b56d524321c145",
+  "source_regression": {"passed": 8, "elapsed_seconds": 45.17},
+  "installed_wheel_regression": {
+    "passed": 8,
+    "elapsed_seconds": 46.07,
+    "python": "3.14",
+    "installed_module_assertion": "site-packages",
+    "embedded_build_commit_verified": true,
+    "command": "FACTORLAB_SURFACE_WHEEL_COMMIT=37b6e9b28561ce622193d086b8b56d524321c145 python -I -m pytest -o pythonpath= tests/research/test_strategy_package_surface_window.py tests/research/test_strategy_package_receipts.py -q"
+  },
+  "verified_contracts": [
+    "original market inputs match all study hashes",
+    "US equity and A-share pinned trading calendars permit weekend and market-closure gaps",
+    "surface UTC half-open civil-date bounds match formal evaluation window",
+    "exact decision clock bounds distinguish same-day pre-close and post-close windows",
+    "actual daily table and EvaluationContext calendar exactly match complete formal sessions",
+    "missing, duplicate and warmup evaluation dates rejected",
+    "USD-M missing UTC valuation dates rejected",
+    "different actual fees cannot inherit a common cost definition",
+    "different replay windows cannot inherit a common SurfaceContext",
+    "comparable gross-cap candidates pass diagnose_stability and FrozenObjective.select",
+    "original dataset, benchmark, annualization and synthetic qualification retained"
+  ],
+  "bounded_independent_review": {
+    "scope": "replay surface window, calendar, costs and comparability identity",
+    "same_day_window_collision": "closed by precise decision_window economic identity",
+    "remaining_correctness_findings": 0
+  },
+  "previous_evidence_retained": ["CODEX_FIXES_ACCEPTANCE.json", "CODEX_ROUND2_ACCEPTANCE.json", "PERFORMANCE_FOLLOWUP.json"]
+}

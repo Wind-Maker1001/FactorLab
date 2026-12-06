@@ -29,7 +29,29 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
         label=dict(protocol=task['entry']), windows=dict(train=None, validation=None, test=None),
         walk_forward=dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION'), costs=None)
     qualification = 'UNKNOWN'
-    if task['entry'] == 'financial_econometrics':
+    if task['entry'] == 'strategy_package_replay':
+        from factorlab.experiments.strategy_package_workloads import validate_inputs
+        from factorlab.strategies.package import strategy_package_identity
+        spec, _, package = validate_inputs({name: input_path(manifest_path.parent, value)
+                                           for name, value in task['inputs'].items()})
+        if spec['market'] == 'binance_usdm':
+            events = json.loads(input_path(manifest_path.parent, task['inputs']['events']).read_text(encoding='utf-8'))
+            window = dict(start=events[0]['event']['event_time'], end=events[-1]['event']['event_time'],
+                          warmup_start=None)
+        else:
+            window = spec['window']
+        definition['windows']['test'] = [window['start'], window['end']]
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            estimand='CAUSAL_STRATEGY_PACKAGE_ACCOUNT_REPLAY',
+            warmup_start=window['warmup_start'], data=spec['data'],
+            package_identity=strategy_package_identity(package),
+            trusted_local_code=True, market=spec['market'])
+        definition['costs'] = dict(execution=spec['execution'],
+                                   **({'fees_input': inputs['fees']} if spec['market'] != 'binance_usdm'
+                                      else {'settlements_input': inputs['events']}))
+        definition['parameters']['research']['output_level'] = spec['output_level']
+        qualification = spec['data']['source_kind']
+    elif task['entry'] == 'financial_econometrics':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
             qualification=spec['qualification'], method=spec['method'],
@@ -128,7 +150,7 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
                         environment=dict(python=sys.version, platform=platform.platform(), parent_executable=sys.executable)),
         command=command, qualification=qualification,
         validation=dict(research_entry=task['entry'], input_identity=inputs,
-            results_directory=str((output/task['id']).resolve()), output_level=task['parameters'].get('output_level')))
+            results_directory=str((output/task['id']).resolve()), output_level=definition['parameters']['research'].get('output_level')))
 
 
 def finish_task(record, directory, outcome):
@@ -143,7 +165,15 @@ def finish_task(record, directory, outcome):
     validation = record.tracker.get_run(record.run_id + '-start')['payload']['run']['validation']
     validation.update(outcome=outcome, financial_result_reference='report.json' if (directory/'report.json').is_file() else None)
     metrics = {}
-    if status == 'SUCCEEDED' and validation['research_entry'] == 'cross_strategy':
+    if status == 'SUCCEEDED' and validation['research_entry'] == 'strategy_package_replay':
+        evaluation_path = directory / 'evaluation.json'
+        evaluation = json.loads(evaluation_path.read_text(encoding='utf-8'))
+        metrics = {name: metric['value'] for name, metric in evaluation['metrics'].items()}
+        artifacts['evaluation.json'] = artifact_receipt(evaluation_path)
+        if (directory / 'study.json').is_file():
+            artifacts['study.json'] = artifact_receipt(directory / 'study.json')
+        validation['metric_status'] = {name: metric['status'] for name, metric in evaluation['metrics'].items()}
+    elif status == 'SUCCEEDED' and validation['research_entry'] == 'cross_strategy':
         from hashlib import sha256
         study = json.loads((directory / 'study.json').read_text(encoding='utf-8'))
         samples = {method: [row['at'] for row in result['daily']]

@@ -67,7 +67,12 @@ def execution_parameters(task):
 
 def admission_task(task, input_root):
     params = execution_parameters(task)
-    if task['entry'] == 'financial_econometrics':
+    if task['entry'] == 'strategy_package_replay':
+        from factorlab.experiments.strategy_package_workloads import admission_bytes
+        estimated = admission_bytes({name: input_path(input_root, value)
+                                     for name, value in task['inputs'].items()})
+        normalized = dict(params, estimated_host_bytes=estimated)
+    elif task['entry'] == 'financial_econometrics':
         from factorlab.experiments.financial_econometrics import admission_bytes
         estimated = admission_bytes({name: input_path(input_root, value)
                                      for name, value in task['inputs'].items()})
