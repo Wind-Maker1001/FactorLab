@@ -11,7 +11,7 @@ from factorlab.experiments.research_contracts import (
 
 RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'tier2_mc', 'v179_v182_ridge',
                     'stationary_bootstrap', 'overfitting', 'permutation_replay', 'regime_optimization',
-                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'strategy_package_replay')
+                    'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'fixed_income', 'strategy_package_replay')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
@@ -19,6 +19,7 @@ BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {
     'strategy_package_replay': set(),
     'financial_econometrics': set(),
+    'fixed_income': set(),
     'market_economics': set(),
     'cross_strategy': set(),
     'model_drift': set(),

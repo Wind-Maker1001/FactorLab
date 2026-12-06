@@ -31,6 +31,17 @@ PURPOSES = {
 
 
 ENTRY_METADATA = {
+    'fixed_income': dict(
+        financial_purpose='Scheduled bullet-bond cashflows, curve scenarios and fixed-income data qualification',
+        inputs={'definition': {'formats': ['.json'], 'schema_version': 1,
+            'required_fields': ['schema_version', 'qualification', 'settlement', 'scenarios', 'data_identity', 'limitations']},
+            'data': {'formats': ['.json']}},
+        evidence_limits=['Scheduled cashflows are not actual receipts; curve scenarios are not realized returns',
+                         'CONTROLLED numerical cases do not replace market research',
+                         'Market provenance adapter pending; incomplete market data remains DATA_LIMITED',
+                         'Single currency only; no embedded options, irregular coupons, default or ex-coupon contracts'],
+        result_types=['fixed_income_scenario', 'fixed_income_data_audit'],
+        required_outputs=['definition.json', 'study.json']),
     'strategy_package_replay': dict(
         financial_purpose='Trusted V2 StrategyPackage causal historical account replay (US/China daily cash equity and bounded USD-M)',
         inputs={'definition': {'formats': ['.json'], 'schema_version': 1,

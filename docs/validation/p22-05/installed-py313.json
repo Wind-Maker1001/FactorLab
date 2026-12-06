@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "python": "3.13.9 (main, Oct 14 2025, 21:22:32) [MSC v.1944 64 bit (AMD64)]",
+  "executable": "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+  "installed_package": "D:\\Code\\FactorLab-local\\p22-05-env313\\Lib\\site-packages\\factorlab",
+  "source_commit": "0906c7d71a8f37cdc4688c2b2bf79b78c8dbe43e",
+  "versions": {
+    "factorlab": "0.1.0.dev0",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3",
+    "psutil": "7.2.2"
+  },
+  "steps": [
+    {
+      "name": "capabilities",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "capabilities",
+        "--json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.5176674000103958
+    },
+    {
+      "name": "describe",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "describe",
+        "fixed_income",
+        "--json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.4513452999526635
+    },
+    {
+      "name": "validate",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "validate",
+        "--manifest",
+        "D:\\Code\\FactorLab-local\\p22-05-input313-final\\manifest.json",
+        "--json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.4248240000451915
+    },
+    {
+      "name": "plan",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "plan",
+        "--manifest",
+        "D:\\Code\\FactorLab-local\\p22-05-input313-final\\manifest.json",
+        "--json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.7578350999974646
+    },
+    {
+      "name": "local",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "local",
+        "--manifest",
+        "D:\\Code\\FactorLab-local\\p22-05-input313-final\\manifest.json",
+        "--output",
+        "D:\\Code\\FactorLab-local\\p22-05-accept313-final\\batch"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 12.234638000023551
+    },
+    {
+      "name": "results",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "results",
+        "--tracker",
+        "D:\\Code\\FactorLab-local\\p22-05-accept313-final\\batch\\tracker",
+        "--limit",
+        "20",
+        "--json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.44739350001327693
+    },
+    {
+      "name": "result-0",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "result",
+        "controlled",
+        "--tracker",
+        "D:\\Code\\FactorLab-local\\p22-05-accept313-final\\batch\\tracker",
+        "--json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.5728884999989532
+    },
+    {
+      "name": "reproduce-0",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "reproduce",
+        "controlled",
+        "--tracker",
+        "D:\\Code\\FactorLab-local\\p22-05-accept313-final\\batch\\tracker",
+        "--json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.48913090000860393
+    },
+    {
+      "name": "result-1",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "result",
+        "qualification",
+        "--tracker",
+        "D:\\Code\\FactorLab-local\\p22-05-accept313-final\\batch\\tracker",
+        "--json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.47539450001204386
+    },
+    {
+      "name": "reproduce-1",
+      "command": [
+        "D:\\Code\\FactorLab-local\\p22-05-env313\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "factorlab.experiments.research_batch",
+        "reproduce",
+        "qualification",
+        "--tracker",
+        "D:\\Code\\FactorLab-local\\p22-05-accept313-final\\batch\\tracker",
+        "--json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.36326249997364357
+    }
+  ],
+  "outcomes": [
+    "SUCCEEDED",
+    "SUCCEEDED"
+  ],
+  "studies": {
+    "controlled": {
+      "qualification": "CONTROLLED",
+      "metrics": {
+        "currency": "USD",
+        "present_value": 3547.989575882731,
+        "effective_duration": 3.900385909329739,
+        "effective_convexity": 19.088668487189793,
+        "dv01": 1.3838528548221802,
+        "key_rate_dv01": [
+          {
+            "time": 1,
+            "dv01": -0.006314699781341915
+          },
+          {
+            "time": 3,
+            "dv01": 0.6193033549022857
+          },
+          {
+            "time": 10,
+            "dv01": 0.770864170016921
+          }
+        ],
+        "cashflows": {
+          "2024-07-01": 75.0,
+          "2025-01-01": 75.0,
+          "2025-07-01": 75.0,
+          "2026-01-01": 1075.0,
+          "2026-07-01": 60.0,
+          "2027-01-01": 60.0,
+          "2027-07-01": 60.0,
+          "2028-01-01": 60.0,
+          "2028-07-01": 60.0,
+          "2029-01-01": 2060.0,
+          "2032-01-01": 500.0
+        },
+        "cashflow_status": "SCHEDULED_NOT_OBSERVED",
+        "risk_basis": "continuous_zero_curve",
+        "bump": 0.0001
+      },
+      "performance": {
+        "wall_seconds": 0.012075300037395209,
+        "cpu_seconds": 0.015625,
+        "peak_working_set_bytes": 142458880,
+        "resident_bytes_after_computation": 142458880
+      }
+    },
+    "qualification": {
+      "qualification": "DATA_LIMITED",
+      "metrics": null,
+      "performance": {
+        "wall_seconds": 0.0011172000085934997,
+        "cpu_seconds": 0.0,
+        "peak_working_set_bytes": 138924032,
+        "resident_bytes_after_computation": 138924032
+      }
+    }
+  },
+  "tracker_runs": [
+    {
+      "id": "controlled",
+      "status": "SUCCEEDED",
+      "financial_qualification": "CONTROLLED",
+      "metrics": {
+        "dv01": 1.3838528548221802,
+        "effective_convexity": 19.088668487189793,
+        "effective_duration": 3.900385909329739,
+        "present_value": 3547.989575882731,
+        "scenario/flattening/pnl": 44.58650789156138,
+        "scenario/key-3y-up-25bp/pnl": -15.444680084601217,
+        "scenario/parallel-down-100bp/pnl": 141.83552589506704,
+        "scenario/parallel-up-100bp/pnl": -135.06096702674876,
+        "scenario/steepening/pnl": -42.08079119356974
+      }
+    },
+    {
+      "id": "qualification",
+      "status": "SUCCEEDED",
+      "financial_qualification": "DATA_LIMITED",
+      "metrics": {}
+    }
+  ]
+}
