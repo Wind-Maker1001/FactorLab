@@ -10,6 +10,8 @@
 - Initial focused source regression: **77 passed** in 121.73 seconds across replay, funding, model references, downstream receipts, workload and discovery suites. The completed second-round suite additionally passed **21 tests** in 23.82 seconds (the nine installed-wheel cases are selected separately). Bounded independent re-review of the actual fixes found no remaining correctness defects after the sparse-date correction. Latest main `2ce8c9bfd35f7f514289c94e015c784b7b7daf89` merged without conflicts in `git merge-tree`. Dual-MA's example now returns empty targets for historical observations, matching the existing regime example and formal runtime. Strategy compatibility and external-example regressions passed **9 tests** in 123.59 seconds. Prior tests and performance measurements remain unchanged.
 
 
+Installed commit-pinned wheel `dc9682d6` acceptance passed **37 tests** in 298.05 seconds, including nine real Runner cases (three markets × HOLD / below-unit / normal trading), CLI validation and planning, Tracker records and result unpacking. Both zero-trade cash markets reported NAV=1 and zero trades/costs/turnover. USD-M unsupported benchmarks and historical records were rejected by both CLI admission commands; funding and interrupted full-audit recovery regressions remained passing. Latest-main merged-tree regression passed **61 tests** in 143.79 seconds. Detailed financial outputs are retained in [CODEX_ROUND2_ACCEPTANCE.json](CODEX_ROUND2_ACCEPTANCE.json).
+
 ## Codex PR #387 review remediation & re-review (`46c6ff60`)
 
 Codex reviewed `bf1dc7d4` on Draft PR `#387` and reported 1 P1 and 2 P2 defects. All three were fixed in commit `46c6ff602befb101b1db7234715776914f551f59`:
