@@ -101,12 +101,22 @@ def _clean(value):
 def _pd(cohort, definition):
     from factorlab.research.credit_risk.cohort import temporal_split
     frames = dict(zip(ROLES, temporal_split(cohort['rows'], definition['split'])))
-    counts = {role: dict(issuers=int(frame.issuer_id.nunique()),
-                        events=int((frame.label == 1).sum()),
+    counts = {role: dict(observations=len(frame), issuers=int(frame.issuer_id.nunique()),
+                        positive_rows=int((frame.label == 1).sum()),
+                        events=int(frame.loc[frame.label == 1, 'event_group_id'].dropna()
+                                   .loc[lambda ids: ids.astype(str).str.strip().ne('')].nunique()),
                         nonevents=int((frame.label == 0).sum()))
               for role, frame in frames.items()}
-    unmet = [f'min_{role}_{kind}' for role in ROLES for kind, n in counts[role].items()
-             if n < definition['sample_requirements'][f'min_{role}_{kind}']]
+    unmet = [f'min_{role}_{kind}' for role in ROLES for kind in ('issuers', 'events', 'nonevents')
+             if counts[role][kind] < definition['sample_requirements'][f'min_{role}_{kind}']]
+    for index, role in enumerate(ROLES):
+        for other in ROLES[index + 1:]:
+            for identity in ('issuer_id', 'event_group_id', 'entity_group_id'):
+                if identity in frames[role] and identity in frames[other]:
+                    left = set(frames[role][identity].dropna()) - {''}
+                    right = set(frames[other][identity].dropna()) - {''}
+                    if left & right:
+                        raise ValueError('Credit temporal roles share ' + identity)
     qualification = cohort['qualification']
     if definition['qualification'] == 'DATA_LIMITED' or qualification == 'DATA_LIMITED' or unmet:
         return dict(status='DATA_LIMITED', qualification='DATA_LIMITED', split_counts=counts,

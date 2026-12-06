@@ -77,6 +77,34 @@ def test_train_reload_infer_preserves_checkpoint_and_clocks(tmp_path):
         assert hashlib.sha256(packed['model_bytes'].tobytes()).hexdigest() == report['checkpoint_sha256']
 
 
+@pytest.mark.parametrize('model_id,parameters', [
+    ('logistic', {'penalty': 'none'}), ('logistic', {'penalty': 'l2'}),
+    ('lightgbm_classifier', {'n_estimators': 2}),
+    ('xgboost_classifier', {'n_estimators': 2})])
+def test_binary_lifecycle_training_reload_and_loss_validation(tmp_path, model_id, parameters):
+    from factorlab.experiments.model_lifecycle_tasks import validate_inputs
+    data, value = definition(tmp_path)
+    frame = pd.read_parquet(data)
+    frame['label'] = [0, 1] * 4
+    frame.to_parquet(data)
+    value['input_sha256']['data'] = file_hash(data)
+    value['model_spec'].update(model_id=model_id, implementation_version='binary-v1', parameters=parameters)
+    source = tmp_path / 'definition.json'
+    source.write_text(json.dumps(value))
+    inputs = {'definition': source, 'data': data}
+    bound, _ = validate_inputs(inputs, 'train')
+    assert bound['loss'] == bound['validation_metric'] == 'binary_log_loss'
+    report = run_model_lifecycle(inputs, tmp_path / 'train', stage='train')
+    model = load_checkpoint(tmp_path / 'train' / 'checkpoint.npz', value['model_spec'],
+        expected_sha256=report['checkpoint_sha256'], trusted_checkpoint=True)
+    assert model.predict(frame[['x']]).between(0, 1).all()
+    assert model.training_context_['loss'] == 'binary_log_loss'
+    value['loss'] = 'mse'
+    source.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match='supported by registration'):
+        validate_inputs(inputs, 'train')
+
+
 def test_maturity_and_input_identity_fail_before_training(tmp_path):
     data, value = definition(tmp_path)
     source = tmp_path / 'definition.json'

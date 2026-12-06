@@ -172,7 +172,13 @@ def build_cohort(observations, events, definition):
         rows.append(result)
         audit.append(dict(issuer_id=str(row.issuer_id), observation_at=anchor.isoformat(),
                           label_state=result['label_state'], reasons=reasons))
-    frame = pd.DataFrame(rows)
+    frame = pd.DataFrame(rows, columns=list(dict.fromkeys([*data.columns,
+        'horizon_end', 'label', 'label_mature_at', 'label_state', 'event_group_id',
+        'event_id', 'target_event', 'duration_days', 'event_code', 'exclusion_reasons'])))
+    frame['label'] = frame.label.astype('Int64')
+    frame['observation_at'] = pd.to_datetime(frame.observation_at, utc=True)
+    for field in ('issuer_id', 'event_group_id', 'event_id', 'label_state'):
+        frame[field] = frame[field].astype('string')
     states = frame.label_state.value_counts().to_dict() if len(frame) else {}
     mature = frame.loc[frame.label.notna()] if len(frame) else frame
     counts = dict(candidate_rows=len(data), candidate_issuers=int(data.issuer_id.nunique()),
@@ -184,14 +190,20 @@ def build_cohort(observations, events, definition):
     qualification = 'QUALIFIED' if sufficient else 'DATA_LIMITED'
     if sufficient and definition.get('qualification') == 'CONTROLLED':
         qualification = 'CONTROLLED'
-    return dict(qualification=qualification, rows=rows, audit=audit, counts=counts,
+    return dict(qualification=qualification, rows=rows,
+                row_schema={name: str(dtype) for name, dtype in frame.dtypes.items()},
+                audit=audit, counts=counts,
                 target_event=target, horizon_days=definition['horizon_days'],
                 label_definition=definition['label_definition'])
 
 
 def temporal_split(rows, split):
     """Purge horizon/maturity overlap before independent calibration and test."""
-    data = pd.DataFrame(rows).copy()
+    data = (pd.DataFrame(rows).copy() if len(rows) else pd.DataFrame({
+        'issuer_id': pd.Series(dtype='string'), 'event_group_id': pd.Series(dtype='string'),
+        'label': pd.Series(dtype='Int64'),
+        'label_mature_at': pd.Series(dtype='datetime64[ns, UTC]'),
+        'observation_at': pd.Series(dtype='datetime64[ns, UTC]')}))
     if not {'label', 'label_mature_at', 'observation_at'} <= set(data):
         raise ValueError('derived credit labels required')
     boundaries = {key: instant(split[key]) for key in ('train_end', 'calibration_end', 'test_end', 'evaluation_as_of')}

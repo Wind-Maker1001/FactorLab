@@ -86,6 +86,34 @@ def local_dispatch(calls):
     return dispatch
 
 
+def test_binary_maintenance_reuses_existing_train_and_infer_jobs(tmp_path):
+    source = tmp_path / 'inputs'
+    config = fixture_configuration(source)
+    data = pd.read_parquet(source / 'data.parquet')
+    data['target'] = (data.index % 2).astype(int)
+    data.to_parquet(source / 'data.parquet', index=False)
+    for path in source.glob('ridge-*.json'):
+        value = json.loads(path.read_text())
+        if 'model_spec' not in value:
+            value['freeze'].update(model_name='logistic', params={'penalty': 'l2'})
+            path.write_text(encode(value))
+            continue
+        value['model_spec'].update(model_id='logistic', implementation_version='binary-v1',
+                                   parameters={'penalty': 'l2'})
+        value['input_sha256']['data'] = file_hash(source / 'data.parquet')
+        if 'provenance' in value:
+            value['provenance'].update(model_id='logistic', implementation_id='binary-v1',
+                score_semantics='binary_probability')
+        path.write_text(encode(value))
+    registry, calls = Registry(), []
+    register(registry, dispatch=local_dispatch(calls))
+    store = MaintenanceStore(tmp_path / 'maintenance.sqlite')
+    coordinator = Coordinator(store, registry, tmp_path / 'jobs', cpu=2, memory_mb=4096, workers=2)
+    result = coordinator.tick(build_contract(config), now='2026-12-05T00:00:00Z')
+    assert all(row['state'] == 'SUCCEEDED' for row in result['nodes']), result['nodes']
+    assert calls.count('train') == 1 and calls.count('infer') == 2
+
+
 def test_two_cycles_share_training_and_repeated_tick(tmp_path, monkeypatch):
     source = tmp_path / 'inputs'
     config = fixture_configuration(source)

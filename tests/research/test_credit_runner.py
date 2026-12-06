@@ -166,6 +166,71 @@ def test_tracker_binds_credit_endpoint_split_and_calibration(tmp_path, monkeypat
     assert reproduced['run']['artifacts']['study.json']['sha256']
 
 
+@pytest.mark.parametrize('independent', [False, True])
+def test_event_gate_counts_groups_not_positive_observations(tmp_path, independent):
+    data, events = cohort_tables()
+    # Twenty qualified positive observations per role, plus twenty negatives.
+    rows, endpoints = [], []
+    for role in range(3):
+        for i in range(40):
+            row = data.iloc[role * 4 + i % 4].to_dict()
+            row['issuer_id'] = f'{role}-{i}'
+            rows.append(row)
+            if i % 2:
+                endpoint = events.iloc[role * 2].to_dict()
+                endpoint.update(issuer_id=row['issuer_id'], event_id=row['issuer_id'],
+                    event_group_id=f'{role}-{i}' if independent else f'{role}-shared')
+                endpoints.append(endpoint)
+    spec = pd_definition()
+    spec['sample_requirements'].update({f'min_{role}_events': 20 for role in ('train', 'calibration', 'test')})
+    run_credit_risk(inputs_at(tmp_path, spec, pd.DataFrame(rows), pd.DataFrame(endpoints)), tmp_path)
+    result = json.loads((tmp_path / 'study.json').read_text())['result']
+    assert result['split_counts']['train']['positive_rows'] == 20
+    assert result['split_counts']['train']['events'] == (20 if independent else 1)
+    assert result['status'] == ('COMPLETED' if independent else 'DATA_LIMITED')
+
+
+@pytest.mark.parametrize('identity', ['issuer_id', 'event_group_id', 'entity_group_id'])
+def test_temporal_roles_cannot_share_credit_identities(tmp_path, identity):
+    data, events = cohort_tables()
+    if identity == 'event_group_id':
+        events.loc[events.index[0], identity] = 'shared'
+        events.loc[events.index[2], identity] = 'shared'
+    elif identity == 'entity_group_id':
+        data[identity] = [f'entity-{i}' for i in range(len(data))]
+        data.loc[0, identity] = data.loc[4, identity] = 'shared'
+    else:
+        data.loc[4, identity] = data.loc[0, identity]
+    with pytest.raises(ValueError, match='temporal roles share'):
+        run_credit_risk(inputs_at(tmp_path, pd_definition(), data, events), tmp_path)
+
+
+@pytest.mark.parametrize('method', ['audit', 'pd'])
+def test_empty_credit_runner_tracker_query(tmp_path, method):
+    from factorlab.experiments.research_records import start_task, finish_task
+    from factorlab.experiments.tracker import ExperimentTracker
+    from factorlab.experiments.research_discovery import result_summary
+    spec = pd_definition() if method == 'pd' else definition()
+    inputs_at(tmp_path, spec, pd.DataFrame(columns=['issuer_id', 'observation_at']))
+    task = dict(id='empty', entry='credit_risk', parameters={}, device='cpu',
+        memory_budget_mb=1024, gpu_memory_limit_mb=None, timeout_seconds=30,
+        inputs={'definition': 'definition.json', 'data': 'data.csv'})
+    output = tmp_path / 'batch'
+    record = start_task(task, {'commit': 'a' * 40}, tmp_path / 'manifest.json', output, {})
+    directory = output / 'empty'
+    directory.mkdir(parents=True)
+    run_credit_risk({name: tmp_path / path for name, path in task['inputs'].items()}, directory)
+    finish_task(record, directory, dict(state='SUCCEEDED'))
+    tracker = ExperimentTracker(output / 'tracker', readonly=True)
+    assert result_summary(tracker, 'empty')
+    result = json.loads((directory / 'study.json').read_text())
+    assert result['qualification'] == 'DATA_LIMITED'
+    assert result['result']['cohort']['counts']['candidate_rows'] == 0
+    if method == 'pd':
+        assert result['result']['fit'] is None
+        assert result['result']['split_counts']['train']['events'] == 0
+
+
 def test_discovery_and_manifest_contract_register_credit_risk():
     from factorlab.experiments.research_discovery import describe
     from factorlab.experiments.research_contracts import input_contract

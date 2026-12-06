@@ -32,6 +32,10 @@ class BinaryProbabilityModel(ResearchModel):
         self.estimator = None
 
     @property
+    def random_seed(self):
+        return self.options.get('random_state', 0)
+
+    @property
     def is_fitted(self):
         return self.estimator is not None
 
