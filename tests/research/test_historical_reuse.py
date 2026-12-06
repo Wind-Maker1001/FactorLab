@@ -41,6 +41,19 @@ def test_provenance_cannot_claim_prospective_or_other_source():
             validate_provenance(dict(provenance, **change), data)
 
 
+def test_runner_manifest_accepts_explicit_historical_provenance(tmp_path, monkeypatch):
+    from factorlab.experiments.research_tasks import load_manifest
+
+    path = prepare(tmp_path / 'inputs', commit='a' * 40)
+    monkeypatch.setenv('FACTORLAB_RESEARCH_STRATEGY_ROOT', str(path.parent / 'releases'))
+    manifest = json.loads(path.read_text())
+    manifest['tasks'][0]['inputs']['historical_provenance'] = 'historical_provenance.json'
+    (path.parent / 'historical_provenance.json').write_text('{}')
+    path.write_text(json.dumps(manifest))
+    loaded = load_manifest(path)
+    assert loaded['tasks'][0]['inputs']['historical_provenance'] == 'historical_provenance.json'
+
+
 def test_historical_clock_projection_financial_parity(tmp_path):
     root = tmp_path / 'inputs'
     prepare(root, commit='a' * 40)

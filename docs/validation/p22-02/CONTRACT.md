@@ -43,7 +43,7 @@ missing payment dates or unknown action coverage cannot be filled with fabricate
 values. A long price panel alone is not financial replay qualification. This
 historical-only mode does not extend USD-M warmup or benchmark capabilities.
 
-The historical-clock counterexample tests pass (3 tests): exact calendar clocks,
+The initial historical-clock counterexample tests pass (3 tests): exact calendar clocks,
 explicit retrospective provenance and financial parity with the unchanged replay
 path. The component tests pass (7 tests), including failed-candidate preservation,
 configuration identity, runtime binding and hard-risk precedence. These synthetic

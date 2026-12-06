@@ -236,7 +236,8 @@ def validate_manifest(manifest, root=None):
             contract = input_contract(task['entry'], params)
             required_cash = {'definition', 'bars', 'calendar', 'securities', 'fees', 'actions'}
             receipt_inputs = {name for name in inputs if re.fullmatch('prediction_receipt_[a-zA-Z0-9_]+', name)}
-            optional_cash = {'reference_observations', 'benchmark', 'prediction_definition'} | receipt_inputs
+            optional_cash = {'reference_observations', 'benchmark', 'prediction_definition',
+                             'historical_provenance'} | receipt_inputs
             if set(inputs) != {'definition', 'events'}:
                 missing_cash = sorted(required_cash - set(inputs))
                 unexpected_cash = sorted(set(inputs) - required_cash - optional_cash)
