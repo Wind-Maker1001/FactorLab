@@ -35,6 +35,24 @@ def test_demand_keeps_legacy_and_isolates_conflicting_extended_feed():
     assert host.market_demand(calendar, None, default_feed='iex')[0] == ()
 
 
+def test_host_reconciles_existing_orders_without_decision_phase_feed():
+    host = StrategyInstances.__new__(StrategyInstances)
+    host._feed_conflicts = set()
+    extended = instance('QQQ', 'boats')
+    calls = []
+    extended.recover = lambda *args, **kwargs: calls.append(kwargs)
+    service = SimpleNamespace(calendar=SimpleNamespace(
+        phase_at=lambda at: SimpleNamespace(phase='PRE_MARKET')))
+    assert host._tick_instance('QQQ', extended, service, None, None) is extended
+    assert calls == [{'reconcile_only': True}]
+    assert extended.state['state'] == 'WAITING_EVENT'
+    host._feed_conflicts = {'QQQ'}
+    extended.state.update(state='PREPARATION_INCOMPLETE')
+    host._tick_instance('QQQ', extended, service, None, None)
+    assert len(calls) == 2
+    assert extended.state['state'] == 'PREPARATION_INCOMPLETE'
+
+
 def test_worker_demand_reuses_owner_and_explicit_history(tmp_path):
     worker = MarketWorker(AlpacaConfig('fake', 'fake'), tmp_path, ['SPY'], threading.Event())
     thread = worker.thread

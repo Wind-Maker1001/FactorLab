@@ -14,7 +14,8 @@ from factorlab.trading.contracts import OrderStatus
     ('2026-11-24T19:59:59-05:00', False),
     ('2026-11-24T20:00:00-05:00', True),
 ])
-def test_original_day_order_survives_midnight_and_expires_at_twenty(tmp_path, at, expired):
+@pytest.mark.parametrize('reconcile_only', [False, True])
+def test_original_day_order_survives_midnight_and_expires_at_twenty(tmp_path, at, expired, reconcile_only):
     now = datetime.fromisoformat(at).astimezone(timezone.utc)
     plan = dict(id='original', phase='WAITING', request=dict(account='paper', session='2026-11-24',
         owned=[], extended_hours=True, fill_phase_policy=dict(version='EXH_V1',
@@ -51,11 +52,14 @@ def test_original_day_order_survives_midnight_and_expires_at_twenty(tmp_path, at
     service = NS(calendar=NS(phase_at=lambda *_, **__: phase,
         day_bounds=lambda _: (pd.Timestamp('2026-11-23T20:00:00-05:00'),
                               pd.Timestamp('2026-11-24T20:00:00-05:00'))))
-    instance.recover(service, pd.Timestamp('2026-11-24'))
+    instance.recover(service, pd.Timestamp('2026-11-24'), reconcile_only=reconcile_only)
+    assert ('reconcile', 'paper') in calls
+    if reconcile_only:
+        assert not any(call[0] in {'run', 'runtime'} for call in calls)
     if expired:
         assert ('cancel', 'original', 'same-order') in calls
         assert ('expire', 'original') in calls
         assert not any(call[0] == 'run' for call in calls)
     else:
         assert not any(call[0] in {'cancel', 'abandon'} for call in calls)
-        assert sum(call[0] == 'run' for call in calls) == 1
+        assert sum(call[0] == 'run' for call in calls) == (0 if reconcile_only else 1)

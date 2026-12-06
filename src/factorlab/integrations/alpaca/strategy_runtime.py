@@ -118,7 +118,7 @@ class AlpacaInstance:
                     filled_quantity=snapshot.cumulative_filled_quantity, uncertain=child['uncertain']))
         return result
 
-    def recover(self, service, session):
+    def recover(self, service, session, *, reconcile_only=False):
         plans = self.plans()
         if plans:
             self.runner.report(plans[-1]['id'])
@@ -153,6 +153,8 @@ class AlpacaInstance:
                     return False
                 self.runner.executor.abandon(plan['id'])
                 continue
+            if reconcile_only:
+                continue
             quote_options = {}
             if extended:
                 phase = service.calendar.phase_at(at, venue='alpaca')
@@ -175,6 +177,8 @@ class AlpacaInstance:
                 session=session, decision_at=self.clock(), **quote_options), rules=rules)
             if self.runner.store.plan(plan['id'])['phase'] not in {'COMPLETE', 'ABANDONED'}:
                 return False
+        if reconcile_only:
+            return all(plan['phase'] in {'COMPLETE', 'ABANDONED'} for plan in self.plans())
         self.runtime.recover()
         return True
 

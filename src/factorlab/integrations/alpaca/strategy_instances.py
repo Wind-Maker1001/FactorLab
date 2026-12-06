@@ -260,12 +260,17 @@ class StrategyInstances:
         return tuple(sorted(symbols)), feed, history_feed
 
     def _tick_instance(self, owner, instance, service, at, account):
+        if instance.spec.execution.get('extended_hours', False):
+            phase = service.calendar.phase_at(at).phase
+            if (owner in self._feed_conflicts
+                    or phase not in instance.spec.schedule['phase_policy']['decision_phases']):
+                instance.recover(service, None, reconcile_only=True)
+                if owner not in self._feed_conflicts:
+                    instance.state.update(state='WAITING_EVENT')
+                return instance
         if owner in self._feed_conflicts:
             return instance
         if instance.spec.execution.get('extended_hours', False):
-            phase = service.calendar.phase_at(at).phase
-            if phase not in instance.spec.schedule['phase_policy']['decision_phases']:
-                return instance
             try:
                 service = self._instance_service(instance, service, at)
             except ValueError as error:
