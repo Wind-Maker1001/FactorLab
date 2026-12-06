@@ -1,27 +1,49 @@
 # Installed-environment measurement
 
-## Follow-up phase instrumentation
+## Installed-wheel 4-way worker & runtime-profile matrix (commit `61672a47`)
 
-Replay now separates package verification, input preparation, loader, worker spawn, child-reported stages, decision roundtrips, causal event preparation, checkpoint publication, account execution and evaluation. Worker stage timings reuse the existing P18 resource receipts; they are nested measurements, not additive wall-time categories. The P18 capacity pool governs leases and cancellation, not persistent interpreters. A persistent research worker therefore requires a separate bounded equivalence experiment, not a hidden change to the production loader.
+Replay separates package verification, input preparation, loader, worker spawn, child-reported stages, decision roundtrips, causal event preparation, checkpoint publication, account execution and evaluation. Worker stage timings reuse the existing P18 resource receipts; they are nested measurements, not additive wall-time categories.
 
-A source-tree comparison of the same Decimal-only external strategy, inputs, financial protocol and output level measured **47.797 s** with the default profile and **15.321 s** with the existing package `runtime_profile=lightweight` (**3.120×**). Both executed 32 isolated worker decisions. Exact DataFrame comparisons passed for NAV, trades, positions and rejections; decision payloads and states were equal. Package identities differ because the runtime profile is part of the manifest.
+To eliminate per-decision Python process startup and repeated dependency preloading during historical research without altering production one-shot isolation, `LoadedStrategy.from_strategy_package(..., persistent=False)` retains `persistent=False` as the unchanged production default, while research replay (`run_replay` / `run_funding_replay`) defaults to `persistent_worker=True`: one isolated, clean-environment, audit-hook-guarded child subprocess per pinned replay run, with fresh strategy instantiation per decision and `atexit`/timeout reaping.
 
-| Nested stage | Default (s) | Lightweight (s) |
-| --- | ---: | ---: |
-| Package verification | 0.00425 | 0.00445 |
-| Input preparation | 0.06714 | 0.05563 |
-| Loader | 1.65754 | 0.68446 |
-| Worker process spawn | 0.23541 | 0.24870 |
-| Worker dependency preparation | 32.16820 | 1.34496 |
-| Worker strategy execution | 0.00842 | 0.00834 |
-| Decision roundtrips | 45.44903 | 13.94530 |
-| Checkpoint publication | 0.36608 | 0.36704 |
-| Account execution | 0.19390 | 0.19587 |
-| Evaluation | 0.03327 | 0.04142 |
+Measured on the commit-pinned wheel (`61672a4719bfbb548603292ac106e67df96ad333`) installed into Python 3.14 (`D:\Environments\factorlab-py314`), over the identical 32-decision (3 warmup, 29 evaluation) external US equity strategy, inputs, fees and `standard` output level (raw JSON in `PERFORMANCE_FOLLOWUP.json`):
 
-Maximum isolated-worker peak memory fell from 94,932,992 to 33,382,400 bytes; host lifetime peaks were 156,557,312 and 157,409,280 bytes respectively. The principal measured cost was unnecessary dependency preparation, not strategy computation or account matching. This comparison reuses the existing explicit lightweight profile without changing worker isolation or the production default; it does not introduce a persistent interpreter. These are source-tree follow-up measurements, separate from the installed-wheel measurements below.
+| Mode | Runtime profile | Worker mode | Elapsed (s) | Speedup vs default one-shot | `prepare_runtime_dependencies` (s) | `worker_process_spawn` (s) | `execute_decision` (s) | Worker max peak (MiB) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline one-shot | `default` | `one_shot_worker` | 56.432 | 1.00× | 39.718 | 0.242 | 0.0088 | 90.81 |
+| Lightweight one-shot | `lightweight` | `one_shot_worker` | 15.850 | 3.56× | 1.339 | 0.251 | 0.0096 | 31.99 |
+| Default persistent | `default` | `persistent_research_worker` | 5.563 | **10.14×** | 1.077 | 0.0070 | 0.0078 | 90.27 |
+| Lightweight persistent | `lightweight` | `persistent_research_worker` | 4.534 | **12.45×** | 0.056 | 0.0077 | 0.0064 | 24.46 |
 
-Follow-up model, downstream receipt and complex-account adapters are being integrated against existing contracts. The original measurements below remain pinned and are not relabelled as measurements of the follow-up implementation.
+Exact DataFrame and payload parity passed across all four configurations for `nav`, `trades`, `positions`, `rejections`, `decision_payloads` and `state` (`final_nav=1.0465949802999999`, `final_cash=20895.29802999999`, `trades=19`, `rejections=0`).
+
+### Installed Runner dispatch with persistent research worker (commit `61672a47`)
+
+Running `measure_strategy_package.py` (`--copies 2 --workers 2`, `default` profile) on the installed wheel with `persistent_research_worker`:
+
+| Measurement | Original one-shot baseline (`da7ae73c`) | Persistent research worker (`61672a47`) | Improvement |
+| --- | ---: | ---: | ---: |
+| Two sequential complete Runner dispatches | 103.653 s | **18.759 s** | **5.53×** |
+| Two independent dispatches, two processes | 57.870 s | **12.432 s** | **4.65×** |
+| Parallel speedup / efficiency | 1.791× / 89.56% | 1.509× / 75.44% | — |
+| Single replay elapsed (inside Runner) | 47.785–50.154 s | **5.687–6.299 s** | **~8.0×** |
+| China A-share Runner dispatch (`lightweight`) | 17.004 s | **4.897 s** | **3.47×** |
+| Bounded USD-M Runner dispatch (`lightweight`) | — | **1.090 s** | — |
+
+The lower parallel efficiency (75.44% vs 89.56%) reflects that per-replay compute shrank ~8× so fixed Runner staging, subprocess launch, Tracker and bundle I/O now form a larger fraction of total dispatch wall time. All sequential and parallel accounts remained strictly isolated and produced identical terminal financials.
+
+### Large immutable panel loading measurement
+
+To evaluate whether shared-memory panel loading is justified inside P22-01, we generated a 500-symbol × 252-session (126,000 rows, 5.70 MiB) immutable Parquet bar panel and measured full read + per-session `groupby` construction:
+
+- Single process: **0.101 s** (host lifetime peak 252.2 MiB)
+- Two independent worker processes (parallel via `ProcessPoolExecutor`): **0.183–0.189 s** per worker (137.1–137.3 MiB peak each; **1.426 s** wall time including Windows process spawn)
+
+Data loading accounts for ~0.1–0.2 s even at 126,000 rows, confirming that per-decision worker startup (previously 40–56 s) was the real bottleneck. Shared-memory panel loading across large parameter sweeps is intentionally deferred to P22-02 rather than introducing premature cross-process memory machinery in P22-01.
+
+## Prior source-tree follow-up comparison (commit `ccbd334c`, preserved)
+
+A prior source-tree comparison of the same Decimal-only external strategy measured **47.797 s** (`default` one-shot) vs **15.321 s** (`lightweight` one-shot, **3.120×**), confirming `prepare_runtime_dependencies` (32.168 s vs 1.345 s) as the dominant one-shot cost (raw fields preserved in `PERFORMANCE.json`).
 
 ## Original installed baseline
 

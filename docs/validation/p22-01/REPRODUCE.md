@@ -46,18 +46,33 @@ The replay uses existing portfolio ResearchEvaluation with benchmark returns ali
 
 The short synthetic fixture supports financial-contract and onboarding evidence only. P19 statistical-significance or prospective qualification cannot be inferred from it. Cross-strategy risk requires separately aligned net-return histories; TCA requires its execution benchmark inputs; cross-market economics requires its own scenario/cost definitions. None of those conclusions is manufactured automatically from this fixture's NAV.
 
-## Follow-up contracts
+## Follow-up contracts & P22-06 formal discovery
 
-For a Decimal-only strategy, pass `--runtime-profile lightweight` to the existing fixture preparation command and retain its new package identity. The profile comparison in PERFORMANCE.md keeps the financial protocol unchanged.
+After merging P22-06 (`#388`) and P22-03 (`#389`), `strategy_package_replay` is discoverable and validated through the formal machine-readable Runner CLI:
 
-Model references use the receipt descriptor documented in CONTRACT.md. Focused executable examples are `test_strategy_package_models.py` (including actual receipt-fed replay and frozen observation registration), `test_strategy_package_receipts.py` (two actual accounts through existing risk/TCA/bootstrap), and `test_strategy_package_funding.py` (native USD-M signed account and interrupted execution recovery). The USD-M Runner submission uses `definition` and `events` rather than cash-equity tables; the engine contract must explicitly name `injected_quote_full_fill_unlevered_usdm`.
+```sh
+python -I -m factorlab.experiments.research_batch capabilities
+python -I -m factorlab.experiments.research_batch describe strategy_package_replay
+python -I -m factorlab.experiments.research_batch validate --json --manifest /absolute/us-input/manifest.json
+python -I -m factorlab.experiments.research_batch plan --json --manifest /absolute/us-input/manifest.json
+```
+
+For a Decimal-only strategy, pass `--runtime-profile lightweight` to the existing fixture preparation command and retain its new package identity. Research replay defaults to the isolated persistent research worker (`persistent_worker=True`); pass `persistent_worker=False` directly to `run_replay` / `run_funding_replay` to compare against one-shot worker execution. Production `LoadedStrategy.from_strategy_package(...)` keeps `persistent=False` unchanged.
+
+Model references use the receipt descriptor documented in `CONTRACT.md` (`prediction_definition` + `prediction_receipt_*`), with optional trusted-local bundle (`bundle_path`/`bundle_id`) and `DataVersionStore` (`data_store_path`) verification. Focused executable suites cover model lineage & prospective registration (`test_strategy_package_models.py`), downstream cross-strategy risk / TCA / P19 bootstrap, parameter stability and overfitting (`test_strategy_package_receipts.py`), bounded native USD-M replay & mid-run recovery (`test_strategy_package_funding.py`), persistent vs one-shot parity (`test_strategy_package_replay.py`), and merged P22-06 discovery/CLI (`test_research_discovery.py`, `test_research_query_cli.py`, `test_financial_econometrics_runner.py`):
 
 ```sh
 python -m pytest tests/research/test_strategy_package_models.py \
   tests/research/test_strategy_package_receipts.py \
-  tests/research/test_strategy_package_funding.py -q
+  tests/research/test_strategy_package_funding.py \
+  tests/research/test_strategy_package_replay.py \
+  tests/research/test_strategy_package_workloads.py \
+  tests/research/test_research_discovery.py \
+  tests/research/test_research_query_cli.py \
+  tests/research/test_financial_econometrics_runner.py \
+  tests/test_worker_resource_receipts.py -q
 ```
 
-Retain candidate/coverage audits with the model receipt pins. Supply actual package configuration, model/input identities, account and evaluation bindings to `freeze_and_register`; its WAITING state is not an observation. For downstream analysis, call `consume_replay` with the original inputs and an independent account run ID, then `analyze_replays` with explicit weights and analysis clock. Missing original-order lifecycle facts remain DATA_LIMITED.
+Retain `prediction_candidates.parquet` and `prediction_coverage.parquet` with model receipt pins. Supply actual package configuration, model/input identities, account and evaluation bindings to `freeze_and_register`; its `WAITING` state is not an independent observation. For downstream analysis, call `consume_replay` with the original inputs and an independent account `run_id`, map evaluations into P19 parameter surfaces via `surface_row_from_replay`, and invoke `analyze_replays` with explicit weights, analysis clock, and (only when a genuine search ledger exists) `SearchEvidence`. Missing original-order lifecycle facts remain `DATA_LIMITED` / `UNKNOWN`.
 
-TODO: evaluate existing FeatureSession/read-only mmap on a genuinely large immutable panel before introducing shared-data machinery. The small fixture's input preparation was approximately 0.06 seconds, versus 32 seconds of avoidable worker dependency imports; it supplies no measured case for a new cache. Independent accounts currently use separate Runner processes, not shared-memory execution.
+Large-panel loading measurements (`500` symbols × `252` sessions = `126,000` rows Parquet: `0.101 s` single-process, `0.183–0.189 s` per independent worker) are recorded in `PERFORMANCE_FOLLOWUP.json`; shared-memory panel loading remains deferred to P22-02 batch studies.

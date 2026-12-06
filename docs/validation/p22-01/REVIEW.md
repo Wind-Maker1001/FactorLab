@@ -1,10 +1,36 @@
 # Independent correctness review
 
-## Follow-up validation
+## Follow-up validation, independent review and installed-wheel acceptance (`61672a47`)
 
-Targeted source-tree tests exercised model identity and causal rolling admission, future training/selection/publication exclusions, historical-reuse clocks, freeze/WAITING-state registration, actual receipt-fed package replay, two actual cash accounts into risk/TCA/P19 bootstrap, explicit missing execution facts, fee reconciliation and code-upload rejection. The additional USD-M tests exercised signed positions, funding, fees, independent accounts and recovery after account execution but before checkpoint publication. Its append journal retains only checkpoint-published rows on recovery.
+### Bounded independent review and fixes
 
-TODO: complete a bounded independent review and installed-wheel acceptance of the follow-up changes. The original review below applies only to the original delivery.
+An independent read-only code and scientific-method review audited `strategy_package_models.py`, `strategy_package_receipts.py`, `strategy_package_funding.py`, `strategy_package_replay.py`, `strategy_package_workloads.py`, `worker.py` (`--persistent`), `loader.py` (`persistent=False` default + `_PersistentWorkerSession`), and the merged P22-06/P22-03 interfaces (`research_contracts.py`, `research_discovery.py`, `research_tasks.py`, `research_records.py`, `research_batch.py`).
+
+One **CRITICAL** and six **MODERATE** findings (plus two **MINOR** items) were identified and fixed at commit `61672a47`:
+
+1. **(CRITICAL) USD-M `book_funding` reverted in-memory quotes before `strategy.decide()`**: `broker.set_quote(quote)` previously updated only memory, so `execution.book_funding()` -> `controller._atomic()` reloaded the prior bar's `mark_price` from SQLite before constructing the decision event. Fixed by persisting quotes atomically via `controller._atomic(_apply_quotes)` prior to `book_funding`; verified with an explicit regression assertion (`events[1]['account']['positions']['NEWUSDT']['mark_price'] == '110'`).
+2. **(MODERATE) Persistent research worker timeout shutdown ordering**: `_PersistentWorkerSession.close()` previously closed `stdin` before terminating a hung child process and closed streams prior to joining IO threads. Fixed via `close(force=True, join_thread=...)` strictly executing `_terminate_and_reap(proc, close_streams=False)` -> join IO & stderr threads -> `_close_proc_streams(proc)`.
+3. **(MODERATE) Persistent worker cleanup & framing safety**: moved `read_spec(instance._call('describe'))` inside the `try/except: instance.close()` guard, registered active persistent sessions in `_PERSISTENT_SESSIONS` with `atexit` cleanup, and exited `_run_persistent` immediately on framing or initialization errors. Production `LoadedStrategy.from_strategy_package(...)` remains `persistent=False` one-shot by default.
+4. **(MODERATE) P19 `surface_row_from_replay` context validation**: enforced exact `dataset_id`, `benchmark_id`, `periods_per_year` match and rejected relabelling `SYNTHETIC` replays as non-synthetic qualifications.
+5. **(MODERATE) `analyze_replays` incomparable panel & annualization**: blocked `evaluate_overfitting` when `panel.status == 'UNAVAILABLE'` and propagated actual replay `periods_per_year` / `risk_free_rate` instead of hardcoding `252` / `0.0`.
+6. **(MODERATE) USD-M definition & evaluation validation**: validated `data` provenance, `evaluation` contract, positive settlement `mark_price`, defaulted 24/7 USD-M annualization to `periods_per_year=365`, fixed mid-run crash recovery (`controller.reconcile()` on restored SQLite stores at `committed_count >= 1`), and enforced `output_level` retention (`summary` / `standard` / `full`, writing `events.json` on `full`).
+7. **(MODERATE) Manifest vs workload input consistency**: enforced market-specific input requirements and nonempty `events` inside `strategy_package_workloads.validate_inputs` so `validate --json` catches mismatches before `start_task`.
+8. **(MINOR) Discovery summary & prospective observation binding**: added `strategy_package_replay` fields to `research_discovery._study_summary` whitelist and rejected empty `maintenance_configuration['observation']` in `freeze_and_register`.
+
+A second independent re-review of commit `61672a47` confirmed **Approved — zero CRITICAL or MODERATE defects remaining**. Three non-blocking minor notes remain documented for future polish (`math.isfinite` pre-check on USD-M `risk_free_rate`, `WeakSet` for `_PERSISTENT_SESSIONS`, and full-event backfill on resumed USD-M `full` runs).
+
+### Targeted regressions and installed-wheel acceptance (`61672a47`, Python 3.14)
+
+- Targeted source-tree regression after review fixes (`test_strategy_package_funding.py`, `test_strategy_package_receipts.py`, `test_strategy_package_models.py`, `test_strategy_package_replay.py`, `test_strategy_package_workloads.py`, `test_research_discovery.py`, `test_worker_resource_receipts.py`): **69 passed, 1 skipped** (Linux `/proc` accounting).
+- Earlier full strategy-package suite including DualMA / V179 / Funding Carry / Grid compatibility & external example: **41 passed**.
+- Installed-wheel P22-06 CLI, discovery and P22-03 econometrics runner regression (`test_research_query_cli.py`, `test_research_discovery.py`, `test_financial_econometrics_runner.py`): **27 passed** (plus **56 passed** across all four P22-06 discovery/tracker CLI suites).
+- Commit-pinned wheel (`61672a47`) installed into `D:\Environments\factorlab-py314` completed end-to-end acceptance (`INSTALLED_ACCEPTANCE.json`, `DOWNSTREAM_INTEGRATION.json`, `PERFORMANCE_FOLLOWUP.json`):
+  - P22-06 `capabilities` (24 entries, both `strategy_package_replay` and `financial_econometrics` present) and `describe strategy_package_replay` (`DECLARED`, 2 conditional input contracts).
+  - US cash equity (`validate --json`, `plan --json`, 2-copy sequential/parallel `measure_strategy_package.py`, `unpack`, Tracker `results`): 19 trades, 0 rejections, `final_nav=1.0465949802999999`, exact 4-way parity (`default`/`lightweight` × `one_shot`/`persistent`, up to **12.45×** speedup).
+  - China A-share (`validate --json`, `plan --json`, `local`, `unpack`): 11 trades, 0 rejections, `final_nav=1.0454057639999998`, `4.897 s`.
+  - Model-receipt-fed replay via Runner (`prediction_definition` + `prediction_receipt_ridge`): 19 trades, `final_nav=1.0465949802999999`, 32 candidate & 32 coverage audit rows, `independent_prospective_evidence=false`.
+  - Bounded native USD-M replay via Runner (`validate --json`, `plan --json`, `local`, `unpack`): 4 orders (long/close/short/close), `funding=-0.153540`, `final_cash=1052.001640`, `final_nav=1.05200164`, `1.090 s`.
+  - Downstream integration (B1 cross-strategy risk on two real strategies `lookback=3` vs `lookback=5`, B2 TCA with zero fee residual and explicit `arrival_price=None`/`impact='UNKNOWN'`, B3 P21-05 `freeze_and_register` producing `WAITING` nodes only with `historical_replay_independent=false`, B4 P19 `bootstrap_uncertainty`, `diagnose_stability`, `FrozenObjective`, and `evaluate_overfitting`).
 
 ## Original delivery
 
