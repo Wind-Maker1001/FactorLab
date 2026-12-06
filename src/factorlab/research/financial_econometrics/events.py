@@ -101,10 +101,10 @@ def run_event_study(
             exclusions.append({**identity, "reason": "no_following_session"})
             continue
         center = candidates[0]
-        if center+a < 0 or center+c < 0 or center+d >= len(cal):
+        if (model == "market_model" and center+a < 0) or center+c < 0 or center+d >= len(cal):
             exclusions.append({**identity, "reason": "window_outside_calendar"})
             continue
-        ei = np.arange(center+a, center+b+1)
+        ei = np.arange(center+a, center+b+1) if model == "market_model" else np.array([], dtype=int)
         wi = np.arange(center+c, center+d+1)
         keys = pd.MultiIndex.from_product([[row["issuer"]], cal.session.iloc[np.r_[ei,wi]]])
         data = indexed.reindex(keys)[["return","market_return"]].to_numpy(dtype=float)

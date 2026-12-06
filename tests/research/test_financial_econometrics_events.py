@@ -145,6 +145,19 @@ def test_rank_and_estimation_missing_exclusions_and_adjusted_no_fit():
     assert run(flat,events[:1],calendar)["exclusions"][0]["reason"] == "rank_deficient_market_model"
 
 
+def test_market_adjusted_near_calendar_start_needs_only_event_returns():
+    returns, events, calendar = fixture_data(issuers=1)
+    event = dict(events[0], announced_at=calendar[5]['open'] + pd.Timedelta(hours=1))
+    result = run(returns, [event], calendar, model='market_adjusted')
+    assert result['exclusions'] == []
+    accepted = result['events'][0]
+    assert accepted['estimation_observations'] == 0
+    expected = [r['return'] - r['market_return'] for r in returns[4:7]]
+    assert [r['ar'] for r in accepted['ar']] == pytest.approx(expected)
+    assert accepted['car'] == pytest.approx(sum(expected))
+    assert run(returns, [event], calendar)['exclusions'][0]['reason'] == 'window_outside_calendar'
+
+
 def test_future_returns_do_not_change_historical_fit():
     returns, events, calendar = fixture_data()
     first = run(returns,events[:1],calendar)
