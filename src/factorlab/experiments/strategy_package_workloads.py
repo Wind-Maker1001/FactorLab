@@ -36,13 +36,12 @@ def validate_inputs(inputs):
     """Validate data and local release identities without executing package Python."""
     definition = json.loads(Path(inputs['definition']).read_text(encoding='utf-8'))
     if definition.get('market') == 'binance_usdm':
-        from factorlab.research.strategy_package_funding import validate_definition
+        from factorlab.research.strategy_package_funding import validate_definition, validate_records
         validate_definition(definition)
         if set(inputs) != {'definition', 'events'}:
             raise ValueError('USD-M market definition requires exactly definition and events inputs')
         events = json.loads(Path(inputs['events']).read_text(encoding='utf-8'))
-        if not isinstance(events, list) or not events:
-            raise ValueError('USD-M events input must be a nonempty event list')
+        validate_records(events)
     else:
         from factorlab.research.strategy_package_replay import validate_definition
         validate_definition(definition)

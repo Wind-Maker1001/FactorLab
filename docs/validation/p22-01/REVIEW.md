@@ -1,5 +1,15 @@
 # Independent correctness review
 
+## Second-round bounded adapter corrections
+
+- US equity and China A-share evaluation fill tables now declare normalized datetime dates and float64 quantities, prices and costs for empty as well as populated ledgers. Gross turnover is actual fill notional / initial cash; zero-fill studies report zero trades, costs and turnover without synthetic trades or relaxed evaluation validation.
+- USD-M admits only the explicit `cash` benchmark (zero return, NAV=1). Other benchmark identities fail both direct replay and Runner admission. Discovery describes the same boundary.
+- USD-M rejects any `historical=True` input before creating or restoring an account. Its per-record quote/settlement/NAV contract does not implement observation-only warmup, so accepting such records while merely suppressing orders would not preserve the financial boundary.
+- The bounded horizontal inspection found cash-equity warmup silently discarded nonempty targets. Such proposals now fail before state/receipt publication, matching the formal runtime; valid observation-only warmup and committed-decision reconstruction remain supported. USD-M risk-free-rate admission now rejects infinity as cash-equity admission already does.
+- Independent review identified sparse USD-M event dates being annualized as consecutive daily observations. Input admission now requires every UTC calendar day in the event span, without fabricating missing valuations; consecutive-day acceptance and sparse-day refusal are covered by regressions.
+- Initial focused source regression: **77 passed** in 121.73 seconds across replay, funding, model references, downstream receipts, workload and discovery suites. The completed second-round suite additionally passed **21 tests** in 23.82 seconds (the nine installed-wheel cases are selected separately). Bounded independent re-review of the actual fixes found no remaining correctness defects after the sparse-date correction. Latest main `2ce8c9bfd35f7f514289c94e015c784b7b7daf89` merged without conflicts in `git merge-tree`. Prior tests and performance measurements remain unchanged.
+
+
 ## Codex PR #387 review remediation & re-review (`46c6ff60`)
 
 Codex reviewed `bf1dc7d4` on Draft PR `#387` and reported 1 P1 and 2 P2 defects. All three were fixed in commit `46c6ff602befb101b1db7234715776914f551f59`:

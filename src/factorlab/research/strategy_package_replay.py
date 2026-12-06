@@ -436,6 +436,8 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
         if (set(weights) - set(spec.symbols) or any(not math.isfinite(w) or w < 0 for w in weights.values())
                 or sum(weights.values()) > d['execution']['gross_cap'] + 1e-10):
             raise ValueError('decision exceeds long-only gross_cap')
+        if historical and weights:
+            raise ValueError('historical observation cannot propose execution')
         state = result['state']
         receipts.append(receipt)
         if d['output_level'] == 'full':
@@ -485,13 +487,18 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
         benchmark_id=d['evaluation']['benchmark'], calendar=tuple(nav.date.dt.strftime('%Y-%m-%d')),
         holding_days=1, periods_per_year=d['evaluation'].get('periods_per_year', 252),
         risk_free_rate=d['evaluation'].get('risk_free_rate', 0.), source_kind=d['data']['source_kind'])
-    fills = pd.DataFrame(result.trades, columns=['date', 'instrument_id', 'side', 'quantity', 'price', 'fee'])
+    fills = pd.DataFrame(result.trades, columns=['date', 'instrument_id', 'side', 'quantity', 'price', 'fee']).astype({
+        'date': 'datetime64[ns]', 'instrument_id': 'object', 'side': 'object',
+        'quantity': 'float64', 'price': 'float64', 'fee': 'float64',
+    })
     fills = fills.rename(columns={'date': 'execution_date', 'instrument_id': 'symbol',
                                   'quantity': 'executed_shares', 'price': 'execution_price',
                                   'fee': 'transaction_cost'})
     fills['trade_notional'] = fills.executed_shares * fills.execution_price
     costs = fills.groupby('execution_date').transaction_cost.sum()
     nav['transaction_cost'] = nav.date.map(costs).fillna(0.)
+    nav['turnover'] = (nav.date.map(fills.groupby('execution_date').trade_notional.sum()).fillna(0.)
+                       / engine.initial_cash)
     held = result.positions.groupby('date').instrument_id.nunique() if not result.positions.empty else pd.Series(dtype=float)
     nav['holdings'] = nav.date.map(held).fillna(0.)
     evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', nav, trades=fills)

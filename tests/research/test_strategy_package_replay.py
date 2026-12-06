@@ -12,7 +12,8 @@ from factorlab.strategies.package import build_package, install_package
 from factorlab.strategies.protocol import StrategySpecV2
 
 
-def fixture(tmp_path, market='us_equity', decision_kind='target_weights', partial=False):
+def fixture(tmp_path, market='us_equity', decision_kind='target_weights', partial=False,
+            trade_mode='normal', historical_targets=False):
     us = market == 'us_equity'
     currency, code = ('USD', 'US') if us else ('CNY', 'CN')
     identity = 'ALPACA_US_EQUITY' if us else 'CHINA_ASHARE'
@@ -43,8 +44,13 @@ class Strategy:
         targets = {s: Decimal('0.8') if i == 0 and count <= 2 else Decimal(0) for i, s in enumerate(SYMBOLS)}
         if PARTIAL:
             targets.pop(SYMBOLS[-1])
+        if MODE == 'hold' or (event['historical'] and not HISTORICAL_TARGETS):
+            targets = {}
+        elif MODE == 'below_lot':
+            targets = {s: Decimal('0.000001') for s in SYMBOLS}
         return DecisionV2(KIND, targets=targets, state={'count': count})
-SPEC = ''' + repr(asdict(spec)) + '\nSYMBOLS = ' + repr(symbols) + '\nKIND = ' + repr(decision_kind) + '\nPARTIAL = ' + repr(partial), encoding='utf-8')
+SPEC = ''' + repr(asdict(spec)) + '\nSYMBOLS = ' + repr(symbols) + '\nKIND = ' + repr(decision_kind) + '\nPARTIAL = ' + repr(partial) + '\nMODE = ' + repr(trade_mode)
+        + '\nHISTORICAL_TARGETS = ' + repr(historical_targets), encoding='utf-8')
     archive = tmp_path / 'strategy.zip'
     requirements = {key: asdict(spec)[key] for key in ('data', 'schedule', 'state', 'capital', 'execution')}
     requirements['capital']['requested'] = '10000'

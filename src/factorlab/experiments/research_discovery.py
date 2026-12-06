@@ -41,7 +41,7 @@ ENTRY_METADATA = {
                 'securities': {'formats': ['.parquet', '.json']},
                 'fees': {'formats': ['.json']},
                 'actions': {'formats': ['.json']}},
-        additional_inputs='Daily cash equity also accepts benchmark, reference_observations, prediction_definition and prediction_receipt_<id> files; bounded USD-M mode uses definition and events (.json) only. Strategy packages resolve locally from FACTORLAB_RESEARCH_STRATEGY_ROOT and are never uploaded.',
+        additional_inputs='Daily cash equity also accepts benchmark, reference_observations, prediction_definition and prediction_receipt_<id> files; bounded USD-M mode uses definition and events (.json) only, requires evaluation.benchmark=cash (zero return, NAV=1), rejects historical=True warmup events before execution, and requires quote coverage on every UTC calendar day in its evaluation span. Strategy packages resolve locally from FACTORLAB_RESEARCH_STRATEGY_ROOT and are never uploaded.',
         evidence_limits=['Research evidence is not production trading authorization or formal admission',
                          'Unsupported decision kinds, schedules or execution contracts fail explicitly',
                          'Synthetic fixtures and historical prediction reuse are never independent prospective evidence'],
@@ -178,7 +178,9 @@ def describe(entry):
                                            additional_pattern=r'prediction_receipt_[a-zA-Z0-9_]+'),
                              inputs=input_formats(entry, {}, cash_required)))
         variants.append(dict(when={'market': 'binance_usdm'},
-                             contract=dict(required=['definition', 'events'], allowed=['definition', 'events']),
+                             contract=dict(required=['definition', 'events'], allowed=['definition', 'events'],
+                                           evaluation_benchmark='cash', historical_observations=False,
+                                           valuation_calendar='UTC_DAILY_CONTIGUOUS'),
                              inputs=input_formats(entry, {}, ['definition', 'events'])))
     if entry in {'factor_research', 'alpha_discovery', 'model_lifecycle'}:
         for stage in parameter_definitions['stage']['enum']:

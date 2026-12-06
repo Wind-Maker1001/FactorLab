@@ -40,6 +40,19 @@ python -m pytest tests/research/test_strategy_workloads.py \
   tests/research/test_custom_strategy_rejections.py -q
 ```
 
+## Second-round adapter acceptance
+
+Run `tests/research/test_strategy_package_round2.py` alongside the existing replay, funding, model-reference, receipt, workload and discovery suites. It covers both cash markets with HOLD and below-lot targets, observation-only warmup versus forbidden warmup targets, USD-M cash-only benchmark binding, pre-execution historical-event refusal on fresh and interrupted accounts, finite risk-free rates, and consecutive UTC-day valuation coverage.
+
+For installed-wheel Runner acceptance, first build and install the implementation commit using the wheel commands above. Unset `PYTHONPATH`, set `FACTORLAB_ROUND2_WHEEL_COMMIT` to that full commit, and run:
+
+```sh
+python -I -m pytest -o pythonpath= tests/research/test_strategy_package_round2.py \
+  tests/research/test_strategy_package_funding.py -q
+```
+
+The nine installed Runner cases cover HOLD, below-unit and normal trading for US equity, China A-share and USD-M through `validate --json`, `plan --json`, `local`, `unpack` and Tracker `results`. They also require unsupported USD-M stock/index/crypto benchmarks and historical records to fail both CLI admission commands. Set `FACTORLAB_ROUND2_EVIDENCE_DIR` to an existing empty directory to retain per-case machine-readable financial results. The installed test asserts that `factorlab` is loaded from `site-packages`, not the checkout.
+
 ## Evaluation interpretation
 
 The replay uses existing portfolio ResearchEvaluation with benchmark returns aligned to the evaluation window. Standard output retains net NAV, trades, positions, rejections, action and execution evidence for subsequent research. Tracker binds costs, package identity, source qualification and input receipts.

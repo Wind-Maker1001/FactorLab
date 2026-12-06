@@ -4,6 +4,7 @@ from dataclasses import asdict
 from decimal import Decimal as D
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import time
@@ -59,15 +60,29 @@ def validate_definition(definition):
             or set(e) - {'benchmark', 'periods_per_year', 'risk_free_rate'}
             or not isinstance(e['benchmark'], str) or not e['benchmark'].strip()):
         raise ValueError('explicit USD-M evaluation contract required')
+    if e['benchmark'] != 'cash':
+        raise ValueError('USD-M replay supports only the explicit cash benchmark')
     ppy = e.get('periods_per_year', 365)
     if type(ppy) is not int or ppy < 1:
         raise ValueError('positive integer periods_per_year required')
     rf = e.get('risk_free_rate', 0.)
-    if isinstance(rf, bool) or not isinstance(rf, (int, float)) or rf != rf or rf <= -1:
+    if isinstance(rf, bool) or not isinstance(rf, (int, float)) or not math.isfinite(rf) or rf <= -1:
         raise ValueError('invalid risk_free_rate')
     if definition['output_level'] not in {'summary', 'standard', 'full'}:
         raise ValueError('invalid output level')
     return definition
+
+
+def validate_records(records):
+    """Reject warmup before account creation, recovery or strategy execution."""
+    if not isinstance(records, list) or not records:
+        raise ValueError('USD-M events input must be a nonempty event list')
+    if any(record['event'].get('historical', False) for record in records):
+        raise ValueError('USD-M historical=True warmup is unsupported by this replay contract')
+    days = sorted({_utc(record['event']['event_time']).date() for record in records})
+    if len(days) != (days[-1] - days[0]).days + 1:
+        raise ValueError('USD-M daily evaluation requires quotes on every UTC calendar day; sparse dates unsupported')
+    return records
 
 
 def run_funding_replay(release, definition, inputs, output_dir, *, persistent_worker=True):
@@ -88,7 +103,7 @@ def run_funding_replay(release, definition, inputs, output_dir, *, persistent_wo
         raise ValueError('USD-M package identity mismatch')
     if spec.data.get('references'):
         raise ValueError('USD-M reference receipt admission is not implemented')
-    records = _load(inputs['events'])
+    records = validate_records(_load(inputs['events']))
     times = [_utc(row['event']['event_time']) for row in records]
     if not times or times != sorted(set(times)):
         raise ValueError('nonempty strictly ordered event clocks required')
