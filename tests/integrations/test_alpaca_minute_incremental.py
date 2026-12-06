@@ -162,6 +162,7 @@ def test_permanent_no_trade_hole_is_retried_and_suppresses_aggregate(tmp_path):
             calendar=calendar, timeframe='1Min', received_at=stop, feed='iex',
             allowed_phases=['REGULAR'])
     cache = MarketCache(tmp_path)
+    frozen_provider = None
     for minute in (30, 31, 32):
         stop = start + pd.Timedelta(minutes=minute)
         frame, metadata = cache.update_minutes(series, fetch, start=start, end=stop,
@@ -170,6 +171,53 @@ def test_permanent_no_trade_hole_is_retried_and_suppresses_aggregate(tmp_path):
         bars = aggregate_minutes(frame, calendar=calendar, interval_seconds=300, now=stop,
             phase_policy=dict(decision_phases=['REGULAR']))
         assert not bars.opened_at.eq(start).any()
+        if frozen_provider is None:
+            frozen_provider = cache.provider(series)
+        else:
+            frozen = frozen_provider.read('2026-12-07', '2026-12-07')
+            assert len(frozen) == 29
+            assert frozen.closed_at.max() == start + pd.Timedelta(minutes=30)
         cache = MarketCache(tmp_path)
     assert calls.count((start + pd.Timedelta(minutes=1), start + pd.Timedelta(minutes=2))) == 2
     assert len(calls) == 5  # Each later refresh needs both the old hole and revision tail.
+
+
+def test_stream_revision_outside_tail_survives_restart_and_older_replay(tmp_path):
+    calendar = AlpacaSessionCalendar([dict(date='2026-12-07', open='09:30', close='16:00')],
+        coverage_start='2026-12-07', coverage_end='2026-12-07')
+    start = pd.Timestamp('2026-12-07T14:30Z')
+    stop = start + pd.Timedelta(minutes=60)
+    instrument = Instrument('spy', 'SPY', start)
+    series = Series('spy', 'SPY', '1Min', 'iex', 'raw', '2026-12-07', 'REGULAR:2026-12-07')
+
+    def normalized(rows, received):
+        return normalize_bars(rows, instrument, calendar=calendar, timeframe='1Min',
+            received_at=received, feed='iex', allowed_phases=['REGULAR'])
+
+    def fetch(a, b):
+        return normalized([dict(t=t.isoformat(), o=100, h=101, l=99, c=100, v=1)
+            for t in pd.date_range(a, b, freq='min', inclusive='left')], stop)
+
+    def update(cache, observations=None):
+        return cache.update_minutes(series, fetch, start=start, end=stop,
+            trading_date='2026-12-07', calendar_version=calendar.version,
+            captured_at=stop, observations=observations)
+
+    update(MarketCache(tmp_path))
+    received = stop + pd.Timedelta(seconds=1)
+    correction = normalized([dict(t=start.isoformat(), o=100, h=102, l=99, c=102, v=2)], received)
+
+    def observations(cursor):
+        assert cursor == ''
+        return correction, received.isoformat()
+
+    actual, metadata = update(MarketCache(tmp_path), observations)
+    assert actual.loc[actual.opened_at.eq(start), 'close'].item() == 102
+    assert metadata['minute_state']['observation_cursor'] == received.isoformat()
+
+    def replay(cursor):
+        assert cursor == received.isoformat()
+        return normalized([dict(t=start.isoformat(), o=100, h=101, l=99, c=100, v=1)], stop), cursor
+
+    actual, _ = update(MarketCache(tmp_path), replay)
+    assert actual.loc[actual.opened_at.eq(start), 'close'].item() == 102

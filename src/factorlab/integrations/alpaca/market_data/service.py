@@ -1,5 +1,7 @@
 """Composition boundary for historical research and causal online inputs."""
 from dataclasses import dataclass, replace
+import json
+import sqlite3
 
 import pandas as pd
 
@@ -77,20 +79,51 @@ class MarketDataService:
                                 client.feed, adjustment,
                                 instrument.asof.tz_convert('America/New_York').date().isoformat())
                 def fetch(a, b):
-                    begin, _ = self.calendar.day_bounds(a)
-                    _, finish = self.calendar.day_bounds(b)
-                    rows = client.bars([instrument.symbol], begin.isoformat(), finish.isoformat(),
+                    rows = client.bars([instrument.symbol], a.isoformat(),
+                                       (b - pd.Timedelta(nanoseconds=1)).isoformat(),
                                        timeframe=timeframe, adjustment=adjustment, asof=series.asof)
-                    return normalize_bars(rows, instrument, calendar=self.calendar, timeframe=timeframe,
-                                          received_at=client.now(), feed=client.feed, adjustment=adjustment,
-                                          source='ALPACA:' + client.feed, allowed_phases=[phase])
-                # TODO: revalidate only newly observed minute tails before enabling sustained
-                # multi-symbol EXH workloads; civil-date refresh repeats the active day's bars.
-                # Phase is part of the coverage identity: one phase cannot cover another.
-                phase_series = replace(series, session_scope=phase)
-                frame = self.cache.update(phase_series, fetch, start=start, end=end,
-                    calendar_version=self.calendar.version, captured_at=client.now())[0]
-                frames.append(frame.loc[frame.session.between(pd.Timestamp(start), pd.Timestamp(end))])
+                    normalized = normalize_bars(rows, instrument, calendar=self.calendar, timeframe=timeframe,
+                        received_at=client.now(), feed=client.feed, adjustment=adjustment,
+                        source='ALPACA:' + client.feed, allowed_phases=[phase])
+                    return normalized.loc[(normalized.opened_at >= a) & (normalized.closed_at <= b)]
+                for day in self.calendar.sessions(start, end).index:
+                    cursor, finish = self.calendar.day_bounds(day)
+                    through = min(finish, pd.Timestamp(client.now()).floor('min'))
+                    while cursor < through:
+                        window = self.calendar.phase_at(cursor)
+                        stop = min(window.end, through)
+                        if window.phase == phase and cursor < stop:
+                            phase_series = replace(series,
+                                session_scope=f'{phase}:{day.date()}:{window.start.isoformat()}')
+                            def observations(after):
+                                rows = []
+                                latest = after
+                                path = getattr(self, 'stream_path', None)
+                                if adjustment == 'raw' and path is not None and path.exists():
+                                    with sqlite3.connect(f'file:{path.as_posix()}?mode=ro', uri=True) as db:
+                                        for received, payload in db.execute(
+                                                'SELECT received_at,payload FROM events WHERE symbol=? '
+                                                'AND channel IN (\'bars\',\'updatedBars\') '
+                                                'AND received_at>=? AND received_at<=? ORDER BY received_at,id',
+                                                (instrument.symbol, after or '', str(client.now().isoformat()))):
+                                            row = json.loads(payload)
+                                            if (row.get('_feed') == client.feed
+                                                    and cursor <= pd.Timestamp(row['t']) < stop):
+                                                rows.append(dict(row, received_at=received))
+                                                latest = received
+                                return (normalize_bars(rows, instrument, calendar=self.calendar,
+                                    timeframe=timeframe, received_at=client.now(), feed=client.feed,
+                                    adjustment=adjustment, source='ALPACA:' + client.feed,
+                                    allowed_phases=[phase]), latest)
+                            frame = self.cache.update_minutes(phase_series, fetch,
+                                start=cursor, end=stop, trading_date=day, observations=observations,
+                                calendar_version=self.calendar.version, captured_at=client.now())[0]
+                            frames.append(frame)
+                        cursor = window.end
+            if not frames:
+                return normalize_bars([], instrument, calendar=self.calendar, timeframe=timeframe,
+                    received_at=self.client.now(), feed=self.client.feed, adjustment=adjustment,
+                    allowed_phases=allowed_phases)
             return pd.concat(frames, ignore_index=True).sort_values('event_at')
         client = self.history_client
         asof = instrument.asof.tz_convert('America/New_York').date().isoformat()

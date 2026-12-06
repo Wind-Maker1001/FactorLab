@@ -228,6 +228,7 @@ class StrategyInstances:
         history_feed = instance.spec.data.get('history_feed', service.history_client.feed)
         routed = MarketDataService(client(feeds[phase]), service.cache, service.calendar,
                                    history_client=client(history_feed))
+        routed.stream_path = self.root / 'market-stream.sqlite3'
         routed.phase_history_feeds = dict(instance.spec.data.get('phase_history_feeds', {}))
         routed.phase_history_clients = {phase: client(feed)
                                        for phase, feed in routed.phase_history_feeds.items()}
