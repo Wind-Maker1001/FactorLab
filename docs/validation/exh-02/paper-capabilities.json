@@ -1,0 +1,40 @@
+{
+  "observed_at": "2026-12-06T20:02:37.202759+00:00",
+  "environment": "official_paper",
+  "method": "GET_ONLY",
+  "orders_submitted": 0,
+  "account": {
+    "http": 200,
+    "status": "ACTIVE",
+    "trading_blocked": false,
+    "account_blocked": false,
+    "shorting_enabled": true,
+    "multiplier": "2"
+  },
+  "assets": {
+    "SPY": {"http": 200, "tradable": true, "fractionable": true, "shortable": true, "overnight_qualification": "attributes contains overnight_tradable", "top_level_overnight_flags_present": false},
+    "QQQ": {"http": 200, "tradable": true, "fractionable": true, "shortable": true, "overnight_qualification": "attributes contains overnight_tradable", "top_level_overnight_flags_present": false}
+  },
+  "calendar": [
+    {"date": "2026-12-07", "open": "09:30", "close": "16:00", "session_open": "0400", "session_close": "2000", "settlement_date": "2026-12-08"},
+    {"date": "2026-12-08", "open": "09:30", "close": "16:00", "session_open": "0400", "session_close": "2000", "settlement_date": "2026-12-09"}
+  ],
+  "latest_data": {
+    "iex_quotes": {"http": 200, "event_time": "2026-12-04T21:00:04.072152194Z"},
+    "iex_trades": {"http": 200, "event_time": "2026-12-04T21:35:56.287716985Z"},
+    "sip_quotes": {"http": 403, "reason": "subscription does not permit querying recent SIP data"},
+    "sip_trades": {"http": 403, "reason": "subscription does not permit querying recent SIP data"},
+    "boats_quotes": {"http": 403, "reason": "subscription does not permit querying BOATS data"},
+    "boats_trades": {"http": 403, "reason": "subscription does not permit querying BOATS data"},
+    "overnight_quotes": {"http": 200, "event_time": "2026-12-04T09:00:00.330860004Z"},
+    "overnight_trades": {"http": 200, "event_time": "2026-12-04T08:56:52.127406586Z"}
+  },
+  "conclusions": {
+    "night_order_admission_verified": false,
+    "night_fills_verified": false,
+    "currently_fresh_execution_quote_verified": false,
+    "overnight_latest_endpoint_access_verified": true,
+    "boats_realtime_entitlement_verified": false,
+    "settlement_dates_are_calendar_labels_not_account_settlement_receipts": true
+  }
+}

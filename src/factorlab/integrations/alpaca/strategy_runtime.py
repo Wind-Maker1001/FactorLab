@@ -169,7 +169,8 @@ class AlpacaInstance:
             rules = self.data.assets.rules(symbols,
                 prices={symbol: quote.ask for symbol, quote in quotes.items() if quote.valid},
                 fractional_quantities=self.spec.execution['fractional_quantities'])
-            rules = {symbol: replace(rule, extended_hours=extended) for symbol, rule in rules.items()}
+            if extended:
+                rules = {symbol: replace(rule, extended_hours=True) for symbol, rule in rules.items()}
             self.runner.run_once(plan['id'], quotes=lambda: self.data.quotes(service, symbols,
                 session=session, decision_at=self.clock(), **quote_options), rules=rules)
             if self.runner.store.plan(plan['id'])['phase'] not in {'COMPLETE', 'ABANDONED'}:

@@ -817,6 +817,10 @@ class PortfolioExecutor:
         if type(extended_hours) is not bool:
             raise ValueError('extended_hours must be boolean')
         if extended_hours:
+            phases = {'OVERNIGHT', 'PRE_MARKET', 'REGULAR', 'POST_MARKET'}
+            if (fill_phase_policy is None or fill_phase_policy.get('version') != 'EXH_V1'
+                    or set(fill_phase_policy.get('allowed_phases', ())) != phases):
+                raise ValueError('extended orders require the complete broker fill-phase envelope')
             request['extended_hours'] = True
         if fill_phase_policy is not None:
             if (fill_phase_policy.get('version') != 'EXH_V1'

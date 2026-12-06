@@ -59,10 +59,14 @@ def test_generated_children_freeze_policy_across_restart_and_partial_cancel(tmp_
     broker.mode = 'partial'
     store = PortfolioStore(path)
     executor = PortfolioExecutor(broker, store, clock=lambda: NOW)
-    policy = {'version': 'EXH_V1', 'allowed_phases': ['OVERNIGHT', 'REGULAR']}
+    phases = ['OVERNIGHT', 'PRE_MARKET', 'REGULAR', 'POST_MARKET']
+    policy = {'version': 'EXH_V1', 'allowed_phases': phases.copy()}
+    with pytest.raises(ValueError, match='complete broker fill-phase envelope'):
+        create(executor, {'AAPL': D('.5')}, symbols=('AAPL',), extended_hours=True,
+               fill_phase_policy={'version': 'EXH_V1', 'allowed_phases': ['OVERNIGHT']})
     identity = create(executor, {'AAPL': D('.5')}, symbols=('AAPL',),
                       extended_hours=extended, fill_phase_policy=policy)
-    policy['allowed_phases'].append('POST_MARKET')
+    policy['allowed_phases'].remove('POST_MARKET')
     rules = {'AAPL': InstrumentRules(D('.001'), D(1), time_in_force='DAY', extended_hours=not extended)}
     run(executor, identity, rules=rules)
     run(executor, identity, rules=rules)
@@ -73,7 +77,7 @@ def test_generated_children_freeze_policy_across_restart_and_partial_cancel(tmp_
 
     store = PortfolioStore(path)
     executor = PortfolioExecutor(broker, store, clock=lambda: NOW)
-    assert store.plan(identity)['request']['fill_phase_policy']['allowed_phases'] == ['OVERNIGHT', 'REGULAR']
+    assert store.plan(identity)['request']['fill_phase_policy']['allowed_phases'] == phases
     assert store.orders(identity)[0]['record'].snapshot.intent == original
     run(executor, identity, rules=rules)
     assert len(broker.posts) == 1
