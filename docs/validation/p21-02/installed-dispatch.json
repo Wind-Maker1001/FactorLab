@@ -1,0 +1,69 @@
+{
+  "commit": "6f47d154e1b7fd2e637eede6a5f76b23eebde7b2",
+  "state": "SUCCEEDED",
+  "elapsed_seconds": 5.546940100000938,
+  "outcomes": [
+    {
+      "id": "cross-strategy",
+      "state": "SUCCEEDED",
+      "selection": {
+        "device": "cpu",
+        "compute_device": "cpu",
+        "reason": "explicit CPU placement; no fallback",
+        "estimated_seconds": null,
+        "estimated_cost_cu": null,
+        "estimated_host_bytes": 540595424,
+        "estimated_gpu_bytes": 0,
+        "evidence": [
+          {
+            "estimated_in_memory_bytes": 540595424,
+            "memory_basis": "declared panel dimensions, score/label workspace and bounded CPU workers"
+          }
+        ]
+      },
+      "exit_code": 0,
+      "elapsed_seconds": 5.086208299995633,
+      "tracker": {
+        "experiment_id": "cross-strategy",
+        "run_id": "cross-strategy",
+        "store": "tracker"
+      }
+    }
+  ],
+  "qualification": "CONDITIONAL_SYNTHETIC",
+  "methods": {
+    "equal": "COMPLETED",
+    "minimum_variance": "COMPLETED",
+    "risk_parity": "COMPLETED",
+    "hrp": "COMPLETED",
+    "cvar": "COMPLETED"
+  },
+  "tracker_status": "SUCCEEDED",
+  "environment": {
+    "dependency_constraints_validated": true,
+    "executable": "D:\\Code\\FactorLab-local\\p21-02-env\\Scripts\\python.exe",
+    "factorlab": "D:\\Code\\FactorLab-local\\p21-02-env\\Lib\\site-packages\\factorlab",
+    "loaded_versions": {
+      "numpy": "2.3.5",
+      "scipy": "1.16.3"
+    },
+    "pid": 44388,
+    "python": "3.14.0 (main, Oct 14 2025, 21:24:05) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "artifact_manifest": {
+    "artifact_0": "bundle.log",
+    "artifact_1": "cross-strategy/definition.json",
+    "artifact_2": "cross-strategy/environment.json",
+    "artifact_3": "cross-strategy/report.json",
+    "artifact_4": "cross-strategy/status.json",
+    "artifact_5": "cross-strategy/study.json",
+    "artifact_6": "cross-strategy/worker.json",
+    "artifact_7": "cross-strategy/worker.log",
+    "artifact_8": "manifest.json",
+    "artifact_9": "state.json",
+    "artifact_10": "tracker/experiments/cross-strategy.json",
+    "artifact_11": "tracker/index.sqlite3",
+    "artifact_12": "tracker/runs/cross-strategy-start.json",
+    "artifact_13": "tracker/runs/cross-strategy.json"
+  }
+}

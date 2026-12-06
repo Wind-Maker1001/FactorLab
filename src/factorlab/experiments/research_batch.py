@@ -66,7 +66,15 @@ def execute_task(task, device, output, input_root, commit):
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
     started = monotonic()
-    if task['entry'] == 'model_benchmark':
+    if task['entry'] == 'cross_strategy':
+        if device != 'cpu':
+            raise ValueError('Cross-strategy research is CPU-only')
+        from factorlab.experiments.cross_strategy_workloads import admission_bytes, run_cross_strategy
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        if admission_bytes(inputs) > task['memory_budget_mb'] * 1024**2:
+            raise ValueError('Cross-strategy study memory exceeds task memory budget')
+        report = run_cross_strategy(inputs, output)
+    elif task['entry'] == 'model_benchmark':
         if device != 'cpu':
             raise ValueError('Model benchmark is CPU-only')
         from factorlab.experiments.model_benchmark_workloads import run_model_benchmark
@@ -224,6 +232,8 @@ def worker(spec_path):
     extras = (('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else
               () if spec['task']['entry'] == 'model_benchmark' else None)
     extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
+    if spec['task']['entry'] == 'cross_strategy':
+        extras = ('research-portfolio',)
     if spec['task']['entry'] == 'model_lifecycle':
         from factorlab.experiments.research_tasks import input_path
         definition = json.loads(input_path(Path(spec['input_root']),
