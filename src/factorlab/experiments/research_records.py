@@ -51,6 +51,13 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
                                       else {'settlements_input': inputs['events']}))
         definition['parameters']['research']['output_level'] = spec['output_level']
         qualification = spec['data']['source_kind']
+    elif task['entry'] == 'fixed_income':
+        spec = json.loads(definition['parameters']['definition_sources']['definition'])
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            estimand='SCHEDULED_CASHFLOW_CURVE_SCENARIOS', qualification=spec['qualification'],
+            settlement=spec['settlement'], data_identity=spec['data_identity'],
+            historical_actual_return=None)
+        qualification = 'SYNTHETIC' if spec['qualification'] == 'CONTROLLED' else 'UNKNOWN'
     elif task['entry'] == 'financial_econometrics':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
