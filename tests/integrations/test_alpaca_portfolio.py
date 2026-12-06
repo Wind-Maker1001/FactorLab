@@ -211,7 +211,7 @@ def test_short_fill_activity_recovers_as_original_sell_order(activity_side):
     from factorlab.integrations.alpaca.portfolio import AlpacaPortfolioAdapter
     from factorlab.trading.contracts import Side
 
-    intent = SimpleNamespace(instrument_id='AAPL', side=Side.SELL)
+    intent = SimpleNamespace(instrument_id='AAPL', side=Side.SELL, extended_hours=False)
     snapshot = SimpleNamespace(intent=intent, cumulative_filled_quantity=D(0))
     store = SimpleNamespace(portfolio_order=lambda _: {
         'record': SimpleNamespace(snapshot=snapshot), 'filled_notional': D(0)})
