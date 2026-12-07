@@ -1,0 +1,206 @@
+{
+  "fixture_lifecycle_checks": {
+    "comparable": true,
+    "incomparable": true,
+    "incremental_changed_one": true,
+    "unavailable_preserved": true,
+    "relocated_recovered": true
+  },
+  "interface_version": 1,
+  "research_executed": false,
+  "query_temperature": "fresh CLI process each time; cold/warm catalog access, not OS cache eviction",
+  "registered_source_count": 13,
+  "missing_source_ids": [],
+  "refresh_complete": true,
+  "refresh_record_count": 210,
+  "query_record_count": 210,
+  "records_by_source": {
+    "historical-maintenance": 38,
+    "p19-grid": 2,
+    "p19-report": 1,
+    "p20-models": 30,
+    "p20-report": 1,
+    "p20-standard": 84,
+    "p21-natural": 8,
+    "p21-report": 1,
+    "p22-cli": 2,
+    "p22-final": 20,
+    "p22-joint": 20,
+    "p22-real": 2,
+    "p22-report": 1
+  },
+  "records_by_kind": {
+    "maintenance_job": 20,
+    "maintenance_node": 22,
+    "maintenance_occurrence": 4,
+    "run": 160,
+    "report": 4
+  },
+  "coverage_state_counts": {
+    "CURRENT_AS_OF_REFRESH": 13
+  },
+  "same_run_id_cross_store_groups": 20,
+  "natural_waiting_field_counts": {
+    "state": 2
+  },
+  "outcome_counts": {
+    "failed_runs": 1,
+    "negative_numeric_metrics": 6
+  },
+  "comparison_comparable": false,
+  "catalog_index_bytes": 3399680,
+  "measurements": [
+    {
+      "case": "configure",
+      "returncode": 0,
+      "elapsed_seconds": 0.3298503000405617,
+      "peak_working_set_bytes": 31600640
+    },
+    {
+      "case": "refresh",
+      "returncode": 0,
+      "elapsed_seconds": 0.6390840000240132,
+      "peak_working_set_bytes": 41545728
+    },
+    {
+      "case": "results-cold",
+      "returncode": 0,
+      "elapsed_seconds": 0.3878861000412144,
+      "peak_working_set_bytes": 58183680
+    },
+    {
+      "case": "results-warm",
+      "returncode": 0,
+      "elapsed_seconds": 0.3824671999900602,
+      "peak_working_set_bytes": 59985920
+    },
+    {
+      "case": "result",
+      "returncode": 0,
+      "elapsed_seconds": 0.25940770003944635,
+      "peak_working_set_bytes": 31875072
+    },
+    {
+      "case": "filter-model",
+      "returncode": 0,
+      "elapsed_seconds": 0.25901839998550713,
+      "peak_working_set_bytes": 31645696
+    },
+    {
+      "case": "filter-status",
+      "returncode": 0,
+      "elapsed_seconds": 0.2583411000086926,
+      "peak_working_set_bytes": 31723520
+    },
+    {
+      "case": "filter-qualification",
+      "returncode": 0,
+      "elapsed_seconds": 0.3400219999602996,
+      "peak_working_set_bytes": 50192384
+    },
+    {
+      "case": "filter-entry",
+      "returncode": 0,
+      "elapsed_seconds": 0.26048529997933656,
+      "peak_working_set_bytes": 31600640
+    },
+    {
+      "case": "historical-p19-report",
+      "returncode": 0,
+      "elapsed_seconds": 0.26345490000676364,
+      "peak_working_set_bytes": 31928320
+    },
+    {
+      "case": "historical-p20-report",
+      "returncode": 0,
+      "elapsed_seconds": 0.26480239996453747,
+      "peak_working_set_bytes": 31854592
+    },
+    {
+      "case": "historical-p21-report",
+      "returncode": 0,
+      "elapsed_seconds": 0.26306800002930686,
+      "peak_working_set_bytes": 31559680
+    },
+    {
+      "case": "historical-p22-report",
+      "returncode": 0,
+      "elapsed_seconds": 0.2637467000167817,
+      "peak_working_set_bytes": 31531008
+    },
+    {
+      "case": "same-id-result-0",
+      "returncode": 0,
+      "elapsed_seconds": 0.2653256999910809,
+      "peak_working_set_bytes": 31817728
+    },
+    {
+      "case": "same-id-result-1",
+      "returncode": 0,
+      "elapsed_seconds": 0.2571612999890931,
+      "peak_working_set_bytes": 31969280
+    },
+    {
+      "case": "compare",
+      "returncode": 0,
+      "elapsed_seconds": 0.2571720000123605,
+      "peak_working_set_bytes": 31813632
+    },
+    {
+      "case": "reuse",
+      "returncode": 0,
+      "elapsed_seconds": 0.2643281000200659,
+      "peak_working_set_bytes": 32030720
+    },
+    {
+      "case": "fixture-configure",
+      "returncode": 0,
+      "elapsed_seconds": 0.26839689997723326,
+      "peak_working_set_bytes": 31678464
+    },
+    {
+      "case": "fixture-initial-refresh",
+      "returncode": 0,
+      "elapsed_seconds": 0.6557636000216007,
+      "peak_working_set_bytes": 42545152
+    },
+    {
+      "case": "fixture-comparable",
+      "returncode": 0,
+      "elapsed_seconds": 0.2682524000410922,
+      "peak_working_set_bytes": 31744000
+    },
+    {
+      "case": "fixture-incomparable",
+      "returncode": 0,
+      "elapsed_seconds": 0.25573419994907454,
+      "peak_working_set_bytes": 31830016
+    },
+    {
+      "case": "fixture-incremental-refresh",
+      "returncode": 0,
+      "elapsed_seconds": 0.6640754000400193,
+      "peak_working_set_bytes": 42004480
+    },
+    {
+      "case": "fixture-unavailable",
+      "returncode": 0,
+      "elapsed_seconds": 0.6743889999925159,
+      "peak_working_set_bytes": 42594304
+    },
+    {
+      "case": "fixture-relocate",
+      "returncode": 0,
+      "elapsed_seconds": 0.27015539997955784,
+      "peak_working_set_bytes": 32112640
+    },
+    {
+      "case": "fixture-relocated-refresh",
+      "returncode": 0,
+      "elapsed_seconds": 0.6707896000007167,
+      "peak_working_set_bytes": 42115072
+    }
+  ],
+  "failures": [],
+  "passed": true
+}
