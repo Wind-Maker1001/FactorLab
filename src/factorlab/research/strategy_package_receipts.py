@@ -139,7 +139,8 @@ def consume_replay(output_dir, inputs, *, run_id: str, strategy_id: str | None =
         analyses.append(analysis)
     fees = sum((a['fee'] for a in analyses), D(0))
     return ReplayReceipts(strategy, account, tuple(analyses), _frame(out / 'rejections.parquet'),
-        dict(status='DATA_LIMITED', source=source_class, run_id=run_id, identity=study['identity'],
+        dict(status='DATA_LIMITED', source=source_class,
+             source_kind=definition['data']['source_kind'], run_id=run_id, identity=study['identity'],
              formal_admission=False, net_equity_includes_fees=True, tca_fee=float(fees),
              ledger_fee=float(costs.sum()), fee_residual=float(fees) - float(costs.sum()),
              periods_per_year=definition['evaluation'].get('periods_per_year', 252),
@@ -295,7 +296,7 @@ def analyze_replays(receipts, *, weights, at, bootstrap_options=None,
             wide = panel.returns.copy()
             wide.index = pd.DatetimeIndex(wide.index).tz_localize(None).normalize()
             dataset_ids = sorted({r.evidence['identity'] for r in receipts})
-            source_kinds = {r.evidence['source'] for r in receipts}
+            source_kinds = {r.evidence['source_kind'] for r in receipts}
             context = EvaluationContext(
                 dataset_id='strategy_package_replays:' + ','.join(dataset_ids),
                 universe_id=search.search_id, label='portfolio_return',

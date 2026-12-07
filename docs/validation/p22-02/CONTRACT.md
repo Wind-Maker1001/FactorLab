@@ -53,5 +53,14 @@ counterexamples are not historical financial evidence.
 lookback, ranking direction, trend eligibility and rebalance cadence, plus an
 invalid-window attempted candidate. It executes each through the existing Runner.
 
-TODO: Record installed-wheel financial equivalence, representative multi-variant
-performance, P19/P21 diagnostics and independent review after execution.
+The measured installed-wheel study completed all 24 valid candidates in both
+sequential and three-worker execution. Six financial tables match exactly for
+every candidate; the original sequential outer timeout and explicit bundle
+recovery remain separate records. See PERFORMANCE.md and checks.json for timing,
+full-family statistics and historical qualification.
+
+Focused review identified inconsistent effective risk caps and Decimal rounding
+above the gross cap; both were corrected with targeted counterexamples. Receipt
+analysis also preserves HISTORICAL_REUSE rather than promoting its source label.
+TODO: Complete final installed-wheel workflow acceptance, checkpoint/state
+comparison, model-composition scenario and remaining independent review coverage.

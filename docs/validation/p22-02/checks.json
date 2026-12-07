@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "implementation_commit": "38e8b1ac29998ed4bca4c0b67cadc9d85347f0d2",
+  "runner_admission_fix_commit": "094bdfc11ad92b1e6994a399e3baf29f36294fb2",
+  "checks": [
+    {"scope": "historical-clock and financial-parity counterexamples", "result": "PASSED", "tests": 3, "seconds": 26.05},
+    {"scope": "components and affected replay, workload, model, receipt, surface-window and compatibility regressions", "result": "PASSED", "tests": 50, "seconds": 171.11},
+    {"scope": "Runner manifest accepts explicit historical provenance with operator-authorized release root", "result": "PASSED", "tests": 1, "seconds": 4.67}
+  ],
+  "historical_input": {
+    "qualification": "HISTORICAL_REUSE",
+    "universe_policy": "FIXED_RETROSPECTIVE_SAMPLE",
+    "independent_prospective": false,
+    "symbols": ["MSFT", "COST", "PEP"],
+    "sessions": 2011,
+    "first": "2018-01-02",
+    "last": "2025-12-31",
+    "cash_dividend_events": 98,
+    "calendar": "XNYS_EXCHANGE_CALENDARS_4.13.4",
+    "price_basis": "Yahoo indicators.quote, no adjclose scaling",
+    "benchmark": "SPY price-only return, no reinvested distributions"
+  },
+  "first_installed_runner_attempt": {
+    "result": "NOT_COMPUTABLE",
+    "cause": "Runner manifest parser did not allow historical_provenance",
+    "candidate_ledger_preserved": true,
+    "financial_returns_fabricated": false
+  },
+  "installed_financial_campaign": {
+    "commit": "9e8221b436b38e3f00efe9b12f285714c794ee82",
+    "valid_candidates": 24,
+    "invalid_candidates": 1,
+    "sequential_outer_completed": 23,
+    "sequential_recovered_financial_completed": 24,
+    "recovery": "Existing successful task and validated bundle; original outer timeout retained",
+    "parallel_completed": 24,
+    "parallel_workers": 3,
+    "parallel_seconds": 3074.4408896999666,
+    "sequential_raw_seconds": 13812.44064429996,
+    "sequential_machine_sleep": true,
+    "speedup": null,
+    "exact_financial_tables": ["nav", "positions", "trades", "rejections", "actions", "execution_audit"],
+    "aligned_evaluation_days": 1950,
+    "maximum_fee_reconciliation_residual": 9.094947017729282e-13,
+    "dsr_status": "NOT_COMPUTABLE",
+    "pbo_status": "NOT_COMPUTABLE",
+    "family_statistics_reason": "Complete search includes invalid candidate without return column",
+    "frozen_objective_selection": "REFUSED_HISTORICAL_REUSE",
+    "simultaneous_peak_rss_bytes": null
+  }
+}

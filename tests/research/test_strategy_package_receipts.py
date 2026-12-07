@@ -155,7 +155,8 @@ def test_p19_overfitting_and_parameter_robustness_from_actual_replays(tmp_path):
     assert 'minbtl' in result['overfitting'].metrics
     assert len(result['overfitting'].tables['haircuts']) == 2
     for receipt in consumed:
-        receipt.evidence['source'] = 'HISTORICAL_REUSE'
+        assert receipt.evidence['source_kind'] == 'SYNTHETIC'
+        receipt.evidence['source_kind'] = 'HISTORICAL_REUSE'
     historical = analyze_replays(consumed, weights=pd.Series([.5, .5], index=labels),
         at=pd.Timestamp('2026-11-21T00:00:00Z'),
         bootstrap_options=dict(repetitions=100, mean_block_length=2),
