@@ -127,17 +127,24 @@ class AlpacaInstance:
                 continue
             request = plan['request']
             extended = request.get('extended_hours', False)
+            if (request.get('pricing') == 'autonomous_limit' and not extended
+                    and 'submission_deadline' not in request):
+                request['submission_deadline'] = service.calendar.at(
+                    pd.Timestamp(request['session']), 'close').tz_convert('UTC').to_pydatetime()
+                self.runner.store.save_plan(plan)
             at = pd.Timestamp(self.clock())
             if extended:
                 self.runner.reconcile_account(request['account'])
                 original_session = pd.Timestamp(request['session'])
                 _, expires_at = service.calendar.day_bounds(original_session)
                 expired = at >= expires_at
+            elif request.get('pricing') == 'autonomous_limit':
+                expired = at >= request['submission_deadline']
             else:
                 if session is None:
                     return False
                 expired = request['session'] != str(session.date())
-            if expired and extended:
+            if expired and (extended or request.get('pricing') == 'autonomous_limit'):
                 result = self.runner.executor.expire(plan['id'])
                 if result.phase != 'COMPLETE':
                     return False

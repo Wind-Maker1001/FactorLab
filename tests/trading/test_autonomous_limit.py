@@ -1,6 +1,9 @@
 from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal as D
+from datetime import datetime, timezone
+
+CLOSE = datetime(2026, 11, 24, 21, tzinfo=timezone.utc)
 from types import SimpleNamespace
 
 import pytest
@@ -15,7 +18,8 @@ def test_runtime_recovery_does_not_acquire_execution_quotes(tmp_path):
     from factorlab.integrations.alpaca.strategy_runtime import AlpacaInstance
 
     plan = dict(id='plan', phase='WAITING', request=dict(account='paper',
-                session='2026-11-24', owned=['AAPL'], pricing='autonomous_limit'))
+                session='2026-11-24', owned=['AAPL'], pricing='autonomous_limit',
+                submission_deadline=CLOSE))
     calls = []
 
     def execute(identity, *, quotes, rules):
@@ -76,7 +80,8 @@ def create(executor, *, pricing='autonomous_limit', side=Side.BUY, quantity='1',
                          D(quantity), D(price), name, time_in_force='DAY')
     return executor.create(account_id='paper', strategy_id='test', strategy_version='1',
         trading_session='2026-11-24', weights={}, owned_symbols=['AAPL'], now=NOW,
-        direct_orders=[(intent, D(price))], pricing=pricing, initial_inventory=initial)
+        direct_orders=[(intent, D(price))], pricing=pricing, initial_inventory=initial,
+        submission_deadline=CLOSE if pricing == 'autonomous_limit' else None)
 
 
 def run(executor, identity):
@@ -176,7 +181,7 @@ def test_shared_autonomous_pending_orders_keep_other_sleeve_funds_reserved(tmp_p
                             D(6), D(10), 'other', time_in_force='DAY')
         executor.create(account_id='paper', strategy_id='other', strategy_version='1',
             trading_session='2026-11-24', weights={}, owned_symbols=['AAPL'], now=NOW,
-            direct_orders=[(other, D(10))], pricing='autonomous_limit')
+            direct_orders=[(other, D(10))], pricing='autonomous_limit', submission_deadline=CLOSE)
         identity = create(executor, quantity='4')
         assert executor.capital_policy.snapshot('paper', 'other').reserved == D(60)
         assert executor._available_cash(broker.read_account(), {}, store.plan(identity)['request'],

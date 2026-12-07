@@ -19,6 +19,7 @@ class AlpacaDecisionExecution:
         self.allocation_policy = allocation_policy
 
     def bind_market(self, service, data):
+        self.calendar = service.calendar
         def quotes(symbols):
             at = self.clock()
             if self.spec.execution.get('extended_hours', False):
@@ -116,7 +117,12 @@ class AlpacaDecisionExecution:
             for symbol, factor in self.spec.execution.get('economic_multipliers', {}).items()
         }
         session, rebalance_id = self.plan_key(receipt)
+        deadline_options = {}
+        if (self.spec.execution.get('pricing') == 'autonomous_limit'
+                and not self.spec.execution.get('extended_hours', False)):
+            deadline_options['submission_deadline'] = self.calendar.at(session, 'close').tz_convert('UTC').to_pydatetime()
         self.executor.create(account_id=binding['account_id'], strategy_id=binding['instance_id'],
+            **deadline_options,
             strategy_version=self.spec.version, trading_session=session, rebalance_id=rebalance_id,
             weights=weights, owned_symbols=(tuple(intent.instrument_id for intent, _ in direct)
                 if direct is not None else tuple(weights if deltas is None else deltas)), now=self.clock(),

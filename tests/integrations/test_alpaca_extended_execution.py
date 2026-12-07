@@ -33,7 +33,7 @@ def test_overnight_feed_is_latest_only_and_never_falls_back():
     client = MarketDataClient(Credentials('fake', 'fake'), feed='overnight', request=request)
     client.latest('quotes', ['AAPL'])
     assert 'feed=overnight' in calls[0]
-    with pytest.raises(ValueError, match='not history'):
+    with pytest.raises(ValueError, match='overnight history requires an explicit boats history client'):
         client.history('quotes', ['AAPL'], '2026-12-01', '2026-12-02')
     assert len(calls) == 1
 
