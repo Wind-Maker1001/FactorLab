@@ -24,11 +24,22 @@ def factor_scores(event, symbols, factor, *, price_field='close'):
 
 
 def prediction_scores(event, symbols, *, reference_symbols=None):
-    """Read exact-session predictions already admitted by V2 reference admission.
+    """Read declared prediction streams only for the current closed-bar session.
 
-    The strategy must declare these streams; receipt provenance and knowledge
-    clocks remain owned by the existing model/reference admission contract.
+    Payload ``date`` must identify that session, including for manually supplied
+    references. Receipt provenance and publication clocks remain owned by the
+    existing model/reference admission contract.
     """
+    from factorlab.strategies.events import ReferenceUnavailable
+    from datetime import timezone
+
     references = dict(zip(symbols, symbols)) if reference_symbols is None else reference_symbols
-    return {symbol: float(event['references'][references[symbol]]['history']['prediction'][-1]['payload']['score'])
-            for symbol in symbols}
+    scores = {}
+    for symbol in symbols:
+        closed_at = event['symbols'][symbol]['history']['closed_bar'][-1]['effective_at']
+        target = closed_at.astimezone(timezone.utc).date().isoformat()
+        payload = event['references'][references[symbol]]['history']['prediction'][-1]['payload']
+        if payload.get('date') != target:
+            raise ReferenceUnavailable('missing prediction for target session: ' + references[symbol] + '/' + target)
+        scores[symbol] = float(payload['score'])
+    return scores

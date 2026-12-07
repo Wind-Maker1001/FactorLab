@@ -76,8 +76,17 @@ The final-code wheel also passed a real Runner/Tracker synthetic workflow in
 11.48 seconds, from component package preparation and runtime-bound loading to
 terminal success and committed checkpoint. The fixture's unrelated reference
 stream was removed after initial admission correctly refused undeclared input.
-This bounded acceptance does not rerun the historical campaign. Complete independent review of state isolation, risk/rounding,
-prediction timing and batch identities before final delivery. A focused arithmetic
+This bounded acceptance does not rerun the historical campaign. Independent
+read-only source review at e9dad181 covered instance/account isolation, immutable
+input sharing and identity, risk/Decimal caps, prediction availability, complete
+candidate retention, result binding and Runner/Tracker/package integration.
+It found one defect: generic manual predictions could carry yesterday's score
+into the exact-session composition. The helper now rejects stale or undated
+targets while preserving generic reference semantics. See REVIEW.md for the
+cross-file call-chain coverage and correction review. Post-correction source
+regression passed 32 tests in 18.31 seconds, including all five composed prediction
+scenarios through the actual worker. Earlier installed-wheel evidence keeps its
+original identity. A focused arithmetic
 review identified conservative precision-dependent underallocation in the
 rounding budget and ambient-context sensitivity in effective-cap multiplication
 and current-weight summation. Exact subtraction precision, exact effective-cap
