@@ -192,7 +192,17 @@
     "azure_joint_execution": "UNVERIFIED"
   },
   "review": {
-    "codex": "INITIAL_THREE_REVIEWS_COMPLETE_FIX_REREVIEW_PENDING",
+    "codex": "INITIAL_AND_INCREMENTAL_REVIEWS_COMPLETE_NO_REMAINING_FINDINGS",
+    "recovery_incremental": "NO_FINDINGS",
+    "execution_pr_own_source_regression": {
+      "passed": 34,
+      "elapsed_seconds": 4.11
+    },
+    "deadline_fix_regression": {
+      "passed": 29,
+      "elapsed_seconds": 3.86
+    },
+    "deadline_fix": "ORIGINAL_EXTENDED_SESSION_2000_NEW_YORK_AT_ALL_THREE_GATES",
     "model_override": "gpt-6.1-sol",
     "targeted_repairs": [
       {
@@ -208,10 +218,17 @@
     ],
     "pr392_prerequisite_partition": "MOVED_COMPLETE_EXECUTOR_RUNTIME_DATA_INTO_392"
   },
-  "readiness": "DRAFT",
+  "readiness": "READY_FOR_ENGINEERING_REVIEW_NOT_PAPER_ENABLEMENT_OR_CAPACITY",
+  "feature_scope": "FROZEN",
+  "deadline_fix_incremental_review": "NO_FINDINGS",
   "merge_order": [
     391,
     392,
     393
-  ]
+  ],
+  "reviewed_source_heads": {
+    "391": "a87aecbc55ada43f71587cfe973d92e29f16b28c",
+    "392": "b7a8dda5a9d0c3ec61f97a737467a16b1e58570a",
+    "393": "a399782cada8812108a249076e54ef9ce60f0ee1"
+  }
 }
