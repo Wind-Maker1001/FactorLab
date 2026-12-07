@@ -238,12 +238,24 @@
       "impact": "Incorrect covariance, including complete loss of nonzero covariance, can propagate to dependent beta/residual calculations.",
       "scope": "Rolling covariance numeric correctness, not a Pandas-compatibility regression. Located production callers operate on returns; near-one returns are valid but atypical.",
       "severity": "pre_existing",
-      "status": "DEFERRED",
-      "historical_affected_fields": [
-        "Covariance and dependent beta/residual calculations for cancellation-sensitive inputs; historical occurrence not enumerated."
+      "status": "FIXED_VERIFIED",
+      "status_history": [
+        {
+          "status": "DEFERRED",
+          "resolution_evidence": "Source FIXME added: requires stable compiled O(n*columns) kernel; no new compilation dependency or O(n*window) replacement in this task."
+        },
+        {
+          "status": "FIXED_VERIFIED",
+          "date": "2026-12-07",
+          "implementation_commit": "13f0f0039122ad3bf3d8731e659b2a84178a8ba2",
+          "evidence": "docs/validation/p22-r01-010/REPORT.md"
+        }
       ],
-      "fix": "Use a centered numerically stable rolling covariance algorithm.",
-      "resolution_evidence": "Source FIXME added: requires stable compiled O(n*columns) kernel; no new compilation dependency or O(n*window) replacement in this task."
+      "historical_affected_fields": [
+        "Covariance and dependent beta/residual calculations for cancellation-sensitive inputs; directed P14 historical-calibration comparison recorded in docs/validation/p22-r01-010/impact.json. Original research results retain their identity."
+      ],
+      "fix": "Centered two-stack prefix moments with amortized O(n*columns) optional native kernel and explicitly warned centered reference without compiler; no mandatory production compiler dependency.",
+      "resolution_evidence": "docs/validation/p22-r01-010/: independent Decimal numerical evidence, performance/financial comparisons, independent static review fixes, 168 directed source tests and fixed-commit wheel installation with 34 tests each on Python 3.13/3.14. Linux strict cross-compilation recorded separately from runtime execution."
     },
     {
       "id": "P22-R01-014",
