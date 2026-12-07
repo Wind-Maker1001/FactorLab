@@ -238,3 +238,57 @@ def test_autonomous_owned_sell_without_quote(tmp_path):
         run(executor, identity)
         assert len(broker.posts) == 1
         assert broker.positions['AAPL'] == D(1)
+
+
+@pytest.mark.parametrize('pricing', ['autonomous_limit', 'execution_quote'])
+@pytest.mark.parametrize('at,expired', [
+    ('2026-11-25T00:59:59+00:00', False),
+    ('2026-11-25T01:00:00+00:00', True),
+    ('2026-11-25T01:00:01+00:00', True)])
+def test_original_extended_deadline_is_independent_of_quotes(tmp_path, pricing, at, expired):
+    from datetime import datetime
+
+    with closing(PortfolioStore(tmp_path / 'orders.sqlite')) as store:
+        executor = PortfolioExecutor(AlpacaBroker(), store, clock=lambda: NOW)
+        intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.BUY, OrderType.LIMIT,
+                             D(1), D(10), 'deadline', time_in_force='DAY', extended_hours=True)
+        request = dict(session='2026-11-24', extended_hours=True, pricing=pricing)
+        reason = executor._order_quote_reason(intent, {}, request, datetime.fromisoformat(at), None)
+        assert reason == ('OUTSIDE_DECISION_WINDOW' if expired else
+                          '' if pricing == 'autonomous_limit' else 'MISSING_QUOTE')
+
+
+def test_autonomous_final_admission_rechecks_original_deadline(tmp_path):
+    from datetime import datetime
+    from factorlab.trading.portfolio_risk import PortfolioRiskLimits
+
+    at = datetime.fromisoformat('2026-11-25T00:59:59+00:00')
+    broker = AlpacaBroker()
+    with closing(PortfolioStore(tmp_path / 'orders.sqlite')) as store:
+        executor = PortfolioExecutor(broker, store, clock=lambda: at)
+        executor.capital_policy.configure(account_id='paper', currency='USD', budget=D(100), fee_rate=D(0))
+        executor.allocate(account_id='paper', strategy_id='test', allocation_id='capital',
+                          capital=D(100), initial_cash=D(100), official_equity=D(100))
+        executor.capital_policy.bind(account_id='paper', strategy_id='test',
+                                     instance_id='test', allocation_id='capital')
+        executor.configure_portfolio_risk('paper', PortfolioRiskLimits())
+
+        def submit(intent, admit):
+            nonlocal at
+            at = datetime.fromisoformat('2026-11-25T01:00:00+00:00')
+            admit(broker.read_account())
+            return broker.submit_order(intent)
+
+        broker.submit_risk_checked = submit
+        intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.BUY, OrderType.LIMIT,
+                             D(1), D(10), 'deadline', time_in_force='DAY', extended_hours=True)
+        identity = executor.create(account_id='paper', strategy_id='test', strategy_version='1',
+            trading_session='2026-11-24', weights={}, owned_symbols=['AAPL'], now=at,
+            direct_orders=[(intent, D(10))], pricing='autonomous_limit', extended_hours=True,
+            fill_phase_policy=dict(version='EXH_V1', allowed_phases=[
+                'OVERNIGHT', 'PRE_MARKET', 'REGULAR', 'POST_MARKET']))
+        executor.run_once(identity, equity=D(100), quotes={},
+            rules={'AAPL': InstrumentRules(D(1), D(1), time_in_force='DAY',
+                                          price_tick=D('.01'), extended_hours=True)}, now=at)
+        assert not broker.posts
+        assert 'OUTSIDE_DECISION_WINDOW' in store.plan(identity)['reasons']['AAPL']

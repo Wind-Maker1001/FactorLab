@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import nullcontext
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from decimal import Decimal as D, ROUND_CEILING, ROUND_FLOOR
 from hashlib import sha256
 import json
@@ -1575,6 +1576,11 @@ class PortfolioExecutor:
         return cash, ''
 
     def _order_quote_reason(self, intent, quotes, request, now, not_before):
+        if request.get('extended_hours', False):
+            expires_at = datetime.fromisoformat(request['session']).replace(
+                hour=20, tzinfo=ZoneInfo('America/New_York'))
+            if now >= expires_at:
+                return 'OUTSIDE_DECISION_WINDOW'
         if request.get('pricing') == 'autonomous_limit':
             return ''
         return self._quote_reason(intent.instrument_id, quotes.get(intent.instrument_id),
