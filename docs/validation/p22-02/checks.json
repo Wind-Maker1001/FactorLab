@@ -40,6 +40,14 @@
     "scope": "TWO_CANDIDATE_SUBSET_NOT_FULL_BATCH",
     "cache_policy": "sequential then parallel; no explicit cache flush"
   },
+  "final_installed_runner": {
+    "commit": "2b219965dea33cf9c9d40302ff8d1d01a8702d77",
+    "qualification": "SYNTHETIC",
+    "real_dispatch_tracker_checkpoint": true,
+    "tests": 1,
+    "seconds": 11.48,
+    "result": "PASSED"
+  },
   "final_installed_regression": {
     "commit": "2b219965dea33cf9c9d40302ff8d1d01a8702d77",
     "isolated_import": "site-packages",
