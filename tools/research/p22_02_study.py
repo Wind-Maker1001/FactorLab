@@ -8,7 +8,8 @@ from pathlib import Path
 from factorlab.research.strategy_component_study import prepare_study, run_study
 
 
-def prepare(inputs, source, output, *, commit, symbols, calendar_id, capital='100000'):
+def prepare(inputs, source, output, *, commit, symbols, calendar_id, capital='100000',
+            candidate_ids=None):
     # The example is caller-owned trusted source, not a Runner-submitted callable.
     import importlib.util
     spec = importlib.util.spec_from_file_location('composed_example', source / 'composed.py')
@@ -43,6 +44,9 @@ def prepare(inputs, source, output, *, commit, symbols, calendar_id, capital='10
     invalid = dict(candidates[0]['configuration'], lookback=0)
     candidates.append(dict(candidate_id='invalid_window', configuration=invalid,
         coordinates={'lookback': 0}, selectable=True))
+    if candidate_ids is not None:
+        declared = {record['candidate_id']: record for record in candidates}
+        candidates = [declared[name] for name in candidate_ids]
     paths = {path.stem: path for path in inputs.glob('*.json')
              if path.stem in {'definition', 'bars', 'calendar', 'securities', 'fees',
                               'actions', 'benchmark', 'historical_provenance',
@@ -60,6 +64,7 @@ def main():
     build.add_argument('--symbols', nargs='+', required=True)
     build.add_argument('--calendar-id', required=True)
     build.add_argument('--capital', default='100000')
+    build.add_argument('--candidate-ids', nargs='+')
     execute = commands.add_parser('run')
     execute.add_argument('--plan', type=Path, required=True)
     execute.add_argument('--output', type=Path, required=True)

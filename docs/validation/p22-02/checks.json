@@ -46,6 +46,12 @@
     "pbo_status": "NOT_COMPUTABLE",
     "family_statistics_reason": "Complete search includes invalid candidate without return column",
     "frozen_objective_selection": "REFUSED_HISTORICAL_REUSE",
-    "simultaneous_peak_rss_bytes": null
+    "simultaneous_peak_rss_bytes": null,
+    "exact_checkpoints": 24,
+    "distinct_checkpoint_identities": 24,
+    "committed_decisions_per_checkpoint": 2011,
+    "final_diagnostic_wheel_commit": "4dad7409b5451335396848f28ecc54230073b89f",
+    "final_diagnostic_source_kind": "HISTORICAL_REUSE",
+    "source_kind_regression": {"tests": 5, "seconds": 8.32, "result": "PASSED"}
   }
 }

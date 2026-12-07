@@ -85,6 +85,11 @@ HISTORICAL_REUSE in the overfitting evaluation context.
 
 TODO: Record simultaneous process-tree peak RSS and artifact sizes. Establish a
 fair timing comparison separately from the sleep-inflated sequential wall time.
-Compare checkpoint/state isolation explicitly in addition to financial tables. Preserve
+All 24 retained sequential and parallel checkpoints compare exactly, each with
+2011 committed decisions and a distinct candidate replay identity. The final
+installed diagnostic wheel at 4dad7409b5451335396848f28ecc54230073b89f consumed
+all 24 accounts and preserved HISTORICAL_REUSE in the overfitting context.
+Original evaluation source kind is retained separately from TCA source category;
+the corresponding five-test regression passed in 8.32 seconds. Preserve
 original failed campaign records and recover only missing packaging, without
 recomputing successful replay.

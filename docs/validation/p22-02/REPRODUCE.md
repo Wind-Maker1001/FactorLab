@@ -1,12 +1,12 @@
 # Reproducing component studies
 
-Implementation wheel source: `38e8b1ac29998ed4bca4c0b67cadc9d85347f0d2`.
+Implementation wheel source: `4dad7409b5451335396848f28ecc54230073b89f`.
 Use Python 3.14 with the repository's pinned research dependencies. Build from the
 commit rather than copying a working source tree into the installation:
 
 ```bash
 python tools/research/build_research_wheel.py \
-  --commit 38e8b1ac29998ed4bca4c0b67cadc9d85347f0d2 --output "$WHEEL_OUTPUT"
+  --commit 4dad7409b5451335396848f28ecc54230073b89f --output "$WHEEL_OUTPUT"
 python -m venv "$ENVIRONMENT"
 "$ENVIRONMENT/Scripts/python" -m pip install "$WHEEL_OUTPUT"/*.whl
 ```
@@ -20,7 +20,7 @@ qualify. Keep restricted raw market inputs outside the repository.
 ```bash
 "$ENVIRONMENT/Scripts/python" -I tools/research/p22_02_study.py prepare \
   --inputs "$INPUTS" --source examples/strategy_package_research \
-  --output "$PREPARED" --commit 38e8b1ac29998ed4bca4c0b67cadc9d85347f0d2 \
+  --output "$PREPARED" --commit 4dad7409b5451335396848f28ecc54230073b89f \
   --symbols MSFT COST PEP --calendar-id "$CALENDAR_VERSION"
 export FACTORLAB_RESEARCH_STRATEGY_ROOT="$PREPARED/releases"
 "$ENVIRONMENT/Scripts/python" -I tools/research/p22_02_study.py run \
@@ -41,6 +41,25 @@ python -m pytest tests/research/test_strategy_components.py \
   tests/research/test_historical_reuse.py -q
 ```
 
-TODO: Add measured installation receipts, actual historical input qualification,
-financial artifact comparisons, stage/resource measurements and P19/P21 commands
-from the completed acceptance campaign.
+The measured 24-candidate campaign used commit
+`9e8221b436b38e3f00efe9b12f285714c794ee82`; the newer wheel above includes
+risk-cap and original-source qualification fixes. Do not attribute the earlier
+performance measurement to the newer wheel. Both installed diagnostics and
+component counterexamples use isolated `python -I` imports from site-packages.
+
+```bash
+"$ENVIRONMENT/Scripts/python" -I tools/research/p22_02_compare.py \
+  --left "$SEQUENTIAL" --left-ledger financial-results.json \
+  --right "$PARALLEL" --output "$COMPARISON"
+"$ENVIRONMENT/Scripts/python" -I tools/research/p22_02_surface.py \
+  --prepared "$PREPARED" --results "$SEQUENTIAL" \
+  --ledger financial-results.json --output "$SURFACE"
+"$ENVIRONMENT/Scripts/python" -I tools/research/p22_02_diagnostics.py \
+  --prepared "$PREPARED" --results "$SEQUENTIAL" --output "$DIAGNOSTICS"
+```
+
+`financial-results.json` is the explicitly recovered financial ledger of this
+campaign, not a default substitute for failed attempts. Preserve its original
+outer-dispatch ledger and bundle recovery evidence. For an unrecovered campaign,
+compare the original ledgers instead. Historical input qualification is detailed
+in HISTORICAL_INPUT.md; measurements and their remaining TODOs are in PERFORMANCE.md.
