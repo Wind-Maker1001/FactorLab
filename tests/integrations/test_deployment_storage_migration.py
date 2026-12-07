@@ -63,6 +63,63 @@ def test_interruption_rolls_back_batch_and_resumes(tmp_path, monkeypatch):
     assert migration.migrate(source, target, batch_size=1) == 3
 
 
+def test_legacy_copy_preserves_post_release_decisions_and_old_reader(tmp_path):
+    import json
+    from factorlab.trading.storage import decode
+    from factorlab.strategies.deployment_receipts import encode_receipt
+
+    source, current, legacy = (tmp_path / name for name in ('source.db', 'current.db', 'legacy.db'))
+    source_database(source)
+    migration.migrate(source, current)
+    with sqlite3.connect(current) as db:
+        receipt = dict(event_id='new', decision=dict(state=dict(bars='new history ' * 2000)))
+        db.execute('BEGIN')
+        db.execute('INSERT INTO instance_decisions VALUES(?,?,?,?,?)',
+                   ('owner', 'package', 'new', 'new-identity', encode_receipt(db, receipt)))
+    assert migration.migrate(current, legacy, batch_size=1, legacy=True) == 4
+    with sqlite3.connect(current) as before, sqlite3.connect(legacy) as after:
+        assert migration.verify_receipts(before, after) == 4
+        restored = [decode(json.loads(text)) for text, in after.execute(
+            'SELECT result FROM instance_decisions ORDER BY rowid')]
+        assert restored[-1] == receipt
+        assert all('decision' in value for value in restored)
+        assert [row[0] for row in after.execute('SELECT rowid FROM instance_decisions ORDER BY rowid')] == [1, 3, 9, 10]
+
+
+def test_legacy_copy_rejects_existing_new_format_destination(tmp_path):
+    source, current, wrong = (tmp_path / name for name in ('source.db', 'current.db', 'wrong.db'))
+    source_database(source)
+    migration.migrate(source, current)
+    migration.migrate(source, wrong)
+    with pytest.raises(ValueError, match='non-legacy receipt encoding'):
+        migration.migrate(current, wrong, legacy=True)
+
+
+def test_legacy_copy_resumes_interrupted_batch(tmp_path, monkeypatch):
+    source, current, target = (tmp_path / name for name in ('source.db', 'current.db', 'legacy.db'))
+    source_database(source)
+    migration.migrate(source, current)
+    original = migration.dumps
+    calls = 0
+
+    def interrupt(receipt):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise KeyboardInterrupt
+        return original(receipt)
+
+    monkeypatch.setattr(migration, 'dumps', interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        migration.migrate(current, target, batch_size=1, legacy=True)
+    assert not target.exists()
+    monkeypatch.setattr(migration, 'dumps', original)
+    assert migration.migrate(current, target, batch_size=1, legacy=True) == 3
+    assert migration.migrate(current, target, legacy=True) == 3
+    with sqlite3.connect(current) as before, sqlite3.connect(target) as after:
+        assert migration.verify_receipts(before, after, legacy=True) == 3
+
+
 def test_original_event_replays_into_snapshot_without_block_table(tmp_path):
     import json
     from factorlab.strategies.deployment import reduce_deployment_decision
