@@ -1,5 +1,6 @@
 """Catalog invalidation and query predicates retain observable source changes."""
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -76,3 +77,31 @@ def test_invalid_registry_is_structured_input_error(tmp_path, manifest):
     with pytest.raises(CatalogError) as error:
         cat.configure(manifest)
     assert error.value.code == 'INVALID_REGISTRY'
+
+
+def test_migration_checks_anchors_beyond_first_page_sample(workspace):
+    root,make_tracker = workspace
+    store = make_tracker('original',runs=tuple('run%02d'%i for i in range(20)))
+    cat = catalog(root,store='original')
+    cat.refresh()
+    shutil.copytree(store.root,root/'moved')
+    alternate = make_tracker('alternate',runs=())
+    replacement = alternate.append_run('experiment','run19',code={'commit':None,'tree':None},
+        environment={},command=[],status='FAILED')
+    (root/'moved'/'runs'/'run19.json').write_text(json.dumps(replacement),encoding='utf-8')
+    from tests.research.test_research_catalog import registry
+    with pytest.raises(CatalogError) as error:
+        cat.configure(registry(root,store='moved'))
+    assert error.value.code == 'MIGRATION_CONFLICT'
+    assert Path(cat.status()['sources'][0]['path']) == store.root
+
+
+def test_comparison_bounds_are_validated_before_source_access(tmp_path,monkeypatch):
+    cat = Catalog(tmp_path/'catalog.sqlite',create=True)
+    def unexpected(*_):
+        pytest.fail('Invalid comparison must not access sources')
+    monkeypatch.setattr(cat,'_resolve',unexpected)
+    for refs in ([],[{'store_id':'store','run_id':'a'}]*101):
+        with pytest.raises(CatalogError) as error:
+            cat.compare(refs)
+        assert error.value.code == 'INVALID_REFERENCES'

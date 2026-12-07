@@ -150,11 +150,12 @@ class Catalog:
         return self.status()
 
     def _relocation(self, db, identifier, kind, path):
-        anchors = db.execute('SELECT record_id,evidence FROM entries WHERE store_id=? ORDER BY record_id LIMIT 16',
-                             (identifier,)).fetchall()
-        if kind != 'tracker' or not anchors:
+        count = db.execute('SELECT COUNT(*) FROM entries WHERE store_id=?',(identifier,)).fetchone()[0]
+        if kind != 'tracker' or not count:
             raise CatalogError('MIGRATION_UNPROVABLE', 'Relocation requires verified Tracker receipt anchors')
         tracker = ExperimentTracker(path, readonly=True)
+        anchors = db.execute('SELECT record_id,evidence FROM entries WHERE store_id=? ORDER BY record_id',
+                             (identifier,))
         for anchor in anchors:
             record,_ = self._record(tracker, anchor['record_id'])
             if record['sha256'] != json.loads(anchor['evidence'])['sha256']:
@@ -478,6 +479,8 @@ class Catalog:
 
     def compare(self, refs):
         from .tracker import comparison_report_records
+        if not isinstance(refs,list) or not 2 <= len(refs) <= 100 or len({_encode(ref) for ref in refs}) != len(refs):
+            raise CatalogError('INVALID_REFERENCES', 'compare requires 2 to 100 distinct global references')
         entries = []
         for ref in refs:
             _,record,definition = self._resolve(ref['store_id'],ref['run_id'])

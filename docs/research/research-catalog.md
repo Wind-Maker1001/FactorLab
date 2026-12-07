@@ -48,7 +48,7 @@ objects additionally project `status`, `qualification`, `hypothesis`, `reason`,
 and `financial_status` when present.
 
 Reconfiguring an existing source ID to a new locator is supported only for a
-Tracker with cached anchors. Configure checks up to the first 16 cached runs in
+Tracker with cached anchors. Configure streams every cached run anchor in
 record-ID order against the new store's validated, experiment-bound receipts;
 each run SHA-256 must match. Missing anchors/non-Tracker relocation produces
 `MIGRATION_UNPROVABLE`; mismatching anchors produce `MIGRATION_CONFLICT`.

@@ -67,7 +67,7 @@ class Acceptance:
         self.failures = []
 
     def cli(self, name, *arguments):
-        command = [sys.executable, '-I', '-m', 'factorlab.experiments.research_batch',
+        command = [sys.executable, '-I', str(Path(__file__).resolve()), '--measure-cli',
                    *map(str, arguments), '--catalog', str(self.args.catalog), '--json']
         environment = dict(os.environ)
         environment.pop('PYTHONPATH', None)
@@ -83,10 +83,10 @@ class Acceptance:
         save(self.raw / (name + '.command.json'), command)
         measurement = dict(case=name, returncode=process.returncode, elapsed_seconds=elapsed)
         if sys.platform == 'win32':
-            try:
-                measurement['peak_working_set_bytes'] = peak_working_set(process)
-            except OSError as error:
-                measurement['peak_measurement_error_code'] = error.winerror
+            resource_lines = [line for line in stderr.splitlines() if line.startswith(b'CATALOG_RESOURCE ')]
+            if resource_lines:
+                measurement.update(json.loads(resource_lines[-1].split(b' ',1)[1]))
+            else:
                 self.failures.append(name + ':peak_measurement')
         self.measurements.append(measurement)
         try:
@@ -291,4 +291,15 @@ def main():
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    if sys.argv[1:2] == ['--measure-cli']:
+        import runpy
+        from types import SimpleNamespace
+        sys.argv = ['factorlab-research',*sys.argv[2:]]
+        try:
+            runpy.run_module('factorlab.experiments.research_batch',run_name='__main__')
+        finally:
+            if sys.platform == 'win32':
+                resource = dict(peak_working_set_bytes=peak_working_set(SimpleNamespace(_handle=-1)))
+                print('CATALOG_RESOURCE '+json.dumps(resource),file=sys.stderr)
+    else:
+        raise SystemExit(main())
