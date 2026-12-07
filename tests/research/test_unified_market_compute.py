@@ -31,13 +31,18 @@ def test_frozen_42_formulas_and_24_candidates_exact():
     expected = old.factors(data, eligible, old.definitions())
     actual = factors(data, eligible, definitions())
     for name in expected:
-        assert_frame_equal(actual[name], expected[name], check_exact=True)
+        if name.startswith(('beta_', 'residual_reversal_', 'idiosyncratic_volatility_')):
+            # Corrected central moments are not bitwise Pandas uncentered moments.
+            assert_frame_equal(actual[name], expected[name], rtol=5e-12, atol=1e-15)
+        else:
+            assert_frame_equal(actual[name], expected[name], check_exact=True)
     old = baseline_module('src/factorlab/research/multi_mechanism_signals.py')
     funding = close * 0 - .001
     expected = old.target_weights_batch(close, old.candidates(), funding)
     actual = target_weights_batch(close, candidates(), funding)
     for name in expected:
-        assert_frame_equal(actual[name], expected[name], check_exact=True)
+        assert_frame_equal(actual[name], expected[name], rtol=5e-12, atol=1e-15)
+        assert_frame_equal(actual[name].eq(0), expected[name].eq(0), check_exact=True)
 
 
 def test_alpha_scores_frozen_reference():
@@ -48,9 +53,14 @@ def test_alpha_scores_frozen_reference():
     expected = old.mechanism_scores(data, eligible)
     actual = mechanism_scores(data, eligible)
     for name in expected[0]:
-        assert_frame_equal(actual[0][name], expected[0][name], check_exact=True)
-    for before, after in zip(expected[1:], actual[1:]):
-        if isinstance(before, pd.DataFrame):
+        if name in ('residual_continuation', 'isolated_liquidity_reversal', 'residual_reversal_24'):
+            assert_frame_equal(actual[0][name], expected[0][name], rtol=5e-12, atol=1e-15)
+        else:
+            assert_frame_equal(actual[0][name], expected[0][name], check_exact=True)
+    for position, (before, after) in enumerate(zip(expected[1:], actual[1:])):
+        if position == 1:
+            assert_frame_equal(before, after, rtol=5e-12, atol=1e-15)
+        elif isinstance(before, pd.DataFrame):
             assert_frame_equal(before, after, check_exact=True)
         else:
             pd.testing.assert_series_equal(before, after, check_exact=True)

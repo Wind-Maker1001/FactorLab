@@ -113,4 +113,4 @@ addopts = '-ra -m "not network"'
 markers = ["network: external services excluded from offline acceptance", "integration: crosses subsystems", "slow: long running"]
 
 [tool.setuptools.package-data]
-factorlab = ["resources/*.yaml", "resources/*.json", "resources/*.py", "console/static/*.html", "console/static/*.css", "console/static/*.js", "research/grid_simulation/*.cu", "research/external_validation/*.cpp"]
+factorlab = ["resources/*.yaml", "resources/*.json", "resources/*.py", "console/static/*.html", "console/static/*.css", "console/static/*.js", "research/grid_simulation/*.cu", "research/external_validation/*.cpp", "compute/*.cpp"]

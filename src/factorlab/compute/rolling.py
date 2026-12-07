@@ -40,16 +40,56 @@ def rolling(values, window, operation, minimum=None, *, backend='pandas-compiled
                             for i in range(values.shape[1])])
 
 
+def covariance_reference(values, market, window):
+    """Two-pass centered full-window sample covariance, O(N*M*W).
+
+    Time is axis zero. A missing/nonfinite member invalidates that pair, and
+    all window observations must be valid. Output has the asset input's shape.
+    """
+    import math
+    values = np.asarray(values, dtype=np.float64)
+    market = np.asarray(market, dtype=np.float64)
+    result = np.full(values.shape, np.nan)
+    for end in range(window, len(values) + 1):
+        y = market[end-window:end]
+        for column in range(values.shape[1]):
+            x = values[end-window:end, column]
+            if window < 2 or not (np.isfinite(x).all() and np.isfinite(y).all()):
+                continue
+            # Power-of-two normalization prevents intermediate overflow even
+            # when a finite covariance combines opposite ends of float64 range.
+            ex = math.frexp(float(np.max(np.abs(x))))[1]
+            ey = math.frexp(float(np.max(np.abs(y))))[1]
+            dx, dy = np.ldexp(x, -ex), np.ldexp(y, -ey)
+            dx, dy = dx - dx[0], dy - dy[0]
+            mx, my = math.fsum(dx) / window, math.fsum(dy) / window
+            centered = math.fsum(float(a - mx) * float(b - my)
+                                 for a, b in zip(dx, dy)) / (window - 1)
+            with np.errstate(over='ignore', under='ignore'):
+                result[end-1, column] = np.ldexp(centered, ex + ey)
+    return result
+
+
 def covariance(values, market, window):
-    # FIXME: Replace uncentered moments with a stable compiled rolling
-    # covariance kernel; near-constant windows lose covariance to cancellation.
-    # Pairwise preparation excludes either member's missing observation before
-    # each individual mean, matching flex_binary_moment/prep_binary.
-    x = values + 0 * market[:, None]
-    y = market[:, None] + 0 * values
-    count = rolling((~np.isnan(x + y)).astype(np.float64), window, 'sum', 0)
-    with np.errstate(all='ignore'):
-        return (rolling(x * y, window, 'mean') -
-                rolling(x, window, 'mean') * rolling(y, window, 'mean')) * (count / (count - 1))
+    """Stable full-window pairwise sample covariance, time axis zero.
+
+    The optional native kernel takes amortized O(N*M) time and O(W) scratch.
+    Without its compiler the explicitly warned centered reference is used.
+    """
+    from .covariance_native import library
+    values = np.ascontiguousarray(values, dtype=np.float64)
+    market = np.ascontiguousarray(market, dtype=np.float64)
+    if values.ndim != 2 or market.ndim != 1 or len(values) != len(market):
+        raise ValueError('covariance requires (time, assets) and (time,) inputs')
+    if not isinstance(window, (int, np.integer)) or isinstance(window, (bool, np.bool_)) or window < 1:
+        raise ValueError('window must be a positive integer')
+    if window > len(values) or window == 1:
+        return np.full(values.shape, np.nan)
+    native = library()
+    if native is None:
+        return covariance_reference(values, market, window)
+    result = np.empty(values.shape, dtype=np.float64)
+    native.rolling_covariance(values, market, len(values), values.shape[1], window, result)
+    return result
 
 

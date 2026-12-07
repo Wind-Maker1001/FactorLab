@@ -667,6 +667,7 @@ def _row_quantile(values: np.ndarray, q: float) -> np.ndarray:
 
 
 def _reference_path_indicators(close, sp, eligible, row_quantile):
+    from factorlab.compute.operators import rolling_covariance
     n_days, n_assets = close.shape
     idx_qqq = 7
     # Precompute all strictly causal daily indicators ONCE for the shared path
@@ -691,7 +692,7 @@ def _reference_path_indicators(close, sp, eligible, row_quantile):
     d_el = daily_ret.iloc[:, eligible]
     qqq_r = daily_ret.iloc[:, idx_qqq]
     mvar42 = qqq_r.rolling(42).var().replace(0.0, np.nan)
-    cov42 = d_el.rolling(42).cov(qqq_r)
+    cov42 = rolling_covariance(d_el, qqq_r, 42)
     res42 = (d_el.rolling(42).var() - cov42.pow(2).div(mvar42, axis=0)).clip(lower=0.0).pow(0.5)
     res42_values = res42.to_numpy(dtype=np.float64)
     q75 = _row_quantile(res42_values, .75)
@@ -710,7 +711,7 @@ def _reference_path_indicators(close, sp, eligible, row_quantile):
 
     mm = df_sp.pct_change(fill_method=None)
     mvar63 = mm.rolling(63).var().replace(0.0, np.nan)
-    beta63 = daily_ret.rolling(63).cov(mm).div(mvar63, axis=0).clip(-1.0, 4.0)
+    beta63 = rolling_covariance(daily_ret, mm, 63).div(mvar63, axis=0).clip(-1.0, 4.0)
     residual_df = daily_ret - beta63.mul(mm, axis=0)
     residual_np = residual_df.to_numpy(dtype=np.float64)
     risk42 = daily_ret.rolling(42).std().replace(0.0, np.nan).to_numpy(dtype=np.float64)

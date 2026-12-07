@@ -14,6 +14,8 @@ from typing import Mapping
 import numpy as np
 import pandas as pd
 
+from factorlab.compute.operators import rolling_covariance
+
 SCHEMA_VERSION = 1
 ARTIFACT_KIND = 'qlib_v100_monthly_ridge'
 FEATURE_NAMES = ('momentum', 'trend', 'relative5', 'risk', 'breadth', 'market21')
@@ -73,7 +75,7 @@ def _compute_base_series(close: pd.DataFrame, market_index: pd.Series, *, omit_s
     daily = close.pct_change(fill_method=None)
     mm = index.pct_change(fill_method=None)
     market_var = mm.rolling(63).var().replace(0, np.nan)
-    beta = daily.rolling(63).cov(mm).div(market_var, axis=0).clip(-1, 4)
+    beta = rolling_covariance(daily, mm, 63).div(market_var, axis=0).clip(-1, 4)
     residual = daily - beta.mul(mm, axis=0)
     risk = daily.rolling(42).std().replace(0, np.nan)
     score = residual.rolling(42).sum().div(risk * np.sqrt(42))
@@ -114,7 +116,7 @@ def train_monthly_ridge_artifact(
     rr = close.pct_change(fill_method=None)
     mm = market.pct_change(fill_method=None)
     vv = mm.rolling(63).var().replace(0, np.nan)
-    label_beta = rr.rolling(63).cov(mm).div(vv, axis=0)
+    label_beta = rolling_covariance(rr, mm, 63).div(vv, axis=0)
     label = (forward - label_beta.mul(benchmark_forward, axis=0)).div(rk * np.sqrt(5))
 
     blocks = []

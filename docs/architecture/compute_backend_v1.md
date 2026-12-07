@@ -145,6 +145,13 @@ ddof=1. `rolling(..., backend="pandas-reference")` exposes the Pandas reference.
 `resolve_rolling(config)` declares only implemented CPU capabilities; dispatch
 `rolling(..., backend=selected.backend)` when requesting compute policy. Direct
 Tier-2 calls retain their compiled CPU default and existing account fallback.
+Covariance uses a centered two-stack CPU kernel when the existing optional Zig
+compiler is installed; its strict compilation is cached separately from accounts.
+Without that compiler, covariance emits a performance warning and uses the centered
+two-pass O(NM W) reference, never the known-incorrect uncentered formula. No compiler
+is required by production extras. The rolling mean/variance backend names and device
+selection contract are unchanged. Covariance preserves full-window finite-pair
+eligibility and sample ddof=1; Pandas adapters preserve calendar alignment.
 Mathematical scope and window/missing policies belong to the factor, not to device
 selection. No GPU capability is declared for these financial operations.
 
