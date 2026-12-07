@@ -92,12 +92,79 @@ def _comparison_differences(expected, actual, run_id, path=''):
         issues = []
         for key in sorted(expected.keys() | actual.keys()):
             pointer = path + '/' + key.replace('~', '~0').replace('/', '~1')
-            issues.extend(_comparison_differences(expected.get(key), actual.get(key), run_id, pointer))
+            if key not in expected or key not in actual:
+                issues.append(dict(
+                    run_id=run_id, field=pointer, code='INCOMPATIBLE_COMPARISON_IDENTITY',
+                    expected=expected.get(key), actual=actual.get(key),
+                    expected_present=key in expected, actual_present=key in actual))
+            else:
+                issues.extend(_comparison_differences(expected[key], actual[key], run_id, pointer))
         return issues
-    if expected != actual:
+    if isinstance(expected, list) and isinstance(actual, list) and len(expected) == len(actual):
+        issues = []
+        for index, (expected_item, actual_item) in enumerate(zip(expected, actual)):
+            issues.extend(_comparison_differences(
+                expected_item, actual_item, run_id, path + '/' + str(index)))
+        return issues
+    if (json.dumps(expected, sort_keys=True, separators=(',', ':'), allow_nan=False)
+            != json.dumps(actual, sort_keys=True, separators=(',', ':'), allow_nan=False)):
         return [dict(run_id=run_id, field=path, code='INCOMPATIBLE_COMPARISON_IDENTITY',
                      expected=expected, actual=actual)]
     return []
+
+
+def comparison_report_records(entries):
+    """Explain financial comparison eligibility without ranking ineligible runs.
+
+    ``entries`` is a list of (identifier, run record, definition payload) tuples.
+    Identifiers are local run ID strings or {store_id, run_id} references.
+    Financial runs require explicit benchmark and capital definitions in the
+    existing validation.evaluation identity. Prediction-only evaluation with
+    NOT_APPLICABLE_PREDICTION costs does not assert account performance.
+    """
+    if not isinstance(entries, list) or not 2 <= len(entries) <= 100:
+        raise ValueError('Provide between 2 and 100 run IDs')
+    run_ids = [identifier for identifier, _, _ in entries]
+    references = [json.dumps(identifier, sort_keys=True, separators=(',', ':'), allow_nan=False)
+                  for identifier in run_ids]
+    if len(set(references)) != len(references):
+        raise ValueError('Comparison requires distinct runs')
+    bindings, rows, issues = [], [], []
+    for identifier, record, definition in entries:
+        run = record['payload']['run']
+        binding = {key: definition[key] for key in ('dataset', 'label', 'costs', 'walk_forward')}
+        binding.update(test=definition['windows']['test'], qualification=run['qualification'],
+                       sample_hash=run['validation'].get('sample_hash'),
+                       evaluation=run['validation'].get('evaluation'))
+        rows.append(dict(run_id=identifier, experiment_id=record['experiment_id'],
+                         model=definition['model'], parameters=definition['parameters'],
+                         status=run['status'], qualification=run['qualification'],
+                         financial_qualification=definition['walk_forward'],
+                         prediction_metrics=run['prediction_metrics'],
+                         portfolio_metrics=run['portfolio_metrics'],
+                         artifacts=run['artifacts']))
+        for field, value in binding.items():
+            if value is None or value == {} or value == 'UNKNOWN':
+                issues.append(dict(run_id=identifier, field='/' + field,
+                                   code='UNKNOWN_COMPARISON_IDENTITY', actual=value))
+        if run['status'] != 'SUCCEEDED':
+            issues.append(dict(run_id=identifier, field='/status', code='RUN_NOT_SUCCEEDED',
+                               actual=run['status']))
+        prediction_only = definition['costs'] == {'mode': 'NOT_APPLICABLE_PREDICTION'}
+        if not prediction_only:
+            evaluation = binding['evaluation'] or {}
+            for field in ('benchmark', 'capital_definition'):
+                if evaluation.get(field) in (None, '', 'UNKNOWN', {}):
+                    issues.append(dict(run_id=identifier, field='/evaluation/' + field,
+                                       code='UNKNOWN_FINANCIAL_IDENTITY', actual=evaluation.get(field)))
+        bindings.append(binding)
+    for identifier, binding in zip(run_ids[1:], bindings[1:]):
+        issues.extend(_comparison_differences(bindings[0], binding, identifier))
+    if issues:
+        return dict(comparable=False, issues=issues, rows=rows, safety=SAFETY.copy())
+    if any(not binding['sample_hash'] or not binding['evaluation'] for binding in bindings):
+        raise ValueError('Sample and evaluation identities required for comparison')
+    return dict(comparable=True, binding=bindings[0], issues=[], rows=rows, safety=SAFETY.copy())
 
 
 class ExperimentTracker:
@@ -288,54 +355,17 @@ class ExperimentTracker:
         return {"comparable": True, "binding": bindings[0], "rows": rows, "safety": SAFETY.copy()}
 
     def comparison_report(self, run_ids):
-        """Explain financial comparison eligibility without ranking ineligible runs.
-
-        Financial runs require explicit benchmark and capital definitions in the
-        existing validation.evaluation identity. Prediction-only evaluation with
-        NOT_APPLICABLE_PREDICTION costs does not assert account performance.
-        """
+        """Explain financial comparison eligibility without ranking ineligible runs."""
         if not isinstance(run_ids, list) or not 2 <= len(run_ids) <= 100:
             raise ValueError('Provide between 2 and 100 run IDs')
         if len(set(run_ids)) != len(run_ids):
             raise ValueError('Comparison requires distinct runs')
-        bindings, rows, issues = [], [], []
+        entries = []
         for identifier in run_ids:
             record = self.get_run(identifier)
             definition = self.get_experiment(record['experiment_id'])['payload']
-            run = record['payload']['run']
-            binding = {key: definition[key] for key in ('dataset', 'label', 'costs', 'walk_forward')}
-            binding.update(test=definition['windows']['test'], qualification=run['qualification'],
-                           sample_hash=run['validation'].get('sample_hash'),
-                           evaluation=run['validation'].get('evaluation'))
-            rows.append(dict(run_id=identifier, experiment_id=record['experiment_id'],
-                             model=definition['model'], parameters=definition['parameters'],
-                             status=run['status'], qualification=run['qualification'],
-                             financial_qualification=definition['walk_forward'],
-                             prediction_metrics=run['prediction_metrics'],
-                             portfolio_metrics=run['portfolio_metrics'],
-                             artifacts=run['artifacts']))
-            for field, value in binding.items():
-                if value is None or value == {} or value == 'UNKNOWN':
-                    issues.append(dict(run_id=identifier, field='/' + field,
-                                       code='UNKNOWN_COMPARISON_IDENTITY', actual=value))
-            if run['status'] != 'SUCCEEDED':
-                issues.append(dict(run_id=identifier, field='/status', code='RUN_NOT_SUCCEEDED',
-                                   actual=run['status']))
-            prediction_only = definition['costs'] == {'mode': 'NOT_APPLICABLE_PREDICTION'}
-            if not prediction_only:
-                evaluation = binding['evaluation'] or {}
-                for field in ('benchmark', 'capital_definition'):
-                    if evaluation.get(field) in (None, '', 'UNKNOWN', {}):
-                        issues.append(dict(run_id=identifier, field='/evaluation/' + field,
-                                           code='UNKNOWN_FINANCIAL_IDENTITY', actual=evaluation.get(field)))
-            bindings.append(binding)
-        for identifier, binding in zip(run_ids[1:], bindings[1:]):
-            issues.extend(_comparison_differences(bindings[0], binding, identifier))
-        if issues:
-            return dict(comparable=False, issues=issues, rows=rows, safety=SAFETY.copy())
-        report = self.compare(run_ids)
-        report.update(issues=[], rows=rows)
-        return report
+            entries.append((identifier, record, definition))
+        return comparison_report_records(entries)
 
     def reproduction(self, run_id, *, expected_code=None, expected_dataset=None, verify_artifacts=False):
         record = self.get_run(run_id)

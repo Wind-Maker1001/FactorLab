@@ -1,0 +1,88 @@
+"""Reuse proof requires executed identities and bounded matching outputs."""
+from copy import deepcopy
+from hashlib import sha256
+
+import pytest
+
+from factorlab.experiments.research_catalog import Catalog, SUMMARY_BYTES
+
+
+@pytest.fixture
+def pair(tmp_path):
+    refs = [dict(store_id='left', run_id='run'), dict(store_id='right', run_id='run')]
+    code = dict(commit='a' * 40, tree='b' * 40, dirty=False)
+    command = ['python', 'research.py', '--seed', '1']
+    definition = dict(model='ridge', parameters={}, factors=[],
+                      dataset={'inputs': {'data': {'sha256': 'c' * 64}}},
+                      windows={}, label={}, costs={}, walk_forward={'mode': 'fixed'})
+    records = []
+    for index in range(2):
+        path = tmp_path / str(index)
+        path.write_bytes(b'output')
+        run = dict(status='SUCCEEDED', code=deepcopy(code), command=list(command),
+                   environment=dict(dependencies={'numpy': '2.0'}, python='3.12', device='cpu'),
+                   validation=dict(randomness_identity={'seed': 1},
+                                   execution_identity=dict(code=deepcopy(code), command=list(command))),
+                   artifacts={'result': {'path': str(path), 'sha256': sha256(b'output').hexdigest()}})
+        records.append((None, {'payload': {'run': run}}, {'payload': deepcopy(definition)}))
+    catalog = object.__new__(Catalog)
+    catalog._resolve = lambda store_id, run_id: records[0 if store_id == 'left' else 1]
+    return catalog, refs, records
+
+
+def test_complete_matching_proof(pair):
+    catalog, refs, _ = pair
+    result = catalog.reuse(refs)
+    assert result['outcome'] == 'PROVEN_IDENTICAL'
+    assert result['verification_bytes'] == 12
+
+
+@pytest.mark.parametrize('change', ['command', 'output', 'output_set'])
+def test_different_executions_or_outputs_are_not_identical(pair, change):
+    catalog, refs, records = pair
+    run = records[1][1]['payload']['run']
+    if change == 'command':
+        run['command'].append('--other')
+        run['validation']['execution_identity']['command'] = list(run['command'])
+    elif change == 'output_set':
+        run['artifacts']['renamed'] = run['artifacts'].pop('result')
+    else:
+        from pathlib import Path
+        Path(run['artifacts']['result']['path']).write_bytes(b'different')
+        run['artifacts']['result']['sha256'] = sha256(b'different').hexdigest()
+    assert catalog.reuse(refs)['outcome'] == 'NOT_IDENTICAL'
+
+
+@pytest.mark.parametrize('change', ['execution', 'dirty', 'input_hash', 'output_hash', 'directory', 'size'])
+def test_incomplete_proofs_are_unprovable(pair, tmp_path, change):
+    catalog, refs, records = pair
+    for _, record, definition in records:
+        run = record['payload']['run']
+        if change == 'execution':
+            run['validation'].pop('execution_identity')
+        elif change == 'dirty':
+            run['code'].pop('dirty')
+        elif change == 'input_hash':
+            definition['payload']['dataset']['inputs']['data']['sha256'] = 'not-a-digest'
+        elif change == 'output_hash':
+            run['artifacts']['result']['sha256'] = 'not-a-digest'
+        elif change == 'directory':
+            run['artifacts']['result']['path'] = str(tmp_path)
+        else:
+            run['artifacts']['result']['size'] = 999
+    assert catalog.reuse(refs)['outcome'] == 'UNPROVABLE'
+
+
+def test_output_budget_is_total_across_both_references(pair):
+    from pathlib import Path
+    catalog, refs, records = pair
+    content = b'x' * (SUMMARY_BYTES // 2 + 1)
+    for _, record, _ in records:
+        artifact = record['payload']['run']['artifacts']['result']
+        Path(artifact['path']).write_bytes(content)
+        artifact['sha256'] = sha256(content).hexdigest()
+    result = catalog.reuse(refs)
+    assert result['outcome'] == 'UNPROVABLE'
+    assert result['verification_bytes'] == len(content)
+    assert any(gap['code'] == 'OUTPUT_EXCEEDS_VERIFICATION_BUDGET'
+               for gap in result['evidence_gaps'])

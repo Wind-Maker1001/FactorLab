@@ -10,7 +10,17 @@ research. The Python equivalents are `ExperimentTracker(root, readonly=True)`,
 `query_page` and `comparison_report`; existing methods retain their contracts.
 See [research CLI workflow](validation/p22-06/AGENT_GUIDE.md) for qualification
 and financial-comparison rules.
- Registered
+
+For cross-store discovery, explicitly register existing Tracker stores, individual
+reports and maintenance databases with `factorlab-research catalog configure`.
+The [research catalog contract](research/research-catalog.md) defines the registry,
+global `{store_id, run_id}` references, filters, bounded refresh/rebuild,
+coverage-bound pagination, comparison and conservative reuse. The catalog is a
+rebuildable cache, not a replacement for these authoritative receipts; cached
+rows can remain visible with stale or incomplete coverage. Report and maintenance
+records retain native evidence identities rather than becoming Tracker runs.
+
+Registered
 `factorlab-research` batches create a store at `<batch-output>/tracker`; each task
 has an immutable `<task-id>-start` receipt and terminal `<task-id>` receipt, including
 resource refusal, timeout and Worker failure. Batch outcomes reference these IDs.

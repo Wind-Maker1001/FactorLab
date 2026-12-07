@@ -47,6 +47,43 @@ def compare(tracker_path, run_ids):
     return _tracker(tracker_path).comparison_report(run_ids)
 
 
+def _catalog(path, *, create=False):
+    from .research_catalog import Catalog
+    return Catalog(path, create=create)
+
+
+def catalog_configure(path, manifest):
+    return _catalog(path, create=True).configure(manifest)
+
+
+def catalog_refresh(path, *, max_records=1000, max_bytes=8388608, rebuild=False):
+    return _catalog(path).refresh(max_records=max_records, max_bytes=max_bytes, rebuild=rebuild)
+
+
+def catalog_status(path):
+    return _catalog(path).status()
+
+
+def catalog_results(path, *, limit=50, after=None, filters=None):
+    return _catalog(path).results(limit=limit, after=after, filters=filters)
+
+
+def catalog_result(path, store_id, run_id):
+    return _catalog(path).result(store_id, run_id)
+
+
+def catalog_reproduce(path, store_id, run_id):
+    return _catalog(path).reproduce(store_id, run_id)
+
+
+def catalog_compare(path, refs):
+    return _catalog(path).compare(refs)
+
+
+def catalog_reuse(path, refs):
+    return _catalog(path).reuse(refs)
+
+
 def data(*, inventory=None, version_store=None, version=None, limit=50, offset=0,
          source=None, data_type=None):
     from .research_data_discovery import inventory_assets, version_assets
