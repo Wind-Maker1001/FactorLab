@@ -33,6 +33,15 @@ SEC 四个 accession cutoff 分别返回 0、207、207、414 条事实；这些�
 `r1-gate--bitget-8h-single`，CPU 执行 6.06 秒。
 沿用 `CONDITIONAL_HISTORICAL_ASSOCIATION_HISTORICAL_REUSE`，不新增独立样本或金融准入声明。
 
+最终 commit-pinned 安装包验收增加 Binance 研究固定版本及当前版本、许可证证据，
+共 26,866 条记录。首次刷新 2.408 秒，无变化刷新 0.00657 秒，分页查询
+0.00247 秒；索引 98,873,344 字节，索引阶段峰值内存 115,105,792 字节，
+含 SEC 读取的验收主进程峰值 238,399,488 字节（不含科研子进程）。
+Binance 完整需求匹配 0.133 秒；CSMAR 601857 历史 PIT 需求保留
+`HISTORICAL_QUALIFICATION_INSUFFICIENT`，不将本地原始行情视作历史可得性证明。
+三项选定分区访问检查为 `READABLE`；正式 validate、plan、local 均成功，
+重复供给保持 no-op。真实原始数据与私有定位信息留在本地证据目录。
+
 ## P14-03：版本化公开小时研究数据
 
 2026-11-30 实际采集 Binance USD-M mainnet 的 BTCUSDT、ETHUSDT，覆盖
