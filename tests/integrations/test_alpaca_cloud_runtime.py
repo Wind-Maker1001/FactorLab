@@ -88,7 +88,7 @@ def test_health_staleness_and_stopped(tmp_path):
     assert not health(tmp_path, at=at('2026-11-24T15:00:30'))['healthy']
 
 
-@pytest.mark.parametrize('market_state', ['STARTING', 'RECOVERING', 'RECONNECTING', 'FAILED', 'CONNECTED'])
+@pytest.mark.parametrize('market_state', ['STARTING', 'RECOVERING', 'RECONNECTING', 'FAILED', 'CONNECTED', 'IDLE'])
 def test_health_requires_recovered_market_stream(tmp_path, market_state):
     runtime = Supervisor(tmp_path, AlpacaConfig('key', 'secret'))
     runtime.health.update(account_recovered=True, trade_stream='CONNECTED',
@@ -96,6 +96,8 @@ def test_health_requires_recovered_market_stream(tmp_path, market_state):
                           schedule={'market_open': True})
     runtime.market.update(state=market_state)
     assert runtime.publish()['healthy'] == (market_state == 'CONNECTED')
+    runtime.market.replace_symbols([])
+    assert runtime.publish()['healthy'] == (market_state in {'CONNECTED', 'IDLE'})
     runtime.adapter.store.db.close()
     runtime.store.db.close()
 
@@ -143,6 +145,7 @@ def test_subscription_change_restarts_stream_and_recovers_new_symbols(tmp_path, 
 
     class Client:
         def __init__(self, credentials, *, feed, attempts):
+            self.feed = feed
             assert feed == 'sip'
 
         def bars(self, symbols, *args, **kwargs):
@@ -168,8 +171,8 @@ def test_subscription_change_restarts_stream_and_recovers_new_symbols(tmp_path, 
     asyncio.run(worker.consume())
     assert recoveries == [('SPY',), ('IWM', 'SPY')]
     assert subscriptions == [
-        {'bars': ('SPY',), 'quotes': ('SPY',)},
-        {'bars': ('IWM', 'SPY'), 'quotes': ('IWM', 'SPY')},
+        {'bars': ('SPY',), 'updatedBars': ('SPY',), 'quotes': ('SPY',)},
+        {'bars': ('IWM', 'SPY'), 'updatedBars': ('IWM', 'SPY'), 'quotes': ('IWM', 'SPY')},
     ]
 
 
@@ -192,7 +195,7 @@ def test_market_quotes_update_health_without_persistent_history(tmp_path, monkey
 
     class Client:
         def __init__(self, *args, **kwargs):
-            pass
+            self.feed = kwargs['feed']
 
         def bars(self, symbols, begin, end, **kwargs):
             recovered.append((symbols, begin, end))
@@ -200,7 +203,7 @@ def test_market_quotes_update_health_without_persistent_history(tmp_path, monkey
 
     class Stream:
         def __init__(self, **kwargs):
-            assert kwargs['subscriptions'] == {'bars': ('SPY',), 'quotes': ('SPY',)}
+            assert kwargs['subscriptions'] == {'bars': ('SPY',), 'updatedBars': ('SPY',), 'quotes': ('SPY',)}
 
         async def events(self):
             yield SimpleNamespace(channel='bars', symbol='SPY', received_at=start,
@@ -219,7 +222,8 @@ def test_market_quotes_update_health_without_persistent_history(tmp_path, monkey
     asyncio.run(worker.consume())
     with sqlite3.connect(tmp_path / 'market-stream.sqlite3') as db:
         assert db.execute('SELECT channel, payload FROM events ORDER BY id').fetchall() == [
-            ('rest-bars', json.dumps(bar)), ('bars', json.dumps({'T': 'b', 'c': 100})),
+            ('rest-bars', json.dumps(dict(bar, _feed='iex'))),
+            ('bars', json.dumps({'T': 'b', 'c': 100, '_feed': 'iex'})),
         ]
         assert db.execute('SELECT start, end, rows FROM gaps').fetchall() == [
             (recovered[0][1], recovered[0][2], 1),

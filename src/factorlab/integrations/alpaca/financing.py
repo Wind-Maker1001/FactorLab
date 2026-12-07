@@ -376,9 +376,17 @@ class FinancingLifecycle:
         if any('effective_at' not in action for _, _, action in corporate):
             return [(previous, following)]
         economic_confirmations = []
+        activity_events, fee_events = set(), set()
         cumulative = {identity: dict(value) for identity, value in previous['executions'].items()}
         for event in confirmations:
             baseline = cumulative.get(event.client_order_id, dict(quantity=Decimal(0), fee=Decimal(0), notional=Decimal(0)))
+            if (event.cumulative_filled_quantity == baseline['quantity']
+                    and event.cumulative_fee == baseline['fee']
+                    and (event.cumulative_filled_notional is None
+                         or event.cumulative_filled_notional == baseline['notional'])):
+                # A durable observation-only ACK must not become a later
+                # economic rewind when fill activities precede its receipt.
+                continue
             if event.execution_activities:
                 quantity, notional = Decimal(0), Decimal(0)
                 for activity in sorted(event.execution_activities, key=lambda item: (item.executed_at, item.activity_id)):
@@ -391,12 +399,19 @@ class FinancingLifecycle:
                         cumulative_fee=baseline['fee'], fill_price=activity.notional / activity.quantity,
                         event_time=activity.executed_at, event_id=event.event_id + ':' + activity.activity_id,
                         execution_activities=()))
+                    activity_events.add(economic_confirmations[-1].event_id)
                 if event.cumulative_fee != baseline['fee']:
                     economic_confirmations.append(replace(event, fill_price=None, execution_activities=()))
+                    fee_events.add(event.event_id)
             else:
                 economic_confirmations.append(event)
+                if (event.cumulative_filled_quantity == baseline['quantity']
+                        and (event.cumulative_filled_notional is None
+                             or event.cumulative_filled_notional == baseline['notional'])):
+                    fee_events.add(event.event_id)
             cumulative[event.client_order_id] = dict(quantity=event.cumulative_filled_quantity,
-                notional=event.cumulative_filled_notional, fee=event.cumulative_fee)
+                notional=(baseline['notional'] if event.event_id in fee_events and not event.execution_activities
+                          else event.cumulative_filled_notional), fee=event.cumulative_fee)
         # Match corporate_action_timeline: effective actions precede same-time fills.
         # Within each journal, preserve its durable posting order.
         timeline = [(event.event_time, 1, index, 'execution', event)
@@ -459,9 +474,12 @@ class FinancingLifecycle:
                 return [(previous, following)]
             final = following['executions'][identity]
             baseline = orders.get(identity, dict(final, quantity=Decimal(0), fee=Decimal(0), notional=Decimal(0)))
-            quantity = event.cumulative_filled_quantity - baseline['quantity']
-            fee = event.cumulative_fee - baseline['fee']
-            notional = (event.cumulative_filled_notional if event.cumulative_filled_notional is not None
+            fee_only = event.event_id in fee_events
+            quantity = Decimal(0) if fee_only else event.cumulative_filled_quantity - baseline['quantity']
+            fee = (Decimal(0) if event.event_id in activity_events
+                   else event.cumulative_fee - baseline['fee'])
+            notional = (baseline['notional'] if fee_only else
+                        event.cumulative_filled_notional if event.cumulative_filled_notional is not None
                         else baseline['notional'] + quantity * (event.fill_price or Decimal(0)))
             cash_delta = notional - baseline['notional']
             if quantity == 0 and fee == 0 and cash_delta == 0:
@@ -481,9 +499,9 @@ class FinancingLifecycle:
             buy = final['side'] == 'BUY'
             sleeve['cash'] += (-cash_delta if buy else cash_delta) - fee
             sleeve['holdings'][symbol] = sleeve['holdings'].get(symbol, Decimal(0)) + (quantity if buy else -quantity)
-            orders[identity] = dict(final, quantity=event.cumulative_filled_quantity,
-                                    fee=event.cumulative_fee, notional=notional)
-            if event.fill_price is not None:
+            orders[identity] = dict(final, quantity=baseline['quantity'] + quantity,
+                                    fee=baseline['fee'] + fee, notional=notional)
+            if event.fill_price is not None and not fee_only:
                 state['marks'][symbol] = event.fill_price
             state['snapshot_id'] = 'financing-replay:' + sha256(dumps([
                 previous['snapshot_id'], following['snapshot_id'], event.event_id]).encode()).hexdigest()

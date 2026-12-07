@@ -19,10 +19,10 @@ def _observation(row):
         payload['phase'] = row['phase']
     payload.update(symbol=row['symbol'], instrument_id=row['instrument_id'],
                    session=str(pd.Timestamp(row['session']).date()), feed=row['feed'],
-                   opened_at=pd.Timestamp(row['opened_at']).to_pydatetime(),
-                   closed_at=pd.Timestamp(row['closed_at']).to_pydatetime(), complete=True)
-    return dict(observed_at=pd.Timestamp(row['received_at']).to_pydatetime(),
-                effective_at=pd.Timestamp(row['closed_at']).to_pydatetime(),
+                   opened_at=pd.Timestamp(row['opened_at']).tz_convert('UTC').to_pydatetime(),
+                   closed_at=pd.Timestamp(row['closed_at']).tz_convert('UTC').to_pydatetime(), complete=True)
+    return dict(observed_at=pd.Timestamp(row['received_at']).tz_convert('UTC').to_pydatetime(),
+                effective_at=pd.Timestamp(row['closed_at']).tz_convert('UTC').to_pydatetime(),
                 source=row['source'], payload=payload)
 
 
@@ -133,7 +133,7 @@ class StrategyData:
                 if any(not feeds.get(phase) for phase in allowed):
                     raise StrategyInputUnavailable('explicit phase quote feeds required')
                 phase = service.calendar.phase_at(self.clock(), venue='alpaca').phase
-                if phase not in feeds or feeds[phase] != service.client.feed:
+                if phase in allowed and feeds[phase] != service.client.feed:
                     raise StrategyInputUnavailable('strategy requires its declared Alpaca phase quote feed')
             if 'closed_bar' in spec.data['data_types'] and spec.schedule['kind'] == 'interval':
                 feeds = spec.data.get('phase_history_feeds', {})

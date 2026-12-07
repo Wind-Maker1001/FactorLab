@@ -12,22 +12,74 @@
     "multiplier": "2"
   },
   "assets": {
-    "SPY": {"http": 200, "tradable": true, "fractionable": true, "shortable": true, "overnight_qualification": "attributes contains overnight_tradable", "top_level_overnight_flags_present": false},
-    "QQQ": {"http": 200, "tradable": true, "fractionable": true, "shortable": true, "overnight_qualification": "attributes contains overnight_tradable", "top_level_overnight_flags_present": false}
+    "SPY": {
+      "http": 200,
+      "tradable": true,
+      "fractionable": true,
+      "shortable": true,
+      "overnight_qualification": "attributes contains overnight_tradable",
+      "top_level_overnight_flags_present": false
+    },
+    "QQQ": {
+      "http": 200,
+      "tradable": true,
+      "fractionable": true,
+      "shortable": true,
+      "overnight_qualification": "attributes contains overnight_tradable",
+      "top_level_overnight_flags_present": false
+    }
   },
   "calendar": [
-    {"date": "2026-12-07", "open": "09:30", "close": "16:00", "session_open": "0400", "session_close": "2000", "settlement_date": "2026-12-08"},
-    {"date": "2026-12-08", "open": "09:30", "close": "16:00", "session_open": "0400", "session_close": "2000", "settlement_date": "2026-12-09"}
+    {
+      "date": "2026-12-07",
+      "open": "09:30",
+      "close": "16:00",
+      "session_open": "0400",
+      "session_close": "2000",
+      "settlement_date": "2026-12-08"
+    },
+    {
+      "date": "2026-12-08",
+      "open": "09:30",
+      "close": "16:00",
+      "session_open": "0400",
+      "session_close": "2000",
+      "settlement_date": "2026-12-09"
+    }
   ],
   "latest_data": {
-    "iex_quotes": {"http": 200, "event_time": "2026-12-04T21:00:04.072152194Z"},
-    "iex_trades": {"http": 200, "event_time": "2026-12-04T21:35:56.287716985Z"},
-    "sip_quotes": {"http": 403, "reason": "subscription does not permit querying recent SIP data"},
-    "sip_trades": {"http": 403, "reason": "subscription does not permit querying recent SIP data"},
-    "boats_quotes": {"http": 403, "reason": "subscription does not permit querying BOATS data"},
-    "boats_trades": {"http": 403, "reason": "subscription does not permit querying BOATS data"},
-    "overnight_quotes": {"http": 200, "event_time": "2026-12-04T09:00:00.330860004Z"},
-    "overnight_trades": {"http": 200, "event_time": "2026-12-04T08:56:52.127406586Z"}
+    "iex_quotes": {
+      "http": 200,
+      "event_time": "2026-12-04T21:00:04.072152194Z"
+    },
+    "iex_trades": {
+      "http": 200,
+      "event_time": "2026-12-04T21:35:56.287716985Z"
+    },
+    "sip_quotes": {
+      "http": 403,
+      "reason": "subscription does not permit querying recent SIP data"
+    },
+    "sip_trades": {
+      "http": 403,
+      "reason": "subscription does not permit querying recent SIP data"
+    },
+    "boats_quotes": {
+      "http": 403,
+      "reason": "subscription does not permit querying BOATS data"
+    },
+    "boats_trades": {
+      "http": 403,
+      "reason": "subscription does not permit querying BOATS data"
+    },
+    "overnight_quotes": {
+      "http": 200,
+      "event_time": "2026-12-04T09:00:00.330860004Z"
+    },
+    "overnight_trades": {
+      "http": 200,
+      "event_time": "2026-12-04T08:56:52.127406586Z"
+    }
   },
   "conclusions": {
     "night_order_admission_verified": false,
@@ -36,5 +88,290 @@
     "overnight_latest_endpoint_access_verified": true,
     "boats_realtime_entitlement_verified": false,
     "settlement_dates_are_calendar_labels_not_account_settlement_receipts": true
+  },
+  "open_window_observation": {
+    "observed_at": "2026-12-07T01:19:07.836849+00:00",
+    "local_time": "2026-12-06T20:19:07.836849-05:00",
+    "trading_date": "2026-12-07",
+    "account": "ACTIVE_UNBLOCKED",
+    "assets": "SPY/QQQ overnight_tradable attribute present; top-level halt flags absent",
+    "clock_is_open_semantics": "Regular-session flag false; not an overnight trading prohibition",
+    "data": {
+      "overnight_quotes": {
+        "http": 200,
+        "requested_at": "2026-12-07T01:19:14.261351+00:00",
+        "received_at": "2026-12-07T01:19:15.608589+00:00",
+        "semantics": "REALTIME_INDICATIVE_NOT_EXECUTABLE",
+        "events": [
+          {
+            "event_at": "2026-12-07T01:19:15.667825824Z",
+            "age_seconds": -0.059236
+          },
+          {
+            "event_at": "2026-12-07T01:19:15.6641384Z",
+            "age_seconds": -0.055549
+          }
+        ]
+      },
+      "overnight_bars": {
+        "http": 200,
+        "requested_at": "2026-12-07T01:19:15.608625+00:00",
+        "received_at": "2026-12-07T01:19:16.641350+00:00",
+        "semantics": "LATEST_BAR_EVENT_TIME_REQUIRED",
+        "events": [
+          {
+            "event_at": "2026-12-07T01:03:00Z",
+            "age_seconds": 976.64135
+          },
+          {
+            "event_at": "2026-12-07T01:03:00Z",
+            "age_seconds": 976.64135
+          }
+        ]
+      },
+      "overnight_trades": {
+        "http": 200,
+        "requested_at": "2026-12-07T01:19:16.641385+00:00",
+        "received_at": "2026-12-07T01:19:17.660738+00:00",
+        "semantics": "DELAYED_15_MINUTES",
+        "events": [
+          {
+            "event_at": "2026-12-07T01:04:09.622796529Z",
+            "age_seconds": 908.037942
+          },
+          {
+            "event_at": "2026-12-07T01:04:11.958830494Z",
+            "age_seconds": 905.701908
+          }
+        ]
+      },
+      "overnight_snapshots": {
+        "http": 200,
+        "requested_at": "2026-12-07T01:19:17.660767+00:00",
+        "received_at": "2026-12-07T01:19:18.725386+00:00",
+        "semantics": "MIXED_COMPONENT_SEMANTICS",
+        "events": [
+          {
+            "event_at": "2026-12-07T01:00:00Z",
+            "age_seconds": 1158.725386
+          },
+          {
+            "event_at": "2026-12-07T01:19:18.709853297Z",
+            "age_seconds": 0.015533
+          },
+          {
+            "event_at": "2026-12-07T01:04:11.958830494Z",
+            "age_seconds": 906.766556
+          },
+          {
+            "event_at": "2026-12-07T01:03:00Z",
+            "age_seconds": 978.725386
+          },
+          {
+            "event_at": "2026-12-04T01:00:00Z",
+            "age_seconds": 260358.725386
+          },
+          {
+            "event_at": "2026-12-07T01:00:00Z",
+            "age_seconds": 1158.725386
+          },
+          {
+            "event_at": "2026-12-07T01:19:18.701560332Z",
+            "age_seconds": 0.023826
+          },
+          {
+            "event_at": "2026-12-07T01:04:09.622796529Z",
+            "age_seconds": 909.10259
+          },
+          {
+            "event_at": "2026-12-07T01:03:00Z",
+            "age_seconds": 978.725386
+          },
+          {
+            "event_at": "2026-12-04T01:00:00Z",
+            "age_seconds": 260358.725386
+          }
+        ]
+      },
+      "boats_delayed_bars": {
+        "http": 200,
+        "requested_at": "2026-12-07T01:19:18.725458+00:00",
+        "received_at": "2026-12-07T01:19:19.688131+00:00",
+        "semantics": "DELAYED_HISTORY_15_MINUTES",
+        "events": [
+          {
+            "event_at": "2026-12-07T01:00:00Z",
+            "age_seconds": 1159.688131
+          },
+          {
+            "event_at": "2026-12-07T01:01:00Z",
+            "age_seconds": 1099.688131
+          },
+          {
+            "event_at": "2026-12-07T01:02:00Z",
+            "age_seconds": 1039.688131
+          },
+          {
+            "event_at": "2026-12-07T01:03:00Z",
+            "age_seconds": 979.688131
+          },
+          {
+            "event_at": "2026-12-07T01:00:00Z",
+            "age_seconds": 1159.688131
+          },
+          {
+            "event_at": "2026-12-07T01:01:00Z",
+            "age_seconds": 1099.688131
+          },
+          {
+            "event_at": "2026-12-07T01:02:00Z",
+            "age_seconds": 1039.688131
+          },
+          {
+            "event_at": "2026-12-07T01:03:00Z",
+            "age_seconds": 979.688131
+          }
+        ]
+      },
+      "overnight_websocket": {
+        "requested_at": "2026-12-07T01:19:19.773623+00:00",
+        "connected": true,
+        "authenticated": true,
+        "subscribed": [
+          "quotes",
+          "trades",
+          "bars"
+        ],
+        "observed_channels": [
+          "q"
+        ],
+        "quote_frames": [
+          {
+            "received_at": "2026-12-07T01:19:21.852965+00:00",
+            "payload": [
+              {
+                "T": "q",
+                "S": "QQQ",
+                "bx": "B",
+                "bp": 650.38,
+                "bs": 200,
+                "ax": "B",
+                "ap": 650.52,
+                "as": 200,
+                "c": [],
+                "z": "N",
+                "t": "2026-12-07T01:19:21.913497163Z"
+              },
+              {
+                "T": "q",
+                "S": "SPY",
+                "bx": "B",
+                "bp": 725.36,
+                "bs": 551,
+                "ax": "B",
+                "ap": 725.56,
+                "as": 300,
+                "c": [],
+                "z": "N",
+                "t": "2026-12-07T01:19:21.914119878Z"
+              }
+            ]
+          },
+          {
+            "received_at": "2026-12-07T01:19:21.881556+00:00",
+            "payload": [
+              {
+                "T": "q",
+                "S": "SPY",
+                "bx": "B",
+                "bp": 725.22,
+                "bs": 200,
+                "ax": "B",
+                "ap": 725.37,
+                "as": 300,
+                "c": [],
+                "z": "N",
+                "t": "2026-12-07T01:19:21.942281243Z"
+              },
+              {
+                "T": "q",
+                "S": "SPY",
+                "bx": "B",
+                "bp": 725.69,
+                "bs": 200,
+                "ax": "B",
+                "ap": 725.78,
+                "as": 200,
+                "c": [],
+                "z": "N",
+                "t": "2026-12-07T01:19:21.942292385Z"
+              }
+            ]
+          },
+          {
+            "received_at": "2026-12-07T01:19:21.916490+00:00",
+            "payload": [
+              {
+                "T": "q",
+                "S": "QQQ",
+                "bx": "B",
+                "bp": 650.18,
+                "bs": 200,
+                "ax": "B",
+                "ap": 650.66,
+                "as": 200,
+                "c": [],
+                "z": "N",
+                "t": "2026-12-07T01:19:21.977485755Z"
+              },
+              {
+                "T": "q",
+                "S": "SPY",
+                "bx": "B",
+                "bp": 725.52,
+                "bs": 200,
+                "ax": "B",
+                "ap": 725.67,
+                "as": 300,
+                "c": [],
+                "z": "N",
+                "t": "2026-12-07T01:19:21.9780831Z"
+              },
+              {
+                "T": "q",
+                "S": "SPY",
+                "bx": "B",
+                "bp": 725.82,
+                "bs": 200,
+                "ax": "B",
+                "ap": 725.96,
+                "as": 300,
+                "c": [],
+                "z": "N",
+                "t": "2026-12-07T01:19:21.978685591Z"
+              },
+              {
+                "T": "q",
+                "S": "SPY",
+                "bx": "B",
+                "bp": 725.01,
+                "bs": 200,
+                "ax": "B",
+                "ap": 725.1,
+                "as": 200,
+                "c": [],
+                "z": "N",
+                "t": "2026-12-07T01:19:21.978685837Z"
+              }
+            ]
+          }
+        ],
+        "bar_trade_events": "NOT_OBSERVED_IN_BOUNDED_SAMPLE"
+      }
+    },
+    "orders_submitted": 0,
+    "trading_permission": "NOT_ORDER_VERIFIED",
+    "isolated_test_funds_owner": "NOT_IDENTIFIED",
+    "timestamp_note": "Quote event clocks lead local receipt by approximately 55-61ms in sample; preserve both, do not clamp"
   }
 }

@@ -73,6 +73,9 @@ def test_phase_history_is_complete_causal_and_passes_explicit_policy(bad):
         assert observation['payload']['phase'] == 'OVERNIGHT'
         assert observation['payload']['session'] == '2026-12-07'
         assert observation['effective_at'] == now
+        for stamp in (observation['effective_at'], observation['observed_at'],
+                      observation['payload']['opened_at'], observation['payload']['closed_at']):
+            assert stamp.utcoffset() == pd.Timedelta(0)
     assert calls[0][1] == {'timeframe': '1Min', 'allowed_phases': ['OVERNIGHT']}
 
 

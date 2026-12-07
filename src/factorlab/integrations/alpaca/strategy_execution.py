@@ -123,6 +123,7 @@ class AlpacaDecisionExecution:
             economic_multipliers=multipliers or None,
             quantity_deltas=deltas, direct_orders=direct, record_risk_rejection=True,
             allocation_policy=self.allocation_policy,
+            pricing=self.spec.execution.get('pricing', 'execution_quote'),
             extended_hours=self.spec.execution.get('extended_hours', False),
             fill_phase_policy=self.spec.execution.get('fill_phase_policy'),
             order_sequence=(decision.order_sequence if self.allocation_policy == 'original_order' else None),

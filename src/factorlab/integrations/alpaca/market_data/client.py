@@ -82,13 +82,13 @@ class MarketDataClient:
     def get(self, path, params=None, *, paper=False):
         allowed = {'/v2/calendar', '/v2/clock'} if paper else {
             '/v2/stocks/bars', '/v2/stocks/quotes', '/v2/stocks/trades',
-            '/v2/stocks/quotes/latest', '/v2/stocks/trades/latest',
+            '/v2/stocks/bars/latest', '/v2/stocks/quotes/latest', '/v2/stocks/trades/latest',
             '/v2/stocks/snapshots', '/v1/corporate-actions'}
         if path not in allowed:
             raise ValueError('not a read-only market data endpoint')
         if (not paper and self.feed == 'overnight' and path.startswith('/v2/stocks/')
-                and path not in {'/v2/stocks/quotes/latest', '/v2/stocks/trades/latest'}):
-            raise ValueError('overnight feed supports latest quotes/trades, not history or snapshots')
+                and path not in {'/v2/stocks/bars/latest', '/v2/stocks/quotes/latest', '/v2/stocks/trades/latest', '/v2/stocks/snapshots'}):
+            raise ValueError('overnight history requires an explicit boats history client')
         params = dict(params or {})
         if path.startswith('/v2/stocks/'):
             params['feed'] = self.feed
@@ -154,7 +154,7 @@ class MarketDataClient:
         return self.history('bars', symbols, start, end, timeframe=timeframe, adjustment=adjustment, asof=asof)
 
     def latest(self, kind, symbols):
-        if kind not in {'quotes', 'trades'}:
+        if kind not in {'bars', 'quotes', 'trades'}:
             raise ValueError('unsupported latest kind')
         return self.get('/v2/stocks/' + kind + '/latest', {'symbols': ','.join(symbols)})
 

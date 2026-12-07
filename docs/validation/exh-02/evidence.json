@@ -1,0 +1,192 @@
+{
+  "schema": "EXH_FINAL_VALIDATION_V1",
+  "baseline_heads": {
+    "391": "54299c48424a9fb189adfb1be980e2c1424903cb",
+    "392": "9f5813702d1e5a4874800c0ab6ffd7a4b2d414af",
+    "393": "da77b118ab2fb486e9220e4e378f5d6ea0e18ad1"
+  },
+  "engineering": {
+    "closed_phase_refresh": "PASS_FOUR_PHASE_MULTISECURITY_DIFFERENTIAL",
+    "closed_phase_replay": {
+      "tests": 4,
+      "elapsed_seconds": 90.46,
+      "checkpoints": 387,
+      "closed_revisits_without_tail_requests": 36
+    },
+    "sqlite_stream_e2e": "PASS_LOCAL_REAL_COMPONENTS",
+    "free_feed_client_staging": {
+      "passed": 4,
+      "elapsed_seconds": 0.08,
+      "integrated": true
+    },
+    "autonomous_limit_staging": {
+      "passed": 18,
+      "elapsed_seconds": 2.89,
+      "integrated": true,
+      "scope": "durable plans and capital admission; short eligibility via function tests; declared quote requirement via qualification; not official Paper"
+    },
+    "targeted_regression": {
+      "passed": 18,
+      "deselected": 1,
+      "elapsed_seconds": 7.67
+    },
+    "stream_evidence": [
+      "real HTTP and WebSocket",
+      "MarketWorker SQLite commit",
+      "bars and updatedBars",
+      "disconnect and REST reconnect recovery",
+      "durable demand and receipt cursors",
+      "stream-only internal gap repair",
+      "child process exit before pointer replace",
+      "orphan pointer reclamation",
+      "concurrent old and new provider reads",
+      "persisted strategy event remains frozen"
+    ]
+  },
+  "financial": {
+    "full_minute_strategy_differential": "PASS_FINANCIAL_EQUALITY",
+    "experiment_source": {
+      "head": "da7c721f0e7d699ecb26947674b0543cd1a7bb71",
+      "working_tree": "UNCOMMITTED_REPAIRS_PRESENT_AT_LAUNCH",
+      "runtime_source_frozen_during_run": true,
+      "scope": "HEAD alone does not reproduce the tested working tree; final adaptation is separate"
+    },
+    "smoke": {
+      "minutes": 3,
+      "financially_equal": true,
+      "elapsed_seconds": 14.05
+    },
+    "nonintrusive_progress": {
+      "events_full_group": 1250,
+      "plans_full_group": 1250,
+      "orders_full_group": 44,
+      "host_cpu_seconds_approx": 3588,
+      "host_rss_bytes": 336736256,
+      "host_read_bytes": 89422346681,
+      "host_write_bytes": 351042085,
+      "interpretation": "Live process and durable progress; process counters are not physical disk traffic"
+    },
+    "elapsed_seconds": 19215.41,
+    "boundary_note": "1440 loop checkpoints; terminal time clamped before expiry, so checkpoint count is not proof of 1440 distinct decisions"
+  },
+  "performance": {
+    "environment": "Windows offline simulated transport and broker, actual Host/Worker; not Linux/Azure",
+    "full": {
+      "mode": "full",
+      "minutes": 1440,
+      "restarts": 4,
+      "requests": 9560,
+      "response_rows": 2072160,
+      "serialized_response_bytes": 170639132,
+      "cpu_seconds": 5641.421875,
+      "wall_seconds": 14586.176670099958,
+      "peak_sampled_tree_rss": 369815552,
+      "tick_seconds": {
+        "p50": 3.508479100011755,
+        "p95": 11.718085105004137,
+        "max": 8154.900523999997
+      },
+      "scope": "offline in-process market transport and deterministic broker; real one-shot strategy Worker and instance host"
+    },
+    "incremental": {
+      "mode": "incremental",
+      "minutes": 1440,
+      "restarts": 4,
+      "requests": 5996,
+      "response_rows": 44130,
+      "serialized_response_bytes": 4194548,
+      "cpu_seconds": 3934.015625,
+      "wall_seconds": 4622.14732509997,
+      "peak_sampled_tree_rss": 477659136,
+      "tick_seconds": {
+        "p50": 3.3078162999881897,
+        "p95": 4.780948665019241,
+        "max": 7.948045000026468
+      },
+      "scope": "offline in-process market transport and deterministic broker; real one-shot strategy Worker and instance host"
+    },
+    "outlier": "Full maximum8154.9s requires investigation; no fair wall speedup claim"
+  },
+  "paper": {
+    "capability_evidence": "paper-capabilities.json",
+    "entry_discovery_at": "2026-12-06T21:05:23Z",
+    "entry_discovery_phase": "Sunday 16:05 EST, before overnight",
+    "isolated_allocation": "NOT_IDENTIFIED",
+    "official_exh_orders": 0,
+    "pre_market_execution": "UNVERIFIED",
+    "post_market_execution": "UNVERIFIED",
+    "overnight_execution": "UNVERIFIED",
+    "known_entitlements": {
+      "sip_latest": "403",
+      "boats_latest": "403",
+      "overnight_latest": "stale; indicative quotes",
+      "iex_latest": "stale at prior observation"
+    },
+    "boundary": "Existing formal allocations are not available EXH test funds",
+    "free_plan_documented": {
+      "source": "https://docs.alpaca.markets/us/docs/245-trading-for-trading-api",
+      "overnight_latest_bars": "SUPPORTED",
+      "overnight_latest_quotes": "REALTIME_INDICATIVE_NOT_EXECUTABLE",
+      "overnight_latest_trades": "DELAYED_15_MINUTES",
+      "overnight_snapshots": "SUPPORTED_COMPONENT_TIMESTAMPS_REQUIRED",
+      "boats_history": "DELAYED_15_MINUTES_EXPLICIT_END",
+      "trading_permission": "INDEPENDENT_OF_REALTIME_DATA_SUBSCRIPTION"
+    },
+    "prewindow_observation": {
+      "observed_at": "2026-12-06T21:36:21Z",
+      "account": "ACTIVE_UNBLOCKED",
+      "SPY_QQQ": "overnight_tradable attributes present",
+      "overnight_halted": "TOP_LEVEL_FIELD_NOT_RETURNED",
+      "market_probe": "DEFERRED_UNTIL_WINDOW"
+    },
+    "window_probe": {
+      "scheduled_beijing": "2026-12-07T09:19:00+08:00",
+      "status": "COMPLETED",
+      "observed_at": "2026-12-07T01:19:07.836849+00:00",
+      "overnight_rest": "ALL_FOUR_HTTP_200",
+      "boats_delayed_bars": "HTTP_200",
+      "websocket": "AUTHENTICATED_SUBSCRIBED_QUOTES_OBSERVED_BARS_TRADES_NOT_OBSERVED",
+      "trade_age_seconds": [
+        905.701908,
+        908.037942
+      ],
+      "bar_open_age_seconds": 976.64135,
+      "quotes": "REALTIME_INDICATIVE_NOT_EXECUTABLE",
+      "timestamp_note": "Quote event time leads receipt approximately 55-61ms; original values retained"
+    }
+  },
+  "resources": {
+    "target": {
+      "os": "Ubuntu 24.04 x64",
+      "vcpu": 2,
+      "memory_bytes": 1073741824,
+      "azure_sku": "Standard B2ats v2"
+    },
+    "isolated_linux_entry": "NOT_IDENTIFIED",
+    "joint_execution": "UNVERIFIED",
+    "azure_joint_execution": "UNVERIFIED"
+  },
+  "review": {
+    "codex": "INITIAL_THREE_REVIEWS_COMPLETE_FIX_REREVIEW_PENDING",
+    "model_override": "gpt-6.1-sol",
+    "targeted_repairs": [
+      {
+        "passed": 42,
+        "elapsed_seconds": 13.29,
+        "scope": "financing replay and phase host"
+      },
+      {
+        "passed": 13,
+        "elapsed_seconds": 6.48,
+        "scope": "subscriptions qualification and idle health"
+      }
+    ],
+    "pr392_prerequisite_partition": "PENDING"
+  },
+  "readiness": "DRAFT",
+  "merge_order": [
+    391,
+    392,
+    393
+  ]
+}

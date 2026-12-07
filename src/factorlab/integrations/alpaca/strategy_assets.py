@@ -51,7 +51,8 @@ class StrategyAssets:
         schedule = spec.schedule
         if schedule['kind'] == 'calendar':
             if (schedule['calendar_id'] != 'alpaca' or schedule['timezone'] != 'America/New_York'
-                    or schedule['event'] not in {'session_open', 'natural_week_open'}):
+                    or schedule['event'] not in {'session_open', 'natural_week_open',
+                                                 'phase_open', 'trading_day_open'}):
                 raise StrategyAssetIneligible('unsupported Alpaca calendar schedule')
         elif (schedule['kind'] != 'interval' or type(schedule['interval_seconds']) is not int
               or not 60 <= schedule['interval_seconds'] <= 3600 or schedule['interval_seconds'] % 60):

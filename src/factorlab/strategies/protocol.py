@@ -189,7 +189,7 @@ class StrategySpecV2:
         _validate_inputs(self.data, self.symbols)
         phase_policy = self.schedule.get('phase_policy')
         if phase_policy is not None:
-            from factorlab.cross_market.calendar import TRADING_PHASES
+            from factorlab.cross_market.phases import TRADING_PHASES
             if (self.market != Market.ALPACA_US_EQUITY.value
                     or set(phase_policy) != {'version', 'decision_phases'}
                     or phase_policy['version'] != 'EXH_V1'
@@ -202,7 +202,7 @@ class StrategySpecV2:
         for name in ('phase_feeds', 'phase_history_feeds'):
             if name not in self.data:
                 continue
-            from factorlab.cross_market.calendar import TRADING_PHASES
+            from factorlab.cross_market.phases import TRADING_PHASES
             feeds = self.data[name]
             supported = {'iex', 'sip', 'otc', 'boats', 'overnight'}
             if name == 'phase_history_feeds':
@@ -240,12 +240,19 @@ class StrategySpecV2:
                 or any(not isinstance(v, str) or not v for v in self.execution['time_in_force'])
                 or any(type(self.execution[k]) is not bool for k in ('shorting', 'fractional_quantities', 'reduce_only'))):
             raise ValueError('invalid execution requirements')
+        pricing = self.execution.get('pricing', 'execution_quote')
+        if pricing not in ('execution_quote', 'autonomous_limit'):
+            raise ValueError('invalid execution pricing')
+        if pricing == 'autonomous_limit' and (
+                self.market != Market.ALPACA_US_EQUITY.value or self.decision_kind != 'orders'
+                or set(self.execution['order_types']) != {'LIMIT'}):
+            raise ValueError('autonomous pricing requires Alpaca direct LIMIT orders')
         extended = self.execution.get('extended_hours', False)
         fill_policy = self.execution.get('fill_phase_policy')
         if type(extended) is not bool or extended and self.market != Market.ALPACA_US_EQUITY.value:
             raise ValueError('extended hours require Alpaca equity execution')
         if fill_policy is not None:
-            from factorlab.cross_market.calendar import TRADING_PHASES
+            from factorlab.cross_market.phases import TRADING_PHASES
             if (self.market != Market.ALPACA_US_EQUITY.value
                     or set(fill_policy) != {'version', 'allowed_phases'}
                     or fill_policy['version'] != 'EXH_V1'

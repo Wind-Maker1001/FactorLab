@@ -166,15 +166,17 @@ class AlpacaInstance:
                 quote_options['decision_window'] = (phase.start, phase.end)
                 quote_options['allowed_phases'] = allowed
             symbols = request['owned']
-            quotes = self.data.quotes(service, symbols, session=session, decision_at=self.clock(),
-                **quote_options)
+            autonomous = request.get('pricing') == 'autonomous_limit'
+            quotes = {} if autonomous else self.data.quotes(
+                service, symbols, session=session, decision_at=self.clock(), **quote_options)
             rules = self.data.assets.rules(symbols,
                 prices={symbol: quote.ask for symbol, quote in quotes.items() if quote.valid},
                 fractional_quantities=self.spec.execution['fractional_quantities'])
             if extended:
                 rules = {symbol: replace(rule, extended_hours=True) for symbol, rule in rules.items()}
-            self.runner.run_once(plan['id'], quotes=lambda: self.data.quotes(service, symbols,
-                session=session, decision_at=self.clock(), **quote_options), rules=rules)
+            execution_quotes = {} if autonomous else lambda: self.data.quotes(
+                service, symbols, session=session, decision_at=self.clock(), **quote_options)
+            self.runner.run_once(plan['id'], quotes=execution_quotes, rules=rules)
             if self.runner.store.plan(plan['id'])['phase'] not in {'COMPLETE', 'ABANDONED'}:
                 return False
         if reconcile_only:

@@ -190,7 +190,7 @@ class MarketWorker:
 
     def snapshot(self):
         with self.lock:
-            return dict(self.state)
+            return dict(self.state, demanded_symbols=list(self.symbols))
 
     def replace_symbols(self, symbols):
         self.replace_demand(symbols, feed=self.feed)
@@ -255,7 +255,8 @@ class MarketWorker:
                                            timeframe='1Min', asof=end.astimezone(NY).date().isoformat())
             with db:
                 db.executemany('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
-                               [(r['received_at'], 'rest-bars', r['symbol'], json.dumps(r)) for r in rows])
+                               [(r['received_at'], 'rest-bars', r['symbol'],
+                                 json.dumps(dict(r, _feed=client.feed))) for r in rows])
                 db.execute('INSERT INTO gaps VALUES (?,?,?)', (start.isoformat(), end.isoformat(), len(rows)))
                 self.record_cursor(db, demand, end)
                 retention.prune(now())
@@ -377,9 +378,12 @@ class Supervisor:
         market_open = value.get('schedule', {}).get('market_open', False)
         value['market_available'] = bool(rest and not rest['missing_symbols']
             and (not market_open or rest['fresh_quotes']))
+        market = value['market']
+        market_connected = (market['state'] == 'CONNECTED'
+                            or market['state'] == 'IDLE' and not market['demanded_symbols'])
         value['healthy'] = (value['account_recovered'] and value['error'] is None
                             and value['trade_stream'] == 'CONNECTED'
-                            and value['market_available'] and value['market']['state'] == 'CONNECTED')
+                            and value['market_available'] and market_connected)
         atomic_json(self.root / 'health.json', value)
         return value
 

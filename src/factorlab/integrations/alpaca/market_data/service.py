@@ -103,7 +103,7 @@ class MarketDataService:
                                     with sqlite3.connect(f'file:{path.as_posix()}?mode=ro', uri=True) as db:
                                         for received, payload in db.execute(
                                                 'SELECT received_at,payload FROM events WHERE symbol=? '
-                                                'AND channel IN (\'bars\',\'updatedBars\') '
+                                                'AND channel IN (\'bars\',\'updatedBars\',\'rest-bars\') '
                                                 'AND received_at>=? AND received_at<=? ORDER BY received_at,id',
                                                 (instrument.symbol, after or '', str(client.now().isoformat()))):
                                             row = json.loads(payload)
@@ -117,7 +117,8 @@ class MarketDataService:
                                     allowed_phases=[phase]), latest)
                             frame = self.cache.update_minutes(phase_series, fetch,
                                 start=cursor, end=stop, trading_date=day, observations=observations,
-                                calendar_version=self.calendar.version, captured_at=client.now())[0]
+                                calendar_version=self.calendar.version, captured_at=client.now(),
+                                phase_end=window.end)[0]
                             frames.append(frame)
                         cursor = window.end
             if not frames:
