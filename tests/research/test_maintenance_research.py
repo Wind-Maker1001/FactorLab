@@ -9,11 +9,25 @@ from factorlab.experiments.maintenance_research import ResearchHandler
 
 def test_runner_receipt_recovery_requires_successful_batch(tmp_path, monkeypatch):
     handler = ResearchHandler(lambda context: None)
-    work = Work(inputs={}, parameters={}, payload=dict(manifest=dict(commit='a'*40,
-        tasks=[dict(id='train', outputs=['artifact.json'])])))
+    from factorlab.experiments.maintenance import identity
+    from factorlab.experiments.research_records import start_task, finish_task
+    from factorlab.experiments.research_recovery import installed_identity, task_identity
+    manifest = dict(schema_version=1, commit='a'*40, budget_cu=0, timeout_seconds=300,
+        tasks=[dict(id='train', entry='bootstrap', parameters={}, inputs={}, device='cpu',
+                    memory_budget_mb=512, gpu_memory_limit_mb=None, timeout_seconds=30,
+                    outputs=['artifact.json'])])
+    work = Work(inputs={}, parameters={}, payload=dict(manifest=manifest))
+    monkeypatch.setattr('factorlab.experiments.research_batch.installed_commit', lambda commit: dict(commit=commit))
+    source = tmp_path/'submission'/('maintenance-'+identity(manifest)+'.json')
+    source.parent.mkdir()
+    source.write_text(json.dumps(manifest))
     attempt = tmp_path/'attempt-000001'
     (attempt/'train').mkdir(parents=True)
+    task = manifest['tasks'][0]
+    bound = task_identity(task, manifest, source, installed_identity(dict(commit=manifest['commit'])), {})
+    record = start_task(task, manifest, source, attempt, {}, recovery_identity=bound)
     (attempt/'train'/'artifact.json').write_text('{"value":42}')
+    finish_task(record, attempt/'train', dict(id='train', state='SUCCEEDED'))
     (attempt/'state.json').write_text(json.dumps(dict(state='SUCCEEDED', commit='a'*40)))
     receipt = handler.recover(work, tmp_path, 'operation')
     assert receipt['artifacts']['train/artifact.json']['path'] == str((attempt/'train'/'artifact.json').resolve())

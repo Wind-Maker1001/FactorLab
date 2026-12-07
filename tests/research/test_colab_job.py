@@ -24,6 +24,14 @@ def job(tmp_path):
     return module.Job(tmp_path)
 
 
+def test_cancelled_submission_never_allocates(job, monkeypatch):
+    job.root.with_suffix('.cancel').touch()
+    monkeypatch.setattr(job, 'cli', lambda *a, **kw: pytest.fail('cancelled job called CLI'))
+    with pytest.raises(InterruptedError, match='cancelled'):
+        job.run()
+    assert not job.data.get('allocation_attempted')
+
+
 def test_usage_and_deadline():
     account = module.usage("Current balance: 200.00 compute units\nUsage rate: 2.33/hr\nActive assignments: 1")
     assert account == {"balance": 200, "rate_per_hour": 2.33, "assignments": 1}
@@ -370,7 +378,7 @@ def batch_manifest(tmp_path):
 
 
 def test_batch_deploy_installs_once_and_uploads_only_declared(job, batch_manifest, monkeypatch):
-    job.save(manifest=str(batch_manifest))
+    job.save(manifest=str(batch_manifest), lifecycle_timeout=600)
     calls, executions = [], []
     monkeypatch.setattr(job, "cli", lambda *a, **kw: calls.append(a))
     monkeypatch.setattr(job, "execute", lambda code: executions.append(code))
@@ -385,7 +393,8 @@ def test_batch_deploy_installs_once_and_uploads_only_declared(job, batch_manifes
     assert all(c[0] == "upload" for c in calls)
 
 
-def test_batch_submit_uses_manifest_limits(job, batch_manifest, monkeypatch):
+@pytest.mark.parametrize('lifecycle', [None, 600])
+def test_batch_submit_uses_manifest_limits(job, batch_manifest, monkeypatch, lifecycle):
     import os
     import shutil
     import sys
@@ -396,6 +405,8 @@ def test_batch_submit_uses_manifest_limits(job, batch_manifest, monkeypatch):
     monkeypatch.setattr(shutil, "which", lambda _: "/isolated/bin/colab")
     monkeypatch.setattr(sys, "argv", ["colab_job.py", "submit", "--job", str(destination),
                                     "--wheel", str(wheel), "--manifest", str(batch_manifest)])
+    if lifecycle is not None:
+        sys.argv.extend(['--lifecycle-timeout', str(lifecycle)])
     commands = []
     monkeypatch.setattr(module.subprocess, "run", lambda command, **kw: commands.append(command))
     module.main()
@@ -404,6 +415,10 @@ def test_batch_submit_uses_manifest_limits(job, batch_manifest, monkeypatch):
     assert saved["timeout"] == 1800 and saved["budget_cu"] == 2
     assert saved["commit"] == "a" * 40
     assert len(commands) == 1
+    runtime = next(value.split('=', 2)[2] for value in commands[0]
+                   if value.startswith('--property=RuntimeMaxSec='))
+    assert float(runtime) == (lifecycle or 1800)
+    assert saved.get('lifecycle_timeout', 1800) == (lifecycle or 1800)
 
 
 @pytest.mark.parametrize("name", ["../outside.npy", "/tmp/outside.npy", "inputs/secret.npy",
@@ -524,3 +539,120 @@ def test_expired_work_deadline_salvages_before_release(job, batch_manifest, monk
         assert "--timeout" in remote and "--cu-rate-per-hour" in remote and "--cu-balance" in remote
         assert sum("pip" in code for code in executions) == 1
     assert ("stop", "-s", "fl-test") in calls
+
+
+def test_free_cpu_deadline_requires_explicit_observation():
+    assert module.budget_seconds(1, 0, 0, 20, 1800, free_cpu=True) == 1660
+    with pytest.raises(ValueError):
+        module.budget_seconds(1, 0, 0, 20, 1800)
+
+
+def test_campaign_reservations_and_unsettled_usage(job):
+    campaign = job.root / 'campaign'
+    current = campaign / 'current'
+    current.mkdir(parents=True)
+    (current / 'job.json').write_text(json.dumps(job.data))
+    job = module.Job(current)
+    job.save(campaign_root=str(campaign), campaign_budget_cu=3)
+    sibling = campaign / 'earlier'
+    sibling.mkdir()
+    receipt = sibling / 'job.json'
+    data = dict(job.data, budget_state='settled', charged_cu=1.5)
+    receipt.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match='exhausted'):
+        job.reserve_budget()
+    data.update(charged_cu=0.5)
+    receipt.write_text(json.dumps(data))
+    job.reserve_budget()
+    assert job.data['reserved_cu'] == 2
+    data.update(allocation_attempted=True, budget_state='unsettled')
+    receipt.write_text(json.dumps(data))
+    with pytest.raises(ValueError, match='Unsettled'):
+        job.reserve_budget()
+
+
+def test_settlement_keeps_measured_and_estimated_usage_distinct(job, monkeypatch):
+    job.save(allocation_attempted=True, released=True, allocation_started_at=100,
+             released_at=3700, usage_before={'balance': 200},
+             usage_allocated={'rate_per_hour': 2})
+    monkeypatch.setattr(job, 'cli', lambda *a, **kw:
+        'Current balance: 198.00 compute units\nUsage rate: 0.00/hr\nActive assignments: 0')
+    job.settle_budget()
+    assert job.data['observed_cu_consumed'] == 2
+    assert job.data['estimated_cu_consumed'] == 2.005
+    assert job.data['charged_cu'] == 2.01
+    monkeypatch.setattr(job, 'cli', lambda *a, **kw: pytest.fail('settlement repeated'))
+    job.settle_budget()
+
+
+def test_run_never_resubmits_started_job(job):
+    job.save(started_at=100)
+    with pytest.raises(RuntimeError, match='already started'):
+        job.run()
+
+
+def test_download_is_atomic_and_resumes_partial_collection(job, monkeypatch):
+    job.save(endpoint='vm-123')
+    calls = []
+    def cli(*args, **kwargs):
+        if args[0] == 'sessions':
+            return '[fl-test] vm-123 | Hardware: L4'
+        calls.append(args)
+        if len(calls) == 2:
+            raise OSError('transfer interrupted')
+        Path(args[-1]).write_text('complete')
+    monkeypatch.setattr(job, 'cli', cli)
+    with pytest.raises(OSError):
+        job.download()
+    assert job.data['downloaded_artifacts'] == ['report.json']
+    job.download()
+    job.download()
+    assert len(calls) == 3
+    assert job.data['artifacts_downloaded']
+
+
+@pytest.fixture
+def resume_bundle(batch_manifest):
+    import numpy as np
+    source = batch_manifest.parent / 'original-results'
+    source.mkdir()
+    np.savez(source / 'samples.npz', artifact_0=np.frombuffer(batch_manifest.read_bytes(), dtype=np.uint8))
+    (source / 'report.json').write_text(json.dumps({
+        'commit': 'a' * 40, 'artifact_manifest': {'artifact_0': 'manifest.json'}}))
+    return source
+
+
+def test_resume_requires_original_manifest(resume_bundle, batch_manifest):
+    assert module.validate_resume_source(resume_bundle, batch_manifest) == resume_bundle.resolve()
+    document = json.loads(batch_manifest.read_text())
+    document['timeout_seconds'] += 1
+    batch_manifest.write_text(json.dumps(document))
+    with pytest.raises(ValueError, match='unchanged original'):
+        module.validate_resume_source(resume_bundle, batch_manifest)
+
+
+def test_resume_deploy_uploads_original_bundle_and_uses_packaged_unpack(
+        job, resume_bundle, batch_manifest, monkeypatch):
+    job.save(resume_from=str(resume_bundle), manifest=str(batch_manifest))
+    calls, executions = [], []
+    monkeypatch.setattr(job, 'cli', lambda *a, **kw: calls.append(a))
+    monkeypatch.setattr(job, 'execute', lambda code: executions.append(code))
+    module.deploy_resume(job)
+    assert [str(c[-2]) for c in calls] == [
+        str(resume_bundle / 'report.json'), str(resume_bundle / 'samples.npz')]
+    assert [c[-1] for c in calls] == [
+        '/content/factorlab-resume/report.json', '/content/factorlab-resume/samples.npz']
+    assert 'factorlab.experiments.research_batch' in executions[1]
+    assert "'unpack'" in executions[1]
+    assert "'/content/factorlab-result'" in executions[1]
+
+
+def test_invalid_resume_stops_before_cli(job, resume_bundle, batch_manifest, monkeypatch):
+    job.save(resume_from=str(resume_bundle), manifest=str(batch_manifest))
+    (resume_bundle / 'samples.npz').write_bytes(b'broken')
+    calls = []
+    monkeypatch.setattr(job, 'cli', lambda *a, **kw: calls.append(a))
+    with pytest.raises(Exception):
+        job.run()
+    assert not calls
+    assert not job.data.get('allocation_attempted')

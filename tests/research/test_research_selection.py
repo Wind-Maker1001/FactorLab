@@ -41,10 +41,13 @@ def test_native_host_memory_probe():
 
 
 def test_probe_cpu_never_runs_gpu_subprocess(monkeypatch):
-    monkeypatch.setattr(selection, "_host_available_bytes", lambda: 12345)
+    from factorlab.experiments import research_resources
+    host = research_resources.HostResources(4, 8, 32768, 12345, 'fixture')
+    monkeypatch.setattr(research_resources, 'probe_host_resources', lambda: host)
     run = Mock(side_effect=AssertionError("GPU probe on CPU path"))
     monkeypatch.setattr(selection.subprocess, "run", run)
-    assert selection.probe_resources(False) == {"host_available_bytes": 12345, "gpus": []}
+    assert selection.probe_resources(False) == dict(host_available_bytes=12345, gpus=[],
+        host_total_bytes=32768, physical_cpus=4, logical_cpus=8, host_probe_source='fixture')
     run.assert_not_called()
 
 

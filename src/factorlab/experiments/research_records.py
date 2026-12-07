@@ -12,7 +12,8 @@ from factorlab.experiments.tracker import ExperimentTracker
 
 
 def start_task(task, manifest, manifest_path, output, identities, *, remote=False,
-               cu_rate_per_hour=0., cu_balance=0.):
+               cu_rate_per_hour=0., cu_balance=0., attempt_id=None, directory=None,
+               recovery_identity=None):
     inputs = {}
     for name, value in task['inputs'].items():
         path = input_path(manifest_path.parent, value)
@@ -184,25 +185,35 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
                'remote' if remote else 'local', '--manifest', str(manifest_path), '--output', str(output.parent / (output.name + '-replay'))]
     if remote:
         command.extend(['--cu-rate-per-hour', str(cu_rate_per_hour), '--cu-balance', str(cu_balance)])
-    return start_run(ExperimentTracker(output/'tracker'), task['id'], task['id'], definition,
+    attempt_id = attempt_id or task['id']
+    directory = Path(directory) if directory is not None else output / attempt_id
+    return start_run(ExperimentTracker(output/'tracker'), attempt_id, attempt_id, definition,
         provenance=dict(code=dict(commit=manifest['commit'], tree=None),
                         environment=dict(python=sys.version, platform=platform.platform(), parent_executable=sys.executable)),
         command=command, qualification=qualification,
         validation=dict(research_entry=task['entry'], input_identity=inputs,
-            results_directory=str((output/task['id']).resolve()), output_level=definition['parameters']['research'].get('output_level')))
+            results_directory=str(directory.resolve()),
+            recovery_identity=recovery_identity, declared_outputs=list(task['outputs']),
+            task_id=task['id'], attempt_id=attempt_id,
+            output_level=definition['parameters']['research'].get('output_level')))
 
 
 def finish_task(record, directory, outcome):
     status = {'SUCCEEDED': 'SUCCEEDED', 'NOT_STARTED': 'NOT_RUN'}.get(outcome['state'], 'FAILED')
     artifacts = {'results': dict(path=str(directory.resolve()), external_directory=True)}
-    for name in ('report.json', 'status.json', 'worker.log', 'environment.json'):
+    for name in ('report.json', 'status.json', 'worker.log', 'environment.json', 'resources.json'):
         path = directory/name
         if path.is_file():
             artifacts[name] = artifact_receipt(path)
     environment_path = directory/'environment.json'
     environment = json.loads(environment_path.read_text(encoding='utf-8')) if environment_path.is_file() else None
     validation = record.tracker.get_run(record.run_id + '-start')['payload']['run']['validation']
-    validation.update(outcome=outcome, financial_result_reference='report.json' if (directory/'report.json').is_file() else None)
+    if status == 'SUCCEEDED':
+        from factorlab.experiments.research_recovery import declared_receipts
+        validation['declared_output_receipts'] = declared_receipts(
+            directory, validation['declared_outputs'])
+        artifacts.update(validation['declared_output_receipts'])
+    validation.update(outcome=dict(outcome), financial_result_reference='report.json' if (directory/'report.json').is_file() else None)
     metrics = {}
     prediction_metrics = {}
     if status == 'SUCCEEDED' and validation['research_entry'] == 'credit_risk':

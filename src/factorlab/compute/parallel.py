@@ -26,10 +26,14 @@ _BLAS_THREAD_VARS = (
 _WORKER_THREADPOOL_LIMITER: Any = None
 
 
+def single_thread_blas_env() -> dict[str, str]:
+    """Return child-process numerical-library limits without mutating the parent."""
+    return dict.fromkeys(_BLAS_THREAD_VARS, "1")
+
+
 def set_single_thread_blas_env() -> None:
     """Pin numerical library thread env vars to 1 for libraries imported later."""
-    for name in _BLAS_THREAD_VARS:
-        os.environ[name] = "1"
+    os.environ.update(single_thread_blas_env())
 
 
 def inspect_threadpools() -> list[dict[str, Any]]:
@@ -134,4 +138,5 @@ __all__ = [
     "recommended_workers",
     "set_single_thread_blas_env",
     "single_thread_blas_initializer",
+    "single_thread_blas_env",
 ]

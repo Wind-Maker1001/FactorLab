@@ -214,10 +214,56 @@ The authorized cloud envelope for this study is **10 CU total**, including
 failed attempts, setup, execution, transfers and release. It is not 10 CU per
 submission. Before another submission, deduct prior consumption and outstanding
 reservations from that envelope and set its manifest budget no higher than the
-remaining allowance. The controller enforces a submission budget, not a
-persistent cross-submission 10 CU ledger. Continue independent tasks after
+remaining allowance. For new campaigns, pass the same `--campaign-root` and
+`--campaign-budget-cu` to every submission. Sibling immutable job identities and
+retained `job.json` usage receipts account for reservations and settled charges;
+unsettled allocations block further cloud allocation. These flags do not grant
+account authorization. Continue independent tasks after
 failures within the remaining limits; budget exhaustion must leave later tasks
 `NOT_STARTED`, not trigger a larger allocation or a renewed budget.
+
+### Parallel dispatch and recovery
+
+`factorlab-research dispatch --parallel` overlaps the independent local and Colab
+lanes. Without this flag dispatch remains local-then-cloud. Task ordering inside
+each lane remains sequential; numerical implementations and version-1 manifests
+are unchanged. Each lane owns its outputs and failures; the coordinator publishes
+the aggregate state. The dispatch timeout is shared rather than renewed per lane.
+
+```sh
+factorlab-research dispatch --manifest inputs/manifest.json --output runs/study-a \
+  --wheel dist/factorlab.whl --parallel --gpu CPU \
+  --campaign-root cloud-campaign --campaign-budget-cu 10
+factorlab-research status --source runs/study-a --json
+factorlab-research dispatch --manifest inputs/manifest.json --output runs/study-a \
+  --wheel dist/factorlab.whl --parallel --gpu CPU --resume \
+  --campaign-root cloud-campaign --campaign-budget-cu 10
+```
+
+On Windows add an explicit `--wsl-distro` and Linux `--controller-python` and
+`--colab` executable paths. The controller is a finite task, not a resident Agent
+service. External callers submit manifests and inspect JSON state through these
+same commands; MCP is optional and is not required for execution.
+
+`local --resume` retains every issued start and terminal receipt. Verified
+successful tasks are reused; unfinished or failed tasks receive fresh attempt
+identities and output directories. Input bytes, execution configuration and the
+installed implementation must match. Corrupt or missing outputs are not reusable.
+A surviving owner blocks a second runner. Old failures and orphaned starts remain
+available; recovery does not rewrite their status or financial qualification.
+Colab recovery first collects and releases the original allocation, rather than
+blindly submitting the same logical tasks again. Interrupted extraction can be
+repeated without rerunning remote computation. After usage settles, unfinished
+cloud work gets a new controller job within the same campaign. Its original
+bundle is restored at the original remote paths: successful task receipts and
+outputs are verified and reused, while unfinished tasks receive new attempts.
+The controller lifetime can shrink without changing the original manifest's
+identity. A controller cleanup without a numerical batch is not workload success.
+
+Worker `resources.json` separates declared budgets, sampled process-tree CPU/RSS,
+and enforceable timeout/termination controls. Sampled RSS excludes processes too
+short-lived to observe; it is not an OS memory limit. Loaded numerical-library
+thread pools are recorded in `environment.json`.
 
 ### Manifest schema
 
@@ -307,8 +353,10 @@ or `local_gpu` task is not silently relocated into a remote batch.
 
 Manifest placement is `cpu`, `local_gpu`, `colab` or `auto`. It is separate from
 `ComputeConfig`, whose numerical device vocabulary remains `cpu`, `gpu` or
-`auto`. Both local GPU and Colab placement resolve to numerical `gpu` execution;
-Colab is not an additional numerical backend. Explicit placement has no fallback
+`auto`. Local GPU resolves to numerical `gpu`; Colab uses the controller's
+explicit `--gpu CPU` or GPU allocation policy. CPU allocation omits accelerator
+arguments in the official CLI and requires an observed zero rate before claiming
+free execution. Colab is not an additional numerical backend. Explicit placement has no fallback
 when the requested resources are unavailable.
 
 `probe_resources(include_gpu=False)` discovers available host RAM without GPU

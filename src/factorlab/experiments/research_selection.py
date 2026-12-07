@@ -48,7 +48,12 @@ def probe_resources(include_gpu: bool = True) -> dict:
     inaccessible NVIDIA tooling is reported in gpu_probe_error. Pass False for
     CPU-only execution; this performs no GPU subprocess or discovery.
     """
-    result = {"host_available_bytes": _host_available_bytes(), "gpus": []}
+    from factorlab.experiments.research_resources import probe_host_resources
+    host = probe_host_resources()
+    result = {"host_available_bytes": host.available_memory_bytes if host.available_memory_bytes is not None else _host_available_bytes(),
+              "host_total_bytes": host.total_memory_bytes,
+              "physical_cpus": host.physical_cpus, "logical_cpus": host.logical_cpus,
+              "host_probe_source": host.source, "gpus": []}
     if not include_gpu:
         return result
     try:
@@ -199,6 +204,12 @@ def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -
         limit = _positive(limit, "gpu_memory_limit_mb", integer=True) * _MIB
     host, gpu, memory = _memory(task)
     resources = probe_resources(include_gpu=choice != "cpu") if resources is None else resources
+    from factorlab.experiments.research_resources import worker_cpu_demand
+    workers = _positive(task['parameters'].get('workers', 1), 'workers', integer=True)
+    demand = worker_cpu_demand(workers)
+    physical_cpus = resources.get('physical_cpus')
+    if physical_cpus is not None and demand > physical_cpus and choice != 'colab':
+        raise ResourceRefusal(f"internal worker CPU demand {demand} exceeds {physical_cpus} physical CPUs")
     local_host = host <= min(budget, resources["host_available_bytes"])
     gpu_workers_ok = task['entry'] != 'benchmark' or task['parameters'].get('requested_workers', 1) == 1
     eligible = []
@@ -315,7 +326,13 @@ def select_task(task: dict, resources: dict | None, cloud: dict | None = None) -
     result = {"device": device, "compute_device": "cpu" if device == "cpu" else "gpu",
               "reason": reason, "estimated_seconds": seconds, "estimated_cost_cu": cost,
               "estimated_host_bytes": host, "estimated_gpu_bytes": 0 if device == "cpu" else gpu,
-              "evidence": evidence}
+              "evidence": evidence,
+              "cpu_demand": demand,
+              "resource_limits": {
+                  "declared": {"host_memory_bytes": budget, "gpu_memory_bytes": limit,
+                               "internal_workers": workers, "blas_threads_per_worker": 1},
+                  "enforced": {"host_memory_bytes": None, "gpu_memory_bytes": None},
+                  "basis": "admission estimates; runtime allocator and BLAS verification required"}}
     if selected_gpu is not None:
         result["gpu_index"] = selected_gpu["index"]
     return result
