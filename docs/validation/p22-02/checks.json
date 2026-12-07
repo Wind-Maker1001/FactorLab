@@ -26,6 +26,20 @@
     "candidate_ledger_preserved": true,
     "financial_returns_fabricated": false
   },
+  "representative_measurement": {
+    "commit": "a30b7c2ed6fd54ed0e86969f7c70d0b66a98b843",
+    "candidates": ["variant_00", "variant_23"],
+    "sequential_seconds": 612.4157493000384,
+    "parallel_seconds": 384.64948699995875,
+    "sequential_sampled_tree_peak_rss_bytes": 512364544,
+    "parallel_sampled_tree_peak_rss_bytes": 1167503360,
+    "sample_interval_seconds": 0.25,
+    "parallel_workers": 2,
+    "exact_financial_tables": true,
+    "both_arms_completed": true,
+    "scope": "TWO_CANDIDATE_SUBSET_NOT_FULL_BATCH",
+    "cache_policy": "sequential then parallel; no explicit cache flush"
+  },
   "final_installed_regression": {
     "commit": "2b219965dea33cf9c9d40302ff8d1d01a8702d77",
     "isolated_import": "site-packages",

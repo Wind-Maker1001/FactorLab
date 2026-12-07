@@ -83,8 +83,29 @@ the measured wheel; its commit remains recorded separately above. Receipt-bridge
 regression also passed five tests in 6.97 seconds, including preservation of
 HISTORICAL_REUSE in the overfitting evaluation context.
 
-TODO: Record simultaneous process-tree peak RSS and artifact sizes. Establish a
-fair timing comparison separately from the sleep-inflated sequential wall time.
+## Frozen representative supplement
+
+Before execution, variant_00 and variant_23 were frozen at installed commit
+`a30b7c2ed6fd54ed0e86969f7c70d0b66a98b843`, runtime digest
+`b187b8575805b0f7dc8fbcab19358ccb57769952c34e7eb0fd5f817c7ffe6133`.
+Both arms used the same full historical panel, window, package releases and output
+level. Neither arm uses model predictions. Sequential execution preceded two-worker
+parallel execution; caches were not explicitly flushed, so this is an ordered
+single-pair measurement rather than a randomized cold-cache experiment.
+
+| Workers | Wall seconds | Sampled simultaneous process-tree peak RSS bytes | Samples |
+|---|---:|---:|---:|
+| 1 | 612.415749 | 512364544 | 2224 |
+| 2 | 384.649487 | 1167503360 | 1391 |
+
+The elapsed ratio is approximately 1.592 for this two-candidate subset only, not
+for the complete 24-candidate family. Both measurement commands exited zero.
+RSS is the sum over simultaneously observed descendants, sampled every 0.25
+seconds, not a sum of individual process high-water marks. Later arithmetic and
+prediction fixes use separately recorded wheel identities. No artificial delay
+or shared-memory performance rewrite was introduced.
+
+TODO: Record artifact sizes and attach representative financial comparison outcome.
 All 24 retained sequential and parallel checkpoints compare exactly, each with
 2011 committed decisions and a distinct candidate replay identity. The final
 installed diagnostic wheel at 4dad7409b5451335396848f28ecc54230073b89f consumed

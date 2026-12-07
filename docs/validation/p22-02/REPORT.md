@@ -65,8 +65,14 @@ Imports resolve to the isolated environment's site-packages with source pythonpa
 disabled. The model-composition fixture is synthetic causal evidence, separate
 from the real historical performance campaign.
 
-TODO: Attach the frozen representative-subset wall/RSS measurements and installed
-Runner acceptance. Complete independent review of state isolation, risk/rounding,
+The frozen two-candidate installed Runner supplement completed both arms with
+exact financial-table equivalence. Sequential wall time was 612.415749 seconds
+and two-worker wall time 384.649487 seconds; sampled simultaneous process-tree
+peak RSS was 512364544 and 1167503360 bytes respectively. The approximately
+1.592 elapsed ratio applies only to this subset and its ordered cache conditions.
+See PERFORMANCE.md for the frozen measurement commit and sampling contract.
+
+TODO: Complete final-code installed Runner acceptance beyond targeted replay tests. Complete independent review of state isolation, risk/rounding,
 prediction timing and batch identities before final delivery. A focused arithmetic
 review identified conservative precision-dependent underallocation in the
 rounding budget and ambient-context sensitivity in effective-cap multiplication
