@@ -53,7 +53,17 @@ their independent protection and alert paths. A
 `HALTED` or the failed unit invocation's `SAFETY_BLOCKED` refusal record.
 The publisher sends the fixed code and keeps journal messages on the VM.
 Alpaca reports its trade stream and the market
-calendar's closed state. Binance's budget gate supplies the reported Binance
+calendar's closed state. Its `reconciliation` describes account recovery only.
+The additive Alpaca fields `strategy_state` and `execution_state` project
+allowlisted runtime states; absent or unrecognized states are `UNKNOWN`.
+`task_reconciliation` is independent: `RECONCILE_REQUIRED` preserves an
+execution reason of that name, a reconciling execution, or a strategy
+(including an instance) requiring previous-task reconciliation. This is a
+major `ALPACA_RECONCILE_REQUIRED` fault even outside market hours and even
+when the account is recovered. Only an explicit `COMPLETE` execution supplies
+`RECONCILED`; explicitly disabled execution supplies `NOT_APPLICABLE`.
+Other task states remain `UNKNOWN`, not inferred from account recovery.
+No task identities, symbols, instance identities or raw reasons are published. Binance's budget gate supplies the reported Binance
 risk value. The Alpaca health receipt has no separate risk assessment, so
 its risk is `UNKNOWN`. The TradFi observer supplies no trading or risk
 assessment. Its quote health is visible even when stale outside trading

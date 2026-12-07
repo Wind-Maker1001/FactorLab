@@ -28,6 +28,7 @@ _RECOVERY_MANIFEST = 'recovery-manifest.json'
 _HANDOFF_SOURCE = 'windows-execute-source-sealed'
 _DR_SOURCE = 'disaster-recovery-source-sealed'
 _TASK_MAILBOX = Path('external/task-mailbox/tasks.sqlite3')
+_OBSERVER = Path('external/tradfi-observer')
 
 
 def _private(path, *, directory=False):
@@ -237,9 +238,9 @@ def _destination(source, destination):
     return destination
 
 
-def _copy_databases(root, staging, databases, *, task_mailbox=None, readers=None):
+def _copy_databases(root, staging, databases, *, task_mailbox=None, observer_root=None, readers=None):
     for source in databases:
-        relative = _TASK_MAILBOX if source == task_mailbox else source.relative_to(root)
+        relative = _snapshot_relative(root, source, task_mailbox, observer_root)
         target = staging / relative
         _root(target.parent, create=True)
         descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -259,10 +260,30 @@ def _copy_databases(root, staging, databases, *, task_mailbox=None, readers=None
         _sync_directory(Path(directory))
 
 
+def _observer_files(root):
+    if not root.exists():
+        return []
+    _, files = _inventory(root)
+    return [path for path in files if path.name == 'tradfi-health.json'
+            or re.fullmatch(r'daily-\d{4}-\d{2}-\d{2}\.json', path.name)]
+
+
+def _snapshot_relative(root, path, task_mailbox, observer_root):
+    if path == task_mailbox:
+        return _TASK_MAILBOX
+    if observer_root is not None and observer_root in path.parents:
+        return _OBSERVER / path.relative_to(observer_root)
+    return path.relative_to(root)
+
+
+def _snapshot_files(root, observer_root=None):
+    return _strategy_files(root) + (_observer_files(observer_root) if observer_root is not None else [])
+
+
 def _strategy_files(root):
     releases = root / 'strategy-releases'
     if not releases.exists():
-        return []
+        return _observer_files(root / _OBSERVER)
     from factorlab.strategies.package import load_package
 
     files = []
@@ -274,7 +295,7 @@ def _strategy_files(root):
         if manifest['package_id'] != release.name:
             raise SafetyBlocked('strategy release directory differs from its package identity')
         files.extend(release / name for name in ['manifest.json', *manifest['files']])
-    return files
+    return files + _observer_files(root / _OBSERVER)
 
 
 def file_sha256(path):
@@ -455,30 +476,37 @@ def _verify_database_manifest(root, databases):
     manifest = json.loads((root / _BACKUP_MANIFEST).read_bytes())
     expected = dict(version=1, databases=[path.relative_to(root).as_posix() for path in databases],
                     binding=(root / 'binding.json').exists())
+    observer_files = _observer_files(root / _OBSERVER)
+    if observer_files or 'observer_files' in manifest:
+        expected['observer_files'] = {path.relative_to(root).as_posix(): file_sha256(path)
+                                      for path in observer_files}
     if manifest != expected:
         raise SafetyBlocked('incomplete backup inventory')
     return manifest
 
 
-def _snapshot_required(root, databases, *, compressed=False):
+def _snapshot_required(root, databases, *, observer_root=None, compressed=False):
     required = sum(path.stat().st_size for path in databases)
-    required += sum(path.stat().st_size for path in _strategy_files(root))
+    required += sum(path.stat().st_size for path in _snapshot_files(root, observer_root))
+    required += sum(Path(str(path) + '-wal').stat().st_size for path in databases
+                    if Path(str(path) + '-wal').exists())
     if (root / 'binding.json').exists():
         required += (root / 'binding.json').stat().st_size
     if compressed:
         required += sum(path.stat().st_size + path.stat().st_size // 1000 + 65536
-                        for path in databases)
+                        for database in databases
+                        for path in (database, Path(str(database) + '-wal')) if path.exists())
     return required + WORKSPACE_MARGIN
 
 
-def _snapshot(root, destination, databases, *, quarantine, task_mailbox=None, metadata=None,
+def _snapshot(root, destination, databases, *, quarantine, task_mailbox=None, observer_root=None, metadata=None,
               compressed=False):
-    _require_space(destination.parent, _snapshot_required(root, databases, compressed=compressed))
+    _require_space(destination.parent, _snapshot_required(root, databases, observer_root=observer_root, compressed=compressed))
     staging = Path(tempfile.mkdtemp(prefix='.snapshot-create-' + destination.name + '.', dir=destination.parent))
     try:
-        _copy_databases(root, staging, databases, task_mailbox=task_mailbox)
-        for path in _strategy_files(root):
-            relative = path.relative_to(root)
+        _copy_databases(root, staging, databases, task_mailbox=task_mailbox, observer_root=observer_root)
+        for path in _snapshot_files(root, observer_root):
+            relative = _snapshot_relative(root, path, task_mailbox, observer_root)
             target = staging / relative
             _root(target.parent, create=True)
             with path.open('rb') as reader, target.open('xb') as writer:
@@ -495,7 +523,7 @@ def _snapshot(root, destination, databases, *, quarantine, task_mailbox=None, me
             marker = json.loads(source_marker.read_bytes()) if source_marker.exists() else {}
             restore_id = marker.get('restore_id') if marker.get('reason') == reason else uuid4().hex
             atomic_json(staging / _QUARANTINE, {'version': 1, 'reason': reason, 'restore_id': restore_id})
-        names = sorted((_TASK_MAILBOX if path == task_mailbox else path.relative_to(root)).as_posix()
+        names = sorted(_snapshot_relative(root, path, task_mailbox, observer_root).as_posix()
                        for path in databases)
         _finish_snapshot(staging, destination, names, binding.exists(),
                          metadata if not quarantine else None, compressed=compressed)
@@ -506,7 +534,12 @@ def _snapshot(root, destination, databases, *, quarantine, task_mailbox=None, me
 
 
 def _finish_snapshot(staging, destination, names, binding, metadata, *, compressed=False):
-    atomic_json(staging / _BACKUP_MANIFEST, dict(version=1, databases=names, binding=binding))
+    manifest = dict(version=1, databases=names, binding=binding)
+    observer_files = _observer_files(staging / _OBSERVER)
+    if observer_files:
+        manifest['observer_files'] = {path.relative_to(staging).as_posix(): file_sha256(path)
+                                      for path in observer_files}
+    atomic_json(staging / _BACKUP_MANIFEST, manifest)
     if metadata is not None:
         _, files = _inventory(staging)
         atomic_json(staging / _RECOVERY_MANIFEST, dict(metadata, version=1,
@@ -519,7 +552,7 @@ def _finish_snapshot(staging, destination, names, binding, metadata, *, compress
 
 
 @contextmanager
-def periodic_recovery_snapshot(root, destination, market, revision, *, task_mailbox=None,
+def periodic_recovery_snapshot(root, destination, market, revision, *, task_mailbox=None, observer_root=None,
                                compressed=False):
     """Pin a coherent periodic cut while stopped; complete it after restarting writers.
 
@@ -529,17 +562,19 @@ def periodic_recovery_snapshot(root, destination, market, revision, *, task_mail
     """
     root = _root(root)
     destination = _destination(root, destination)
+    if observer_root is not None:
+        observer_root = _root(observer_root)
     if task_mailbox is not None:
         task_mailbox = Path(os.path.abspath(task_mailbox))
-    if market == 'alpaca' and task_mailbox is not None:
-        raise SafetyBlocked('the external TaskMailbox belongs to Binance')
+    if market == 'alpaca' and (task_mailbox is not None or observer_root is not None):
+        raise SafetyBlocked('external TaskMailbox and observer state belong to Binance')
     staging = destination.with_name('.' + destination.name + '.partial')
     staging.mkdir(mode=0o700)
     try:
         with ExitStack() as pinned:
             readers, files = {}, {}
             with recovery_lock(root, market), _freeze_databases(
-                    root, destination, task_mailbox=task_mailbox, validate=False, compressed=compressed) as databases:
+                    root, destination, task_mailbox=task_mailbox, observer_root=observer_root, validate=False, compressed=compressed) as databases:
                 if not databases:
                     raise SafetyBlocked('the source contains no account databases')
                 if (root / _QUARANTINE).exists():
@@ -555,18 +590,18 @@ def periodic_recovery_snapshot(root, destination, market, revision, *, task_mail
                     else:
                         reader.close()
                         offline.append(path)
-                _copy_databases(root, staging, offline, task_mailbox=task_mailbox)
-                for path in _strategy_files(root):
-                    files[path.relative_to(root)] = pinned.enter_context(path.open('rb'))
+                _copy_databases(root, staging, offline, task_mailbox=task_mailbox, observer_root=observer_root)
+                for path in _snapshot_files(root, observer_root):
+                    files[_snapshot_relative(root, path, task_mailbox, observer_root)] = pinned.enter_context(path.open('rb'))
                 binding = root / 'binding.json'
                 has_binding = binding.exists()
                 if has_binding:
                     atomic_json(staging / 'binding.json', _binding(binding))
-                names = sorted((_TASK_MAILBOX if path == task_mailbox else path.relative_to(root)).as_posix()
+                names = sorted(_snapshot_relative(root, path, task_mailbox, observer_root).as_posix()
                                for path in databases)
 
             def complete():
-                _copy_databases(root, staging, readers, task_mailbox=task_mailbox, readers=readers)
+                _copy_databases(root, staging, readers, task_mailbox=task_mailbox, observer_root=observer_root, readers=readers)
                 # Release WAL end marks as soon as the SQLite bytes are complete.
                 for reader in readers.values():
                     reader.close()
@@ -588,7 +623,7 @@ def periodic_recovery_snapshot(root, destination, market, revision, *, task_mail
 
 
 @contextmanager
-def _freeze_databases(root, destination, *, task_mailbox=None, validate=True, compressed=False):
+def _freeze_databases(root, destination, *, task_mailbox=None, observer_root=None, validate=True, compressed=False):
     # The caller owns session.lock. SQLite reservations also exclude concurrent STOP.
     with ExitStack() as stack:
         databases, _ = _inventory(root)
@@ -601,7 +636,16 @@ def _freeze_databases(root, destination, *, task_mailbox=None, validate=True, co
             if (root / _TASK_MAILBOX).exists():
                 raise SafetyBlocked('external TaskMailbox snapshot path already exists')
             databases.append(task_mailbox)
-        _require_space(destination.parent, _snapshot_required(root, databases, compressed=compressed))
+        if observer_root is not None:
+            observer_root = _root(observer_root)
+            if observer_root == root or root in observer_root.parents or observer_root in root.parents:
+                raise SafetyBlocked('external observer must be disjoint from the state root')
+            if (root / _OBSERVER).exists():
+                raise SafetyBlocked('external observer snapshot path already exists')
+            observation = observer_root / 'observations.sqlite3'
+            _private(observation)
+            databases.append(observation)
+        _require_space(destination.parent, _snapshot_required(root, databases, observer_root=observer_root, compressed=compressed))
         for path in databases:
             connection = stack.enter_context(closing(_connect(path, writable=True)))
             connection.execute('BEGIN IMMEDIATE')
@@ -611,39 +655,42 @@ def _freeze_databases(root, destination, *, task_mailbox=None, validate=True, co
         yield databases
 
 
-def _frozen_snapshot(root, destination, *, quarantine, task_mailbox=None, compressed=False):
+def _frozen_snapshot(root, destination, *, quarantine, task_mailbox=None, observer_root=None, compressed=False):
     from .demo_runtime import operator_lock
 
     root = _root(root)
     destination = _destination(root, destination)
+    if observer_root is not None:
+        observer_root = _root(observer_root)
     if task_mailbox is not None:
         task_mailbox = Path(os.path.abspath(task_mailbox))
     with operator_lock(root, allow_quarantined=True), _freeze_databases(
-        root, destination, task_mailbox=task_mailbox, compressed=compressed,
+        root, destination, task_mailbox=task_mailbox, observer_root=observer_root, compressed=compressed,
     ) as databases:
         if quarantine:
             _verify_database_manifest(root, databases)
         if not quarantine and os.environ.get('FACTORLAB_DR_REVISION'):
             metadata = recovery_metadata('binance', os.environ['FACTORLAB_DR_REVISION'])
-            kwargs = dict(quarantine=False, task_mailbox=task_mailbox, metadata=metadata)
+            kwargs = dict(quarantine=False, task_mailbox=task_mailbox, observer_root=observer_root, metadata=metadata)
             if compressed:
                 kwargs['compressed'] = True
             return _snapshot(root, destination, databases, **kwargs)
-        kwargs = dict(quarantine=quarantine, task_mailbox=task_mailbox)
+        kwargs = dict(quarantine=quarantine, task_mailbox=task_mailbox, observer_root=observer_root)
         if compressed:
             kwargs['compressed'] = True
         return _snapshot(root, destination, databases, **kwargs)
 
 
-def backup_state(root, dest, *, task_mailbox=None, compressed=False):
+def backup_state(root, dest, *, task_mailbox=None, observer_root=None, compressed=False):
     """Publish an offline, coherent SQLite + binding backup; never copy credentials.
 
     All operators must be stopped. Active SQLite writers or an operator lock cause
     immediate failure. The destination must not exist, including an empty directory.
     An external TaskMailbox is frozen with the journals and stored at
-    external/task-mailbox/tasks.sqlite3; restore never writes to its live path.
+    external/task-mailbox/tasks.sqlite3. Optional observer evidence is stored at
+    external/tradfi-observer; restore never writes to either live external path.
     """
-    return _frozen_snapshot(root, dest, quarantine=False, task_mailbox=task_mailbox, compressed=compressed)
+    return _frozen_snapshot(root, dest, quarantine=False, task_mailbox=task_mailbox, observer_root=observer_root, compressed=compressed)
 
 
 def restore_state(source, dest):
@@ -686,7 +733,7 @@ def recovery_lock(root, market):
     return operator_lock(root, allow_quarantined=True)
 
 
-def recovery_snapshot(root, destination, market, revision, *, task_mailbox=None,
+def recovery_snapshot(root, destination, market, revision, *, task_mailbox=None, observer_root=None,
                       final_target=None, configuration_sha256=None, replication_capture=None,
                       compressed=False):
     """Capture the frozen internal ledger. A final snapshot durably seals its source.
@@ -696,10 +743,12 @@ def recovery_snapshot(root, destination, market, revision, *, task_mailbox=None,
     """
     root = _root(root)
     destination = _destination(root, destination)
+    if observer_root is not None:
+        observer_root = _root(observer_root)
     if task_mailbox is not None:
         task_mailbox = Path(os.path.abspath(task_mailbox))
-    if market == 'alpaca' and task_mailbox is not None:
-        raise SafetyBlocked('the external TaskMailbox belongs to Binance')
+    if market == 'alpaca' and (task_mailbox is not None or observer_root is not None):
+        raise SafetyBlocked('external TaskMailbox and observer state belong to Binance')
     with recovery_lock(root, market):
         metadata = recovery_metadata(market, revision, final_target=final_target,
                                      configuration_sha256=configuration_sha256)
@@ -711,7 +760,7 @@ def recovery_snapshot(root, destination, market, revision, *, task_mailbox=None,
                     or any(seal['metadata'][key] != metadata[key] for key in metadata if key != 'captured_at')):
                 raise SafetyBlocked('source is quarantined or sealed for another transfer')
             metadata = seal['metadata']
-        with _freeze_databases(root, destination, task_mailbox=task_mailbox, compressed=compressed) as databases:
+        with _freeze_databases(root, destination, task_mailbox=task_mailbox, observer_root=observer_root, compressed=compressed) as databases:
             if not databases:
                 raise SafetyBlocked('the source contains no account databases')
             if replication_capture is not None:
@@ -723,7 +772,7 @@ def recovery_snapshot(root, destination, market, revision, *, task_mailbox=None,
                 atomic_json(marker, dict(version=1, reason=_DR_SOURCE,
                                          destination=str(destination), metadata=metadata))
             return _snapshot(root, destination, databases, quarantine=False,
-                             task_mailbox=task_mailbox, metadata=metadata, compressed=compressed)
+                             task_mailbox=task_mailbox, observer_root=observer_root, metadata=metadata, compressed=compressed)
 
 
 def restore_verified_state(source, dest, manifest):

@@ -239,6 +239,7 @@ def main(argv=None):
     snapshot.add_argument('--revision', required=True)
     snapshot.add_argument('--configuration', type=Path)
     snapshot.add_argument('--task-mailbox', type=Path)
+    snapshot.add_argument('--observer-root', type=Path)
     snapshot.add_argument('--target-machine')
     snapshot.add_argument('--target-state')
     snapshot.add_argument('--periodic', action='store_true')
@@ -280,7 +281,7 @@ def main(argv=None):
                 if final['machine_id'] == storage.machine_id():
                     raise SafetyBlocked('a final snapshot must target a different machine')
             if args.periodic:
-                if final or args.configuration or args.task_mailbox or args.market != 'alpaca':
+                if final or args.configuration or args.task_mailbox or args.observer_root or args.market != 'alpaca':
                     parser.error('periodic readiness is only for the scheduled Alpaca snapshot')
                 import socket
 
@@ -296,7 +297,7 @@ def main(argv=None):
             else:
                 root = storage.recovery_snapshot(
                     args.state_root, args.destination, args.market, args.revision,
-                    task_mailbox=args.task_mailbox, final_target=final,
+                    task_mailbox=args.task_mailbox, observer_root=args.observer_root, final_target=final,
                     configuration_sha256=_configuration_digest(args.configuration),
                 )
             result = dict(path=str(root), backup_bytes=sum(path.stat().st_size

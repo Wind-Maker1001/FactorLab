@@ -132,6 +132,33 @@ def alpaca_health(root, service, now):
         faults.append('RECONCILIATION_UNCONFIRMED')
         major.append('RECONCILIATION_UNCONFIRMED')
 
+    strategy = sample.get('strategy', {})
+    execution = sample.get('execution', {})
+    strategy_states = {'NOT_ENABLED', 'STARTING', 'RECOVERING', 'RUNNING', 'SWITCHING',
+                       'PREPARATION_INCOMPLETE', 'PREVIOUS_TASK_RECONCILIATION_REQUIRED',
+                       'WAITING_NEXT_WEEK', 'WEEK_COMPLETE', 'BLOCKED_INSTANCES'}
+    execution_states = {'WAITING_E03_HANDOVER', 'RECOVERING', 'RECONCILING', 'IDLE',
+                        'BLOCKED_INPUTS', 'COMPLETE', 'RUNNING', 'BLOCKED_INSTANCES',
+                        'REDUCE', 'INCREASE', 'WAITING', 'BLOCKED', 'ABANDONED'}
+    strategy_state = strategy.get('state')
+    execution_state = execution.get('state')
+    task_required = (
+        execution_state == 'RECONCILING'
+        or strategy_state == 'PREVIOUS_TASK_RECONCILIATION_REQUIRED'
+        or any(instance.get('state') == 'PREVIOUS_TASK_RECONCILIATION_REQUIRED'
+               for instance in strategy.get('instances', {}).values())
+        or 'RECONCILE_REQUIRED' in execution.get('reasons', {}).values()
+    )
+    task_reconciliation = 'UNKNOWN'
+    if task_required:
+        task_reconciliation = 'RECONCILE_REQUIRED'
+        faults.append('RECONCILE_REQUIRED')
+        major.append('RECONCILE_REQUIRED')
+    elif execution.get('enabled') is False:
+        task_reconciliation = 'NOT_APPLICABLE'
+    elif execution_state == 'COMPLETE':
+        task_reconciliation = 'RECONCILED'
+
     schedule = sample.get('schedule', {}).get('market_open')
     market = 'UNKNOWN'
     if schedule is False:
@@ -148,8 +175,14 @@ def alpaca_health(root, service, now):
         faults.append('READINESS_BLOCKED')
         if market != 'CLOSED' or sample['error'] is not None:
             major.append('READINESS_BLOCKED')
-    return component(service, market=market, trading=trading, reconciliation=reconciliation,
-                     faults=faults, major=major)
+    published = component(service, market=market, trading=trading, reconciliation=reconciliation,
+                          faults=faults, major=major)
+    published.update(
+        task_reconciliation=task_reconciliation,
+        strategy_state=strategy_state if strategy_state in strategy_states else 'UNKNOWN',
+        execution_state=execution_state if execution_state in execution_states else 'UNKNOWN',
+    )
+    return published
 
 
 def tradfi_health(root, service, now):

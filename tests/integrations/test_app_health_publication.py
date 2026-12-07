@@ -76,6 +76,53 @@ def test_source_checkers_publish_only_health_dimensions(tmp_path, monkeypatch):
     ]
 
 
+@pytest.mark.parametrize(('strategy', 'execution'), [
+    ({'state': 'RUNNING'}, {'state': 'BLOCKED', 'reasons': {'fixture_symbol': 'RECONCILE_REQUIRED'}}),
+    ({'state': 'PREVIOUS_TASK_RECONCILIATION_REQUIRED'}, {'state': 'RECONCILING'}),
+    ({'state': 'BLOCKED_INSTANCES', 'instances': {
+        'fixture_instance': {'state': 'PREVIOUS_TASK_RECONCILIATION_REQUIRED'},
+    }}, {'state': 'BLOCKED_INSTANCES'}),
+])
+def test_alpaca_task_reconciliation_survives_account_recovery(tmp_path, strategy, execution):
+    sample = dict(
+        heartbeat=NOW.isoformat(), healthy=True, trade_stream='CONNECTED', account_recovered=True,
+        market_available=False, market={'state': 'STOPPED'}, schedule={'market_open': False},
+        error=None, strategy=strategy, execution=dict(enabled=True, task='fixture_task', **execution),
+    )
+    write_receipt(tmp_path, 'health.json', sample)
+    published = app_health.alpaca_health(tmp_path, 'RUNNING', NOW)
+    assert published['reconciliation'] == 'RECONCILED'
+    assert published['task_reconciliation'] == 'RECONCILE_REQUIRED'
+    assert published['major_fault_codes'] == ['RECONCILE_REQUIRED']
+    assert published['strategy_state'] == strategy['state']
+    assert published['execution_state'] == execution['state']
+    assert 'fixture_' not in json.dumps(published)
+    blobs = IsolatedBlobs()
+    write_status(blobs, 'demo-01', NOW)
+    receipt = blobs.get('demo-01.json')
+    receipt['applications']['alpaca'] = published
+    assert observations('demo-01', receipt, NOW) == (NOW, [], ['ALPACA_RECONCILE_REQUIRED'])
+
+
+@pytest.mark.parametrize(('execution', 'expected'), [
+    ({}, 'UNKNOWN'),
+    ({'enabled': True, 'state': 'IDLE'}, 'UNKNOWN'),
+    ({'enabled': True, 'state': 'COMPLETE'}, 'RECONCILED'),
+    ({'enabled': False, 'state': 'WAITING_E03_HANDOVER'}, 'NOT_APPLICABLE'),
+])
+def test_alpaca_task_reconciliation_needs_independent_evidence(tmp_path, execution, expected):
+    write_receipt(tmp_path, 'health.json', dict(
+        heartbeat=NOW.isoformat(), healthy=True, trade_stream='CONNECTED', account_recovered=True,
+        market_available=True, market={'state': 'CONNECTED'}, schedule={'market_open': False},
+        error=None, strategy={'state': 'fixture_private_state'}, execution=execution,
+    ))
+    published = app_health.alpaca_health(tmp_path, 'RUNNING', NOW)
+    assert published['task_reconciliation'] == expected
+    assert published['strategy_state'] == 'UNKNOWN'
+    assert published['major_fault_codes'] == []
+    assert 'fixture_' not in json.dumps(published)
+
+
 @pytest.mark.parametrize('age', [6, 89, 91])
 def test_binance_observation_health_does_not_grant_instant_admission(tmp_path, monkeypatch, age):
     monkeypatch.setattr(demo_cloud_runtime, 'time', NOW.timestamp)

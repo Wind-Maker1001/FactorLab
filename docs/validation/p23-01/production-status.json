@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "evidence_date_utc": "2026-12-07",
+  "integration_baseline": "93cb75dd",
+  "services": {
+    "binance": {
+      "role": "PRIMARY",
+      "observed_process": {"main_pid": 2217349, "invocation_id": "675cf8bab026460aa9fce83ef99d237f", "active_state": "active", "sub_state": "running"},
+      "source_root": "/opt/factorlab/releases/tradfi-sqlite-snapshot-zd_y596q/production-source",
+      "source_revision_status": "UNRESOLVED",
+      "interpreter": "/opt/factorlab/releases/p10-12-reset-margin/venv/bin/python",
+      "state_root": "/var/lib/factorlab-demo/execute-state-reset-20261128",
+      "rollback_status": "REQUIRES_EXACT_RUNTIME_AND_STATE_ADMISSION"
+    },
+    "alpaca": {
+      "role": "PRIMARY",
+      "revision": "ce0dea99d8ec171290c5e1ab7da668c399c32ec0",
+      "observed_process": {"main_pid": 2206830, "invocation_id": "106e94a1d46c4c7da26d6502003b53e0", "active_state": "active", "sub_state": "running"},
+      "observed_health": {"heartbeat": "2026-12-07T10:55:34.360807+00:00", "healthy": false, "account_recovered": true, "mode": "EXECUTE", "strategy_state": "RUNNING", "execution_state": "RUNNING", "execution_enabled": true, "market_state": "RECONNECTING", "market_open": false, "next_open": "2026-12-07T14:30:00+00:00"},
+      "previous_revision": "cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1",
+      "state_root": "/var/lib/factorlab-alpaca-paper/r01-return",
+      "dependencies": {"numpy": "2.3.5", "pandas": "2.3.3", "scipy": "1.17.1", "pyarrow": "22.0.0", "websockets": "16.1.1", "python-dateutil": "4.0.0", "pytz": "2026.6", "tzdata": "2026.6"},
+      "rollback_status": "REQUIRES_SAME_LEDGER_RUNTIME_ADMISSION_AND_P17_RETIREMENT_IF_ACTIVE",
+      "recovery": {"snapshot": "backup-20261207T082421Z", "elapsed_seconds": 15.464241230976768, "reconciled": true, "restored_databases": 6, "fill_count": 28, "published_for_execution": false, "drill_copy_removed": true}
+    },
+    "tradfi": {
+      "role": "PRIMARY",
+      "revision": "94230d433400c9473f3209b55ee43e1ca3987d39",
+      "previous_revision": "80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+      "rollback_status": "REQUIRES_RUNTIME_AND_OBSERVATION_SCHEMA_COMPATIBILITY",
+      "state_root": "/var/lib/factorlab-tradfi-observer",
+      "dependencies": {"exchange_calendars": "4.13.3", "numpy": "2.3.5", "pandas": "2.3.3", "korean_lunar_calendar": "0.4.0", "pyluach": "2.3.0", "python-dateutil": "4.0.0", "pytz": "2026.6", "toolz": "1.2.0", "tzdata": "2026.6"},
+      "backup": {"snapshot": "backup-20261207T090212Z", "creation_seconds": 187.22601414599922, "verification_seconds": 201.49731403199257, "original_drill_seconds": 419.94862475199625, "scheduled_task_status": "FAILED", "error_category": "BACKUP_RETENTION_TIMEOUT", "completed_at": "2026-12-07T09:47:50.886021+00:00", "verified": true, "backup_bytes": 203443605, "database_count": 10, "retention_pruned_count": 0, "retention_followup": {"status": "SUCCEEDED", "elapsed_seconds": 215.28917213599198, "pruned_count": 3, "verified_survivors": 1, "retained_unchecked": 30, "remaining_expired_count": 0, "pending_deletions": [], "free_before": 20756185088, "free_after": 20806242304}, "maintenance_downtime_seconds": 190.493, "restart_succeeded": true, "reconcile_verified": true, "content_equality_validation": "VERIFIED", "content_drill_seconds": 434.14525611296995, "observer_samples": 35042, "observer_lifecycle_rows": 1, "observer_first_observed_at": "2026-11-24T15:27:42.117681+00:00", "observer_last_observed_at": "2026-12-07T09:02:04.515482+00:00", "observer_daily_files_verified": 14, "observer_health_file_verified": true, "content_drill_copy_removed": true, "production_continuity": {"sampled_at": "2026-12-07T10:45:37.336888+00:00", "samples": 35238, "last_observed_at": "2026-12-07T10:45:31.967577+00:00", "new_samples_after_snapshot": 196, "watermark_regression_observed": false, "uninterrupted_sampling": false}, "offsite_validation": "PHYSICAL_INVENTORY_VERIFIED", "offsite_publication": {"status": "PUBLISHED", "elapsed_seconds": 118.49266663508024, "snapshot_bytes": 203443605}, "scheduled_offsite": {"result": "success", "exit_status": 0, "status": "ALREADY_VERIFIED", "elapsed_seconds": 107.50585238297936}, "offsite_semantic_receipt": "VERIFIED", "offsite_semantic_seconds": 259.352773154038, "offsite_semantic_checks_passed": 8}
+    }
+  },
+  "standby": {"applications_masked": true, "sku": "Standard_B2pts_v2"},
+  "monitoring": {"vm_scoped_cpu_metrics_identity_reads": "VERIFIED_BOTH_NODES", "application_publication": "NOT_DEPLOYED", "independent_watcher": "NOT_DEPLOYED", "dot_blob_read": "NOT_CONFIGURED", "resource_cost_gate": {"status": "BLOCKED_ON_COMPUTE_GRANT_OR_BUDGET_AUTHORIZATION", "region": "eastus", "currency": "USD", "days": 30, "application_blob_transactions_monthly": 0.48384, "estimated_total_with_compute_grant": 0.88, "estimated_total_without_compute_grant": 1.58, "compute_grant_eligibility": "UNCONFIRMED", "resources_created": false}},
+  "acceptance": {"natural_open_market_concurrency": "PENDING", "p17_activation": "NOT_ESTABLISHED", "exh_official_order_lifecycle": "NOT_ESTABLISHED"},
+  "delivery_states": {
+    "ENGINEERING_COMPLETE": false,
+    "BACKUP_VERIFIED": true,
+    "DISASTER_RECOVERY_VERIFIED": true,
+    "HEALTH_MONITORING_VERIFIED": false,
+    "PRODUCTION_DEPLOYED": {"backup_observer_inventory": true, "retention_batches": true, "vm_metrics_permissions": true, "health_publication": false, "sqlite_diagnostics": false},
+    "CAPACITY_OBSERVED": "CLOSED_MARKET_AND_MAINTENANCE_ONLY",
+    "PENDING_NATURAL_OBSERVATION": true,
+    "EXTERNAL_BLOCKED": ["HEALTH_RESOURCE_BUDGET_REQUIRES_CONFIRMED_COMPUTE_GRANT_OR_LOWER_COST_PLAN", "DOT_CLOUD_CERTIFICATE_READ_ACCEPTANCE"]
+  }
+}

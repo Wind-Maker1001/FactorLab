@@ -25,6 +25,27 @@ def test_health_entrypoint_does_not_load_market_numerics(tmp_path):
         source, str(tmp_path)], check=True)
 
 
+def test_sqlite_refusal_preserves_code_and_frames_without_sql_payload(monkeypatch, capsys):
+    import sqlite3
+    from factorlab.integrations.alpaca import cloud_runtime
+
+    def fail(_):
+        db = sqlite3.connect(':memory:')
+        try:
+            db.execute('select private_account_value from missing_private_table')
+        finally:
+            db.close()
+
+    monkeypatch.setattr(cloud_runtime, 'private_root', fail)
+    assert cloud_runtime.main(['run']) == 78
+    result = json.loads(capsys.readouterr().out)
+    assert result['sqlite_errorcode'] == sqlite3.SQLITE_ERROR
+    assert result['sqlite_errorname'] == 'SQLITE_ERROR'
+    assert result['frames'][-1]['function'] == 'fail'
+    assert 'missing_private_table' not in json.dumps(result)
+    assert 'private_account_value' not in json.dumps(result)
+
+
 def calendar():
     return AlpacaSessionCalendar([
         {'date': '2026-11-20', 'open': '09:30', 'close': '16:00'},

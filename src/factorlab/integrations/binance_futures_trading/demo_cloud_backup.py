@@ -410,6 +410,27 @@ def _read_task_mailbox_summary(root):
     return dict(present=True, rows=counts, content_sha256=digest.hexdigest())
 
 
+def _read_observer_summary(root):
+    observer = root / storage._OBSERVER
+    if not observer.exists():
+        return dict(present=False)
+    digest = hashlib.sha256()
+    counts = {}
+    with closing(_readonly_sqlite(observer / 'observations.sqlite3')) as db:
+        for table, order in (('samples', 'observed_at'), ('lifecycle', 'id')):
+            count = 0
+            for row in db.execute(f'SELECT * FROM {table} ORDER BY {order}'):
+                digest.update(json.dumps([table, list(row)], separators=(',', ':')).encode('utf-8'))
+                digest.update(b'\n')
+                count += 1
+            counts[table] = count
+        first, last = db.execute('SELECT min(observed_at), max(observed_at) FROM samples').fetchone()
+    evidence = {path.relative_to(observer).as_posix(): storage.file_sha256(path)
+                for path in storage._observer_files(observer)}
+    return dict(present=True, rows=counts, first_observed_at=first, last_observed_at=last,
+                content_sha256=digest.hexdigest(), evidence_sha256=evidence)
+
+
 def inspect_state_snapshot(root, *, expect_backup_manifest=False, expect_quarantine=False):
     """Read-only deep verification of a state or backup directory without touching live locks."""
     root = storage._root(root)
@@ -422,14 +443,7 @@ def inspect_state_snapshot(root, *, expect_backup_manifest=False, expect_quarant
     if expect_backup_manifest:
         if not manifest_present:
             raise SafetyBlocked('backup manifest missing')
-        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-        expected_manifest = dict(
-            version=1,
-            databases=rel_databases,
-            binding=(root / 'binding.json').exists(),
-        )
-        if manifest != expected_manifest:
-            raise SafetyBlocked('incomplete backup inventory')
+        storage._verify_database_manifest(root, databases)
 
     quarantine_path = root / storage._QUARANTINE
     quarantine_present = quarantine_path.exists()
@@ -509,6 +523,7 @@ def inspect_state_snapshot(root, *, expect_backup_manifest=False, expect_quarant
         protocol=protocol_summary,
         controller=controller_summary,
         task_mailbox=_read_task_mailbox_summary(root),
+        observer=_read_observer_summary(root),
     )
 
 
@@ -525,14 +540,14 @@ def verify_backup(backup_dir, *, work_parent=None):
         return report
 
 
-def create_backup(state_root, backup_root, *, name=None, now_utc=None, task_mailbox=None):
+def create_backup(state_root, backup_root, *, name=None, now_utc=None, task_mailbox=None, observer_root=None):
     """Create one coherent offline snapshot in backup_root using demo_cloud_storage.backup_state."""
     backup_root = storage._root(backup_root)
     backup_name = name or generate_backup_name(backup_root, now_utc=now_utc)
     if parse_backup_timestamp(backup_name) is None:
         raise SafetyBlocked(f'backup name must match {BACKUP_PREFIX}YYYYMMDDTHHMMSSZ: {backup_name}')
     destination = backup_root / backup_name
-    return storage.backup_state(state_root, destination, task_mailbox=task_mailbox, compressed=True)
+    return storage.backup_state(state_root, destination, task_mailbox=task_mailbox, observer_root=observer_root, compressed=True)
 
 
 def _compare_snapshot_invariants(source_report, restored_report):
@@ -570,6 +585,7 @@ def _compare_snapshot_invariants(source_report, restored_report):
     )
     checks['controller_match'] = source_report['controller'] == restored_report['controller']
     checks['task_mailbox_match'] = source_report['task_mailbox'] == restored_report['task_mailbox']
+    checks['observer_match'] = source_report['observer'] == restored_report['observer']
     checks['secret_files_excluded'] = bool(restored_report['secret_files_excluded'])
     return checks
 
@@ -667,6 +683,7 @@ def drill_restore(backup_dir, *, work_parent=None, keep_restored=False):
                 protocol=restored_report['protocol'],
                 controller=restored_report['controller'],
                 task_mailbox=restored_report['task_mailbox'],
+                observer=restored_report['observer'],
             ),
         )
         passed = True
@@ -677,8 +694,9 @@ def drill_restore(backup_dir, *, work_parent=None, keep_restored=False):
 
 
 def prune_backups(backup_root, *, retention_days=DEFAULT_RETENTION_DAYS,
-                  min_valid_copies=DEFAULT_MIN_VALID_COPIES, now_utc=None, work_parent=None):
-    """Remove expired backups while strictly preserving at least min_valid_copies verified snapshots."""
+                  min_valid_copies=DEFAULT_MIN_VALID_COPIES, now_utc=None, work_parent=None,
+                  max_prunes=4):
+    """Verify surviving copies, then retire an interruptible batch of expired snapshots."""
     if type(retention_days) is not int or retention_days < 1:
         raise ValueError('retention_days must be an integer >= 1')
     if type(min_valid_copies) is not int or min_valid_copies < 1:
@@ -688,12 +706,24 @@ def prune_backups(backup_root, *, retention_days=DEFAULT_RETENTION_DAYS,
     now_dt = (now_utc or utc_now()).astimezone(timezone.utc)
     cutoff = now_dt - timedelta(days=retention_days)
 
+    if type(max_prunes) is not int or max_prunes < 1:
+        raise ValueError('max_prunes must be an integer >= 1')
     entries = []
-    for child in sorted(backup_root.iterdir(), key=lambda p: p.name):
+    tombstones = []
+    for child in sorted(backup_root.iterdir(), key=lambda p: p.name, reverse=True):
+        if (child.name.startswith('.retention-delete-') and child.is_dir()
+                and not child.is_symlink()
+                and parse_backup_timestamp(child.name.removeprefix('.retention-delete-')) is not None):
+            tombstones.append(child)
+            continue
         if not child.is_dir() or child.is_symlink():
             continue
         created_at = parse_backup_timestamp(child.name)
         if created_at is None:
+            continue
+        if sum(item['valid'] is True for item in entries) >= min_valid_copies:
+            entries.append(dict(name=child.name, path=child, created_at=created_at,
+                                valid=None, bytes=None, error=None))
             continue
         try:
             report = verify_backup(child, work_parent=work_parent)
@@ -717,8 +747,9 @@ def prune_backups(backup_root, *, retention_days=DEFAULT_RETENTION_DAYS,
 
     # Sort newest first.
     entries.sort(key=lambda item: (item['created_at'], item['name']), reverse=True)
-    valid_entries = [item for item in entries if item['valid']]
-    invalid_entries = [item for item in entries if not item['valid']]
+    valid_entries = [item for item in entries if item['valid'] is True]
+    invalid_entries = [item for item in entries if item['valid'] is False]
+    unchecked_entries = [item for item in entries if item['valid'] is None]
 
     protected_names = {item['name'] for item in valid_entries[:min_valid_copies]}
     pruned = []
@@ -745,23 +776,39 @@ def prune_backups(backup_root, *, retention_days=DEFAULT_RETENTION_DAYS,
                 protected_min_copy=(item['name'] in protected_names),
             ))
 
-    # Only prune expired invalid directories if we still hold enough verified valid backups.
-    for item in invalid_entries:
-        if item['created_at'] < cutoff and remaining_valid >= min_valid_copies:
-            shutil.rmtree(item['path'])
-            pruned.append(dict(
-                name=item['name'],
-                created_at=item['created_at'].isoformat(),
-                valid=False,
-                reason='expired_invalid',
-                error_category=item['error'],
-            ))
+    # Tombstones never count as recoverable copies. Reverify survivors before resuming.
+    def remove_retired(path):
+        storage._no_symlinks(path)
+        storage._private(path, directory=True)
+        shutil.rmtree(path)
+        storage._sync_directory(backup_root)
+
+    if remaining_valid >= min_valid_copies:
+        for path in sorted(tombstones):
+            if len(pruned) >= max_prunes:
+                break
+            remove_retired(path)
+            pruned.append(dict(name=path.name.removeprefix('.retention-delete-'),
+                               valid=None, reason='resumed_expired'))
+
+    kept_unchecked = []
+    for item in sorted(invalid_entries + unchecked_entries, key=lambda value: value['created_at']):
+        if (item['created_at'] < cutoff and remaining_valid >= min_valid_copies
+                and len(pruned) < max_prunes):
+            path = item['path']
+            storage._no_symlinks(path)
+            storage._private(path, directory=True)
+            retired = backup_root / ('.retention-delete-' + item['name'])
+            path.rename(retired)
+            storage._sync_directory(backup_root)
+            remove_retired(retired)
+            pruned.append(dict(name=item['name'], created_at=item['created_at'].isoformat(),
+                               valid=item['valid'], reason='expired', error_category=item['error']))
+        elif item['valid'] is False:
+            kept_invalid.append(dict(name=item['name'], created_at=item['created_at'].isoformat(),
+                                     error_category=item['error']))
         else:
-            kept_invalid.append(dict(
-                name=item['name'],
-                created_at=item['created_at'].isoformat(),
-                error_category=item['error'],
-            ))
+            kept_unchecked.append(dict(name=item['name'], created_at=item['created_at'].isoformat()))
 
     return dict(
         evaluated_at=now_dt.isoformat(),
@@ -773,7 +820,18 @@ def prune_backups(backup_root, *, retention_days=DEFAULT_RETENTION_DAYS,
         kept_valid=kept_valid,
         kept_invalid_count=len(kept_invalid),
         kept_invalid=kept_invalid,
-        total_kept_bytes=sum(item['bytes'] for item in kept_valid),
+        total_kept_bytes=sum((Path(directory) / name).lstat().st_size
+                             for item in entries if item['path'].exists()
+                             for directory, _, names in os.walk(item['path'], followlinks=False,
+                                                               onerror=storage._walk_error)
+                             for name in names),
+        verified_kept_bytes=sum(item['bytes'] for item in kept_valid),
+        kept_unchecked=kept_unchecked,
+        kept_unchecked_count=len(kept_unchecked),
+        pending_deletions=[path.name for path in tombstones if path.exists()],
+        remaining_expired_count=sum(item['created_at'] < cutoff and item['path'].exists()
+                                    for item in invalid_entries + unchecked_entries),
+        max_prunes=max_prunes,
     )
 
 
@@ -1014,7 +1072,7 @@ class SystemdRunner:
 
 
 def _preflight_backup_space(state_root, backup_root, *, min_free_bytes=MIN_FREE_BYTES,
-                            task_mailbox=None, drill=False):
+                            task_mailbox=None, observer_root=None, drill=False):
     state_root = Path(state_root)
     backup_root = Path(backup_root)
     if not state_root.is_dir():
@@ -1029,6 +1087,18 @@ def _preflight_backup_space(state_root, backup_root, *, min_free_bytes=MIN_FREE_
                 state_bytes += path.lstat().st_size
             except FileNotFoundError:
                 continue
+    if observer_root is not None:
+        observer_root = Path(observer_root)
+        storage._no_symlinks(observer_root)
+        if not observer_root.is_dir():
+            raise SafetyBlocked(f'observer root does not exist: {observer_root}')
+        for directory, _, names in os.walk(observer_root, followlinks=False):
+            for name in names:
+                path = Path(directory) / name
+                try:
+                    state_bytes += path.lstat().st_size
+                except FileNotFoundError:
+                    continue
     if task_mailbox is not None:
         mailbox = Path(os.path.abspath(task_mailbox))
         storage._no_symlinks(mailbox)
@@ -1175,7 +1245,7 @@ def run_scheduled_backup(
     backup_root,
     *,
     units=DEFAULT_UNITS,
-    task_mailbox=None,
+    task_mailbox=None, observer_root=None,
     service_user='factorlab-demo',
     retention_days=DEFAULT_RETENTION_DAYS,
     min_valid_copies=DEFAULT_MIN_VALID_COPIES,
@@ -1259,7 +1329,7 @@ def run_scheduled_backup(
 
         # 2. Check free disk space BEFORE stopping Execute to avoid pointless downtime.
         _preflight_backup_space(state_root, backup_root, min_free_bytes=min_free_bytes,
-                                task_mailbox=task_mailbox, drill=drill)
+                                task_mailbox=task_mailbox, observer_root=observer_root, drill=drill)
 
         backup_name = generate_backup_name(backup_root, now_utc=started_dt)
         backup_dest = backup_root / backup_name
@@ -1270,7 +1340,7 @@ def run_scheduled_backup(
         stopped_mono = None
         try:
             has_task_mailbox = task_mailbox is not None or (state_root / storage._TASK_MAILBOX).is_file()
-            if has_task_mailbox and not skip_service_control:
+            if (has_task_mailbox or observer_root is not None) and not skip_service_control:
                 for unit in MAILBOX_WRITER_UNITS:
                     if runner.is_unit_active(unit):
                         window['auxiliary_units'].append(unit)
@@ -1292,7 +1362,8 @@ def run_scheduled_backup(
             proc = runner.run_python_module(
                 'factorlab.integrations.binance_futures_trading.demo_cloud_runtime',
                 ['backup', '--state-root', str(state_root), '--destination', str(backup_dest), '--gzip']
-                + (['--task-mailbox', str(task_mailbox)] if task_mailbox is not None else []),
+                + (['--task-mailbox', str(task_mailbox)] if task_mailbox is not None else [])
+                + (['--observer-root', str(observer_root)] if observer_root is not None else []),
                 state_root=state_root,
                 timeout=backup_timeout,
             )
@@ -1414,6 +1485,7 @@ def main(argv=None):
     p_sched.add_argument('--state-root', type=Path, required=True)
     p_sched.add_argument('--backup-root', type=Path, required=True)
     p_sched.add_argument('--task-mailbox', type=Path)
+    p_sched.add_argument('--observer-root', type=Path)
     p_sched.add_argument('--service-user', default='factorlab-demo')
     p_sched.add_argument('--units', nargs='+', default=list(DEFAULT_UNITS))
     p_sched.add_argument('--retention-days', type=int, default=DEFAULT_RETENTION_DAYS)
@@ -1478,7 +1550,7 @@ def main(argv=None):
                 args.state_root,
                 args.backup_root,
                 units=tuple(args.units),
-                task_mailbox=args.task_mailbox,
+                task_mailbox=args.task_mailbox, observer_root=args.observer_root,
                 service_user=args.service_user,
                 retention_days=args.retention_days,
                 min_valid_copies=args.min_valid_copies,
