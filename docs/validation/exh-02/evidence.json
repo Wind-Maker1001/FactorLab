@@ -192,7 +192,12 @@
     "azure_joint_execution": "UNVERIFIED"
   },
   "review": {
-    "codex": "INITIAL_AND_INCREMENTAL_REVIEWS_COMPLETE_NO_REMAINING_FINDINGS",
+    "codex": "LOCAL_REVIEW_COMPLETE_SUBSEQUENT_GITHUB_FINDINGS_FIXED_FINAL_HEAD_REVIEW_PENDING",
+    "github_followup": {
+      "391_P1": {"comment": 4818828321, "fix": "ce3404cb", "tests": 8, "seconds": 0.74},
+      "392_P2": {"comment": 4820746721, "fix": "24526393", "tests": 50, "seconds": 4.43},
+      "392_prior_P1": {"comment": 4818827277, "status": "INDEPENDENT_PLAN_CREATION_VERIFIED_PENDING_THREAD_CLOSURE"}
+    },
     "recovery_incremental": "NO_FINDINGS",
     "execution_pr_own_source_regression": {
       "passed": 34,
@@ -218,7 +223,7 @@
     ],
     "pr392_prerequisite_partition": "MOVED_COMPLETE_EXECUTOR_RUNTIME_DATA_INTO_392"
   },
-  "readiness": "READY_FOR_ENGINEERING_REVIEW_NOT_PAPER_ENABLEMENT_OR_CAPACITY",
+  "readiness": "HOLD_MERGE_PENDING_GITHUB_FINAL_HEAD_REVIEW",
   "feature_scope": "FROZEN",
   "deadline_fix_incremental_review": "NO_FINDINGS",
   "merge_order": [
