@@ -1,5 +1,7 @@
 """Composition boundary for historical research and causal online inputs."""
 from dataclasses import dataclass, replace
+import json
+import sqlite3
 
 import pandas as pd
 
@@ -67,7 +69,63 @@ class MarketDataService:
         return cls(client, cache, AlpacaSessionCalendar(rows, coverage_start=start, coverage_end=end,
                                                        version='ALPACA:v2/calendar'))
 
-    def history(self, instrument, start, end, *, timeframe='1Day', adjustment='raw'):
+    def history(self, instrument, start, end, *, timeframe='1Day', adjustment='raw',
+                allowed_phases=None):
+        if allowed_phases is not None and timeframe == '1Min':
+            frames = []
+            for phase in allowed_phases:
+                client = self.phase_history_clients[phase]
+                series = Series(instrument.instrument_id, instrument.symbol, timeframe,
+                                client.feed, adjustment,
+                                instrument.asof.tz_convert('America/New_York').date().isoformat())
+                def fetch(a, b):
+                    rows = client.bars([instrument.symbol], a.isoformat(),
+                                       (b - pd.Timedelta(nanoseconds=1)).isoformat(),
+                                       timeframe=timeframe, adjustment=adjustment, asof=series.asof)
+                    normalized = normalize_bars(rows, instrument, calendar=self.calendar, timeframe=timeframe,
+                        received_at=client.now(), feed=client.feed, adjustment=adjustment,
+                        source='ALPACA:' + client.feed, allowed_phases=[phase])
+                    return normalized.loc[(normalized.opened_at >= a) & (normalized.closed_at <= b)]
+                for day in self.calendar.sessions(start, end).index:
+                    cursor, finish = self.calendar.day_bounds(day)
+                    through = min(finish, pd.Timestamp(client.now()).floor('min'))
+                    while cursor < through:
+                        window = self.calendar.phase_at(cursor)
+                        stop = min(window.end, through)
+                        if window.phase == phase and cursor < stop:
+                            phase_series = replace(series,
+                                session_scope=f'{phase}:{day.date()}:{window.start.isoformat()}')
+                            def observations(after):
+                                rows = []
+                                latest = after
+                                path = getattr(self, 'stream_path', None)
+                                if adjustment == 'raw' and path is not None and path.exists():
+                                    with sqlite3.connect(f'file:{path.as_posix()}?mode=ro', uri=True) as db:
+                                        for received, payload in db.execute(
+                                                'SELECT received_at,payload FROM events WHERE symbol=? '
+                                                'AND channel IN (\'bars\',\'updatedBars\',\'rest-bars\') '
+                                                'AND received_at>=? AND received_at<=? ORDER BY received_at,id',
+                                                (instrument.symbol, after or '', str(client.now().isoformat()))):
+                                            row = json.loads(payload)
+                                            if (row.get('_feed') == client.feed
+                                                    and cursor <= pd.Timestamp(row['t']) < stop):
+                                                rows.append(dict(row, received_at=received))
+                                                latest = received
+                                return (normalize_bars(rows, instrument, calendar=self.calendar,
+                                    timeframe=timeframe, received_at=client.now(), feed=client.feed,
+                                    adjustment=adjustment, source='ALPACA:' + client.feed,
+                                    allowed_phases=[phase]), latest)
+                            frame = self.cache.update_minutes(phase_series, fetch,
+                                start=cursor, end=stop, trading_date=day, observations=observations,
+                                calendar_version=self.calendar.version, captured_at=client.now(),
+                                phase_end=window.end)[0]
+                            frames.append(frame)
+                        cursor = window.end
+            if not frames:
+                return normalize_bars([], instrument, calendar=self.calendar, timeframe=timeframe,
+                    received_at=self.client.now(), feed=self.client.feed, adjustment=adjustment,
+                    allowed_phases=allowed_phases)
+            return pd.concat(frames, ignore_index=True).sort_values('event_at')
         client = self.history_client
         asof = instrument.asof.tz_convert('America/New_York').date().isoformat()
         series = Series(instrument.instrument_id, instrument.symbol, timeframe, client.feed, adjustment, asof)
@@ -143,7 +201,7 @@ class MarketDataService:
         return PreparedHistory(bars, *matrices, adjustment_basis, now)
 
     def refresh_quotes(self, instruments, *, decision_at, decision_window,
-                       max_age=pd.Timedelta(seconds=5), openings=None):
+                       max_age=pd.Timedelta(seconds=5), openings=None, allowed_phases=None):
         """One batch after portfolio formation; all quotes share one TTL observation time."""
         instruments = tuple(instruments)
         payload, received = self.client.latest('quotes', [i.symbol for i in instruments])
@@ -155,6 +213,7 @@ class MarketDataService:
                 row, instrument, calendar=self.calendar, received_at=received, now=now,
                 feed=self.client.feed, required_feed=self.client.feed,
                 decision_window=decision_window, decision_at=decision_at, max_age=max_age,
+                allowed_phases=allowed_phases,
                 opening=(openings or {}).get(instrument.instrument_id), source='ALPACA:' + self.client.feed)
         return quotes
 

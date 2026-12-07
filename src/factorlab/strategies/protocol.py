@@ -240,6 +240,13 @@ class StrategySpecV2:
                 or any(not isinstance(v, str) or not v for v in self.execution['time_in_force'])
                 or any(type(self.execution[k]) is not bool for k in ('shorting', 'fractional_quantities', 'reduce_only'))):
             raise ValueError('invalid execution requirements')
+        pricing = self.execution.get('pricing', 'execution_quote')
+        if pricing not in ('execution_quote', 'autonomous_limit'):
+            raise ValueError('invalid execution pricing')
+        if pricing == 'autonomous_limit' and (
+                self.market != Market.ALPACA_US_EQUITY.value or self.decision_kind != 'orders'
+                or set(self.execution['order_types']) != {'LIMIT'}):
+            raise ValueError('autonomous pricing requires Alpaca direct LIMIT orders')
         extended = self.execution.get('extended_hours', False)
         fill_policy = self.execution.get('fill_phase_policy')
         if type(extended) is not bool or extended and self.market != Market.ALPACA_US_EQUITY.value:

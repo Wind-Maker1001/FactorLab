@@ -1,6 +1,5 @@
 """Deterministic official-response lifecycle and fault recovery tests."""
 from copy import deepcopy
-from dataclasses import replace
 from decimal import Decimal as D
 
 import pytest
@@ -76,21 +75,6 @@ def adapter(tmp_path, official=None):
     http = PaperHTTP(AlpacaConfig("not-real", "not-real"), transport=transport)
     instance = AlpacaAdapter(http, tmp_path / "alpaca.sqlite", limits=LIMITS)
     return instance, official
-
-
-@pytest.mark.parametrize('prepared', [False, True])
-def test_unsupported_extended_order_rejected_before_admission(tmp_path, prepared):
-    a, official = adapter(tmp_path)
-    try:
-        submit = a.prepare_order_admission if prepared else a.submit_order
-        with pytest.raises(ValueError, match='extended-hours execution is not supported'):
-            submit(replace(intent(), extended_hours=True))
-        assert official.posts == 0
-        assert a.store.order('alp-test') is None
-        assert a.store.get('submissions') is None
-        assert 'extended_hours' not in order_parameters(intent(), ASSET)
-    finally:
-        a.close()
 
 
 @pytest.mark.parametrize(("status", "error"), [(401, AuthenticationError), (403, PermissionDenied),

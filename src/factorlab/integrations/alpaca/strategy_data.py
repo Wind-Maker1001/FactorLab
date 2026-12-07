@@ -15,16 +15,38 @@ def _observation(row):
     for extra in ('adjusted_open', 'adjusted_high', 'adjusted_low', 'adjusted_close', 'adjusted_volume', 'adjust_ratio'):
         if extra in row and pd.notna(row[extra]):
             payload[extra] = row[extra]
+    if 'phase' in row and pd.notna(row['phase']):
+        payload['phase'] = row['phase']
     payload.update(symbol=row['symbol'], instrument_id=row['instrument_id'],
                    session=str(pd.Timestamp(row['session']).date()), feed=row['feed'],
-                   opened_at=pd.Timestamp(row['opened_at']).to_pydatetime(),
-                   closed_at=pd.Timestamp(row['closed_at']).to_pydatetime(), complete=True)
-    return dict(observed_at=pd.Timestamp(row['received_at']).to_pydatetime(),
-                effective_at=pd.Timestamp(row['closed_at']).to_pydatetime(),
+                   opened_at=pd.Timestamp(row['opened_at']).tz_convert('UTC').to_pydatetime(),
+                   closed_at=pd.Timestamp(row['closed_at']).tz_convert('UTC').to_pydatetime(), complete=True)
+    return dict(observed_at=pd.Timestamp(row['received_at']).tz_convert('UTC').to_pydatetime(),
+                effective_at=pd.Timestamp(row['closed_at']).tz_convert('UTC').to_pydatetime(),
                 source=row['source'], payload=payload)
 
 
-def _bar_window(calendar, cutoff, interval, limit):
+def _bar_window(calendar, cutoff, interval, limit, *, phase_policy=None):
+    if phase_policy is not None and interval is not None:
+        size = pd.Timedelta(seconds=interval)
+        timestamps = []
+        for day in reversed(calendar.schedule.index):
+            opened, closed = calendar.day_bounds(day)
+            if opened >= cutoff:
+                continue
+            cursor = opened
+            daily = []
+            while cursor < min(closed, cutoff):
+                phase = calendar.phase_at(cursor, venue='alpaca')
+                if phase.phase in phase_policy['decision_phases']:
+                    count = (min(phase.end, cutoff) - phase.start) // size
+                    daily.extend((day, phase.start + size * offset) for offset in range(1, count + 1))
+                cursor = phase.end
+            timestamps[:0] = daily
+            if len(timestamps) >= limit:
+                break
+        timestamps = timestamps[-limit:]
+        return pd.Series([at for _, at in timestamps], index=[day for day, _ in timestamps], dtype='datetime64[ns, UTC]')
     eligible = calendar.schedule.loc[calendar.schedule.open < cutoff]
     if interval is None:
         return eligible.loc[eligible.close <= cutoff, 'close'].iloc[-limit:]
@@ -103,9 +125,26 @@ class StrategyData:
         return frames, factors
 
     def qualify(self, service, spec):
-        feed = spec.data.get('feed')
-        if feed is not None and feed != service.client.feed:
-            raise StrategyInputUnavailable('strategy requires its declared Alpaca feed: ' + feed)
+        phase_policy = getattr(spec, 'schedule', {}).get('phase_policy')
+        if phase_policy is not None:
+            allowed = phase_policy['decision_phases']
+            if 'quote' in spec.data['data_types']:
+                feeds = spec.data.get('phase_feeds', {})
+                if any(not feeds.get(phase) for phase in allowed):
+                    raise StrategyInputUnavailable('explicit phase quote feeds required')
+                phase = service.calendar.phase_at(self.clock(), venue='alpaca').phase
+                if phase in allowed and feeds[phase] != service.client.feed:
+                    raise StrategyInputUnavailable('strategy requires its declared Alpaca phase quote feed')
+            if 'closed_bar' in spec.data['data_types'] and spec.schedule['kind'] == 'interval':
+                feeds = spec.data.get('phase_history_feeds', {})
+                if any(not feeds.get(phase) for phase in allowed):
+                    raise StrategyInputUnavailable('explicit phase history feeds required')
+                if any(service.phase_history_feeds.get(phase) != feeds[phase] for phase in allowed):
+                    raise StrategyInputUnavailable('strategy requires its declared Alpaca phase history feed')
+        else:
+            feed = spec.data.get('feed')
+            if feed is not None and feed != service.client.feed:
+                raise StrategyInputUnavailable('strategy requires its declared Alpaca feed: ' + feed)
         for symbol, streams in spec.data.get('references', {}).items():
             for kind, request in streams.items():
                 if request['source'].startswith('ALPACA:'):
@@ -119,15 +158,19 @@ class StrategyData:
                 elif self.reference_provider is None or not self.reference_provider.supports(symbol, kind, request):
                     raise ReferenceUnavailable('unavailable reference source: ' + request['source'])
 
-    def _bars(self, service, instrument, expected, interval, limit):
+    def _bars(self, service, instrument, expected, interval, limit, *, phase_policy=None):
         if len(expected) != limit:
             raise PreparationIncomplete('INSUFFICIENT_CALENDAR_HISTORY')
         try:
+            options = {} if phase_policy is None or interval is None else {
+                'allowed_phases': phase_policy['decision_phases']}
             frame = service.history(instrument, expected.index[0], expected.index[-1],
-                                    timeframe='1Min' if interval is not None else '1Day')
+                                    timeframe='1Min' if interval is not None else '1Day', **options)
             acquired = pd.Timestamp(self.clock())
             if interval is not None:
-                frame = aggregate_minutes(frame, calendar=service.calendar, interval_seconds=interval, now=acquired)
+                aggregate_options = {} if phase_policy is None else {'phase_policy': phase_policy}
+                frame = aggregate_minutes(frame, calendar=service.calendar, interval_seconds=interval,
+                                          now=acquired, **aggregate_options)
         except ValueError as error:
             raise PreparationIncomplete('INVALID_HISTORY:' + instrument.symbol) from error
         frame = frame.loc[frame.complete & frame.closed_at.isin(expected)
@@ -210,8 +253,10 @@ class StrategyData:
         frames = {}
         factors = None
         daily_days = None
+        phase_policy = getattr(spec, 'schedule', {}).get('phase_policy')
         if needs_bars:
-            expected = _bar_window(calendar, window.signal_cutoff, window.interval_seconds, limit)
+            expected = _bar_window(calendar, window.signal_cutoff, window.interval_seconds, limit,
+                                   phase_policy=phase_policy)
             if adjustment_basis is not None and window.interval_seconds is None:
                 daily_days = expected.index
                 if len(daily_days) != limit:
@@ -221,7 +266,8 @@ class StrategyData:
                     adjustment_basis=adjustment_basis, partial_symbols=partial_symbols,
                 )
             else:
-                frames = {instrument.symbol: self._bars(service, instrument, expected, window.interval_seconds, limit)
+                frames = {instrument.symbol: self._bars(service, instrument, expected, window.interval_seconds, limit,
+                                                        phase_policy=phase_policy)
                           for instrument in instruments}
         references = self._references(service, spec, window)
         benchmark_context = None
@@ -272,8 +318,14 @@ class StrategyData:
             }
         session_open = calendar.at(day, 'open').to_pydatetime()
         session_close = calendar.at(day, 'close').to_pydatetime()
+        quote_options = {}
+        if phase_policy is not None:
+            phase = calendar.phase_at(self.clock(), venue='alpaca')
+            session_open, session_close = phase.start, phase.end
+            quote_options['allowed_phases'] = phase_policy['decision_phases']
         quotes = service.refresh_quotes(instruments, decision_at=self.clock(),
-                                        decision_window=(session_open, session_close)) if 'quote' in spec.data['data_types'] else {}
+                                        decision_window=(session_open, session_close),
+                                        **quote_options) if 'quote' in spec.data['data_types'] else {}
         event_time = self.clock()
         symbols = {}
         for instrument in instruments:
@@ -295,6 +347,8 @@ class StrategyData:
                         effective_at=quote.event_at.to_pydatetime(), source=quote.source,
                         payload=dict(bid=quote.bid, ask=quote.ask, feed=quote.feed,
                                      instrument_id=instrument.instrument_id, symbol=instrument.symbol))
+                    if phase_policy is not None:
+                        observations['quote']['payload']['phase'] = phase.phase.value
                 histories['quote'] = []
             if 'order_event' in spec.data['data_types']:
                 observations['order_event'] = dict(observed_at=event_time, effective_at=event_time,
@@ -333,13 +387,15 @@ class StrategyData:
             event['references'] = references
         return event
 
-    def quotes(self, service, symbols, *, session, decision_at):
+    def quotes(self, service, symbols, *, session, decision_at, decision_window=None, allowed_phases=None):
         if not symbols:
             return {}
         instruments = self.assets.instruments(symbols)
-        observed = service.refresh_quotes(instruments, decision_at=decision_at,
-            decision_window=(service.calendar.at(session, 'open').to_pydatetime(),
-                             service.calendar.at(session, 'close').to_pydatetime()))
+        phase_options = {} if allowed_phases is None else {'allowed_phases': allowed_phases}
+        observed = service.refresh_quotes(instruments, decision_at=decision_at, **phase_options,
+            decision_window=decision_window if decision_window is not None else (
+                service.calendar.at(session, 'open').to_pydatetime(),
+                service.calendar.at(session, 'close').to_pydatetime()))
         return {instrument.symbol: portfolio_quote(observed[instrument.instrument_id],
                 instrument_id=instrument.instrument_id, symbol=instrument.symbol)
                 for instrument in instruments if observed[instrument.instrument_id] is not None}

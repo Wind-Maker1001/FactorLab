@@ -19,8 +19,16 @@ class AlpacaDecisionExecution:
         self.allocation_policy = allocation_policy
 
     def bind_market(self, service, data):
+        self.calendar = service.calendar
         def quotes(symbols):
             at = self.clock()
+            if self.spec.execution.get('extended_hours', False):
+                phase = service.calendar.phase_at(at)
+                allowed = self.spec.schedule['phase_policy']['decision_phases']
+                if phase.phase not in allowed:
+                    raise TimeoutError('reservation quote requires an allowed decision phase')
+                return data.quotes(service, symbols, session=phase.trading_date, decision_at=at,
+                                   decision_window=(phase.start, phase.end), allowed_phases=allowed)
             session = service.calendar.regular_session(at)
             if session is None:
                 raise TimeoutError('market-order reservation requires an open session')
@@ -109,13 +117,21 @@ class AlpacaDecisionExecution:
             for symbol, factor in self.spec.execution.get('economic_multipliers', {}).items()
         }
         session, rebalance_id = self.plan_key(receipt)
+        deadline_options = {}
+        if (self.spec.execution.get('pricing') == 'autonomous_limit'
+                and not self.spec.execution.get('extended_hours', False)):
+            deadline_options['submission_deadline'] = self.calendar.at(session, 'close').tz_convert('UTC').to_pydatetime()
         self.executor.create(account_id=binding['account_id'], strategy_id=binding['instance_id'],
+            **deadline_options,
             strategy_version=self.spec.version, trading_session=session, rebalance_id=rebalance_id,
             weights=weights, owned_symbols=(tuple(intent.instrument_id for intent, _ in direct)
                 if direct is not None else tuple(weights if deltas is None else deltas)), now=self.clock(),
             economic_multipliers=multipliers or None,
             quantity_deltas=deltas, direct_orders=direct, record_risk_rejection=True,
             allocation_policy=self.allocation_policy,
+            pricing=self.spec.execution.get('pricing', 'execution_quote'),
+            extended_hours=self.spec.execution.get('extended_hours', False),
+            fill_phase_policy=self.spec.execution.get('fill_phase_policy'),
             order_sequence=(decision.order_sequence if self.allocation_policy == 'original_order' else None),
             signal_inputs=dict(package_id=receipt['package_id'], event_id=receipt['event_id'],
                                input_identity=receipt['input_identity']))

@@ -13,11 +13,16 @@ from test_alpaca_instance_runtime import Account
 from test_alpaca_portfolio import NOW
 
 
-def test_official_extended_assets_keep_stable_identity_and_cash_only_requirements(tmp_path):
+@pytest.mark.parametrize('calendar_event', [None, 'phase_open', 'trading_day_open'])
+def test_official_extended_assets_keep_stable_identity_and_cash_only_requirements(tmp_path, calendar_event):
     account = Account()
     store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
     assets = StrategyAssets(account, store, clock=lambda: NOW)
     spec = BalancedPortfolio('paper').describe()
+    if calendar_event is not None:
+        spec = replace(spec, schedule=dict(kind='calendar', calendar_id='alpaca',
+            timezone='America/New_York', event=calendar_event,
+            phase_policy={'version': 'EXH_V1', 'decision_phases': ['REGULAR']}))
     binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,
                    instance_id='balanced', allocation_id='balanced-usd')
     allocation = dict(currency='USD', capital=D(100))

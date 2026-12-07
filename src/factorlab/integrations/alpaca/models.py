@@ -78,8 +78,6 @@ def opening_maintenance_per_share(price, *, short, asset_requirement):
 def order_parameters(intent, asset):
     if intent.market != Market.ALPACA_US_EQUITY:
         raise ValueError("Alpaca market identity required")
-    if intent.extended_hours:
-        raise ValueError('extended-hours execution is not supported')
     if not re.fullmatch(r"[A-Z][A-Z0-9.\-]{0,14}", intent.instrument_id):
         raise ValueError("invalid equity symbol")
     if not re.fullmatch(r"[A-Za-z0-9_\-]{1,48}", intent.client_order_id):
@@ -90,6 +88,8 @@ def order_parameters(intent, asset):
         raise ValueError("asset is not tradable")
     if intent.reduce_only or intent.position_side is not None:
         raise ValueError("Alpaca spot orders do not accept derivatives flags")
+    if intent.extended_hours and (intent.order_type.value != 'LIMIT' or intent.time_in_force != 'DAY'):
+        raise ValueError('extended-hours equity orders require LIMIT DAY')
     fractional = intent.quantity != intent.quantity.to_integral_value()
     if intent.quantity.as_tuple().exponent < -9:
         raise ValueError("quantity supports at most nine decimal places")
@@ -102,4 +102,5 @@ def order_parameters(intent, asset):
     return {"symbol": intent.instrument_id, "qty": str(intent.quantity),
             "side": intent.side.value.lower(), "type": intent.order_type.value.lower(),
             "time_in_force": intent.time_in_force.lower(), "client_order_id": intent.client_order_id,
-            **({"limit_price": str(intent.limit_price)} if intent.limit_price is not None else {})}
+            **({"limit_price": str(intent.limit_price)} if intent.limit_price is not None else {}),
+            **({'extended_hours': True} if intent.extended_hours else {})}

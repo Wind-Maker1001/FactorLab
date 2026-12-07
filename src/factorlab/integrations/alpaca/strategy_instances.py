@@ -25,6 +25,8 @@ class StrategyInstances:
     def __init__(self, root, adapter, configuration, *, clock, revision='unknown',
                  reference_provider=None, benchmark_provider=None):
         self.root, self.adapter, self.clock = Path(root), adapter, clock
+        self._feed_conflicts = set()
+        self._retired = set()
         self.reference_provider = reference_provider
         self.benchmark_provider = benchmark_provider
         if self.benchmark_provider is None and configuration.get('benchmark_source'):
@@ -100,6 +102,7 @@ class StrategyInstances:
                     instance_id=owner, allocation_id=binding['allocation_id'],
                     logical_strategy=binding['strategy_id'])
             if self.store.capital_balance(facts.account_id, owner)[3]:
+                self._retired.add(owner)
                 self.state['instances'][owner] = {'state': 'RETIRED'}
                 continue
             if registration.get('native_v69', False):
@@ -205,20 +208,82 @@ class StrategyInstances:
     def corporate_actions(self, session, account_id):
         first = self.store.db.execute('SELECT MIN(session) FROM portfolio_plans WHERE account=?',
                                       (account_id,)).fetchone()[0]
-        since = first or session
+        since = min(first or session, session)
         announcements = read_announcements(self.adapter.http, since=since, until=session)
         receipts = self.adapter.read_corporate_activities(after=since + 'T00:00:00Z')
         return CorporateReceiptJournal(self.store, account_id).reconcile_account(
             self.runner.executor, announcements=announcements, receipts=receipts)
 
+    def _instance_service(self, instance, service, at, *, spec=None):
+        spec = instance.spec if spec is None else spec
+        if spec.schedule.get('phase_policy') is None:
+            return service
+        from .market_data.client import MarketDataClient
+        from .market_data.service import MarketDataService
+        phase = service.calendar.phase_at(at).phase
+        feeds = spec.data.get('phase_feeds', {})
+        live_feed = feeds.get(phase, service.client.feed)
+        def client(feed):
+            original = service.client
+            return MarketDataClient(original.credentials, feed=feed, request=original.request,
+                                    timeout=original.timeout, attempts=original.attempts, now=original.now)
+        history_feed = spec.data.get('history_feed', service.history_client.feed)
+        routed = MarketDataService(client(live_feed), service.cache, service.calendar,
+                                   history_client=client(history_feed))
+        routed.stream_path = self.root / 'market-stream.sqlite3'
+        routed.phase_history_feeds = dict(spec.data.get('phase_history_feeds', {}))
+        routed.phase_history_clients = {phase: client(feed)
+                                       for phase, feed in routed.phase_history_feeds.items()}
+        return routed
+
+    def market_demand(self, calendar, at, *, default_feed):
+        phase = calendar.phase_at(at).phase
+        regular = phase == 'REGULAR'
+        symbols = set()
+        self._feed_conflicts = set()
+        feed, history_feed = default_feed, default_feed
+        if regular:
+            symbols.update(symbol for owner, native in self.native.items() if owner not in self._retired
+                           for symbol in native.strategy.spec.symbols)
+            symbols.update(symbol for owner, instance in self.instances.items()
+                           if owner not in self._retired and instance.runtime is not None
+                           and instance.spec.schedule.get('phase_policy') is None
+                           for symbol in instance.spec.symbols)
+        for owner, instance in self.instances.items():
+            if (owner in self._retired or instance.runtime is None
+                    or instance.spec.schedule.get('phase_policy') is None):
+                continue
+            if phase not in instance.spec.schedule['phase_policy']['decision_phases']:
+                continue
+            live = instance.spec.data.get('phase_feeds', {}).get(phase)
+            history = instance.spec.data.get('phase_history_feeds', {}).get(phase)
+            if live is None or history is None or symbols and (live != feed or history != history_feed):
+                self._feed_conflicts.add(instance.binding['instance_id'])
+                instance.state.update(state='PREPARATION_INCOMPLETE', reason='MARKET_FEED_DEMAND_CONFLICT')
+                continue
+            feed, history_feed = live, history
+            symbols.update(instance.spec.symbols)
+        return tuple(sorted(symbols)), feed, history_feed
+
     def _tick_instance(self, owner, instance, service, at, account):
+        base_service = service
         view, controller = self.views[owner], self.controllers[owner]
-        controller.adapter.market_service = service
-        if instance.runtime is not None:
-            instance.runtime.adapter.bind_market(service, instance.data)
+        controller.adapter.market_service = base_service
+        controller.adapter.market_service_for_spec = lambda spec: self._instance_service(
+            instance, base_service, at, spec=spec)
+        phase_policy = instance.spec.schedule.get('phase_policy')
+        phase = base_service.calendar.phase_at(at).phase if phase_policy is not None else None
+        gated = (owner in self._feed_conflicts
+                 or phase_policy is not None and phase not in phase_policy['decision_phases'])
+        if gated:
+            instance.recover(base_service, None, reconcile_only=True)
+        else:
+            service = self._instance_service(instance, base_service, at)
+            if instance.runtime is not None:
+                instance.runtime.adapter.bind_market(service, instance.data)
         if view.pending() is not None or view.activation_callback() is not None:
             outstanding = view.outstanding(instance.package_id)
-            if instance.runtime is None and outstanding:
+            if outstanding and (instance.runtime is None or gated):
                 return instance
             for receipt in outstanding:
                 instance.runtime.adapter.execute(receipt)
@@ -230,14 +295,25 @@ class StrategyInstances:
             if snapshot['active'] != instance.package_id or instance.runtime is None:
                 instance = self._bind(owner, snapshot['active'], account)
                 controller.adapter.instance = instance
-                if instance.runtime is not None:
-                    instance.runtime.adapter.bind_market(service, instance.data)
+        phase_policy = instance.spec.schedule.get('phase_policy')
+        phase = base_service.calendar.phase_at(at).phase if phase_policy is not None else None
+        if (owner in self._feed_conflicts
+                or phase_policy is not None and phase not in phase_policy['decision_phases']):
+            if not gated:
+                instance.recover(base_service, None, reconcile_only=True)
+            if owner not in self._feed_conflicts:
+                instance.state.update(state='WAITING_EVENT')
+            return instance
+        service = self._instance_service(instance, base_service, at)
+        if instance.runtime is not None:
+            instance.runtime.adapter.bind_market(service, instance.data)
         if instance.runtime is None:
             snapshot = view.snapshot()
             if snapshot['previous'] is not None and not view.outstanding(instance.package_id):
                 view.rollback('PACKAGE_BLOCKED', expected_active=instance.package_id)
             return instance
-        required_feed = instance.spec.data.get('feed')
+        required_feed = (service.client.feed if phase_policy is not None
+                         else instance.spec.data.get('feed'))
         if required_feed is not None and required_feed != service.client.feed:
             instance.state.update(state='PREPARATION_INCOMPLETE',
                                   reason='strategy requires its declared Alpaca feed: ' + required_feed)
@@ -260,6 +336,7 @@ class StrategyInstances:
         if not blocked:
             process_command(self.capital, facts.account_id, operating_errors=(AlpacaError,))
         retired = {owner for owner in self.views if self.store.capital_balance(facts.account_id, owner)[3]}
+        self._retired = retired
         for owner, view in self.views.items():
             if owner in retired:
                 self.state['instances'][owner] = {'state': 'RETIRED'}

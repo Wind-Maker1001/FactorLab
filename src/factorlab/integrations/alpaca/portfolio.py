@@ -3,7 +3,8 @@ from datetime import datetime, timezone
 from decimal import Decimal as D
 from hashlib import sha256
 
-from factorlab.trading.contracts import OrderEvent, OrderStatus, Side
+from factorlab.trading.contracts import OrderEvent, OrderExecution, OrderStatus, Side
+from .models import instant
 from factorlab.trading.control import RiskRejected
 from factorlab.trading.portfolio_execution import (
     ExecutionQuote, OrderAbsent, PortfolioExecutor, SubmissionNotAttempted,
@@ -111,7 +112,11 @@ class AlpacaPortfolioAdapter:
             details['observed_at']]).encode()).hexdigest()
         return OrderEvent(client_order_id, details['exchange_order_id'], details['status'],
             quantity, price, details['observed_at'], 'alpaca-paper-execution-activities', event_id,
-            cumulative_filled_notional=notional)
+            cumulative_filled_notional=notional,
+            execution_activities=tuple(OrderExecution(row['id'], D(row['qty']),
+                D(row['qty']) * D(row['price']), instant(row['transaction_time']))
+                for row in sorted(unique.values(), key=lambda row: (row['transaction_time'], row['id'])))
+                if intent.extended_hours else ())
 
     def submit_risk_checked(self, intent, admit):
         return self.submit_order(intent, risk_admission=admit)

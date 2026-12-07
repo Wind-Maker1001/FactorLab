@@ -1,10 +1,12 @@
 """Immutable market-data vintages with an atomic active-generation pointer."""
 from collections import OrderedDict
+from contextlib import nullcontext
 from dataclasses import dataclass, asdict
 import hashlib
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 import uuid
 
@@ -45,6 +47,10 @@ class MarketCache:
             self._frames.popitem(last=False)
 
     def load(self, series):
+        with publication_lock(self.root, series.key):
+            return self._load(series)
+
+    def _load(self, series):
         pointer = self.root / (series.key + '.json')
         if not pointer.exists():
             return pd.DataFrame(), None
@@ -66,13 +72,14 @@ class MarketCache:
         self._cache_put(cache_key, frame)
         return frame.copy(), metadata
 
-    def publish(self, series, rows, *, start, end, calendar_version, captured_at):
+    def publish(self, series, rows, *, start, end, calendar_version, captured_at,
+                minute_state=None, _locked=False):
         """Replace the requested interval; adjusted updates must cover the old window."""
         start, end = pd.Timestamp(start), pd.Timestamp(end)
         if start > end:
             raise ValueError('reversed capture range')
-        with publication_lock(self.root, series.key):
-            old, previous = self.load(series)
+        with nullcontext() if _locked else publication_lock(self.root, series.key):
+            old, previous = self._load(series)
             if previous and series.adjustment != 'raw':
                 if start > pd.Timestamp(previous['start']) or end < pd.Timestamp(previous['end']):
                     raise ValueError('adjusted history requires full-window refresh')
@@ -105,6 +112,9 @@ class MarketCache:
                         'requests': (previous['requests'] if previous else []) + [[str(start), str(end)]],
                         'calendar_version': calendar_version, 'captured_at': str(captured_at),
                         'sha256': hashlib.sha256(payload).hexdigest(), 'rows': len(frame)}
+            if minute_state is not None:
+                metadata['minute_state'] = minute_state
+                metadata['requests'] = [[str(start), str(end)]]
             (folder / 'manifest.json').write_text(json.dumps(metadata, sort_keys=True))
             temporary = self.root / (generation + '.pointer')
             with temporary.open('x') as output:
@@ -115,11 +125,112 @@ class MarketCache:
             self._cache_put((series.key, generation, metadata['sha256']), frame.copy())
             return metadata
 
+    def update_minutes(self, series, fetch, *, start, end, trading_date,
+                       calendar_version, captured_at, revision_minutes=15, observations=None,
+                       phase_end=None):
+        """Requery absent minutes and a revision tail; request coverage is not observation."""
+        with publication_lock(self.root, series.key):
+            result = self._update_minutes(series, fetch, start=start, end=end,
+                trading_date=trading_date, calendar_version=calendar_version,
+                captured_at=captured_at, revision_minutes=revision_minutes,
+                observations=observations, phase_end=phase_end)
+        self._prune_minutes()
+        return result
+
+    def _update_minutes(self, series, fetch, *, start, end, trading_date,
+                        calendar_version, captured_at, revision_minutes, observations, phase_end):
+        start, end = (pd.Timestamp(value).tz_convert('UTC') for value in (start, end))
+        old, previous = self._load(series)
+        observation_cursor = previous.get('minute_state', {}).get('observation_cursor', '') if previous else ''
+        incoming = None
+        if observations is not None:
+            incoming, observation_cursor = observations(observation_cursor)
+        expected = pd.date_range(start, end, freq='min', inclusive='left')
+        observed_frames = [frame for frame in (old, incoming)
+                           if frame is not None and not frame.empty]
+        observed = pd.DatetimeIndex([], tz=start.tz)
+        for frame in observed_frames:
+            observed = observed.union(pd.DatetimeIndex(frame.loc[frame.complete, 'opened_at']))
+        missing = expected.difference(observed)
+        previous_state = previous.get('minute_state', {}) if previous else {}
+        close_ready = (phase_end is not None and end >= pd.Timestamp(phase_end)
+                       and pd.Timestamp(captured_at) >= pd.Timestamp(phase_end)
+                       + pd.Timedelta(minutes=revision_minutes))
+        sealed_tail = (close_ready and previous_state.get('closed_tail_refreshed', False)
+                       and pd.Timestamp(previous_state['end']) >= end)
+        tail = max(start, end - pd.Timedelta(minutes=revision_minutes))
+        needed = (missing if sealed_tail else missing.union(expected[expected >= tail])).sort_values()
+        if series.adjustment != 'raw':
+            needed = expected
+        ranges = []
+        for stamp in needed:
+            if ranges and ranges[-1][1] == stamp:
+                ranges[-1] = (ranges[-1][0], stamp + pd.Timedelta(minutes=1))
+            else:
+                ranges.append((stamp, stamp + pd.Timedelta(minutes=1)))
+        if (not ranges and (incoming is None or incoming.empty)
+                and previous_state.get('observation_cursor', '') == observation_cursor):
+            return old, previous
+        updates = [fetch(a, b) for a, b in ranges]
+        frames = ([old] if not old.empty else []) + updates
+        if incoming is not None and not incoming.empty:
+            frames.append(incoming)
+        if not frames:
+            return self._load(series)
+        populated = [frame for frame in frames if not frame.empty]
+        frame = pd.concat(populated, ignore_index=True) if populated else frames[0].copy()
+        frame = frame.loc[(frame.opened_at >= start) & (frame.closed_at <= end)]
+        if 'received_at' in frame:
+            frame = frame.sort_values('received_at', kind='stable')
+        frame = frame.drop_duplicates(['instrument_id', 'event_at'], keep='last')
+        absent = expected.difference(pd.DatetimeIndex(frame.loc[frame.complete, 'opened_at']))
+        state = dict(trading_date=str(pd.Timestamp(trading_date).date()),
+                     start=start.isoformat(), end=end.isoformat(),
+                     missing=[stamp.isoformat() for stamp in absent],
+                     revision_minutes=revision_minutes, observation_cursor=observation_cursor,
+                     closed_tail_refreshed=bool(close_ready))
+        metadata = self.publish(series, frame, start=trading_date, end=trading_date,
+                                calendar_version=calendar_version, captured_at=captured_at,
+                                minute_state=state, _locked=True)
+        # Frozen strategy inputs are separate persisted events, not cache generations.
+        for folder in self.root.glob(series.key + '-*'):
+            if folder.is_dir() and folder.name != metadata['generation']:
+                shutil.rmtree(folder)
+            elif folder.suffix == '.pointer':
+                folder.unlink()
+        for key in list(self._frames):
+            if key[0] == series.key and key[1] != metadata['generation']:
+                del self._frames[key]
+        return self._load(series)
+
+    def _prune_minutes(self):
+        with publication_lock(self.root, 'minute-retention'):
+            vintages = []
+            for pointer in self.root.glob('*.json'):
+                entry = json.loads(pointer.read_text())
+                if 'minute_state' in entry:
+                    vintages.append((entry['captured_at'], pointer, entry))
+            for _, pointer, entry in sorted(vintages, key=lambda item: item[0])[:-512]:
+                with publication_lock(self.root, pointer.stem):
+                    current = json.loads(pointer.read_text())
+                    if current['generation'] != entry['generation']:
+                        continue
+                    shutil.rmtree(self.root / entry['generation'])
+                    pointer.unlink()
+                    for key in list(self._frames):
+                        if key[0] == pointer.stem:
+                            del self._frames[key]
+
     def provider(self, series):
-        _, metadata = self.load(series)
-        if metadata is None:
-            raise ValueError('series not captured')
-        return ParquetDataProvider(self.root / metadata['generation'] / 'bars.parquet', metadata['sha256'])
+        with publication_lock(self.root, series.key):
+            _, metadata = self._load(series)
+            if metadata is None:
+                raise ValueError('series not captured')
+            provider = ParquetDataProvider(self.root / metadata['generation'] / 'bars.parquet', metadata['sha256'])
+            if 'minute_state' in metadata:
+                import pyarrow.dataset as ds
+                provider.dataset = ds.dataset(provider.dataset.to_table())
+            return provider
 
     def update(self, series, fetch, *, start, end, calendar_version, captured_at, overlap_days=5):
         """Fetch missing civil-date ranges and revalidate a raw tail; never fill bars."""

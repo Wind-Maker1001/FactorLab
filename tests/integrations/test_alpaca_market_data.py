@@ -95,3 +95,39 @@ def test_cache_empty_response_replaces_interval_not_fabricates(tmp_path):
                   calendar_version='test', captured_at=NOW)
     rows, metadata = cache.load(series)
     assert rows.empty and metadata['requests']
+
+
+@pytest.mark.parametrize('kind', ['bars', 'quotes', 'trades'])
+def test_free_overnight_latest_preserves_event_and_receipt(kind):
+    calls = []
+    event = '2026-12-07T01:00:00Z'
+    payload = {kind: {'SPY': {'t': event}}}
+    def request(url, headers, timeout):
+        calls.append(urlparse(url))
+        return Response(200, {}, payload)
+    client = MarketDataClient(Credentials('a', 'b'), feed='overnight', request=request, now=lambda: NOW)
+    body, received = client.latest(kind, ['SPY'])
+    assert body[kind]['SPY']['t'] == event
+    assert received == NOW
+    assert calls[0].path == '/v2/stocks/' + kind + '/latest'
+    assert parse_qs(calls[0].query)['feed'] == ['overnight']
+
+
+def test_free_overnight_snapshot_and_explicit_delayed_history():
+    calls = []
+    def request(url, headers, timeout):
+        calls.append(urlparse(url))
+        if calls[-1].path.endswith('/snapshots'):
+            return Response(200, {}, {'SPY': {'latestQuote': {'t': '2026-12-07T01:00:00Z'}}})
+        return Response(200, {}, {'bars': {'SPY': [{'t': '2026-12-07T01:00:00Z', 'c': 100}]}, 'next_page_token': None})
+    credentials = Credentials('a', 'b')
+    live = MarketDataClient(credentials, feed='overnight', request=request, now=lambda: NOW)
+    assert live.snapshots(['SPY'])[0]['SPY']['latestQuote']['t'] == '2026-12-07T01:00:00Z'
+    with pytest.raises(ValueError, match='explicit boats'):
+        live.bars(['SPY'], '2026-12-07T01:00:00Z', '2026-12-07T01:03:00Z', timeframe='1Min', asof='2026-12-07')
+    history = MarketDataClient(credentials, feed='boats', request=request, now=lambda: NOW)
+    rows = history.bars(['SPY'], '2026-12-07T01:00:00Z', '2026-12-07T01:03:00Z', timeframe='1Min', asof='2026-12-07')
+    assert rows[0]['source'] == 'ALPACA:boats'
+    assert rows[0]['t'] == '2026-12-07T01:00:00Z'
+    assert parse_qs(calls[-1].query)['end'] == ['2026-12-07T01:03:00Z']
+    assert parse_qs(calls[-1].query)['feed'] == ['boats']

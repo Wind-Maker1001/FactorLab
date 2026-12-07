@@ -122,11 +122,14 @@ def test_real_package_two_asset_execution_and_restart_do_not_repeat_decision_or_
                    instance_id='balanced', allocation_id='balanced-usd')
     account = Account()
     cal = calendar()
+    history_price = 10
     def history(instrument, *args, **kwargs):
         if interval_seconds is None:
-            rows = [dict(t='2026-11-23T05:00:00Z', o=10, h=10, l=10, c=10, v=100)]
+            rows = [dict(t='2026-11-23T05:00:00Z', o=history_price, h=history_price,
+                         l=history_price, c=history_price, v=100)]
         else:
-            rows = [dict(t=stamp.isoformat(), o=10, h=10, l=10, c=10, v=100)
+            rows = [dict(t=stamp.isoformat(), o=history_price, h=history_price,
+                         l=history_price, c=history_price, v=100)
                     for stamp in pd.date_range('2026-11-24T14:30:00Z', periods=90, freq='min')]
         return normalize_bars(rows, instrument, calendar=cal, timeframe=kwargs['timeframe'],
                               received_at=now, feed='iex')
@@ -167,6 +170,18 @@ def test_real_package_two_asset_execution_and_restart_do_not_repeat_decision_or_
             assert len(account.posts) == 2
             assert view.checkpoint() == {'events': 1}
             assert len(list((tmp_path / 'events').glob('*.json'))) == 1
+            from factorlab.integrations.alpaca.scheduling import schedule_window
+            from factorlab.trading.storage import dumps
+            window = schedule_window(cal, strategy.spec.schedule, now)
+            persisted = dumps(instance.event(service, window, account.read_account()))
+            if iteration == 0:
+                original_event = persisted
+                history_price = 20
+            else:
+                assert persisted == original_event
+                instrument = assets.instruments(['SPY'])[0]
+                revised = history(instrument, timeframe='1Day' if interval_seconds is None else '1Min')
+                assert revised.close.eq(20).all()
     account.http = SimpleNamespace(request=lambda *args, **kwargs: [])
     account.read_corporate_activities = lambda **kwargs: []
     configuration = dict(releases=str(tmp_path / 'releases'),

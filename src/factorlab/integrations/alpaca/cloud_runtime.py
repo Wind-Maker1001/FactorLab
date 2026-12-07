@@ -161,12 +161,28 @@ class MarketWorker:
     """Separate connection and SQLite owner; no account or order API access."""
     def __init__(self, config, root, symbols, stop, *, feed='iex'):
         self.config, self.root, self.symbols, self.stop = config, root, tuple(symbols), stop
-        self.feed = feed
+        self.feed, self.history_feed = feed, feed
+        self.legacy_demand = self.demand_identity(feed, feed, self.symbols)
         self.loop, self.changed = None, None
         self.lock = threading.Lock()
         self.state = {'state': 'STARTING', 'last_event_at': None, 'last_rest_at': None,
                       'recoveries': 0, 'error': None}
         self.thread = threading.Thread(target=self.run, name='alpaca-market', daemon=True)
+
+    @staticmethod
+    def demand_identity(feed, history_feed, symbols):
+        return json.dumps([feed, history_feed, sorted(set(symbols))], separators=(',', ':'))
+
+    def recovery_start(self, db, demand, *, at):
+        row = db.execute('SELECT through FROM demand_cursors WHERE demand=?', (demand,)).fetchone()
+        if row is not None:
+            return datetime.fromisoformat(row[0])
+        return at - timedelta(minutes=5)
+
+    @staticmethod
+    def record_cursor(db, demand, through):
+        db.execute('INSERT INTO demand_cursors VALUES (?,?) ON CONFLICT(demand) DO UPDATE '
+                   'SET through=MAX(through,excluded.through)', (demand, through.isoformat()))
 
     def update(self, **values):
         with self.lock:
@@ -174,14 +190,23 @@ class MarketWorker:
 
     def snapshot(self):
         with self.lock:
-            return dict(self.state)
+            return dict(self.state, demanded_symbols=list(self.symbols))
 
     def replace_symbols(self, symbols):
+        self.replace_demand(symbols, feed=self.feed)
+
+    def replace_demand(self, symbols, *, feed, history_feed=None):
+        if feed not in {'iex', 'sip', 'otc', 'boats', 'overnight'}:
+            raise ValueError('unsupported market stream feed')
+        history_feed = feed if history_feed is None else history_feed
+        if history_feed not in {'iex', 'sip', 'otc', 'boats'}:
+            raise ValueError('explicit historical feed required for stream gap recovery')
         symbols = tuple(sorted(set(symbols)))
         with self.lock:
-            if symbols == tuple(sorted(self.symbols)):
+            if (symbols == tuple(sorted(self.symbols)) and feed == self.feed
+                    and history_feed == self.history_feed):
                 return
-            self.symbols = symbols
+            self.symbols, self.feed, self.history_feed = symbols, feed, history_feed
             if self.loop is not None:
                 self.loop.call_soon_threadsafe(self.changed.set)
 
@@ -195,11 +220,10 @@ class MarketWorker:
         from websockets.exceptions import ConnectionClosed, InvalidHandshake
         with self.lock:
             self.loop, self.changed = asyncio.get_running_loop(), asyncio.Event()
-        client = MarketDataClient(Credentials(self.config.key_id, self.config.secret_key),
-                                  feed=self.feed, attempts=1)
         db = sqlite3.connect(self.root / 'market-stream.sqlite3')
         db.execute('PRAGMA journal_mode=WAL')
         db.execute('PRAGMA synchronous=NORMAL')
+        legacy = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='demand_cursors'").fetchone() is None
         db.executescript('''
             CREATE TABLE IF NOT EXISTS events (
                 id INTEGER PRIMARY KEY, received_at TEXT NOT NULL, channel TEXT NOT NULL,
@@ -207,43 +231,67 @@ class MarketWorker:
             CREATE INDEX IF NOT EXISTS events_received_at ON events(received_at);
             CREATE TABLE IF NOT EXISTS gaps (
                 start TEXT NOT NULL, end TEXT NOT NULL, rows INTEGER NOT NULL);
+            CREATE TABLE IF NOT EXISTS demand_cursors (
+                demand TEXT PRIMARY KEY, through TEXT NOT NULL);
         ''')
         retention = StreamRetention(db)
         with db:
             retention.prune(now())
-        row = db.execute('SELECT end FROM gaps ORDER BY rowid DESC LIMIT 1').fetchone()
-        last = datetime.fromisoformat(row[0]) if row else now() - timedelta(minutes=5)
+        if legacy and json.loads(self.legacy_demand)[2]:
+            row = db.execute('SELECT end FROM gaps ORDER BY rowid DESC LIMIT 1').fetchone()
+            if row is not None:
+                with db:
+                    self.record_cursor(db, self.legacy_demand, datetime.fromisoformat(row[0]))
+
+        client = None
+        symbols = ()
+        demand = None
+        last = None
 
         async def recover_gap(*, start, end, **_):
             self.update(state='RECOVERING')
             # Latest quotes cannot repair missing bars. Store the real REST gap rows.
-            rows = await asyncio.to_thread(client.bars, self.symbols, start.isoformat(), end.isoformat(),
+            rows = await asyncio.to_thread(client.bars, symbols, start.isoformat(), end.isoformat(),
                                            timeframe='1Min', asof=end.astimezone(NY).date().isoformat())
             with db:
                 db.executemany('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
-                               [(r['received_at'], 'rest-bars', r['symbol'], json.dumps(r)) for r in rows])
+                               [(r['received_at'], 'rest-bars', r['symbol'],
+                                 json.dumps(dict(r, _feed=client.feed))) for r in rows])
                 db.execute('INSERT INTO gaps VALUES (?,?,?)', (start.isoformat(), end.isoformat(), len(rows)))
+                self.record_cursor(db, demand, end)
                 retention.prune(now())
             self.update(state='CONNECTED', last_rest_at=end.isoformat(),
                         recoveries=self.snapshot()['recoveries'] + 1, error=None)
             return True
 
         async def events():
-            nonlocal last
+            nonlocal last, client, symbols, demand
+            with self.lock:
+                symbols, feed, history_feed = self.symbols, self.feed, self.history_feed
+            if not symbols:
+                self.update(state='IDLE', error=None)
+                await asyncio.Future()
+            demand = self.demand_identity(feed, history_feed, symbols)
+            last = self.recovery_start(db, demand, at=now())
+            with db:
+                self.record_cursor(db, demand, last)
+            client = MarketDataClient(Credentials(self.config.key_id, self.config.secret_key),
+                                      feed=history_feed, attempts=1)
             delay = 1
             while not self.stop.is_set():
                 try:
                     await recover_gap(start=last, end=now())
                     stream = AlpacaStream(api_key=self.config.key_id, secret_key=self.config.secret_key,
-                        feed=self.feed, subscriptions={'bars': self.symbols, 'quotes': self.symbols},
+                        feed=feed, subscriptions={'bars': symbols, 'updatedBars': symbols, 'quotes': symbols},
                         recover_gap=recover_gap, max_reconnects=3)
                     async for event in stream.events():
                         last = event.received_at
                         with db:
+                            self.record_cursor(db, demand, last)
                             if event.channel != 'quotes':
                                 db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
                                            (event.received_at.isoformat(), event.channel, event.symbol,
-                                            json.dumps(event.payload)))
+                                            json.dumps(dict(event.payload, _feed=feed))))
                             retention.prune(now())
                         self.update(state='CONNECTED', last_event_at=event.received_at.isoformat(), error=None)
                         delay = 1
@@ -308,7 +356,8 @@ class Supervisor:
             if not self.symbols:
                 raise ValueError('generic runtime requires a registered active or pending package')
         self.client = MarketDataClient(Credentials(config.key_id, config.secret_key), feed=feed, attempts=1)
-        self.market = MarketWorker(config, root, self.symbols, self.stop, feed=feed)
+        self.market = MarketWorker(config, root,
+            () if instances_configuration is not None else self.symbols, self.stop, feed=feed)
         self.started = now()
         self.last_poll = None
         self.calendar_day = None
@@ -329,9 +378,12 @@ class Supervisor:
         market_open = value.get('schedule', {}).get('market_open', False)
         value['market_available'] = bool(rest and not rest['missing_symbols']
             and (not market_open or rest['fresh_quotes']))
+        market = value['market']
+        market_connected = (market['state'] == 'CONNECTED'
+                            or market['state'] == 'IDLE' and not market['demanded_symbols'])
         value['healthy'] = (value['account_recovered'] and value['error'] is None
                             and value['trade_stream'] == 'CONNECTED'
-                            and value['market_available'] and value['market']['state'] == 'CONNECTED')
+                            and value['market_available'] and market_connected)
         atomic_json(self.root / 'health.json', value)
         return value
 
@@ -353,6 +405,12 @@ class Supervisor:
                 start, end = at.date() - timedelta(days=500), at.date() + timedelta(days=370)
                 self.service = MarketDataService.connect(self.client, None, start=start, end=end)
                 self.calendar_day = at.date()
+            self.adapter.calendar = self.service.calendar
+            self.adapter.clock = now
+            if self.execution is not None and hasattr(self.execution, 'market_demand'):
+                symbols, live_feed, history_feed = self.execution.market_demand(
+                    self.service.calendar, at, default_feed=self.client.feed)
+                self.market.replace_demand(symbols, feed=live_feed, history_feed=history_feed)
             window = weekly_window(self.service.calendar, at)
             quotes, received = self.client.latest('quotes', self.symbols)
             clock, _ = self.client.clock()
@@ -375,7 +433,9 @@ class Supervisor:
                 self.execution.tick(self.service, window, at, facts)
                 if 'instances' in self.execution.state:
                     self.symbols = self.execution.symbols
-                    self.market.replace_symbols(self.symbols)
+                    symbols, live_feed, history_feed = self.execution.market_demand(
+                        self.service.calendar, at, default_feed=self.client.feed)
+                    self.market.replace_demand(symbols, feed=live_feed, history_feed=history_feed)
                 snapshot = self.adapter.recover()
                 cash_request_started_at = now()
                 facts = self.adapter.read_account_details()
