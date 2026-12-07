@@ -71,6 +71,30 @@ def test_composed_json_state_and_hard_risk():
     assert json.loads(json.dumps(decision.state))['last_rebalance'] == 2
 
 
+def test_dynamic_cap_and_scaled_hard_risk_share_effective_limit():
+    strategy = ComposedMomentum(['A'], lookback=2, second_window=3, count=1,
+                                trend_filter=False, gross='.8', per_name_cap='1',
+                                risk_scale='.5', rebalance_every=100, band='1')
+    bars = [{'effective_at': date.isoformat(), 'payload': {'close': close}}
+            for date, close in zip(pd.date_range('2024-01-01', periods=4), [10, 11, 12, 13])]
+    event = dict(historical=False, symbols={'A': {'history': {'closed_bar': bars}}},
+                 account={'equity': 1000, 'positions': {'A': {'quantity': 30}}},
+                 allocation={'gross_cap': '.4'})
+    decision = strategy.decide(event, {'session': 1, 'last_rebalance': 1})
+    assert decision.targets == {'A': D('.2')}
+    event['account']['positions']['A']['quantity'] = D(200) / D(13)
+    assert strategy.decide(event, decision.state).targets == {}
+
+
+def test_decimal_rounding_never_exceeds_gross_cap():
+    symbols = [str(i) for i in range(11)]
+    allocated = allocate_weights(symbols, symbols)
+    assert sum(allocated.values(), D(0)) <= D(1)
+    capped = risk_overlay({str(i): D('.1') for i in range(18)}, gross_cap='1')
+    assert sum(capped.values(), D(0)) <= D(1)
+    assert all(D(0) <= value <= D('.1') for value in capped.values())
+
+
 def study_fixture(tmp_path):
     base = tmp_path / 'base'
     prepare(base, commit='a' * 40)

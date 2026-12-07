@@ -13,9 +13,10 @@ def replay_directory(root, candidate_id):
     return matches[0].parent
 
 
-def compare(left, right, output):
-    reports = [json.loads((root / 'study-results.json').read_text(encoding='utf-8'))
-               for root in (left, right)]
+def compare(left, right, output, left_ledger='study-results.json',
+            right_ledger='study-results.json'):
+    reports = [json.loads((root / ledger).read_text(encoding='utf-8'))
+               for root, ledger in ((left, left_ledger), (right, right_ledger))]
     candidates = [{r['candidate_id']: r for r in report['candidates']} for report in reports]
     if list(candidates[0]) != list(candidates[1]):
         raise ValueError('complete attempted families differ')
@@ -29,7 +30,7 @@ def compare(left, right, output):
         if a['status'] == 'COMPLETED':
             paths = [replay_directory(root, name) for root in (left, right)]
             tables = []
-            for table in ('nav', 'positions', 'trades', 'rejections'):
+            for table in ('nav', 'positions', 'trades', 'rejections', 'actions', 'execution_audit'):
                 frames = [pd.read_parquet(path / (table + '.parquet')) for path in paths]
                 pd.testing.assert_frame_equal(*frames, check_exact=True)
                 tables.append(dict(name=table, rows=len(frames[0]), exact=True))
@@ -44,6 +45,7 @@ def compare(left, right, output):
     completed = sum(record['status'] == 'COMPLETED' for record in results)
     result = dict(schema_version=1, comparison='independent sequential versus parallel Runner',
                   completed_candidates=completed,
+                  ledgers=dict(left=left_ledger, right=right_ledger),
                   exact_financial_tables=True if completed else None, candidates=results)
     output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result, indent=2))
@@ -53,4 +55,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('left', 'right', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--left-ledger', default='study-results.json')
+    parser.add_argument('--right-ledger', default='study-results.json')
     compare(**vars(parser.parse_args()))

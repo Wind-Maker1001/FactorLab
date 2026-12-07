@@ -74,12 +74,14 @@ class ComposedMomentum:
         desired = allocate_weights(self.symbols, selected, gross=self.gross,
                                    method=self.allocation, scores=scores)
         cap = min(self.gross, D(str(event['allocation']['gross_cap'])))
-        desired = risk_overlay(desired, gross_cap=cap, per_name_cap=self.per_name_cap, scale=self.risk_scale)
+        effective_cap = cap * self.risk_scale
+        desired = risk_overlay(desired, gross_cap=effective_cap,
+                               per_name_cap=self.per_name_cap, scale=self.risk_scale)
         equity = D(str(event['account']['equity']))
         current = {symbol: D(str(event['account']['positions'][symbol]['quantity'])) *
                    D(str(event['symbols'][symbol]['history']['closed_bar'][-1]['payload']['close'])) / equity
                    for symbol in self.symbols}
-        hard_risk = (sum(current.values(), D(0)) > cap * self.risk_scale or
+        hard_risk = (sum(current.values(), D(0)) > effective_cap or
                      any(value > self.per_name_cap for value in current.values()))
         due = rebalance_due(session, state.get('last_rebalance'), every=self.rebalance_every,
                             current=current, desired=desired, band=self.band, hard_risk=hard_risk)

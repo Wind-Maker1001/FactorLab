@@ -11,8 +11,8 @@ from factorlab.research.strategy_component_study import search_evidence, save_se
 from factorlab.research.strategy_package_receipts import replay_surface_binding, surface_row_from_replay
 
 
-def consume(prepared, results, output):
-    report = json.loads((results / 'study-results.json').read_text(encoding='utf-8'))
+def consume(prepared, results, output, ledger='study-results.json'):
+    report = json.loads((results / ledger).read_text(encoding='utf-8'))
     completed = [r for r in report['candidates'] if r['status'] == 'COMPLETED']
     if not completed:
         raise ValueError('completed financial replays required')
@@ -40,7 +40,7 @@ def consume(prepared, results, output):
             raise ValueError('separate surfaces required for different economic windows')
         context = current
         rows.append(surface_row_from_replay(replay, candidate=candidate, context=context, inputs=inputs))
-    receipt = sha256((results / 'study-results.json').read_bytes()).hexdigest()
+    receipt = sha256((results / ledger).read_bytes()).hexdigest()
     for record in report['candidates']:
         if record['status'] != 'COMPLETED':
             rows.append(SurfaceRow(Candidate('composed-momentum', record['candidate_id'], record['coordinates']),
@@ -68,4 +68,5 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('prepared', 'results', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
+    parser.add_argument('--ledger', default='study-results.json')
     consume(**vars(parser.parse_args()))

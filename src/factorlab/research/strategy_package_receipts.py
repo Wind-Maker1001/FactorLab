@@ -302,7 +302,9 @@ def analyze_replays(receipts, *, weights, at, bootstrap_options=None,
                 label_id='aligned_net_daily_return', benchmark_id='none',
                 calendar=tuple(wide.index.strftime('%Y-%m-%d')), holding_days=1,
                 periods_per_year=periods_per_year, risk_free_rate=risk_free_rate,
-                source_kind='SYNTHETIC' if 'SYNTHETIC' in source_kinds else 'REAL_CANDIDATE')
+                source_kind=('SYNTHETIC' if 'SYNTHETIC' in source_kinds else
+                             'HISTORICAL_REUSE' if 'HISTORICAL_REUSE' in source_kinds else
+                             'REAL_CANDIDATE'))
             overfitting = evaluate_overfitting(
                 ResearchEvaluation(context), 'strategy_package_replay', wide,
                 search=search, **(overfitting_options or {}))

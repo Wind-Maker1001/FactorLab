@@ -1,5 +1,17 @@
 """Target calculations only; settlement, lots and orders belong to V2 adapters."""
-from decimal import Decimal
+from decimal import Decimal, ROUND_DOWN, localcontext
+
+
+def _within_gross(weights, limit):
+    """Allocate rounding residuals in declared order without exceeding the cap."""
+    remaining = limit
+    result = {}
+    with localcontext() as context:
+        context.rounding = ROUND_DOWN
+        for symbol, weight in weights.items():
+            result[symbol] = min(weight, remaining)
+            remaining -= result[symbol]
+    return result
 
 
 def allocate_weights(universe, selected, *, gross=Decimal('1'), method='equal', scores=None):
@@ -28,7 +40,7 @@ def allocate_weights(universe, selected, *, gross=Decimal('1'), method='equal', 
     else:
         raise ValueError('unsupported allocation method')
     weights.update({symbol: gross * weight for symbol, weight in allocation.items()})
-    return weights
+    return _within_gross(weights, gross)
 
 
 def risk_overlay(weights, *, gross_cap, per_name_cap=Decimal('1'), scale=Decimal('1')):
@@ -44,7 +56,7 @@ def risk_overlay(weights, *, gross_cap, per_name_cap=Decimal('1'), scale=Decimal
     capped = {symbol: min(value * scale, per_name_cap) for symbol, value in values.items()}
     gross = sum(capped.values(), Decimal(0))
     ratio = min(Decimal(1), gross_cap / gross) if gross else Decimal(1)
-    return {symbol: value * ratio for symbol, value in capped.items()}
+    return _within_gross({symbol: value * ratio for symbol, value in capped.items()}, gross_cap)
 
 
 def rebalance_due(session, last_session, *, every, current, desired, band=Decimal(0), hard_risk=False):
