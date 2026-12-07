@@ -40,6 +40,15 @@ def test_four_model_chain_and_actual_evaluation(completed):
     assert not result.comparison.empty
 
 
+def test_execution_covers_audited_prediction_holding_tail(completed):
+    _, result, _ = completed
+    for model, walk in result.walk_forward.items():
+        last_exit = pd.to_datetime(walk.predictions.exit_date).max()
+        assert result.executions[model].nav.date.max() == last_exit
+        assert pd.to_datetime(result.evaluations[model][1].context.calendar[-1]) == last_exit
+        assert last_exit > walk.predictions.date.max() + pd.offsets.BDay()
+
+
 def test_cash_positions_nav_and_unfilled_targets(completed):
     config, result, _ = completed
     for execution in result.executions.values():
@@ -81,13 +90,84 @@ def test_prediction_adapter_future_risk_isolation(objective):
         pd.testing.assert_frame_equal(left, right)
 
 
-def test_real_data_reaches_exploratory_pipeline(tmp_path):
+def test_real_data_requires_adjusted_risk_consumption_evidence(tmp_path):
+    from factorlab.data.hub.price_consumption import PriceConsumptionError
+
     config, hub, _ = configured(tmp_path / 'output', models=['ridge'])
     config = replace(config, source_kind='REAL_CANDIDATE')
-    result = ResearchPipeline(config).run(
-        hub, tracker=ExperimentTracker(tmp_path / 'tracker'),
-        repo_root=__import__('pathlib').Path(__file__).resolve().parents[2], command=['test'])
-    assert result.walk_forward['ridge'].predictions.shape[0] > 0
+    with pytest.raises(PriceConsumptionError, match='CONTRACT_MISSING'):
+        ResearchPipeline(config).run(
+            hub, tracker=ExperimentTracker(tmp_path / 'tracker'),
+            repo_root=__import__('pathlib').Path(__file__).resolve().parents[2], command=['test'])
+
+
+@pytest.mark.parametrize('change', ['qualified', 'future_event', 'wrong_version'])
+def test_real_adjusted_risk_respects_scoped_evidence(tmp_path, monkeypatch, change):
+    from factorlab.data.hub.contracts import QueryResult
+    from factorlab.data.hub.price_consumption import PriceConsumptionError, SCHEMA
+
+    config, hub, provider = configured(tmp_path / 'output', models=['ridge'])
+    config = replace(config, source_kind='REAL_CANDIDATE')
+    original = provider.read
+
+    def read(kind, **kwargs):
+        response = original(kind, **kwargs)
+        if kind != 'daily_bars':
+            return response
+        frame = response.data
+        contract = dict(schema=SCHEMA, source_id=response.metadata.source_id,
+            data_version=response.metadata.data_version, field='adj_close',
+            basis='ADJUSTED_CANDIDATE', qualification='RESEARCH_QUALIFIED',
+            purposes=['ADJUSTED_FACTOR'], unit='CNY/share', adjustment_policy='HFQ',
+            evidence=['synthetic scoped evidence'], available_at='2023-01-01T15:00:00+08:00',
+            adjustment_event_dates=[], scope=[dict(symbol=kwargs['symbol'],
+                start=str(frame.date.min().date()), end=str(frame.date.max().date()))])
+        if change == 'future_event':
+            contract['adjustment_event_dates'] = ['2025-01-01T15:00:00+08:00']
+        elif change == 'wrong_version':
+            contract['data_version'] = 'different-source-version'
+        return QueryResult(frame, replace(response.metadata,
+            field_semantics={'adj_close': {'consumption': contract}}))
+
+    monkeypatch.setattr(provider, 'read', read)
+    def run():
+        return ResearchPipeline(config).run(hub, tracker=ExperimentTracker(tmp_path / 'tracker'),
+            repo_root=__import__('pathlib').Path(__file__).resolve().parents[2], command=['test-risk-evidence'])
+    if change == 'qualified':
+        assert not run().decisions['ridge'].empty
+    else:
+        with pytest.raises(PriceConsumptionError, match='FUTURE_ADJUSTMENT_EVENT|CONTRACT_IDENTITY_MISMATCH'):
+            run()
+
+
+@pytest.mark.parametrize('mode', ['batch', 'incremental_feedback'])
+def test_split_in_warmup_uses_comparable_adjusted_risk(tmp_path, monkeypatch, mode):
+    import factorlab.application.research_pipeline as pipeline
+
+    config, hub, provider = configured(tmp_path / 'output', models=['ridge'])
+    config = replace(config, execution_mode=mode)
+    bars = provider.tables['daily_bars']
+    dates = pd.DatetimeIndex(sorted(bars.date.unique()))
+    split = dates[115]
+    before = bars.date < split
+    for column in ['raw_open', 'raw_high', 'raw_low', 'raw_close', 'open', 'high', 'low', 'close']:
+        bars.loc[before, column] *= 2
+    expected = bars.pivot(index='date', columns='symbol', values='adj_close').sort_index().pct_change(fill_method=None).iloc[1:]
+    adapter = 'prediction_targets' if mode == 'batch' else 'feedback_execution'
+    original = getattr(pipeline, adapter)
+    captured = []
+
+    def record(predictions, returns, **kwargs):
+        pd.testing.assert_frame_equal(returns, expected)
+        captured.append(returns)
+        return original(predictions, returns, **kwargs)
+
+    monkeypatch.setattr(pipeline, adapter, record)
+    result = ResearchPipeline(config).run(hub, tracker=ExperimentTracker(tmp_path / 'tracker'),
+        repo_root=__import__('pathlib').Path(__file__).resolve().parents[2], command=['test-split'])
+    assert captured
+    assert result.walk_forward['ridge'].predictions.date.min() > split
+    assert result.executions['ridge'].nav.date.max() == result.walk_forward['ridge'].predictions.exit_date.max()
 
 
 def test_future_information_does_not_change_earlier_decisions(completed, tmp_path):

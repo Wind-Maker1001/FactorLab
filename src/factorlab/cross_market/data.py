@@ -57,6 +57,7 @@ class CSVDataProvider:
             raise ContractError('CSV requires explicit identity/date mapping and source version')
 
     def batches(self, start, end, instrument_ids=None, columns=None, batch_size=65536):
+        instrument_ids = None if instrument_ids is None else tuple(instrument_ids)
         for f in pd.read_csv(self.path, usecols=list(self.mapping), chunksize=batch_size):
             f = f.rename(columns=self.mapping)
             f['date'] = pd.to_datetime(f.date)

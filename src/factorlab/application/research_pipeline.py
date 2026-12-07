@@ -13,6 +13,8 @@ from factorlab.backtest.fees import FeeSchedule
 from factorlab.backtest.capacity import ResearchExecutionScenario
 from factorlab.compute import ComputeConfig
 from factorlab.data.hub import DataHub
+from factorlab.data.hub.contracts import QueryResult
+from factorlab.data.hub.price_consumption import require_fields
 from factorlab.dataset import DatasetBuilder
 from factorlab.dataset.identity import file_hash, frame_hash
 from factorlab.dataset.partitioned import ChunkedConfig
@@ -202,6 +204,7 @@ class ResearchPipeline:
         if not c.models:
             raise ValueError('at least one predeclared model required')
         tables, sources = {}, {}
+        risk_sources = []
         for name, queries in c.queries.items():
             values, metadata = [], []
             for query in queries:
@@ -211,6 +214,8 @@ class ResearchPipeline:
                     raise ValueError('DataHub version differs from pinned query')
                 if c.source_kind == 'SYNTHETIC' and response.metadata.provenance.get('source_kind') != 'SYNTHETIC':
                     raise ValueError('synthetic mode requires explicitly synthetic provider provenance')
+                if name == 'bars':
+                    risk_sources.append((query, response))
                 values.append(response.data)
                 metadata.append(asdict(response.metadata))
             if name == 'calendar':
@@ -235,7 +240,7 @@ class ResearchPipeline:
         dataset = c.builder.build_chunked(tables['bars'], tables['benchmark'], membership,
             tables['status'], tables['listings'], calendar,
             output_dir=output / 'dataset', config=c.chunked)
-        closes = tables['bars'].pivot(index='date', columns='symbol', values='raw_close').sort_index()
+        closes = tables['bars'].pivot(index='date', columns='symbol', values='adj_close').sort_index()
         returns = closes.pct_change(fill_method=None).iloc[1:]
         provenance = capture_run_provenance(repo_root)
         runs, walks, targets, decisions, executions, evaluations = [], {}, {}, {}, {}, {}
@@ -255,8 +260,28 @@ class ResearchPipeline:
             fit_identities = {fold: frame_hash(group[['model_name', 'model_parameters',
                 'feature_names', 'fit_source_sha256']].drop_duplicates().reset_index(drop=True))
                 for fold, group in walk.diagnostic_audit.groupby('fold')}
-            first, last = walk.predictions.date.min(), walk.predictions.date.max()
-            execution_dates = calendar[(calendar >= first) & (calendar <= calendar[calendar.get_loc(last) + 1])]
+            first = walk.predictions.date.min()
+            last = pd.to_datetime(walk.predictions.exit_date, errors='raise').max()
+            if last not in calendar:
+                raise ValueError('prediction exit date exceeds execution calendar coverage')
+            execution_dates = calendar[(calendar >= first) & (calendar <= last)]
+            if len(execution_dates.difference(pd.DatetimeIndex(tables['benchmark'].date))):
+                raise ValueError('benchmark does not cover prediction holding horizon')
+            if c.source_kind == 'REAL_CANDIDATE':
+                for date, group in list(walk.predictions.groupby('date', sort=True))[::c.rebalance_sessions]:
+                    risk_dates = returns.loc[returns.index <= date].tail(c.risk_lookback).index
+                    # Include the preceding close used by the first return.
+                    price_dates = closes.index[closes.index.get_indexer(risk_dates).min() - 1:
+                                               closes.index.get_loc(risk_dates[-1]) + 1]
+                    for query, response in risk_sources:
+                        scoped = response.data.loc[response.data.date.isin(price_dates)
+                            & response.data.symbol.isin(group.symbol)]
+                        if scoped.empty:
+                            continue
+                        require_fields(QueryResult(scoped, response.metadata),
+                            {'adj_close': ('ADJUSTED_FACTOR', 'CNY/share')},
+                            identity=(response.metadata.source_id, query.version),
+                            cutoff=pd.Timestamp(date).tz_localize('Asia/Shanghai') + pd.Timedelta(hours=15))
             bars = tables['bars'].loc[tables['bars'].date.isin(execution_dates)].merge(
                 tables['status'], on=['date', 'symbol'], validate='one_to_one')
             benchmark = tables['benchmark'].loc[tables['benchmark'].date.isin(execution_dates)]

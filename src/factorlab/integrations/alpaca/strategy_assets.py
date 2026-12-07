@@ -26,6 +26,8 @@ class StrategyAssets:
                                     or set(spec.execution['time_in_force']) != {'DAY'}):
             raise StrategyAssetIneligible('extended-hours execution requires LIMIT DAY')
         shorting = spec.execution['shorting']
+        if shorting and spec.execution['fractional_quantities']:
+            raise StrategyAssetIneligible('Alpaca shorting requires whole-share quantities')
         if shorting:
             policy = (None if self.capital_policy is None else
                       self.capital_policy.equity_margin_policy(

@@ -134,6 +134,35 @@ def test_forward_cash_engine_warmup_reference_and_resume(tmp_path, market, monke
         run_replay(release, definition, inputs, out)
 
 
+@pytest.mark.parametrize('labels', [[100, 101, 102, 103], [3, 0, 2, 1]])
+def test_benchmark_initialization_is_positional(tmp_path, labels):
+    release, definition, inputs = fixture(tmp_path)
+    benchmark = pd.read_json(inputs['benchmark'])
+    benchmark['benchmark_nav'] = [1.1, 1.21, 1.089, 1.1979]
+    benchmark.index = labels
+    inputs['benchmark'] = tmp_path / 'benchmark.parquet'
+    benchmark.to_parquet(inputs['benchmark'])
+    out = tmp_path / 'out'
+    run_replay(release, definition, inputs, out)
+    daily = pd.DataFrame(json.loads((out / 'evaluation.json').read_text())['tables']['daily']['data'])
+    assert daily.benchmark_return.tolist() == pytest.approx([.1, .1, -.1, .1])
+    assert daily.benchmark_nav.tolist() == pytest.approx(benchmark.benchmark_nav.tolist())
+
+
+def test_turnover_uses_prior_nav_opening_equity(tmp_path):
+    release, definition, inputs = fixture(tmp_path)
+    out = tmp_path / 'out'
+    summary = run_replay(release, definition, inputs, out)
+    daily = pd.DataFrame(json.loads((out / 'evaluation.json').read_text())['tables']['daily']['data'])
+    trades = pd.read_parquet(out / 'trades.parquet')
+    nav = pd.read_parquet(out / 'nav.parquet')
+    gross = (trades.quantity.abs() * trades.price).groupby(trades.date).sum()
+    expected = nav.date.map(gross).fillna(0.) / (nav.nav.shift(1, fill_value=1.) * 10000.)
+    assert daily.turnover.tolist() == pytest.approx(expected.tolist())
+    assert summary['metrics']['portfolio_turnover']['value'] == pytest.approx(expected.sum())
+    assert expected.sum() != pytest.approx(gross.sum() / 10000.)
+
+
 def test_recovery_after_initial_journal_creation(tmp_path, monkeypatch):
     from factorlab.research import strategy_package_replay as replay
     release, definition, inputs = fixture(tmp_path)

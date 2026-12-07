@@ -29,7 +29,7 @@ tar -xf "$bundle" -C "$release/source" \
 "$release/venv/bin/python" -m pip check
 "$release/venv/bin/python" -m pip freeze > "$release/dependencies.txt"
 printf '%s\n' "$revision" > "$release/revision"
-printf '#!/bin/sh\nexec %s/venv/bin/python -m factorlab.integrations.alpaca.cloud_runtime run --revision %s\n' "$release" "$revision" > "$release/run"
+printf '#!/bin/sh\nexec %s/venv/bin/python -I -m factorlab.integrations.alpaca.cloud_runtime run --revision %s "$@"\n' "$release" "$revision" > "$release/run"
 chmod 755 "$release/run"
 install -m 644 "$release/source/deploy/systemd/"factorlab-alpaca-paper* /etc/systemd/system/
 # Runtime state is never part of a release or rollback.
@@ -41,8 +41,23 @@ if [ -L "$base/current" ]; then
         "$base/current/venv/bin/python" -I -c 'import shlex, sys; env = dict(item.split("=", 1) for item in shlex.split(sys.stdin.read())); print(env.get("FACTORLAB_ALPACA_STATE_ROOT", "/var/lib/factorlab-alpaca-paper"))')
     preparation=
     if [ "$migration" = default ]; then
+        previous_pid=$(systemctl show factorlab-alpaca-paper.service --property=MainPID --value)
+        previous_exec=$(systemctl show factorlab-alpaca-paper.service --property=ExecStart --value)
         previous_source=$(systemctl show factorlab-alpaca-paper.service --property=Environment --value |
-            "$base/current/venv/bin/python" -I -B -c 'import os,shlex,sys; env=dict(item.split("=",1) for item in shlex.split(sys.stdin.read()) if "=" in item); sys.path[:0]=env.get("PYTHONPATH", "").split(os.pathsep) if env.get("PYTHONPATH") else []; from factorlab.strategies.loader import SOURCE_ROOT; print(SOURCE_ROOT)')
+            "$base/current/venv/bin/python" -I -B -c 'import os,shlex,sys
+from pathlib import Path
+pid, execution = sys.argv[1:]
+if int(pid):
+    argv = Path(f"/proc/{pid}/cmdline").read_bytes().decode().rstrip("\0").split("\0")
+    env = dict(item.split("=", 1) for item in Path(f"/proc/{pid}/environ").read_text().split("\0") if "=" in item)
+else:
+    argv = shlex.split(execution.split("argv[]=", 1)[1].split(" ;", 1)[0])
+    env = dict(item.split("=", 1) for item in shlex.split(sys.stdin.read()) if "=" in item)
+    if argv[0].endswith("/run"):
+        argv = shlex.split(Path(argv[0]).read_text().splitlines()[1])[1:]
+sys.path[:0] = env.get("PYTHONPATH", "").split(os.pathsep) if "-I" not in argv and env.get("PYTHONPATH") else []
+from factorlab.strategies.loader import SOURCE_ROOT
+print(SOURCE_ROOT)' "$previous_pid" "$previous_exec")
         preparation=$(runuser -u factorlab-alpaca -- "$release/venv/bin/python" -I \
             -m factorlab.strategies.runtime_migration --market alpaca --prepare \
             --state-root "$state_root" --previous-python "$base/current/venv/bin/python" \
@@ -69,9 +84,11 @@ if [ -L "$base/current" ]; then
 fi
 ln -s "$release" "$base/current.next"
 mv -Tf "$base/current.next" "$base/current"
-if [ "$migration" = p11-review-fixes ]; then
-    printf '[Service]\nExecStart=\nExecStart=%s/venv/bin/python -m factorlab.integrations.alpaca.cloud_runtime run --revision %s --instances %s/p11-01/instances.json\n' \
-        "$base/current" "$revision" "$state_root" > /etc/systemd/system/factorlab-alpaca-paper.service.d/96-p11-01-instances.conf
+instances_override=/etc/systemd/system/factorlab-alpaca-paper.service.d/96-p11-01-instances.conf
+if [ "$migration" = p11-review-fixes ] || [ -f "$instances_override" ]; then
+    install -d -m 755 "$(dirname "$instances_override")"
+    printf '[Service]\nExecStart=\nExecStart=%s/current/run --instances %s/p11-01/instances.json\n' \
+        "$base" "${state_root:-/var/lib/factorlab-alpaca-paper}" > "$instances_override"
 fi
 systemctl daemon-reload
 systemctl enable factorlab-alpaca-paper.service factorlab-alpaca-paper-health.timer

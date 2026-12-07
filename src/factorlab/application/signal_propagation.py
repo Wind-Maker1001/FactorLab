@@ -53,7 +53,8 @@ def pairwise_transmission(targets, executions, *, predictions=None, tolerance=1e
         a, b = targets[left], targets[right]
         for date in sorted(set(a.date) & set(b.date)):
             aw = a.loc[a.date.eq(date)].set_index('symbol').target_weight
-            bw = b.loc[b.date.eq(date)].set_index('symbol').target_weight.reindex(aw.index)
+            bw = b.loc[b.date.eq(date)].set_index('symbol').target_weight
+            aw, bw = aw.align(bw, fill_value=0)
             weight_l1 = float((aw - bw).abs().sum())
             ea, eb = executions[left], executions[right]
             def fills(result):

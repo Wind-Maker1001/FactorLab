@@ -20,6 +20,22 @@ def command(*args):
     return subprocess.run(args, check=True, text=True, capture_output=True).stdout.strip()
 
 
+def runtime_command(python):
+    return [python, '-I', '-m',
+            'factorlab.integrations.binance_futures_trading.demo_grid_supervisor', 'start', '--execute']
+
+
+def require_release_source(loaded_source, release):
+    if not loaded_source.is_relative_to(release):
+        raise ValueError('candidate runtime source is outside the requested release')
+
+
+def require_runtime_command(pid, expected_command):
+    running_command = Path(f'/proc/{pid}/cmdline').read_bytes().decode().rstrip('\0').split('\0')
+    if running_command != expected_command:
+        raise RuntimeError('running process differs from the isolated release command')
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--commit', required=True)
@@ -45,13 +61,17 @@ def main():
         # C08 uses bin/factorlab-demo; later releases use bin/python -m ... .
         old_pid = int(command('systemctl', 'show', UNIT, '-p', 'MainPID', '--value'))
         if old_pid:
+            old_command = Path(f'/proc/{old_pid}/cmdline').read_bytes().decode().rstrip('\0').split('\0')
             environment = dict(item.split('=', 1) for item in
                 Path(f'/proc/{old_pid}/environ').read_text().split('\0') if '=' in item)
         else:
+            execution = command('systemctl', 'show', UNIT, '-p', 'ExecStart', '--value')
+            old_command = shlex.split(execution.split('argv[]=', 1)[1].split(' ;', 1)[0])
             environment = dict(item.split('=', 1) for item in shlex.split(
                 command('systemctl', 'show', UNIT, '-p', 'Environment', '--value')) if '=' in item)
         old_source = command('runuser', '-u', 'factorlab-demo', '--', str(old_venv / 'bin/python'), '-I', '-B', '-c',
-            'import sys; sys.path[:0]=' + repr(environment.get('PYTHONPATH', '').split(os.pathsep) if environment.get('PYTHONPATH') else [])
+            'import sys; sys.path[:0]=' + repr(environment.get('PYTHONPATH', '').split(os.pathsep)
+                if '-I' not in old_command and environment.get('PYTHONPATH') else [])
             + '; from factorlab.strategies.loader import SOURCE_ROOT; print(SOURCE_ROOT)')
         before = json.loads((STATE / 'cloud-health.json').read_bytes())
         inodes = {str(f.relative_to(STATE)): f.stat().st_ino for f in STATE.rglob('*.sqlite3')}
@@ -76,10 +96,12 @@ def main():
                     else: candidate.unlink()
                 (site / 'factorlab-release.pth').write_text(str(source / 'src') + '\n')
         python = str(release / 'venv/bin/python')
-        command('runuser', '-u', 'factorlab-demo', '--', python, '-c',
-                'from factorlab.integrations.binance_futures_trading.demo_strategy_release import ReleaseConsumer')
-        new_config = ('[Service]\nExecStart=\nExecStart=' + python +
-            ' -m factorlab.integrations.binance_futures_trading.demo_grid_supervisor start --execute\n')
+        loaded_source = Path(command('runuser', '-u', 'factorlab-demo', '--', python, '-I', '-c',
+            'from factorlab.integrations.binance_futures_trading.demo_strategy_release import ReleaseConsumer; '
+            'from factorlab.strategies.loader import SOURCE_ROOT; print(SOURCE_ROOT)'))
+        require_release_source(loaded_source, release)
+        expected_command = runtime_command(python)
+        new_config = '[Service]\nExecStart=\nExecStart=' + shlex.join(expected_command) + '\n'
         preparation = json.loads(command('runuser', '-u', 'factorlab-demo', '--', python, '-I', '-m',
             'factorlab.strategies.runtime_migration', '--market', 'binance', '--prepare',
             '--state-root', str(STATE), '--previous-python', str(old_venv / 'bin/python'),
@@ -108,6 +130,7 @@ def main():
                 pid = int(command('systemctl', 'show', UNIT, '-p', 'MainPID', '--value'))
                 if (pid != old_pid and pid == health['pid'] and health.get('account_recovered')
                         and health.get('unknown_count') == 0 and health['heartbeat_at'] >= started):
+                    require_runtime_command(pid, expected_command)
                     accepted = health
                     break
                 time.sleep(2)
@@ -126,7 +149,7 @@ def main():
             directory = Path('/etc/systemd/system') / (unit + '.d')
             directory.mkdir(exist_ok=True)
             (directory / '20-strategy-release.conf').write_text('[Service]\nExecStart=\nExecStart=' + python +
-                ' -m factorlab.integrations.binance_futures_trading.demo_cloud_runtime ' + action + '\n')
+                ' -I -m factorlab.integrations.binance_futures_trading.demo_cloud_runtime ' + action + '\n')
         for name in ('factorlab-demo-strategy-deploy.service', 'factorlab-demo-strategy-deploy.timer'):
             text = (source / 'deploy/systemd' / name).read_text()
             text = text.replace('/opt/factorlab/venv/bin/python', python)

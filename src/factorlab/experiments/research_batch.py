@@ -383,6 +383,7 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
     bundle_reserve = min(BUNDLE_RESERVE_SECONDS, limit/4)
     report = dict(schema_version=1, commit=manifest['commit'], provenance=provenance,
                   remote=remote, outcomes=[], state='RUNNING')
+    save(output/'state.json', report)
     from factorlab.experiments.research_records import start_task, finish_task
     input_identities = {}
     try:

@@ -77,6 +77,58 @@ def adapter(tmp_path, official=None):
     return instance, official
 
 
+def test_cash_sell_enforces_order_notional_limit(tmp_path):
+    instance, official = adapter(tmp_path)
+    official.positions = [{'symbol': 'AAPL', 'qty': '10', 'qty_available': '10',
+                           'avg_entry_price': '50', 'current_price': '100'}]
+    with pytest.raises(RiskRejected, match='ORDER_NOTIONAL_LIMIT'):
+        instance.submit_order(intent(side=Side.SELL, quantity='2'))
+    assert official.posts == 0
+
+
+@pytest.mark.parametrize('side', [Side.SELL, Side.BUY])
+@pytest.mark.parametrize('pending,filled,available', [('6', '0', '10'), ('8', '2', '10'), ('0', '0', '4')])
+def test_margin_reduction_respects_same_side_reservations(tmp_path, side, pending, filled, available):
+    from dataclasses import replace
+    from types import SimpleNamespace
+    from factorlab.trading.contracts import OrderSnapshot
+
+    instance, official = adapter(tmp_path)
+    instance.limits = RiskLimits(D('10000'), D('10000'), D('10000'), 20)
+    official.positions = [{'symbol': 'AAPL', 'qty': '10' if side == Side.SELL else '-10',
+                           'qty_available': available, 'avg_entry_price': '50', 'current_price': '100'}]
+    account, facts = instance.recover(with_details=True)
+    account = replace(account, open_orders=(OrderSnapshot(
+        intent('pending', side=side, quantity=pending), S.SUBMITTED, D(filled), D(0), 'external'),)
+        if D(pending) else ())
+    facts = replace(facts, multiplier=D(2), equity=D(10000), shorting_enabled=True)
+    asset = dict(ASSET, marginable=True, shortable=True, easy_to_borrow=True)
+    policy = SimpleNamespace(allow_short=False)
+    if side == Side.SELL:
+        with pytest.raises(RiskRejected, match='SHORTING_NOT_AUTHORIZED'):
+            instance._admission(intent(side=side, quantity='5'), D(100), account, facts,
+                                asset=asset, enforce_sellable=True, margin_policy=policy)
+    else:
+        with pytest.raises(RiskRejected, match='ASSET_NOT_MARGINABLE'):
+            instance._admission(intent(side=side, quantity='5'), D(100), account, facts,
+                                asset=dict(asset, marginable=False), enforce_sellable=True,
+                                margin_policy=policy)
+    instance._admission(intent(side=side, quantity='4'), D(100), account, facts,
+                        asset=dict(asset, marginable=False), enforce_sellable=True, margin_policy=policy)
+    assert official.posts == 0
+    instance.close()
+
+
+@pytest.mark.parametrize('side', [Side.BUY, Side.SELL])
+def test_margin_notional_limit_applies_before_reducing_early_return(tmp_path, side):
+    instance, official = adapter(tmp_path)
+    official.positions = [{'symbol': 'AAPL', 'qty': '-10' if side == Side.BUY else '10',
+                           'qty_available': '10', 'avg_entry_price': '50', 'current_price': '100'}]
+    with pytest.raises(RiskRejected, match='ORDER_NOTIONAL_LIMIT'):
+        instance.submit_order(intent(side=side, quantity='2'))
+    assert official.posts == 0
+
+
 @pytest.mark.parametrize(("status", "error"), [(401, AuthenticationError), (403, PermissionDenied),
                                                (429, RateLimited), (500, ServiceError), (503, ServiceError)])
 def test_error_classification(status, error):

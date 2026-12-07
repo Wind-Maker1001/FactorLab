@@ -60,6 +60,22 @@ def test_order_fields_and_exact_signature(limit):
     assert 'signature' not in repr(request) and 'key' not in repr(request)
 
 
+def test_recovered_cancel_retains_official_execution_time():
+    adapter, fake = setup()
+    adapter.submit_order(intent())
+    fake.trade_update('one', '1', '100')
+    fake.trades[-1]['time'] = MS + 60000
+    fake.orders['one']['updateTime'] = MS + 180000
+    fake.orders['one']['status'] = 'CANCELED'
+    event = adapter.query_order('one')
+    assert event.event_time == NOW + timedelta(minutes=3)
+    assert len(event.execution_activities) == 1
+    execution = event.execution_activities[0]
+    assert execution.executed_at == NOW + timedelta(minutes=1)
+    assert execution.quantity == D(1)
+    assert adapter.query_order('one').execution_activities == event.execution_activities
+
+
 def test_first_confirmation_uses_exchange_time_not_local_clock():
     fake = FakeTransport()
     client = FuturesClient(Credentials('k', 's'), transport=fake, clock=lambda: NOW.timestamp() + 2)

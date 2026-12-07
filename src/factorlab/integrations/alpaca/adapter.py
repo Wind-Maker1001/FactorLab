@@ -314,7 +314,20 @@ class AlpacaAdapter:
         order_parameters(intent, asset)
         current = sum((p.quantity for p in account.positions if p.instrument_id == intent.instrument_id), Z)
         delta = intent.quantity if intent.side == Side.BUY else -intent.quantity
-        reducing = current * delta < 0 and abs(delta) <= abs(current)
+        reserved = sum((o.intent.quantity - o.cumulative_filled_quantity for o in account.open_orders
+                        if o.intent.instrument_id == intent.instrument_id and o.intent.side == intent.side), Z)
+        remaining = max(Z, abs(current) - reserved)
+        if enforce_sellable:
+            available = next((p.available_quantity for p in account.positions
+                              if p.instrument_id == intent.instrument_id), None)
+            if available is not None:
+                remaining = min(remaining, abs(available))
+        reducing = current * delta < 0 and intent.quantity <= remaining
+        projected = current + (reserved if intent.side == Side.BUY else -reserved)
+        if current * delta < 0:
+            projected = min(projected, remaining) if current > Z else max(projected, -remaining)
+        if intent.quantity * price > self.limits.max_order_notional:
+            self._reject('ORDER_NOTIONAL_LIMIT')
         if intent.extended_hours:
             if self.calendar is None:
                 raise ValueError('extended-hours admission requires the official session calendar')
@@ -340,7 +353,7 @@ class AlpacaAdapter:
                     self._reject('MARGIN_ACCOUNT_REQUIRED')
                 if not asset.get('marginable', False):
                     self._reject('ASSET_NOT_MARGINABLE')
-                if current + delta < Z:
+                if projected + delta < Z:
                     if not margin_policy.allow_short or not facts.shorting_enabled:
                         self._reject('SHORTING_NOT_AUTHORIZED')
                     if not (asset.get('shortable', False) and asset.get('easy_to_borrow', False)):
@@ -349,8 +362,6 @@ class AlpacaAdapter:
                         self._reject('FRACTIONAL_SHORT_UNSUPPORTED')
                 if intent.quantity * price > facts.buying_power:
                     self._reject('INSUFFICIENT_BUYING_POWER')
-            if intent.quantity * price > self.limits.max_order_notional:
-                self._reject('ORDER_NOTIONAL_LIMIT')
             return
         if intent.side == Side.SELL:
             owned = sum((p.quantity for p in account.positions if p.instrument_id == intent.instrument_id), Z)
@@ -375,8 +386,6 @@ class AlpacaAdapter:
                     reserved_cash += (other.quantity - (D(row["filled_qty"]) if row else Z)) * D(reservation)
         if amount > min(facts.cash - reserved_cash, facts.equity):
             self._reject("INSUFFICIENT_BALANCE")
-        if amount > self.limits.max_order_notional:
-            self._reject("ORDER_NOTIONAL_LIMIT")
         exposures = {p.instrument_id: abs(p.quantity) * p.mark_price for p in account.positions}
         for key, (other, row, _, reservation) in self.store.orders():
             if row is None and self.store.get("rejection:" + key) is not None:

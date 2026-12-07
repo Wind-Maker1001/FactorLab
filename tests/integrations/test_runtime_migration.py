@@ -395,7 +395,10 @@ def test_alpaca_installer_migration_failure_restores_original_active_state(tmp_p
     import sys
     fragment = fragment.replace('"$base/current/venv/bin/python"', shlex.quote(sys.executable))
     script = ('set -eu\nsystemctl() { '
-        'if [ "$1" = show ]; then printf "%s\\n" '
+        'if [ "$1" = show ]; then '
+        'case "$3" in --property=MainPID) printf "0\\n"; return;; '
+        '--property=ExecStart) printf "%s\\n" "{ path=/old/python ; argv[]=/old/python -m runtime ; }"; return;; esac; '
+        'printf "%s\\n" '
         + shlex.quote('FACTORLAB_ALPACA_STATE_ROOT=/state/r01-return PYTHONPATH=' + SOURCE_ROOT.as_posix())
         + '; return; fi; '
         'printf "%s\\n" "$*"; '

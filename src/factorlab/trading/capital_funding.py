@@ -49,7 +49,21 @@ def attribute_funding(store, account_id, events, coverage, observed_at):
             'JOIN portfolio_plans p ON p.id=o.plan WHERE p.account=?', (account_id,))}
     confirmations = sorted((decode(json.loads(raw)) for raw, in store.db.execute(
         'SELECT payload FROM portfolio_confirmations WHERE account=?', (account_id,))), key=lambda event: event.event_time)
+    activities = {}
+    for event in confirmations:
+        if event.client_order_id not in order_owners:
+            continue
+        for activity in event.execution_activities:
+            key = (event.client_order_id, activity.activity_id)
+            if key in activities and activities[key] != activity:
+                raise ValueError('conflicting funding execution identity')
+            activities[key] = activity
     changes, cumulative = [], {}
+    for (client_id, _), activity in activities.items():
+        owner, intent = order_owners[client_id]
+        cumulative[client_id] = exact_sum((cumulative.get(client_id, ZERO), activity.quantity))
+        changes.append((activity.executed_at, owner, intent.instrument_id,
+            activity.quantity if intent.side == Side.BUY else activity.quantity.copy_negate()))
     for event in confirmations:
         if event.client_order_id not in order_owners:
             continue
@@ -61,6 +75,7 @@ def attribute_funding(store, account_id, events, coverage, observed_at):
             delta = exact_sum((quantity, previous.copy_negate()))
             changes.append((event.event_time, owner, intent.instrument_id,
                             delta if intent.side == Side.BUY else delta.copy_negate()))
+    changes.sort(key=lambda change: change[0])
     payments = {}
     for event in events:
         if event.account_id == account_id and event.event_time <= observed_at:

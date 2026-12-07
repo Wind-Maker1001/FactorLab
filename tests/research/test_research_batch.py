@@ -317,6 +317,10 @@ def test_batch_continues_after_failure_and_timeout_in_fresh_isolated_workers(loc
         stdout.write('retained worker log\n')
         calls.append(directory)
         if len(calls) == 1:
+            from factorlab.experiments.research_service import status
+            running = status(output)
+            assert running['state'] == 'RUNNING'
+            assert running['outcomes'] == []
             return 7
         if len(calls) == 2:
             raise subprocess.TimeoutExpired(argv, timeout)

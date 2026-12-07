@@ -86,6 +86,82 @@ def test_cache_interval_replacement_and_adjusted_full_refresh(tmp_path):
         cache.load(raw)
 
 
+@pytest.mark.parametrize('start,end', [
+    ('2026-11-25', '2026-11-30'),
+    ('2026-11-01', '2026-12-01'),
+])
+def test_raw_calendar_revision_refetches_retained_envelope(tmp_path, start, end):
+    from factorlab.integrations.alpaca.market_data.inputs import Instrument, normalize_bars
+    from factorlab.integrations.alpaca.market_data.sessions import AlpacaSessionCalendar
+
+    series = Series('asset-a', 'AAPL', '1Day', 'iex', 'raw', '2026-11-30')
+    instrument = Instrument('asset-a', 'AAPL', pd.Timestamp(NOW))
+    captured = pd.Timestamp('2026-11-10T19:00Z')
+    source = [dict(t='2026-11-10T05:00:00Z', o=10, h=11, l=9, c=10, v=100)]
+
+    def normalized(version, close):
+        calendar = AlpacaSessionCalendar(
+            [dict(date='2026-11-10', open='09:30', close=close)],
+            coverage_start='2026-11-01', coverage_end='2026-12-01', version=version)
+        return normalize_bars(source, instrument, calendar=calendar, timeframe='1Day',
+                              received_at=captured, feed='iex')
+
+    cache = MarketCache(tmp_path)
+    first = cache.publish(series, normalized('v1', '16:00'),
+                          start='2026-11-02', end='2026-11-30',
+                          calendar_version='v1', captured_at=captured)
+    assert not cache.load(series)[0].complete.item()
+    calls = []
+
+    def fetch(a, b):
+        calls.append((a, b))
+        return normalized('v2', '13:00')
+
+    actual, metadata = MarketCache(tmp_path).update(
+        series, fetch, start=start, end=end, calendar_version='v2', captured_at=NOW)
+    assert calls == [(min(pd.Timestamp(start), pd.Timestamp('2026-11-02')),
+                      max(pd.Timestamp(end), pd.Timestamp('2026-11-30')))]
+    assert actual.closed_at.item() == pd.Timestamp('2026-11-10T18:00Z')
+    assert actual.complete.item()
+    assert metadata['calendar_version'] == 'v2'
+    assert metadata['predecessor'] == first['generation']
+
+
+@pytest.mark.parametrize('start,end', [
+    ('2026-11-25', '2026-11-30'),
+    ('2026-11-02', '2026-11-25'),
+])
+def test_raw_calendar_revision_rejects_partial_publication(tmp_path, start, end):
+    cache = MarketCache(tmp_path)
+    series = Series('asset-a', 'AAPL', '1Day', 'iex', 'raw', '2026-11-30')
+    first = cache.publish(series, frame('2026-11-10', 10),
+                          start='2026-11-02', end='2026-11-30',
+                          calendar_version='v1', captured_at=NOW)
+    with pytest.raises(ValueError, match='calendar revision requires full-window'):
+        cache.publish(series, frame('2026-11-25', 11), start=start, end=end,
+                      calendar_version='v2', captured_at=NOW)
+    rows, metadata = cache.load(series)
+    assert metadata == first
+    assert rows.raw_close.tolist() == [10]
+
+
+def test_raw_unchanged_calendar_keeps_tail_refresh(tmp_path):
+    cache = MarketCache(tmp_path)
+    series = Series('asset-a', 'AAPL', '1Day', 'iex', 'raw', '2026-11-30')
+    cache.publish(series, frame('2026-11-10', 10), start='2026-11-02', end='2026-11-30',
+                  calendar_version='v1', captured_at=NOW)
+    calls = []
+
+    def fetch(a, b):
+        calls.append((a, b))
+        return frame('2026-11-30', 11)
+
+    rows, _ = cache.update(series, fetch, start='2026-11-02', end='2026-11-30',
+                           calendar_version='v1', captured_at=NOW)
+    assert calls == [(pd.Timestamp('2026-11-25'), pd.Timestamp('2026-11-30'))]
+    assert rows.raw_close.tolist() == [10, 11]
+
+
 def test_cache_empty_response_replaces_interval_not_fabricates(tmp_path):
     cache = MarketCache(tmp_path)
     series = Series('asset-a', 'AAPL', '1Day', 'iex', 'raw', '2026-11-24')

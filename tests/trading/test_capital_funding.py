@@ -118,6 +118,47 @@ def test_funding_start_reads_only_plan_timestamp_after_reopen(tmp_path, monkeypa
     store.close()
 
 
+def test_recovered_fill_uses_execution_time_and_deduplicates_timely_journal(tmp_path):
+    from dataclasses import replace
+    from factorlab.trading.contracts import OrderExecution
+    from factorlab.trading.storage import dumps, decode
+    import json
+
+    store = PortfolioStore(tmp_path / 'recovered.sqlite3')
+    executor = PortfolioExecutor(Broker(), store, clock=lambda: NOW)
+    allocate(executor, 'one', '40')
+    allocate(executor, 'two', '60')
+    identity = plan(executor, 'one')
+    run(executor, identity)
+    run(executor, identity)
+    rows = store.db.execute('SELECT event,payload FROM portfolio_confirmations').fetchall()
+    filled = next(decode(json.loads(raw)) for _, raw in rows
+        if decode(json.loads(raw)).cumulative_filled_quantity)
+    quantity = filled.cumulative_filled_quantity
+    plan(executor, 'two')
+    store.db.execute("UPDATE portfolio_claims SET initial_quantity=? WHERE strategy='two' AND symbol='AAPL'", (str(quantity),))
+    settlement = NOW + timedelta(minutes=2)
+    activity = OrderExecution('official-1', quantity, quantity * D(10), NOW + timedelta(minutes=1))
+    recovered = replace(filled, event_time=NOW + timedelta(minutes=3), event_id='recovered',
+        cumulative_filled_notional=quantity * D(10), execution_activities=(activity,))
+    store.db.execute('DELETE FROM portfolio_confirmations')
+    store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)', ('paper', recovered.event_id, dumps(recovered)))
+    result = attribute_funding(store, 'paper', [payment(settlement)], coverage(settlement), settlement)
+    assert dict(result.amounts) == {'one': D('-.05'), 'two': D('-.05')}
+    assert result.complete
+    store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)', ('paper', filled.event_id, dumps(filled)))
+    repeated = replace(recovered, event_id='recovered-again')
+    store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)', ('paper', repeated.event_id, dumps(repeated)))
+    assert attribute_funding(store, 'paper', [payment(settlement)], coverage(settlement), settlement) == result
+    boundary = replace(recovered, event_id='boundary', execution_activities=(replace(activity, executed_at=settlement),))
+    store.db.execute('DELETE FROM portfolio_confirmations')
+    store.db.execute('INSERT INTO portfolio_confirmations VALUES (?,?,?)', ('paper', boundary.event_id, dumps(boundary)))
+    ambiguous = attribute_funding(store, 'paper', [payment(settlement)], coverage(settlement), settlement)
+    assert not ambiguous.complete
+    assert ambiguous.unattributed_events == ('funding-1',)
+    store.close()
+
+
 def test_missing_funding_coverage_is_not_zero_income(tmp_path):
     store = PortfolioStore(tmp_path / 'funding.sqlite3')
     executor = PortfolioExecutor(Broker(), store, clock=lambda: NOW)
