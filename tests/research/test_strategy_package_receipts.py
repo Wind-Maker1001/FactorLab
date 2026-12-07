@@ -154,6 +154,15 @@ def test_p19_overfitting_and_parameter_robustness_from_actual_replays(tmp_path):
     assert result['overfitting'] is not None
     assert 'minbtl' in result['overfitting'].metrics
     assert len(result['overfitting'].tables['haircuts']) == 2
+    for receipt in consumed:
+        assert receipt.evidence['source_kind'] == 'SYNTHETIC'
+        receipt.evidence['source_kind'] = 'HISTORICAL_REUSE'
+    historical = analyze_replays(consumed, weights=pd.Series([.5, .5], index=labels),
+        at=pd.Timestamp('2026-11-21T00:00:00Z'),
+        bootstrap_options=dict(repetitions=100, mean_block_length=2),
+        search=replace(search, window_role='HISTORICAL_REUSE'),
+        overfitting_options=dict(partitions=2))
+    assert historical['overfitting'].context.source_kind == 'HISTORICAL_REUSE'
     # Reject mismatched context or relabelling SYNTHETIC as non-synthetic.
     bad_ctx = SurfaceContext(
         dataset_id='fixture:1', window_id='w1', role='VALIDATION',

@@ -51,8 +51,8 @@ class EvaluationContext:
                 raise ValueError(name + " must be nonempty")
         if self.stage != "HISTORICAL_TEST":
             raise ValueError("only HISTORICAL_TEST results are eligible")
-        if self.source_kind not in {"SYNTHETIC", "REAL_CANDIDATE"}:
-            raise ValueError("source_kind must be SYNTHETIC or REAL_CANDIDATE")
+        if self.source_kind not in {"SYNTHETIC", "REAL_CANDIDATE", "HISTORICAL_REUSE"}:
+            raise ValueError("source_kind must be SYNTHETIC, REAL_CANDIDATE or HISTORICAL_REUSE")
         for name in ("holding_days", "periods_per_year"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
