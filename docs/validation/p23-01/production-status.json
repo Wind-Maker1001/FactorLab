@@ -5,7 +5,7 @@
   "services": {
     "binance": {
       "role": "PRIMARY",
-      "observed_process": {"main_pid": 2217349, "invocation_id": "675cf8bab026460aa9fce83ef99d237f", "active_state": "active", "sub_state": "running"},
+      "observed_process": {"sampled_at_utc": "2026-12-07T11:16:37.763180+00:00", "unit": "factorlab-demo-execute.service", "main_pid": 2217349, "start_ticks": 50842167, "boot_id": "e18a1bfe-bc81-48a7-8993-08743e76abc6", "invocation_id": "675cf8bab026460aa9fce83ef99d237f", "active_state": "active", "sub_state": "running", "python_executable": "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13", "python_version": "3.13.18"},
       "source_root": "/opt/factorlab/releases/tradfi-sqlite-snapshot-zd_y596q/production-source",
       "source_revision_status": "UNRESOLVED",
       "interpreter": "/opt/factorlab/releases/p10-12-reset-margin/venv/bin/python",
@@ -15,8 +15,9 @@
     "alpaca": {
       "role": "PRIMARY",
       "revision": "ce0dea99d8ec171290c5e1ab7da668c399c32ec0",
-      "observed_process": {"main_pid": 2206830, "invocation_id": "106e94a1d46c4c7da26d6502003b53e0", "active_state": "active", "sub_state": "running"},
-      "observed_health": {"heartbeat": "2026-12-07T10:55:34.360807+00:00", "healthy": false, "account_recovered": true, "mode": "EXECUTE", "strategy_state": "RUNNING", "execution_state": "RUNNING", "execution_enabled": true, "market_state": "RECONNECTING", "market_open": false, "next_open": "2026-12-07T14:30:00+00:00"},
+      "observed_process": {"sampled_at_utc": "2026-12-07T11:15:05.729924+00:00", "main_pid": 2206830, "start_ticks": 50665166, "boot_id": "e18a1bfe-bc81-48a7-8993-08743e76abc6", "invocation_id": "106e94a1d46c4c7da26d6502003b53e0", "active_state": "active", "sub_state": "running", "python_executable": "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"},
+      "interpreter": "/opt/factorlab-alpaca/releases/ce0dea99d8ec171290c5e1ab7da668c399c32ec0/venv/bin/python",
+      "observed_health": {"sampled_at_utc": "2026-12-07T11:17:20.596917+00:00", "heartbeat": "2026-12-07T11:16:55.837851+00:00", "healthy": true, "account_recovered": true, "mode": "EXECUTE", "strategy_state": "RUNNING", "instance_states": ["WAITING_SESSION", "WAITING_SESSION", "WAITING_SESSION", "WAITING_NEXT_WEEK"], "execution_state": "RUNNING", "execution_enabled": true, "market_state": "CONNECTED", "p17_activation": "NOT_ESTABLISHED"},
       "previous_revision": "cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1",
       "state_root": "/var/lib/factorlab-alpaca-paper/r01-return",
       "dependencies": {"numpy": "2.3.5", "pandas": "2.3.3", "scipy": "1.17.1", "pyarrow": "22.0.0", "websockets": "16.1.1", "python-dateutil": "4.0.0", "pytz": "2026.6", "tzdata": "2026.6"},
@@ -26,6 +27,8 @@
     "tradfi": {
       "role": "PRIMARY",
       "revision": "94230d433400c9473f3209b55ee43e1ca3987d39",
+      "observed_process": {"sampled_at_utc": "2026-12-07T11:15:05.729924+00:00", "main_pid": 2217946, "start_ticks": 50854632, "boot_id": "e18a1bfe-bc81-48a7-8993-08743e76abc6", "invocation_id": "e5e36dfe25574fc0b014b9462b77ddcd", "active_state": "active", "sub_state": "running", "python_executable": "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"},
+      "interpreter": "/opt/factorlab/tradfi-observer/releases/94230d433400c9473f3209b55ee43e1ca3987d39/venv/bin/python",
       "previous_revision": "80d22fa23b2bedd557684dd4db9559e6180ffb9e",
       "rollback_status": "REQUIRES_RUNTIME_AND_OBSERVATION_SCHEMA_COMPATIBILITY",
       "state_root": "/var/lib/factorlab-tradfi-observer",
@@ -33,8 +36,25 @@
       "backup": {"snapshot": "backup-20261207T090212Z", "creation_seconds": 187.22601414599922, "verification_seconds": 201.49731403199257, "original_drill_seconds": 419.94862475199625, "scheduled_task_status": "FAILED", "error_category": "BACKUP_RETENTION_TIMEOUT", "completed_at": "2026-12-07T09:47:50.886021+00:00", "verified": true, "backup_bytes": 203443605, "database_count": 10, "retention_pruned_count": 0, "retention_followup": {"status": "SUCCEEDED", "elapsed_seconds": 215.28917213599198, "pruned_count": 3, "verified_survivors": 1, "retained_unchecked": 30, "remaining_expired_count": 0, "pending_deletions": [], "free_before": 20756185088, "free_after": 20806242304}, "maintenance_downtime_seconds": 190.493, "restart_succeeded": true, "reconcile_verified": true, "content_equality_validation": "VERIFIED", "content_drill_seconds": 434.14525611296995, "observer_samples": 35042, "observer_lifecycle_rows": 1, "observer_first_observed_at": "2026-11-24T15:27:42.117681+00:00", "observer_last_observed_at": "2026-12-07T09:02:04.515482+00:00", "observer_daily_files_verified": 14, "observer_health_file_verified": true, "content_drill_copy_removed": true, "production_continuity": {"sampled_at": "2026-12-07T10:45:37.336888+00:00", "samples": 35238, "last_observed_at": "2026-12-07T10:45:31.967577+00:00", "new_samples_after_snapshot": 196, "watermark_regression_observed": false, "uninterrupted_sampling": false}, "offsite_validation": "PHYSICAL_INVENTORY_VERIFIED", "offsite_publication": {"status": "PUBLISHED", "elapsed_seconds": 118.49266663508024, "snapshot_bytes": 203443605}, "scheduled_offsite": {"result": "success", "exit_status": 0, "status": "ALREADY_VERIFIED", "elapsed_seconds": 107.50585238297936}, "offsite_semantic_receipt": "VERIFIED", "offsite_semantic_seconds": 259.352773154038, "offsite_semantic_checks_passed": 8}
     }
   },
+  "capacity": {
+    "sampled_at_utc": "2026-12-07T11:15:05.729924+00:00",
+    "window": "CLOSED_MARKET",
+    "available_disk_bytes": 20818108416,
+    "required_free_floor_bytes": 20000000000,
+    "snapshot_compressed_bytes": 203443605,
+    "expanded_database_bytes": 1286197248,
+    "two_expansions_and_new_snapshot_required_free_bytes": 22775838101,
+    "two_expansions_and_new_snapshot_deficit_bytes": 1957729685,
+    "workspace_margin_and_future_growth": "ADDITIONAL_NOT_INCLUDED",
+    "mem_available_bytes": 432324608,
+    "swap_used_bytes": 598888448,
+    "psi_some_avg300": {"cpu": 2.39, "memory": 0.66, "io": 6.36},
+    "allocated_bytes": {"binance_backups_parent": 3639824384, "binance_state_parent": 1366650880, "alpaca_state_parent": 1301839872, "binance_release_parent": 4714131456, "alpaca_release_parent": 10839994368, "var_log": 1883480064},
+    "allocated_bytes_additivity": "NOT_GUARANTEED_ACROSS_DU_INVOCATIONS",
+    "reference_aware_release_retention": "PENDING"
+  },
   "standby": {"applications_masked": true, "sku": "Standard_B2pts_v2"},
-  "monitoring": {"vm_scoped_cpu_metrics_identity_reads": "VERIFIED_BOTH_NODES", "application_publication": "NOT_DEPLOYED", "independent_watcher": "NOT_DEPLOYED", "dot_blob_read": "NOT_CONFIGURED", "resource_cost_gate": {"status": "BLOCKED_ON_COMPUTE_GRANT_OR_BUDGET_AUTHORIZATION", "region": "eastus", "currency": "USD", "days": 30, "application_blob_transactions_monthly": 0.48384, "estimated_total_with_compute_grant": 0.88, "estimated_total_without_compute_grant": 1.58, "compute_grant_eligibility": "UNCONFIRMED", "resources_created": false}},
+  "monitoring": {"vm_scoped_cpu_metrics_identity_reads": "VERIFIED_BOTH_NODES", "application_publication": "NOT_DEPLOYED", "independent_watcher": "NOT_DEPLOYED", "dot_blob_read": "NOT_CONFIGURED", "resource_cost_gate": {"status": "BLOCKED_ON_COST_OPTIMIZATION_AND_RELAY_QUOTE", "region": "eastus", "currency": "USD", "days": 30, "application_blob_transactions_monthly": 0.48384, "outbox_writes_monthly": 43200, "outbox_write_cost_monthly": 0.216, "planned_transaction_cost_monthly": 1.0368, "provisional_capacity_network_notification_reserve": 0.06, "estimated_total_with_compute_grant": 1.0968, "estimated_total_without_compute_grant": 1.79664, "estimate_status": "PLANNING_MODEL_NOT_MEASURED_COMPLETE_QUOTE", "relay_quote": "UNCONFIRMED", "compute_grant_eligibility": "UNCONFIRMED", "compute_grant_remaining": "UNCONFIRMED", "balances_api": "HTTP_404", "web_usages_api": "HTTP_404_51021_PROVIDER_REGISTRATION_HINT", "resources_created": false}},
   "acceptance": {"natural_open_market_concurrency": "PENDING", "p17_activation": "NOT_ESTABLISHED", "exh_official_order_lifecycle": "NOT_ESTABLISHED"},
   "delivery_states": {
     "ENGINEERING_COMPLETE": false,
@@ -44,6 +64,6 @@
     "PRODUCTION_DEPLOYED": {"backup_observer_inventory": true, "retention_batches": true, "vm_metrics_permissions": true, "health_publication": false, "sqlite_diagnostics": false},
     "CAPACITY_OBSERVED": "CLOSED_MARKET_AND_MAINTENANCE_ONLY",
     "PENDING_NATURAL_OBSERVATION": true,
-    "EXTERNAL_BLOCKED": ["HEALTH_RESOURCE_BUDGET_REQUIRES_CONFIRMED_COMPUTE_GRANT_OR_LOWER_COST_PLAN", "DOT_CLOUD_CERTIFICATE_READ_ACCEPTANCE"]
+    "EXTERNAL_BLOCKED": ["HEALTH_RESOURCE_BUDGET_REQUIRES_LOWER_COST_PLAN_AND_CONFIRMED_RELAY_QUOTE", "DOT_CLOUD_CERTIFICATE_READ_ACCEPTANCE"]
   }
 }
