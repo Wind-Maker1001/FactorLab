@@ -296,7 +296,7 @@ def local_batch(manifest, tmp_path, monkeypatch):
 def test_batch_continues_after_failure_and_timeout_in_fresh_isolated_workers(local_batch, monkeypatch):
     manifest_path, output = local_batch
     calls = []
-    def run(argv, *, timeout, stdout, stderr, cwd=None, env=None):
+    def run(argv, *, timeout, stdout, stderr, cwd=None, env=None, resource_path=None, declared_resources=None):
         if argv[4] == 'bundle':
             assert argv[5:] == ['--source', str(output)]
             assert 0 < timeout <= 1800
@@ -352,6 +352,9 @@ def test_deadline_preserves_completed_outcome_and_starts_no_new_work(local_batch
             batch.bundle_results(output, json.loads((output / 'state.json').read_text()))
             return 0
         calls.append(argv)
+        spec = json.loads(Path(argv[-1]).read_text())
+        for name in spec['task']['outputs']:
+            (Path(spec['output']) / name).write_bytes(b'completed output')
         clock[0] = 15
         return 0
     monkeypatch.setattr(batch, 'run_process', run)
@@ -427,4 +430,6 @@ def test_worker_verifies_declared_outputs(tmp_path, manifest, monkeypatch):
     monkeypatch.setattr(batch, 'execute_task', lambda *args: (output / 'report.json').write_text('{}'))
     with pytest.raises(RuntimeError, match='samples.npz'):
         batch.worker(spec)
-    assert json.loads((output / 'environment.json').read_text()) == {'device': 'cpu'}
+    observed = json.loads((output / 'environment.json').read_text())
+    assert observed['device'] == 'cpu'
+    assert 'pools_after_execution' in observed['numerical_threads']

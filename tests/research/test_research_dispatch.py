@@ -52,6 +52,7 @@ def test_mixed_dispatch_one_local_one_cloud_preserves_declared_inputs(submission
         assert not (output / 'cloud-input/private.json').exists()
     monkeypatch.setattr(dispatch, 'run_batch', run_local)
     monkeypatch.setattr(dispatch.subprocess, 'run', run_remote)
+    monkeypatch.setattr(dispatch, 'collect_cloud', lambda *a: dict(batch=dict(state='SUCCEEDED')))
     report = dispatch.dispatch(source, output, wheel=source.parent / 'factorlab.whl', wsl_distro='Ubuntu')
     assert report['state'] == 'SUCCEEDED'
     assert len(local) == len(remote) == 1

@@ -437,9 +437,12 @@ class MonteCarloRunner:
                 threshold=c.drawdown_threshold)
         mark('result_statistics')
         evidence = resolved.to_dict()
+        observed_pool_limit = int(pool.get_limit()) if gpu and budget is not None else None
         evidence["execution"] = {"backend": resolved.backend, "batch_size": batch,
-            "private_pool_limit_enforced": bool(gpu and budget is not None),
+            "private_pool_limit_enforced": bool(gpu and budget is not None and observed_pool_limit == budget),
             "private_pool_limit_bytes": budget if gpu else None,
+            "private_pool_limit_readback_bytes": observed_pool_limit,
+            "gpu_device_memory_limit_enforced": False,
             "private_pool_peak_bytes": peak_pool if gpu else None,
             "budget_scope": "private CuPy allocator pool only; CUDA context, cuRAND and cuBLAS external allocations are not bounded",
             "planned_persistent_bytes": persistent, "planned_bytes_per_path": per_path}

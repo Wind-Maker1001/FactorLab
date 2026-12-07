@@ -45,7 +45,7 @@ def test_registered_entries_validate_and_reject_gpu(tmp_path, entry):
         inputs = {name: name + '.json' for name in
                   ('definition', 'bars', 'calendar', 'securities', 'fees', 'actions')}
     manifest = submission(entry, inputs, parameters)
-    if entry in {'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'strategy_package_replay'}:
+    if entry in {'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'strategy_package_replay', 'credit_risk'}:
         manifest['tasks'][0]['outputs'] = ['definition.json', 'study.json']
     if entry == 'model_benchmark':
         from factorlab.experiments.model_benchmark_workloads import output_files
@@ -137,7 +137,7 @@ def test_parent_records_start_and_every_terminal_state(tmp_path, monkeypatch, st
     events = []
     record = SimpleNamespace(experiment_id='experiment', run_id='run')
     def start_task(task, manifest, manifest_path, output, identities, *, remote=False,
-                   cu_rate_per_hour=0., cu_balance=0.):
+                   cu_rate_per_hour=0., cu_balance=0., attempt_id=None, directory=None, recovery_identity=None):
         assert (remote, cu_rate_per_hour, cu_balance) == (expected_remote, rate, balance)
         events.append('start')
         return record

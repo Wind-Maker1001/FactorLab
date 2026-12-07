@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from time import monotonic
+from time import monotonic, time
 
 from factorlab.experiments.research_tasks import load_manifest, relative_path, input_path
 from factorlab.experiments.research_process import run_process
@@ -302,8 +302,14 @@ def worker(spec_path):
         extras = ('research',) + (('research-neural',) if model_id in ('mlp', 'gru') else ())
     observed = (environment(spec['compute_device']) if extras is None else
                 environment(spec['compute_device'], extras=extras))
+    from factorlab.compute.parallel import apply_single_thread_blas_limits, inspect_threadpools
+    observed['numerical_threads'] = apply_single_thread_blas_limits()
     save(output/'environment.json', observed)
-    execute_task(spec['task'], spec['compute_device'], output, Path(spec['input_root']), spec['commit'])
+    try:
+        execute_task(spec['task'], spec['compute_device'], output, Path(spec['input_root']), spec['commit'])
+    finally:
+        observed['numerical_threads']['pools_after_execution'] = inspect_threadpools()
+        save(output/'environment.json', observed)
     for declared in spec['task']['outputs']:
         if not (output / declared).is_file():
             raise RuntimeError('Declared output was not produced: ' + declared)
@@ -317,7 +323,8 @@ def bundle_results(output, report):
         for path in sorted(output.rglob('*')):
             if path.is_symlink():
                 raise ValueError('Research artifacts cannot be symbolic links')
-            if not path.is_file() or path in (output/'report.json', output/'samples.npz'):
+            if (not path.is_file() or path in (output/'report.json', output/'samples.npz')
+                    or 'bundles' in path.relative_to(output).parts[:1]):
                 continue
             key = 'artifact_' + str(len(manifest))
             manifest[key] = path.relative_to(output).as_posix()
@@ -366,41 +373,74 @@ def unpack_results(source, destination, *, max_bytes=8*1024**3, max_files=10000)
     return report
 
 
-def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_hour=0., cu_balance=0.):
+def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_hour=0., cu_balance=0.,
+              resume=False, cancel=None, remote_device='gpu'):
+    from factorlab.experiments.research_recovery import batch_ownership
+    output = Path(output).resolve()
+    output.mkdir(parents=True, exist_ok=resume)
+    with batch_ownership(output):
+        return _run_batch(manifest_path, output, remote=remote, timeout=timeout,
+                          cu_rate_per_hour=cu_rate_per_hour, cu_balance=cu_balance,
+                          resume=resume, cancel=cancel, remote_device=remote_device)
+
+
+def _run_batch(manifest_path, output, *, remote, timeout, cu_rate_per_hour, cu_balance,
+               resume, cancel, remote_device):
     from factorlab.experiments.research_selection import probe_resources, select_task
     manifest_path = Path(manifest_path).resolve()
     manifest = load_manifest(manifest_path)
     provenance = installed_commit(manifest['commit'])
-    if remote and (cu_rate_per_hour <= 0 or cu_balance <= 0 or manifest['budget_cu'] <= 0):
+    if remote and (cu_rate_per_hour < 0 or (cu_rate_per_hour == 0 and remote_device != 'cpu')
+                   or (cu_rate_per_hour > 0 and cu_balance <= 0) or manifest['budget_cu'] <= 0):
         raise ValueError('Remote batches require observed rate, balance and approved budget')
     output = Path(output).resolve()
-    output.mkdir(parents=True, exist_ok=False)
-    save(output/'manifest.json', manifest)
+    if resume and json.loads((output/'manifest.json').read_text(encoding='utf-8')) != manifest:
+        raise ValueError('Batch manifest changed; use a new output directory')
+    if not resume:
+        save(output/'manifest.json', manifest)
+    previous = json.loads((output/'state.json').read_text(encoding='utf-8')) if resume else None
+    consumed = previous.get('elapsed_seconds', 0.) if previous else 0.
+    if previous and previous['state'] == 'RUNNING':
+        consumed += time() - previous['attempt_started_at']
     started = monotonic()
-    limit = min(manifest['timeout_seconds'], timeout if timeout is not None else manifest['timeout_seconds'])
-    if remote:
-        limit = min(limit, min(cu_balance, manifest['budget_cu'])*3600/cu_rate_per_hour)
+    limit = min(manifest['timeout_seconds'] - consumed,
+                timeout if timeout is not None else manifest['timeout_seconds'] - consumed)
+    if remote and cu_rate_per_hour > 0:
+        spent = max(previous.get('estimated_execution_cu', 0.) if previous else 0.,
+                    consumed * cu_rate_per_hour / 3600)
+        limit = min(limit, min(cu_balance, max(0., manifest['budget_cu'] - spent))*3600/cu_rate_per_hour)
     bundle_reserve = min(BUNDLE_RESERVE_SECONDS, limit/4)
     report = dict(schema_version=1, commit=manifest['commit'], provenance=provenance,
-                  remote=remote, outcomes=[], state='RUNNING')
+                  remote=remote, outcomes=[], state='RUNNING', attempt_started_at=time(),
+                  elapsed_seconds=consumed)
     save(output/'state.json', report)
     from factorlab.experiments.research_records import start_task, finish_task
+    from factorlab.experiments.research_recovery import installed_identity, task_identity, task_attempt
+    installed_code = installed_identity(provenance)
     input_identities = {}
     try:
         for task in manifest['tasks']:
+            identity = task_identity(task, manifest, manifest_path, installed_code, input_identities)
+            attempt = task_attempt(output, task, identity, resume=resume)
+            if attempt.reused:
+                report['outcomes'].append(attempt.outcome)
+                save(output/'state.json', report)
+                continue
+            directory = attempt.directory
             record = start_task(task, manifest, manifest_path, output, input_identities,
-                                remote=remote, cu_rate_per_hour=cu_rate_per_hour, cu_balance=cu_balance)
+                                remote=remote, cu_rate_per_hour=cu_rate_per_hour, cu_balance=cu_balance,
+                                attempt_id=attempt.attempt_id, directory=directory, recovery_identity=identity)
             elapsed = monotonic()-started
             remaining = limit-elapsed-bundle_reserve
-            outcome = dict(id=task['id'], state='NOT_STARTED')
+            outcome = dict(id=task['id'], state='NOT_STARTED', attempt_id=attempt.attempt_id,
+                           orphaned_attempts=list(attempt.orphaned_attempts))
             if remaining <= 0:
                 outcome['reason'] = 'BATCH_TIME_OR_CU_BUDGET'
-                finish_task(record, output/task['id'], outcome)
+                finish_task(record, directory, outcome)
                 outcome['tracker'] = dict(experiment_id=record.experiment_id, run_id=record.run_id, store='tracker')
                 report['outcomes'].append(outcome)
                 save(output/'state.json', report)
                 continue
-            directory = output/task['id']
             directory.mkdir()
             work = directory/'work'
             work.mkdir()
@@ -410,8 +450,8 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
                 if remote:
                     if task['device'] not in ('colab', 'auto'):
                         raise ValueError('A remote batch cannot silently relocate an explicit local task')
-                    resources = probe_resources(include_gpu=True)
-                    local_task = dict(admitted, device='local_gpu')
+                    resources = probe_resources(include_gpu=remote_device == 'gpu')
+                    local_task = dict(admitted, device='local_gpu' if remote_device == 'gpu' else 'cpu')
                     selection = select_task(local_task, resources)
                     selection = dict(selection, device='colab')
                 else:
@@ -437,9 +477,9 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
                 from contextlib import nullcontext
                 from factorlab.experiments.research_process import gpu_window
                 gpu_index = selection.get('gpu_index')
+                from factorlab.compute.parallel import single_thread_blas_env
                 env = dict(os.environ)
-                for name in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS'):
-                    env[name] = '1'
+                env.update(single_thread_blas_env())
                 if gpu_index is not None:
                     env['CUDA_VISIBLE_DEVICES'] = str(gpu_index)
                 window = gpu_window(gpu_index) if gpu_index is not None else nullcontext()
@@ -447,10 +487,16 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
                     with window, (directory/'worker.log').open('x', encoding='utf-8') as log:
                         code = run_process([sys.executable, '-I', '-m', 'factorlab.experiments.research_batch',
                             'worker', '--spec', str(directory/'worker.json')],
-                            timeout=task['timeout_seconds'], cwd=work, stdout=log, stderr=subprocess.STDOUT, env=env)
+                            timeout=task['timeout_seconds'], cwd=work, stdout=log, stderr=subprocess.STDOUT, env=env,
+                            resource_path=directory/'resources.json',
+                            declared_resources=dict(memory_budget_mb=task['memory_budget_mb'],
+                                gpu_memory_limit_mb=task['gpu_memory_limit_mb'], selection=selection),
+                            **({'cancel': cancel} if cancel is not None else {}))
                     outcome.update(state='SUCCEEDED' if code == 0 else 'FAILED', exit_code=code)
                 except subprocess.TimeoutExpired:
                     outcome.update(state='TIMED_OUT')
+                except InterruptedError:
+                    outcome.update(state='INTERRUPTED')
                 outcome['elapsed_seconds'] = monotonic()-task_started
             except Exception as exc:
                 outcome.update(state='FAILED', error=f'{type(exc).__name__}: {exc}')
@@ -463,9 +509,18 @@ def run_batch(manifest_path, output, *, remote=False, timeout=None, cu_rate_per_
         states = [o['state'] for o in report['outcomes']]
         report['state'] = ('SUCCEEDED' if len(states) == len(manifest['tasks']) and all(s == 'SUCCEEDED' for s in states)
                            else 'PARTIAL' if 'SUCCEEDED' in states else 'FAILED')
-        report['elapsed_seconds'] = monotonic()-started
+        report['elapsed_seconds'] = consumed + monotonic()-started
         report['estimated_execution_cu'] = report['elapsed_seconds']*cu_rate_per_hour/3600
         save(output/'state.json', report)
+        if resume:
+            history = output/'bundles'
+            generation = len(list(history.glob('attempt-*'))) + 1
+            saved = history/f'attempt-{generation:06d}'
+            saved.mkdir(parents=True)
+            for name in ('report.json', 'samples.npz', 'bundle.log'):
+                path = output/name
+                if path.exists():
+                    path.rename(saved/name)
         with (output/'bundle.log').open('x', encoding='utf-8') as log:
             code = run_process([sys.executable, '-I', '-m', 'factorlab.experiments.research_batch',
                 'bundle', '--source', str(output)], timeout=max(.001, limit-(monotonic()-started)),
@@ -518,7 +573,12 @@ def main():
     parser.add_argument('--wsl-distro')
     parser.add_argument('--controller-python')
     parser.add_argument('--colab', default='colab')
-    parser.add_argument('--gpu', default='L4', choices=('T4', 'L4', 'G4', 'H100', 'A100'))
+    parser.add_argument('--gpu', default='L4', choices=('CPU', 'T4', 'L4', 'G4', 'H100', 'A100'))
+    parser.add_argument('--remote-device', choices=('cpu', 'gpu'), default='gpu')
+    parser.add_argument('--parallel', action='store_true', help='Overlap independent local and Colab lanes')
+    parser.add_argument('--resume', action='store_true', help='Recover an existing batch without repeating verified successes')
+    parser.add_argument('--campaign-root', type=Path)
+    parser.add_argument('--campaign-budget-cu', type=float)
     args = parser.parse_args()
     if args.action in {'data', 'match'}:
         from factorlab.experiments import research_service as service
@@ -595,7 +655,8 @@ def main():
         from factorlab.experiments.research_dispatch import dispatch
         report = dispatch(args.manifest, args.output, wheel=args.wheel, cloud=cloud,
             wsl_distro=args.wsl_distro, controller_python=args.controller_python,
-            colab_executable=args.colab, gpu=args.gpu)
+            colab_executable=args.colab, gpu=args.gpu, parallel=args.parallel, resume=args.resume,
+            campaign_root=args.campaign_root, campaign_budget_cu=args.campaign_budget_cu)
         print(json.dumps(dict(state=report['state'], elapsed_seconds=report['elapsed_seconds'])))
         if report['state'] != 'SUCCEEDED':
             raise SystemExit(1)
@@ -629,7 +690,8 @@ def main():
         if args.commit is not None and args.commit != manifest['commit']:
             parser.error('Controller and manifest commit differ')
         report = run_batch(args.manifest, args.output, remote=args.action == 'remote',
-            timeout=args.timeout, cu_rate_per_hour=args.cu_rate_per_hour, cu_balance=args.cu_balance)
+            timeout=args.timeout, cu_rate_per_hour=args.cu_rate_per_hour, cu_balance=args.cu_balance,
+            resume=args.resume, remote_device=args.remote_device)
         print(json.dumps(dict(state=report['state'], elapsed_seconds=report['elapsed_seconds'])))
         if report['state'] != 'SUCCEEDED':
             raise SystemExit(1)

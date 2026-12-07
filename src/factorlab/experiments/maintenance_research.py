@@ -56,9 +56,18 @@ class ResearchHandler:
                 artifacts = {}
                 from factorlab.experiments.lifecycle import artifact_receipt
                 from factorlab.experiments.research_tasks import relative_path
+                from factorlab.experiments.research_recovery import task_attempt, task_identity, installed_identity
+                from factorlab.experiments.research_batch import installed_commit
+                installed = installed_identity(installed_commit(manifest['commit']))
+                source = directory/'submission'/('maintenance-'+identity(manifest)+'.json')
+                identities = {}
                 for task in manifest['tasks']:
+                    selected = task_attempt(attempt, task, task_identity(
+                        task, manifest, source, installed, identities), resume=True)
+                    if not selected.reused:
+                        raise ValueError('Research result is not content-verified: '+task['id'])
                     for name in task['outputs']:
-                        path = attempt/task['id']/relative_path(name)
+                        path = selected.directory/relative_path(name)
                         artifacts[task['id']+'/'+name] = artifact_receipt(path)
                 return dict(operation=operation, artifacts=artifacts,
                             state_path=str(state_path), commit=state['commit'])
@@ -81,11 +90,12 @@ class ResearchHandler:
             manifest_path.write_text(encode(manifest)+'\n', encoding='utf-8')
         elif json.loads(manifest_path.read_text(encoding='utf-8')) != manifest:
             raise ValueError('Conflicting research submission')
-        index = len(list(directory.glob('attempt-*'))) + 1
-        output = directory/f'attempt-{index:06d}'
+        attempts = sorted(directory.glob('attempt-*'))
         if self.dispatch is None:
-            report = run_batch(manifest_path, output)
+            output = attempts[-1] if attempts else directory/'attempt-000001'
+            report = run_batch(manifest_path, output, resume=bool(attempts))
         else:
+            output = directory/f'attempt-{len(attempts)+1:06d}'
             report = self.dispatch(manifest_path, output)
         if report['state'] != 'SUCCEEDED':
             raise Retryable('Research Runner outcome: '+report['state'])
