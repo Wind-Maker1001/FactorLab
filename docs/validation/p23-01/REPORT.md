@@ -66,6 +66,10 @@ ARM 注册信息确认仅有 `check_application_health`，入口为 `function_ap
 
 ### Entra 安全入口与执行验收（批次 A/B）
 
+批次 C 有界补充采集：两节点在 `14:16–14:26Z` 持续发布成功。demo-01 最新 `14:26:08.961766Z`，发布服务 InvocationID `980224e7c0b44e39b6a463e179e071d4`，CPUUsageNSec 376,762,000；独立发布 timer inactive，不能将其等同于发布停止，最近分钟发布日志持续存在。arm-01 最新 `14:26:32.320479Z`，InvocationID `ce03c32b0002461c8665d64e4c2ec3ba`，CPUUsageNSec 217,557,000；timer active/waiting，配置一分钟，实测相邻周期约 65 秒。两节点 MemoryPeak 未记录，不推算峰值。发布失败恢复和完整代际字段验收未完成，PUBLISHERS_VERIFIED 保持 false；未重启或重新部署任何生产服务。
+
+最新功能提交 `5d5c3d7a1589ab01735254f77432aac4aa5b3c04` 的七文件独立只读审查已完成，审查文件与该提交一致，未发现已验证的正确性或安全缺陷；该范围不代表整个 P23-01 专项独立审查完成。
+
 本次临时日志导出已于 `14:15:47.641377Z` 删除，`Host.Startup` 临时 override 于 `14:15:55.529871Z` 移除；平台认证保持启用，未请求启用 Timer。关闭前 `14:15:36Z` 查询观测到 35 条 billable 日志、34,783 bytes，按 $2.691/GB 计算摄入零售金额约 $0.00009360。这是当时已摄入日志的测量，不是最终账单或迟到记录总量；未将学生额度抵扣与零售成本混为一谈。
 
 已建立独立单租户 `FactorLab-Health-Watcher-API`（appId `7901b1df-1847-472b-9dfe-67465adce609`，SP `50a7812b-1378-4e38-b7dd-85cc4b386e35`），无 client secret、无新增 Azure RBAC。`13:57:38Z` 应用 authsettingsV2：RequireAuthentication、Return401、精确受众与租户、demo-01 MI 的 client/object ID 双重白名单、无 excludedPaths。修改时原 Admin Trigger 保持不变。初始回滚读取遭客户端 TLS EOF，未执行 PUT；后续使用此前已观测的 disabled/no-AAD/no-global-validation 基线执行首次 PUT 成功，不把该 TLS 错误归为 Host 错误。回滚须先恢复旧 Admin 包，再关闭平台认证。

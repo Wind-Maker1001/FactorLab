@@ -12,12 +12,12 @@
     "region": "japaneast",
     "consumption_plan": "factorlab-health-consumption",
     "consumption_plan_provisioning": "Succeeded",
-    "function_app_created": false,
-    "storage_created": false,
+    "function_app_created": true,
+    "storage_created": true,
     "relay_created": false,
     "eastus_attempt": "RequestDisallowedByAzure_ALLOWED_REGION_POLICY",
     "japaneast_prices": {"blob_write_per_10000": 0.05, "blob_read_other_per_10000": 0.004, "hot_lrs_gb_month": 0.02, "functions_per_million": 0.2, "functions_per_gb_second": 0.000016, "logic_builtin_per_action": 0.000028, "logic_standard_connector_per_action": 0.00013},
-    "status": "PLAN_ONLY_NO_RUNNING_WATCHER_COMPLETE_COST_AND_RELAY_PENDING"
+    "status": "DIAGNOSTIC_EXECUTION_VERIFIED_FORMAL_TIMER_DISABLED_COMPLETE_COST_AND_RELAY_PENDING"
   },
   "grant_eligibility": "UNCONFIRMED",
   "grant_remaining": "UNCONFIRMED",
