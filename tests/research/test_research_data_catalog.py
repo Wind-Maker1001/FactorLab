@@ -20,6 +20,71 @@ def row(asset='data.csv', source='provider', member=''):
     return dict(source=source, asset=asset, table='bars', member=member)
 
 
+@pytest.mark.parametrize('registered_file', [False, True])
+def test_catalog_license_metadata_exact_sources_and_refresh(tmp_path, registered_file):
+    def write_csv(name, columns, rows):
+        with (tmp_path / name).open('w', encoding='utf-8', newline='') as stream:
+            writer = csv.DictWriter(stream, fieldnames=columns)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    source_rows = [dict(source_id=f'src_{i}', source=source, logical_table='prices',
+                        raw_path=str(tmp_path / f'{i}.zip'), license_scope='', license_verified='')
+                   for i, source in enumerate(['CSMAR Raw', 'CSMAR', '', 'Unmatched'])]
+    write_csv('sources_manifest.csv', source_rows[0].keys(), source_rows)
+    write_csv('dataset_registry.csv', ['dataset_id', 'source', 'logical_table', 'license_scope',
+                                     'license_verified'],
+              [dict(dataset_id='ds_1', source='CSMAR Raw', logical_table='prices',
+                    license_scope='DECLARED_RESTRICTION', license_verified='False')])
+    catalog = AssetCatalog(tmp_path / 'index.sqlite')
+    catalog.register('root', 'catalog', tmp_path / 'sources_manifest.csv' if registered_file else tmp_path)
+    assert catalog.refresh()['roots'][0]['assets'] == 5
+
+    assessment = dict(source='CSMAR Raw', observed_scope='Written authorization required',
+                      authority='Embedded notice', applicability_to_current_user='UNCONFIRMED',
+                      license_is_granted='False', pit_status='PIT_UNVERIFIED',
+                      admission_status='FORMAL_ADMISSION_BLOCKED', money_status='NO LIVE MONEY')
+    write_csv('license_scope_assessment.csv', assessment.keys(),
+              [assessment, dict(assessment, source='', license_is_granted='True')])
+    evidence = dict(source='CSMAR Raw', path='E:\\CSMAR Raw\\archive.zip',
+                    member='copyright.pdf', sha256='abc', text='Authorization required, including research')
+    evidence_path = tmp_path / 'license_evidence.json'
+    evidence_path.write_text(json.dumps(dict(records=[evidence, dict(evidence, source='')])))
+    assert catalog.refresh()['roots'][0]['state'] == 'REFRESHED'
+    assets = list(catalog.iter_assets())
+    assert len(assets) == 5
+    for asset in assets:
+        if asset['source'] == 'CSMAR Raw':
+            assert asset['rights']['assessments'] == [assessment]
+            assert asset['rights']['evidence'] == [evidence]
+            assert asset['rights'].get('license_is_granted') is None
+            assert asset['qualification']['pit_status'] is None
+            assert [Path(entry['manifest']).name for entry in asset['provenance']] == [
+                'sources_manifest.csv' if asset['origin_asset_id'].startswith('src_')
+                else 'dataset_registry.csv', 'license_scope_assessment.csv', 'license_evidence.json']
+        else:
+            assert asset['rights'] == dict(scope='', verified='')
+            assert asset['license'] is None
+    dataset = next(asset for asset in assets if asset['origin_asset_id'] == 'ds_1')
+    assert dataset['license'] == 'DECLARED_RESTRICTION'
+    assert dataset['rights']['verified'] == 'False'
+    assert catalog.refresh()['roots'][0]['state'] == 'UNCHANGED'
+
+    evidence['text'] = 'Changed declared notice with no grant'
+    evidence_path.write_text(json.dumps(dict(records=[evidence])))
+    assert catalog.refresh()['roots'][0]['state'] == 'REFRESHED'
+    assert next(a for a in catalog.iter_assets() if a['source'] == 'CSMAR Raw')['rights']['evidence'] == [evidence]
+    assessment['observed_scope'] = 'Changed restriction'
+    write_csv('license_scope_assessment.csv', assessment.keys(), [assessment])
+    assert catalog.refresh()['roots'][0]['state'] == 'REFRESHED'
+    assert next(a for a in catalog.iter_assets() if a['source'] == 'CSMAR Raw')['rights']['assessments'] == [assessment]
+    evidence_path.unlink()
+    (tmp_path / 'license_scope_assessment.csv').unlink()
+    assert catalog.refresh()['roots'][0]['state'] == 'REFRESHED'
+    assert all('evidence' not in a['rights'] and 'assessments' not in a['rights']
+               for a in catalog.iter_assets())
+
+
 def test_query_missing_cache_is_read_only(tmp_path):
     catalog = AssetCatalog(tmp_path / 'absent' / 'index.sqlite')
     with pytest.raises(ValueError, match='Catalog index is absent'):

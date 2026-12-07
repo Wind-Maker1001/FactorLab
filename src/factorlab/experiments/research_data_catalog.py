@@ -107,7 +107,9 @@ class AssetCatalog:
                     if (directory / 'archive_preview.csv').exists() else [])]
         if kind == 'catalog':
             directory = path if path.is_dir() else path.parent
-            return [directory / 'sources_manifest.csv', directory / 'dataset_registry.csv']
+            return [directory / 'sources_manifest.csv', directory / 'dataset_registry.csv',
+                    *(directory / name for name in ('license_scope_assessment.csv', 'license_evidence.json')
+                      if (directory / name).exists())]
         if kind == 'csmar':
             return [path / 'catalog.json' if path.is_dir() else path]
         if kind == 'governance':
@@ -224,7 +226,17 @@ class AssetCatalog:
                         location=self._locator(root, row['archive'], relative=relative, member=row['member']),
                         provenance=[dict(manifest=str(manifests[1]), record=row)])
         elif kind == 'catalog':
-            for manifest, identity_column in zip(manifests, ('source_id', 'dataset_id')):
+            license_metadata = {}
+            for manifest in manifests[2:]:
+                category = 'assessments' if manifest.suffix == '.csv' else 'evidence'
+                rows = (_csv(manifest, ('source',)) if category == 'assessments'
+                        else _document(manifest)['records'])
+                for row in rows:
+                    source = row.get('source')
+                    if source:
+                        license_metadata.setdefault(source, {}).setdefault(category, []).append(
+                            dict(manifest=str(manifest), record=row))
+            for manifest, identity_column in zip(manifests[:2], ('source_id', 'dataset_id')):
                 for row in _csv(manifest, (identity_column, 'source', 'logical_table')):
                     identity = row[identity_column]
                     if not identity:
@@ -233,12 +245,16 @@ class AssetCatalog:
                     if identity_column == 'source_id':
                         location.update(self._locator(root, row['raw_path'],
                             relative=row.get('relative_path'), member=row.get('archive_member') or None))
+                    source_license = license_metadata.get(row['source'], {})
                     yield self._base(root, identity, source=row['source'], data_type=row['logical_table'] or None,
                         location=location, license=row.get('license_scope') or None,
-                        rights=dict(scope=row.get('license_scope'), verified=row.get('license_verified')),
+                        rights=dict(scope=row.get('license_scope'), verified=row.get('license_verified'),
+                                    **{key: [entry['record'] for entry in entries]
+                                       for key, entries in source_license.items()}),
                         version=row.get('provider_data_version'), dataset_id=row.get('dataset_id'),
                         qualification=dict(pit_status=row.get('pit_status'), admission_status=row.get('admission_status')),
-                        provenance=[dict(manifest=str(manifest), record=row)])
+                        provenance=[dict(manifest=str(manifest), record=row),
+                                    *(entry for entries in source_license.values() for entry in entries)])
         elif kind == 'version_store':
             from factorlab.research.data_versions import DataVersionStore
             manifest = DataVersionStore(root['path']).manifest(manifests[-1].stem)

@@ -18,6 +18,21 @@
 SEC 四个 accession cutoff 分别返回 0、207、207、414 条事实；这些事实不补足
 信用风险队列、债券合同或曲线输入。
 
+同日 Binance 精确供给需求为 BTCUSDT `2026-12-07T00:00Z—01:00Z`（右开），
+父版本 `d6902e698f5cdd3e63e054d92b8283718b7de2820d077d844fc452375190bcde`，
+子版本 `423ab23403fe79c49b66355b5c7769108c902b2b758b0cec31fe5e1fd8aa0ed8`。
+仅补入一个小时，新增一个不可变月分区对象 23,034 字节；本次新引用对象、
+来源证据、收据、版本清单及执行目录共计 4,089,932 字节，不含 SQLite。
+现有分页采集器保留窗口内的两种请求身份（数据页及终止空页），没有请求其他证券。
+变更登记刷新 0.246 秒，2,880 条记录，索引 6,270,976 字节；同需求再次执行
+为 no-op，没有动作、收据或新版本。新分区字段已声明，目录匹配为 `EXACT_MATCH`；
+旧分区未知字段仍保留未知，不追改旧证据。
+
+固定 Gate/Bitget/Binance 分区与既有真实 econometric 输入的 preparation bindings
+逐项对应后，安装态正式 `validate/plan/local` 完成
+`r1-gate--bitget-8h-single`，CPU 执行 6.06 秒。
+沿用 `CONDITIONAL_HISTORICAL_ASSOCIATION_HISTORICAL_REUSE`，不新增独立样本或金融准入声明。
+
 ## P14-03：版本化公开小时研究数据
 
 2026-11-30 实际采集 Binance USD-M mainnet 的 BTCUSDT、ETHUSDT，覆盖

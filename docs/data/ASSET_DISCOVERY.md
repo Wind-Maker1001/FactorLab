@@ -60,7 +60,10 @@ normal integrity verification.
 Optional constraints include `source`, `actual_source`, `market`, `asset_class`,
 `security_ids`, `version`, `units` (field-to-unit mapping), `price_adjustment`,
 `purpose`, `license`, and `historical_pit`. Unknown metadata stays unconfirmed;
-source names and local possession do not establish access rights. Unit or price
+source names and local possession do not establish access rights. Existing
+`license_scope_assessment.csv` and `license_evidence.json` records join only by
+an exact nonempty source identifier and remain separate declared evidence under
+`rights`; they do not override a license or grant new permission. Unit or price
 basis differences are reported, never automatically converted. Uses not listed
 in declared allowed purposes remain restricted or unknown.
 
