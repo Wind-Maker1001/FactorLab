@@ -35,7 +35,12 @@ for the absent build identity (1 failed in 2.00 seconds), rather than skipping.
 Inspection of the other five test files added or changed in this branch found
 no additional wheel-only identity or installed-path assumptions.
 
-The fixed-commit wheel acceptance will be recorded after building this correction.
+Fixed-commit wheel `7b11243d` was built and force-installed without dependencies
+into the isolated acceptance environment. With `python -I`, pytest source
+pythonpath disabled and the explicit commit selector, the real component Runner
+workflow passed: **1 test in 13.44 seconds**. The test verified site-packages
+loading, matching embedded build identity, terminal candidate completion and a
+committed checkpoint through the existing Runner/Tracker/package path.
 Earlier historical, performance and independent-review evidence remains unchanged.
 
 ## Coverage
