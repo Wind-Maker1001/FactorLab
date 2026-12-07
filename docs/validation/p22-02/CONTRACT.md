@@ -24,7 +24,11 @@ Universe and filters select only declared tradable symbols. Missing signals are
 not imputed. Direction changes ranking rather than short-sale authority. Targets
 are complete maps with explicit zero exits; an empty map retains holdings. The
 strategy owns rebalance state, and hard-risk reductions take precedence over
-cadence and bands. Warmup cannot trade.
+cadence and bands. Warmup cannot trade. Model score references use explicit
+`PREDICTION_<symbol>` aliases, separate from tradable symbols as required by V2;
+receipts must publish scores under those reference identifiers. The component
+maps the admitted reference scores back to trading symbols without granting
+reference streams any trading authority.
 
 ## Historical evidence
 

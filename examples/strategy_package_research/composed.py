@@ -23,6 +23,7 @@ class ComposedMomentum:
         if type(rebalance_every) is not int or rebalance_every < 1:
             raise ValueError('positive rebalance cadence required')
         self.symbols = list(symbols)
+        self.prediction_references = {symbol: 'PREDICTION_' + symbol for symbol in self.symbols}
         self.lookback, self.second_window = lookback, second_window
         self.direction, self.count = direction, count
         self.threshold, self.trend_filter = threshold, trend_filter
@@ -41,8 +42,8 @@ class ComposedMomentum:
                     historical_observations=True, account_fields=['equity', 'positions'],
                     allocation_fields=['gross_cap'])
         if self.prediction_source is not None:
-            data['references'] = {symbol: {'prediction': {'source': self.prediction_source, 'history_limit': 1}}
-                                  for symbol in self.symbols}
+            data['references'] = {reference: {'prediction': {'source': self.prediction_source, 'history_limit': 1}}
+                                  for reference in self.prediction_references.values()}
         return StrategySpecV2(
             strategy_id='composed-momentum', version='1', market=self.market,
             account_id='component-research', symbols=self.symbols, decision_kind='target_weights',
@@ -61,7 +62,8 @@ class ComposedMomentum:
         if event.get('historical', False):
             return DecisionV2('target_weights', state=updated)
         first = factor_scores(event, self.symbols, MomentumFactor(self.lookback))
-        second = (prediction_scores(event, self.symbols) if self.prediction_source is not None else
+        second = (prediction_scores(event, self.symbols, reference_symbols=self.prediction_references)
+                  if self.prediction_source is not None else
                   factor_scores(event, self.symbols, MomentumFactor(self.second_window)))
         scores = combine_scores([first, second], [.5, .5])
         filters = []

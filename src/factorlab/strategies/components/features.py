@@ -23,11 +23,12 @@ def factor_scores(event, symbols, factor, *, price_field='close'):
             if math.isfinite(row.score)}
 
 
-def prediction_scores(event, symbols):
+def prediction_scores(event, symbols, *, reference_symbols=None):
     """Read exact-session predictions already admitted by V2 reference admission.
 
     The strategy must declare these streams; receipt provenance and knowledge
     clocks remain owned by the existing model/reference admission contract.
     """
-    return {symbol: float(event['references'][symbol]['history']['prediction'][-1]['payload']['score'])
+    references = dict(zip(symbols, symbols)) if reference_symbols is None else reference_symbols
+    return {symbol: float(event['references'][references[symbol]]['history']['prediction'][-1]['payload']['score'])
             for symbol in symbols}
