@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import base64
 import json
+import os
 from pathlib import Path
 import sqlite3
 import uuid
@@ -134,8 +135,8 @@ class Catalog:
                 if not path.is_relative_to(root):
                     raise CatalogError('ROOT_ESCAPE', 'Source escapes registered root', store_id=identifier)
                 old = db.execute('SELECT * FROM sources WHERE id=?', (identifier,)).fetchone()
-                duplicate = db.execute('SELECT id FROM sources WHERE path=? AND id!=?',
-                                       (str(path), identifier)).fetchone()
+                duplicate = next((row for row in db.execute('SELECT id,path FROM sources WHERE id!=?',
+                                 (identifier,)) if os.path.normcase(row['path']) == os.path.normcase(str(path))), None)
                 if duplicate:
                     raise CatalogError('DUPLICATE_SOURCE', 'Physical source already registered',
                                        store_id=duplicate['id'])

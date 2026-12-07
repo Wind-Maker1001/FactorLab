@@ -1,10 +1,22 @@
 """Catalog boundary regressions from independent review."""
 import json
+import os
 
 import pytest
 
 from factorlab.experiments.research_catalog import Catalog, CatalogError
 from tests.research.test_research_catalog import workspace, catalog
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Windows case-insensitive locator identity')
+def test_nonexistent_case_alias_is_not_a_second_source(tmp_path):
+    cat = Catalog(tmp_path / 'catalog.sqlite', create=True)
+    manifest = {'interface_version': 1, 'roots': [{'id': 'root', 'path': str(tmp_path)}],
+                'sources': [{'id': name, 'kind': 'tracker', 'root': 'root', 'path': path}
+                            for name, path in [('first', 'Absent'), ('second', 'absent')]]}
+    with pytest.raises(CatalogError) as error:
+        cat.configure(manifest)
+    assert error.value.code == 'DUPLICATE_SOURCE'
 
 
 @pytest.mark.parametrize('operation', ['compare', 'reuse'])
