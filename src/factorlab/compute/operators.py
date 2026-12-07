@@ -29,10 +29,33 @@ def market_feature(prices, kind, window):
     return getattr(prices.rolling(window), kind)()
 
 
+def rolling_covariance(values, market, window):
+    """Full-window sample covariance with Pandas label alignment and no filling."""
+    import pandas as pd
+    from .rolling import covariance
+    values, market = values.align(market, join='outer', axis=0)
+    if isinstance(values, pd.Series):
+        result = covariance(values.to_numpy()[:, None], market.to_numpy(), window)
+        return pd.Series(result[:, 0], index=values.index, name=values.name)
+    result = covariance(values.to_numpy(), market.to_numpy(), window)
+    return pd.DataFrame(result, index=values.index, columns=values.columns)
+
+
+def rolling_covariance_matrix(values, window):
+    """Full-window pairwise covariance matrix in Pandas rolling-matrix order."""
+    import numpy as np
+    import pandas as pd
+    blocks = [rolling_covariance(values, values.iloc[:, column], window).to_numpy()
+              for column in range(len(values.columns))]
+    result = np.stack(blocks, axis=1).reshape(-1, len(values.columns))
+    index = pd.MultiIndex.from_product([values.index, values.columns])
+    return pd.DataFrame(result, index=index, columns=values.columns)
+
+
 def beta(returns, market, window):
     """Sample covariance/variance beta, without clipping or contemporaneous lag."""
     import numpy as np
-    return returns.rolling(window).cov(market).div(
+    return rolling_covariance(returns, market, window).div(
         market.rolling(window).var().replace(0, np.nan), axis=0)
 
 
@@ -44,4 +67,4 @@ def residual_returns(returns, market, coefficients, *, lag):
 def covariance(prices, asset, other, window):
     """Pairwise full-window sample covariance in the original Pandas order."""
     value = returns(prices)
-    return value[asset].rolling(window).cov(value[other]).to_frame('covariance')
+    return rolling_covariance(value[asset], value[other], window).to_frame('covariance')

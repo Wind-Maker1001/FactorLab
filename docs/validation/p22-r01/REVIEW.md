@@ -31,7 +31,9 @@ Deployment/MCP 离线补审已追踪公共脚本注册、MCP schema/dispatch、�
 
 `turnover-correction.json` 保留 48 项前后值、来源及派生输出位置；`turnover_correction.py` 可复现。示例：variant_00 的窗口 gross turnover 从 211.13060820770264 纠正为 132.98355682639195。原 NAV、交易、持仓、费用和基准身份均不变。没有重放 24 变体，没有把纠正派生量归为原始提交的新测量。历史参数面 objective admission 仍为 REFUSED。
 
-## 明确保留的数值缺陷
+## 明确保留的数值缺陷（原审查历史）
+
+2026-12-07 后续修复：P22-R01-010 已在固定实现提交 `13f0f0039122ad3bf3d8731e659b2a84178a8ba2` 完成中心矩滚动核修复及独立数值、定向金融与 Wheel 安装态验收，当前状态为 FIXED_VERIFIED。完整证据见 [专项报告](../p22-r01-010/REPORT.md)。以下保留原 DEFERRED 记录，不将后续修复冒充原审查时已完成的工作。
 
 **P22-R01-010**：非中心矩 rolling covariance 在近常数非零输入上发生消减误差。`1 + [-1,0,1] × 1e-9` 的样本协方差应约为 `1.0000000544584412e-18`，当前返回零；Pandas 参考路径同样存在此问题。
 

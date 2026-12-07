@@ -1,0 +1,12 @@
+{
+  "scope": "Independent static mathematical, adapter and native-loader review; directed executable verification is recorded separately in regression XML.",
+  "findings": [
+    {"category": "numerical", "summary": "Reference origin subtraction overflows for finite representable covariance", "resolution": "Per-window power-of-two normalization before centering", "status": "FIXED_TESTED"},
+    {"category": "numerical", "summary": "Reference product numerator can overflow before division", "resolution": "Normalized product accumulation and division before rescaling", "status": "FIXED_TESTED"},
+    {"category": "numerical", "summary": "Final math.ldexp raises instead of returning infinity", "resolution": "NumPy floating-point rescaling with overflow semantics matching native float64 conversion", "status": "FIXED_TESTED"},
+    {"category": "alignment", "summary": "Duplicate matrix columns select a DataFrame market input", "resolution": "Select each market column positionally; duplicate-column regression passed", "status": "FIXED_TESTED"}
+  ],
+  "numerical_interpretation": "Near-zero covariance relative to huge marginal variances is evaluated with a covariance-condition-scaled absolute bound, not an unconditional relative-accuracy guarantee across arbitrary mixed float64 exponents.",
+  "native_mathematical_review": "No concrete queue expiration, prefix selection, count or centered-merge defect found in static review.",
+  "native_loader_review": "No additional concrete cache publication, ctypes ABI or resource defect found in supplied static source."
+}

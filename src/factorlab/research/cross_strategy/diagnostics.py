@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from factorlab.compute.operators import rolling_covariance_matrix
 from factorlab.metrics.risk import compound_nav, maximum_drawdown
 from factorlab.portfolio.risk import DenseRisk, StatisticalRisk, estimate_risk
 from factorlab.research.monte_carlo import _loss_tail
@@ -67,7 +68,7 @@ def diagnose_returns(panel: AlignedReturns, weights: pd.Series, *, rolling_windo
     total = absolute.sum()
     return {"status": "QUALIFIED", "observations": len(frame), "risk": risk,
             "contributions": contributions, "correlation": frame.corr(),
-            "rolling_covariance": frame.rolling(rolling_window, min_periods=rolling_window).cov(),
+            "rolling_covariance": rolling_covariance_matrix(frame, rolling_window),
             "rolling_correlation": frame.rolling(rolling_window, min_periods=rolling_window).corr(),
             "rolling_status": "QUALIFIED" if len(frame) >= rolling_window else "DATA_LIMITED",
             "var": var, "cvar": cvar, "confidence": confidence,
