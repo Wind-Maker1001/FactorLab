@@ -280,13 +280,29 @@ class BlobStore:
                 return None
             raise
 
+    def get_versioned(self, name):
+        try:
+            with self._request(name, 'GET') as response:
+                return json.load(response), response.headers['ETag']
+        except HTTPError as error:
+            if error.code == 404 and error.headers.get('x-ms-error-code') == 'BlobNotFound':
+                return None, None
+            raise
+
     def put(self, name, value):
         with self._request(name, 'PUT', value) as response:
             return response.status
 
-    def _request(self, name, method, value=None):
+    def put_versioned(self, name, value, etag):
+        condition = {'If-None-Match': '*'} if etag is None else {'If-Match': etag}
+        with self._request(name, 'PUT', value, condition=condition) as response:
+            return response.headers['ETag']
+
+    def _request(self, name, method, value=None, *, condition=None):
         headers = {'Authorization': f'Bearer {self.token}', 'x-ms-version': '2023-11-03',
                    'x-ms-date': formatdate(usegmt=True)}
+        if condition is not None:
+            headers.update(condition)
         body = None
         if method == 'PUT':
             headers.update({'Content-Type': 'application/json', 'x-ms-blob-type': 'BlockBlob',

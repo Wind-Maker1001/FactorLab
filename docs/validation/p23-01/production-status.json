@@ -7,7 +7,13 @@
       "role": "PRIMARY",
       "observed_process": {"sampled_at_utc": "2026-12-07T11:16:37.763180+00:00", "unit": "factorlab-demo-execute.service", "main_pid": 2217349, "start_ticks": 50842167, "boot_id": "e18a1bfe-bc81-48a7-8993-08743e76abc6", "invocation_id": "675cf8bab026460aa9fce83ef99d237f", "active_state": "active", "sub_state": "running", "python_executable": "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13", "python_version": "3.13.18"},
       "source_root": "/opt/factorlab/releases/tradfi-sqlite-snapshot-zd_y596q/production-source",
-      "source_revision_status": "UNRESOLVED",
+      "source_revision_status": "UNKNOWN_NO_DEPLOYMENT_REVISION_RECEIPT",
+      "source_artifact_sha256": "fe79385d6c5239b8fecfa287dc42024c57c521217fef8995f2eb100d07d9d8c2",
+      "source_artifact_identity_algorithm": "SHA256_SORTED_PYTHON_PATH_LENGTH_UINT32BE_PATH_UTF8_CONTENT_LENGTH_UINT64BE_CONTENT",
+      "source_artifact_python_files": 581,
+      "source_artifact_observed_at_utc": "2026-12-07T12:35:32.167639Z",
+      "owner": "factorlab-demo",
+      "source_identity_investigation": "CLOSED_CONTENT_IDENTITY_ESTABLISHED_GIT_REVISION_UNKNOWN",
       "interpreter": "/opt/factorlab/releases/p10-12-reset-margin/venv/bin/python",
       "state_root": "/var/lib/factorlab-demo/execute-state-reset-20261128",
       "rollback_status": "REQUIRES_EXACT_RUNTIME_AND_STATE_ADMISSION"
@@ -54,9 +60,34 @@
     "reference_aware_release_retention": "PENDING"
   },
   "standby": {"applications_masked": true, "sku": "Standard_B2pts_v2"},
-  "monitoring": {"vm_scoped_cpu_metrics_identity_reads": "VERIFIED_BOTH_NODES", "application_publication": "NOT_DEPLOYED", "independent_watcher": "NOT_DEPLOYED", "dot_blob_read": "NOT_CONFIGURED", "resource_cost_gate": {"status": "BLOCKED_ON_COST_OPTIMIZATION_AND_RELAY_QUOTE", "region": "eastus", "currency": "USD", "days": 30, "application_blob_transactions_monthly": 0.48384, "outbox_writes_monthly": 43200, "outbox_write_cost_monthly": 0.216, "planned_transaction_cost_monthly": 1.0368, "provisional_capacity_network_notification_reserve": 0.06, "estimated_total_with_compute_grant": 1.0968, "estimated_total_without_compute_grant": 1.79664, "estimate_status": "PLANNING_MODEL_NOT_MEASURED_COMPLETE_QUOTE", "relay_quote": "UNCONFIRMED", "compute_grant_eligibility": "UNCONFIRMED", "compute_grant_remaining": "UNCONFIRMED", "balances_api": "HTTP_404", "web_usages_api": "HTTP_404_51021_PROVIDER_REGISTRATION_HINT", "resources_created": false}},
-  "acceptance": {"natural_open_market_concurrency": "PENDING", "p17_activation": "NOT_ESTABLISHED", "exh_official_order_lifecycle": "NOT_ESTABLISHED"},
+  "monitoring": {"vm_scoped_cpu_metrics_identity_reads": "VERIFIED_BOTH_NODES", "application_publication": "NOT_DEPLOYED", "independent_watcher": "NOT_DEPLOYED", "dot_blob_read": "NOT_CONFIGURED", "resource_cost_gate": {"status": "PENDING_COMPLETE_USD2_QUOTE_AND_AUTHENTICATED_RELAY", "monthly_planning_budget_usd": 2, "annual_planning_budget_usd": 24, "funding_policy": "EXISTING_AZURE_FOR_STUDENTS_CREDIT", "student_credit_evidence": "student-credit.json", "region": "eastus", "currency": "USD", "days": 30, "application_blob_transactions_monthly": 0.48384, "outbox_writes_monthly": 43200, "outbox_write_cost_monthly": 0.216, "planned_transaction_cost_monthly": 1.0368, "subtotal_with_compute_grant_before_missing_items": 1.0368, "subtotal_without_compute_grant_before_missing_items": 1.73664, "complete_cost_model": "health-cost.json", "estimate_status": "PLANNING_MODEL_NOT_MEASURED_COMPLETE_QUOTE", "relay_quote": "UNCONFIRMED", "compute_grant_eligibility": "UNCONFIRMED", "compute_grant_remaining": "UNCONFIRMED", "credits_balance_summary_api": "VERIFIED_USD96_14_ESTIMATED_AVAILABLE", "credit_expiration_utc": "2027-11-22T14:54:02Z", "web_usages_api": "HTTP_404_51021_PROVIDER_REGISTRATION_HINT", "resources_created": true, "created_resource": "factorlab-health-consumption_Y1_japaneast", "function_app_created": false, "relay_created": false}},
+  "acceptance": {"natural_open_market_concurrency": "PENDING_NATURAL_OBSERVATION_NOT_ENGINEERING_BLOCKING", "p17_prepare": "PREPARED_EXISTING_RECEIPT", "p17_admitted": "FOUR_INSTANCES_EXISTING_RECEIPT", "p17_activation": "NOT_ESTABLISHED", "p17_owner": "RUNNING_NOT_PROOF_OF_INSTANCE_ACTIVATION", "exh_execution_eligibility": "PENDING_EXTERNAL", "exh_official_order_lifecycle": "PENDING_EXTERNAL"},
+  "resource_governance": {
+    "release_reference_matrix": "release-references.json",
+    "reference_audit_status": "PARTIAL_82_RELEASES_5283_TEXT_FILES_15_EXACT_ADMISSION_PATH_MAPPINGS",
+    "unresolved_historical_runtime_sha256": ["762369d8098312e886d799c8cde3e235a998abf319617a049cbb21c555781600"],
+    "historical_digest_investigation": "CLOSED_UNKNOWN_RETAIN_OBJECTS_NOT_DELIVERY_BLOCKING",
+    "single_workspace_restore": "ISOLATED_REAL_SNAPSHOT_VALIDATION_PASSED_345_866_SECONDS",
+    "restore_capacity_receipt": "restore-capacity.json",
+    "restore_minimum_observed_free_bytes": 19475001344,
+    "restore_peak_floor_deficit_bytes": 524998656,
+    "classification_without_proven_reference": "UNKNOWN_NOT_UNREFERENCED",
+    "deleted_objects": [],
+    "reclaimed_bytes": 0,
+    "health_cost_model": "health-cost.json",
+    "outbox_etag_and_pending_recovery_order": "IMPLEMENTED_NOT_CLOUD_DEPLOYED",
+    "steady_health_outbox_write_optimization": "NOT_IMPLEMENTED_ORDERING_PROOF_PENDING",
+    "independent_review": "NOT_PERFORMED_ISOLATION_BLOCKED"
+  },
   "delivery_states": {
+    "CAPACITY_BUDGET_VERIFIED": false,
+    "DISK_RETENTION_VERIFIED": {"existing_snapshot_retention": true, "stage3_release_cleanup": false},
+    "STUDENT_CREDIT_VERIFIED": true,
+    "SERVICE_ELIGIBILITY_VERIFIED": false,
+    "HEALTH_MONITORING_DEPLOYED": false,
+    "PRODUCTION_VERSION_VERIFIED": false,
+    "HEALTH_COST_VERIFIED": false,
+    "DOT_CLOUD_READ_VERIFIED": false,
     "ENGINEERING_COMPLETE": false,
     "BACKUP_VERIFIED": true,
     "DISASTER_RECOVERY_VERIFIED": true,
@@ -64,6 +95,6 @@
     "PRODUCTION_DEPLOYED": {"backup_observer_inventory": true, "retention_batches": true, "vm_metrics_permissions": true, "health_publication": false, "sqlite_diagnostics": false},
     "CAPACITY_OBSERVED": "CLOSED_MARKET_AND_MAINTENANCE_ONLY",
     "PENDING_NATURAL_OBSERVATION": true,
-    "EXTERNAL_BLOCKED": ["HEALTH_RESOURCE_BUDGET_REQUIRES_LOWER_COST_PLAN_AND_CONFIRMED_RELAY_QUOTE", "DOT_CLOUD_CERTIFICATE_READ_ACCEPTANCE"]
+    "EXTERNAL_BLOCKED": ["HEALTH_NATIVE_SERVICE_ELIGIBILITY_AND_COMPLETE_USD2_RELAY_QUOTE", "DOT_CLOUD_CERTIFICATE_READ_ACCEPTANCE"]
   }
 }

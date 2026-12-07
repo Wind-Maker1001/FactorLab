@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "region": "eastus",
+  "currency": "USD",
+  "days": 30,
+  "monthly_planning_budget_usd": 2,
+  "annual_planning_budget_usd": 24,
+  "funding_policy": "EXISTING_AZURE_FOR_STUDENTS_CREDIT_NO_SUBSCRIPTION_CONVERSION",
+  "status": "UNVERIFIED_PLANNING_MODEL",
+  "resources_created": true,
+  "deployment": {
+    "region": "japaneast",
+    "consumption_plan": "factorlab-health-consumption",
+    "consumption_plan_provisioning": "Succeeded",
+    "function_app_created": false,
+    "storage_created": false,
+    "relay_created": false,
+    "eastus_attempt": "RequestDisallowedByAzure_ALLOWED_REGION_POLICY",
+    "japaneast_prices": {"blob_write_per_10000": 0.05, "blob_read_other_per_10000": 0.004, "hot_lrs_gb_month": 0.02, "functions_per_million": 0.2, "functions_per_gb_second": 0.000016, "logic_builtin_per_action": 0.000028, "logic_standard_connector_per_action": 0.00013},
+    "status": "PLAN_ONLY_NO_RUNNING_WATCHER_COMPLETE_COST_AND_RELAY_PENDING"
+  },
+  "grant_eligibility": "UNCONFIRMED",
+  "grant_remaining": "UNCONFIRMED",
+  "prices": {
+    "blob_write_per_10000": 0.05,
+    "blob_read_per_10000": 0.004,
+    "blob_other_per_10000": 0.004,
+    "hot_lrs_gb_month": 0.0208,
+    "functions_per_million_requests": 0.2,
+    "functions_per_gb_second": 0.000016,
+    "logic_apps_builtin_per_action_without_grant": 0.000025,
+    "logic_apps_standard_connector_per_action": 0.000125,
+    "logic_apps_retention_per_gb_month": 0.12
+  },
+  "price_sources": {
+    "storage_functions": "REPORT.md original regional Retail Prices query",
+    "logic_apps": "https://prices.azure.com/api/retail/prices?$filter=armRegionName%20eq%20'eastus'%20and%20serviceName%20eq%20'Logic%20Apps'%20and%20priceType%20eq%20'Consumption'",
+    "logic_apps_builtin_zero_tier": "4000 actions advertised; eligibility/remaining not established, excluded from estimates",
+    "logic_apps_standard_connector_effective_from": "2017-11-01"
+  },
+  "normal_month": {
+    "publisher_writes": {"count": 86400, "cost": 0.432},
+    "status_and_outbox_reads": {"count": 129600, "cost": 0.05184},
+    "outbox_writes": {"count": 43200, "cost": 0.216},
+    "host_lease_renewals": {"count": 172800, "cost": 0.06912, "category": "Other", "quantity_status": "ASSUMED_TWO_LEASES_RENEWED_EVERY_30_SECONDS"},
+    "timer_status_writes": {"count": 43200, "cost": 0.216, "quantity_status": "PLANNING_NOT_MEASURED"},
+    "other_host_reads": {"count": 129600, "cost": 0.05184, "quantity_status": "PLANNING_NOT_MEASURED"},
+    "storage_transaction_subtotal": 1.0368,
+    "functions_requests_without_grant": {"count": 43200, "cost": 0.00864},
+    "functions_compute_without_grant": {"assumed_gb": 0.5, "assumed_seconds_per_invocation": 2, "gb_seconds": 43200, "cost": 0.6912},
+    "subtotal_with_compute_grant_before_missing_items": 1.0368,
+    "subtotal_without_compute_grant_before_missing_items": 1.73664
+  },
+  "relay_sensitivity": {
+    "architecture": "Entra-authenticated Consumption Request trigger, validation and fixed-recipient OAuth email connector",
+    "implementation_status": "NOT_PROVISIONED_OR_AUTHENTICATED",
+    "assumed_builtin_actions_per_delivery_attempt": 6,
+    "standard_connector_actions_per_delivery_attempt": 1,
+    "cost_per_attempt_excluding_retention_network": 0.000275,
+    "one_fault_and_recovery": {"attempts": 2, "cost": 0.00055},
+    "ten_incidents_per_day_with_one_escalation_each": {"attempts_per_month": 900, "cost": 0.2475},
+    "same_scenario_with_three_attempts_per_event": {"attempts_per_month": 2700, "cost": 0.7425},
+    "quantity_status": "SCENARIOS_NOT_DEPLOYED_WORKFLOW_QUOTE"
+  },
+  "missing_cost_items": ["actual host lock acquire/release and other operations", "actual deployment package traffic", "measured retained Blob capacity", "Logic Apps workflow run-history capacity", "OAuth mail connector account eligibility and any existing license cost", "network egress and token traffic", "actual retry frequency and outage duration", "actual Functions billed memory and duration"],
+  "proposed_steady_outbox_optimization": {
+    "implemented": false,
+    "potential_write_saving_per_30_days": 0.216,
+    "reason_deferred": "Preserve durable ordering evidence across idle periods and watcher restarts before removing sample-watermark persistence.",
+    "normal_transaction_subtotal_if_proven": 0.8208
+  },
+  "decision": "ORIGINAL_USD1_LIMIT_SUPERSEDED: student balance and grant term verified; finalize native service eligibility, authenticated relay and full expected cost against USD2 before creation"
+}

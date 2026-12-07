@@ -693,17 +693,29 @@ def backup_state(root, dest, *, task_mailbox=None, observer_root=None, compresse
     return _frozen_snapshot(root, dest, quarantine=False, task_mailbox=task_mailbox, observer_root=observer_root, compressed=compressed)
 
 
+def _publish_expanded_restore(expanded, destination):
+    """Publish the privately verified expansion without a second SQLite copy."""
+    captured = json.loads((expanded / _BACKUP_MANIFEST).read_bytes())
+    source_marker = expanded / _QUARANTINE
+    reason = 'restored-state-requires-GET-only-recovery'
+    marker = json.loads(source_marker.read_bytes()) if source_marker.exists() else {}
+    restore_id = marker.get('restore_id') if marker.get('reason') == reason else uuid4().hex
+    atomic_json(source_marker, {'version': 1, 'reason': reason, 'restore_id': restore_id})
+    (expanded / _RECOVERY_MANIFEST).unlink(missing_ok=True)
+    for path in _inventory(expanded)[1]:
+        with path.open('r+b') as stream:
+            os.fsync(stream.fileno())
+    _finish_snapshot(expanded, destination, captured['databases'], captured['binding'], None)
+    return destination
+
+
 def restore_state(source, dest):
     """Restore without resetting budgets; persist GET-only recovery quarantine."""
     source = _root(source)
     if (source / _COMPRESSION_MANIFEST).exists():
         destination = _destination(source, dest)
-        with snapshot_view(source, work_parent=destination.parent, workspace_copies=2) as expanded:
-            if (expanded / _RECOVERY_MANIFEST).exists():
-                return restore_verified_state(expanded, destination,
-                                              json.loads((expanded / _RECOVERY_MANIFEST).read_bytes()))
-            databases, _ = _inventory(expanded)
-            return _snapshot(expanded, destination, databases, quarantine=True)
+        with snapshot_view(source, work_parent=destination.parent) as expanded:
+            return _publish_expanded_restore(expanded, destination)
     if (source / _RECOVERY_MANIFEST).exists():
         manifest = verify_snapshot(source)
         return restore_verified_state(source, dest, manifest)
@@ -780,10 +792,10 @@ def restore_verified_state(source, dest, manifest):
     source = _root(source)
     destination = _destination(source, dest)
     if (source / _COMPRESSION_MANIFEST).exists():
-        with snapshot_view(source, work_parent=destination.parent, workspace_copies=2) as expanded:
+        with snapshot_view(source, work_parent=destination.parent) as expanded:
             if json.loads((expanded / _RECOVERY_MANIFEST).read_bytes()) != manifest:
                 raise SafetyBlocked('recovery manifest differs from the verified snapshot')
-            return restore_verified_state(expanded, destination, manifest)
+            return _publish_expanded_restore(expanded, destination)
     captured = json.loads((source / _BACKUP_MANIFEST).read_bytes())
     databases = [source / name for name in captured['databases']]
     if any(name not in manifest['files'] for name in captured['databases']):

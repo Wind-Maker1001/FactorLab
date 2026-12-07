@@ -110,7 +110,12 @@ any major code first seen in that incident queues an `ESCALATION` with the
 next positive revision. The escalation carries the major codes from that
 sample. A code that drops out and returns during the same incident keeps
 its existing coverage. The watcher persists transitions before delivery
-and sends them in order within each incident. Retries within the 10-minute
+and sends them in order within each incident. Outbox writes use the read
+ETag with `If-Match`, or `If-None-Match: *` for initial creation. A conflicting
+write fails the invocation before its next send; the next timer invocation
+reads current durable state. A crash after relay acceptance but before
+outbox acknowledgement can redeliver the same event ID, so receiver-side
+deduplication remains required. Retries within the 10-minute
 validity reuse the event ID. If the transition remains eligible for
 delivery after expiry, a replacement gets a new event ID and keeps the
 same logical transition key.
@@ -124,7 +129,11 @@ increasing timestamps and with the respective fault clear. Duplicate and
 older samples do not advance recovery or create escalations. An unknown
 application sample preserves the incident and resets the recovery count,
 including when a recovery notification is awaiting delivery. Confirmed
-recovery supersedes queued fault and escalation notifications. Publication
+recovery is queued after still-valid unsent fault and escalation notifications.
+Once recovery is confirmed, expired fault and escalation notifications are
+removed rather than renewed. If none was acknowledged, the watcher closes the
+incident without sending a standalone recovery. A renewed fault removes the
+queued recovery but preserves the fault/escalation order. Publication
 recovery confirms that fresh samples resumed. The applications can still
 report faults in those samples.
 

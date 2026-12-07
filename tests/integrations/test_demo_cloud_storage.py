@@ -62,6 +62,32 @@ def test_backup_restore_preserves_binding_journals_and_budget(state, tmp_path):
     assert (second_backup / 'restore-quarantine.json').is_file()
 
 
+def test_compressed_restore_publishes_single_expansion_without_sqlite_copy(state, tmp_path, monkeypatch):
+    backup = storage.backup_state(state, tmp_path / 'backup', compressed=True)
+    original_publish = storage._publish
+    published_inodes = {}
+
+    def publish(staging, destination):
+        published_inodes.update({str(path.relative_to(staging)): path.stat().st_ino
+                                 for path in staging.rglob('*.sqlite3')})
+        return original_publish(staging, destination)
+
+    def refuse_second_copy(*args, **kwargs):
+        pytest.fail('compressed restore must not create another SQLite workspace')
+
+    monkeypatch.setattr(storage, '_publish', publish)
+    monkeypatch.setattr(storage, '_copy_databases', refuse_second_copy)
+    restored = storage.restore_state(backup, tmp_path / 'restored')
+    assert read_value(restored / 'runtime.sqlite3', "SELECT value FROM runtime WHERE key='spent_budget'") == '7'
+    assert read_value(restored / 'journals/journal/protocol.sqlite3', 'SELECT value FROM facts') == 'persisted'
+    assert all((restored / name).stat().st_ino == inode for name, inode in published_inodes.items())
+    assert not list(tmp_path.glob('.snapshot-expand-*'))
+    assert (backup / storage._COMPRESSION_MANIFEST).is_file()
+    with pytest.raises(SafetyBlocked, match='GET-only'):
+        with operator_lock(restored):
+            pytest.fail('restore must remain quarantined')
+
+
 def test_incomplete_backup_cannot_restore(state, tmp_path):
     backup = storage.backup_state(state, tmp_path / 'backup')
     (backup / 'journals/journal/protocol.sqlite3').unlink()
@@ -91,7 +117,7 @@ def test_freezes_every_database_and_blocks_lock_bypassing_stop(state, tmp_path, 
     original = storage._snapshot
     observed = []
 
-    def snapshot(root, destination, databases, *, quarantine, task_mailbox=None):
+    def snapshot(root, destination, databases, *, quarantine, task_mailbox=None, observer_root=None):
         with closing(DemoRuntime(root)) as runtime:
             runtime.db.execute('PRAGMA busy_timeout=0')
             with pytest.raises(sqlite3.OperationalError, match='locked'):
@@ -101,7 +127,8 @@ def test_freezes_every_database_and_blocks_lock_bypassing_stop(state, tmp_path, 
                 with pytest.raises(sqlite3.OperationalError, match='locked'):
                     connection.execute('BEGIN IMMEDIATE')
                 observed.append(path)
-        return original(root, destination, databases, quarantine=quarantine, task_mailbox=task_mailbox)
+        return original(root, destination, databases, quarantine=quarantine,
+                        task_mailbox=task_mailbox, observer_root=observer_root)
 
     monkeypatch.setattr(storage, '_snapshot', snapshot)
     storage.backup_state(state, tmp_path / 'backup')

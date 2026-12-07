@@ -78,7 +78,7 @@ def observe_incident(incident, node, channel, codes, sampled_at, now):
         return False
 
     pending = incident['pending']
-    recovering = bool(pending and pending[0]['kind'] == 'RECOVERY')
+    recovering = any(event['kind'] == 'RECOVERY' for event in pending)
     if channel == 'APPLICATION' or not codes:
         last = incident['last_sampled_at']
         if last is not None:
@@ -94,7 +94,7 @@ def observe_incident(incident, node, channel, codes, sampled_at, now):
     if codes:
         incident['healthy_samples'] = 0
         if recovering:
-            pending.clear()
+            pending[:] = [event for event in pending if event['kind'] != 'RECOVERY']
         if incident['incident_id'] is None:
             incident['incident_id'] = str(uuid4())
             incident['seen_codes'] = codes
@@ -113,10 +113,6 @@ def observe_incident(incident, node, channel, codes, sampled_at, now):
 
     incident['healthy_samples'] = 2
     if not recovering:
-        pending.clear()
-        if not incident['reported']:
-            close_incident(incident)
-            return False
         enqueue(incident, node, channel, 'RECOVERY', codes, sampled_at, now)
     return True
 
@@ -128,10 +124,14 @@ def watch_once(status_blobs, state_blobs, deliver, *, now=None, expected_roles=D
         raise ValueError('expected roles must assign PRIMARY or STANDBY to demo-01 and arm-01')
     if now is None:
         now = datetime.now(UTC)
-    state = state_blobs.get(STATE_BLOB)
+    state, etag = state_blobs.get_versioned(STATE_BLOB)
     if state is None:
         state = {}
     previous = deepcopy(state)
+
+    def persist():
+        nonlocal etag
+        etag = state_blobs.put_versioned(STATE_BLOB, state, etag)
     ready = []
     for node in expected_roles:
         try:
@@ -154,16 +154,27 @@ def watch_once(status_blobs, state_blobs, deliver, *, now=None, expected_roles=D
                 ready.append(incident)
 
     if state != previous:
-        state_blobs.put(STATE_BLOB, state)
+        persist()
 
     outcomes = []
     for incident in ready:
         pending = incident['pending']
         while pending:
             event = pending[0]
+            if (event['kind'] == 'RECOVERY' and not incident['reported']):
+                pending.clear()
+                close_incident(incident)
+                persist()
+                break
             if now >= datetime.fromisoformat(event['expires_at_utc']):
+                recovery_confirmed = (incident['healthy_samples'] == 2
+                                      and any(item['kind'] == 'RECOVERY' for item in pending))
+                if event['kind'] != 'RECOVERY' and recovery_confirmed:
+                    pending.pop(0)
+                    persist()
+                    continue
                 renew_delivery(event, now)
-                state_blobs.put(STATE_BLOB, state)
+                persist()
             delivered = deliver(event)
             outcomes.append(dict(event_id=event['event_id'], node=event['node'],
                                  kind=event['kind'], channel=event['channel'], delivered=delivered))
@@ -174,5 +185,5 @@ def watch_once(status_blobs, state_blobs, deliver, *, now=None, expected_roles=D
                 close_incident(incident)
             else:
                 incident['reported'] = True
-            state_blobs.put(STATE_BLOB, state)
+            persist()
     return outcomes

@@ -172,6 +172,17 @@ def test_standby_and_primary_use_same_unit_evidence(tmp_path, monkeypatch):
 class IsolatedBlobs:
     def __init__(self):
         self.blobs = {}
+        self.versions = {}
+
+    def get_versioned(self, name):
+        return self.get(name), self.versions.get(name)
+
+    def put_versioned(self, name, value, etag):
+        if self.versions.get(name) != etag:
+            raise HTTPError(name, 412, 'conditional write conflict', Message(), None)
+        self.put(name, value)
+        self.versions[name] = self.versions.get(name, 0) + 1
+        return self.versions[name]
 
     def get(self, name):
         return deepcopy(self.blobs.get(name))
@@ -353,7 +364,7 @@ def test_status_blob_failure_still_reads_and_alerts_for_other_node(monkeypatch, 
     )
 
 
-@pytest.mark.parametrize('method', ['get', 'put'])
+@pytest.mark.parametrize('method', ['get_versioned', 'put_versioned'])
 def test_watch_state_storage_failure_propagates_before_delivery(monkeypatch, method):
     status, state = IsolatedBlobs(), IsolatedBlobs()
     events = []
@@ -478,6 +489,145 @@ def test_escalation_survives_pending_fault_and_has_its_own_retry_identity():
     assert tick(13, first_code, second_code) == []
     tick(14, second_code, 'MARKET_STALE')
     assert transition_key(attempts[-1]) == (initial['incident_id'], 'ESCALATION', 2)
+
+
+def test_recovery_preserves_unsent_fault_and_escalation_across_restart():
+    status, state = IsolatedBlobs(), IsolatedBlobs()
+    attempts = []
+
+    def reject(event):
+        attempts.append(deepcopy(event))
+        return False
+
+    def tick(minute, faults=(), deliver=reject):
+        at = NOW + timedelta(minutes=minute)
+        write_status(status, 'demo-01', at, faults)
+        write_status(status, 'arm-01', at)
+        return watch_once(status, state, deliver, now=at)
+
+    tick(0, ('TRADE_STREAM_UNAVAILABLE',))
+    fault_id = attempts[-1]['event_id']
+    tick(1, ('TRADE_STREAM_UNAVAILABLE', 'RECONCILIATION_UNCONFIRMED'))
+    tick(2)
+    tick(3)
+    pending = state.get(STATE_BLOB)['demo-01/APPLICATION']['pending']
+    assert [event['kind'] for event in pending] == ['FAULT', 'ESCALATION', 'RECOVERY']
+    assert pending[0]['event_id'] == fault_id
+    # A new invocation reads only durable state, not a retained watcher instance.
+    delivered = []
+    outcomes = tick(4, deliver=lambda event: delivered.append(deepcopy(event)) or True)
+    assert [event['kind'] for event in delivered] == ['FAULT', 'ESCALATION', 'RECOVERY']
+    assert [event['event_id'] for event in delivered] == [event['event_id'] for event in pending]
+    assert all(outcome['delivered'] for outcome in outcomes)
+    assert state.get(STATE_BLOB)['demo-01/APPLICATION']['incident_id'] is None
+
+
+def test_expired_unreported_faults_are_not_renewed_after_confirmed_recovery():
+    status, state = IsolatedBlobs(), IsolatedBlobs()
+    attempts = []
+
+    def tick(minute, faults=(), accepting=False):
+        at = NOW + timedelta(minutes=minute)
+        write_status(status, 'demo-01', at, faults)
+        write_status(status, 'arm-01', at)
+        return watch_once(status, state,
+                          lambda event: attempts.append(deepcopy(event)) or accepting, now=at)
+
+    tick(0, ('TRADE_STREAM_UNAVAILABLE',))
+    tick(1, ('TRADE_STREAM_UNAVAILABLE', 'RECONCILIATION_UNCONFIRMED'))
+    tick(2)
+    tick(3)
+    before = len(attempts)
+    assert tick(12, accepting=True) == []
+    assert len(attempts) == before
+    closed = state.get(STATE_BLOB)['demo-01/APPLICATION']
+    assert closed['incident_id'] is None and closed['pending'] == []
+
+
+def test_new_fault_removes_only_queued_recovery():
+    status, state = IsolatedBlobs(), IsolatedBlobs()
+
+    def tick(minute, faults=()):
+        at = NOW + timedelta(minutes=minute)
+        write_status(status, 'demo-01', at, faults)
+        write_status(status, 'arm-01', at)
+        watch_once(status, state, lambda event: False, now=at)
+        return state.get(STATE_BLOB)['demo-01/APPLICATION']['pending']
+
+    tick(0, ('TRADE_STREAM_UNAVAILABLE',))
+    tick(1, ('TRADE_STREAM_UNAVAILABLE', 'RECONCILIATION_UNCONFIRMED'))
+    tick(2)
+    pending = tick(3)
+    assert [event['kind'] for event in pending] == ['FAULT', 'ESCALATION', 'RECOVERY']
+    resumed = tick(4, ('TRADE_STREAM_UNAVAILABLE',))
+    assert resumed == pending[:2]
+
+
+def test_outbox_conditional_conflict_prevents_delivery(monkeypatch):
+    status, state = IsolatedBlobs(), IsolatedBlobs()
+    write_status(status, 'demo-01', NOW, ('TRADE_STREAM_UNAVAILABLE',))
+    write_status(status, 'arm-01', NOW)
+    original = state.put_versioned
+
+    def competing_write(name, value, etag):
+        original(name, {'other_invocation': True}, etag)
+        return original(name, value, etag)
+
+    monkeypatch.setattr(state, 'put_versioned', competing_write)
+    delivered = []
+    with pytest.raises(HTTPError) as caught:
+        watch_once(status, state, delivered.append, now=NOW)
+    assert caught.value.code == 412
+    assert delivered == []
+    assert state.get(STATE_BLOB) == {'other_invocation': True}
+
+
+def test_relay_acceptance_before_ack_failure_retries_same_durable_event(monkeypatch):
+    status, state = IsolatedBlobs(), IsolatedBlobs()
+    write_status(status, 'demo-01', NOW, ('TRADE_STREAM_UNAVAILABLE',))
+    write_status(status, 'arm-01', NOW)
+    original = state.put_versioned
+    calls = 0
+
+    def fail_ack(name, value, etag):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise TimeoutError('acknowledgement interrupted')
+        return original(name, value, etag)
+
+    monkeypatch.setattr(state, 'put_versioned', fail_ack)
+    accepted = []
+    deliver = lambda event: accepted.append(deepcopy(event)) or True
+    with pytest.raises(TimeoutError, match='acknowledgement interrupted'):
+        watch_once(status, state, deliver, now=NOW)
+    durable = state.get(STATE_BLOB)['demo-01/APPLICATION']['pending'][0]
+    assert durable['event_id'] == accepted[0]['event_id']
+    monkeypatch.setattr(state, 'put_versioned', original)
+    watch_once(status, state, deliver, now=NOW)
+    assert len(accepted) == 2
+    assert accepted[0] == accepted[1]
+    assert state.get(STATE_BLOB)['demo-01/APPLICATION']['pending'] == []
+
+
+def test_blob_conditional_wire_contract(monkeypatch):
+    requests = []
+
+    class Response(BytesIO):
+        headers = {'ETag': '"version-2"'}
+
+    def wire(request, *, timeout):
+        requests.append(request)
+        return Response(b'{}')
+
+    monkeypatch.setattr(app_health, 'direct_https', wire)
+    blobs = app_health.BlobStore('fixtureaccount', 'factorlab-app-health-monitor', 'fixture')
+    assert blobs.get_versioned(STATE_BLOB) == ({}, '"version-2"')
+    assert blobs.put_versioned(STATE_BLOB, {}, None) == '"version-2"'
+    assert requests[-1].get_header('If-none-match') == '*'
+    blobs.put_versioned(STATE_BLOB, {}, '"version-2"')
+    assert requests[-1].get_header('If-match') == '"version-2"'
+    assert requests[-1].get_header('If-none-match') is None
 
 
 def test_blob_wire_contract_and_publish_failure(tmp_path, monkeypatch, capsys):
