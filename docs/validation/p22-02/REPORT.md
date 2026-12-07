@@ -58,10 +58,22 @@ format assumptions.
 
 ## Remaining acceptance
 
-TODO: Attach the frozen representative-subset wall/RSS measurements and final
-installed Runner acceptance, composed prediction counterexamples and main
-compatibility regression results. Complete independent review of state isolation,
-risk/rounding, prediction timing and batch identities before final delivery.
+Final isolated wheel 66dc69205a7e5d916c014d8669e2ad3311ff8fd2 passed
+43 targeted tests in 36.45 seconds: composed on-time/missing/late predictions,
+components, model admission, receipt analysis and latest-main storage migration.
+Imports resolve to the isolated environment's site-packages with source pythonpath
+disabled. The model-composition fixture is synthetic causal evidence, separate
+from the real historical performance campaign.
+
+TODO: Attach the frozen representative-subset wall/RSS measurements and installed
+Runner acceptance. Complete independent review of state isolation, risk/rounding,
+prediction timing and batch identities before final delivery. A focused arithmetic
+review identified conservative precision-dependent underallocation in the
+rounding budget and ambient-context sensitivity in effective-cap multiplication
+and current-weight summation. Exact subtraction precision, exact effective-cap
+multiplication and rational current-weight aggregation address those paths.
+Consumer-context rounded summation is additionally bounded; targeted regression
+remains required before fixing the next wheel identity.
 
 Fractional LIMIT DAY, persistent grid orders/partial fills, unsupported USD-M
 warmup/benchmark, P17 budget contracts and production isolation defaults are

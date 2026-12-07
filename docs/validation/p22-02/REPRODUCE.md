@@ -34,6 +34,23 @@ strategy execution trust. Output directories must be fresh. Compare the complete
 candidate ledgers, not only successful candidates or terminal NAV. Retain the
 original plan and all Runner/Tracker outputs for each execution.
 
+For the bounded performance supplement, freeze the same two configurations before
+execution with `prepare --candidate-ids variant_00 variant_23`. Use the full input
+panel and unchanged output level. Run the arms consecutively, not concurrently:
+
+```bash
+"$ENVIRONMENT/Scripts/python" -u -I tools/research/p22_02_measure.py \
+  --plan "$REPRESENTATIVE/study-plan.json" --output "$MEASURE_SEQUENTIAL" --workers 1
+"$ENVIRONMENT/Scripts/python" -u -I tools/research/p22_02_measure.py \
+  --plan "$REPRESENTATIVE/study-plan.json" --output "$MEASURE_PARALLEL" --workers 2
+```
+
+The measurement samples simultaneous RSS over the coordinator's process tree at
+0.25-second intervals. It is a sampled peak, not the sum of per-process peaks or
+an allocator high-water mark. Any elapsed ratio applies only to this frozen
+representative subset. No synthetic delay or repeat of the full 24-candidate
+sequential campaign is needed.
+
 Targeted source checks:
 
 ```bash

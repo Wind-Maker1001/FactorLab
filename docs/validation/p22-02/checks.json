@@ -26,6 +26,14 @@
     "candidate_ledger_preserved": true,
     "financial_returns_fabricated": false
   },
+  "final_installed_regression": {
+    "commit": "66dc69205a7e5d916c014d8669e2ad3311ff8fd2",
+    "isolated_import": "site-packages",
+    "tests": 43,
+    "seconds": 36.45,
+    "result": "PASSED",
+    "scope": "composed on-time/missing/late predictions, components, model admission, receipt bridge, latest main storage migration"
+  },
   "installed_financial_campaign": {
     "commit": "9e8221b436b38e3f00efe9b12f285714c794ee82",
     "valid_candidates": 24,

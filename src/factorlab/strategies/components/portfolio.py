@@ -6,11 +6,23 @@ def _within_gross(weights, limit):
     """Allocate rounding residuals in declared order without exceeding the cap."""
     remaining = limit
     result = {}
+    values = [limit, *weights.values()]
     with localcontext() as context:
+        context.prec = max(1, max(value.adjusted() for value in values)
+                           - min(value.as_tuple().exponent for value in values) + 2)
         context.rounding = ROUND_DOWN
         for symbol, weight in weights.items():
             result[symbol] = min(weight, remaining)
             remaining -= result[symbol]
+    rounded_total = sum(result.values(), Decimal(0))
+    if rounded_total > limit:
+        excess = rounded_total - limit
+        for symbol in reversed(result):
+            reduction = min(result[symbol], excess)
+            result[symbol] -= reduction
+            excess -= reduction
+            if not excess:
+                break
     return result
 
 
