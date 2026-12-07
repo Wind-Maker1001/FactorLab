@@ -129,6 +129,24 @@ class ResearchEvaluation:
     def __init__(self, context: EvaluationContext):
         self.context = context
 
+    def fixed_income(self, name, risk, scenarios):
+        """Describe fixed-exposure curve scenarios, never realized account returns."""
+        required = ('present_value', 'effective_duration', 'effective_convexity', 'dv01')
+        if risk.get('risk_basis') != 'continuous_zero_curve':
+            raise ValueError('explicit continuous zero-curve risk basis required')
+        for key in required:
+            if not math.isfinite(risk[key]):
+                raise ValueError('finite fixed-income risk metrics required')
+        frame = pd.DataFrame(scenarios)
+        if frame.empty or frame['id'].duplicated().any():
+            raise ValueError('nonempty unique scenarios required')
+        _finite(frame, ['pnl'])
+        return EvaluationResult(name, 'fixed_income_scenario', self.context,
+            {key: _metric(risk[key]) for key in required}, {'scenarios': frame},
+            {'scenarios': frame_hash(frame[['id', 'pnl']])},
+            {'currency': risk['currency'], 'cashflow_status': 'SCHEDULED_NOT_OBSERVED',
+             'risk_basis': risk['risk_basis'], 'historical_return_evidence': False})
+
     def _sample(self, frame, keys):
         frame = frame.copy()
         if frame.columns.duplicated().any():

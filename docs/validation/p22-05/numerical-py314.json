@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "qualification": "CONTROLLED_NOT_MARKET_EVIDENCE",
+  "python": "3.14.0 (main, Oct 14 2025, 21:24:05) [MSC v.1944 64 bit (AMD64)]",
+  "executable": "D:\\Code\\FactorLab-local\\p22-05-env314\\Scripts\\python.exe",
+  "versions": {
+    "QuantLib": "1.40",
+    "scipy": "1.16.3",
+    "numpy": "2.3.5",
+    "psutil": "7.2.2"
+  },
+  "wall_seconds": 3.0482806999934837,
+  "peak_working_set_bytes": 103153664,
+  "resident_bytes": 103153664,
+  "comparisons": [
+    {
+      "name": "QuantLib_dirty_-0.01",
+      "actual": 130.57502060123056,
+      "expected": 130.5750206012304,
+      "absolute_error": 1.7053025658242404e-13,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrued_-0.01",
+      "actual": 1.043956043956044,
+      "expected": 1.0439560439560402,
+      "absolute_error": 3.774758283725532e-15,
+      "tolerance": 1e-10
+    },
+    {
+      "name": "QuantLib_duration_-0.01",
+      "actual": 4.380439629466032,
+      "expected": 4.380439629466034,
+      "absolute_error": 1.7763568394002505e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_convexity_-0.01",
+      "actual": 22.5946403390483,
+      "expected": 22.594640339048308,
+      "absolute_error": 7.105427357601002e-15,
+      "tolerance": 1e-08
+    },
+    {
+      "name": "YTM_roundtrip_-0.01",
+      "actual": -0.010000000000000009,
+      "expected": -0.01,
+      "absolute_error": 8.673617379884035e-18,
+      "tolerance": 1e-11
+    },
+    {
+      "name": "FD_duration_-0.01",
+      "actual": 4.380439629466032,
+      "expected": 4.380439845357111,
+      "absolute_error": 2.1589107923603024e-07,
+      "tolerance": 1e-06
+    },
+    {
+      "name": "FD_convexity_-0.01",
+      "actual": 22.5946403390483,
+      "expected": 22.594640961841833,
+      "absolute_error": 6.227935323011025e-07,
+      "tolerance": 1e-05
+    },
+    {
+      "name": "QuantLib_dirty_0.03",
+      "actual": 109.88652216896348,
+      "expected": 109.88652216896352,
+      "absolute_error": 4.263256414560601e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrued_0.03",
+      "actual": 1.043956043956044,
+      "expected": 1.0439560439560402,
+      "absolute_error": 3.774758283725532e-15,
+      "tolerance": 1e-10
+    },
+    {
+      "name": "QuantLib_duration_0.03",
+      "actual": 4.2447172636534125,
+      "expected": 4.244717263653414,
+      "absolute_error": 1.7763568394002505e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_convexity_0.03",
+      "actual": 21.398323493687673,
+      "expected": 21.398323493687688,
+      "absolute_error": 1.4210854715202004e-14,
+      "tolerance": 1e-08
+    },
+    {
+      "name": "YTM_roundtrip_0.03",
+      "actual": 0.029999999999999968,
+      "expected": 0.03,
+      "absolute_error": 3.122502256758253e-17,
+      "tolerance": 1e-11
+    },
+    {
+      "name": "FD_duration_0.03",
+      "actual": 4.2447172636534125,
+      "expected": 4.2447174638233625,
+      "absolute_error": 2.0016994994875859e-07,
+      "tolerance": 1e-06
+    },
+    {
+      "name": "FD_convexity_0.03",
+      "actual": 21.398323493687673,
+      "expected": 21.398324085714396,
+      "absolute_error": 5.920267227566001e-07,
+      "tolerance": 1e-05
+    },
+    {
+      "name": "QuantLib_dirty_0.05",
+      "actual": 101.01098456631857,
+      "expected": 101.01098456631856,
+      "absolute_error": 1.4210854715202004e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrued_0.05",
+      "actual": 1.043956043956044,
+      "expected": 1.0439560439560402,
+      "absolute_error": 3.774758283725532e-15,
+      "tolerance": 1e-10
+    },
+    {
+      "name": "QuantLib_duration_0.05",
+      "actual": 4.1772135923235965,
+      "expected": 4.177213592323599,
+      "absolute_error": 2.6645352591003757e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_convexity_0.05",
+      "actual": 20.818982223370394,
+      "expected": 20.818982223370412,
+      "absolute_error": 1.7763568394002505e-14,
+      "tolerance": 1e-08
+    },
+    {
+      "name": "YTM_roundtrip_0.05",
+      "actual": 0.05000000000000001,
+      "expected": 0.05,
+      "absolute_error": 6.938893903907228e-18,
+      "tolerance": 1e-11
+    },
+    {
+      "name": "FD_duration_0.05",
+      "actual": 4.1772135923235965,
+      "expected": 4.177213785041906,
+      "absolute_error": 1.9271830975498006e-07,
+      "tolerance": 1e-06
+    },
+    {
+      "name": "FD_convexity_0.05",
+      "actual": 20.818982223370394,
+      "expected": 20.8189827724365,
+      "absolute_error": 5.490661045826073e-07,
+      "tolerance": 1e-05
+    },
+    {
+      "name": "QuantLib_dirty_0.07",
+      "actual": 92.97757231166318,
+      "expected": 92.97757231166311,
+      "absolute_error": 7.105427357601002e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrued_0.07",
+      "actual": 1.043956043956044,
+      "expected": 1.0439560439560402,
+      "absolute_error": 3.774758283725532e-15,
+      "tolerance": 1e-10
+    },
+    {
+      "name": "QuantLib_duration_0.07",
+      "actual": 4.109915062176175,
+      "expected": 4.109915062176177,
+      "absolute_error": 1.7763568394002505e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_convexity_0.07",
+      "actual": 20.251557754392376,
+      "expected": 20.251557754392387,
+      "absolute_error": 1.0658141036401503e-14,
+      "tolerance": 1e-08
+    },
+    {
+      "name": "YTM_roundtrip_0.07",
+      "actual": 0.07,
+      "expected": 0.07,
+      "absolute_error": 0.0,
+      "tolerance": 1e-11
+    },
+    {
+      "name": "FD_duration_0.07",
+      "actual": 4.109915062176175,
+      "expected": 4.109915247697282,
+      "absolute_error": 1.8552110692127144e-07,
+      "tolerance": 1e-06
+    },
+    {
+      "name": "FD_convexity_0.07",
+      "actual": 20.251557754392376,
+      "expected": 20.251558320168467,
+      "absolute_error": 5.657760908661658e-07,
+      "tolerance": 1e-05
+    },
+    {
+      "name": "QuantLib_coupon_total_1_ACT/365F",
+      "actual": 25.027397260273972,
+      "expected": 25.027397260273986,
+      "absolute_error": 1.4210854715202004e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_1_ACT/365F",
+      "actual": 1.0410958904109588,
+      "expected": 1.0410958904109702,
+      "absolute_error": 1.1324274851176597e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_1_ACT/360",
+      "actual": 25.375,
+      "expected": 25.37499999999997,
+      "absolute_error": 2.842170943040401e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_1_ACT/360",
+      "actual": 1.0555555555555556,
+      "expected": 1.0555555555555651,
+      "absolute_error": 9.547918011776346e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_1_30E/360",
+      "actual": 25.0,
+      "expected": 25.00000000000003,
+      "absolute_error": 2.842170943040401e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_1_30E/360",
+      "actual": 1.0555555555555556,
+      "expected": 1.0555555555555651,
+      "absolute_error": 9.547918011776346e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_1_ACT/ACT ICMA",
+      "actual": 25.0,
+      "expected": 25.00000000000003,
+      "absolute_error": 2.842170943040401e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_1_ACT/ACT ICMA",
+      "actual": 1.0382513661202186,
+      "expected": 1.038251366120213,
+      "absolute_error": 5.551115123125783e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_2_ACT/365F",
+      "actual": 25.027397260273975,
+      "expected": 25.027397260273986,
+      "absolute_error": 1.0658141036401503e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_2_ACT/365F",
+      "actual": 1.0410958904109588,
+      "expected": 1.0410958904109702,
+      "absolute_error": 1.1324274851176597e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_2_ACT/360",
+      "actual": 25.375,
+      "expected": 25.37499999999997,
+      "absolute_error": 2.842170943040401e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_2_ACT/360",
+      "actual": 1.0555555555555556,
+      "expected": 1.0555555555555651,
+      "absolute_error": 9.547918011776346e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_2_30E/360",
+      "actual": 25.0,
+      "expected": 24.999999999999915,
+      "absolute_error": 8.526512829121202e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_2_30E/360",
+      "actual": 1.0555555555555556,
+      "expected": 1.0555555555555651,
+      "absolute_error": 9.547918011776346e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_2_ACT/ACT ICMA",
+      "actual": 25.0,
+      "expected": 24.999999999999915,
+      "absolute_error": 8.526512829121202e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_2_ACT/ACT ICMA",
+      "actual": 1.043956043956044,
+      "expected": 1.0439560439560402,
+      "absolute_error": 3.774758283725532e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_4_ACT/365F",
+      "actual": 25.027397260273975,
+      "expected": 25.027397260273872,
+      "absolute_error": 1.0302869668521453e-13,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_4_ACT/365F",
+      "actual": 1.0410958904109588,
+      "expected": 1.0410958904109702,
+      "absolute_error": 1.1324274851176597e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_4_ACT/360",
+      "actual": 25.375,
+      "expected": 25.37499999999997,
+      "absolute_error": 2.842170943040401e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_4_ACT/360",
+      "actual": 1.0555555555555556,
+      "expected": 1.0555555555555651,
+      "absolute_error": 9.547918011776346e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_4_30E/360",
+      "actual": 25.0,
+      "expected": 24.999999999999915,
+      "absolute_error": 8.526512829121202e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_4_30E/360",
+      "actual": 1.0555555555555556,
+      "expected": 1.0555555555555651,
+      "absolute_error": 9.547918011776346e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_4_ACT/ACT ICMA",
+      "actual": 25.0,
+      "expected": 24.999999999999915,
+      "absolute_error": 8.526512829121202e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_4_ACT/ACT ICMA",
+      "actual": 1.043956043956044,
+      "expected": 1.0439560439560402,
+      "absolute_error": 3.774758283725532e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_12_ACT/365F",
+      "actual": 25.027397260273972,
+      "expected": 25.027397260274213,
+      "absolute_error": 2.4158453015843406e-13,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_12_ACT/365F",
+      "actual": 0.2191780821917808,
+      "expected": 0.21917808219178436,
+      "absolute_error": 3.552713678800501e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_12_ACT/360",
+      "actual": 25.375,
+      "expected": 25.37499999999997,
+      "absolute_error": 2.842170943040401e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_12_ACT/360",
+      "actual": 0.22222222222222224,
+      "expected": 0.22222222222221255,
+      "absolute_error": 9.686695889854491e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_12_30E/360",
+      "actual": 24.999999999999996,
+      "expected": 24.999999999999915,
+      "absolute_error": 8.171241461241152e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_12_30E/360",
+      "actual": 0.22222222222222224,
+      "expected": 0.22222222222221255,
+      "absolute_error": 9.686695889854491e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_coupon_total_12_ACT/ACT ICMA",
+      "actual": 24.999999999999996,
+      "expected": 24.999999999999915,
+      "absolute_error": 8.171241461241152e-14,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "QuantLib_accrual_12_ACT/ACT ICMA",
+      "actual": 0.21505376344086025,
+      "expected": 0.21505376344086446,
+      "absolute_error": 4.218847493575595e-15,
+      "tolerance": 1e-09
+    },
+    {
+      "name": "closed_form_par",
+      "actual": 100.0,
+      "expected": 100,
+      "absolute_error": 0.0,
+      "tolerance": 1e-10
+    },
+    {
+      "name": "closed_form_zero",
+      "actual": 86.15266510870283,
+      "expected": 86.1526651087029,
+      "absolute_error": 7.105427357601002e-14,
+      "tolerance": 1e-10
+    },
+    {
+      "name": "QuantLib_curve_0.5",
+      "actual": 0.9801986733067553,
+      "expected": 0.9801986733067553,
+      "absolute_error": 0.0,
+      "tolerance": 1e-12
+    },
+    {
+      "name": "QuantLib_curve_2",
+      "actual": 0.9231163463866358,
+      "expected": 0.9231163463866358,
+      "absolute_error": 0.0,
+      "tolerance": 1e-12
+    },
+    {
+      "name": "QuantLib_curve_5",
+      "actual": 0.8187307530779818,
+      "expected": 0.8187307530779818,
+      "absolute_error": 0.0,
+      "tolerance": 1e-12
+    },
+    {
+      "name": "independent_conditional_curve_PV",
+      "actual": 105.15911642841914,
+      "expected": 105.15911642841913,
+      "absolute_error": 1.4210854715202004e-14,
+      "tolerance": 1e-10
+    }
+  ],
+  "failures": []
+}

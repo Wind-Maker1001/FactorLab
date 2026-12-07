@@ -70,6 +70,20 @@ def validate_inputs(inputs, stage):
     raw = dict(definition['model_spec'])
     raw['features'] = tuple(FeatureRef(**ref) for ref in raw['features'])
     validated = validate_spec(ModelSpec(**raw))
+    registration = DEFAULT_CATALOG.resolve(validated.spec.model_id, validated.spec.implementation_version)
+    supported = registration.capabilities.supported_losses
+    loss = definition.get('loss', supported[0])
+    metric = definition.get('validation_metric', loss)
+    if loss not in supported or metric not in supported:
+        raise ValueError('Model lifecycle loss and validation_metric must be supported by registration')
+    definition.update(loss=loss, validation_metric=metric)
+    if stage == 'infer':
+        binary = registration.capabilities.prediction_kind == 'binary_probability'
+        if binary != (definition['provenance']['score_semantics'] == 'binary_probability'):
+            raise ValueError('Prediction semantics must match registered binary_probability capability')
+        if binary and (definition['provenance']['model_id'] != validated.spec.model_id
+                       or definition['provenance']['implementation_id'] != validated.spec.implementation_version):
+            raise ValueError('Prediction provenance differs from registered binary model identity')
     if validated.spec.parameters.get('device', 'cpu') != 'cpu':
         raise ValueError('Model lifecycle currently admits CPU model backends only')
     return definition, validated
@@ -150,6 +164,7 @@ def _run_model_lifecycle(inputs, output, *, stage):
             valid_exits = indexed.loc[valid, definition['label_exit_column']]
         result = model.train(TrainingRequest(
             X=X, y=y, validation=validation,
+            loss=definition['loss'], validation_metric=definition['validation_metric'],
             label_exit_dates=None if fixed else indexed.loc[train, definition['label_exit_column']],
             validation_label_exit_dates=valid_exits,
             decision_cutoff=definition['decision_cutoff'],

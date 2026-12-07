@@ -1,5 +1,5 @@
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 
 import pytest
@@ -67,6 +67,41 @@ def test_bytecode_caches_are_included_in_publication_and_generation(tmp_path, mo
 
     monkeypatch.setattr(Path, 'lstat', ownership)
     assert not runtime_evidence.publication_is_immutable([tmp_path])
+
+
+def test_batch_root_folding_preserves_lexical_aliases(monkeypatch):
+    paths = {
+        '/opt/releases/old/venv',
+        '/opt/releases/old/venv/lib/python3.13/site-packages',
+        '/opt/current/venv/bin/python',
+        '/opt/current/venv/lib/python3.13/site-packages/../../../bin/pip',
+        '/opt/python/bin/python3',
+        '/opt/python/lib/python3.13',
+        '/opt/python/lib/python3.13/os.py',
+        '/state/packages/one',
+        '/state/packages/one/manifest.json',
+        '/state/packages/two',
+    }
+    paths.update('/opt/current/venv/lib/python3.13/site-packages/mod' + str(n) + '.py'
+                 for n in range(200))
+    expected = []
+    for path in sorted(paths, key=lambda value: (len(PurePosixPath(value).parts), value)):
+        if not any(PurePosixPath(parent) in PurePosixPath(path).parents for parent in expected):
+            expected.append(path)
+
+    def check_output(command, **kwargs):
+        script = command[command.index('-c') + 1]
+        folding = script[script.index('ordered = sorted(roots,'):script.index('started = perf_counter()')]
+        namespace = dict(roots=paths, Path=PurePosixPath)
+        exec(folding, namespace)
+        assert namespace['roots'] == expected
+        assert '/opt/current/venv/bin/python' in namespace['roots']
+        assert '/opt/python/bin/python3' in namespace['roots']
+        assert '/state/packages/one/manifest.json' not in namespace['roots']
+        return '{"immutable": false}'
+
+    monkeypatch.setattr(migration.subprocess, 'check_output', check_output)
+    migration.probe_batch('python', [])
 
 
 def test_prepared_proof_rehydrates_shared_environment_and_checks_market(tmp_path, monkeypatch):

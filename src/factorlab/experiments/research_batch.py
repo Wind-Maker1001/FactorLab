@@ -74,6 +74,22 @@ def execute_task(task, device, output, input_root, commit):
         if admission_bytes(inputs) > task['memory_budget_mb'] * 1024**2:
             raise ValueError('Strategy package study exceeds task memory budget')
         report = run_strategy_package(inputs, output)
+    elif task['entry'] == 'credit_risk':
+        if device != 'cpu':
+            raise ValueError('Credit risk research is CPU-only')
+        from factorlab.experiments.credit_risk import admission_bytes, run_credit_risk
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        if admission_bytes(inputs) > task['memory_budget_mb'] * 1024**2:
+            raise ValueError('Credit risk study exceeds task memory budget')
+        report = run_credit_risk(inputs, output)
+    elif task['entry'] == 'fixed_income':
+        if device != 'cpu':
+            raise ValueError('Fixed-income research is CPU-only')
+        from factorlab.experiments.fixed_income import admission_bytes, run_fixed_income
+        inputs = {name: input_path(input_root, value) for name, value in task['inputs'].items()}
+        if admission_bytes(inputs) > task['memory_budget_mb'] * 1024**2:
+            raise ValueError('Fixed-income study exceeds task memory budget')
+        report = run_fixed_income(inputs, output)
     elif task['entry'] == 'financial_econometrics':
         if device != 'cpu':
             raise ValueError('Financial econometrics research is CPU-only')
@@ -266,6 +282,10 @@ def worker(spec_path):
     extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
     if spec['task']['entry'] == 'strategy_package_replay':
         extras = ('research-portfolio', 'cross-market', 'strategy-numeric')
+    if spec['task']['entry'] == 'credit_risk':
+        extras = ('research', 'research-econometrics')
+    if spec['task']['entry'] == 'fixed_income':
+        extras = ('research-portfolio',)
     if spec['task']['entry'] == 'financial_econometrics':
         extras = ('research-econometrics',)
     if spec['task']['entry'] == 'market_economics':
@@ -500,7 +520,7 @@ def main():
     parser.add_argument('--gpu', default='L4', choices=('T4', 'L4', 'G4', 'H100', 'A100'))
     args = parser.parse_args()
     if args.action in {'data', 'match'}:
-        from factorlab.experiments.research_data_discovery import inventory_assets, version_assets, match_assets
+        from factorlab.experiments import research_service as service
         if (args.inventory is None) == (args.version_store is None):
             parser.error('select exactly one --inventory CSV or --version-store ROOT')
         if not 1 <= args.limit <= 1000 or args.offset < 0:
@@ -511,14 +531,10 @@ def main():
             parser.error('match requires --requirements JSON')
         options = dict(limit=args.limit, offset=args.offset, source=args.data_source, data_type=args.data_type)
         try:
-            page = (inventory_assets(args.inventory, **options) if args.inventory is not None else
-                    version_assets(args.version_store, version=args.data_version, **options))
-            if args.action == 'match':
-                requirement = json.loads(args.requirements.read_text(encoding='utf-8'))
-                report = match_assets(page['assets'], requirement)
-                report.update(next_offset=page['next_offset'], candidate_scope='SELECTED_PAGE')
-            else:
-                report = page
+            options.update(inventory=args.inventory, version_store=args.version_store,
+                           version=args.data_version)
+            report = (service.match(args.requirements, **options) if args.action == 'match'
+                      else service.data(**options))
         except (OSError, ValueError) as error:
             if not args.json_output:
                 raise
@@ -529,7 +545,8 @@ def main():
         print(json.dumps(report, indent=2, allow_nan=False))
         return
     if args.action in {'capabilities', 'describe', 'results', 'result', 'status', 'compare', 'reproduce'}:
-        from factorlab.experiments.research_discovery import capabilities, describe, result_summary
+        from factorlab.experiments.research_discovery import capabilities, describe
+        from factorlab.experiments import research_service as service
         if args.action == 'capabilities':
             report = capabilities()
         elif args.action == 'describe':
@@ -542,31 +559,34 @@ def main():
         elif args.action == 'status':
             if args.source is None:
                 parser.error('status requires --source RUN_DIRECTORY')
-            report = json.loads((args.source / 'state.json').read_text(encoding='utf-8'))
+            try:
+                report = service.status(args.source)
+            except (OSError, ValueError) as error:
+                if not args.json_output:
+                    raise
+                print(json.dumps(dict(interface_version=1, ok=False, errors=[dict(
+                    code='RESEARCH_INPUT_ERROR', path='/source', message=str(error))])))
+                raise SystemExit(2)
         else:
             if args.tracker is None:
                 parser.error(args.action + ' requires --tracker STORE')
-            from factorlab.experiments.tracker import ExperimentTracker
             if not (args.tracker / 'index.sqlite3').is_file():
                 parser.error('Tracker index is absent: select an existing indexed store')
             if not 1 <= args.limit <= 1000:
                 parser.error('--limit must lie in [1, 1000]')
-            tracker = ExperimentTracker(args.tracker, readonly=True)
             if args.action == 'compare':
                 if not 2 <= len(args.run_id) <= 100 or len(set(args.run_id)) != len(args.run_id):
                     parser.error('compare requires 2 to 100 distinct --run-id values')
-                report = tracker.comparison_report(args.run_id)
+                report = service.compare(args.tracker, args.run_id)
             elif args.action in {'result', 'reproduce'}:
                 if args.entry is None:
                     parser.error(args.action + ' requires RUN_ID')
-                report = (result_summary(tracker, args.entry) if args.action == 'result'
-                          else tracker.reproduction(args.entry))
+                report = (service.result(args.tracker, args.entry) if args.action == 'result'
+                          else service.reproduce(args.tracker, args.entry))
             else:
-                page = tracker.query_page(limit=args.limit, after=args.after, model=args.model,
-                                          status=args.run_status, qualification=args.qualification)
-                report = dict(interface_version=1, next_cursor=page['next_cursor'],
-                              records=[result_summary(tracker, record['id'], record=record)
-                                       for record in page['records']])
+                report = service.results(args.tracker, limit=args.limit, after=args.after,
+                                         model=args.model, status=args.run_status,
+                                         qualification=args.qualification)
         print(json.dumps(report, indent=2, allow_nan=False))
         return
     cloud = json.loads(args.cloud_state.read_text(encoding='utf-8')) if args.cloud_state else None
@@ -598,42 +618,11 @@ def main():
     elif args.action == 'plan':
         if args.manifest is None:
             parser.error('plan requires --manifest')
-        from factorlab.experiments.research_selection import probe_resources, select_task
-        if args.json_output:
-            from factorlab.experiments.research_discovery import validate_report
-            report = validate_report(args.manifest)
-            if not report['valid']:
-                print(json.dumps(report, indent=2, allow_nan=False))
-                raise SystemExit(2)
-            manifest = report['manifest']
-        else:
-            manifest = load_manifest(args.manifest)
-        from factorlab.experiments.research_workloads import admission_task
-        from factorlab.experiments.research_selection import ResourceRefusal
-        selections = []
-        for index, task in enumerate(manifest['tasks']):
-            normalized = admission_task(task, args.manifest.resolve().parent)
-            try:
-                selection = select_task(normalized, probe_resources(task['device'] != 'cpu'), cloud)
-            except ResourceRefusal as error:
-                if not args.json_output:
-                    raise
-                selections.append(dict(id=task['id'], state='REFUSED', diagnostics=[dict(
-                    code='RESOURCE_REFUSED', path='/tasks/' + str(index), message=str(error),
-                    context={key: task[key] for key in ('device', 'memory_budget_mb',
-                                                       'gpu_memory_limit_mb', 'timeout_seconds')})]))
-            else:
-                item = dict(id=task['id'], selection=selection)
-                if args.json_output:
-                    item['state'] = 'PLANNED'
-                selections.append(item)
-        value = (dict(interface_version=1, valid=True, runnable=all(
-                          item['state'] == 'PLANNED' for item in selections),
-                      task_count=len(selections), tasks=selections,
-                      reproduction_command=['factorlab-research', 'local', '--manifest', str(args.manifest.resolve()),
-                                            '--output', 'NEW_RUN_DIRECTORY'])
-                 if args.json_output else selections)
+        from factorlab.experiments.research_service import plan
+        value = plan(args.manifest, cloud=cloud, json_output=args.json_output)
         print(json.dumps(value, indent=2, allow_nan=False))
+        if args.json_output and not value['valid']:
+            raise SystemExit(2)
     else:
         manifest = load_manifest(args.manifest)
         if args.commit is not None and args.commit != manifest['commit']:

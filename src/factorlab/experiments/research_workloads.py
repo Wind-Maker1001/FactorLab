@@ -72,6 +72,16 @@ def admission_task(task, input_root):
         estimated = admission_bytes({name: input_path(input_root, value)
                                      for name, value in task['inputs'].items()})
         normalized = dict(params, estimated_host_bytes=estimated)
+    elif task['entry'] == 'credit_risk':
+        from factorlab.experiments.credit_risk import admission_bytes
+        estimated = admission_bytes({name: input_path(input_root, value)
+                                     for name, value in task['inputs'].items()})
+        normalized = dict(params, estimated_host_bytes=estimated)
+    elif task['entry'] == 'fixed_income':
+        from factorlab.experiments.fixed_income import admission_bytes
+        estimated = admission_bytes({name: input_path(input_root, value)
+                                     for name, value in task['inputs'].items()})
+        normalized = dict(params, estimated_host_bytes=estimated)
     elif task['entry'] == 'financial_econometrics':
         from factorlab.experiments.financial_econometrics import admission_bytes
         estimated = admission_bytes({name: input_path(input_root, value)

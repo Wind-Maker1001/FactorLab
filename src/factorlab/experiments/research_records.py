@@ -51,6 +51,45 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
                                       else {'settlements_input': inputs['events']}))
         definition['parameters']['research']['output_level'] = spec['output_level']
         qualification = spec['data']['source_kind']
+    elif task['entry'] == 'credit_risk':
+        spec = json.loads(definition['parameters']['definition_sources']['definition'])
+        from hashlib import sha256
+        definition['factors'] = []
+        for name in spec.get('features', []):
+            feature = dict(schema_version=1, protocol='CREDIT_FROZEN_INPUT_COLUMN',
+                           column=name, data_version=spec['data_version'],
+                           data_sha256=inputs['data']['sha256'])
+            identity = sha256(json.dumps(feature, sort_keys=True).encode()).hexdigest()
+            definition['factors'].append(dict(factor_id='credit_input/' + name,
+                version=identity, definition_hash=identity, definition=feature))
+        definition['dataset'] = dict(inputs={name: receipt for name, receipt in inputs.items()
+                                             if name != 'definition'})
+        definition['label'] = {name: spec[name] for name in
+                               ('target_event', 'horizon_days', 'label_definition', 'cohort_id', 'data_version')}
+        definition['label']['protocol'] = 'credit_risk'
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            qualification=spec['qualification'], method=spec['method'], as_of=spec['as_of'],
+            split=spec.get('split'), sample_requirements=spec.get('sample_requirements'),
+            competing_events=spec.get('competing_events', []),
+            event_estimand=spec.get('event_estimand'), features=spec.get('features', []),
+            calibration_method=spec.get('calibration_method', 'none'),
+            evaluation=spec.get('evaluation', {}))
+        split = spec.get('split')
+        if split:
+            definition['windows'] = dict(train=None,
+                validation=[split['train_end'], split['calibration_end']],
+                test=[split['calibration_end'], split['test_end']])
+        else:
+            definition['windows']['test'] = [spec['as_of'], spec['as_of']]
+        definition['costs'] = dict(mode='NOT_APPLICABLE_PREDICTION')
+        qualification = 'SYNTHETIC' if spec['qualification'] == 'CONTROLLED' else 'REAL_CANDIDATE'
+    elif task['entry'] == 'fixed_income':
+        spec = json.loads(definition['parameters']['definition_sources']['definition'])
+        definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
+            estimand='SCHEDULED_CASHFLOW_CURVE_SCENARIOS', qualification=spec['qualification'],
+            settlement=spec['settlement'], data_identity=spec['data_identity'],
+            historical_actual_return=None)
+        qualification = 'SYNTHETIC' if spec['qualification'] == 'CONTROLLED' else 'UNKNOWN'
     elif task['entry'] == 'financial_econometrics':
         spec = json.loads(definition['parameters']['definition_sources']['definition'])
         definition['walk_forward'] = dict(source='EXPLICIT_PINNED_RESEARCH_DEFINITION',
@@ -165,6 +204,34 @@ def finish_task(record, directory, outcome):
     validation = record.tracker.get_run(record.run_id + '-start')['payload']['run']['validation']
     validation.update(outcome=outcome, financial_result_reference='report.json' if (directory/'report.json').is_file() else None)
     metrics = {}
+    prediction_metrics = {}
+    if status == 'SUCCEEDED' and validation['research_entry'] == 'credit_risk':
+        from hashlib import sha256
+        study = json.loads((directory / 'study.json').read_text(encoding='utf-8'))
+        result = study['result']
+        validation['credit_qualification'] = study['qualification']
+        from dataclasses import replace
+        spec = json.loads((directory / 'definition.json').read_text(encoding='utf-8'))
+        record = replace(record, qualification=(
+            'SYNTHETIC' if spec['qualification'] == 'CONTROLLED' else 'REAL_CANDIDATE'))
+        if study['method'] == 'pd' and result['status'] == 'COMPLETED':
+            sample = [{key: row.get(key) for key in ('issuer_id', 'instrument_id', 'observation_at',
+                                                     'label', 'label_mature_at')}
+                      for row in result['fit']['predictions']]
+            validation['sample_hash'] = sha256(json.dumps(dict(
+                inputs={name: receipt['sha256'] for name, receipt in validation['input_identity'].items()
+                        if name != 'definition'}, samples=sample), sort_keys=True).encode()).hexdigest()
+            validation['evaluation'] = {name: study[name] for name in
+                ('target_event', 'horizon_days', 'label_definition', 'cohort_id', 'data_version', 'split', 'qualification')}
+            spec = json.loads((directory / 'definition.json').read_text(encoding='utf-8'))
+            validation['evaluation'].update(protocol='CREDIT_PD_TEMPORAL_HOLDOUT',
+                probability=spec.get('evaluation', {}).get('probability', 'pd'),
+                calibration_method=spec.get('calibration_method', 'none'),
+                evaluation=spec.get('evaluation', {}))
+            prediction_metrics = {name: value for name, value in result['evaluation']['metrics'].items()
+                                  if type(value) in (int, float)}
+        artifacts['study.json'] = artifact_receipt(directory / 'study.json')
+        artifacts['definition.json'] = artifact_receipt(directory / 'definition.json')
     if status == 'SUCCEEDED' and validation['research_entry'] == 'strategy_package_replay':
         evaluation_path = directory / 'evaluation.json'
         evaluation = json.loads(evaluation_path.read_text(encoding='utf-8'))
@@ -173,6 +240,16 @@ def finish_task(record, directory, outcome):
         if (directory / 'study.json').is_file():
             artifacts['study.json'] = artifact_receipt(directory / 'study.json')
         validation['metric_status'] = {name: metric['status'] for name, metric in evaluation['metrics'].items()}
+    elif status == 'SUCCEEDED' and validation['research_entry'] == 'fixed_income':
+        study = json.loads((directory / 'study.json').read_text(encoding='utf-8'))
+        artifacts['study.json'] = artifact_receipt(directory / 'study.json')
+        validation['financial_qualification'] = study['qualification']
+        validation['historical_return_evidence'] = False
+        if study['metrics'] is not None:
+            metrics = {key: study['metrics'][key] for key in (
+                'present_value', 'effective_duration', 'effective_convexity', 'dv01')}
+            metrics.update({'scenario/' + row['id'] + '/pnl': row['pnl'] for row in study['scenarios']})
+        validation['metric_status'] = 'DATA_LIMITED' if study['metrics'] is None else 'CONTROLLED_SCENARIO'
     elif status == 'SUCCEEDED' and validation['research_entry'] == 'cross_strategy':
         from hashlib import sha256
         study = json.loads((directory / 'study.json').read_text(encoding='utf-8'))
@@ -199,4 +276,4 @@ def finish_task(record, directory, outcome):
                        if type(value) in (int, float)}
         artifacts['study.json'] = artifact_receipt(directory / 'study.json')
     return record.finish(status=status, environment=environment, validation=validation,
-                         portfolio_metrics=metrics, artifacts=artifacts)
+                         prediction_metrics=prediction_metrics, portfolio_metrics=metrics, artifacts=artifacts)

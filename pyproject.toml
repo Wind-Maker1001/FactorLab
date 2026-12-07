@@ -15,6 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+research-mcp = ["mcp>=1.26,<2"]
 prediction-logic = ["z3-solver>=4.13,<5", "scipy>=1.13.1,<1.17"]
 execution-binance = ["websockets>=15,<17"]
 execution-alpaca = [
@@ -85,6 +86,7 @@ monte-carlo-native = [
 factorlab = "factorlab.cli:main"
 factorlab-demo = "factorlab.integrations.binance_futures_trading.demo_cli:main"
 factorlab-research = "factorlab.experiments.research_batch:main"
+factorlab-research-mcp = "factorlab.experiments.research_mcp:main"
 factorlab-maintenance = "factorlab.experiments.maintenance_cli:main"
 
 [project.entry-points."factorlab.maintenance"]
