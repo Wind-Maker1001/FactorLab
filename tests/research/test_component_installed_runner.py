@@ -1,14 +1,23 @@
 """Bounded synthetic acceptance through real Runner, Tracker and package loading."""
 import json
+import os
 from importlib.resources import files
 from pathlib import Path
+
+import factorlab
+import pytest
 
 from factorlab.research.strategy_component_study import prepare_study, run_study
 from tests.research.test_strategy_components import study_fixture
 
 
+@pytest.mark.skipif(not os.environ.get('FACTORLAB_ROUND2_WHEEL_COMMIT'),
+                    reason='requires a commit-pinned installed research wheel')
 def test_installed_component_runner_workflow(tmp_path, monkeypatch):
-    commit = json.loads(files('factorlab.resources').joinpath('research-build.json').read_text())['commit']
+    commit = os.environ['FACTORLAB_ROUND2_WHEEL_COMMIT']
+    build = json.loads(files('factorlab.resources').joinpath('research-build.json').read_text())
+    assert 'site-packages' in str(Path(factorlab.__file__))
+    assert build['commit'] == commit
     inputs, factory, config = study_fixture(tmp_path)
     inputs['reference_observations'].write_text('{}', encoding='utf-8')
     def manifest(configuration):

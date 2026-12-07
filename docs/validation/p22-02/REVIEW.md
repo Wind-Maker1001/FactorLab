@@ -20,6 +20,24 @@ scores. Existing receipt admission and generic reference semantics are unchanged
 Regression covers normal, missing and late receipts plus stale and undated manual
 predictions through the actual composed strategy/replay path.
 
+## Codex P2: installed-wheel acceptance selection
+
+The installed component Runner test unconditionally read wheel-only
+`research-build.json` during normal source discovery. It now reuses the existing
+`FACTORLAB_ROUND2_WHEEL_COMMIT` opt-in: unselected source runs skip explicitly;
+selected runs require the build file, matching commit and site-packages import.
+Missing identity is an error, not a skip. The real Runner/Tracker dispatch,
+strategy package loading and committed-checkpoint assertions remain intact.
+
+Source regression: 15 passed, 1 explicitly skipped in 17.46 seconds. Selecting
+wheel acceptance against source imports produced the expected FileNotFoundError
+for the absent build identity (1 failed in 2.00 seconds), rather than skipping.
+Inspection of the other five test files added or changed in this branch found
+no additional wheel-only identity or installed-path assumptions.
+
+The fixed-commit wheel acceptance will be recorded after building this correction.
+Earlier historical, performance and independent-review evidence remains unchanged.
+
 ## Coverage
 
 Initial review covered candidate dispatch/state ownership, runtime binding,

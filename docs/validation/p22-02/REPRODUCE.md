@@ -51,6 +51,19 @@ an allocator high-water mark. Any elapsed ratio applies only to this frozen
 representative subset. No synthetic delay or repeat of the full 24-candidate
 sequential campaign is needed.
 
+Installed component Runner acceptance uses the existing explicit wheel selector.
+After installing a wheel built from `$COMMIT` into the isolated environment:
+
+```bash
+FACTORLAB_ROUND2_WHEEL_COMMIT="$COMMIT" \
+  "$ENVIRONMENT/Scripts/python" -I -m pytest -o pythonpath= \
+  tests/research/test_component_installed_runner.py -q
+```
+
+Without the selector, source-tree runs explicitly skip this wheel-only test.
+With it, missing build identity, a different embedded commit or source imports
+fail acceptance rather than silently skipping.
+
 Targeted source checks:
 
 ```bash
