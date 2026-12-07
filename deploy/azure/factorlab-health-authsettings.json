@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "platform": {"enabled": true, "runtimeVersion": "~1"},
+    "globalValidation": {
+      "requireAuthentication": true,
+      "unauthenticatedClientAction": "Return401",
+      "excludedPaths": []
+    },
+    "identityProviders": {
+      "azureActiveDirectory": {
+        "enabled": true,
+        "registration": {
+          "clientId": "7901b1df-1847-472b-9dfe-67465adce609",
+          "openIdIssuer": "https://sts.windows.net/d3acd5dc-59ec-4b44-ac96-56fcf3fc7f5c/"
+        },
+        "validation": {
+          "allowedAudiences": ["api://7901b1df-1847-472b-9dfe-67465adce609"],
+          "defaultAuthorizationPolicy": {
+            "allowedApplications": ["c2401c28-6907-4cef-8199-69cdb5d4b202"],
+            "allowedPrincipals": {"identities": ["56156a74-7cd4-472c-9f64-518c15171a62"]}
+          }
+        }
+      }
+    },
+    "login": {"tokenStore": {"enabled": false}},
+    "httpSettings": {"requireHttps": true}
+  }
+}

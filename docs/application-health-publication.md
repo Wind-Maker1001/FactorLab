@@ -21,6 +21,25 @@ Use a Microsoft Entra bearer token with scope
 existing client assertion with the Storage scope. Read the expected node's
 URL from trusted configuration.
 
+The deployed account is `flp23healthc2fde7`. The existing Dot application
+`9ffd03ba-ee3c-4b30-bcd2-69ec6a444137` has container-scoped Blob Data Reader
+assignments for both the status container and `factorlab-app-health-monitor`.
+Read the durable incident state with authenticated
+`GET https://flp23healthc2fde7.blob.core.windows.net/factorlab-app-health-monitor/watch.json`;
+its `demo-01/PUBLICATION`, `demo-01/APPLICATION`, `arm-01/PUBLICATION` and
+`arm-01/APPLICATION` entries contain `incident_id`, `revision`, `reported`
+and `pending` events. An empty pending list is not a notification delivery receipt.
+A missing outbox before first execution is not a healthy-node verdict.
+
+Classify HTTP 401 as token/audience authentication failure, 403 as denied
+permission, 404 as missing state, 429 as throttling, and transport/5xx as
+unavailable. None establishes application health. Do not follow redirects
+with bearer credentials. Expired or invalid status is UNKNOWN, never HEALTHY.
+The registered Dot certificate expires on `2027-03-02T18:41:41Z`; renewal
+and a cloud certificate-authenticated Storage read receipt are required
+before claiming external acceptance. The private key stays in Dot's cloud
+credential location.
+
 Each version-1 receipt has `node`, `role`, `sampled_at_utc`,
 `valid_for_seconds` and `applications`. Authenticate the GET and compare
 the returned schema, node and role with the requested object and the
@@ -70,6 +89,33 @@ assessment. Its quote health is visible even when stale outside trading
 hours. A masked, inactive application on the standby node is expected and
 has `NOT_APPLICABLE` trading dimensions. The receipt projects only the
 listed fields and enumerated values.
+
+## Isolated execution acceptance API
+
+`POST /api/watcher-diagnostic/{test_id}` accepts a UUID test identifier.
+The HTTP binding does not require a Function Key. Deployment must first
+apply platform-enforced Entra authentication with an exact tenant, API
+audience, client application allowlist and principal object-ID allowlist.
+No diagnostic route may be excluded from platform authentication. Reject
+unauthenticated requests with 401 and authenticated unauthorized callers
+with 403 before they reach function code. Restore a key-protected package
+before disabling platform authentication during rollback.
+
+The response identifies the runtime InvocationID and start/end UTC times.
+Storage probes use the Function's own system-assigned identity, not the
+caller's identity. They retain ETags, Storage request IDs, HTTP status and
+non-secret identity claims. The package read probe hashes an existing
+immutable private deployment object. Outbox create/read/conditional-update
+and delete-denial probes use a unique diagnostic object; the status-write
+denial probe also uses an isolated name, never a production node object.
+This latter probe proves container-level denial for that isolated path,
+not an attempted overwrite of a production receipt. The health state
+machine runs in memory with notification delivery disabled.
+
+Linux deployment ZIPs must grant runtime read access to files and traversal
+access to directories. Use `deploy/azure/health_package.py` to normalize
+archive permissions before uploading an immutable package. A successful
+upload does not establish that the runtime can read the mounted files.
 
 ## Azure and mail configuration
 

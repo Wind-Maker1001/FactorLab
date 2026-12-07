@@ -1,0 +1,10 @@
+{
+  "Name": "FactorLab Health Receipt Write",
+  "IsCustom": true,
+  "Description": "Write the node health receipt; object restriction is applied on each assignment.",
+  "Actions": [],
+  "NotActions": [],
+  "DataActions": ["Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write"],
+  "NotDataActions": [],
+  "AssignableScopes": ["/subscriptions/c2fde7b9-2627-422d-bc8b-b7ff32b315f5/resourceGroups/rg-factorlab-demo"]
+}

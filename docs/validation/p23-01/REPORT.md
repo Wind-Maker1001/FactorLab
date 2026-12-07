@@ -12,7 +12,7 @@
 | demo-01 Alpaca Paper | active/running | revision `ce0dea99d8ec171290c5e1ab7da668c399c32ec0`，InvocationID `47ed541f16964b299dee93023775152f`，03:30:24 UTC 启动；current 指向同名 release；正式准入收据尚待读取 |
 | demo-01 TradFi Observer | active/running | InvocationID `a0fee8c376124f5f854fdd62061ec53d`，12 月 5 日 04:56:50 UTC 启动，外部 root 为 `/var/lib/factorlab-tradfi-observer` |
 | arm-01 三个应用 | masked/inactive | 三个 unit 的 LoadState/UnitFileState 均为 masked，符合备节点隔离；实际 SKU 为 Standard_B2pts_v2，主节点为 Standard_B2ats_v2 |
-| 两节点应用健康发布器 | 未安装 | `factorlab-app-health-publish.service` 的 FragmentPath 为空；不能把 main 的发布能力当作已部署 |
+| 两节点应用健康发布器 | 已安装，首次发布成功 | demo-01 PRIMARY 于 `2026-12-07T13:03:54.149297+00:00`、arm-01 STANDBY 于 `2026-12-07T13:03:54.160042+00:00` 使用各自托管身份成功写入；两个 oneshot 均 Result=success、ExecMainStatus=0。连续发布、资源及失败恢复验收待完成 |
 
 这些是服务安装和存活证据，不代替行情、账户、策略或执行健康。
 
@@ -21,14 +21,78 @@
 - 主节点 03:15 的 Binance 定时备份于 03:22:38 退出 1，分类为 RECONCILE_TIMEOUT；恢复检查记录 Worker PID 2100395、MainPID 2100392，alive=false。TODO：核对维护入口的实际进程归属判定与已运行健康源码，不以 PID 不同单独判故障。
 - 03:30 的 Alpaca 定时备份于 03:30:24 退出 1：生产状态根混入诊断/隔离材料及非私有权限文件。核对运行、准入、账本路径引用与打开文件后，14 项非运行材料已原样迁至 `/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence`，保留服务所有者和私有权限；六份仍在使用的准入 JSON 仅收紧至 0600。原备份入口补做 `backup-20261207T082421Z` 成功，6,494,662 bytes、verified=true、command_elapsed_seconds=13.93546，未放宽备份合同。ARM 既有 `factorlab-offsite@alpaca.service` 随后成功拉取并校验同名快照，PUBLISHED、ExecMainStatus=0，耗时 7.49662 秒，解除最新副本过期错误。该份随后沿既有 `disaster_recovery recover` 完成独立隔离恢复及官方只读对账：15.46424 秒，revision 精确为 `ce0dea99…`，六份 SQLite 恢复，reconciled=true、blockers=[]、unowned_orders=0、cash_residual=0、budget.verified=true、fill_count=28。`restore-quarantine.json` 保留且 published_for_execution=false。普通周期快照仍明确不覆盖捕获后内部资金迁移、累计预算、停止状态、策略游标和 mailbox 变更；本次不据此声明可直接接管。演练目录为 `/var/backups/factorlab-alpaca-paper/p23-01-recovery-20261207T082421Z`。完整恢复结果、隔离标记、六库清单及运行耗时已持久化至同父目录 `p23-01-recovery-20261207T082421Z.receipt.json`（0600，服务身份所有）。核对无打开文件或映射消费者后已删除隔离演练目录，正式源快照保留；相邻 free 从 20,929,355,776 增至 21,021,683,712 bytes，释放 92,327,936 bytes。
 - Alpaca Owner 于 08:16:28 写入 STOP，随后以 OperationalError/78 退出；补做备份的 maintenance_downtime_seconds=0，不将备份成功当作 Owner 恢复。三份核心数据库的 quick_check 均为 ok。沿原 unit 启动后 MainPID=2206830、InvocationID=`106e94a1d46c4c7da26d6502003b53e0`、active/running；未改 release 或风险配置。08:45:23 UTC 新进程健康回执确认 healthy=true、account_recovered=true、trade_stream=CONNECTED、error=null，execution=RUNNING 且 blocked_instances=[]；当前为休市时段。TODO：定位被顶层异常摘要隐藏的 SQLite 失败位置；恢复证据不替代根因修复，不覆盖金融数据库。
-- 两节点尚未安装应用健康发布器。TODO：核对既有 Azure 状态容器、watcher 和 Dot 身份配置，再沿原发布设计补齐，不新增广泛权限。
+- 两节点应用健康发布器已安装并实际完成首次托管身份发布。主节点仅绑定三份健康回执，不向发布器暴露交易状态目录；连续运行、权限拒绝、完整字段与失败恢复验收仍待完成。
 - TradFi 的既有账户恢复合同仅显式覆盖外部 task mailbox，不覆盖完整观察历史。现场观察目录为 `/var/lib/factorlab-tradfi-observer`，`samples(observed_at, day, payload)` 及单行 `lifecycle` 表，数据库约 176 MB、WAL 4,148,872 bytes，另含每日摘要和健康回执。已向原备份 unit 部署外部观察 root 和实际 mailbox 路径，维护源码在独立 `/opt/factorlab-dr/p23-01-maintenance/src`，未替换交易 Owner。首次执行因 root 协调器误用服务所有权检查而在预检失败，未停止任何服务；空间预检已改为与主状态一致的保守文件统计，实际快照仍执行严格服务身份私有检查。修正后备份回归 41 passed in 42.74s，已交付并启动原流程。本次 `backup-20261207T090212Z` 创建阶段 187.226 秒、完整性验证 201.497 秒、原隔离恢复演练 419.949 秒均已结束，随后原 prune 阶段达到 1800 秒预算，09:47:50 UTC 总任务以 BACKUP_RETENTION_TIMEOUT / ExecMainStatus=1 结束，retention.pruned_count=0、kept_valid_count=null；不将已验证快照等同于整项维护成功。快照为 203,443,605 bytes，10 个数据库，包含外部 observations.sqlite3 和实际 task mailbox。原 maintenance 回执确认停机 190.493 秒、restart_succeeded=true、reconcile_verified=true；恢复后的 execute_healthy、account_recovered、market_fresh、ready 均为 true、unknown_count=0。整个 unit 峰值内存 192.0M、swap 50.9M、CPU 7min 7.441s，不能据此声称自然开市并发验收。独立审查发现原演练仅比较库名/完整性而未比较观察内容，已补入 samples/lifecycle 的有序逻辑摘要、记录数和首末水位，以及每日摘要/健康回执摘要；含同记录数内容篡改用例的回归 41 passed in 36.71s。同一既有快照的补强内容一致性演练 `p23-01-observer-content-drill` 已通过，耗时 434.145 秒（服务身份、192 MiB、CPU 50%、idle IO、1800 秒预算）。全部 11 项检查为 true，包括 observer_match、task_mailbox_match 和隔离保护。恢复的观察记录为 samples=35,042、lifecycle=1，首水位 `2026-11-24T15:27:42.117681+00:00`，末水位 `2026-12-07T09:02:04.515482+00:00`；有序逻辑内容以及 14 份每日摘要和 tradfi-health.json 的摘要与源快照一致。完整结果已排他创建并 fsync 至私有 `p23-01-observer-content-20261207T090212Z.receipt.json`，临时恢复副本已清理。10:45:37 UTC 生产只读采样为 35,238 条，首水位保持不变，末水位已推进至 `2026-12-07T10:45:31.967577+00:00`；快照后新增 196 条，第一条为 `09:07:28.744701`，跨维护存在真实观测间隔，不声明无间断采集。Observer active/running，InvocationID=`e5e36dfe25574fc0b014b9462b77ddcd`，未见水位回退。异地语义校验及独立保留收尾均已完成，结果见下文；原维护任务仍保留失败结论。
 
 备节点现有 `factorlab-offsite@binance.service` 于 09:45:17–09:45:52 UTC 拉取失败，原始分类为 `incomplete backup inventory`；其有效 PYTHONPATH 仍为 `/opt/factorlab-dr/binance-storage-31dd310f/src`，尚未包含外部观察 root 的新版清单合同。TODO：同步发送/接收两端既有维护校验路径后，仅拉取并验证现有快照，不重做源备份；未取得异地验收前保持失败状态。接收端已安装 P23-01 维护源码并更新原 unit 的 PYTHONPATH；重新执行仍报相同 inventory 错误，不能据源码切换推断兼容已修复。发送端使用原 restricted rrsync 只读导出，不存在另一个 Python 校验器；现已对同一快照启动隔离清单差异诊断，保持原摘要和完整性校验。保留算法已改为优先深验必要的 survivor anchors、每批最多四份过期快照、rename tombstone 后删除并支持接续，未验证留存项明确标为 unchecked；含中断删除和连续批次的备份回归 42 passed in 42.75s；已部署主节点维护源码，独立四快照上限清理批次成功，耗时 215.289172 秒，使用 192 MiB / CPU 50% / idle IO 和 1200 秒预算，不触发 Owner 停止或重新备份。新鲜深验并保护 `backup-20261207T090212Z`，删除三份超过 14 天的快照（11 月 22 日两份、11 月 23 日 03:15 一份），remaining_expired_count=0、pending_deletions=[]。其余 30 份保留项明确记为 unchecked，不冒称全部深验通过。相邻可用空间由 20,756,185,088 增至 20,806,242,304 bytes，净增 50,057,216 bytes；这是并发生产写入下的净空间变化，不是静态删除字节数。完整私有结果保存在 `/var/backups/factorlab-demo/p23-01-retention-batch-20261207.receipt.json`。原 09:47 维护失败收据不改写，本次独立保留收尾成功单独记录。指定快照沿 ARM 既有受限 SSH/托管凭据路径重新拉取后已 PUBLISHED，203,443,605 bytes，elapsed=118.492667 秒；完整物理文件清单、压缩展开摘要和 SQLite 校验通过。随后原 `factorlab-offsite@binance.service` 的 `--latest` 入口也通过：Result=success、ExecMainStatus=0，返回 ALREADY_VERIFIED、snapshot=`backup-20261207T090212Z`，elapsed=107.505852 秒。ARM 观察/任务语义验收随后通过，elapsed=259.352773 秒：35,042 samples、1 lifecycle、首末水位、有序逻辑内容摘要、14 份每日文件、健康回执和 task mailbox 均匹配；物理文件清单及摘要继续由原校验器完整验证。完整报告已 fsync 保存至 `/var/backups/factorlab-offsite/binance/p23-01-offsite-20261207T090212Z.receipt.json`（0600，备份服务身份所有），未再次执行恢复演练。此前相同 inventory 错误未在指定路径和随后原入口中复现，具体首次失败原因尚未证实，不仅凭源码切换虚构归因。
 
+## Function 实际调用可观测性
+
+ARM 注册信息确认仅有 `check_application_health`，入口为 `function_app.py` 中同名函数，绑定为 `timerTrigger`（`0 * * * * *`、useMonitor=true），isDisabled=true，invoke_url_template=null；不存在 HTTP Trigger。此前 HTTP 200 `{}` 来自 Functions 管理状态路由，不是 Watcher 代码返回。Python worker 和私有包 SystemAssigned 加载设置已确认。当前没有 Application Insights 配置项，也没有该 Function App 的诊断设置；不能声称已取得 AppTraces、Requests、Exceptions 或 Dependencies 执行证据。
+
+正式入口直接访问生产 Outbox。隔离诊断包 `watcher-diagnostic-v1.zip` 已上传并加载，SHA-256 为 `3386057b6ebebb661e99314c7219c07e41c06ea4a37931463dd21a399bfc3870`；新增 `watcher_diagnostic` Admin 认证 HTTP Trigger 已由运行时注册信息确认，正式 Timer 仍 Disabled。诊断状态机仅在内存运行，通知禁用，回执使用独立诊断对象。尚未发出诊断 HTTP 请求：一等 ARM listkeys 返回 Host InternalServerError；hostruntime 代理密钥 GET 明确不受支持，日志文件访问被 extensions API 拒绝。Host 同时实读为 Running，不能把这些接口错误归因为登录失效。TODO：查明管理密钥获取失败原因并完成一次含 InvocationID 的隔离调用。FUNCTION_INVOCATION_OBSERVED、FUNCTION_EXECUTION_VERIFIED、PACKAGE_READ_VERIFIED、OUTBOX_PERMISSION_VERIFIED 和 WATCHER_VERIFIED 均未通过。
+
+## Function Host 密钥存储定向取证
+
+2026-12-07 最新已发生的 `Microsoft.Web/sites/host/listkeys/action` 于 `13:29:12.6312754Z` 开始，`13:29:13.1000256Z` 失败。Correlation ID 为 `e81a47ae-84c0-45d3-8315-6d2a61137b57`；失败 Activity Event ID 为 `8e6fe282-ed52-4188-96d7-42ef00b6576b`，不是 HTTP Request ID。Activity Log 和该次现存 CLI 命令日志均未记录 HTTP Request ID，保留 UNKNOWN。完整脱敏错误为：
+
+```json
+{"Code":"BadRequest","Message":"Encountered an error (InternalServerError) from host runtime.","Target":null,"Details":[{"Message":"Encountered an error (InternalServerError) from host runtime."},{"Code":"BadRequest"},{"ErrorEntity":{"Code":"BadRequest","Message":"Encountered an error (InternalServerError) from host runtime."}}],"Innererror":null}
+```
+
+三侧时间线：ARM 在 `13:26:19.6143256Z` 的 trigger sync、`13:27:13.1776587Z` 和 `13:29:13.1000256Z` 的 listkeys 均报告 Host InternalServerError。Host 最近状态读取为 Running，版本 `4.1055.300.26527`、实例 `0--d81327af-53a1-4d81-ba8f-1fd6e5fd1b33`；未取得与上述请求对应的 Host 异常栈，Running 不证明 Secret Repository 初始化成功。Storage 聚合指标在 `13:12–13:27Z` 多个分钟出现 `GetContainerProperties / AuthorizationError`，其中 `13:27Z` 为 4 次；查询截至 `13:28:12Z`，未覆盖最新 `13:29Z` 请求。聚合指标不含 principal、container 或 request ID，不能证明与某次 Host 请求同源。此前隔离权限探针产生的 GetBlob/PutBlob/DeleteBlob 授权失败另行保留，不归入 Host 根因。
+
+已确认 Function 使用 SystemAssigned 身份 `4619e545-1e0d-4484-a117-1b572f43ee90`；没有显式 `AzureWebJobsSecretStorage*` 设置，没有 Application Insights 配置、Function 诊断设置或 Blob 诊断设置。两 Host 容器追加 metadata read 后，首次 listkeys 仍失败；不能据此确认角色传播完成，也不能把容器属性授权失败认定为唯一根因。已排除“没有任何 Host 运行”和“没有诊断函数注册”；ARM 返回的是 Host 错误而非本次操作的 ARM RBAC 拒绝，代理密钥 GET 的不支持错误也不是登录失效证据。
+
+实际非秘密配置值为 `AzureWebJobsStorage__accountName=flp23healthc2fde7`、`AzureWebJobsStorage__credential=managedidentity`；未设置 clientId 或 managedIdentityResourceId。现存 App Service 日志配置确认 applicationLogs 的 fileSystem、azureBlobStorage、azureTableStorage 均为 Off，HTTP 日志、详细错误及失败请求跟踪均关闭，不能从这些日志渠道追溯该次异常。Storage 网络规则 defaultAction=Allow，无 IP/VNet 限制，publicNetworkAccess 属性为 null；未发现显式防火墙拒绝配置，但这不证明实际请求网络成功。
+
+故障定位为 **ARM 转发的 Host Runtime 密钥管理路径返回 500**，根因分类 **UNKNOWN**。Secret Repository 配置、Storage 身份认证/授权、网络和平台内部错误尚未由逐请求日志区分。TODO：取得 Host Secret Repository / AzureWebJobsStorage 初始化异常及关联 Storage 错误码后，才确定最小修复。现有证据不支持继续尝试权限组合。
+
+### 最终定向取证：现有日志能力
+
+对历史窗口 `2026-12-07T13:10:00Z–13:35:00Z` 读取现有平台探测器，无故障复现、无配置修改：
+
+- `functionkeysoperations` 返回 Secret Storage Location 为 `Blob / azure-webjobs-secrets / factorlab-health-watch-c2fde7`；Last 10 Events 为 `No event found in the specified time range.`，不是 Secret Repository 正常证明。
+- `FNAPPDiagnosticEvents` 返回 `No diagnostic events were reported for this Function App during the selected time period.`。
+- `functions_mi` 确认身份连接完整、配置值格式有效；Host Issues 为 0 errors / 40 warnings，Breakdown 全部来自 `Microsoft.Azure.WebJobs.Script.Diagnostics.HealthChecks.TelemetryHealthCheckPublisher`，InnerExceptionMessage 为空。原始样例仅包含截断的 `Process reporting unhealthy: Unhealthy ...`。探测器的 `Storage RBAC issue: Detected` 及 Blob Data Owner 建议没有附对应主体、资源、Storage Request ID 或原始拒绝异常，不能提升为根因或作为扩权依据。
+- `LinuxLogViewer` 返回已禁用，建议使用 Portal Advanced Tools；先前 SCM/VFS 访问未取得日志。`functionappdownanderrors` 本次读取因客户端代理连接关闭失败，不归因为 Azure Host 异常，不自动重试。
+- `functionExecutionErrors` 和 `AvailabilityAndPerformanceFunctionApp` 返回 `check_application_health` 在 `13:15Z` 分钟内有 1 次成功执行，后者报告 155 ms；没有 InvocationID、逐次开始/结束日志或诊断回执。这是新增平台聚合执行证据，不替换先前特定窗口的零指标事实，也不满足完整执行验收。
+
+该 App 实际暴露 `FunctionAppLogs` 资源日志类别；当前没有 Diagnostic Setting。订阅资源清单存在一个 Log Analytics workspace：`defaultworkspace-c2fde7b9-2627-422d-bc8b-b7ff32b315f5-eus`，实际 location 为 `malaysiawest`，不能由名称推断 eastus；没有 Application Insights component。
+
+[官方日志流文档](https://learn.microsoft.com/en-us/azure/azure-functions/streaming-logs) 明确内置文件日志流不支持 Linux Consumption，Application Insights Live Metrics 支持所有计划。[资源日志文档](https://learn.microsoft.com/en-us/azure/azure-functions/monitor-functions) 支持通过 Diagnostic Settings 将日志送入 `FunctionAppLogs`。只发现类别不等于日志已可用。[监控配置文档](https://learn.microsoft.com/en-us/azure/azure-functions/configure-monitoring) 和 [设置文档](https://learn.microsoft.com/en-us/azure/azure-functions/functions-app-settings) 明确修改 app settings（含 host.json override）默认导致 Function App 重启。
+
+最小候选为原 App 的 `FunctionAppLogs` 临时导出到现有 workspace，不新增 AI component、不修改部署包/MI/Storage/RBAC；先确认接收与查询能力，再决定是否需要 Error 级 app-setting override。导出会把日本区域日志发送到 Malaysia West 并产生按量摄入；不能把默认日志导出称作仅 Error 过滤。若需要 override，则涉及 Host 回收，启用和恢复均可能重启，必须先确认无关键执行并确定有界维护窗口；当前未执行。回滚只删除本次临时诊断设置，并仅恢复本次更改的设置，不改共享 workspace 全局保留策略。workspace 已核实为 PerGB2018、保留 30 天、dailyQuotaGb=-1（没有日摄入上限），摄入和查询公共入口 Enabled。接入前需确定跨区数据接收和 30 天保留是否可接受；不能擅自更改共享 workspace 的额度/保留配置。实际摄入量、费用、当前内存变化尚无新增测量；本轮未启用日志摄入，未产生本轮新日志存储量。TODO：确定临时接收端及维护方案后验证日志确实可查询，才允许一次密钥路径复现。
+
+### Entra 安全入口与执行验收（批次 A/B）
+
+本次临时日志导出已于 `14:15:47.641377Z` 删除，`Host.Startup` 临时 override 于 `14:15:55.529871Z` 移除；平台认证保持启用，未请求启用 Timer。关闭前 `14:15:36Z` 查询观测到 35 条 billable 日志、34,783 bytes，按 $2.691/GB 计算摄入零售金额约 $0.00009360。这是当时已摄入日志的测量，不是最终账单或迟到记录总量；未将学生额度抵扣与零售成本混为一谈。
+
+已建立独立单租户 `FactorLab-Health-Watcher-API`（appId `7901b1df-1847-472b-9dfe-67465adce609`，SP `50a7812b-1378-4e38-b7dd-85cc4b386e35`），无 client secret、无新增 Azure RBAC。`13:57:38Z` 应用 authsettingsV2：RequireAuthentication、Return401、精确受众与租户、demo-01 MI 的 client/object ID 双重白名单、无 excludedPaths。修改时原 Admin Trigger 保持不变。初始回滚读取遭客户端 TLS EOF，未执行 PUT；后续使用此前已观测的 disabled/no-AAD/no-global-validation 基线执行首次 PUT 成功，不把该 TLS 错误归为 Host 错误。回滚须先恢复旧 Admin 包，再关闭平台认证。
+
+`13:58:16–19Z` 实际平台探针：两 VM 无 Token 请求均 401；arm-01 有效目标受众 Token 返回 403；demo-01 有效目标受众 Token 请求 `/.auth/me` 返回 404，未证明函数代码执行。Token 只在 VM 内存使用，回执仅保留 oid/appid/aud/tid。该轮平台探针没有执行函数；后续实际路由调用证据见下文。
+
+临时 Diagnostic Setting `p23-watcher-bounded-execution` 已创建，将 FunctionAppLogs 发往获准的现有 workspace；`14:00:59Z` 查询成功但 0 行，日志交付未验证，不发诊断 POST。Malaysia West Analytics Logs 非免费分段零售摄入价为 $2.691/GB，不能套用 Basic Logs 价格或假定免费配额；实际费用以 billable bytes 为准。临时导出结束后删除，仅保留既有 30 天策略，不修改共享 workspace。`14:05:45Z` 查询已取得 Host OptionsLoggingService 的 `13:56:28Z` / `13:58:18Z` 记录，日志交付渠道实际可用；这不代表已取得函数 InvocationID。
+
+新包 `watcher-diagnostic-entra-v2.zip`（3,389,358 bytes，SHA-256 `3a6801a91a6accddcd7828f696ce9a455de8df29daf6fef813c58f69992e00fb`，ETag `0x8DF546AA62BD54B`）于 `14:01:54Z` 单次上传，保留 v1；包切换进行中。入口改为平台认证后的无 Function Key 模式，隔离探针读取旧私有包 SHA/ETag、验证 Function token 的非秘密身份 claims、在 UUID 对象上创建/读取/条件更新及删除拒绝，状态容器拒绝探针不触碰实际节点对象。默认 Error 日志，诊断类别与 Host.Results 保留必要执行记录。现有与新增隔离测试共 43 项通过；不代替云端验收。加载后 Host 返回 Error：`System.Private.CoreLib: Access to the path '/home/site/wwwroot/host.json' is denied. Permission denied.`；ZIP 元数据检查发现新写入文件为 0600，原包 host.json/入口为 100666。尚未发出诊断 POST。原 Admin 包设置已回退，保留 Entra 认证和禁用 Timer；这次部署权限故障不与历史 Host Key 故障混同。权限纠正包仅修改 ZIP 元数据：文件 0644、目录 0755，内容不变；SHA-256 `96b855111c7a7a8861183343ef5a1bd4db9ee64bcfa5f4465cb14c7e7906ed33`。纠正包于 `14:07:09Z` 单次上传，ETag `0x8DF546B61DD7F63`；加载后 Host Running、Timer 禁用。打包、诊断与健康发布受影响回归共 44 项通过。
+
+`14:08:39–40Z` 对实际诊断路由的 POST：匿名请求 401，arm-01 有效且受众正确的非授权 MI 请求 403。随后 demo-01 MI 仅发出一次授权 POST，HTTP 200，运行时 `context.invocation_id` 为 `6fb34eff-0c4b-4528-a0e4-b22c54b62a91`，函数开始/结束为 `14:09:04.262593Z` / `14:09:04.600779Z`，探针及内存状态机耗时 338.19 ms（不含随后独立回执持久化与响应）。HTTP Request ID 未提供，保持 UNKNOWN。
+
+函数实际取得的 Storage token 对应 SystemAssigned principal `4619e545-1e0d-4484-a117-1b572f43ee90`，audience 为 `https://storage.azure.com/`。该身份 GET 私有 v1 包返回 200，SHA 与预期 `3386057b6ebebb661e99314c7219c07e41c06ea4a37931463dd21a399bfc3870` 相符，ETag `0x8DF5465864F5D4E`，Storage Request ID `84c8d56e-301e-00a9-6854-86d74e000000`。在 `diagnostic-5f69d189-fa22-4b78-be92-4c043d00d1d6-permission.json` 上条件创建/读取/If-Match 更新/再次读取分别返回 201/200/201/200，内容均验证；DELETE 返回 403 `AuthorizationPermissionMismatch`（Request ID `52441c64-d01e-00b1-1854-860829000000`）。状态容器同名隔离对象 PUT 返回相同授权拒绝（Request ID `179ffe17-601e-008b-7a54-861251000000`）。完整逐项 Request ID 与 ETag 保存在 production-status.json。正式节点对象、生产 Outbox 均未修改，通知关闭；独立诊断回执已持久化。
+
+安全调用路径、真实 Function 身份和隔离权限已取得执行回执。`14:09:38Z` 按该 InvocationID 查询 Host 日志为 0 行；`14:14:40Z` 查询已返回同一 InvocationID 的 Host 开始、用户开始、用户完成及 Host 成功四条记录，HostInstanceId `21aa9e41-ae98-45b8-8ae4-315d64ece199`，Host 总耗时 382 ms。执行日志关联已验证；两次查询界定了摄入可见性延迟，未重复调用。Host Key 根因仍为 UNKNOWN，完整 Watcher 与 Timer 验收尚未通过。独立只读代码审查覆盖入口、探针、日志配置、平台认证、ZIP 权限规范化及两份新增测试，未发现已验证的正确性或安全缺陷。
+
+`14:01Z` 现场 publisher：demo-01 Result=success/exit=0，InvocationID `46085dcb0ad5417390406354c254358c`；arm-01 Result=success/exit=0，InvocationID `296bf07f9c26495e917206c414b4855e`，最近相邻周期均 PUBLISHED。不重复部署。当前资源组未发现 Communication 或 Logic Apps Relay 资源；投递入口仍未落实，不能因诊断单次调用成功就启用缺少正式通知配置的 Timer。
+
+## ARM 单工作区隔离恢复
+
+arm-01（Standard_B2pts_v2、aarch64）使用现有异地 `backup-20261207T090212Z` 完成单工作区隔离恢复，耗时 385.886682 秒，11 项数据库、账户、控制、预算、mailbox、观察内容及秘密排除检查全部通过。恢复包含 35,042 条 samples 和 1 条 lifecycle，首末水位及每日文件内容匹配。隔离标记保留，execute lock 被拒绝，GET-only lock 允许，C05 对恢复副本和备份的交接均被阻止；published_for_execution=false，源快照保留，演练副本已清理。该路径记为 ARM_ISOLATED_RECOVERY_VERIFIED，不改变主节点 CAPACITY_BUDGET_VERIFIED=false。
+
+进程 RSS 内核高水位 47,900 KiB，用户/系统 CPU 时间分别 32.109264/17.773061 秒；边界采样最低 free 为 50,988,548,096 bytes，清理后 52,275,404,800 bytes。采样中进程 VmSwap 为零，I/O PSI 显著，不能将边界磁盘/PSS/Swap/PSI 当作连续峰值。TODO：补齐恢复时间窗 CPU Credits 证据；故障注入尚未执行，不将正常路径成功等同于失败路径验收。
+
 ## Azure 现场核实
 
-运维账户交互认证后，订阅级资源清单及 Storage/Function 专项查询均成功：当前没有 Storage Account 或 Function。两资源组部署历史为 VM、网络及 Azure Monitor 安装；现有 `factorlab-alerts` 仅启用邮件接收器，没有 Webhook、Logic App 或 Function 接收器。应用健康 Blob/watcher 链路尚未部署，不能将早先权限受限的列表解释为资源不存在，也不能将 Network Watcher 当作应用 watcher。
+Japan East 现有 Linux Y1 计划 `factorlab-health-consumption` 实读为 Ready。健康存储 `flp23healthc2fde7` 已创建成功，公共 Blob 和 Shared Key 访问均禁用；`factorlab-app-health`、`factorlab-app-health-monitor` 两容器均为私有。两 VM 已分别获授自定义 `FactorLab Health Receipt Write`：仅 Blob write 数据权限，容器范围 ABAC 分别限制 `demo-01.json` 与 `arm-01.json`；实际跨对象拒绝验证待完成。Watcher `factorlab-health-watch-c2fde7` 首次创建请求因 TLS EOF 中断，随后 ARM GET 明确返回 ResourceNotFound；后续创建成功，资源状态 Running，系统身份为 `4619e545-1e0d-4484-a117-1b572f43ee90`。私有部署包上传返回 HTTP 201，已配置 SystemAssigned 托管身份读取包；云端函数索引识别 `check_application_health`（python、disabled=true）。定时器保持禁用，Timer 实际触发和身份下的数据访问验收待完成；资源 Running 和函数索引成功不代表健康检查已运行。两节点发布器已部署并首次发布成功；主节点复用既有分钟健康触发器，备节点启用独立 oneshot timer。13:03–13:05 UTC 两节点各取得三次时间戳严格递增的成功发布，journald 记录各次独立 InvocationID。实际 VM 身份对隔离非所属对象 PUT、DELETE 均返回 403 AuthorizationPermissionMismatch，自身对象 GET 也被拒绝；针对正式对象带不匹配 ETag 的跨节点 PUT/自身 DELETE 返回 412，不能作为权限拒绝证明。认证 Relay 尚未部署，通知尚未实际送达。现有 `factorlab-alerts` 邮件接收器不代替认证 Relay，Network Watcher 不代替应用 watcher。
 
 Dot 现有证书主体在两 VM 范围已有 `FactorLab Dot VM Read`，包含 VM/instanceView 和指标定义/值读取。主 VM 系统身份已有权限仅覆盖两块磁盘 Reader，备 VM 初查无身份。已创建仅含 metricDefinitions/read、metrics/read 的 `FactorLab VM Metrics Read`。首次启用备 VM 身份请求遇到 TLS EOF；读取确认 identity=null 后，通过 ARM PATCH 成功启用系统身份。两节点身份现已分别取得仅限自身 VM 范围的该指标角色，未扩大 Dot 权限，未关闭 TLS 校验。两 VM 托管身份实读已通过：备节点 08:51:15 UTC 返回 Remaining 窗口平均 629.75、Consumed 平均 0.005167；主节点首次实读仍为 403，随后诊断请求使用同一主体及原缓存令牌已返回 Success，07:51–08:50 UTC 分钟 Remaining 为 575.84–576。中间未再修改授权；该现象与授权传播一致，不扩大角色。
 
