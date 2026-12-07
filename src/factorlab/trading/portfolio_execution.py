@@ -94,8 +94,11 @@ class InstrumentRules:
     easy_to_borrow: bool = False
     maintenance_margin_requirement: D | None = None
     short_quantity_step: D | None = None
+    extended_hours: bool = False
 
     def __post_init__(self):
+        if type(self.extended_hours) is not bool:
+            raise ValueError('extended_hours must be boolean')
         decimal_value(self.quantity_step, 'quantity_step', positive=True)
         if self.short_quantity_step is not None:
             decimal_value(self.short_quantity_step, 'short_quantity_step', positive=True)
@@ -747,7 +750,8 @@ class PortfolioExecutor:
                economic_multipliers=None, rebalance_id=None, initial_capital=None,
                quantity_deltas=None, signal_inputs=None, direct_orders=None,
                concurrent_direct_orders=False, record_risk_rejection=False, emergency_only=False,
-               allocation_policy='legacy', order_sequence=None, _prepared_events=None):
+               allocation_policy='legacy', order_sequence=None, _prepared_events=None,
+               extended_hours=False, fill_phase_policy=None, pricing='execution_quote'):
         """Persist a complete target vector before any external order side effect.
 
         initial_inventory maps explicitly adopted symbols to (quantity, basis).
@@ -810,18 +814,43 @@ class PortfolioExecutor:
                        owned=sorted(owned_symbols), initial=initial, multipliers=multipliers,
                        initial_capital=initial_capital, quantity_deltas=deltas,
                        signal_inputs=signal_inputs)
+        if type(extended_hours) is not bool:
+            raise ValueError('extended_hours must be boolean')
+        if extended_hours:
+            phases = {'OVERNIGHT', 'PRE_MARKET', 'REGULAR', 'POST_MARKET'}
+            if (fill_phase_policy is None or fill_phase_policy.get('version') != 'EXH_V1'
+                    or set(fill_phase_policy.get('allowed_phases', ())) != phases):
+                raise ValueError('extended orders require the complete broker fill-phase envelope')
+            request['extended_hours'] = True
+        if fill_phase_policy is not None:
+            if (fill_phase_policy.get('version') != 'EXH_V1'
+                    or not isinstance(fill_phase_policy.get('allowed_phases'), (list, tuple))
+                    or not all(isinstance(phase, str) for phase in fill_phase_policy['allowed_phases'])):
+                raise ValueError('invalid fill phase policy')
+            request['fill_phase_policy'] = dict(version='EXH_V1',
+                allowed_phases=list(fill_phase_policy['allowed_phases']))
         if allocation_policy == 'original_order':
             request['allocation_policy'] = allocation_policy
             request['order_sequence'] = order_sequence
         if margin_policy is not None:
             from .portfolio_risk import FuturesMarginPolicy
             request['futures_margin' if isinstance(margin_policy, FuturesMarginPolicy) else 'equity_margin'] = True
+        if pricing not in ('execution_quote', 'autonomous_limit'):
+            raise ValueError('invalid execution pricing')
+        if pricing == 'autonomous_limit':
+            if direct_orders is None:
+                raise ValueError('autonomous pricing requires Alpaca direct LIMIT orders')
+            request['pricing'] = pricing
         if direct_orders is not None:
             if weights or deltas is not None:
                 raise ValueError('direct orders cannot mix with portfolio targets')
             direct_orders = tuple(direct_orders)
             ids = set()
             for intent, reservation_price in direct_orders:
+                if pricing == 'autonomous_limit' and (
+                        intent.market is not Market.ALPACA_US_EQUITY
+                        or intent.order_type is not OrderType.LIMIT):
+                    raise ValueError('autonomous pricing requires Alpaca direct LIMIT orders')
                 if intent.instrument_id not in owned_symbols or intent.client_order_id in ids:
                     raise ValueError('direct order symbols and identities must belong to this plan')
                 ids.add(intent.client_order_id)
@@ -1545,6 +1574,12 @@ class PortfolioExecutor:
         cash /= fee_factor
         return cash, ''
 
+    def _order_quote_reason(self, intent, quotes, request, now, not_before):
+        if request.get('pricing') == 'autonomous_limit':
+            return ''
+        return self._quote_reason(intent.instrument_id, quotes.get(intent.instrument_id),
+                                  request, now, not_before)
+
     def _quote_reason(self, symbol, quote, request, now, not_before):
         if quote is None:
             return 'MISSING_QUOTE'
@@ -1805,6 +1840,7 @@ class PortfolioExecutor:
                 :32 if account.market is Market.BINANCE_USDM else 40]
             intent = OrderIntent(account.market, symbol, side, OrderType.LIMIT,
                 quantity, price, client_id, time_in_force=rules[symbol].time_in_force,
+                extended_hours=request.get('extended_hours', False),
                 reduce_only=account.market is Market.BINANCE_USDM and (
                     (current != ZERO and current * delta < ZERO) if futures else
                     side is Side.SELL and self.store.portfolio_risk.config(account.account_id) is not None))
@@ -2015,8 +2051,7 @@ class PortfolioExecutor:
                 except OrderAbsent:
                     account = self.adapter.read_account()
                     request = plan['request']
-                    reason = self._quote_reason(intent.instrument_id,
-                        quotes.get(intent.instrument_id), request, now, not_before)
+                    reason = self._order_quote_reason(intent, quotes, request, now, not_before)
                     if reason:
                         plan['reasons'][intent.instrument_id] = reason
                         self.store.save_plan(plan)
@@ -2109,16 +2144,18 @@ class PortfolioExecutor:
                                 continue
                         submission_now = self.clock()
                         utc(submission_now)
-                        reason = self._quote_reason(intent.instrument_id, quotes.get(intent.instrument_id),
-                                                    request, submission_now, not_before)
+                        reason = self._order_quote_reason(intent, quotes, request, submission_now, not_before)
                         rule = rules.get(intent.instrument_id)
+                        price_tick = None if rule is None else rule.price_tick
+                        if request.get('pricing') == 'autonomous_limit':
+                            price_tick = D('.0001') if intent.limit_price < 1 else D('.01')
                         if rule is None or not rule.tradable:
                             reason = 'MISSING_RULES' if rule is None else 'NOT_TRADABLE'
                         elif (intent.quantity % rule.quantity_step != ZERO
                               or intent.quantity * order.get('reservation_price', intent.limit_price) < rule.minimum_notional
                               or (intent.order_type is OrderType.LIMIT and intent.time_in_force != rule.time_in_force)
-                              or (intent.limit_price is not None and rule.price_tick is not None
-                                  and intent.limit_price % rule.price_tick != ZERO)):
+                              or (intent.limit_price is not None and price_tick is not None
+                                  and intent.limit_price % price_tick != ZERO)):
                             reason = 'ORDER_RULES_CHANGED'
                         if (not account.reconciled or account.account_id != request['account']
                                 or actual != self.store.holdings(request['account']).get(intent.instrument_id, ZERO)):
@@ -2160,8 +2197,7 @@ class PortfolioExecutor:
                                     if fresh_account.account_id != request['account'] or not fresh_account.reconciled:
                                         raise ValueError('ACCOUNT_RECONCILIATION_REQUIRED')
                                     admission_quotes = refresh_quotes() if refresh_quotes is not None else quotes
-                                    reason = self._quote_reason(intent.instrument_id, admission_quotes.get(intent.instrument_id),
-                                                                request, self.clock(), not_before)
+                                    reason = self._order_quote_reason(intent, admission_quotes, request, self.clock(), not_before)
                                     if reason:
                                         raise ValueError(reason)
                                     if emergency and not self._emergency_allowed(fresh_account, config, equity):

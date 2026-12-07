@@ -5,6 +5,7 @@ from datetime import timedelta
 from types import SimpleNamespace
 
 import pandas as pd
+import pytest
 
 from factorlab.integrations.alpaca.cloud_runtime import MarketWorker
 from factorlab.integrations.alpaca.http import AlpacaConfig
@@ -16,7 +17,7 @@ from factorlab.integrations.alpaca.market_data.sessions import AlpacaSessionCale
 def instance(name, feed, *, extended=True):
     return SimpleNamespace(binding={'instance_id': name}, runtime=object(), state={},
         spec=SimpleNamespace(symbols=(name,), execution={'extended_hours': extended},
-        schedule={'phase_policy': {'decision_phases': ['OVERNIGHT', 'REGULAR']}},
+        schedule=({'phase_policy': {'decision_phases': ['OVERNIGHT', 'REGULAR']}} if extended else {}),
         data={'phase_feeds': {'OVERNIGHT': feed, 'REGULAR': feed},
               'phase_history_feeds': {'OVERNIGHT': 'boats', 'REGULAR': feed}}))
 
@@ -24,6 +25,7 @@ def instance(name, feed, *, extended=True):
 def test_demand_keeps_legacy_and_isolates_conflicting_extended_feed():
     host = StrategyInstances.__new__(StrategyInstances)
     host.native = {}
+    host._retired = set()
     legacy, extended = instance('SPY', 'iex', extended=False), instance('QQQ', 'boats')
     host.instances = {'SPY': legacy, 'QQQ': extended}
     calendar = SimpleNamespace(phase_at=lambda at: SimpleNamespace(phase='REGULAR'))
@@ -33,6 +35,26 @@ def test_demand_keeps_legacy_and_isolates_conflicting_extended_feed():
     assert host.market_demand(calendar, None, default_feed='iex') == (('QQQ',), 'boats', 'boats')
     host.instances = {'SPY': legacy}
     assert host.market_demand(calendar, None, default_feed='iex')[0] == ()
+
+
+def test_host_reconciles_existing_orders_without_decision_phase_feed():
+    host = StrategyInstances.__new__(StrategyInstances)
+    host._feed_conflicts = set()
+    extended = instance('QQQ', 'boats')
+    host.views = {'QQQ': SimpleNamespace(pending=lambda: None, activation_callback=lambda: None)}
+    host.controllers = {'QQQ': SimpleNamespace(adapter=SimpleNamespace())}
+    calls = []
+    extended.recover = lambda *args, **kwargs: calls.append(kwargs)
+    service = SimpleNamespace(calendar=SimpleNamespace(
+        phase_at=lambda at: SimpleNamespace(phase='PRE_MARKET')))
+    assert host._tick_instance('QQQ', extended, service, None, None) is extended
+    assert calls == [{'reconcile_only': True}]
+    assert extended.state['state'] == 'WAITING_EVENT'
+    host._feed_conflicts = {'QQQ'}
+    extended.state.update(state='PREPARATION_INCOMPLETE')
+    host._tick_instance('QQQ', extended, service, None, None)
+    assert len(calls) == 2
+    assert extended.state['state'] == 'PREPARATION_INCOMPLETE'
 
 
 def test_worker_demand_reuses_owner_and_explicit_history(tmp_path):
@@ -117,3 +139,82 @@ def test_night_minutes_keep_trade_date_phase_and_indicative_quotes_reject():
         feed='overnight', required_feed='overnight', allowed_phases=['OVERNIGHT'],
         decision_window=('2026-12-07T01:00Z', '2026-12-07T02:00Z'))
     assert quote.validity_reasons == ('indicative_quote',)
+
+
+def test_regular_phase_policy_routes_without_extended_orders(tmp_path):
+    from factorlab.integrations.alpaca.market_data.client import Credentials, MarketDataClient
+    from factorlab.integrations.alpaca.market_data.cache import MarketCache
+    from factorlab.integrations.alpaca.market_data.service import MarketDataService
+    host = StrategyInstances.__new__(StrategyInstances)
+    host.root, host._retired, host.native = tmp_path, set(), {}
+    regular = instance('SPY', 'iex')
+    regular.spec.execution['extended_hours'] = False
+    regular.spec.schedule['phase_policy']['decision_phases'] = ['REGULAR']
+    host.instances = {'SPY': regular}
+    calendar = SimpleNamespace(phase_at=lambda at: SimpleNamespace(phase='REGULAR'))
+    client = MarketDataClient(Credentials('fake', 'fake'), feed='iex')
+    service = MarketDataService(client, MarketCache(tmp_path / 'cache'), calendar)
+    routed = host._instance_service(regular, service, None)
+    assert routed.phase_history_clients['REGULAR'].feed == 'iex'
+    assert host.market_demand(calendar, None, default_feed='boats') == (('SPY',), 'iex', 'iex')
+
+
+def test_retired_and_blocked_legacy_do_not_hold_feed_demand():
+    host = StrategyInstances.__new__(StrategyInstances)
+    host.native = {}
+    host._retired = {'SPY'}
+    retired, blocked, active = instance('SPY', 'iex', extended=False), instance('IWM', 'iex', extended=False), instance('QQQ', 'boats')
+    blocked.runtime = None
+    host.instances = {'SPY': retired, 'IWM': blocked, 'QQQ': active}
+    calendar = SimpleNamespace(phase_at=lambda at: SimpleNamespace(phase='REGULAR'))
+    assert host.market_demand(calendar, None, default_feed='iex') == (('QQQ',), 'boats', 'boats')
+    assert host._feed_conflicts == set()
+
+
+@pytest.mark.parametrize('conflict', [False, True])
+def test_corrective_deployment_runs_outside_phase_and_routes_candidate(tmp_path, conflict):
+    from factorlab.integrations.alpaca.market_data.client import Credentials, MarketDataClient
+    from factorlab.integrations.alpaca.market_data.cache import MarketCache
+    from factorlab.integrations.alpaca.market_data.service import MarketDataService
+    host = StrategyInstances.__new__(StrategyInstances)
+    host.root, host._feed_conflicts = tmp_path, {'QQQ'} if conflict else set()
+    old = instance('QQQ', 'boats')
+    old.package_id = 'old'
+    old.recover = lambda *_, **__: None
+    replacement = instance('QQQ', 'iex')
+    replacement.package_id = 'new'
+    replacement.recover = lambda *_, **__: None
+    pending = [True]
+    host.views = {'QQQ': SimpleNamespace(pending=lambda: pending[0], activation_callback=lambda: None,
+        outstanding=lambda _: [])}
+    client = MarketDataClient(Credentials('fake', 'fake'), feed='iex')
+    calendar = SimpleNamespace(phase_at=lambda at: SimpleNamespace(phase='PRE_MARKET'))
+    service = MarketDataService(client, MarketCache(tmp_path / 'cache'), calendar)
+    adapter = SimpleNamespace()
+    qualified = []
+    def step():
+        routed = adapter.market_service_for_spec(replacement.spec)
+        qualified.append(routed.phase_history_feeds)
+        pending[0] = None
+        return {'active': 'new'}
+    host.controllers = {'QQQ': SimpleNamespace(adapter=adapter, step=step)}
+    host._bind = lambda *args: replacement
+    assert host._tick_instance('QQQ', old, service, None, None) is replacement
+    assert qualified == [replacement.spec.data['phase_history_feeds']]
+    assert adapter.instance is replacement
+
+
+def test_night_corporate_actions_never_reverse_civil_query(tmp_path, monkeypatch):
+    import factorlab.integrations.alpaca.strategy_instances as module
+    with sqlite3.connect(tmp_path / 'plans.sqlite') as db:
+        db.execute('CREATE TABLE portfolio_plans(account TEXT, session TEXT)')
+        db.execute("INSERT INTO portfolio_plans VALUES ('paper','2026-12-07')")
+        host = StrategyInstances.__new__(StrategyInstances)
+        host.store = SimpleNamespace(db=db)
+        host.runner = SimpleNamespace(executor=object())
+        calls = []
+        host.adapter = SimpleNamespace(http=object(), read_corporate_activities=lambda **kw: [])
+        monkeypatch.setattr(module, 'read_announcements', lambda _, **kw: calls.append(kw) or [])
+        monkeypatch.setattr(module, 'CorporateReceiptJournal', lambda *_: SimpleNamespace(reconcile_account=lambda *_, **__: {}))
+        host.corporate_actions('2026-12-06', 'paper')
+        assert calls == [{'since': '2026-12-06', 'until': '2026-12-06'}]

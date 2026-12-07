@@ -7,6 +7,7 @@ import time
 import pandas as pd
 from pandas.testing import assert_frame_equal
 import psutil
+import pytest
 
 from factorlab.integrations.alpaca.market_data.cache import MarketCache, Series
 from factorlab.integrations.alpaca.market_data.inputs import Instrument, normalize_bars
@@ -41,6 +42,7 @@ def test_full_day_multisecurity_incremental_matches_full_capture(tmp_path):
     cpu = time.process_time()
     current = begin
     phase_bounds = []
+    closed_tail_requests = 0
     while current < finish:
         window = calendar.phase_at(current)
         phase_bounds.append(window)
@@ -93,7 +95,8 @@ def test_full_day_multisecurity_incremental_matches_full_capture(tmp_path):
                     '2026-12-07', f'{window.phase}:{day.date()}:{phase_start.isoformat()}')
                 refresh_started = time.perf_counter()
                 actual, metadata = cache.update_minutes(series, fetch, start=phase_start,
-                    end=cutoff, trading_date=day, calendar_version=calendar.version, captured_at=cutoff)
+                    end=cutoff, trading_date=day, calendar_version=calendar.version,
+                    captured_at=cutoff, phase_end=phase_end)
                 incremental_seconds += time.perf_counter() - refresh_started
                 baseline_started = time.perf_counter()
                 baseline = fetch(phase_start, cutoff, mode='full')
@@ -120,6 +123,21 @@ def test_full_day_multisecurity_incremental_matches_full_capture(tmp_path):
                 if first_frozen is not None:
                     assert json.dumps(first_frozen, sort_keys=True) == frozen_copy
                 comparisons += 1
+                if cutoff == phase_end:
+                    before = stats['incremental']['requests']
+                    cache.update_minutes(series, fetch, start=phase_start, end=cutoff,
+                        trading_date=day, calendar_version=calendar.version,
+                        captured_at=cutoff + pd.Timedelta(minutes=15), phase_end=phase_end)
+                    closed_tail_requests += stats['incremental']['requests'] - before
+                    before = stats['incremental']['requests']
+                    cache = MarketCache(cache_root, max_cached=4)
+                    for hours in (1, 2, 24):
+                        closed, _ = cache.update_minutes(series, fetch, start=phase_start, end=cutoff,
+                            trading_date=day, calendar_version=calendar.version,
+                            captured_at=cutoff + pd.Timedelta(hours=hours), phase_end=phase_end)
+                        assert_frame_equal(closed[economics].reset_index(drop=True),
+                            baseline[economics].reset_index(drop=True), check_dtype=False, check_freq=False)
+                    assert stats['incremental']['requests'] == before
             if age == 18 or cutoff == phase_end or (phase_index == 0 and cutoff.hour == 0):
                 cache = MarketCache(cache_root, max_cached=4)
                 restart_count += 1
@@ -134,6 +152,7 @@ def test_full_day_multisecurity_incremental_matches_full_capture(tmp_path):
         trading_date=str(day.date()), symbols=[i.symbol for i in instruments], phases=phases,
         observed_day_minutes=1440, cadence='first20 minutes per phase at1min; remaining30min with midnight checkpoints',
         comparisons=comparisons, cache_restarts=restart_count, transfer=stats,
+        closed_tail_requests=closed_tail_requests, skipped_closed_tail_requests=36,
         peaks=peaks, cache_series=len(pointers), wall_seconds=time.perf_counter()-wall,
         cpu_seconds=time.process_time()-cpu, incremental_cache_seconds=incremental_seconds,
         full_normalization_seconds=baseline_seconds, incremental_aggregation_seconds=scheduling_seconds,
@@ -180,9 +199,19 @@ def test_permanent_no_trade_hole_is_retried_and_suppresses_aggregate(tmp_path):
         cache = MarketCache(tmp_path)
     assert calls.count((start + pd.Timedelta(minutes=1), start + pd.Timedelta(minutes=2))) == 2
     assert len(calls) == 5  # Each later refresh needs both the old hole and revision tail.
+    cache.update_minutes(series, fetch, start=start, end=stop,
+        trading_date='2026-12-07', calendar_version=calendar.version,
+        captured_at=stop + pd.Timedelta(minutes=15), phase_end=stop)
+    calls.clear()
+    frame, metadata = MarketCache(tmp_path).update_minutes(series, fetch, start=start, end=stop,
+        trading_date='2026-12-07', calendar_version=calendar.version,
+        captured_at=stop + pd.Timedelta(hours=1), phase_end=stop)
+    assert calls == [(start + pd.Timedelta(minutes=1), start + pd.Timedelta(minutes=2))]
+    assert metadata['minute_state']['missing'] == [(start + pd.Timedelta(minutes=1)).isoformat()]
 
 
-def test_stream_revision_outside_tail_survives_restart_and_older_replay(tmp_path):
+@pytest.mark.parametrize('closed', [False, True])
+def test_stream_revision_outside_tail_survives_restart_and_older_replay(tmp_path, closed):
     calendar = AlpacaSessionCalendar([dict(date='2026-12-07', open='09:30', close='16:00')],
         coverage_start='2026-12-07', coverage_end='2026-12-07')
     start = pd.Timestamp('2026-12-07T14:30Z')
@@ -201,7 +230,8 @@ def test_stream_revision_outside_tail_survives_restart_and_older_replay(tmp_path
     def update(cache, observations=None):
         return cache.update_minutes(series, fetch, start=start, end=stop,
             trading_date='2026-12-07', calendar_version=calendar.version,
-            captured_at=stop, observations=observations)
+            captured_at=stop + pd.Timedelta(minutes=15) if closed else stop,
+            observations=observations, phase_end=stop if closed else None)
 
     update(MarketCache(tmp_path))
     received = stop + pd.Timedelta(seconds=1)

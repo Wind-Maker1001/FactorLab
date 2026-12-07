@@ -126,38 +126,51 @@ class MarketCache:
             return metadata
 
     def update_minutes(self, series, fetch, *, start, end, trading_date,
-                       calendar_version, captured_at, revision_minutes=15, observations=None):
+                       calendar_version, captured_at, revision_minutes=15, observations=None,
+                       phase_end=None):
         """Requery absent minutes and a revision tail; request coverage is not observation."""
         with publication_lock(self.root, series.key):
             result = self._update_minutes(series, fetch, start=start, end=end,
                 trading_date=trading_date, calendar_version=calendar_version,
                 captured_at=captured_at, revision_minutes=revision_minutes,
-                observations=observations)
+                observations=observations, phase_end=phase_end)
         self._prune_minutes()
         return result
 
     def _update_minutes(self, series, fetch, *, start, end, trading_date,
-                        calendar_version, captured_at, revision_minutes, observations):
-        start, end = pd.Timestamp(start), pd.Timestamp(end)
+                        calendar_version, captured_at, revision_minutes, observations, phase_end):
+        start, end = (pd.Timestamp(value).tz_convert('UTC') for value in (start, end))
         old, previous = self._load(series)
         observation_cursor = previous.get('minute_state', {}).get('observation_cursor', '') if previous else ''
         incoming = None
         if observations is not None:
             incoming, observation_cursor = observations(observation_cursor)
         expected = pd.date_range(start, end, freq='min', inclusive='left')
-        observed = (pd.DatetimeIndex(old.loc[old.complete, 'opened_at']) if not old.empty
-                    else pd.DatetimeIndex([], tz=start.tz))
+        observed_frames = [frame for frame in (old, incoming)
+                           if frame is not None and not frame.empty]
+        observed = pd.DatetimeIndex([], tz=start.tz)
+        for frame in observed_frames:
+            observed = observed.union(pd.DatetimeIndex(frame.loc[frame.complete, 'opened_at']))
         missing = expected.difference(observed)
-        # TODO(EXH): avoid repeated closed-phase tails without losing delayed revisions.
+        previous_state = previous.get('minute_state', {}) if previous else {}
+        close_ready = (phase_end is not None and end >= pd.Timestamp(phase_end)
+                       and pd.Timestamp(captured_at) >= pd.Timestamp(phase_end)
+                       + pd.Timedelta(minutes=revision_minutes))
+        sealed_tail = (close_ready and previous_state.get('closed_tail_refreshed', False)
+                       and pd.Timestamp(previous_state['end']) >= end)
         tail = max(start, end - pd.Timedelta(minutes=revision_minutes))
-        needed = (missing.union(expected[expected >= tail]).sort_values()
-                  if series.adjustment == 'raw' else expected)
+        needed = (missing if sealed_tail else missing.union(expected[expected >= tail])).sort_values()
+        if series.adjustment != 'raw':
+            needed = expected
         ranges = []
         for stamp in needed:
             if ranges and ranges[-1][1] == stamp:
                 ranges[-1] = (ranges[-1][0], stamp + pd.Timedelta(minutes=1))
             else:
                 ranges.append((stamp, stamp + pd.Timedelta(minutes=1)))
+        if (not ranges and (incoming is None or incoming.empty)
+                and previous_state.get('observation_cursor', '') == observation_cursor):
+            return old, previous
         updates = [fetch(a, b) for a, b in ranges]
         frames = ([old] if not old.empty else []) + updates
         if incoming is not None and not incoming.empty:
@@ -174,7 +187,8 @@ class MarketCache:
         state = dict(trading_date=str(pd.Timestamp(trading_date).date()),
                      start=start.isoformat(), end=end.isoformat(),
                      missing=[stamp.isoformat() for stamp in absent],
-                     revision_minutes=revision_minutes, observation_cursor=observation_cursor)
+                     revision_minutes=revision_minutes, observation_cursor=observation_cursor,
+                     closed_tail_refreshed=bool(close_ready))
         metadata = self.publish(series, frame, start=trading_date, end=trading_date,
                                 calendar_version=calendar_version, captured_at=captured_at,
                                 minute_state=state, _locked=True)
@@ -182,6 +196,8 @@ class MarketCache:
         for folder in self.root.glob(series.key + '-*'):
             if folder.is_dir() and folder.name != metadata['generation']:
                 shutil.rmtree(folder)
+            elif folder.suffix == '.pointer':
+                folder.unlink()
         for key in list(self._frames):
             if key[0] == series.key and key[1] != metadata['generation']:
                 del self._frames[key]

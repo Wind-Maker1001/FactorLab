@@ -1,5 +1,7 @@
 """Instance event ownership and recovery over the shared Alpaca account runner."""
+from dataclasses import replace
 from decimal import Decimal
+import pandas as pd
 from hashlib import sha256
 import json
 import os
@@ -116,16 +118,31 @@ class AlpacaInstance:
                     filled_quantity=snapshot.cumulative_filled_quantity, uncertain=child['uncertain']))
         return result
 
-    def recover(self, service, session):
+    def recover(self, service, session, *, reconcile_only=False):
         plans = self.plans()
         if plans:
             self.runner.report(plans[-1]['id'])
         for plan in self.plans():
             if plan['phase'] in {'COMPLETE', 'ABANDONED'}:
                 continue
-            if session is None:
-                return False
-            if plan['request']['session'] != str(session.date()):
+            request = plan['request']
+            extended = request.get('extended_hours', False)
+            at = pd.Timestamp(self.clock())
+            if extended:
+                self.runner.reconcile_account(request['account'])
+                original_session = pd.Timestamp(request['session'])
+                _, expires_at = service.calendar.day_bounds(original_session)
+                expired = at >= expires_at
+            else:
+                if session is None:
+                    return False
+                expired = request['session'] != str(session.date())
+            if expired and extended:
+                result = self.runner.executor.expire(plan['id'])
+                if result.phase != 'COMPLETE':
+                    return False
+                continue
+            if expired:
                 self.runner.report(plan['id'])
                 for child in self.runner.store.orders(plan['id']):
                     if child['uncertain'] or child['record'].snapshot.status not in TERMINAL:
@@ -136,20 +153,42 @@ class AlpacaInstance:
                     return False
                 self.runner.executor.abandon(plan['id'])
                 continue
-            symbols = plan['request']['owned']
-            quotes = self.data.quotes(service, symbols, session=session, decision_at=self.clock())
+            if reconcile_only:
+                continue
+            quote_options = {}
+            if extended:
+                phase = service.calendar.phase_at(at, venue='alpaca')
+                allowed = request.get('fill_phase_policy', {}).get('allowed_phases',
+                    ('OVERNIGHT', 'PRE_MARKET', 'REGULAR', 'POST_MARKET'))
+                if phase.phase not in allowed or phase.trading_date != original_session:
+                    return False
+                session = original_session
+                quote_options['decision_window'] = (phase.start, phase.end)
+                quote_options['allowed_phases'] = allowed
+            symbols = request['owned']
+            autonomous = request.get('pricing') == 'autonomous_limit'
+            quotes = {} if autonomous else self.data.quotes(
+                service, symbols, session=session, decision_at=self.clock(), **quote_options)
             rules = self.data.assets.rules(symbols,
                 prices={symbol: quote.ask for symbol, quote in quotes.items() if quote.valid},
                 fractional_quantities=self.spec.execution['fractional_quantities'])
-            self.runner.run_once(plan['id'], quotes=lambda: self.data.quotes(service, symbols,
-                session=session, decision_at=self.clock()), rules=rules)
+            if extended:
+                rules = {symbol: replace(rule, extended_hours=True) for symbol, rule in rules.items()}
+            execution_quotes = {} if autonomous else lambda: self.data.quotes(
+                service, symbols, session=session, decision_at=self.clock(), **quote_options)
+            self.runner.run_once(plan['id'], quotes=execution_quotes, rules=rules)
             if self.runner.store.plan(plan['id'])['phase'] not in {'COMPLETE', 'ABANDONED'}:
                 return False
+        if reconcile_only:
+            return all(plan['phase'] in {'COMPLETE', 'ABANDONED'} for plan in self.plans())
         self.runtime.recover()
         return True
 
     def tick(self, service, at, account):
         session = service.calendar.regular_session(at)
+        if self.spec.execution.get('extended_hours', False):
+            phase = service.calendar.phase_at(at, venue='alpaca')
+            session = phase.trading_date
         if session is None:
             self.recover(service, session)
             self.state.update(state='WAITING_SESSION')
