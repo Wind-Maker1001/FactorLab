@@ -13,7 +13,11 @@ and shared start/terminal lifecycle implementation.
 
 Use `factorlab-research capabilities --json` and `describe ENTRY --json` for the
 current registered contracts, then `data`/`match` with an explicit existing
-inventory or version store. `validate --json` returns field-located diagnostics;
+inventory, version store or registered SQLite catalog. The
+[asset discovery and bounded supply guide](data/ASSET_DISCOVERY.md) describes
+cross-partition matching, explicit access checks and pinned incremental supply;
+ordinary discovery never acquires data or selects a provider.
+`validate --json` returns field-located diagnostics;
 `plan --json` retains the existing admission calculation. Read-only `status`,
 `results`, `result`, `compare` and `reproduce` consume recorded evidence without
 executing research. See the [CLI workflow](validation/p22-06/AGENT_GUIDE.md) for
