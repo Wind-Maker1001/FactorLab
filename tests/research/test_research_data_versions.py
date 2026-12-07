@@ -44,6 +44,18 @@ def test_append_revision_and_snapshot_panel(tmp_path):
     assert store.check()['version_id'] == third['version_id']
 
 
+def test_publication_rejects_changed_latest_under_lock(tmp_path):
+    store = DataVersionStore(tmp_path / 'store')
+    first = store.update(source(tmp_path, 'a', ['2025-01-01T00:00Z']), expected_latest=None)
+    second = store.update(source(tmp_path, 'b', ['2025-01-01T01:00Z']),
+                          expected_latest=first['version_id'])
+    pending = source(tmp_path, 'c', ['2025-01-01T02:00Z'])
+    with pytest.raises(ValueError, match='active data version changed'):
+        store.update(pending, parent=first['version_id'], expected_latest=first['version_id'])
+    assert (store.root / 'LATEST').read_text().strip() == second['version_id']
+    assert set(store.manifest()['partitions']['BTCUSDT/bars_1h/2025-01']['fields']) >= {'open_time', 'close'}
+
+
 def test_gaps_are_preserved_and_backfill_is_revision(tmp_path):
     store = DataVersionStore(tmp_path / 'store')
     first = store.update(source(tmp_path, 'a', ['2025-01-01T00:00Z', '2025-01-01T02:00Z']))
@@ -227,7 +239,8 @@ def test_collect_merges_saved_lists_with_new_tuple_ranges(tmp_path, monkeypatch,
         from factorlab.integrations.binance import client as binance
         assert client.client.live.transport is getattr(binance, f'{transport}_transport')
         requested.append((endpoint, kwargs['start'], kwargs['end']))
-    monkeypatch.setattr(module, 'paginate', empty_request)
+    from factorlab.research import data_update
+    monkeypatch.setattr(data_update, 'paginate', empty_request)
     args = Namespace(start='2025-01-01', end='2025-01-03', parent=None, receipts=None,
         max_requests=2, max_seconds=90, replay_only=False, revise=False, symbols=['BTCUSDT'], http_transport=transport)
     acquired = module.collect(args, store)

@@ -8,8 +8,8 @@
 python -I tools/research/build_research_wheel.py --repository . --commit "$COMMIT" --output "$WHEEL_OUTPUT"
 python -m venv "$CORE_ENV"
 "$CORE_ENV/Scripts/python.exe" -m pip install "$WHEEL"
-"$CORE_ENV/Scripts/factorlab-research.exe" catalog configure --catalog "$CATALOG" --registry "$REGISTRY" --json
-"$CORE_ENV/Scripts/factorlab-research.exe" catalog refresh --catalog "$CATALOG" --json
+"$CORE_ENV/Scripts/factorlab-research.exe" research-catalog configure --catalog "$CATALOG" --registry "$REGISTRY" --json
+"$CORE_ENV/Scripts/factorlab-research.exe" research-catalog refresh --catalog "$CATALOG" --json
 "$CORE_ENV/Scripts/factorlab-research.exe" results --catalog "$CATALOG" --limit 50 --json
 ```
 

@@ -6,6 +6,8 @@ from pathlib import Path
 from uuid import uuid4
 
 
+_UNSPECIFIED = object()
+
 DEFAULT_MARKET_SOURCE = dict(provider='BINANCE_USDM_PUBLIC_MAINNET', frequency='1h', calendar='UTC_CONTINUOUS',
     availability='CLOSED_BARS;SETTLEMENT_STRICTLY_BEFORE_DECISION', pit_status='CONDITIONAL_UNIVERSE',
     price_basis='RAW_USDT', volume_unit='BASE_ASSET', quote_volume_unit='USDT',
@@ -55,11 +57,20 @@ class DataVersionStore:
             raise ValueError('version manifest identity mismatch')
         return manifest
 
-    def update(self, normalized_root, parent=None):
-        """Upsert observed timestamps; omission is not a deletion request."""
+    def update(self, normalized_root, parent=None, *, expected_latest=_UNSPECIFIED):
+        """Upsert observations; optionally compare the active parent under the publication lock.
+
+        Omission is not a deletion request. ``expected_latest=None`` requires an
+        empty store; omitting the argument retains explicit branch publication.
+        """
         from factorlab.data.publication import publication_lock
         self.root.mkdir(parents=True, exist_ok=True)
         with publication_lock(self.root.resolve(), 'research-data'):
+            if expected_latest is not _UNSPECIFIED:
+                pointer = self.root / 'LATEST'
+                current = pointer.read_text().strip() if pointer.exists() else None
+                if current != expected_latest:
+                    raise ValueError('active data version changed before publication')
             return self._update(normalized_root, parent)
 
     def _update(self, normalized_root, parent):
@@ -181,6 +192,9 @@ class DataVersionStore:
                         gaps = [t.isoformat() for t in expected.difference(frame.index)]
                     times = frame.index.get_level_values(time_column)
                     partitions[key] = dict(path='objects/' + destination.name, sha256=digest,
+                        fields=list(frame.reset_index().columns),
+                        frequency={'bars_1h': '1h', 'open_interest': '5min',
+                                   'onchain': '1d'}.get(dataset),
                         rows=len(frame), first=times.min().isoformat(), last=times.max().isoformat(),
                         gaps=gaps, coverage={'bars_1h': 'OBSERVED_HOURLY_NO_FILL',
                             'funding': 'OBSERVED_SETTLEMENTS_NO_ASSUMED_SCHEDULE',

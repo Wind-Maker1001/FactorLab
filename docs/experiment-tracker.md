@@ -12,7 +12,7 @@ See [research CLI workflow](validation/p22-06/AGENT_GUIDE.md) for qualification
 and financial-comparison rules.
 
 For cross-store discovery, explicitly register existing Tracker stores, individual
-reports and maintenance databases with `factorlab-research catalog configure`.
+reports and maintenance databases with `factorlab-research research-catalog configure`.
 The [research catalog contract](research/research-catalog.md) defines the registry,
 global `{store_id, run_id}` references, filters, bounded refresh/rebuild,
 coverage-bound pagination, comparison and conservative reuse. The catalog is a

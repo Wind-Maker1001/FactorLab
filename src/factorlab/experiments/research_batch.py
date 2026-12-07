@@ -492,10 +492,10 @@ def catalog_report(args, parser):
     if args.catalog is None or args.tracker is not None:
         parser.error('select --catalog PATH without --tracker')
     try:
-        if args.action == 'catalog':
+        if args.action == 'research-catalog':
             if args.entry == 'configure':
                 if args.registry is None:
-                    parser.error('catalog configure requires --registry JSON')
+                    parser.error('research-catalog configure requires --registry JSON')
                 manifest = json.loads(args.registry.read_text(encoding='utf-8'))
                 return service.catalog_configure(args.catalog, manifest)
             if args.entry in {'refresh', 'rebuild'}:
@@ -503,7 +503,7 @@ def catalog_report(args, parser):
                     max_bytes=args.max_bytes, rebuild=args.entry == 'rebuild')
             if args.entry == 'status':
                 return service.catalog_status(args.catalog)
-            parser.error('catalog requires configure, refresh, status, or rebuild')
+            parser.error('research-catalog requires configure, refresh, status, or rebuild')
         if args.action == 'results':
             filters = {}
             for item in args.filter:
@@ -559,11 +559,11 @@ def main():
     parser = ResearchArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('dispatch', 'local', 'remote', 'worker', 'bundle', 'unpack',
                                            'validate', 'plan', 'capabilities', 'describe', 'results', 'result', 'status',
-                                           'compare', 'reproduce', 'data', 'match', 'catalog', 'reuse'))
+                                           'compare', 'reproduce', 'data', 'match', 'catalog',
+                                           'supply-plan', 'supply-execute', 'research-catalog', 'reuse'))
     parser.add_argument('entry', nargs='?')
     parser.add_argument('--json', action='store_true', dest='json_output')
     parser.add_argument('--tracker', type=Path)
-    parser.add_argument('--catalog', type=Path)
     parser.add_argument('--registry', type=Path)
     parser.add_argument('--store-id')
     parser.add_argument('--run-ref', action='append', default=[])
@@ -577,6 +577,16 @@ def main():
     parser.add_argument('--qualification')
     parser.add_argument('--run-id', action='append', default=[])
     parser.add_argument('--inventory', type=Path)
+    parser.add_argument('--catalog', type=Path)
+    parser.add_argument('--root-id')
+    parser.add_argument('--root-kind', choices=('inventory', 'inventory_v2', 'catalog', 'csmar',
+                                               'version_store', 'governance'))
+    parser.add_argument('--asset-root', type=Path)
+    parser.add_argument('--metadata', type=Path)
+    parser.add_argument('--asset-id', action='append', default=[])
+    parser.add_argument('--force', action='store_true')
+    parser.add_argument('--supply-plan', type=Path)
+    parser.add_argument('--replay-only', action='store_true')
     parser.add_argument('--version-store', type=Path)
     parser.add_argument('--data-version')
     parser.add_argument('--data-source')
@@ -598,15 +608,66 @@ def main():
     parser.add_argument('--colab', default='colab')
     parser.add_argument('--gpu', default='L4', choices=('T4', 'L4', 'G4', 'H100', 'A100'))
     args = parser.parse_args()
-    if args.action in {'catalog', 'reuse'} or (args.catalog is not None and
+    if args.action in {'research-catalog', 'reuse'} or (args.catalog is not None and
             args.action in {'results', 'result', 'compare', 'reproduce'}):
         report = catalog_report(args, parser)
         print(json.dumps(report, indent=2, allow_nan=False))
         return
+    if args.action in {'catalog', 'supply-plan', 'supply-execute'}:
+        try:
+            if args.action == 'catalog':
+                from factorlab.experiments.research_data_catalog import AssetCatalog
+                if args.catalog is None:
+                    parser.error('catalog requires --catalog INDEX')
+                catalog = AssetCatalog(args.catalog, readonly=args.entry == 'roots')
+                if args.entry == 'register':
+                    if args.root_id is None or args.root_kind is None or args.source is None:
+                        parser.error('catalog register requires --root-id, --root-kind and --source')
+                    metadata_value = (json.loads(args.metadata.read_text(encoding='utf-8'))
+                                      if args.metadata else None)
+                    catalog.register(args.root_id, args.root_kind, args.source,
+                                     asset_root=args.asset_root, version=args.data_version,
+                                     metadata=metadata_value)
+                    report = catalog.refresh(args.root_id)
+                elif args.entry == 'refresh':
+                    report = catalog.refresh(args.root_id, force=args.force)
+                elif args.entry == 'rebuild':
+                    report = catalog.rebuild()
+                elif args.entry == 'access':
+                    if not args.asset_id:
+                        parser.error('catalog access requires --asset-id')
+                    report = catalog.check_access(args.asset_id)
+                elif args.entry == 'roots':
+                    report = dict(interface_version=1, roots=catalog.roots())
+                else:
+                    parser.error('catalog requires register, refresh, rebuild, access or roots')
+            elif args.action == 'supply-plan':
+                from factorlab.experiments.research_data_supply import plan_supply
+                if args.version_store is None or args.requirements is None:
+                    parser.error('supply-plan requires --version-store and --requirements')
+                report = plan_supply(root=args.version_store,
+                    requirements=json.loads(args.requirements.read_text(encoding='utf-8')),
+                    source=args.data_source or 'BINANCE', version=args.data_version)
+            else:
+                from factorlab.experiments.research_data_supply import execute_supply
+                if args.supply_plan is None or args.output is None:
+                    parser.error('supply-execute requires --supply-plan and --output')
+                from factorlab.experiments.research_data_catalog import AssetCatalog
+                report = execute_supply(json.loads(args.supply_plan.read_text(encoding='utf-8')),
+                    output=args.output, catalog=AssetCatalog(args.catalog) if args.catalog else None,
+                    replay_only=args.replay_only)
+        except (OSError, ValueError) as error:
+            if not args.json_output:
+                raise
+            print(json.dumps(dict(interface_version=1, ok=False, errors=[dict(
+                code='DATA_INPUT_ERROR', path='/' + args.action, message=str(error))])))
+            raise SystemExit(2)
+        print(json.dumps(report, indent=2, allow_nan=False))
+        return
     if args.action in {'data', 'match'}:
         from factorlab.experiments import research_service as service
-        if (args.inventory is None) == (args.version_store is None):
-            parser.error('select exactly one --inventory CSV or --version-store ROOT')
+        if sum(value is not None for value in (args.inventory, args.version_store, args.catalog)) != 1:
+            parser.error('select exactly one --inventory CSV, --version-store ROOT or --catalog INDEX')
         if not 1 <= args.limit <= 1000 or args.offset < 0:
             parser.error('--limit must lie in [1, 1000] and --offset must be nonnegative')
         if args.data_version is not None and args.version_store is None:
@@ -616,7 +677,7 @@ def main():
         options = dict(limit=args.limit, offset=args.offset, source=args.data_source, data_type=args.data_type)
         try:
             options.update(inventory=args.inventory, version_store=args.version_store,
-                           version=args.data_version)
+                           catalog=args.catalog, version=args.data_version)
             report = (service.match(args.requirements, **options) if args.action == 'match'
                       else service.data(**options))
         except (OSError, ValueError) as error:

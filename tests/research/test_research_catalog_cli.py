@@ -39,7 +39,7 @@ def invoke(monkeypatch, capsys, *arguments):
 def test_refresh_bounds(monkeypatch, capsys, catalog, entry, rebuild):
     factory, instance = catalog
     instance.refresh.return_value = {'ok': True}
-    assert invoke(monkeypatch, capsys, 'catalog', entry, '--catalog', 'index.sqlite3',
+    assert invoke(monkeypatch, capsys, 'research-catalog', entry, '--catalog', 'index.sqlite3',
                   '--max-records', '12', '--max-bytes', '4096') == {'ok': True}
     factory.assert_called_once_with(Path('index.sqlite3'), create=False)
     instance.refresh.assert_called_once_with(max_records=12, max_bytes=4096, rebuild=rebuild)
@@ -51,7 +51,7 @@ def test_configure_manifest(monkeypatch, capsys, catalog, tmp_path):
     registry = tmp_path / 'registry.json'
     registry.write_text(json.dumps(manifest), encoding='utf-8')
     instance.configure.return_value = {'ok': True}
-    invoke(monkeypatch, capsys, 'catalog', 'configure', '--catalog', 'catalog.sqlite3',
+    invoke(monkeypatch, capsys, 'research-catalog', 'configure', '--catalog', 'catalog.sqlite3',
            '--registry', str(registry))
     factory.assert_called_once_with(Path('catalog.sqlite3'), create=True)
     instance.configure.assert_called_once_with(manifest)
@@ -93,7 +93,7 @@ def test_qualified_refs(monkeypatch, capsys, catalog, action):
     ['reuse', '--run-ref', 'one:run', '--run-ref', 'one:run'],
     ['compare', '--run-ref', 'missingseparator', '--run-ref', 'two:run'],
     ['result', 'run'],
-    ['catalog', 'configure'],
+    ['research-catalog', 'configure'],
     ['results', '--filter', 'badfilter'],
     ['results', '--tracker', 'tracker'],
 ])
@@ -116,7 +116,7 @@ def test_structured_errors(monkeypatch, capsys, catalog, error, code, context):
     _, instance = catalog
     instance.status.side_effect = error
     with pytest.raises(SystemExit) as exit_error:
-        invoke(monkeypatch, capsys, 'catalog', 'status', '--catalog', 'catalog.sqlite3')
+        invoke(monkeypatch, capsys, 'research-catalog', 'status', '--catalog', 'catalog.sqlite3')
     assert exit_error.value.code == 2
     assert json.loads(capsys.readouterr().out) == {
         'interface_version': 1, 'ok': False, 'errors': [
@@ -127,7 +127,7 @@ def test_unexpected_errors_propagate(monkeypatch, capsys, catalog):
     _, instance = catalog
     instance.status.side_effect = RuntimeError('programming bug')
     with pytest.raises(RuntimeError, match='programming bug'):
-        invoke(monkeypatch, capsys, 'catalog', 'status', '--catalog', 'catalog.sqlite3')
+        invoke(monkeypatch, capsys, 'research-catalog', 'status', '--catalog', 'catalog.sqlite3')
 
 
 def test_existing_tracker_routing(monkeypatch, capsys, tmp_path):

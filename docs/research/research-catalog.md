@@ -5,9 +5,16 @@ sources. Source receipts remain authoritative (`authority: SOURCE_RECEIPTS`).
 Discovery and historical reuse are not new independent out-of-sample evidence,
 financial verification, or formal admission. No command below executes research.
 
+The `research-catalog` namespace manages experiment-result indexes. The separate
+`catalog` namespace manages data assets; its register/refresh/rebuild/access/roots
+commands retain their data semantics. `--catalog` selects the database appropriate
+to the action: data/match/supply use data assets, while results/result/compare/
+reproduce/reuse use experiment results. These indexes have separate databases and
+authoritative sources; neither is a replacement for the other.
+
 ## Registry and identities
 
-`catalog configure --catalog catalog.sqlite --registry registry.json` creates the
+`research-catalog configure --catalog catalog.sqlite --registry registry.json` creates the
 catalog if needed. The registry has this shape (paths are illustrative):
 
 ```json
@@ -66,9 +73,9 @@ without `--tracker`. Successful catalog commands print JSON even without
 Argument errors use `/cli`; catalog operation errors use `/catalog`.
 
 ```sh
-factorlab-research catalog configure --catalog catalog.sqlite --registry registry.json --json
-factorlab-research catalog refresh --catalog catalog.sqlite --max-records 1000 --max-bytes 8388608 --json
-factorlab-research catalog status --catalog catalog.sqlite --json
+factorlab-research research-catalog configure --catalog catalog.sqlite --registry registry.json --json
+factorlab-research research-catalog refresh --catalog catalog.sqlite --max-records 1000 --max-bytes 8388608 --json
+factorlab-research research-catalog status --catalog catalog.sqlite --json
 factorlab-research results --catalog catalog.sqlite --limit 50 --json
 factorlab-research results --catalog catalog.sqlite --store-id batch-a --model ridge --status SUCCEEDED --qualification REAL_CANDIDATE --filter 'parameter.alpha=1.0' --filter 'factor_id="REV1"' --json
 factorlab-research results --catalog catalog.sqlite --filter 'dataset={"source":"synthetic"}' --filter 'metric.rank_ic=0.02' --json
@@ -77,7 +84,7 @@ factorlab-research result run-1 --catalog catalog.sqlite --store-id batch-a --js
 factorlab-research reproduce run-1 --catalog catalog.sqlite --store-id batch-a --json
 factorlab-research compare --catalog catalog.sqlite --run-ref batch-a:run-1 --run-ref batch-b:run-2 --json
 factorlab-research reuse --catalog catalog.sqlite --run-ref batch-a:run-1 --run-ref batch-b:run-2 --json
-factorlab-research catalog rebuild --catalog catalog.sqlite --max-records 1000 --max-bytes 8388608 --json
+factorlab-research research-catalog rebuild --catalog catalog.sqlite --max-records 1000 --max-bytes 8388608 --json
 ```
 
 Examples use shell single-quoting for JSON. Replace illustrative IDs with returned
@@ -136,7 +143,7 @@ Coverage is only `EXPLICIT_REGISTERED_SOURCES`, never all research on a machine.
 States are `NEVER_REFRESHED`, `STALE`, `REFRESHING`,
 `CURRENT_AS_OF_REFRESH`, `UNAVAILABLE`, and `CORRUPT`. Results recheck source
 file existence and index/file size/mtime stamps (including SQLite WAL when
-present); `catalog status` reports stored states rather than this live coverage
+present); `research-catalog status` reports stored states rather than this live coverage
 projection. Returned Tracker rows also stat their recorded run/experiment and projected-summary references; changed or missing files set `evidence_current:false` and stale coverage without opening their contents. Other rows use `evidence_current:null`. These observations do not replace checksum verification on authoritative operations.
 `CURRENT_AS_OF_REFRESH` is not a live source snapshot guarantee.
 

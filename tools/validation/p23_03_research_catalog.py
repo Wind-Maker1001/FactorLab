@@ -124,19 +124,19 @@ class Acceptance:
             dict(id='fixture-'+name,kind='tracker',root='fixture-root',path=name) for name in ('left','right')])
         registry=self.raw/'fixture-registry.json'
         save(registry,manifest)
-        self.cli('fixture-configure','catalog','configure','--registry',registry)
-        self.cli('fixture-initial-refresh','catalog','refresh','--max-bytes','268435456')
+        self.cli('fixture-configure','research-catalog','configure','--registry',registry)
+        self.cli('fixture-initial-refresh','research-catalog','refresh','--max-bytes','268435456')
         comparable=self.cli('fixture-comparable','compare','--run-ref','fixture-left:a','--run-ref','fixture-right:a')
         incompatible=self.cli('fixture-incomparable','compare','--run-ref','fixture-left:a','--run-ref','fixture-right:b')
         append('z')
-        incremental=self.cli('fixture-incremental-refresh','catalog','refresh','--max-bytes','268435456')
+        incremental=self.cli('fixture-incremental-refresh','research-catalog','refresh','--max-bytes','268435456')
         (root/'left').rename(root/'moved')
-        unavailable=self.cli('fixture-unavailable','catalog','refresh','--max-bytes','268435456')
+        unavailable=self.cli('fixture-unavailable','research-catalog','refresh','--max-bytes','268435456')
         unavailable_state=next(s['state'] for s in unavailable.get('sources',[]) if s['id']=='fixture-left')
         manifest['sources'][0]['path']='moved'
         save(registry,manifest)
-        self.cli('fixture-relocate','catalog','configure','--registry',registry)
-        recovered=self.cli('fixture-relocated-refresh','catalog','refresh','--max-bytes','268435456')
+        self.cli('fixture-relocate','research-catalog','configure','--registry',registry)
+        recovered=self.cli('fixture-relocated-refresh','research-catalog','refresh','--max-bytes','268435456')
         checks=dict(comparable=comparable.get('comparable') is True,
             incomparable=incompatible.get('comparable') is False,
             incremental_changed_one=incremental.get('changed')==1,
@@ -161,8 +161,8 @@ class Acceptance:
         missing = [source['id'] for source in sources
                    if not ((args.repository_root if source['root'] == 'repository'
                             else args.research_root) / source['path']).exists()]
-        self.cli('configure', 'catalog', 'configure', '--registry', registry)
-        refresh = self.cli('refresh', 'catalog', 'refresh', '--max-records', '1000',
+        self.cli('configure', 'research-catalog', 'configure', '--registry', registry)
+        refresh = self.cli('refresh', 'research-catalog', 'refresh', '--max-records', '1000',
                            '--max-bytes', '268435456')
         cold = self.cli('results-cold', 'results', '--limit', '1000')
         warm = self.cli('results-warm', 'results', '--limit', '1000')
