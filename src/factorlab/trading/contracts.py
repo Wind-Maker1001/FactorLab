@@ -78,6 +78,7 @@ class OrderIntent:
     time_in_force: str = "GTC"
     position_side: str | None = None
     reduce_only: bool = False
+    extended_hours: bool = False
 
     def __post_init__(self):
         if not isinstance(self.market, Market) or not isinstance(self.side, Side) or not isinstance(self.order_type, OrderType):
@@ -94,6 +95,25 @@ class OrderIntent:
             raise ValueError("unsupported time in force or position side")
         if type(self.reduce_only) is not bool:
             raise ValueError("reduce_only must be boolean")
+        if type(self.extended_hours) is not bool:
+            raise ValueError("extended_hours must be boolean")
+        if self.extended_hours and self.market is not Market.ALPACA_US_EQUITY:
+            raise ValueError("extended_hours requires Alpaca US equity")
+
+
+@dataclass(frozen=True)
+class OrderExecution:
+    activity_id: str
+    quantity: Decimal
+    notional: Decimal
+    executed_at: datetime
+
+    def __post_init__(self):
+        if not self.activity_id:
+            raise ValueError("execution activity identity required")
+        decimal_value(self.quantity, "execution quantity", positive=True)
+        decimal_value(self.notional, "execution notional", positive=True)
+        utc(self.executed_at)
 
 
 @dataclass(frozen=True)
@@ -102,6 +122,8 @@ class OrderEvent:
 
     event_id is unique within an account. cumulative_fee is in the instrument's
     explicit quote currency. source identifies the confirming producer.
+    execution_activities, when supplied, is the complete confirmed cumulative
+    execution history; executed_at is economic time, event_time observation time.
     """
     client_order_id: str
     exchange_order_id: str | None
@@ -113,9 +135,17 @@ class OrderEvent:
     event_id: str
     cumulative_fee: Decimal = ZERO
     cumulative_filled_notional: Decimal | None = None
+    execution_activities: tuple[OrderExecution, ...] = ()
 
     def __post_init__(self):
         utc(self.event_time)
+        object.__setattr__(self, 'execution_activities', tuple(self.execution_activities))
+        if self.execution_activities:
+            if (any(not isinstance(activity, OrderExecution) for activity in self.execution_activities)
+                    or len({activity.activity_id for activity in self.execution_activities}) != len(self.execution_activities)
+                    or sum((activity.quantity for activity in self.execution_activities), ZERO) != self.cumulative_filled_quantity
+                    or sum((activity.notional for activity in self.execution_activities), ZERO) != self.cumulative_filled_notional):
+                raise ValueError('complete unique exact cumulative execution activities required')
         decimal_value(self.cumulative_filled_quantity, "cumulative_filled_quantity")
         decimal_value(self.cumulative_fee, "cumulative_fee")
         if self.cumulative_filled_notional is not None:

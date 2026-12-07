@@ -15,7 +15,7 @@ from .paper import Instrument, PaperState, Quote
 from .state import OrderRecord
 
 _TYPES = {c.__name__: c for c in (
-    contracts.OrderIntent, contracts.OrderEvent, contracts.FundingEvent, contracts.OrderSnapshot,
+    contracts.OrderIntent, contracts.OrderEvent, contracts.OrderExecution, contracts.FundingEvent, contracts.OrderSnapshot,
     contracts.Position, Instrument, PaperState, Quote, OrderRecord,
 )}
 _ENUMS = {c.__name__: c for c in (contracts.Market, contracts.Side, contracts.OrderType, contracts.OrderStatus)}
@@ -57,7 +57,9 @@ def encode(value):
     meta = _dataclass_meta(t)
     if meta is not None:
         name, field_names = meta
-        return {"type": name, "fields": {fname: encode(getattr(value, fname)) for fname in field_names}}
+        return {"type": name, "fields": {fname: encode(getattr(value, fname)) for fname in field_names
+            if not ((t is contracts.OrderIntent and fname == "extended_hours" and not value.extended_hours)
+                or (t is contracts.OrderEvent and fname == "execution_activities" and not value.execution_activities))}}
     if isinstance(value, dict):
         return {"map": [[k, encode(v)] for k, v in value.items()]}
     if isinstance(value, (tuple, list)):

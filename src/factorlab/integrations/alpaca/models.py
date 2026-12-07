@@ -78,6 +78,8 @@ def opening_maintenance_per_share(price, *, short, asset_requirement):
 def order_parameters(intent, asset):
     if intent.market != Market.ALPACA_US_EQUITY:
         raise ValueError("Alpaca market identity required")
+    if intent.extended_hours:
+        raise ValueError('extended-hours execution is not supported')
     if not re.fullmatch(r"[A-Z][A-Z0-9.\-]{0,14}", intent.instrument_id):
         raise ValueError("invalid equity symbol")
     if not re.fullmatch(r"[A-Za-z0-9_\-]{1,48}", intent.client_order_id):

@@ -187,13 +187,43 @@ class StrategySpecV2:
                 or type(self.data['historical_observations']) is not bool):
             raise ValueError('invalid strategy data requirements')
         _validate_inputs(self.data, self.symbols)
+        phase_policy = self.schedule.get('phase_policy')
+        if phase_policy is not None:
+            from factorlab.cross_market.phases import TRADING_PHASES
+            if (self.market != Market.ALPACA_US_EQUITY.value
+                    or set(phase_policy) != {'version', 'decision_phases'}
+                    or phase_policy['version'] != 'EXH_V1'
+                    or not isinstance(phase_policy['decision_phases'], list)
+                    or not phase_policy['decision_phases']
+                    or any(type(phase) is not str for phase in phase_policy['decision_phases'])
+                    or len(set(phase_policy['decision_phases'])) != len(phase_policy['decision_phases'])
+                    or not set(phase_policy['decision_phases']) <= TRADING_PHASES):
+                raise ValueError('invalid phase schedule policy')
+        for name in ('phase_feeds', 'phase_history_feeds'):
+            if name not in self.data:
+                continue
+            from factorlab.cross_market.phases import TRADING_PHASES
+            feeds = self.data[name]
+            supported = {'iex', 'sip', 'otc', 'boats', 'overnight'}
+            if name == 'phase_history_feeds':
+                supported -= {'overnight'}
+            if (phase_policy is None or not isinstance(feeds, dict) or not feeds
+                    or not set(feeds) <= TRADING_PHASES
+                    or any(type(feed) is not str or feed not in supported for feed in feeds.values())):
+                raise ValueError('invalid Alpaca phase feed declaration: ' + name)
+        optional_schedule = {'phase_policy'} if phase_policy is not None else set()
         if self.schedule['kind'] == 'interval':
-            if (set(self.schedule) != {'kind', 'interval_seconds'}
+            if (set(self.schedule) != {'kind', 'interval_seconds'} | optional_schedule
                     or type(self.schedule['interval_seconds']) is not int or self.schedule['interval_seconds'] <= 0):
                 raise ValueError('invalid interval schedule')
+            if phase_policy is not None and (self.schedule['interval_seconds'] < 60
+                    or self.schedule['interval_seconds'] % 60
+                    or self.schedule['interval_seconds'] > 3600):
+                raise ValueError('phase intervals require whole minutes up to one hour')
         elif self.schedule['kind'] == 'calendar':
-            if (set(self.schedule) != {'kind', 'calendar_id', 'timezone', 'event'}
-                    or any(not isinstance(v, str) or not v for v in self.schedule.values())):
+            if (set(self.schedule) != {'kind', 'calendar_id', 'timezone', 'event'} | optional_schedule
+                    or any(not isinstance(self.schedule[k], str) or not self.schedule[k]
+                           for k in ('kind', 'calendar_id', 'timezone', 'event'))):
                 raise ValueError('invalid calendar schedule')
         else:
             raise ValueError('unknown schedule kind')
@@ -210,6 +240,30 @@ class StrategySpecV2:
                 or any(not isinstance(v, str) or not v for v in self.execution['time_in_force'])
                 or any(type(self.execution[k]) is not bool for k in ('shorting', 'fractional_quantities', 'reduce_only'))):
             raise ValueError('invalid execution requirements')
+        extended = self.execution.get('extended_hours', False)
+        fill_policy = self.execution.get('fill_phase_policy')
+        if type(extended) is not bool or extended and self.market != Market.ALPACA_US_EQUITY.value:
+            raise ValueError('extended hours require Alpaca equity execution')
+        if fill_policy is not None:
+            from factorlab.cross_market.phases import TRADING_PHASES
+            if (self.market != Market.ALPACA_US_EQUITY.value
+                    or set(fill_policy) != {'version', 'allowed_phases'}
+                    or fill_policy['version'] != 'EXH_V1'
+                    or not isinstance(fill_policy['allowed_phases'], list)
+                    or not fill_policy['allowed_phases']
+                    or any(type(phase) is not str for phase in fill_policy['allowed_phases'])
+                    or len(set(fill_policy['allowed_phases'])) != len(fill_policy['allowed_phases'])
+                    or not set(fill_policy['allowed_phases']) <= TRADING_PHASES):
+                raise ValueError('invalid fill phase policy')
+        if extended and (phase_policy is None or fill_policy is None):
+            raise ValueError('extended hours require explicit decision and fill phase policies')
+        if extended and (set(self.execution['order_types']) != {'LIMIT'}
+                         or set(self.execution['time_in_force']) != {'DAY'}):
+            raise ValueError('extended strategy execution requires LIMIT DAY orders')
+        if extended and set(fill_policy['allowed_phases']) != TRADING_PHASES:
+            raise ValueError('Alpaca extended orders require the complete broker fill-phase envelope')
+        if fill_policy is not None and not extended and 'REGULAR' not in fill_policy['allowed_phases']:
+            raise ValueError('regular orders require regular fill eligibility')
 
     @property
     def state_version(self):
@@ -259,6 +313,7 @@ class DecisionV2:
                 or any(not isinstance(o, OrderIntent) or o.instrument_id not in spec.symbols
                        or o.market.value != spec.market or o.order_type.value not in spec.execution['order_types']
                        or o.time_in_force not in spec.execution['time_in_force']
+                       or o.extended_hours != spec.execution.get('extended_hours', False)
                        or o.reduce_only and not spec.execution['reduce_only']
                        or not spec.execution['fractional_quantities'] and o.quantity != o.quantity.to_integral_value()
                        for o in self.orders)

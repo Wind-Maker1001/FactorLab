@@ -26,6 +26,34 @@ def spec(kind='target_weights', **changes):
     return StrategySpecV2(**values)
 
 
+def test_extended_strategy_declares_decision_and_full_broker_fill_exposure():
+    from factorlab.cross_market.calendar import TRADING_PHASES
+    schedule = dict(kind='interval', interval_seconds=60,
+                    phase_policy=dict(version='EXH_V1', decision_phases=['OVERNIGHT']))
+    execution = dict(spec().execution, extended_hours=True,
+                     fill_phase_policy=dict(version='EXH_V1', allowed_phases=sorted(TRADING_PHASES)))
+    declared = spec(schedule=schedule, execution=execution,
+                    data=dict(spec().data, phase_feeds={'OVERNIGHT': 'boats'},
+                              phase_history_feeds={'OVERNIGHT': 'boats'}))
+    assert read_spec(roundtrip(spec_payload(declared))) == declared
+    with pytest.raises(ValueError, match='phase feed declaration'):
+        spec(schedule=schedule, execution=execution,
+             data=dict(spec().data, phase_history_feeds={'OVERNIGHT': 'overnight'}))
+    with pytest.raises(ValueError, match='phase feed declaration'):
+        spec(data=dict(spec().data, phase_feeds={'OVERNIGHT': 'boats'}))
+    with pytest.raises(ValueError, match='complete broker fill-phase envelope'):
+        spec(schedule=schedule, execution=dict(execution,
+            fill_phase_policy=dict(version='EXH_V1', allowed_phases=['OVERNIGHT'])))
+    with pytest.raises(ValueError, match='explicit decision and fill'):
+        spec(execution=execution)
+    with pytest.raises(ValueError, match='whole minutes'):
+        spec(schedule=dict(schedule, interval_seconds=1), execution=execution)
+    with pytest.raises(ValueError, match='invalid phase schedule'):
+        spec(schedule=dict(schedule, phase_policy=dict(version='EXH_V1', decision_phases=['MAINTENANCE'])))
+    with pytest.raises(ValueError, match='invalid phase schedule'):
+        spec(market='BINANCE_USDM', schedule=schedule)
+
+
 def test_bounded_wide_reference_panel():
     data = dict(data_types=['closed_bar'], history_limit=512, historical_observations=False,
         references={f'READ_ONLY_{i}': {'closed_bar': dict(source='SYNTHETIC', history_limit=512,
@@ -63,6 +91,8 @@ def test_multi_symbol_orders_and_cancellations():
         cancellations=({'symbol': 'AAPL', 'client_order_id': 'old-aapl'},))
     restored = read_decision(roundtrip(decision_payload(decision))).validate(spec('orders'))
     assert tuple(restored.orders) == orders
+    with pytest.raises(ValueError, match='invalid V2 order decision'):
+        DecisionV2('orders', orders=(replace(orders[0], extended_hours=True),)).validate(spec('orders'))
     assert restored.cancellations == [{'symbol': 'AAPL', 'client_order_id': 'old-aapl'}]
 
 
