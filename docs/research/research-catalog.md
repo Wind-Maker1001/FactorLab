@@ -125,7 +125,9 @@ it does not normalize arbitrary embedded report object serialization.
 
 Results order is `(store_id, record_id)`, with limit 1–1000 (default 50).
 `next_cursor` is opaque and binds catalog identity, generation, filters and
-observed coverage. Keep filters unchanged between pages. Configure and every
+observed coverage. Continuation also rechecks the immediately preceding filtered
+page's observed file states (at most 1000 records); changes expire the token.
+This does not watch all earlier pages or unreturned records. Keep filters unchanged between pages. Configure and every
 refresh/rebuild increment generation, including no-op refreshes; coverage
 changes also expire cursors (`CURSOR_EXPIRED`). Malformed tokens produce
 `INVALID_CURSOR`. Restart pagination rather than combining generations.
@@ -194,8 +196,10 @@ Reuse compares exact definitions, code/environment dictionaries, command argv,
 `validation.execution_identity` equal to `{"code":run.code,"command":run.command}`;
 a declared repository commit alone is insufficient. This reader contract does not
 add missing provenance to historical receipts or change execution producers.
-Missing commit/tree, Python/dependencies/device, randomness, input SHA-256 or
-financial protocol are explicit evidence gaps. Embedded definition sources must
+Missing commit/tree, Python/dependencies/device, randomness, input SHA-256,
+sample hash, evaluation, known qualification or financial protocol are explicit
+evidence gaps. Financial evaluations require benchmark and capital definition;
+explicit prediction-only costs do not require those account identities. Embedded definition sources must
 match their pinned UTF-8 content hashes.
 
 Output names, SHA-256 values and measured sizes must agree; paths alone do not

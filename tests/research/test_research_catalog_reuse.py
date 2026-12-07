@@ -19,9 +19,11 @@ def pair(tmp_path):
     for index in range(2):
         path = tmp_path / str(index)
         path.write_bytes(b'output')
-        run = dict(status='SUCCEEDED', code=deepcopy(code), command=list(command),
+        run = dict(status='SUCCEEDED', qualification='SYNTHETIC', code=deepcopy(code), command=list(command),
                    environment=dict(dependencies={'numpy': '2.0'}, python='3.12', device='cpu'),
-                   validation=dict(randomness_identity={'seed': 1},
+                   validation=dict(sample_hash='sample',
+                                   evaluation={'benchmark': 'market', 'capital_definition': 'funded'},
+                                   randomness_identity={'seed': 1},
                                    execution_identity=dict(code=deepcopy(code), command=list(command))),
                    artifacts={'result': {'path': str(path), 'sha256': sha256(b'output').hexdigest()}})
         records.append((None, {'payload': {'run': run}}, {'payload': deepcopy(definition)}))
@@ -86,3 +88,56 @@ def test_output_budget_is_total_across_both_references(pair):
     assert result['verification_bytes'] == len(content)
     assert any(gap['code'] == 'OUTPUT_EXCEEDS_VERIFICATION_BUDGET'
                for gap in result['evidence_gaps'])
+
+
+@pytest.mark.parametrize('field', ['sample_hash', 'evaluation', 'qualification', 'benchmark', 'capital_definition'])
+def test_missing_comparison_evidence_is_unprovable(pair, field):
+    catalog, refs, records = pair
+    for _, record, _ in records:
+        run = record['payload']['run']
+        if field == 'qualification':
+            run['qualification'] = 'UNKNOWN'
+        elif field in ('benchmark', 'capital_definition'):
+            run['validation']['evaluation'].pop(field)
+        else:
+            run['validation'].pop(field)
+    assert catalog.reuse(refs)['outcome'] == 'UNPROVABLE'
+
+
+@pytest.mark.parametrize('field', ['sample_hash', 'benchmark', 'capital_definition'])
+def test_different_comparison_evidence_is_not_identical(pair, field):
+    catalog, refs, records = pair
+    validation = records[1][1]['payload']['run']['validation']
+    if field == 'sample_hash':
+        validation[field] = 'other'
+    else:
+        validation['evaluation'][field] = 'other'
+    assert catalog.reuse(refs)['outcome'] == 'NOT_IDENTICAL'
+
+
+def test_prediction_only_evidence_needs_no_financial_identity(pair):
+    catalog, refs, records = pair
+    for _, record, definition in records:
+        definition['payload']['costs'] = {'mode': 'NOT_APPLICABLE_PREDICTION'}
+        record['payload']['run']['validation']['evaluation'] = {'mode': 'prediction'}
+    assert catalog.reuse(refs)['outcome'] == 'PROVEN_IDENTICAL'
+
+
+def test_nonregular_output_is_opened_nonblocking(pair, monkeypatch):
+    import os
+    import stat
+    from types import SimpleNamespace
+    catalog, refs, _ = pair
+    original = os.open
+    flags_seen = []
+
+    def open_output(path, flags):
+        flags_seen.append(flags)
+        return original(path, flags)
+
+    monkeypatch.setattr(os, 'open', open_output)
+    monkeypatch.setattr(os, 'fstat', lambda _: SimpleNamespace(st_mode=stat.S_IFIFO, st_size=0))
+    result = catalog.reuse(refs)
+    assert result['outcome'] == 'UNPROVABLE'
+    assert all(flags & os.O_NONBLOCK for flags in flags_seen) if hasattr(os, 'O_NONBLOCK') else flags_seen
+    assert all(gap['code'] == 'OUTPUT_NOT_REGULAR_FILE' for gap in result['evidence_gaps'])

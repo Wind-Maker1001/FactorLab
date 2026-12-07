@@ -281,6 +281,8 @@ def test_complete_reuse_evidence_verifies_outputs_and_detects_mutation(workspace
             command=['python', '-m', 'factorlab', 'research'],
             status='SUCCEEDED', qualification='SYNTHETIC', artifacts=artifacts,
             validation={'randomness_identity': {'seed': 42, 'generator': 'PCG64'},
+                        'sample_hash': 'sample',
+                        'evaluation': {'benchmark': 'market', 'capital_definition': 'funded'},
                         'execution_identity': {
                             'code': {'commit': 'a' * 40, 'tree': 'b' * 40, 'dirty': False},
                             'command': ['python', '-m', 'factorlab', 'research']}},
@@ -338,3 +340,60 @@ def test_single_record_budget_advances_all_sources_without_starvation(workspace)
     assert [(row['reference']['store_id'], row['reference']['run_id'])
             for row in cat.results()['records']] == [
                 ('first', 'a'), ('first', 'b'), ('second', 'a'), ('second', 'b')]
+
+
+@pytest.mark.parametrize('initial', ['missing', 'oversized', 'absent-study', 'oversized-study'])
+def test_refresh_revisits_known_summary_dependencies(workspace, initial):
+    root, make_tracker = workspace
+    store = make_tracker('store', runs=())
+    directory = root / 'financial'
+    directory.mkdir()
+    report = directory / 'report.json'
+    study = directory / 'study.json'
+    if initial in {'absent-study', 'oversized-study'}:
+        report.write_text('{"status":"SUCCEEDED"}')
+    elif initial == 'oversized':
+        report.write_text(' ' * (SUMMARY_BYTES + 1))
+    if initial == 'oversized-study':
+        study.write_text(' ' * (SUMMARY_BYTES + 1))
+    store.append_run(
+        'experiment', 'same', code={'commit': None, 'tree': None},
+        environment={}, command=[], status='SUCCEEDED', qualification='SYNTHETIC',
+        validation={'research_entry': 'cross_strategy',
+                    'financial_result_reference': 'report.json',
+                    'results_directory': str(directory)},
+    )
+    cat = catalog(root, store='store')
+    assert cat.refresh()['complete'] is True
+    before, = cat.results()['records']
+    observed = {state['path']: state for state in before['evidence']['observed_files']}
+    assert str(report) in observed
+    assert str(study) in observed
+    if initial == 'missing':
+        assert observed[str(report)]['missing'] is True
+    if initial == 'absent-study':
+        assert observed[str(study)]['missing'] is True
+    report.write_text('{"status":"SUCCEEDED","net_return":0.25}')
+    study.write_text('{"status":"SUCCEEDED","final_nav":125}')
+    updated = cat.refresh()
+    assert updated['complete'] is True
+    assert updated['changed'] == 1
+    after, = cat.results()['records']
+    financial = after['summary']['financial_results']
+    assert financial['status'] == financial['study']['status'] == 'READ'
+    assert financial['summary']['net_return'] == 0.25
+    assert financial['study']['summary']['final_nav'] == 125
+
+
+@pytest.mark.parametrize('outcome,expected', [(None, None), ('execution failed', 'execution failed'),
+                                            ({'error': 'worker failed'}, 'worker failed')])
+def test_validation_outcome_accepts_null_string_and_object(workspace, outcome, expected):
+    root, make_tracker = workspace
+    store = make_tracker('store', runs=())
+    store.append_run('experiment', 'same', code={'commit': None, 'tree': None},
+                     environment={}, command=[], status='FAILED',
+                     validation={'outcome': outcome})
+    cat = catalog(root, store='store')
+    assert cat.refresh()['complete'] is True
+    row, = cat.results()['records']
+    assert row['summary']['failure_reason'] == expected

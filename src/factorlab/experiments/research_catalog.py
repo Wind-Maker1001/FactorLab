@@ -42,7 +42,10 @@ def _bounded_json(path, max_bytes=SUMMARY_BYTES):
 
 def _file_state(path):
     path = Path(path)
-    stat = path.stat()
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return dict(path=str(path), missing=True)
     return dict(path=str(path),size=stat.st_size,mtime_ns=stat.st_mtime_ns,
                 inode=stat.st_ino,device=stat.st_dev)
 
@@ -204,7 +207,7 @@ class Catalog:
                 old_evidence = json.loads(cached['evidence'])
                 if (old_evidence['sha256'] == record['sha256'] and
                         old_evidence['definition_sha256'] == definition['sha256'] and
-                        _files_current(old_evidence.get('observed_files',[]))):
+                        _files_current(old_evidence['observed_files'])):
                     records.append(dict(record_id=identifier,record_kind='run',summary=json.loads(cached['summary']),
                                         evidence=old_evidence,fingerprint=cached['fingerprint']))
                     continue
@@ -230,14 +233,17 @@ class Catalog:
                           financial.get('summary',{}).get('qualification'),
                           (financial.get('study') or {}).get('summary',{}).get('qualification')]
             summary['research_qualifications'] = sorted({v for v in candidates if isinstance(v,str)})
-            outcome = run['validation'].get('outcome',{})
-            summary['failure_reason'] = run['validation'].get('reason',outcome.get('reason',outcome.get('error')))
+            outcome = run['validation'].get('outcome')
+            outcome_reason = outcome.get('reason',outcome.get('error')) if isinstance(outcome,dict) else outcome
+            summary['failure_reason'] = run['validation'].get('reason',outcome_reason)
             observed = [tracker._path('runs',identifier),tracker._path('experiments',record['experiment_id'])]
-            financial = summary['financial_results']
-            if financial:
-                for projection in (financial,financial.get('study')):
-                    if projection and projection.get('status') == 'READ':
-                        observed.append(Path(projection['reference']))
+            reference = run['validation'].get('financial_result_reference')
+            directory = run['validation'].get('results_directory')
+            if directory and reference in {'report.json','study.json'}:
+                observed.append(Path(directory) / reference)
+                if reference == 'report.json' and run['validation'].get('research_entry') in {
+                        'cross_strategy','model_drift','market_economics','strategy_package_replay'}:
+                    observed.append(Path(directory) / 'study.json')
             evidence = dict(kind='tracker', run_id=identifier, sha256=record['sha256'],
                             experiment_id=record['experiment_id'], definition_sha256=definition['sha256'],
                             observed_files=[_file_state(path) for path in observed])
@@ -260,7 +266,7 @@ class Catalog:
                 if processed >= max_records or max_bytes - consumed < SUMMARY_BYTES:
                     break
                 db.execute('SAVEPOINT source_refresh')
-                changed_before = changed
+                changed_before, processed_before, consumed_before = changed, processed, consumed
                 path = Path(source['path'])
                 index = path / 'index.sqlite3' if source['kind'] == 'tracker' else path
                 try:
@@ -306,9 +312,11 @@ class Catalog:
                           model=excluded.model,status=excluded.status,qualification=excluded.qualification,
                           entry=excluded.entry,timestamp=excluded.timestamp''',
                                    (source['id'], item['record_id'], item['record_kind'], fingerprint, encoded,
-                                    _encode(item['evidence']), cycle, summary.get('model'), summary.get('status'),
-                                    summary.get('evidence_qualification', summary.get('qualification')),
-                                    summary.get('research_entry'), summary.get('timestamp')))
+                                    _encode(item['evidence']), cycle,
+                                    *[value if isinstance(value, str) else None for value in (
+                                        summary.get('model'), summary.get('status'),
+                                        summary.get('evidence_qualification', summary.get('qualification')),
+                                        summary.get('research_entry'), summary.get('timestamp'))]))
                     cursor = page['next_cursor']
                     state = 'REFRESHING' if cursor is not None else 'CURRENT_AS_OF_REFRESH'
                     if cursor is None:
@@ -320,11 +328,11 @@ class Catalog:
                 except (OSError, ValueError, sqlite3.Error) as error:
                     db.execute('ROLLBACK TO source_refresh')
                     db.execute('RELEASE source_refresh')
-                    changed = changed_before
+                    changed, processed, consumed = changed_before, processed_before, consumed_before
                     state = 'UNAVAILABLE' if isinstance(error, OSError) else 'CORRUPT'
                     code = getattr(error, 'code', 'SOURCE_IO' if state == 'UNAVAILABLE' else 'INVALID_SOURCE')
-                    db.execute('UPDATE sources SET state=?,error=?,after_id=NULL,cycle=NULL WHERE id=?',
-                               (state, _encode(dict(code=code, message=str(error))), source['id']))
+                    db.execute('UPDATE sources SET state=?,error=?,after_id=NULL,cycle=NULL,refreshed=? WHERE id=?',
+                               (state, _encode(dict(code=code, message=str(error))), _now(), source['id']))
             db.execute('UPDATE meta SET generation=generation+1')
         report = self.status()
         report.update(processed=processed, changed=changed, summary_bytes=consumed,
@@ -347,6 +355,18 @@ class Catalog:
                 item['state'] = 'UNAVAILABLE'
             result.append(item)
         return result
+
+    @staticmethod
+    def _observations(rows):
+        observations = []
+        for row in rows:
+            evidence = json.loads(row['evidence'])
+            for state in evidence.get('observed_files', []):
+                try:
+                    observations.append(_file_state(state['path']))
+                except OSError:
+                    observations.append(dict(path=state['path'], unavailable=True))
+        return _hash(observations)
 
     def results(self, limit=50, after=None, filters=None):
         if type(limit) is not int or not 1 <= limit <= 1000:
@@ -404,10 +424,14 @@ class Catalog:
                     values.extend(['$.'+name,value])
             else:
                 raise CatalogError('INVALID_FILTER', 'Unsupported catalog filter', field=key)
+        if any(not isinstance(value, (str, int, float, type(None))) or
+               (type(value) is int and not -(2**63) <= value < 2**63) for value in values):
+            raise CatalogError('INVALID_FILTER', 'Filter value must be a SQLite scalar within its numeric range')
         with self._db() as db:
             meta = dict(db.execute('SELECT * FROM meta').fetchone())
             coverage = self._coverage(db)
             binding = _hash(dict(filters=filters, coverage=coverage))
+            start = ['', '']
             if after:
                 try:
                     if len(after) > 4096:
@@ -417,8 +441,16 @@ class Catalog:
                             cursor['generation'] != meta['generation'] or cursor['binding'] != binding):
                         raise CatalogError('CURSOR_EXPIRED', 'Catalog, coverage or filters changed; restart pagination')
                     last = cursor['last']
-                    if not isinstance(last,list) or len(last) != 2 or not all(isinstance(v,str) for v in last):
+                    previous_start = cursor['start']
+                    if any(not isinstance(key, list) or len(key) != 2 or
+                           not all(isinstance(v, str) for v in key) for key in (last, previous_start)):
                         raise ValueError('invalid key')
+                    previous_clauses = clauses + ['(store_id,record_id)>(?,?)', '(store_id,record_id)<=(?,?)']
+                    previous_rows = db.execute('SELECT * FROM entries WHERE ' + ' AND '.join(previous_clauses) +
+                        ' ORDER BY store_id,record_id LIMIT 1001', values + previous_start + last).fetchall()
+                    if len(previous_rows) > 1000 or self._observations(previous_rows) != cursor['observations']:
+                        raise CatalogError('CURSOR_EXPIRED', 'Previous page evidence changed; restart pagination')
+                    start = last
                 except (KeyError, TypeError, ValueError) as error:
                     if isinstance(error, CatalogError):
                         raise
@@ -435,7 +467,8 @@ class Catalog:
         cursor = None
         if len(rows) > limit:
             cursor = base64.urlsafe_b64encode(_encode(dict(version=VERSION,catalog=meta['identity'],
-                generation=meta['generation'],binding=binding,last=[rows[limit-1]['store_id'],rows[limit-1]['record_id']])).encode()).decode()
+                generation=meta['generation'],binding=binding,start=start,observations=self._observations(rows[:limit]),
+                last=[rows[limit-1]['store_id'],rows[limit-1]['record_id']])).encode()).decode()
         return dict(interface_version=VERSION,records=records,next_cursor=cursor,coverage=coverage,
                     complete=all(s['state']=='CURRENT_AS_OF_REFRESH' for s in coverage),
                     authority='SOURCE_RECEIPTS', independence='HISTORICAL_DISCOVERY_NOT_NEW_OUT_OF_SAMPLE_EVIDENCE')
@@ -477,10 +510,17 @@ class Catalog:
         return dict(interface_version=VERSION,reference=dict(store_id=store_id,run_id=run_id),
                     reproduction=tracker.reproduction(run_id), executes=False)
 
+    @staticmethod
+    def _references(refs, minimum, maximum):
+        if (not isinstance(refs, list) or not minimum <= len(refs) <= maximum or
+                any(not isinstance(ref, dict) or set(ref) != {'store_id', 'run_id'} or
+                    not all(isinstance(value, str) for value in ref.values()) for ref in refs) or
+                len({_encode(ref) for ref in refs}) != len(refs)):
+            raise CatalogError('INVALID_REFERENCES', 'Distinct Store/Run references required')
+
     def compare(self, refs):
         from .tracker import comparison_report_records
-        if not isinstance(refs,list) or not 2 <= len(refs) <= 100 or len({_encode(ref) for ref in refs}) != len(refs):
-            raise CatalogError('INVALID_REFERENCES', 'compare requires 2 to 100 distinct global references')
+        self._references(refs, 2, 100)
         entries = []
         for ref in refs:
             _,record,definition = self._resolve(ref['store_id'],ref['run_id'])
@@ -498,8 +538,7 @@ class Catalog:
         import re
         import stat
 
-        if not isinstance(refs, list) or len(refs) != 2 or refs[0] == refs[1]:
-            raise CatalogError('INVALID_REFERENCES', 'reuse requires two distinct global run references')
+        self._references(refs, 2, 2)
         resolved = [self._resolve(ref['store_id'], ref['run_id']) for ref in refs]
         identities, gaps = [], []
         remaining = SUMMARY_BYTES
@@ -518,6 +557,11 @@ class Catalog:
                 'code.tree': bool(run['code'].get('tree')),
                 'code.clean': run['code'].get('dirty') is False,
                 'command': bool(run['command']),
+                'qualification': run.get('qualification') in {'SYNTHETIC', 'REAL_CANDIDATE', 'HISTORICAL_REUSE'},
+                'sample_hash': isinstance(run['validation'].get('sample_hash'), str)
+                    and run['validation']['sample_hash'] not in ('', 'UNKNOWN'),
+                'evaluation': isinstance(run['validation'].get('evaluation'), dict)
+                    and bool(run['validation']['evaluation']),
                 'environment.dependencies': isinstance(run['environment'].get('dependencies'), dict)
                     and bool(run['environment']['dependencies'])
                     and all(isinstance(v, str) and v not in ('', 'UNKNOWN')
@@ -534,6 +578,12 @@ class Catalog:
             for field, ok in required.items():
                 if not ok:
                     gap(ref, field, 'INSUFFICIENT_EXECUTION_EVIDENCE')
+            if value['costs'] != {'mode': 'NOT_APPLICABLE_PREDICTION'}:
+                evaluation = run['validation'].get('evaluation')
+                for field in ('benchmark', 'capital_definition'):
+                    identity = evaluation.get(field) if isinstance(evaluation, dict) else None
+                    if identity in (None, '', 'UNKNOWN', {}, []):
+                        gap(ref, 'evaluation.' + field, 'UNKNOWN_FINANCIAL_IDENTITY')
             execution = dict(code=run['code'], command=run['command'])
             if run['validation'].get('execution_identity') != execution:
                 gap(ref, 'validation.execution_identity', 'MISSING_EXECUTED_IDENTITY')
@@ -560,8 +610,10 @@ class Catalog:
                     continue
                 path = Path(artifact['path'])
                 try:
-                    with path.open('rb') as stream:
-                        import os
+                    import os
+                    descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0)
+                                         | getattr(os, 'O_BINARY', 0))
+                    with os.fdopen(descriptor, 'rb') as stream:
                         metadata = os.fstat(stream.fileno())
                         if not stat.S_ISREG(metadata.st_mode):
                             gap(ref, field, 'OUTPUT_NOT_REGULAR_FILE')
