@@ -479,9 +479,80 @@ class ResearchArgumentParser(argparse.ArgumentParser):
     def error(self, message):
         if '--json' in sys.argv[1:]:
             print(json.dumps(dict(interface_version=1, ok=False, errors=[dict(
-                code='CLI_ARGUMENT_ERROR', path='/cli', message=message)])))
+                code='CLI_ARGUMENT_ERROR', path='/cli', message=message, context={})])))
             raise SystemExit(2)
         super().error(message)
+
+
+def catalog_report(args, parser):
+    import sqlite3
+    from factorlab.experiments import research_service as service
+    from factorlab.experiments.research_catalog import CatalogError
+
+    if args.catalog is None or args.tracker is not None:
+        parser.error('select --catalog PATH without --tracker')
+    try:
+        if args.action == 'research-catalog':
+            if args.entry == 'configure':
+                if args.registry is None:
+                    parser.error('research-catalog configure requires --registry JSON')
+                manifest = json.loads(args.registry.read_text(encoding='utf-8'))
+                return service.catalog_configure(args.catalog, manifest)
+            if args.entry in {'refresh', 'rebuild'}:
+                return service.catalog_refresh(args.catalog, max_records=args.max_records,
+                    max_bytes=args.max_bytes, rebuild=args.entry == 'rebuild')
+            if args.entry == 'status':
+                return service.catalog_status(args.catalog)
+            parser.error('research-catalog requires configure, refresh, status, or rebuild')
+        if args.action == 'results':
+            filters = {}
+            for item in args.filter:
+                key, separator, value = item.partition('=')
+                if not separator or not key:
+                    parser.error('--filter requires KEY=JSON')
+                try:
+                    filters[key] = json.loads(value)
+                except json.JSONDecodeError:
+                    filters[key] = value
+            for key, value in (('model', args.model), ('status', args.run_status),
+                               ('qualification', args.qualification), ('store_id', args.store_id)):
+                if value is not None:
+                    if key in filters and filters[key] != value:
+                        parser.error('conflicting filter: ' + key)
+                    filters[key] = value
+            return service.catalog_results(args.catalog, limit=args.limit, after=args.after, filters=filters)
+        if args.action in {'result', 'reproduce'}:
+            if args.store_id is None or args.entry is None:
+                parser.error(args.action + ' requires --store-id STORE and RUN_ID')
+            method = service.catalog_result if args.action == 'result' else service.catalog_reproduce
+            return method(args.catalog, args.store_id, args.entry)
+        refs = []
+        for value in args.run_ref:
+            parts = value.split(':', 1)
+            if len(parts) != 2 or not all(parts):
+                parser.error('--run-ref requires STORE:RUN')
+            refs.append(dict(store_id=parts[0], run_id=parts[1]))
+        if args.run_id:
+            parser.error('catalog comparison uses --run-ref, not --run-id')
+        if len({(ref['store_id'], ref['run_id']) for ref in refs}) != len(refs):
+            parser.error('--run-ref values must be distinct')
+        if args.action == 'reuse':
+            if len(refs) != 2:
+                parser.error('reuse requires exactly two --run-ref values')
+            return service.catalog_reuse(args.catalog, refs)
+        if not 2 <= len(refs) <= 100:
+            parser.error('compare requires 2 to 100 --run-ref values')
+        return service.catalog_compare(args.catalog, refs)
+    except (CatalogError, OSError, ValueError, sqlite3.Error) as error:
+        if not args.json_output:
+            raise
+        code = (error.code if isinstance(error, CatalogError) else
+                'CATALOG_STORAGE_ERROR' if isinstance(error, (OSError, sqlite3.Error)) else
+                'CATALOG_INPUT_ERROR')
+        print(json.dumps(dict(interface_version=1, ok=False, errors=[dict(
+            code=code, path='/catalog', message=str(error),
+            context=error.context if isinstance(error, CatalogError) else {})]), allow_nan=False))
+        raise SystemExit(2)
 
 
 def main():
@@ -489,10 +560,16 @@ def main():
     parser.add_argument('action', choices=('dispatch', 'local', 'remote', 'worker', 'bundle', 'unpack',
                                            'validate', 'plan', 'capabilities', 'describe', 'results', 'result', 'status',
                                            'compare', 'reproduce', 'data', 'match', 'catalog',
-                                           'supply-plan', 'supply-execute'))
+                                           'supply-plan', 'supply-execute', 'research-catalog', 'reuse'))
     parser.add_argument('entry', nargs='?')
     parser.add_argument('--json', action='store_true', dest='json_output')
     parser.add_argument('--tracker', type=Path)
+    parser.add_argument('--registry', type=Path)
+    parser.add_argument('--store-id')
+    parser.add_argument('--run-ref', action='append', default=[])
+    parser.add_argument('--max-records', type=int, default=1000)
+    parser.add_argument('--max-bytes', type=int, default=8388608)
+    parser.add_argument('--filter', action='append', default=[])
     parser.add_argument('--limit', type=int, default=50)
     parser.add_argument('--after')
     parser.add_argument('--model')
@@ -531,6 +608,11 @@ def main():
     parser.add_argument('--colab', default='colab')
     parser.add_argument('--gpu', default='L4', choices=('T4', 'L4', 'G4', 'H100', 'A100'))
     args = parser.parse_args()
+    if args.action in {'research-catalog', 'reuse'} or (args.catalog is not None and
+            args.action in {'results', 'result', 'compare', 'reproduce'}):
+        report = catalog_report(args, parser)
+        print(json.dumps(report, indent=2, allow_nan=False))
+        return
     if args.action in {'catalog', 'supply-plan', 'supply-execute'}:
         try:
             if args.action == 'catalog':
