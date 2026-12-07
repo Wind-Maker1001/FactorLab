@@ -12,7 +12,7 @@ def _schema(properties, required=(), **constraints):
 
 _STRING = {'type': 'string', 'minLength': 1}
 _PAGE = {'type': 'integer', 'minimum': 1, 'maximum': 1000, 'default': 50}
-_DATA = dict(inventory=_STRING, version_store=_STRING, version=_STRING, limit=_PAGE,
+_DATA = dict(inventory=_STRING, version_store=_STRING, catalog=_STRING, version=_STRING, limit=_PAGE,
              offset={'type': 'integer', 'minimum': 0, 'default': 0},
              source=_STRING, data_type=_STRING,
              requirements={'type': 'object', 'description': 'Optional declared metadata requirements; matching is not data admission.'})
@@ -21,7 +21,7 @@ _TOOLS = {
                  _schema({})),
     'describe': ('Describe one exact registered research entry, including its input contract. No list/all aliases.',
                  _schema({'entry': _STRING}, ['entry'])),
-    'data': ('Inspect metadata and optionally match requirements on the selected page. Supply exactly one of inventory or version_store. Follow next_offset with unchanged filters.',
+    'data': ('Inspect metadata. Supply exactly one of inventory, version_store or catalog. Catalog requirements match all registered compatible partitions; legacy inputs match only the selected page. Follow next_offset with unchanged filters.',
              _schema(_DATA)),
     'validate': ('Validate a version-1 manifest and declared inputs; errors retain JSON-pointer paths.',
                  _schema({'manifest': _STRING}, ['manifest'])),
@@ -61,7 +61,7 @@ def _invoke(name, arguments):
     from factorlab.experiments import research_discovery as discovery
     from factorlab.experiments import research_service as service
     args = dict(arguments)
-    for key in ('manifest', 'output', 'source', 'tracker', 'inventory', 'version_store'):
+    for key in ('manifest', 'output', 'source', 'tracker', 'inventory', 'version_store', 'catalog'):
         # Data source is a metadata filter, not a filesystem path.
         if key in args and not (name == 'data' and key == 'source'):
             args[key] = Path(args[key])
@@ -94,9 +94,11 @@ def _invoke(name, arguments):
                     outcomes=report['outcomes'])
     if name == 'data':
         requirements = args.pop('requirements', None)
-        field = '/inventory' if 'inventory' in args else '/version_store'
+        field = '/catalog' if 'catalog' in args else '/inventory' if 'inventory' in args else '/version_store'
         if 'version' in args and 'version_store' not in args:
             raise ResearchInputError('/version', 'version requires version_store')
+        if requirements is not None and 'catalog' in args:
+            return _at('/requirements', service.match, requirements, **args)
         page = _at(field, service.data, **args)
         if requirements is None:
             return page

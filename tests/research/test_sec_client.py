@@ -34,7 +34,8 @@ def test_sec_replay_uses_bound_manifest_without_contact_or_http(tmp_path, monkey
     manifest = tmp_path / 'sec-input.json'
     manifest.write_text(json.dumps({'companyfacts': {'locator':
         'https://data.sec.gov/api/xbrl/companyfacts/CIK0000040545.json'}}))
-    monkeypatch.setattr(module, 'import_sec', lambda args, store: args.sec_manifest)
+    from factorlab.research import data_update
+    monkeypatch.setattr(data_update, 'import_sec', lambda args, store: args.sec_manifest)
     args = Namespace(replay_only=True, revise=False, sec_cik='40545')
     assert module.collect_sec(args, DataVersionStore(tmp_path)) == manifest
     args.sec_cik = '123'

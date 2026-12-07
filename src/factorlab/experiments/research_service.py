@@ -47,25 +47,41 @@ def compare(tracker_path, run_ids):
     return _tracker(tracker_path).comparison_report(run_ids)
 
 
-def data(*, inventory=None, version_store=None, version=None, limit=50, offset=0,
+def data(*, inventory=None, version_store=None, catalog=None, version=None, limit=50, offset=0,
          source=None, data_type=None):
     from .research_data_discovery import inventory_assets, version_assets
-    if (inventory is None) == (version_store is None):
-        raise ValueError('select exactly one --inventory CSV or --version-store ROOT')
+    if sum(value is not None for value in (inventory, version_store, catalog)) != 1:
+        raise ValueError('select exactly one --inventory CSV, --version-store ROOT or --catalog INDEX')
     if not 1 <= limit <= 1000 or offset < 0:
         raise ValueError('--limit must lie in [1, 1000] and --offset must be nonnegative')
     if version is not None and version_store is None:
         raise ValueError('--data-version requires --version-store')
     options = dict(limit=limit, offset=offset, source=source, data_type=data_type)
+    if catalog is not None:
+        from .research_data_catalog import AssetCatalog
+        return AssetCatalog(catalog, readonly=True).query(**options)
     return (inventory_assets(inventory, **options) if inventory is not None else
             version_assets(version_store, version=version, **options))
 
 
 def match(requirements, **data_options):
-    from .research_data_discovery import match_assets
-    page = data(**data_options)
+    from .research_data_discovery import match_assets, match_catalog, _validate_requirement
     if isinstance(requirements, (str, Path)):
         requirements = json.loads(Path(requirements).read_text(encoding='utf-8'))
+    if data_options.get('catalog') is not None:
+        _validate_requirement(requirements)
+        from .research_data_catalog import AssetCatalog
+        if any(data_options.get(key) is not None for key in ('inventory', 'version_store', 'version')):
+            raise ValueError('catalog matching cannot select an inventory or version store')
+        catalog = AssetCatalog(data_options['catalog'], readonly=True)
+        assets = catalog.iter_assets(source=data_options.get('source') or requirements.get('source'),
+                                     data_type=data_options.get('data_type') or requirements.get('data_type'),
+                                     market=requirements.get('market'))
+        report = match_catalog(assets, requirements, limit=data_options.get('limit', 50),
+                               offset=data_options.get('offset', 0))
+        report['roots'] = catalog.roots()
+        return report
+    page = data(**data_options)
     report = match_assets(page['assets'], requirements)
     report.update(next_offset=page['next_offset'], candidate_scope='SELECTED_PAGE')
     return report
