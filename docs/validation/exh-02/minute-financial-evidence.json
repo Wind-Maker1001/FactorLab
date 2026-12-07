@@ -1,0 +1,111 @@
+{
+  "full": {
+    "mode": "full",
+    "minutes": 1440,
+    "restarts": 4,
+    "requests": 9560,
+    "response_rows": 2072160,
+    "serialized_response_bytes": 170639132,
+    "cpu_seconds": 5641.421875,
+    "wall_seconds": 14586.176670099958,
+    "peak_sampled_tree_rss": 369815552,
+    "tick_seconds": {
+      "p50": 3.508479100011755,
+      "p95": 11.718085105004137,
+      "max": 8154.900523999997
+    },
+    "scope": "offline in-process market transport and deterministic broker; real one-shot strategy Worker and instance host",
+    "segments": [
+      {
+        "first_checkpoint": 1,
+        "last_checkpoint": 120,
+        "mean_tick_seconds": 1.4234436566655253,
+        "max_tick_seconds": 2.2542087000329047
+      },
+      {
+        "first_checkpoint": 661,
+        "last_checkpoint": 780,
+        "mean_tick_seconds": 2.9469682250002127,
+        "max_tick_seconds": 4.291880899982061
+      },
+      {
+        "first_checkpoint": 1321,
+        "last_checkpoint": 1440,
+        "mean_tick_seconds": 12.009645913335165,
+        "max_tick_seconds": 14.886972500011325
+      }
+    ],
+    "slowest_checkpoints": [
+      {
+        "minute": 577,
+        "phase": "PRE_MARKET",
+        "seconds": 8154.900523999997
+      },
+      {
+        "minute": 1261,
+        "phase": "POST_MARKET",
+        "seconds": 16.13145440001972
+      },
+      {
+        "minute": 1426,
+        "phase": "POST_MARKET",
+        "seconds": 14.886972500011325
+      }
+    ]
+  },
+  "incremental": {
+    "mode": "incremental",
+    "minutes": 1440,
+    "restarts": 4,
+    "requests": 5996,
+    "response_rows": 44130,
+    "serialized_response_bytes": 4194548,
+    "cpu_seconds": 3934.015625,
+    "wall_seconds": 4622.14732509997,
+    "peak_sampled_tree_rss": 477659136,
+    "tick_seconds": {
+      "p50": 3.3078162999881897,
+      "p95": 4.780948665019241,
+      "max": 7.948045000026468
+    },
+    "scope": "offline in-process market transport and deterministic broker; real one-shot strategy Worker and instance host",
+    "segments": [
+      {
+        "first_checkpoint": 1,
+        "last_checkpoint": 120,
+        "mean_tick_seconds": 1.2810859483332024,
+        "max_tick_seconds": 1.6335930000059307
+      },
+      {
+        "first_checkpoint": 661,
+        "last_checkpoint": 780,
+        "mean_tick_seconds": 3.0950691549961147,
+        "max_tick_seconds": 4.744311699992977
+      },
+      {
+        "first_checkpoint": 1321,
+        "last_checkpoint": 1440,
+        "mean_tick_seconds": 4.832069875000161,
+        "max_tick_seconds": 7.948045000026468
+      }
+    ],
+    "slowest_checkpoints": [
+      {
+        "minute": 1381,
+        "phase": "POST_MARKET",
+        "seconds": 7.948045000026468
+      },
+      {
+        "minute": 1321,
+        "phase": "POST_MARKET",
+        "seconds": 7.415817900036927
+      },
+      {
+        "minute": 1261,
+        "phase": "POST_MARKET",
+        "seconds": 6.920970399980433
+      }
+    ]
+  },
+  "financially_equal": true
+}

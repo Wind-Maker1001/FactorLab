@@ -12,6 +12,14 @@ The adapter supplies incremental fill prices with cumulative quantities through 
 
 `ExecutionQuote` binds symbol, bid/ask, UTC event/receipt times, session and source. Signal-dependent callers supply `not_before`; stale or missing quotes block dependent instruments. `InstrumentRules` supplies quantity step, minimum reasonable notional, tradability and TIF. Limit buys are cash-funded at the ask; sells are bounded by strategy inventory. Quote refresh after recovery and final account admission does not change a persisted order's quantity or limit.
 
+## Extended-hours recovery
+
+Alpaca opt-in execution records `extended_hours` and the versioned `fill_phase_policy` in the original plan request. Child intents retain that policy across restart and configuration changes. Disabled extended-hours fields are omitted from serialized order intents, preserving legacy journal bytes and hashes; old payloads decode with the disabled default.
+
+Decision scheduling and order reconciliation are independent. Original extended-hours orders reconcile even outside a decision phase. The trading-date lifecycle ends at that date's 20:00 America/New_York boundary; crossing civil midnight does not expire a night DAY order. At expiry, the existing executor freezes the plan before canceling original identities. Uncertain outcomes retain their existing reservations and block another plan.
+
+Confirmed extended-hours execution activities carry their individual economic timestamps and exact notionals alongside the cumulative observation. Financing history replays those activities at execution time, not at the later order-update time, without reposting repeated cumulative observations. Corporate-action receipts retain their existing dated journal. T+1 settlement does not create a second cash ledger: official account cash and buying power remain the admission facts.
+
 ## Shared capital policy
 
 `capital_policy.configure(account_id=..., currency=..., budget=..., fee_rate=...)` explicitly enables immutable static budgeting and exclusive symbol admission. It does not grant exchange authorization. The fee rate is an explicit reservation upper bound, not an estimate from fills.

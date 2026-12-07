@@ -29,6 +29,16 @@ execution = {
 Calendar events `phase_open` and `trading_day_open` use the same explicit phase
 policy. `session_open`, `natural_week_open`, and interval schedules without that
 policy retain RTH meaning. New events use an `exh-v1` identity namespace.
+At a transition between two permitted decision phases, interval scheduling delivers
+the preceding phase's final complete bucket until the new phase's first full
+bucket closes. It does not extend decision permission into a prohibited phase or
+carry a bucket into a different trading date.
+
+`data.phase_feeds` maps phase names to explicitly selected live feeds;
+`data.phase_history_feeds` independently selects minute-history sources. Historical
+sources cannot be `overnight`. These opt-in mappings do not replace legacy
+`data.feed` declarations or grant market-data entitlements. Direct-order decisions
+must carry the same `extended_hours` flag as their execution declaration.
 
 Decision eligibility does not constrain an order's subsequent fills. Alpaca's
 extended DAY order can remain eligible until 20:00 New York time on its trading
