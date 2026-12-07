@@ -13,10 +13,12 @@ from factorlab.trading.contracts import Market, OrderIntent, OrderType, Side
 from test_alpaca_instance_runtime import Account
 
 
-def test_direct_intent_identity_and_cross_instance_cancellation(tmp_path):
+@pytest.mark.parametrize('pricing', ['execution_quote', 'autonomous_limit'])
+def test_direct_intent_identity_and_cross_instance_cancellation(tmp_path, pricing):
     now = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
     spec = replace(V69AlpacaStrategy('paper').describe(), strategy_id='example',
-                   symbols=['SPY', 'IWM'], decision_kind='orders')
+                   symbols=['SPY', 'IWM'], decision_kind='orders',
+                   execution=dict(V69AlpacaStrategy('paper').describe().execution, pricing=pricing))
     binding = dict(market=spec.market, account_id='paper', strategy_id='example',
                    instance_id='alpha', allocation_id='alpha-usd')
     store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
@@ -24,6 +26,11 @@ def test_direct_intent_identity_and_cross_instance_cancellation(tmp_path):
     executor.allocate(account_id='paper', strategy_id='alpha', allocation_id='alpha-usd',
                       capital=D(100), initial_cash=D(100), official_equity=D(100))
     adapter = AlpacaDecisionExecution(executor, SimpleNamespace(), spec, binding, {}, clock=lambda: now)
+    import pandas as pd
+    from factorlab.integrations.alpaca.market_data.sessions import AlpacaSessionCalendar
+    calendar = AlpacaSessionCalendar([dict(date='2026-11-24', open='09:30', close='13:00')],
+        coverage_start='2026-11-24', coverage_end='2026-11-24')
+    adapter.bind_market(SimpleNamespace(calendar=calendar), SimpleNamespace())
     intent = OrderIntent(Market.ALPACA_US_EQUITY, 'SPY', Side.BUY, OrderType.LIMIT,
                          D(2), D(10), 'original-strategy-client-id', time_in_force='DAY')
     receipt = dict(binding=binding, package_id='package', event_id='event', input_identity='inputs',
@@ -33,6 +40,10 @@ def test_direct_intent_identity_and_cross_instance_cancellation(tmp_path):
     adapter.execute(receipt)
     plan_id = store.db.execute('SELECT id FROM portfolio_plans').fetchone()[0]
     assert store.orders(plan_id)[0]['record'].snapshot.intent == intent
+    if pricing == 'autonomous_limit':
+        assert store.plan(plan_id)['request']['submission_deadline'] == pd.Timestamp('2026-11-24T18:00Z').to_pydatetime()
+    else:
+        assert 'submission_deadline' not in store.plan(plan_id)['request']
     assert store.cash('paper', 'alpha') == 80
     foreign = AlpacaDecisionExecution(executor, SimpleNamespace(), spec,
                                      dict(binding, instance_id='beta'), {}, clock=lambda: now)

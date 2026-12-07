@@ -752,7 +752,7 @@ class PortfolioExecutor:
                quantity_deltas=None, signal_inputs=None, direct_orders=None,
                concurrent_direct_orders=False, record_risk_rejection=False, emergency_only=False,
                allocation_policy='legacy', order_sequence=None, _prepared_events=None,
-               extended_hours=False, fill_phase_policy=None, pricing='execution_quote'):
+               extended_hours=False, fill_phase_policy=None, pricing='execution_quote', submission_deadline=None):
         """Persist a complete target vector before any external order side effect.
 
         initial_inventory maps explicitly adopted symbols to (quantity, basis).
@@ -815,6 +815,11 @@ class PortfolioExecutor:
                        owned=sorted(owned_symbols), initial=initial, multipliers=multipliers,
                        initial_capital=initial_capital, quantity_deltas=deltas,
                        signal_inputs=signal_inputs)
+        if submission_deadline is not None:
+            utc(submission_deadline)
+            request['submission_deadline'] = submission_deadline
+        if pricing == 'autonomous_limit' and not extended_hours and submission_deadline is None:
+            raise ValueError('autonomous DAY orders require the original session close')
         if type(extended_hours) is not bool:
             raise ValueError('extended_hours must be boolean')
         if extended_hours:
@@ -1581,7 +1586,12 @@ class PortfolioExecutor:
                 hour=20, tzinfo=ZoneInfo('America/New_York'))
             if now >= expires_at:
                 return 'OUTSIDE_DECISION_WINDOW'
+        deadline = request.get('submission_deadline')
+        if deadline is not None and now >= deadline:
+            return 'OUTSIDE_DECISION_WINDOW'
         if request.get('pricing') == 'autonomous_limit':
+            if not request.get('extended_hours', False) and deadline is None:
+                return 'MISSING_SUBMISSION_DEADLINE'
             return ''
         return self._quote_reason(intent.instrument_id, quotes.get(intent.instrument_id),
                                   request, now, not_before)
