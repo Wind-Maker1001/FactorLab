@@ -27,10 +27,10 @@
     "financial_returns_fabricated": false
   },
   "final_installed_regression": {
-    "commit": "66dc69205a7e5d916c014d8669e2ad3311ff8fd2",
+    "commit": "2b219965dea33cf9c9d40302ff8d1d01a8702d77",
     "isolated_import": "site-packages",
     "tests": 43,
-    "seconds": 36.45,
+    "seconds": 37.04,
     "result": "PASSED",
     "scope": "composed on-time/missing/late predictions, components, model admission, receipt bridge, latest main storage migration"
   },

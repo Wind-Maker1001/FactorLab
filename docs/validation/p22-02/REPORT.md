@@ -58,8 +58,8 @@ format assumptions.
 
 ## Remaining acceptance
 
-Final isolated wheel 66dc69205a7e5d916c014d8669e2ad3311ff8fd2 passed
-43 targeted tests in 36.45 seconds: composed on-time/missing/late predictions,
+Final isolated wheel 2b219965dea33cf9c9d40302ff8d1d01a8702d77 passed
+43 targeted tests in 37.04 seconds: composed on-time/missing/late predictions,
 components, model admission, receipt analysis and latest-main storage migration.
 Imports resolve to the isolated environment's site-packages with source pythonpath
 disabled. The model-composition fixture is synthetic causal evidence, separate
@@ -72,8 +72,8 @@ review identified conservative precision-dependent underallocation in the
 rounding budget and ambient-context sensitivity in effective-cap multiplication
 and current-weight summation. Exact subtraction precision, exact effective-cap
 multiplication and rational current-weight aggregation address those paths.
-Consumer-context rounded summation is additionally bounded; targeted regression
-remains required before fixing the next wheel identity.
+Consumer-context rounded summation is additionally bounded; the final isolated
+wheel regression above includes these arithmetic fixes.
 
 Fractional LIMIT DAY, persistent grid orders/partial fills, unsupported USD-M
 warmup/benchmark, P17 budget contracts and production isolation defaults are
