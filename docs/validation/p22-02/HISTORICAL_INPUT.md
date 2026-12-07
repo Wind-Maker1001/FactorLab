@@ -53,5 +53,11 @@ now accepts and preserves that label without granting `VERIFIED` admission. The
 study helper also retains dispatch-level pre-task errors in candidate reasons.
 The failed campaign remains a failed campaign, not financial-performance evidence.
 
+A later campaign reached the decision worker but failed its filesystem guard:
+the isolated environment referenced dependencies in another environment through a
+`.pth` file. Dependencies are now localized under the isolated environment root;
+the worker guard and production isolation remain unchanged. This failed campaign
+is retained separately.
+
 TODO: Bind the successful installed-wheel campaign and its machine-readable
 financial/resource receipts after the Tracker regression and new wheel build.
