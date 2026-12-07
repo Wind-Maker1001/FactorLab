@@ -536,7 +536,7 @@ def main():
         preserve = ["--preserve-env=" + ",".join(proxy_names)] if proxy_names else []
         command = ["sudo", "-n", *preserve, "systemd-run", f"--unit={session}", f"--uid={os.getuid()}",
                    "--collect", "--property=Type=exec", "--property=UMask=0077",
-                   "--property=MemoryMax=256M", "--property=MemorySwapMax=0",
+                   "--property=MemoryMax=1G", "--property=MemorySwapMax=0",
                    "--property=CPUQuota=25%", "--property=CPUWeight=10",
                    f"--property=RuntimeMaxSec={data.get('lifecycle_timeout', data['timeout'])}", "--property=TimeoutStopSec=150",
                    f"--property=ExecStopPost={cleanup}",
