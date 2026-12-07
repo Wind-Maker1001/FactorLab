@@ -34,6 +34,24 @@ def test_missing_date_blocks_only_an_affected_strategy_asset():
         affected_assets([relevant], '2026-11-30')
 
 
+@pytest.mark.parametrize('symbol', ['', 'IPFX', 'AAPL'])
+def test_announcement_without_target_preserves_initiating_symbol_and_date_checks(symbol):
+    from factorlab.integrations.alpaca.cloud_execution import affected_assets
+    announcement = dict(id='official-reverse-split', ca_type='split',
+                        ca_sub_type='reverse_split', initiating_symbol=symbol,
+                        ex_date='2026-12-07', old_rate='2', new_rate='1')
+    expected = {'AAPL'} if symbol == 'AAPL' else set()
+    assert affected_assets([announcement], '2026-12-07') == expected
+    assert affected_assets([announcement], '2026-12-08') == set()
+    del announcement['ex_date']
+    if symbol == 'AAPL':
+        with pytest.raises(PreparationIncomplete,
+                           match='CORPORATE_ACTION_EX_DATE_REQUIRED:official-reverse-split'):
+            affected_assets([announcement], '2026-12-07')
+    else:
+        assert affected_assets([announcement], '2026-12-07') == set()
+
+
 def test_saturated_single_day_remains_blocked():
     http = SimpleNamespace(request=lambda *args, **kwargs: [{'id': str(i)} for i in range(1000)])
     with pytest.raises(PreparationIncomplete, match='SATURATED_CORPORATE_ACTION_DAY:2026-11-20'):
