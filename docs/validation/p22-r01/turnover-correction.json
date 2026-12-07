@@ -1,0 +1,356 @@
+{
+  "definition": "sum(daily gross traded notional / (prior strategy_nav * initial_cash)); first prior NAV=1; no halving",
+  "precision": "Recomputed from retained ten-decimal evaluation tables",
+  "affected_fields": [
+    "evaluation.tables.daily.data[*].turnover",
+    "evaluation.metrics.portfolio_turnover.value",
+    "replay report/summary.metrics.portfolio_turnover.value",
+    "surface.rows[*].metrics.turnover.value",
+    "surface.metric_definitions.turnover"
+  ],
+  "candidate_count": 24,
+  "results": [
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_00",
+      "before": 211.13060820770264,
+      "after": 132.98355682639195,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_00\\local\\variant_00\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_01",
+      "before": 187.87564009529115,
+      "after": 113.75174861081155,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_01\\local\\variant_01\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_02",
+      "before": 300.3751671665192,
+      "after": 195.0719538194358,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_02\\local\\variant_02\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_03",
+      "before": 195.57124605758668,
+      "after": 138.02133699944338,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-variant03-recovered\\variant_03\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_04",
+      "before": 278.1182530654907,
+      "after": 131.4875407773266,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_04\\local\\variant_04\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_05",
+      "before": 173.00147638931276,
+      "after": 95.08926793887579,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_05\\local\\variant_05\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_06",
+      "before": 419.96350745010375,
+      "after": 237.31064714013144,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_06\\local\\variant_06\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_07",
+      "before": 215.75058827316283,
+      "after": 144.15137161110138,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_07\\local\\variant_07\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_08",
+      "before": 191.44761121765137,
+      "after": 114.53122596654376,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_08\\local\\variant_08\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_09",
+      "before": 162.02172533699036,
+      "after": 94.21009323865786,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_09\\local\\variant_09\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_10",
+      "before": 305.80786728385925,
+      "after": 194.75374101509647,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_10\\local\\variant_10\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_11",
+      "before": 208.3411369793701,
+      "after": 134.30907571395315,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_11\\local\\variant_11\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_12",
+      "before": 208.4251253236389,
+      "after": 113.64841486791572,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_12\\local\\variant_12\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_13",
+      "before": 148.8485482259369,
+      "after": 83.34460421722068,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_13\\local\\variant_13\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_14",
+      "before": 362.01320266815185,
+      "after": 233.31848138551118,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_14\\local\\variant_14\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_15",
+      "before": 194.8752715762329,
+      "after": 135.8204907584741,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_15\\local\\variant_15\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_16",
+      "before": 144.94598965057372,
+      "after": 89.81853926781909,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_16\\local\\variant_16\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_17",
+      "before": 131.24419481758116,
+      "after": 82.07499717517102,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_17\\local\\variant_17\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_18",
+      "before": 316.4611050302124,
+      "after": 192.03148274472616,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_18\\local\\variant_18\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_19",
+      "before": 206.28180753257755,
+      "after": 138.0768879803881,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_19\\local\\variant_19\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_20",
+      "before": 180.83927465393066,
+      "after": 93.09711419001775,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_20\\local\\variant_20\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_21",
+      "before": 133.5405523173523,
+      "after": 71.66310614417586,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_21\\local\\variant_21\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_22",
+      "before": 378.4324667328643,
+      "after": 220.365901949222,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_22\\local\\variant_22\\evaluation.json"
+    },
+    {
+      "run": "p22-02-sequential-v5",
+      "candidate_id": "variant_23",
+      "before": 234.5198649801636,
+      "after": 147.36134625531042,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-sequential-v5\\variant_23\\local\\variant_23\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_00",
+      "before": 211.13060820770264,
+      "after": 132.98355682639195,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_00\\local\\variant_00\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_01",
+      "before": 187.87564009529115,
+      "after": 113.75174861081155,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_01\\local\\variant_01\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_02",
+      "before": 300.3751671665192,
+      "after": 195.0719538194358,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_02\\local\\variant_02\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_03",
+      "before": 195.57124605758668,
+      "after": 138.02133699944338,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_03\\local\\variant_03\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_04",
+      "before": 278.1182530654907,
+      "after": 131.4875407773266,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_04\\local\\variant_04\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_05",
+      "before": 173.00147638931276,
+      "after": 95.08926793887579,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_05\\local\\variant_05\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_06",
+      "before": 419.96350745010375,
+      "after": 237.31064714013144,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_06\\local\\variant_06\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_07",
+      "before": 215.75058827316283,
+      "after": 144.15137161110138,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_07\\local\\variant_07\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_08",
+      "before": 191.44761121765137,
+      "after": 114.53122596654376,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_08\\local\\variant_08\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_09",
+      "before": 162.02172533699036,
+      "after": 94.21009323865786,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_09\\local\\variant_09\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_10",
+      "before": 305.80786728385925,
+      "after": 194.75374101509647,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_10\\local\\variant_10\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_11",
+      "before": 208.3411369793701,
+      "after": 134.30907571395315,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_11\\local\\variant_11\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_12",
+      "before": 208.4251253236389,
+      "after": 113.64841486791572,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_12\\local\\variant_12\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_13",
+      "before": 148.8485482259369,
+      "after": 83.34460421722068,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_13\\local\\variant_13\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_14",
+      "before": 362.01320266815185,
+      "after": 233.31848138551118,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_14\\local\\variant_14\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_15",
+      "before": 194.8752715762329,
+      "after": 135.8204907584741,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_15\\local\\variant_15\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_16",
+      "before": 144.94598965057372,
+      "after": 89.81853926781909,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_16\\local\\variant_16\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_17",
+      "before": 131.24419481758116,
+      "after": 82.07499717517102,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_17\\local\\variant_17\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_18",
+      "before": 316.4611050302124,
+      "after": 192.03148274472616,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_18\\local\\variant_18\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_19",
+      "before": 206.28180753257755,
+      "after": 138.0768879803881,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_19\\local\\variant_19\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_20",
+      "before": 180.83927465393066,
+      "after": 93.09711419001775,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_20\\local\\variant_20\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_21",
+      "before": 133.5405523173523,
+      "after": 71.66310614417586,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_21\\local\\variant_21\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_22",
+      "before": 378.4324667328643,
+      "after": 220.365901949222,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_22\\local\\variant_22\\evaluation.json"
+    },
+    {
+      "run": "p22-02-parallel-v1",
+      "candidate_id": "variant_23",
+      "before": 234.5198649801636,
+      "after": 147.36134625531042,
+      "source_evaluation": "D:\\Code\\FactorLab-local\\p22-02-parallel-v1\\variant_23\\local\\variant_23\\evaluation.json"
+    }
+  ],
+  "variant_03": "Existing successful recovered bundle; outer dispatch failure retained in original financial-results.json",
+  "objective_admission": {
+    "status": "REFUSED",
+    "reason": "Test and historical reuse cannot select research objectives"
+  },
+  "derived_output": "D:\\Code\\FactorLab-local\\p22-r01-turnover-correction"
+}

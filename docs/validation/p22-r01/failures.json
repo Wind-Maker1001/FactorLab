@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "phase": "CONCENTRATED_FIXES",
+  "failures": [
+    {
+      "id": "R01-BUILD-ENV-01",
+      "kind": "REMOVED_BUILD_ENVIRONMENT",
+      "error": "Previously available p22-03-env313 interpreter path no longer exists; shell exit 127",
+      "resolution": "Installed declared build>=1.3,<2 in current p22-r01-core313 research environment and successfully built fixed commit 577455ff9cd944a36a1cd4dc924c8a3b1c52673a",
+      "status": "RESOLVED",
+      "product_defect": false
+    },
+    {
+      "id": "R01-SOURCE-TEST-04",
+      "kind": "INCOMPLETE_OFFICIAL_TRADE_FIXTURE",
+      "entry": "Binance recovery and funding regression",
+      "error": "57 passed and 17 failed: existing FakeTransport trade records lacked official trade time required for execution activity reconstruction",
+      "resolution": "Fixture records actual simulated execution time, not cancellation updateTime; production adapter strictly consumes official timestamps. Expanded capital/funding/Binance recovery regression 180 passed in 28.20 seconds",
+      "status": "RESOLVED",
+      "product_defect": false
+    },
+    {
+      "id": "R01-SOURCE-TEST-01",
+      "kind": "REGRESSION_FIXTURE_ERROR",
+      "entry": "tests/research/test_p22_r01_metric_boundaries.py",
+      "error": "TypeError from passing list to ndarray-only compound_nav",
+      "resolution": "Use numpy.ndarray per existing API; focused suite 3 passed, consumer suite 192 passed",
+      "status": "RESOLVED",
+      "product_defect": false
+    },
+    {
+      "id": "R01-SOURCE-TEST-02",
+      "kind": "REGRESSION_FIXTURE_ERROR",
+      "entry": "tests/research/test_cli_phase2.py",
+      "error": "Two new admission tests treated the fixture path as a calendar",
+      "resolution": "Fixture use corrected; final pipeline/admission/qualification targeted regression 49 passed in 138.47 seconds",
+      "status": "RESOLVED",
+      "product_defect": false
+    },
+    {
+      "id": "R01-SOURCE-ENV-01",
+      "kind": "MISSING_OPTIONAL_DEPENDENCY",
+      "entry": "tests/research/test_cli_phase2.py",
+      "error": "Full CLI regression imports required missing akshare supplier extra",
+      "resolution": "Installed declared suppliers akshare==1.18.88 and baostock==0.8.9 in research-only core313 environment; full dataset CLI regression 48 passed in 165.09 seconds",
+      "status": "RESOLVED",
+      "product_defect": false
+    },
+    {
+      "id": "R01-SOURCE-TEST-03",
+      "kind": "REGRESSION_FAILURE_UNDER_VERIFICATION",
+      "entry": "test_explicit_margin_still_requires_broker_short_capabilities[changes3-whole-share]",
+      "error": "Expected fractional-short rejection was not raised by StrategyAssets.qualify",
+      "resolution": "Baseline minimal test also failed. Added whole-share shorting qualification guard; execution and signed admission joint regression now 104 passed in 11.24 seconds",
+      "status": "RESOLVED",
+      "product_defect": true
+    },
+    {
+      "id": "R01-ACCEPTANCE-EXPORT-01",
+      "kind": "ACCEPTANCE_SCRIPT_ERROR",
+      "baseline_commit": "fbf87018675feabdaa1d480bab740a20edc8cd5c",
+      "entry": "strategy_acceptance.py",
+      "error": "ValueError: invalid window_role",
+      "trigger": "The acceptance wrapper requested ENGINEERING, which is not a supported SearchEvidence window role",
+      "impact": "Search-evidence export failed after both parallel strategy variants had completed and the invalid attempt had been retained",
+      "resolution": "Use TEST for the explicitly synthetic test fixture and export the existing run with --collect-only; no replay repeated",
+      "status": "RESOLVED",
+      "product_defect": false
+    }
+  ],
+  "retained_prior_failures": [
+    {
+      "source": "docs/validation/p22-07/REPORT.md",
+      "kind": "EXPERIMENTAL_MCP_AGENT_TIMEOUT",
+      "seconds": [900, 180],
+      "rerun": false,
+      "status": "RETAINED_LIMITATION"
+    },
+    {
+      "source": "docs/validation/p22-02/HISTORICAL_INPUT.md",
+      "kind": "HISTORICAL_RUN_AND_ENVIRONMENT_FAILURES",
+      "scope": "Original parser and qualification failures, rejected cross-environment .pth isolation, and variant_03 outer bundle timeout remain under their original identities",
+      "rerun": false,
+      "status": "RETAINED_EVIDENCE"
+    }
+  ]
+}

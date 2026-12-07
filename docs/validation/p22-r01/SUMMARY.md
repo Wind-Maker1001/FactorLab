@@ -1,6 +1,6 @@
 # P22-R01 联合科研、安装验收与全项目审查
 
-固定基线：`fbf87018675feabdaa1d480bab740a20edc8cd5c`。集中修复与独立复查已完成，最终源码提交 `577455ff9cd944a36a1cd4dc924c8a3b1c52673a` 的 Wheel 安装验收通过；独立 Draft PR 正在准备。
+固定基线：`fbf87018675feabdaa1d480bab740a20edc8cd5c`。集中修复与独立复查已完成，最终源码提交 `577455ff9cd944a36a1cd4dc924c8a3b1c52673a` 的 Wheel 安装验收通过；独立 Draft PR：[#400](https://github.com/Wind-Maker1001/FactorLab/pull/400)。
 
 ## 当前结论
 
