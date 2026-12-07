@@ -23,7 +23,7 @@ from .portfolio import AlpacaPortfolioRunner, portfolio_quote
 def affected_assets(announcements, session):
     affected = set()
     for row in announcements:
-        symbols = {row['initiating_symbol'], row['target_symbol']} & set(ASSETS)
+        symbols = {row['initiating_symbol'], row.get('target_symbol')} & set(ASSETS)
         if not symbols:
             continue
         if not row.get('ex_date'):

@@ -185,6 +185,51 @@ def test_receipt_scipy_preparation_persistence(tmp_path, monkeypatch, rollback, 
     assert restored['previous']['dependencies'] != restored['replacement']['dependencies']
 
 
+@pytest.fixture(params=[False, True], ids=['forward', 'rollback'])
+def announcement_qualified(monkeypatch, request):
+    monkeypatch.setattr(migration, '_P17_05_ANNOUNCEMENT_ENDPOINTS',
+                        deepcopy(migration._P18_ALPACA_ENDPOINTS))
+    qualification = migration.P17_05_ANNOUNCEMENT_TRANSITION
+    if request.param:
+        qualification = migration.P17_05_ANNOUNCEMENT_ROLLBACK
+        original = financial.proofs
+        monkeypatch.setattr(financial, 'proofs', lambda package_id:
+                            list(reversed(original(package_id))))
+    monkeypatch.setattr(financial, 'QUALIFICATION', qualification)
+
+
+@pytest.mark.parametrize('defect', [None, 'endpoint', 'closure', 'dependency', 'population'])
+def test_announcement_preparation_persistence(tmp_path, monkeypatch, announcement_qualified, defect):
+    financial.test_preparation_applies_named_qualification(tmp_path, monkeypatch, defect)
+
+
+@pytest.mark.parametrize('package_id', financial.ENDPOINTS)
+@pytest.mark.parametrize('defect', [None, 'endpoint', 'closure', 'package', 'reverse', 'dependency', 'binding'])
+def test_announcement_exact_endpoints(announcement_qualified, package_id, defect):
+    financial.test_exact_four_package_financial_endpoints(package_id, defect)
+
+
+@pytest.mark.parametrize('defect', ['interpreter', 'scipy-removal', 'scipy-change'])
+def test_announcement_does_not_inherit_scipy_exemption(announcement_qualified, defect):
+    old, new = financial.proofs(next(iter(financial.ENDPOINTS)))
+    scipy = {'version': '1.17.1', 'files': {'scipy/optimize/_slsqp.so': 'same'}}
+    old['dependencies']['scipy'] = deepcopy(scipy)
+    new['dependencies']['scipy'] = deepcopy(scipy)
+    if defect == 'interpreter':
+        new['interpreter']['stdlib'] = 'changed'
+    elif defect == 'scipy-removal':
+        del new['dependencies']['scipy']
+    else:
+        new['dependencies']['scipy']['files']['scipy/optimize/_slsqp.so'] = 'changed'
+    with pytest.raises(ValueError, match='unproved runtime compatibility'):
+        migration._require_transition(old, new, old['manifest'], financial.QUALIFICATION)
+
+
+@pytest.mark.parametrize('defect', ['missing', 'extra', 'duplicate', 'market', 'name'])
+def test_announcement_exact_population(announcement_qualified, defect):
+    financial.test_exact_population_rejects_other_fleets(defect)
+
+
 def test_named_transition_maps_remain_independent(monkeypatch):
     old, new = financial.proofs(next(iter(financial.ENDPOINTS)))
     pins = deepcopy(migration._P18_ALPACA_ENDPOINTS)

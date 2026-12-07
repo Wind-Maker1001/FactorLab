@@ -248,7 +248,7 @@ strategy.close()
 '''
 
 
-_AUDITED = {'factorlab.integrations.alpaca.cloud_runtime': ['3c0c73e7985841998ca310737385f5c85a125fa0afe4c37ec1de9ab7cdcf7a7d', '0483f9c54db7e2e2cb05eb1b0c12518548580b8d57418b917506270f5fbabd1b', '758241c67c0b50bec958a10cfcfe9f62cac948576a82b74e33e303d8fc500a73', '4eb54bc889fc9ffacab7e72efb3fd299c91953b06d7bba0954e752cca7cdb830', 'e6815a38fd7ba09252c0044d6f066e28b88d5ecf7caac3b1967ed3ef848cc219'], 'factorlab.integrations.binance_futures_trading.demo_cloud_backup': ['fb4039dcd58bf95d1e4481e9ce1f81c72b88a6b0380512d9750626363385943b', '20a7c27dc5744af1eadf44f56aafe64834f5500ae6087cf57f93e04c2b45d10d', '0992b8d75e099b590c93378b70ef77b5eec12cddbceced9701ce65bcb513f58d', 'ea0dd4141fadb2407269752e46d1a502e16369e1cb666aa6896108ece252ba8d', '84c2acbd8aade142db2ccbce223673d1603756d48027e62e66203183ce63c7f2'], 'factorlab.integrations.binance_futures_trading.demo_cloud_storage': ['e938109811c51c2e5f215f54530feaf0a42fe38cb9a5ce880284b1d38ea19b5e', '5241e5aee4a08254bb09740ebc1a744e1455e7e34d268bdd0d5b027cb2f1cf03', '27cbeecfd27a1c447c9c0cca4810fc53ef32312820328db346a6c33421703595', '1afb09d22617bf3980f4ffa20b81a92e14a5473dfced2969fd24090f81f3ed0b'], 'factorlab.integrations.disaster_recovery': ['cb7800a105c2ef9ea4d31d070a2d123ffee31fba6cbb7437ce0851954536fd6c', '2b2a85d3ccbe9fe6bce604cb070460bd3a8193e67cecd1c023e9787182c0f4e1', '6d4276304969c4b16d889c9479620f5b6f0a0bc95c228d9e101b0dc1dbf1dba4', 'e31b3528e3e919100a4e34fca4db68b6dc5d55d074001ed7af765d3dcff0ef86', '72a182b2d55e17f6a9bcda7349c6ff053b8e34016c46e406e1f2808484fc165e', 'e2f42fb1b49594606b2c91bf0d31dc6257f848622c53d265ecd508062598e3ab', 'b35a6600eb255ee998203ff4cbfd0b906b7a9b78c848dcc7b379226bb7feb6bb', '3bdd0ebc54f2ae5e500e4157e82deeda8c54241e8af99c45c78aa3af0d132fa4'], 'factorlab.strategies.runtime_migration': [None, '9a69fe5ee9cf96210b5eaeb8823963d37918597cd9ab79f195c0daf4ca3bd008', '4cf117b1d2ea5fbfb3d79cb4681a645ecf0483ca9dc417594b3f4393da4f66d6', '10548114fee64fc676e68c016b67f87b87cbb869c0a69526ba2296c0b66800e2', '452c779085abdeb7c840ed147e14d952aded069bd725e4801bc8af4c0e362d99', '2ab350bb7a2202926675a72b649c0efec57ae68b9982ac5cecd11fa46357821e', 'b6e3dccb438fb3684a226f48b8dbfb95e1b017c54f9e7f2a363fa32bfa4585e9', 'a1d96042244998bda243cb7e9054fce22cc4e8481412d5007906699522bc43cf', 'e6020142c739d29f96d35ffdaad59b055db595cb07f6dc3166213f1794a459a0', '0ab7501be33ca8e12418bb0a41a503136c91c5d0c92fc86c86abae74f47e7944', '73142c026721327626f734100d72b1d685e2df5672ee69d078b8f9aa7e5ff968', '9a6665e59bfee4754b78bc44a20d1a32e8a16f1a7ac0c7d405bf6aa1bde65bd6'], 'factorlab.strategies.runtime_evidence': [None, '38d5368fade986cdadf07729bbce52a5a90181c2545f68fc3b5cc3bd5e812059'], 'factorlab.strategies.package_closure': [None, '86b68b6fc37404e8d2101d97b95d3a8a31267d3d6fc146baa0d24f301e3bec41']}
+_AUDITED = {'factorlab.integrations.alpaca.cloud_runtime': ['3c0c73e7985841998ca310737385f5c85a125fa0afe4c37ec1de9ab7cdcf7a7d', '0483f9c54db7e2e2cb05eb1b0c12518548580b8d57418b917506270f5fbabd1b', '758241c67c0b50bec958a10cfcfe9f62cac948576a82b74e33e303d8fc500a73', '4eb54bc889fc9ffacab7e72efb3fd299c91953b06d7bba0954e752cca7cdb830', 'e6815a38fd7ba09252c0044d6f066e28b88d5ecf7caac3b1967ed3ef848cc219'], 'factorlab.integrations.binance_futures_trading.demo_cloud_backup': ['fb4039dcd58bf95d1e4481e9ce1f81c72b88a6b0380512d9750626363385943b', '20a7c27dc5744af1eadf44f56aafe64834f5500ae6087cf57f93e04c2b45d10d', '0992b8d75e099b590c93378b70ef77b5eec12cddbceced9701ce65bcb513f58d', 'ea0dd4141fadb2407269752e46d1a502e16369e1cb666aa6896108ece252ba8d', '84c2acbd8aade142db2ccbce223673d1603756d48027e62e66203183ce63c7f2'], 'factorlab.integrations.binance_futures_trading.demo_cloud_storage': ['e938109811c51c2e5f215f54530feaf0a42fe38cb9a5ce880284b1d38ea19b5e', '5241e5aee4a08254bb09740ebc1a744e1455e7e34d268bdd0d5b027cb2f1cf03', '27cbeecfd27a1c447c9c0cca4810fc53ef32312820328db346a6c33421703595', '1afb09d22617bf3980f4ffa20b81a92e14a5473dfced2969fd24090f81f3ed0b'], 'factorlab.integrations.disaster_recovery': ['cb7800a105c2ef9ea4d31d070a2d123ffee31fba6cbb7437ce0851954536fd6c', '2b2a85d3ccbe9fe6bce604cb070460bd3a8193e67cecd1c023e9787182c0f4e1', '6d4276304969c4b16d889c9479620f5b6f0a0bc95c228d9e101b0dc1dbf1dba4', 'e31b3528e3e919100a4e34fca4db68b6dc5d55d074001ed7af765d3dcff0ef86', '72a182b2d55e17f6a9bcda7349c6ff053b8e34016c46e406e1f2808484fc165e', 'e2f42fb1b49594606b2c91bf0d31dc6257f848622c53d265ecd508062598e3ab', 'b35a6600eb255ee998203ff4cbfd0b906b7a9b78c848dcc7b379226bb7feb6bb', '3bdd0ebc54f2ae5e500e4157e82deeda8c54241e8af99c45c78aa3af0d132fa4'], 'factorlab.strategies.runtime_migration': [None, '9a69fe5ee9cf96210b5eaeb8823963d37918597cd9ab79f195c0daf4ca3bd008', '4cf117b1d2ea5fbfb3d79cb4681a645ecf0483ca9dc417594b3f4393da4f66d6', '10548114fee64fc676e68c016b67f87b87cbb869c0a69526ba2296c0b66800e2', '452c779085abdeb7c840ed147e14d952aded069bd725e4801bc8af4c0e362d99', '2ab350bb7a2202926675a72b649c0efec57ae68b9982ac5cecd11fa46357821e', 'b6e3dccb438fb3684a226f48b8dbfb95e1b017c54f9e7f2a363fa32bfa4585e9', 'a1d96042244998bda243cb7e9054fce22cc4e8481412d5007906699522bc43cf', 'e6020142c739d29f96d35ffdaad59b055db595cb07f6dc3166213f1794a459a0', '0ab7501be33ca8e12418bb0a41a503136c91c5d0c92fc86c86abae74f47e7944', '73142c026721327626f734100d72b1d685e2df5672ee69d078b8f9aa7e5ff968', '9a6665e59bfee4754b78bc44a20d1a32e8a16f1a7ac0c7d405bf6aa1bde65bd6', 'af05010cb1dc5e3a0305cc158986b26f82bab3ef54200bf8af1de3042738b571'], 'factorlab.strategies.runtime_evidence': [None, '38d5368fade986cdadf07729bbce52a5a90181c2545f68fc3b5cc3bd5e812059'], 'factorlab.strategies.package_closure': [None, '86b68b6fc37404e8d2101d97b95d3a8a31267d3d6fc146baa0d24f301e3bec41']}
 
 
 def probe_batch(python, packages, *, source_root=None):
@@ -437,7 +437,25 @@ _P17_05_RECEIPT_SCIPY_ENDPOINTS = {
 }
 
 
+P17_05_ANNOUNCEMENT_TRANSITION = 'P17_05_ANNOUNCEMENT_TRANSITION'
+P17_05_ANNOUNCEMENT_ROLLBACK = 'P17_05_ANNOUNCEMENT_ROLLBACK'
+_P17_05_ANNOUNCEMENT_ENDPOINTS = {
+    package: [pair[1], dict(pair[1], sources=source)]
+    for package, source in {
+        '35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f': '415cba5cc420653f71dbb967af70417a5a911d84f891731e656f18628f5afead',
+        '5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3': 'edf4651df3b2fb9f8be3e91df0b2d0e68c4153e20c0a5cd9b427f11c630e203f',
+        '71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7': 'a56fb9887bd0dfc575f119ca013c7495e8856d4a41d66a75c614ba75a22c2088',
+        'd5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5': '0ff39944dcc8a2e5730431eca1caf37a748d52f806e5f782825b841986d247b4',
+    }.items()
+    for pair in [_P17_05_RECEIPT_SCIPY_ENDPOINTS[package]]
+}
+
+
 def _transition_endpoints(qualification):
+    if qualification in (P17_05_ANNOUNCEMENT_TRANSITION, P17_05_ANNOUNCEMENT_ROLLBACK):
+        if qualification == P17_05_ANNOUNCEMENT_ROLLBACK:
+            return {package: list(reversed(pair)) for package, pair in _P17_05_ANNOUNCEMENT_ENDPOINTS.items()}
+        return _P17_05_ANNOUNCEMENT_ENDPOINTS
     if qualification in (P17_05_RECEIPT_SCIPY_TRANSITION, P17_05_RECEIPT_SCIPY_ROLLBACK):
         if qualification == P17_05_RECEIPT_SCIPY_ROLLBACK:
             return {package: list(reversed(pair)) for package, pair in _P17_05_RECEIPT_SCIPY_ENDPOINTS.items()}
@@ -867,7 +885,9 @@ def main():
                                                    P17_05_ALPACA_PRODUCTION_TRANSITION,
                                                    P17_05_ALPACA_PRODUCTION_ROLLBACK,
                                                    P17_05_RECEIPT_SCIPY_TRANSITION,
-                                                   P17_05_RECEIPT_SCIPY_ROLLBACK))
+                                                   P17_05_RECEIPT_SCIPY_ROLLBACK,
+                                                   P17_05_ANNOUNCEMENT_TRANSITION,
+                                                   P17_05_ANNOUNCEMENT_ROLLBACK))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--prepare', action='store_true')
     mode.add_argument('--admit-prepared', type=Path)
