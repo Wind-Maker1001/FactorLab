@@ -79,8 +79,9 @@ def command_build_dataset(config: config_api.ResearchConfig, run: reproducibilit
         config, membership, benchmark_snapshot
     )
     benchmark, bars, bar_provenance, bar_version = bar_inputs
-    admission = {"formal_admission": False, "execution_admission": False,
-                 "no_live_money": True}
+    admission = market_inputs._admit_bar_inputs(
+        config, bar_inputs, membership, calendar, status=status, listings=listings,
+    )
     run.payload["market_admission"] = admission
     filter_config = universe_filters_api.UniverseFilterConfig(
         min_listed_days=config.universe.min_listed_days,
@@ -202,8 +203,11 @@ def _load_verified_dataset(
         universe_sha256=universe_version,
         expected_provider=config.universe.status_provider,
     )
-    admission = {"formal_admission": False, "execution_admission": False,
-                 "no_live_money": True}
+    admission = market_inputs._admit_bar_inputs(
+        config, bar_inputs, membership, security_calendar,
+        status=security_status, listings=security_listings,
+        require_execution=require_execution,
+    )
     if run is not None:
         run.payload["market_admission"] = admission
     dataset_path = config.paths.processed_dir / "dataset.parquet"

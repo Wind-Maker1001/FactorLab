@@ -74,15 +74,16 @@ class MarketCache:
 
     def publish(self, series, rows, *, start, end, calendar_version, captured_at,
                 minute_state=None, _locked=False):
-        """Replace the requested interval; adjusted updates must cover the old window."""
+        """Replace an interval; adjustment or calendar revisions require the old window."""
         start, end = pd.Timestamp(start), pd.Timestamp(end)
         if start > end:
             raise ValueError('reversed capture range')
         with nullcontext() if _locked else publication_lock(self.root, series.key):
             old, previous = self._load(series)
-            if previous and series.adjustment != 'raw':
+            if previous and (series.adjustment != 'raw'
+                             or previous['calendar_version'] != calendar_version):
                 if start > pd.Timestamp(previous['start']) or end < pd.Timestamp(previous['end']):
-                    raise ValueError('adjusted history requires full-window refresh')
+                    raise ValueError('adjusted history or calendar revision requires full-window refresh')
             frame = rows.copy()
             if not {'date', 'instrument_id', 'event_at'} <= set(frame.columns):
                 raise ValueError('market cache requires date, identity and event key')
@@ -236,7 +237,8 @@ class MarketCache:
         """Fetch missing civil-date ranges and revalidate a raw tail; never fill bars."""
         _, previous = self.load(series)
         start, end = pd.Timestamp(start), pd.Timestamp(end)
-        if not previous or series.adjustment != 'raw':
+        if (not previous or series.adjustment != 'raw'
+                or previous['calendar_version'] != calendar_version):
             ranges = [(min(start, pd.Timestamp(previous['start'])) if previous else start,
                        max(end, pd.Timestamp(previous['end'])) if previous else end)]
         else:

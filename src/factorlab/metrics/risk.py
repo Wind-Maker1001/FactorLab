@@ -102,7 +102,7 @@ def sortino_ratio(
 
 def drawdown_series(nav: Iterable[float]) -> pd.Series:
     values = pd.to_numeric(pd.Series(nav, dtype=float), errors="coerce")
-    if values.isna().any() or (~np.isfinite(values)).any() or (values <= 0).any():
+    if values.isna().any() or (~np.isfinite(values)).any() or (values < 0).any():
         return pd.Series(np.nan, index=values.index, dtype=float)
     # A normalized strategy begins at 1.0 immediately before its first
     # execution.  The NAV table starts after that execution, so its first row
@@ -151,9 +151,9 @@ def information_ratio(
     benchmark_returns: Iterable[float],
     periods_per_year: int = 252,
 ) -> float:
-    strategy = pd.Series(strategy_returns, dtype=float).reset_index(drop=True)
-    benchmark = pd.Series(benchmark_returns, dtype=float).reset_index(drop=True)
-    pair = pd.concat([strategy.rename("strategy"), benchmark.rename("benchmark")], axis=1)
+    strategy = pd.Series(strategy_returns, dtype=float)
+    benchmark = pd.Series(benchmark_returns, dtype=float)
+    pair = pd.concat([strategy.rename("strategy"), benchmark.rename("benchmark")], axis=1, join="inner")
     pair = pair.replace([np.inf, -np.inf], np.nan).dropna()
     if len(pair) < 2 or periods_per_year <= 0:
         return float("nan")

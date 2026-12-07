@@ -41,6 +41,8 @@ def rolling(values, window, operation, minimum=None, *, backend='pandas-compiled
 
 
 def covariance(values, market, window):
+    # FIXME: Replace uncentered moments with a stable compiled rolling
+    # covariance kernel; near-constant windows lose covariance to cancellation.
     # Pairwise preparation excludes either member's missing observation before
     # each individual mean, matching flex_binary_moment/prep_binary.
     x = values + 0 * market[:, None]

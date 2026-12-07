@@ -11,7 +11,7 @@ from math import ceil, floor
 from factorlab.errors import DataQualityError
 from factorlab.integrations.binance.market import _decimal, symbol_name
 from factorlab.trading import FundingEvent, OrderEvent, OrderSnapshot, OrderStatus as S, Side
-from factorlab.trading.contracts import TERMINAL, funding_event_id, funding_identity_key, utc
+from factorlab.trading.contracts import TERMINAL, OrderExecution, funding_event_id, funding_identity_key, utc
 from factorlab.trading.state import OrderRecord, advance, unknown
 from factorlab.trading.storage import dumps, decode
 
@@ -381,7 +381,12 @@ class FuturesAdapter:
         updated_at = instant(row['updateTime'])
         event = OrderEvent(expected_id, str(row['orderId']), mapped_status, filled,
                            delta_quote / delta if delta else None, updated_at,
-                           'binance-rest', 'rest:' + hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest(), fee)
+                           'binance-rest', 'rest:' + hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest(), fee,
+                           cumulative_filled_notional=quote,
+                           execution_activities=tuple(OrderExecution(
+                               f"{trade['symbol']}:{trade['id']}", _decimal(trade['qty']),
+                               _decimal(trade['quoteQty']), instant(trade['time']))
+                               for trade in matching))
         payload = json.dumps(dict(source=source, order=row, trades=matching), sort_keys=True)
         receipt_id = hashlib.sha256(payload.encode()).hexdigest()
         recovery_meta = dict(source=source, raw_status=raw_status, trades=matching, exchange_updated_at=updated_at)
@@ -425,7 +430,8 @@ class FuturesAdapter:
                 # A confirmed fill/cancel necessarily confirms acceptance first;
                 # RESULT market responses can arrive already FILLED.
                 accepted = replace(event, status=S.SUBMITTED, cumulative_filled_quantity=ZERO,
-                                   cumulative_fee=ZERO, fill_price=None)
+                                   cumulative_fee=ZERO, fill_price=None,
+                                   cumulative_filled_notional=ZERO, execution_activities=())
                 record = advance(record, accepted)
             updated = advance(record, event)
             self._save(updated, quote)

@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "phase": "FINAL_INSTALLED_ACCEPTANCE_COMPLETE",
+  "baseline_commit": "fbf87018675feabdaa1d480bab740a20edc8cd5c",
+  "evidence": [
+    {
+      "id": "p22-r01-joint-initial",
+      "kind": "NEW_INSTALLED_RESEARCH",
+      "source": "docs/validation/p22-r01/initial-acceptance.json",
+      "measurement_commit": "fbf87018675feabdaa1d480bab740a20edc8cd5c",
+      "scope": "Ten formal econometrics, credit and fixed-income tasks; financial qualification remains task-specific"
+    },
+    {
+      "id": "p22-r01-turnover-correction",
+      "kind": "SELECTIVE_DERIVATIVE_CORRECTION",
+      "source": "docs/validation/p22-r01/turnover-correction.json",
+      "original_measurement_commit": "9e8221b436b38e3f00efe9b12f285714c794ee82",
+      "qualification": "HISTORICAL_REUSE",
+      "scope": "48 retained evaluations, 24 sequential and 24 parallel; turnover-only correction at saved ten-decimal precision; no historical replay"
+    },
+    {
+      "id": "p22-r01-source-metric-regressions",
+      "kind": "SOURCE_REGRESSION",
+      "source": "docs/validation/p22-r01/metric-correction-tests.xml",
+      "scope": "192 focused shared risk and signal-transmission tests; source worktree, not final installed wheel"
+    },
+    {
+      "id": "p22-02-historical-family",
+      "kind": "EXISTING_FINANCIAL_REPLAY",
+      "source": "docs/validation/p22-02/checks.json",
+      "measurement_commit": "9e8221b436b38e3f00efe9b12f285714c794ee82",
+      "qualification": "HISTORICAL_REUSE",
+      "baseline_remeasurement": false,
+      "declared_attempts": 25,
+      "valid_variants": 24,
+      "sessions": 2011,
+      "evaluation_sessions": 1950,
+      "cash_dividends": 98,
+      "full_family_dsr": "NOT_COMPUTABLE",
+      "full_family_pbo": "NOT_COMPUTABLE",
+      "scope": "Independent accounts, sequential/parallel financial-table and checkpoint equivalence; fixed survivor universe, price-only SPY benchmark",
+      "retained_failure": "variant_03 outer bundle timeout; completed worker outputs recovered without replay; invalid_window retained as a declared attempt"
+    },
+    {
+      "id": "p22-02-representative-performance",
+      "kind": "EXISTING_PERFORMANCE",
+      "source": "docs/validation/p22-02/PERFORMANCE.md",
+      "measurement_commit": "a30b7c2ed6fd54ed0e86969f7c70d0b66a98b843",
+      "baseline_remeasurement": false,
+      "scope": "Two representative candidates; sequential first, caches not cleared",
+      "sequential_seconds": 612.416,
+      "parallel_seconds": 384.649
+    },
+    {
+      "id": "p22-r01-core-installation",
+      "kind": "NEW_INSTALLED_ACCEPTANCE",
+      "source": "docs/validation/p22-r01/INSTALLED_ACCEPTANCE.md",
+      "measurement_commit": "fbf87018675feabdaa1d480bab740a20edc8cd5c",
+      "baseline_remeasurement": true,
+      "scope": "Python 3.13.9 and 3.14.0 isolated core wheel installation, installed import/provenance and capabilities invocation; Python 3.13 research execution recorded separately"
+    },
+    {
+      "id": "p22-06-installed-positive-comparison",
+      "kind": "EXISTING_ACCEPTANCE",
+      "source": "docs/validation/p22-06/REPORT.md",
+      "measurement_commit": "549f867f7e31bdf25ec6a1517a64f1ef428fe246",
+      "qualification": "CONDITIONAL_SYNTHETIC",
+      "scope": "Two installed cross_strategy executions and CLI comparison of immutable Tracker metrics",
+      "baseline_remeasurement": false
+    },
+    {
+      "id": "p22-06-real-market-submission",
+      "kind": "EXISTING_ACCEPTANCE",
+      "source": "docs/validation/p22-06/real-submission.json",
+      "measurement_commit": "89261b5d9c5eae12468eaefa15bba24354a9aab9",
+      "qualification": "DATA_LIMITED",
+      "scope": "Gate/Bitget market_economics installed Runner execution",
+      "baseline_remeasurement": false
+    },
+    {
+      "id": "p22-07-experimental-interface",
+      "kind": "EXPERIMENTAL_LIMITATION",
+      "source": "docs/validation/p22-07/REPORT.md",
+      "measurement_commit_prefix": "e665ee30",
+      "scope": "Local stdio and shared-service acceptance; complete MCP workflow and cross-arm numerical equivalence not established",
+      "baseline_remeasurement": false,
+      "retained_timeouts_seconds": [
+        900,
+        180
+      ]
+    },
+    {
+      "id": "p22-r01-final-installed",
+      "kind": "FINAL_FIXED_COMMIT_ACCEPTANCE",
+      "measurement_commit": "577455ff9cd944a36a1cd4dc924c8a3b1c52673a",
+      "sources": [
+        "final-installed-tests.xml",
+        "final-joint-acceptance.json",
+        "INSTALLED_ACCEPTANCE.md"
+      ],
+      "scope": "Dual interpreter wheel install, 453 installed representative/fix regressions and ten financial qualification tasks"
+    }
+  ]
+}

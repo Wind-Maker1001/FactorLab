@@ -465,6 +465,41 @@ def test_execution_status_join_allows_nonmember_price_rows_and_pins_generation(
             expected_security_data_version=manifest["security_data_version"],
             expected_security_manifest_sha256="f" * 64,
         )
+@pytest.mark.parametrize('consumer', ['build', 'evaluate', 'execution'])
+def test_dataset_workflow_rechecks_pinned_market_admission(tmp_path, monkeypatch, consumer):
+    from factorlab.errors import ProviderError
+
+    from factorlab.data.providers.akshare import AKShareProvider
+
+    monkeypatch.setattr(AKShareProvider, 'cache_source_version',
+        lambda self, symbol, is_index=False: 'offline-admission-fixture')
+    _, dataset, _, _ = _inputs()
+    config = _config(tmp_path)
+    _, membership, _ = _write_verified_inputs(config, dataset)
+    calendar = pd.DatetimeIndex(sorted(dataset.date.unique()))
+    pinned = service_application_market_inputs._load_bar_inputs(config, membership)
+    calls = []
+
+    def reject(current, inputs, actual_membership, actual_calendar, **kwargs):
+        assert current is config
+        assert inputs is pinned
+        pd.testing.assert_frame_equal(actual_membership, membership)
+        assert kwargs.get('require_execution', False) == (consumer == 'execution')
+        assert kwargs['status'] is not None and kwargs['listings'] is not None
+        calls.append(True)
+        raise ProviderError('MARKET DATA QUALIFICATION REQUIRED: diagnostic only')
+
+    monkeypatch.setattr(service_application_market_inputs, '_load_bar_inputs', lambda *args: pinned)
+    monkeypatch.setattr(service_application_market_inputs, '_admit_bar_inputs', reject)
+    with pytest.raises(ProviderError, match='diagnostic only'):
+        if consumer == 'build':
+            service_application_dataset_workflow.command_build_dataset(config, _Run('reject-build'))
+        else:
+            service_application_dataset_workflow._load_verified_dataset(
+                config, calendar, bar_inputs=pinned, require_execution=consumer == 'execution')
+    assert calls == [True]
+
+
 def test_build_dataset_binds_producer_code_provenance(tmp_path, monkeypatch):
     _, dataset, bars, benchmark = _inputs()
     config = _config(tmp_path)

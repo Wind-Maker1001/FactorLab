@@ -148,7 +148,8 @@ class FakeTransport(OfflineTransport):
                    status='FILLED' if filled == Decimal(row['origQty']) else 'PARTIALLY_FILLED', updateTime=row['updateTime'] + 1)
         trade_id = len(self.trades) + 1
         self.trades.append(dict(symbol='NVDAUSDT', id=trade_id, orderId=row['orderId'], qty=str(qty),
-                                quoteQty=str(qty * price), commission=str(fee), commissionAsset='USDT'))
+                                quoteQty=str(qty * price), commission=str(fee), commissionAsset='USDT',
+                                time=row['updateTime']))
         return {'e': 'ORDER_TRADE_UPDATE', 'E': row['updateTime'], 'T': row['updateTime'],
                 'o': {'s': row['symbol'], 'c': key, 'S': row['side'], 'o': row['type'], 'ps': row['positionSide'],
                       'q': row['origQty'], 'i': row['orderId'], 'x': 'TRADE', 'X': row['status'],

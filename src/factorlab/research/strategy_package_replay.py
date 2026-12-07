@@ -150,6 +150,11 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
 
     Logical inputs are immutable JSON/parquet paths. A checkpoint binds all input
     bytes and the complete definition; committed decisions are not invoked again.
+
+    Daily turnover is gross traded notional (buys plus sells, without halving)
+    divided by opening equity: prior-session normalized NAV times initial cash,
+    with normalized NAV one before the first session. Portfolio turnover sums
+    these daily ratios over the evaluation window.
     """
     started = time.perf_counter()
     d = validate_definition(definition)
@@ -490,7 +495,7 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
             or not benchmark.benchmark_nav.map(lambda v: math.isfinite(v) and v > 0).all()):
         raise ValueError('benchmark requires ordered unique session dates and positive finite NAV')
     benchmark['benchmark_return'] = benchmark.benchmark_nav.pct_change(fill_method=None)
-    benchmark.loc[0, 'benchmark_return'] = benchmark.loc[0, 'benchmark_nav'] - 1
+    benchmark.iloc[0, benchmark.columns.get_loc('benchmark_return')] = benchmark.benchmark_nav.iloc[0] - 1
     nav = result.nav[['date', 'nav']].rename(columns={'nav': 'strategy_nav'}).merge(
         benchmark[['date', 'benchmark_return']], on='date', how='left', validate='one_to_one')
     nav['benchmark_nav'] = (1 + nav.benchmark_return).cumprod()
@@ -512,7 +517,7 @@ def run_replay(release_dir, definition, inputs, output_dir, *, persistent_worker
     costs = fills.groupby('execution_date').transaction_cost.sum()
     nav['transaction_cost'] = nav.date.map(costs).fillna(0.)
     nav['turnover'] = (nav.date.map(fills.groupby('execution_date').trade_notional.sum()).fillna(0.)
-                       / engine.initial_cash)
+                       / (nav.strategy_nav.shift(1, fill_value=1.) * engine.initial_cash))
     held = result.positions.groupby('date').instrument_id.nunique() if not result.positions.empty else pd.Series(dtype=float)
     nav['holdings'] = nav.date.map(held).fillna(0.)
     evaluation = ResearchEvaluation(context).portfolio('strategy_package_replay', nav, trades=fills)
