@@ -128,7 +128,7 @@ Japan East 现有 Linux Y1 计划 `factorlab-health-consumption` 实读为 Ready
 
 Dot 现有证书主体在两 VM 范围已有 `FactorLab Dot VM Read`，包含 VM/instanceView 和指标定义/值读取。主 VM 系统身份已有权限仅覆盖两块磁盘 Reader，备 VM 初查无身份。已创建仅含 metricDefinitions/read、metrics/read 的 `FactorLab VM Metrics Read`。首次启用备 VM 身份请求遇到 TLS EOF；读取确认 identity=null 后，通过 ARM PATCH 成功启用系统身份。两节点身份现已分别取得仅限自身 VM 范围的该指标角色，未扩大 Dot 权限，未关闭 TLS 校验。两 VM 托管身份实读已通过：备节点 08:51:15 UTC 返回 Remaining 窗口平均 629.75、Consumed 平均 0.005167；主节点首次实读仍为 403，随后诊断请求使用同一主体及原缓存令牌已返回 Success，07:51–08:50 UTC 分钟 Remaining 为 575.84–576。中间未再修改授权；该现象与授权传播一致，不扩大角色。
 
-### 学生额度与全订阅资金预测
+### 学生额度与全订阅资金预测（2026-12-07历史快照，US$2旧上限）
 
 实际 ARM 订阅为 Enabled、AzureForStudents_2018-01-01，spendingLimit=On。Billing Profile 范围的 Consumption `credits/balanceSummary` 和 `lots` 成功返回：来源 Azure for students credit，原始 $100，生效 2026-11-22 14:54:02 UTC，到期 2027-11-22 14:54:02 UTC；账面余额 $100，待抵扣 $3.86，估计可用 $96.14，过期额度和待调整均为零。该证据不等于 Functions 免费执行 grant 已确认；历史错误路径的 404 不再作为学生余额结论。事件接口有重复行，不叠加重复 PendingCharges。
 
@@ -201,12 +201,28 @@ Outbox 已改为带 ETag 的读/条件写：首次使用 If-None-Match，后续 
 
 Binance 12:35 UTC 实际 Owner 为 factorlab-demo、PID 2217349、InvocationID 675cf8bab026460aa9fce83ef99d237f，源路径与 wrapper 启动参数吻合。对该源树 581 个 Python 文件建立包含相对路径和内容长度的内容身份 `fe79385d6c5239b8fecfa287dc42024c57c521217fef8995f2eb100d07d9d8c2`。该身份不冒充 Git revision；无对应部署 revision 收据，Git 版本保持 UNKNOWN，调查结束。实际回退资格和状态兼容性仍要求已有准入合同，不能只因 previous 指针存在而确认。
 
-健康部署已取得允许区域中的实际 Y1 计划，不存在“学生订阅全面禁止 Functions”的结论。完整链路仍未交付：没有运行 Watcher、Blob publisher 或 Dot 认证云端读取。既有 Action Group 收件地址不能当作 Dot 接收地址。OAuth 邮件方案缺少现成授权连接；Azure-managed ACS 域可避免邮箱 OAuth，但硬限制每小时 10 封、每分钟 5 封，且现有内置角色包含不必要资源管理及密钥权限，尚未落实发送最小权限与突发事件合同。该条件不能被写成既有订阅资格拒绝。保持 HEALTH_MONITORING_DEPLOYED/VERIFIED=false，不将基础计划当作完整生产交付。
+健康完整链路现已交付：既有Publisher持续发布与Dot新鲜对象读取、正式Timer连续调度及跨Host持久化、ACS隔离Delivered和生产自然通知操作成功分别具备证据。正式Timer在新预算及当前学生额度核实后恢复。Dot认证云端读取、水位和Outbox审计已由交付回执验证，不再沿用早期未部署结论。
 
-独立代码审查本次因审查执行隔离无法读取目标工作区而未完成，状态为 NOT_PERFORMED_ISOLATION_BLOCKED，不记作通过。自然开市观察转入常态证据，不阻塞工程 PR；历史未知摘要、OperationalError 根因亦不阻塞无关交付。
+已通过的功能和权限审查继承原范围，最终独立证据审查已完成，指出的历史/当前状态混用、旧资金预测标签和投递验证作用域问题已修正。自然开市观察、历史未知摘要、OperationalError和Host Key UNKNOWN移交常态运维，不阻塞已完成的工程交付；容量及版本溯源未通过事实不改写成通过。
 
 ## P17 与 EXH
 
 #398 已合并，其四包隔离迁移/Owner 往返证据沿用原报告。现场 `p17-05-final-preparation.json` 确认当前 `ce0dea99…` 正式 Prepare 为 PREPARED，耗时 75.024886 秒，覆盖 V179/V182/P11/V69；`p17-05-runtime-publication/forward-admission.json` 含四实例正向准入。当前依赖清单包含 NumPy 2.3.5、pandas 2.3.3、SciPy 1.17.1；previous-release 指向 `cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1`。这更新了旧报告中尚未正式 Prepare/发布的事实，不表示 P17 已激活。10:55:34 UTC 现场健康回执仍为 `ce0dea99…`、mode=EXECUTE，strategy/execution 均为 RUNNING、execution.enabled=true、account_recovered=true；同时 market=RECONNECTING、healthy=false。此时 market_open=false、next_open=14:30 UTC，不将账户恢复或策略 RUNNING 概括为整体健康，也不由该投影推断 P17 实例已激活。11:17:20 UTC 再次只读采样，回执 heartbeat 为 11:16:55 UTC，healthy=true、account_recovered=true、market=CONNECTED，strategy/execution 仍为 RUNNING，execution.enabled=true；四实例状态为三个 WAITING_SESSION 和一个 WAITING_NEXT_WEEK，未输出实例敏感内容。此新状态不覆盖 10:55 的历史异常，也不能证明 P17 已激活。固定资金方案维持原授权，重新读取账户前不推断已满足准入。
 
 EXH-01/02/03 已合并；原完整日离线回放、官方只读数据连接与休市实验分别保留原范围。12:33 UTC 有界现场核查中，Alpaca Owner 仍为 factorlab-alpaca、PID 2206830、InvocationID 106e94a1d46c4c7da26d6502003b53e0；TradFi observer Owner 为 factorlab-demo、PID 2217946、InvocationID e5e36dfe25574fc0b014b9462b77ddcd，未发生本轮重启。已加载的相关服务中未见独立 EXH Owner，这不能证明其他调度入口不存在。四实例准入继承已有收据，Activated 保持 NOT_ESTABLISHED；EXH 执行资格及官方模拟盘订单生命周期保持 PENDING_EXTERNAL，开市执行证据为 PENDING_NATURAL_OBSERVATION，不以 RUNNING 或 WAITING 状态代替。未增加交易任务或资金授权。
+
+### P23-01 最终交付：预算授权与额度刷新
+
+健康监管上限调整为 US$2.50/月、US$30/年，优先使用现有 Azure for Students 额度。现有 US$2.074984/月、US$24.899808/年模型处于新上限内，月度余量 US$0.425016，不实施架构或成本优化。此前因 US$2 上限而禁用 Timer 的结论属于历史批次。
+
+2026-12-08重新获准读取余额与 lots 成功：Azure for Students、Enabled、spendingLimit=On；账面US$100，待抵扣US$4.23，预计可用US$95.77，额度到期2027-11-22 14:54:02 UTC。此前TLS连接失败已解除，未绕过证书验证。正式Timer的Disabled=false配置更新成功。逐对象水位及自然通知审计已由后续Dot云端回执补齐，最终审查见本节收尾。
+
+### Dot生产读取及工程收尾
+
+2026-12-08 13:32:56–13:33:25 UTC，Dot现有Entra证书取得Storage audience授权，认证HTTP200；两节点状态、watch.json、生产email前缀完整枚举及唯一审计对象均HTTP200。原始脱敏回执保存在 `P23-01-Dot-Production-Read-Receipt-20261208.json`，包含各请求时间、Storage request ID和对象ETag；无生产写入或触发通知。DOT_CLOUD_READ_VERIFIED=true，证书到期2027-03-02 18:41:41 UTC的续期转常态运维。
+
+demo-01 PRIMARY样本13:33:06.183136Z、读取时年龄7.1秒；arm-01 STANDBY样本13:32:12.313205Z、年龄64.3秒，均为schema1、180秒有效期内。Watcher两条demo水位均为13:32:06.089795Z，两条arm水位均为13:32:12.313205Z；watch.json于13:33Z更新，pending_events为空。demo读取样本比Watcher水位更新一个发布周期，不要求并发读取完全相同。已有连续发布、身份权限及本次真实新鲜对象读取合并支持Publisher交付验收，不重做失败恢复注入实验。
+
+生产自然故障incident `e80d2743-1b74-4b72-9ccb-d7bcdf944009`，demo-01/APPLICATION、FAULT revision0，Watcher reported=true；独立审计operation `aa4d87f6-678e-44da-aa69-0bdace463b3e` 为SEND_OPERATION_SUCCEEDED，provider_accepted/operation_succeeded=true，POST一次、状态读取一次，delivery_confirmed=false。这仅确认发送操作成功，不是收件端Delivered；此前隔离FAULT/RECOVERY实际Delivered证据保持独立。Binance当前SERVICE_UNAVAILABLE转既有常态运维，不重启服务、不人为制造恢复。
+
+正式Timer已在核实学生预计可用US$95.77后恢复Disabled=false；继承已通过的连续调度、跨Host状态持久化、ACS57项回归、Function权限及灾备验收，不重复执行。健康模型US$2.074984/月、US$24.899808/年处于新授权US$2.50/月、US$30/年内。长期开市观察、证书续期、自然通知收件端报告、历史Host Key UNKNOWN及既有容量/版本溯源问题均保留事实并转常态运维，不作为无限工程门槛。最终独立证据审查已完成，历史状态一致性及投递作用域问题已修正；P23-01工程交付结束，原PR #405准备合并，不自动合并。

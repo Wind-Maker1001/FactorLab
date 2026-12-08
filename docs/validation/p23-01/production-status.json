@@ -191,7 +191,7 @@
     "RECOVERY_NOTIFICATION_VERIFIED": true,
     "RELAY_IDEMPOTENCY_VERIFIED": true,
     "idempotency_evidence_scope": "DURABLE_ORIGINAL_OPERATION_QUERY_AND_DUPLICATE_FIXTURE_NO_EXTRA_POST_LOCAL_UNCERTAIN_TRANSPORT_CRASH_AND_WINDOW_REGRESSIONS_NOT_ABSOLUTE_EXACTLY_ONCE",
-    "WATCHER_TIMER_ENABLED": false,
+    "WATCHER_TIMER_ENABLED": true,
     "WATCHER_SCHEDULE_VERIFIED": true,
     "deployment_preconditions": [
       "REST_MINIMUM_RESOURCE_SCOPED_PERMISSION_CONTRACT",
@@ -203,7 +203,7 @@
     "timer_configuration": {
       "schedule": "0 * * * * *",
       "use_monitor": true,
-      "disabled_setting": "true",
+      "disabled_setting": "false",
       "configuration_update": "SUCCEEDED",
       "listener_capture": {
         "started_utc": "2026-12-08T02:18:40.042824+00:00",
@@ -232,7 +232,7 @@
         "postfix_host_recycled_utc": "2026-12-08T02:30:19.930497+00:00",
         "actual_assignment_scope_verified": true,
         "closing_query_scheduled_utc": "2026-12-08T02:43:00Z",
-        "final_timer_policy": "DISABLE_AFTER_BOUNDED_VALIDATION_CORRECTED_MODEL_EXCEEDS_USD2",
+        "final_timer_policy": "HISTORICAL_DISABLED_AT_USD2_CEILING_SUPERSEDED_BY_RESTORE_UNDER_USD2_50",
         "host_container_write_role_id": "0b1af77e-95f4-4951-816b-0861b0e81393",
         "host_container_write_assignment_id": "1527c9b4-5c76-4d93-9d9b-c6b3ab60dcf2",
         "host_container_write_scope": "azure-webjobs-hosts",
@@ -300,7 +300,18 @@
       "next_required_evidence": "TWO_ACTUAL_SCHEDULED_INVOCATION_IDS_AND_OUTBOX_PROCESSING"
     },
     "acceptance_route_enabled": false,
-    "acceptance_configuration_removed_utc": "2026-12-08T02:11:11.110156+00:00"
+    "acceptance_configuration_removed_utc": "2026-12-08T02:11:11.110156+00:00",
+    "authorized_budget": {
+      "monthly_usd": 2.5,
+      "annual_usd": 30,
+      "model_monthly_usd": 2.074984,
+      "model_annual_usd": 24.899808,
+      "within_budget": true,
+      "funding": "EXISTING_AZURE_FOR_STUDENTS_FIRST",
+      "current_available_student_credit_usd": 95.77,
+      "timer_restore_configuration": "SUCCEEDED",
+      "recorded_utc": "2026-12-08T13:27:38.481268+00:00"
+    }
   },
   "watcher_entra_execution_acceptance": {
     "phase": "A_B_SINGLE_DIAGNOSTIC_EXECUTION_AND_IDENTITY_VERIFIED",
@@ -658,8 +669,8 @@
     "failure_injection": "NOT_PERFORMED"
   },
   "dot_external_integration": {
-    "status": "DOT_EXTERNAL_INTEGRATION_BLOCKED",
-    "cloud_read_verified": false,
+    "status": "VERIFIED_PRODUCTION_CERTIFICATE_READ",
+    "cloud_read_verified": true,
     "service_principal_id": "2ce79adf-0b87-4dd1-bbf8-597a092890e0",
     "service_principal_enabled": true,
     "container_reader_assignments_created": [
@@ -675,11 +686,9 @@
       "valid_from_utc": "2026-12-02T18:41:41Z",
       "valid_until_utc": "2027-03-02T18:41:41Z"
     },
-    "missing_external_conditions": [
-      "Dot cloud certificate-authenticated Storage audience read receipt",
-      "Dot actual notification receiving endpoint and receipt"
-    ],
-    "private_key_copied": false
+    "missing_external_conditions": [],
+    "private_key_copied": false,
+    "notification_architecture": "INTEGRATED_ACS_FIXED_RECIPIENT_NO_DOT_RECEIVER_REQUIRED"
   },
   "health_cloud_resources": {
     "region": "japaneast",
@@ -1057,36 +1066,24 @@
   },
   "monitoring": {
     "vm_scoped_cpu_metrics_identity_reads": "VERIFIED_BOTH_NODES",
-    "application_publication": "NOT_DEPLOYED",
-    "independent_watcher": "NOT_DEPLOYED",
-    "dot_blob_read": "NOT_CONFIGURED",
+    "application_publication": "DEPLOYED_VERIFIED",
+    "independent_watcher": "DEPLOYED_TIMER_ENABLED_VERIFIED",
+    "dot_blob_read": "VERIFIED_PRODUCTION_RECEIPT",
     "resource_cost_gate": {
-      "status": "PENDING_COMPLETE_USD2_QUOTE_AND_AUTHENTICATED_RELAY",
-      "monthly_planning_budget_usd": 2,
-      "annual_planning_budget_usd": 24,
+      "status": "WITHIN_AUTHORIZED_BUDGET",
+      "monthly_planning_budget_usd": 2.5,
+      "annual_planning_budget_usd": 30,
+      "monthly_model_usd": 2.074984,
+      "annual_model_usd": 24.899808,
       "funding_policy": "EXISTING_AZURE_FOR_STUDENTS_CREDIT",
       "student_credit_evidence": "student-credit.json",
-      "region": "eastus",
-      "currency": "USD",
-      "days": 30,
-      "application_blob_transactions_monthly": 0.48384,
-      "outbox_writes_monthly": 43200,
-      "outbox_write_cost_monthly": 0.216,
-      "planned_transaction_cost_monthly": 1.0368,
-      "subtotal_with_compute_grant_before_missing_items": 1.0368,
-      "subtotal_without_compute_grant_before_missing_items": 1.73664,
+      "region": "japaneast",
       "complete_cost_model": "health-cost.json",
-      "estimate_status": "PLANNING_MODEL_NOT_MEASURED_COMPLETE_QUOTE",
-      "relay_quote": "UNCONFIRMED",
-      "compute_grant_eligibility": "UNCONFIRMED",
-      "compute_grant_remaining": "UNCONFIRMED",
-      "credits_balance_summary_api": "VERIFIED_USD96_14_ESTIMATED_AVAILABLE",
+      "estimate_status": "PLANNING_NOT_FINAL_BILLING",
+      "credits_balance_summary_api": "VERIFIED_USD95_77_ESTIMATED_AVAILABLE",
       "credit_expiration_utc": "2027-11-22T14:54:02Z",
-      "web_usages_api": "HTTP_404_51021_PROVIDER_REGISTRATION_HINT",
-      "resources_created": true,
-      "created_resource": "factorlab-health-consumption_Y1_japaneast",
-      "function_app_created": false,
-      "relay_created": false
+      "function_app_created": true,
+      "relay_architecture": "INTEGRATED_ACS_NO_SECOND_RUNTIME"
     }
   },
   "acceptance": {
@@ -1113,9 +1110,9 @@
     "deleted_objects": [],
     "reclaimed_bytes": 0,
     "health_cost_model": "health-cost.json",
-    "outbox_etag_and_pending_recovery_order": "IMPLEMENTED_NOT_CLOUD_DEPLOYED",
+    "outbox_etag_and_pending_recovery_order": "DEPLOYED_VERIFIED_INHERITED_ACS_ACCEPTANCE",
     "steady_health_outbox_write_optimization": "NOT_IMPLEMENTED_ORDERING_PROOF_PENDING",
-    "independent_review": "NOT_PERFORMED_ISOLATION_BLOCKED"
+    "independent_review": "COMPLETED_EVIDENCE_CONSISTENCY_FINDINGS_RESOLVED"
   },
   "delivery_states": {
     "CAPACITY_BUDGET_VERIFIED": false,
@@ -1128,23 +1125,23 @@
     "SERVICE_ELIGIBILITY_SCOPE": "EXISTING_STUDENT_SUBSCRIPTION_ACS_CREATION_AND_MI_SEND_SUCCEEDED_CREDIT_OFFSET_PENDING_BILLING",
     "ARM_ISOLATED_RECOVERY_VERIFIED": true,
     "PUBLISHERS_DEPLOYED": true,
-    "PUBLISHERS_VERIFIED": false,
+    "PUBLISHERS_VERIFIED": true,
     "WATCHER_DEPLOYED": true,
-    "WATCHER_VERIFIED": false,
+    "WATCHER_VERIFIED": true,
     "OUTBOX_PERMISSION_VERIFIED": true,
     "NOTIFICATION_ELIGIBILITY_VERIFIED": true,
     "NOTIFICATION_DELIVERY_VERIFIED": true,
-    "DOT_EXTERNAL_INTEGRATION_BLOCKED": true,
-    "INDEPENDENT_REVIEW_VERIFIED": false,
+    "DOT_EXTERNAL_INTEGRATION_BLOCKED": false,
+    "INDEPENDENT_REVIEW_VERIFIED": true,
     "HEALTH_MONITORING_DEPLOYED": true,
     "PRODUCTION_VERSION_VERIFIED": false,
-    "HEALTH_COST_VERIFIED": false,
-    "HEALTH_COST_VERIFICATION_SCOPE": "CORRECTED_TIMER_CREATE_CONTAINER_PLANNING_USD2_074984_EXCEEDS_USD2_ACTUAL_BILLING_PENDING",
-    "DOT_CLOUD_READ_VERIFIED": false,
-    "ENGINEERING_COMPLETE": false,
+    "HEALTH_COST_VERIFIED": true,
+    "HEALTH_COST_VERIFICATION_SCOPE": "USD2_074984_MONTH_USD24_899808_YEAR_PLANNING_WITHIN_AUTHORIZED_USD2_50_USD30_WITHOUT_GRANTS",
+    "DOT_CLOUD_READ_VERIFIED": true,
+    "ENGINEERING_COMPLETE": true,
     "BACKUP_VERIFIED": true,
     "DISASTER_RECOVERY_VERIFIED": true,
-    "HEALTH_MONITORING_VERIFIED": false,
+    "HEALTH_MONITORING_VERIFIED": true,
     "PRODUCTION_DEPLOYED": {
       "backup_observer_inventory": true,
       "retention_batches": true,
@@ -1154,8 +1151,200 @@
     },
     "CAPACITY_OBSERVED": "CLOSED_MARKET_AND_MAINTENANCE_ONLY",
     "PENDING_NATURAL_OBSERVATION": true,
-    "EXTERNAL_BLOCKED": [
-      "DOT_CLOUD_CERTIFICATE_READ_ACCEPTANCE"
-    ]
+    "EXTERNAL_BLOCKED": [],
+    "PUBLISHERS_VERIFICATION_SCOPE": "EXISTING_CONTINUOUS_PUBLICATION_AND_MI_PERMISSION_RECEIPTS_PLUS_DOT_FRESH_SCHEMA_NODE_ROLE_READS_NO_NEW_FAULT_EXPERIMENT",
+    "WATCHER_VERIFICATION_SCOPE": "INHERITED_TIMER_AND_ACS_ACCEPTANCE_PLUS_DOT_FOUR_OBJECT_WATERMARKS_EMPTY_PENDING_AND_NATURAL_FAULT_ORIGINAL_OPERATION_AUDIT",
+    "NOTIFICATION_DELIVERY_VERIFICATION_SCOPE": "ISOLATED_FAULT_AND_RECOVERY_DELIVERED_ONLY_NATURAL_PRODUCTION_FAULT_OPERATION_SUCCEEDED_NOT_DELIVERED"
+  },
+  "dot_production_read_acceptance": {
+    "receipt": "P23-01-Dot-Production-Read-Receipt-20261208.json",
+    "completed_utc": "2026-12-08T13:33:25.722404+00:00",
+    "DOT_CLOUD_READ_VERIFIED": true,
+    "authentication": {
+      "token_issued": true,
+      "http": 200,
+      "utc": "2026-12-08T13:33:03.720098+00:00",
+      "certificate_expiry_utc": "2027-03-02T18:41:41+00:00"
+    },
+    "requests": [
+      {
+        "object": "Entra Storage token",
+        "requested_utc": "2026-12-08T13:32:56.463380+00:00",
+        "http": 200,
+        "observed_utc": "2026-12-08T13:33:03.720098+00:00",
+        "storage_request_id": "0851e996-8d85-4bb9-8dd5-05e6f7edfe02"
+      },
+      {
+        "object": "factorlab-app-health/demo-01.json",
+        "requested_utc": "2026-12-08T13:33:03.720460+00:00",
+        "http": 200,
+        "observed_utc": "2026-12-08T13:33:13.250646+00:00",
+        "storage_request_id": "01ff83d8-301e-0096-5518-871fed000000",
+        "last_modified": "Tue, 08 Dec 2026 13:33:10 GMT",
+        "etag": "\"0x8DF552FCD5F7050\""
+      },
+      {
+        "object": "factorlab-app-health/arm-01.json",
+        "requested_utc": "2026-12-08T13:33:13.251094+00:00",
+        "http": 200,
+        "observed_utc": "2026-12-08T13:33:16.645624+00:00",
+        "storage_request_id": "01ff8996-301e-0096-5118-871fed000000",
+        "last_modified": "Tue, 08 Dec 2026 13:32:12 GMT",
+        "etag": "\"0x8DF552FAAA2A209\""
+      },
+      {
+        "object": "factorlab-app-health-monitor/watch.json",
+        "requested_utc": "2026-12-08T13:33:16.645975+00:00",
+        "http": 200,
+        "observed_utc": "2026-12-08T13:33:20.154725+00:00",
+        "storage_request_id": "01ff9084-301e-0096-2e18-871fed000000",
+        "last_modified": "Tue, 08 Dec 2026 13:33:00 GMT",
+        "etag": "\"0x8DF552FC70BFC98\""
+      },
+      {
+        "object": "production email audit prefix LIST",
+        "requested_utc": "2026-12-08T13:33:20.155151+00:00",
+        "http": 200,
+        "observed_utc": "2026-12-08T13:33:22.841221+00:00",
+        "storage_request_id": "01ff95ab-301e-0096-3118-871fed000000"
+      },
+      {
+        "object": "factorlab-app-health-monitor/email/d2218903b739e5acb316140867d01b1f3e2ad3704cf103f0ec32e5850526f341.json",
+        "requested_utc": "2026-12-08T13:33:22.841880+00:00",
+        "http": 200,
+        "observed_utc": "2026-12-08T13:33:25.721640+00:00",
+        "storage_request_id": "01ff9c34-301e-0096-1f18-871fed000000",
+        "last_modified": "Tue, 08 Dec 2026 02:08:00 GMT",
+        "etag": "\"0x8DF54D015E4B410\""
+      }
+    ],
+    "nodes": {
+      "demo-01": {
+        "read": 200,
+        "publication_state": "FRESH",
+        "schema_version": 1,
+        "node": "demo-01",
+        "role": "PRIMARY",
+        "sampled_at_utc": "2026-12-08T13:33:06.183136+00:00",
+        "valid_for_seconds": 180,
+        "blob_last_modified": "Tue, 08 Dec 2026 13:33:10 GMT",
+        "age_seconds": 7.1,
+        "applications": {
+          "binance": {
+            "major_fault_codes": [
+              "SERVICE_UNAVAILABLE"
+            ]
+          },
+          "alpaca": {
+            "major_fault_codes": []
+          },
+          "tradfi": {
+            "major_fault_codes": []
+          }
+        },
+        "current_application_verdict": "MAJOR_CODES_REPORTED"
+      },
+      "arm-01": {
+        "read": 200,
+        "publication_state": "FRESH",
+        "schema_version": 1,
+        "node": "arm-01",
+        "role": "STANDBY",
+        "sampled_at_utc": "2026-12-08T13:32:12.313205+00:00",
+        "valid_for_seconds": 180,
+        "blob_last_modified": "Tue, 08 Dec 2026 13:32:12 GMT",
+        "age_seconds": 64.3,
+        "applications": {
+          "binance": {
+            "major_fault_codes": []
+          },
+          "alpaca": {
+            "major_fault_codes": []
+          },
+          "tradfi": {
+            "major_fault_codes": []
+          }
+        },
+        "current_application_verdict": "NO_MAJOR_CODES_REPORTED"
+      }
+    },
+    "watcher": {
+      "read_http": 200,
+      "blob_last_modified": "Tue, 08 Dec 2026 13:33:00 GMT",
+      "watermarks": {
+        "demo-01/PUBLICATION": {
+          "last_sampled_at": "2026-12-08T13:32:06.089795+00:00",
+          "incident_id": null,
+          "revision": 0,
+          "reported": false,
+          "healthy_samples": 0
+        },
+        "demo-01/APPLICATION": {
+          "last_sampled_at": "2026-12-08T13:32:06.089795+00:00",
+          "incident_id": "e80d2743-1b74-4b72-9ccb-d7bcdf944009",
+          "revision": 0,
+          "reported": true,
+          "healthy_samples": 0
+        },
+        "arm-01/PUBLICATION": {
+          "last_sampled_at": "2026-12-08T13:32:12.313205+00:00",
+          "incident_id": null,
+          "revision": 0,
+          "reported": false,
+          "healthy_samples": 0
+        },
+        "arm-01/APPLICATION": {
+          "last_sampled_at": "2026-12-08T13:32:12.313205+00:00",
+          "incident_id": null,
+          "revision": 0,
+          "reported": false,
+          "healthy_samples": 0
+        }
+      },
+      "pending_events": []
+    },
+    "audit": {
+      "list_http": 200,
+      "enumeration_complete": true,
+      "records": [
+        {
+          "file": "email/d2218903b739e5acb316140867d01b1f3e2ad3704cf103f0ec32e5850526f341.json",
+          "http": 200,
+          "last_modified": "Tue, 08 Dec 2026 02:08:00 GMT",
+          "operation_id": "aa4d87f6-678e-44da-aa69-0bdace463b3e",
+          "state": "SEND_OPERATION_SUCCEEDED",
+          "provider_accepted": true,
+          "operation_succeeded": true,
+          "delivery_confirmed": false,
+          "provider_status": "Succeeded",
+          "first_sent_utc": "2026-12-08T02:06:00.180826+00:00",
+          "next_attempt_at": "2026-12-08T02:09:00.136024+00:00",
+          "post_attempts": 1,
+          "status_reads": 1,
+          "event": {
+            "event_id": "80d68fe7-a4e3-440f-aad3-937e7c88af68",
+            "incident_id": "e80d2743-1b74-4b72-9ccb-d7bcdf944009",
+            "revision": 0,
+            "node": "demo-01",
+            "channel": "APPLICATION",
+            "kind": "FAULT",
+            "sampled_at_utc": "2026-12-08T02:05:11.995218+00:00",
+            "created_at_utc": "2026-12-08T02:06:00.022100+00:00",
+            "expires_at_utc": "2026-12-08T02:16:00.022100+00:00"
+          }
+        }
+      ],
+      "listed_audits": 1
+    },
+    "production_writes": 0,
+    "notifications_triggered": 0
+  },
+  "operations_handoff": {
+    "binance": "SERVICE_UNAVAILABLE_EXISTING_OPERATIONS_INCIDENT_NO_P23_SCOPE_EXPANSION",
+    "host_key_root_cause": "UNKNOWN_NO_FURTHER_INVESTIGATION",
+    "natural_notification": "SEND_OPERATION_SUCCEEDED_NOT_RECIPIENT_DELIVERED",
+    "long_term_observation": "ROUTINE_OPERATIONS_NOT_ENGINEERING_GATE",
+    "historical_capacity_and_provenance_findings": "RETAINED_NOT_RELABELED_VERIFIED",
+    "final_independent_review": "COMPLETED_CONSISTENCY_FINDINGS_RESOLVED"
   }
 }

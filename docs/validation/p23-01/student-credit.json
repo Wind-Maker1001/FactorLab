@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "evidence_date_utc": "2026-12-07",
+  "evidence_date_utc": "2026-12-08",
   "subscription_type": "Azure for Students",
   "quota_id": "AzureForStudents_2018-01-01",
   "subscription_state": "Enabled",
@@ -10,8 +10,8 @@
   "credit_start_utc": "2026-11-22T14:54:02.0000000Z",
   "credit_expiration_utc": "2027-11-22T14:54:02.0000000Z",
   "current_book_balance_usd": 100.0,
-  "pending_eligible_charges_usd": -3.86,
-  "estimated_available_usd": 96.14,
+  "pending_eligible_charges_usd": -4.23,
+  "estimated_available_usd": 95.77,
   "expired_credit_usd": 0.0,
   "pending_adjustments_usd": 0.0,
   "billing_currency": "CNY",
@@ -48,22 +48,33 @@
     },
     "arithmetic_exhaustion_date_before_expiry_cap": "2027-08-17",
     "end_of_credit_validity": "2027-11-22",
-    "unused_credit_after_expiry": "NOT_ASSUMED_AVAILABLE"
+    "unused_credit_after_expiry": "NOT_ASSUMED_AVAILABLE",
+    "status": "HISTORICAL_USD2_CEILING_FORECAST_NOT_CURRENT_USD2_50_FORECAST",
+    "previous_balance_evidence_date_utc": "2026-12-07"
   },
   "offer_terms": {
     "annual_renewal": "AVAILABLE_WHILE_STUDENT_USING_SCHOOL_EMAIL_NOT_ASSUMED_AUTOMATIC_OR_ALREADY_FUNDED",
     "credit_exhaustion": "SUBSCRIPTION_DISABLED",
     "native_services_exclusion_review": "BLOB_FUNCTIONS_LOGIC_APPS_NOT_LISTED_AS_EXCLUDED",
     "separately_licensed_mail_account": "ELIGIBILITY_AND_AUTHORIZATION_PENDING",
-    "excluded_categories": ["Marketplace", "third-party branded products", "separately licensed products", "support plans", "Azure DevOps", "Visual Studio subscriptions", "Visual Studio App Center", "ExpressRoute"],
-    "existing_authenticated_notification_resources": "NONE_RETURNED_BY_SUBSCRIPTION_RESOURCE_QUERY"
+    "excluded_categories": [
+      "Marketplace",
+      "third-party branded products",
+      "separately licensed products",
+      "support plans",
+      "Azure DevOps",
+      "Visual Studio subscriptions",
+      "Visual Studio App Center",
+      "ExpressRoute"
+    ],
+    "existing_authenticated_notification_resources": "DEDICATED_ACS_INTEGRATED_WATCHER_VERIFIED"
   },
   "funding_boundaries": {
     "subscription_conversion": false,
     "payment_method_added": false,
     "marketplace_purchase": false,
-    "health_monthly_planning_usd": 2,
-    "health_annual_planning_usd": 24,
+    "health_monthly_planning_usd": 2.5,
+    "health_annual_planning_usd": 30,
     "credit_is_subscription_shared": true
   },
   "alerts": {
@@ -78,10 +89,10 @@
   },
   "verification": {
     "STUDENT_CREDIT_VERIFIED": true,
-    "SERVICE_ELIGIBILITY_VERIFIED": false,
-    "HEALTH_COST_VERIFIED": false,
-    "HEALTH_MONITORING_DEPLOYED": false,
-    "DOT_CLOUD_READ_VERIFIED": false
+    "SERVICE_ELIGIBILITY_VERIFIED": true,
+    "HEALTH_COST_VERIFIED": true,
+    "HEALTH_MONITORING_DEPLOYED": true,
+    "DOT_CLOUD_READ_VERIFIED": true
   },
   "sources": [
     "ARM subscriptions GET api2022-12-01",
@@ -90,5 +101,15 @@
     "Microsoft.CostManagement query api2025-03-01 subscription scope",
     "https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p/",
     "https://azure.microsoft.com/en-us/free/students/"
-  ]
+  ],
+  "current_refresh": {
+    "recorded_utc": "2026-12-08T13:27:38.481268+00:00",
+    "subscription_state": "Enabled",
+    "subscription_type": "Azure for Students",
+    "spending_limit": "On",
+    "balance_query": "SUCCEEDED",
+    "lots_query": "SUCCEEDED",
+    "credit_expiration_utc": "2027-11-22T14:54:02.0000000Z",
+    "timer_enablement": "SETTING_UPDATE_SUCCEEDED"
+  }
 }
