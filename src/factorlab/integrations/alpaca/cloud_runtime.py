@@ -602,7 +602,19 @@ def main(argv=None):
                 signal.signal(signum, lambda *_: runtime.stop.set())
             runtime.run()
     except (ValueError, PermissionError, AuthenticationError, PermissionDenied, sqlite3.DatabaseError) as error:
-        print(json.dumps({'state': 'REFUSED', 'error': type(error).__name__}), flush=True)
+        diagnostic = {'state': 'REFUSED', 'error': type(error).__name__}
+        if isinstance(error, sqlite3.DatabaseError):
+            diagnostic['sqlite_errorcode'] = getattr(error, 'sqlite_errorcode', None)
+            diagnostic['sqlite_errorname'] = getattr(error, 'sqlite_errorname', None)
+            frames = []
+            trace = error.__traceback__
+            while trace is not None:
+                frames.append({'file': trace.tb_frame.f_code.co_filename,
+                               'function': trace.tb_frame.f_code.co_name,
+                               'line': trace.tb_lineno})
+                trace = trace.tb_next
+            diagnostic['frames'] = frames
+        print(json.dumps(diagnostic), flush=True)
         return 78
     return 0
 

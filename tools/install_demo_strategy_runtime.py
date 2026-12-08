@@ -36,6 +36,10 @@ def require_runtime_command(pid, expected_command):
         raise RuntimeError('running process differs from the isolated release command')
 
 
+def process_start_ticks(pid):
+    return int(Path(f'/proc/{pid}/stat').read_text().rsplit(')', 1)[1].split()[19])
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--commit', required=True)
@@ -60,6 +64,9 @@ def main():
         old_venv = Path(old_python).parent.parent
         # C08 uses bin/factorlab-demo; later releases use bin/python -m ... .
         old_pid = int(command('systemctl', 'show', UNIT, '-p', 'MainPID', '--value'))
+        boot_id = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+        old_invocation_id = command('systemctl', 'show', UNIT, '-p', 'InvocationID', '--value')
+        old_start_ticks = process_start_ticks(old_pid) if old_pid else None
         if old_pid:
             old_command = Path(f'/proc/{old_pid}/cmdline').read_bytes().decode().rstrip('\0').split('\0')
             environment = dict(item.split('=', 1) for item in
@@ -159,6 +166,9 @@ def main():
         command('systemctl', 'daemon-reload')
         command('systemctl', 'enable', '--now', 'factorlab-demo-strategy-deploy.timer')
         result = dict(event='RUNTIME_DEPLOYED', commit=args.commit, old_pid=old_pid, pid=accepted['pid'],
+            boot_id=boot_id, old_start_ticks=old_start_ticks,
+            start_ticks=process_start_ticks(accepted['pid']), old_invocation_id=old_invocation_id,
+            invocation_id=command('systemctl', 'show', UNIT, '-p', 'InvocationID', '--value'),
             recovery_seconds=time.time() - started, ledger_inodes_preserved=all(after_inodes.get(k) == v for k,v in inodes.items()),
             before_budget=before.get('global_budget'), after_budget=accepted.get('global_budget'),
             unknown=accepted.get('unknown_count'), status=accepted.get('status'))

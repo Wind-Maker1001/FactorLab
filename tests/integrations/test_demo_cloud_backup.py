@@ -381,6 +381,41 @@ def test_prune_respects_retention_and_never_deletes_sole_recoverable_copy(tmp_pa
         backup_mod.prune_backups(backup_root, retention_days=0, min_valid_copies=1, now_utc=now)
 
 
+def test_retention_batches_resume_interrupted_deletion_and_verify_survivor(tmp_path, monkeypatch):
+    root = _make_private_dir(tmp_path / 'backups')
+    names = ['backup-20261001T031500Z', 'backup-20261002T031500Z',
+             'backup-20261122T031500Z']
+    for name in names:
+        _make_private_dir(root / name)
+        (root / name / 'payload').write_bytes(b'0123456789')
+    verified = []
+    def verify(path, **kwargs):
+        verified.append(path.name)
+        return {'total_bytes': 10}
+    monkeypatch.setattr(backup_mod, 'verify_backup', verify)
+    remove = backup_mod.shutil.rmtree
+    def interrupted(path):
+        raise OSError('interrupted deletion')
+    monkeypatch.setattr(backup_mod.shutil, 'rmtree', interrupted)
+    now = datetime(2026, 11, 22, tzinfo=timezone.utc)
+    with pytest.raises(OSError, match='interrupted deletion'):
+        backup_mod.prune_backups(root, now_utc=now, max_prunes=1)
+    assert not (root / names[0]).exists()
+    assert (root / ('.retention-delete-' + names[0])).is_dir()
+    assert (root / names[-1]).is_dir()
+    monkeypatch.setattr(backup_mod.shutil, 'rmtree', remove)
+    first = backup_mod.prune_backups(root, now_utc=now, max_prunes=1)
+    assert first['pruned_count'] == 1
+    assert first['remaining_expired_count'] == 1
+    assert first['total_kept_bytes'] == 20
+    assert first['verified_kept_bytes'] == 10
+    second = backup_mod.prune_backups(root, now_utc=now, max_prunes=1)
+    assert second['pruned_count'] == 1
+    assert second['remaining_expired_count'] == 0
+    assert verified == [names[-1]] * 3
+    assert (root / names[-1]).is_dir()
+
+
 def test_verify_rejects_broken_funding_continuity_and_secret_files(tmp_path):
     state = _seed_execute_state(tmp_path / 'execute-state', funding_complete=False)
     backup_root = _make_private_dir(tmp_path / 'backups')
@@ -973,3 +1008,72 @@ def test_failed_drill_cleans_even_when_retention_was_requested(tmp_path, monkeyp
         backup_mod.drill_restore(snapshot, keep_restored=True)
     assert not list(root.glob('.kept-restore-drill-*'))
     assert not list(root.glob('.snapshot-expand-*'))
+
+
+@pytest.mark.parametrize('compressed', [False, True])
+@pytest.mark.parametrize('recovery_manifest', [False, True])
+def test_external_observer_snapshot_restores_wal_and_evidence(
+        tmp_path, monkeypatch, compressed, recovery_manifest):
+    if recovery_manifest:
+        monkeypatch.setattr(storage, 'machine_id', lambda: 'b' * 32)
+        monkeypatch.setenv('FACTORLAB_DR_REVISION', 'a' * 40)
+    else:
+        monkeypatch.delenv('FACTORLAB_DR_REVISION', raising=False)
+    state = tmp_path / 'state'
+    observer = tmp_path / 'observer'
+    for root in (state, observer):
+        root.mkdir(mode=0o700)
+    with closing(sqlite3.connect(state / 'runtime.sqlite3')) as db:
+        db.execute('CREATE TABLE example (value)')
+    (state / 'runtime.sqlite3').chmod(0o600)
+    with closing(sqlite3.connect(observer / 'observations.sqlite3')) as db:
+        db.execute('PRAGMA journal_mode=WAL')
+        db.execute('CREATE TABLE samples (observed_at TEXT PRIMARY KEY, day TEXT, payload TEXT)')
+        db.execute("INSERT INTO samples VALUES ('2026-12-07T09:00:00+00:00', '2026-12-07', 'committed-in-wal')")
+        db.execute('CREATE TABLE lifecycle (id INTEGER PRIMARY KEY, starts INTEGER)')
+        db.execute('INSERT INTO lifecycle VALUES (1, 1)')
+        db.commit()
+        for path in observer.iterdir():
+            path.chmod(0o600)
+        for name in ('daily-2026-12-07.json', 'tradfi-health.json'):
+            storage.atomic_json(observer / name, {'samples': 1})
+        destination = tmp_path / 'backup'
+        storage.backup_state(state, destination, observer_root=observer, compressed=compressed)
+    assert backup_mod.verify_backup(destination)['database_count'] == 2
+    if recovery_manifest:
+        from factorlab.integrations.offsite_backup import _verify_market
+        assert 'external/tradfi-observer/tradfi-health.json' in _verify_market(
+            destination, 'binance')['files']
+    restored = tmp_path / 'restored'
+    storage.restore_state(destination, restored)
+    evidence = restored / storage._OBSERVER
+    with closing(sqlite3.connect(evidence / 'observations.sqlite3')) as db:
+        assert db.execute('SELECT payload FROM samples').fetchall() == [('committed-in-wal',)]
+    source_summary = backup_mod.verify_backup(destination)['observer']
+    restored_summary = backup_mod._read_observer_summary(restored)
+    assert source_summary == restored_summary
+    with closing(sqlite3.connect(evidence / 'observations.sqlite3')) as db:
+        db.execute("UPDATE samples SET payload='changed-valid-sqlite'")
+        db.commit()
+    changed = backup_mod._read_observer_summary(restored)
+    assert changed['content_sha256'] != source_summary['content_sha256']
+    assert changed['rows'] == source_summary['rows']
+    assert json.loads((evidence / 'daily-2026-12-07.json').read_text()) == {'samples': 1}
+    assert json.loads((evidence / 'tradfi-health.json').read_text()) == {'samples': 1}
+    storage.atomic_json(evidence / 'tradfi-health.json', {'samples': 999})
+    with pytest.raises(SafetyBlocked, match='inventory'):
+        backup_mod.inspect_state_snapshot(restored, expect_backup_manifest=True)
+
+
+def test_observer_preflight_includes_evidence_and_wal(tmp_path, monkeypatch):
+    state, observer, backups = (tmp_path / name for name in ('state', 'observer', 'backups'))
+    for root in (state, observer, backups):
+        root.mkdir(mode=0o700)
+    (observer / 'observations.sqlite3').write_bytes(b'x' * 1000)
+    (observer / 'observations.sqlite3-wal').write_bytes(b'x' * 200)
+    storage.atomic_json(observer / 'daily-2026-12-07.json', {'samples': 1})
+    for path in observer.iterdir():
+        path.chmod(0o600)
+    monkeypatch.setattr(backup_mod.shutil, 'disk_usage', lambda _: SimpleNamespace(free=1))
+    with pytest.raises(SafetyBlocked, match='insufficient backup destination space'):
+        backup_mod._preflight_backup_space(state, backups, observer_root=observer, drill=True)

@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "scope": "P23-01 PR #405 production read-only",
+  "started_utc": "2026-12-08T13:32:56.342819+00:00",
+  "identity": "FactorLab-Dot-Monitor existing Entra certificate; Storage audience",
+  "authentication": {
+    "token_issued": true,
+    "http": 200,
+    "utc": "2026-12-08T13:33:03.720098+00:00",
+    "certificate_expiry_utc": "2027-03-02T18:41:41+00:00"
+  },
+  "requests": [
+    {
+      "object": "Entra Storage token",
+      "requested_utc": "2026-12-08T13:32:56.463380+00:00",
+      "http": 200,
+      "observed_utc": "2026-12-08T13:33:03.720098+00:00",
+      "storage_request_id": "0851e996-8d85-4bb9-8dd5-05e6f7edfe02"
+    },
+    {
+      "object": "factorlab-app-health/demo-01.json",
+      "requested_utc": "2026-12-08T13:33:03.720460+00:00",
+      "http": 200,
+      "observed_utc": "2026-12-08T13:33:13.250646+00:00",
+      "storage_request_id": "01ff83d8-301e-0096-5518-871fed000000",
+      "last_modified": "Tue, 08 Dec 2026 13:33:10 GMT",
+      "etag": "\"0x8DF552FCD5F7050\""
+    },
+    {
+      "object": "factorlab-app-health/arm-01.json",
+      "requested_utc": "2026-12-08T13:33:13.251094+00:00",
+      "http": 200,
+      "observed_utc": "2026-12-08T13:33:16.645624+00:00",
+      "storage_request_id": "01ff8996-301e-0096-5118-871fed000000",
+      "last_modified": "Tue, 08 Dec 2026 13:32:12 GMT",
+      "etag": "\"0x8DF552FAAA2A209\""
+    },
+    {
+      "object": "factorlab-app-health-monitor/watch.json",
+      "requested_utc": "2026-12-08T13:33:16.645975+00:00",
+      "http": 200,
+      "observed_utc": "2026-12-08T13:33:20.154725+00:00",
+      "storage_request_id": "01ff9084-301e-0096-2e18-871fed000000",
+      "last_modified": "Tue, 08 Dec 2026 13:33:00 GMT",
+      "etag": "\"0x8DF552FC70BFC98\""
+    },
+    {
+      "object": "production email audit prefix LIST",
+      "requested_utc": "2026-12-08T13:33:20.155151+00:00",
+      "http": 200,
+      "observed_utc": "2026-12-08T13:33:22.841221+00:00",
+      "storage_request_id": "01ff95ab-301e-0096-3118-871fed000000"
+    },
+    {
+      "object": "factorlab-app-health-monitor/email/d2218903b739e5acb316140867d01b1f3e2ad3704cf103f0ec32e5850526f341.json",
+      "requested_utc": "2026-12-08T13:33:22.841880+00:00",
+      "http": 200,
+      "observed_utc": "2026-12-08T13:33:25.721640+00:00",
+      "storage_request_id": "01ff9c34-301e-0096-1f18-871fed000000",
+      "last_modified": "Tue, 08 Dec 2026 02:08:00 GMT",
+      "etag": "\"0x8DF54D015E4B410\""
+    }
+  ],
+  "nodes": {
+    "demo-01": {
+      "read": 200,
+      "publication_state": "FRESH",
+      "schema_version": 1,
+      "node": "demo-01",
+      "role": "PRIMARY",
+      "sampled_at_utc": "2026-12-08T13:33:06.183136+00:00",
+      "valid_for_seconds": 180,
+      "blob_last_modified": "Tue, 08 Dec 2026 13:33:10 GMT",
+      "age_seconds": 7.1,
+      "applications": {
+        "binance": {
+          "major_fault_codes": [
+            "SERVICE_UNAVAILABLE"
+          ]
+        },
+        "alpaca": {
+          "major_fault_codes": []
+        },
+        "tradfi": {
+          "major_fault_codes": []
+        }
+      },
+      "current_application_verdict": "MAJOR_CODES_REPORTED"
+    },
+    "arm-01": {
+      "read": 200,
+      "publication_state": "FRESH",
+      "schema_version": 1,
+      "node": "arm-01",
+      "role": "STANDBY",
+      "sampled_at_utc": "2026-12-08T13:32:12.313205+00:00",
+      "valid_for_seconds": 180,
+      "blob_last_modified": "Tue, 08 Dec 2026 13:32:12 GMT",
+      "age_seconds": 64.3,
+      "applications": {
+        "binance": {
+          "major_fault_codes": []
+        },
+        "alpaca": {
+          "major_fault_codes": []
+        },
+        "tradfi": {
+          "major_fault_codes": []
+        }
+      },
+      "current_application_verdict": "NO_MAJOR_CODES_REPORTED"
+    }
+  },
+  "watcher": {
+    "read_http": 200,
+    "blob_last_modified": "Tue, 08 Dec 2026 13:33:00 GMT",
+    "watermarks": {
+      "demo-01/PUBLICATION": {
+        "last_sampled_at": "2026-12-08T13:32:06.089795+00:00",
+        "incident_id": null,
+        "revision": 0,
+        "reported": false,
+        "healthy_samples": 0
+      },
+      "demo-01/APPLICATION": {
+        "last_sampled_at": "2026-12-08T13:32:06.089795+00:00",
+        "incident_id": "e80d2743-1b74-4b72-9ccb-d7bcdf944009",
+        "revision": 0,
+        "reported": true,
+        "healthy_samples": 0
+      },
+      "arm-01/PUBLICATION": {
+        "last_sampled_at": "2026-12-08T13:32:12.313205+00:00",
+        "incident_id": null,
+        "revision": 0,
+        "reported": false,
+        "healthy_samples": 0
+      },
+      "arm-01/APPLICATION": {
+        "last_sampled_at": "2026-12-08T13:32:12.313205+00:00",
+        "incident_id": null,
+        "revision": 0,
+        "reported": false,
+        "healthy_samples": 0
+      }
+    },
+    "pending_events": []
+  },
+  "audit": {
+    "list_http": 200,
+    "enumeration_complete": true,
+    "records": [
+      {
+        "file": "email/d2218903b739e5acb316140867d01b1f3e2ad3704cf103f0ec32e5850526f341.json",
+        "http": 200,
+        "last_modified": "Tue, 08 Dec 2026 02:08:00 GMT",
+        "operation_id": "aa4d87f6-678e-44da-aa69-0bdace463b3e",
+        "state": "SEND_OPERATION_SUCCEEDED",
+        "provider_accepted": true,
+        "operation_succeeded": true,
+        "delivery_confirmed": false,
+        "provider_status": "Succeeded",
+        "first_sent_utc": "2026-12-08T02:06:00.180826+00:00",
+        "next_attempt_at": "2026-12-08T02:09:00.136024+00:00",
+        "post_attempts": 1,
+        "status_reads": 1,
+        "event": {
+          "event_id": "80d68fe7-a4e3-440f-aad3-937e7c88af68",
+          "incident_id": "e80d2743-1b74-4b72-9ccb-d7bcdf944009",
+          "revision": 0,
+          "node": "demo-01",
+          "channel": "APPLICATION",
+          "kind": "FAULT",
+          "sampled_at_utc": "2026-12-08T02:05:11.995218+00:00",
+          "created_at_utc": "2026-12-08T02:06:00.022100+00:00",
+          "expires_at_utc": "2026-12-08T02:16:00.022100+00:00"
+        }
+      }
+    ],
+    "listed_audits": 1
+  },
+  "completed_utc": "2026-12-08T13:33:25.722404+00:00",
+  "production_writes": 0,
+  "notifications_triggered": 0
+}

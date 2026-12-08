@@ -1,0 +1,2687 @@
+{
+  "sampled_at_utc": "2026-12-07T11:41:06.565910+00:00",
+  "releases": [
+    {
+      "path": "/opt/factorlab/releases/242b5d678b36017105a99e8008c3227669efe70c",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/7ac628dd1942ce0506792bda562ea4f67526b029",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service"
+        },
+        {
+          "release": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-health.service.d/20-strategy-release.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-daily-report.service.d/20-strategy-release.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/40-formal-release.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/90-r02-return.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/40-formal-release.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/90-r02-return.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/50-p10-05-revision.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/factorlab-dr/contracts/binance-r01.json"
+        }
+      ],
+      "metadata": {
+        "revision": "80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+        "deployment-result.json": {
+          "commit": "80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "event": "RUNTIME_DEPLOYED",
+          "status": "RUNNING"
+        }
+      },
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/864671649626993bce84629dc9f64d3cc4e3f015",
+      "references": [],
+      "metadata": {
+        "deployment-result.json": {
+          "commit": "864671649626993bce84629dc9f64d3cc4e3f015",
+          "event": "RUNTIME_DEPLOYED",
+          "status": "RUNNING"
+        }
+      },
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-order-recovery-c227b062",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-order-recovery-c227b062",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzz-order-recovery.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-order-recovery-c227b062",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzz-order-recovery.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-state-storage-31dd310f",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-state-storage-31dd310f",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzz-storage-v1.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-state-storage-31dd310f",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-health.service.d/zzzzzzzz-storage-v1.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-state-storage-31dd310f",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-daily-report.service.d/zzzzzzzz-storage-v1.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-state-storage-31dd310f",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/zzzzzzzzzz-p23-01-observer.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-state-storage-31dd310f",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/zzzzzzzzz-storage-isolated-backup.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-state-storage-31dd310f",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/zzzzzzzz-storage-v1.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "PROCESS",
+          "pid": 2217946
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-owner-timing.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzz-tradfi-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzz-tradfi-cadence.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzz-tradfi-joint.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzz-tradfi-recovery.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzz-tradfi-funding.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-round-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzz-tradfi-audit-journal.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzz-tradfi-stale-quote.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzz-tradfi-field-scan.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzz-tradfi-freshness-boundary.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzz-tradfi-client-identity.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-health.service.d/zzzzzzzzzzzzzzzz-tradfi-funding.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-owner-timing.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzz-tradfi-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzz-tradfi-cadence.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzz-tradfi-joint.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzz-tradfi-recovery.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzz-tradfi-funding.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-round-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzz-tradfi-audit-journal.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzz-tradfi-stale-quote.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzz-tradfi-field-scan.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzz-tradfi-freshness-boundary.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzz-tradfi-client-identity.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-owner-timing.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzz-tradfi-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzz-tradfi-cadence.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzz-tradfi-joint.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzz-tradfi-recovery.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzz-tradfi-funding.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-round-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzz-tradfi-audit-journal.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzz-tradfi-stale-quote.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzz-tradfi-field-scan.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzz-tradfi-freshness-boundary.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzz-tradfi-client-identity.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "ACTIVE",
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-audit-journal",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-audit-journal",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzz-tradfi-audit-journal.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-audit-journal",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzz-tradfi-audit-journal.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-audit-journal",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzz-tradfi-audit-journal.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-cadence",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-cadence",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzz-tradfi-cadence.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-cadence",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzz-tradfi-cadence.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-cadence",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzz-tradfi-cadence.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-client-identity",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-client-identity",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzz-tradfi-client-identity.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-client-identity",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzz-tradfi-client-identity.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-client-identity",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzz-tradfi-client-identity.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-field-scan",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-field-scan",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzz-tradfi-field-scan.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-field-scan",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzz-tradfi-field-scan.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-field-scan",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzz-tradfi-field-scan.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-freshness-boundary",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-freshness-boundary",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzz-tradfi-freshness-boundary.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-freshness-boundary",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzz-tradfi-freshness-boundary.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-freshness-boundary",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzz-tradfi-freshness-boundary.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzz-tradfi-funding.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-health.service.d/zzzzzzzzzzzzzzzz-tradfi-funding.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzz-tradfi-funding.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzz-tradfi-funding.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding-metadata",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding-metadata",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding-metadata",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding-metadata",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding-pages",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding-pages",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding-pages",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding-pages",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-funding-plan",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-order-reads",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-order-reads",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-order-reads",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-order-reads",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-order-reads-v2",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-order-reads-v2",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-order-reads-v2",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-order-reads-v2",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-owner-timing",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-owner-timing",
+          "source": "PROCESS",
+          "pid": 2217946
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-owner-timing",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-owner-timing.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-owner-timing",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-owner-timing.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-owner-timing",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-owner-timing.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "ACTIVE",
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-recovery",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-recovery",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzz-tradfi-recovery.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-recovery",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzz-tradfi-recovery.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-recovery",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzz-tradfi-recovery.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-round-telemetry",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-round-telemetry",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-round-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-round-telemetry",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-round-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-round-telemetry",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-round-telemetry.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-stale-quote",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-stale-quote",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzz-tradfi-stale-quote.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-stale-quote",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzzzzzz-tradfi-stale-quote.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-stale-quote",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzzzzzz-tradfi-stale-quote.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-telemetry",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-telemetry",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzz-tradfi-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-telemetry",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzzzzz-tradfi-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/binance-tradfi-joint-69c38092-telemetry",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-tradfi-observer.service.d/zzzzzzzzzzzzz-tradfi-telemetry.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/d3a0ff066719fddec3d402a60d4cb9c154d06142",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/dcff4f477262d268dff0924c9634a2ae491d76aa",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p10-12-dcff4f4-quote-5593ac44",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/p10-12-dcff4f4-quote-5593ac44",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/20-release.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [
+        "/var/lib/factorlab-demo/archives/p10-12-before-reset-20261128T170106Z/factorlab-demo-execute.service.d/20-release.conf"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p10-12-reset-f602980",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p10-12-reset-margin",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "PROCESS",
+          "pid": 2217349
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "PROCESS",
+          "pid": 2217352
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-owner-timing.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-metadata.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzz-tradfi-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzz-tradfi-cadence.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzz-tradfi-joint.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-sqlite-diagnostic.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzz-tradfi-recovery.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzz-tradfi-funding.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzz-p16-04-runtime.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-round-telemetry.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzz-tradfi-audit-journal.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzz-tradfi-stale-quote.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-sqlite-diagnostic.before-snapshot"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/95-reset-cycle.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzz-tradfi-order-reads.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzz-tradfi-field-scan.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzz-tradfi-freshness-boundary.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzz-tradfi-funding-pages.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzz-tradfi-client-identity.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-health.service.d/95-p11-04-active-state.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-strategy-deploy.service.d/zzzzzzzzzz-order-recovery.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/zzzzzzzzzz-p23-01-observer.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/99-zzz-maintenance-deadlines.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/zzzzzzzzz-storage-isolated-backup.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/98-current-owner-source.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p10-12-reset-margin",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/95-p11-04-active-state.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "ACTIVE",
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p11-01-binance-1f84663",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p11-01-binance-c5a54b2-rotation",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p11-01-binance-coherent",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p11-01-binance-d6671e5",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p11-01-binance-e2438ea",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p11-01-binance-funding-clock",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/p11-01-binance-funding-clock",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-health.service.d/95-p11-04-active-state.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p11-01-binance-funding-clock",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/95-p11-04-active-state.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p11-01-binance-observation",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-01-binance-account-recovery",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-01-binance-terminal",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-02-budget-amendment",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-02-budget-owner-v1",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-02-signed-571dfa35",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-02-signed-mailbox-v1",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-02-signed-refresh-v1",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-02-signed-scheduler-v1",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-02-zero-position-v1",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/p16-02-zero-position-v1",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/99-p11-research.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-03-execution-quote-v1",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/p16-03-execution-quote-v1",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zz-p16-03-qualification.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-03-frozen-bar-v1",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-03-position-margin-v1",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-03-qualification-order-v1",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v1",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v2",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v3",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v4",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v5",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v6",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v7",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/p16-04-funding-carry-v7",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzz-p16-04-runtime.conf"
+        },
+        {
+          "release": "/opt/factorlab/releases/p16-04-funding-carry-v7",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/98-current-owner-source.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v7-backup-drill-v5",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/p16-04-funding-carry-v7-backup-drill-v5",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-backup.service.d/98-current-owner-source.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v7-native-projection-bar-v2",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v7-native-projection-bar-v3",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v7-native-projection-health-v4",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/p16-04-funding-carry-v7-native-projection-health-v4",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzz-p16-04-runtime.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/p16-04-funding-carry-v7-native-projection-v1",
+      "references": [],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/tradfi-health-worker-7af64ha9",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/tradfi-health-worker-7af64ha9",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-health.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-worker-identity.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/tradfi-sqlite-diagnostic-10xntxnb",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/tradfi-sqlite-diagnostic-10xntxnb",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-sqlite-diagnostic.before-snapshot"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab/releases/tradfi-sqlite-snapshot-zd_y596q",
+      "references": [
+        {
+          "release": "/opt/factorlab/releases/tradfi-sqlite-snapshot-zd_y596q",
+          "source": "PROCESS",
+          "pid": 2217349
+        },
+        {
+          "release": "/opt/factorlab/releases/tradfi-sqlite-snapshot-zd_y596q",
+          "source": "PROCESS",
+          "pid": 2217352
+        },
+        {
+          "release": "/opt/factorlab/releases/tradfi-sqlite-snapshot-zd_y596q",
+          "source": "CONFIG",
+          "path": "/etc/systemd/system/factorlab-demo-execute.service.d/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz-sqlite-diagnostic.conf"
+        }
+      ],
+      "metadata": {},
+      "receipt_references": [],
+      "classifications": [
+        "ACTIVE",
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca",
+      "references": [],
+      "metadata": {
+        "revision": "0e10f13a98041b7838d89bd208f95cd20cf72fca"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3f2ba17ddc914dc3b9685a3390bcebe0.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/14f1cf1e825346039f4923b4ff028ca2.json",
+        "/var/lib/factorlab-alpaca-paper/p17-05-runtime-publication/previous-release"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/14f1cf1e825346039f4923b4ff028ca2.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv",
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": [
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3f2ba17ddc914dc3b9685a3390bcebe0.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": [
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407",
+            "a043d564bdf430bda2f87ef3559ae23f0b0dc509430aceb4e8115238be6cf901"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/17f0c3f41966943bb3a415d1e9a486e10066dfea",
+      "references": [],
+      "metadata": {
+        "revision": "17f0c3f41966943bb3a415d1e9a486e10066dfea"
+      },
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/2ce8c9bfd35f7f514289c94e015c784b7b7daf89",
+      "references": [],
+      "metadata": {
+        "revision": "2ce8c9bfd35f7f514289c94e015c784b7b7daf89"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/b4536d2f1b264c8c8e4fe83f895ca13a.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/b4536d2f1b264c8c8e4fe83f895ca13a.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/2ce8c9bfd35f7f514289c94e015c784b7b7daf89/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/2ce8c9bfd35f7f514289c94e015c784b7b7daf89/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": []
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/2e02729157b1e6a9c277506533d1af1fc1a6a1a0",
+      "references": [],
+      "metadata": {
+        "revision": "2e02729157b1e6a9c277506533d1af1fc1a6a1a0"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-5f64a81fb54cf2d2b684f681c888c3ca02d78a576c751be656c844863f332944.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-5f64a81fb54cf2d2b684f681c888c3ca02d78a576c751be656c844863f332944.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/2e02729157b1e6a9c277506533d1af1fc1a6a1a0/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/2e02729157b1e6a9c277506533d1af1fc1a6a1a0/venv/bin/python"
+          ],
+          "runtime_sha256": [
+            "48b8ce8d36665c9dca39f3336ff26a9b09c7aef307faba1658afad9bb60a441e"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd",
+      "references": [],
+      "metadata": {
+        "revision": "7d7fb75f95ff71deca389e37ffee492996fc28bd"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3c15dd4a722e4f11b2de2f974f45c9f2.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/69987442f8be4fc6909e4eb1a882146c.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/a964280a5fe4467cb1e0e921953c6f60.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3c15dd4a722e4f11b2de2f974f45c9f2.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/69987442f8be4fc6909e4eb1a882146c.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/a964280a5fe4467cb1e0e921953c6f60.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": []
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+      "references": [
+        {
+          "release": "/opt/factorlab-alpaca/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "source": "CONFIG",
+          "path": "/etc/factorlab-dr/contracts/alpaca-r01.json"
+        }
+      ],
+      "metadata": {
+        "revision": "80d22fa23b2bedd557684dd4db9559e6180ffb9e"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-03a2a2a7f573924c9ed6019388d8f07af96f378e86994ea1c96ee92969a61a66.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-03a2a2a7f573924c9ed6019388d8f07af96f378e86994ea1c96ee92969a61a66.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e/venv/bin/python"
+          ],
+          "runtime_sha256": [
+            "16f97f24013fb6664cbccf8fd022808ada81f1a219364cf48b99b6c83885e83b"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/864671649626993bce84629dc9f64d3cc4e3f015",
+      "references": [],
+      "metadata": {
+        "revision": "864671649626993bce84629dc9f64d3cc4e3f015"
+      },
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/94230d433400c9473f3209b55ee43e1ca3987d39",
+      "references": [],
+      "metadata": {
+        "revision": "94230d433400c9473f3209b55ee43e1ca3987d39"
+      },
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05",
+      "references": [],
+      "metadata": {
+        "revision": "96ddbe68dade0c36c1056c69847a961244073c05"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/51a72110da654f1a9182978b583bad32.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/2fe369eb493748d7b5cd1b9f8b5b507b.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/6f76faf736b5414f9d96dd9ea7c3b2d6.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/dc74cfc8f20d4b229d22492992b3a5a0.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/b4536d2f1b264c8c8e4fe83f895ca13a.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/14f1cf1e825346039f4923b4ff028ca2.json",
+        "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/boot-96ddbe68dade0c36c1056c69847a961244073c05.json",
+        "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/boot-96ddbe68dade0c36c1056c69847a961244073c05-tick.json",
+        "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/runtime-admissions/43244eb8470344ab9242f18bc9e48b90.json",
+        "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/runtime-admissions/6d5c9d963e5d4abcb579605601a2abd4.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/14f1cf1e825346039f4923b4ff028ca2.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": [
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/2fe369eb493748d7b5cd1b9f8b5b507b.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/51a72110da654f1a9182978b583bad32.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/6f76faf736b5414f9d96dd9ea7c3b2d6.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/b4536d2f1b264c8c8e4fe83f895ca13a.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/dc74cfc8f20d4b229d22492992b3a5a0.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": [
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "c931647f8f5d8bfaba193684062e637893afdd9893d665d13a50ba9210051f2e"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/97d029a419105203141c6b3a385ff03f28ae52ff",
+      "references": [],
+      "metadata": {
+        "revision": "97d029a419105203141c6b3a385ff03f28ae52ff"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-eb09d7cce0bc0f65dfb711901974571745c2f1cf6df88fa12925c0ca80518e02.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-eb09d7cce0bc0f65dfb711901974571745c2f1cf6df88fa12925c0ca80518e02.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/97d029a419105203141c6b3a385ff03f28ae52ff/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/97d029a419105203141c6b3a385ff03f28ae52ff/venv/bin/python"
+          ],
+          "runtime_sha256": [
+            "0fe15405f87133df561a7740e93295d23f108fa7f707e2cc12b6be12f35da2c2"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/a90e00dec582966804c53104694b744008850c59",
+      "references": [],
+      "metadata": {
+        "revision": "a90e00dec582966804c53104694b744008850c59"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-d48a5a4d0fe055aab1c1efa16367eb989086b2c5a0422116bef9066118089388.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-d48a5a4d0fe055aab1c1efa16367eb989086b2c5a0422116bef9066118089388.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/a90e00dec582966804c53104694b744008850c59/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/a90e00dec582966804c53104694b744008850c59/venv/bin/python"
+          ],
+          "runtime_sha256": [
+            "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/b31159beb258a5b8f116c51d56eaca3faa0874eb",
+      "references": [],
+      "metadata": {
+        "revision": "b31159beb258a5b8f116c51d56eaca3faa0874eb"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/51a72110da654f1a9182978b583bad32.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/51a72110da654f1a9182978b583bad32.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/b31159beb258a5b8f116c51d56eaca3faa0874eb/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/b31159beb258a5b8f116c51d56eaca3faa0874eb/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": []
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1",
+      "references": [],
+      "metadata": {
+        "revision": "cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-2683f9d86f1b3d1ad69d0bd311db939f8bbcb0e7ee18e8e8e9ae40c861873409.json",
+        "/opt/factorlab-alpaca/previous-release"
+      ],
+      "classifications": [
+        "PREVIOUS",
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-2683f9d86f1b3d1ad69d0bd311db939f8bbcb0e7ee18e8e8e9ae40c861873409.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1/venv/bin/python"
+          ],
+          "runtime_sha256": [
+            "1e5ea5116d5ba5b649b9031673edcbc25d02b17a088da0a6106bbd876b502686"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/ce0dea99d8ec171290c5e1ab7da668c399c32ec0",
+      "references": [
+        {
+          "release": "/opt/factorlab-alpaca/releases/ce0dea99d8ec171290c5e1ab7da668c399c32ec0",
+          "source": "PROCESS",
+          "pid": 2206830
+        }
+      ],
+      "metadata": {
+        "revision": "ce0dea99d8ec171290c5e1ab7da668c399c32ec0"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/dc74cfc8f20d4b229d22492992b3a5a0.json"
+      ],
+      "classifications": [
+        "ACTIVE",
+        "CURRENT",
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/dc74cfc8f20d4b229d22492992b3a5a0.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/ce0dea99d8ec171290c5e1ab7da668c399c32ec0/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/ce0dea99d8ec171290c5e1ab7da668c399c32ec0/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": [
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "c931647f8f5d8bfaba193684062e637893afdd9893d665d13a50ba9210051f2e"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/d912c8e1b7be42dbeb7cd33038f32bf84f326b5f",
+      "references": [],
+      "metadata": {
+        "revision": "d912c8e1b7be42dbeb7cd33038f32bf84f326b5f"
+      },
+      "receipt_references": [],
+      "classifications": [
+        "UNKNOWN"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN"
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14",
+      "references": [],
+      "metadata": {
+        "revision": "e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-b0330060e418ab755d2a485cd5e7f36de0b60bd2da796c96fccab7a5dc9e0b39.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-b0330060e418ab755d2a485cd5e7f36de0b60bd2da796c96fccab7a5dc9e0b39.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14/venv/bin/python"
+          ],
+          "runtime_sha256": [
+            "2f6bbe99e06ef297ecc1fcc134d8e11a4df25f31ee29fc9e9afba903c907f335"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/e9791e129fb9e0de8a489d17691e959023849e21",
+      "references": [],
+      "metadata": {
+        "revision": "e9791e129fb9e0de8a489d17691e959023849e21"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-cab2e100edfdde97eb0858b3d08f655b4167a0cee87bf4d8a22566866b91e670.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-cab2e100edfdde97eb0858b3d08f655b4167a0cee87bf4d8a22566866b91e670.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/e9791e129fb9e0de8a489d17691e959023849e21/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/e9791e129fb9e0de8a489d17691e959023849e21/venv/bin/python"
+          ],
+          "runtime_sha256": [
+            "6ef90c4a5bdce7d846a9c65b49540cfd408506a69737e26e791055c882866cc1"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e",
+      "references": [],
+      "metadata": {
+        "revision": "fc5a6a5e82161d848547ad15f18da86bdc80bb4e"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/2fe369eb493748d7b5cd1b9f8b5b507b.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/6f76faf736b5414f9d96dd9ea7c3b2d6.json",
+        "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/boot-fc5a6a5e82161d848547ad15f18da86bdc80bb4e-tick.json",
+        "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/boot-fc5a6a5e82161d848547ad15f18da86bdc80bb4e-uncertain.json",
+        "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/runtime-admissions/43244eb8470344ab9242f18bc9e48b90.json",
+        "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/runtime-admissions/6d5c9d963e5d4abcb579605601a2abd4.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/2fe369eb493748d7b5cd1b9f8b5b507b.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/6f76faf736b5414f9d96dd9ea7c3b2d6.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": []
+        }
+      ]
+    },
+    {
+      "path": "/opt/factorlab-alpaca/releases/p16-01-financing-v1",
+      "references": [],
+      "metadata": {
+        "revision": "9f42e4b534339b290382fb8dd070628caac9b335"
+      },
+      "receipt_references": [
+        "/var/lib/factorlab-alpaca-paper/r01-return/p18-runtime-cutover.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3c15dd4a722e4f11b2de2f974f45c9f2.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/69987442f8be4fc6909e4eb1a882146c.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3f2ba17ddc914dc3b9685a3390bcebe0.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/a964280a5fe4467cb1e0e921953c6f60.json",
+        "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-bd8fc4a2e4d5ad5fd975c228cd566f120e85673044b049cf877457f585fe2c8e.json"
+      ],
+      "classifications": [
+        "REFERENCED"
+      ],
+      "deletion_authorized": false,
+      "rollback_eligibility": "NOT_ESTABLISHED_BY_REFERENCE_SCAN",
+      "runtime_admission_references": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3c15dd4a722e4f11b2de2f974f45c9f2.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3f2ba17ddc914dc3b9685a3390bcebe0.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages"
+          ],
+          "runtime_sha256": [
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407",
+            "a043d564bdf430bda2f87ef3559ae23f0b0dc509430aceb4e8115238be6cf901"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/69987442f8be4fc6909e4eb1a882146c.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/a964280a5fe4467cb1e0e921953c6f60.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-bd8fc4a2e4d5ad5fd975c228cd566f120e85673044b049cf877457f585fe2c8e.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python"
+          ],
+          "runtime_sha256": [
+            "a043d564bdf430bda2f87ef3559ae23f0b0dc509430aceb4e8115238be6cf901"
+          ]
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "path": "/opt/factorlab-alpaca/current",
+      "target": "/opt/factorlab-alpaca/releases/ce0dea99d8ec171290c5e1ab7da668c399c32ec0"
+    },
+    {
+      "path": "/opt/factorlab-alpaca/previous-release",
+      "target": "/opt/factorlab-alpaca/releases/cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1"
+    }
+  ],
+  "scope": "PROCESS_FD_MAPS_AND_SYSTEMD_CONFIG_ONLY_RECEIPT_AUDIT_PENDING",
+  "receipt_audit": {
+    "sampled_at_utc": "2026-12-07T11:42:46.999825+00:00",
+    "receipt_path_references": [
+      {
+        "path": "/var/lib/factorlab-demo/archives/p10-12-before-reset-20261128T170106Z/factorlab-demo-execute.service.d/20-release.conf",
+        "releases": [
+          "/opt/factorlab/releases/p10-12-dcff4f4-quote-5593ac44"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/p18-runtime-cutover.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/p16-01-financing-v1"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/51a72110da654f1a9182978b583bad32.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/b31159beb258a5b8f116c51d56eaca3faa0874eb",
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-b0330060e418ab755d2a485cd5e7f36de0b60bd2da796c96fccab7a5dc9e0b39.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-eb09d7cce0bc0f65dfb711901974571745c2f1cf6df88fa12925c0ca80518e02.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/97d029a419105203141c6b3a385ff03f28ae52ff"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-5f64a81fb54cf2d2b684f681c888c3ca02d78a576c751be656c844863f332944.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/2e02729157b1e6a9c277506533d1af1fc1a6a1a0"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3c15dd4a722e4f11b2de2f974f45c9f2.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd",
+          "/opt/factorlab-alpaca/releases/p16-01-financing-v1"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/69987442f8be4fc6909e4eb1a882146c.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd",
+          "/opt/factorlab-alpaca/releases/p16-01-financing-v1"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/2fe369eb493748d7b5cd1b9f8b5b507b.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05",
+          "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-03a2a2a7f573924c9ed6019388d8f07af96f378e86994ea1c96ee92969a61a66.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/6f76faf736b5414f9d96dd9ea7c3b2d6.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05",
+          "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/dc74cfc8f20d4b229d22492992b3a5a0.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/ce0dea99d8ec171290c5e1ab7da668c399c32ec0",
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3f2ba17ddc914dc3b9685a3390bcebe0.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca",
+          "/opt/factorlab-alpaca/releases/p16-01-financing-v1"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/a964280a5fe4467cb1e0e921953c6f60.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd",
+          "/opt/factorlab-alpaca/releases/p16-01-financing-v1"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-d48a5a4d0fe055aab1c1efa16367eb989086b2c5a0422116bef9066118089388.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/a90e00dec582966804c53104694b744008850c59"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/b4536d2f1b264c8c8e4fe83f895ca13a.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/2ce8c9bfd35f7f514289c94e015c784b7b7daf89",
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-cab2e100edfdde97eb0858b3d08f655b4167a0cee87bf4d8a22566866b91e670.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/e9791e129fb9e0de8a489d17691e959023849e21"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-bd8fc4a2e4d5ad5fd975c228cd566f120e85673044b049cf877457f585fe2c8e.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/p16-01-financing-v1"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/14f1cf1e825346039f4923b4ff028ca2.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca",
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-2683f9d86f1b3d1ad69d0bd311db939f8bbcb0e7ee18e8e8e9ae40c861873409.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/p17-05-runtime-publication/previous-release",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/boot-fc5a6a5e82161d848547ad15f18da86bdc80bb4e-tick.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/boot-96ddbe68dade0c36c1056c69847a961244073c05.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/boot-fc5a6a5e82161d848547ad15f18da86bdc80bb4e-uncertain.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/boot-96ddbe68dade0c36c1056c69847a961244073c05-tick.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/runtime-admissions/43244eb8470344ab9242f18bc9e48b90.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05",
+          "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e"
+        ]
+      },
+      {
+        "path": "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/runtime-admissions/6d5c9d963e5d4abcb579605601a2abd4.json",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05",
+          "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e"
+        ]
+      },
+      {
+        "path": "/opt/factorlab-alpaca/previous-release",
+        "releases": [
+          "/opt/factorlab-alpaca/releases/cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1"
+        ]
+      }
+    ],
+    "scanned_text_files": 5283,
+    "oversized_text_files": [
+      "/var/lib/factorlab-alpaca-paper/p17-05-runtime-proof/source-qualification/candidate-2-bars.json",
+      "/var/lib/factorlab-alpaca-paper/p17-05-runtime-proof/source-qualification/candidate-1-bars.json",
+      "/var/lib/factorlab-alpaca-paper/p17-05-runtime-proof/source-qualification/candidate-0-bars.json",
+      "/var/lib/factorlab-alpaca-paper/p17-05-runtime-proof/source-qualification/candidate-3-bars.json",
+      "/var/lib/factorlab-alpaca-paper/p17-05-runtime-proof/source-overlap/candidate-2-bars.json",
+      "/var/lib/factorlab-alpaca-paper/p17-05-runtime-proof/source-overlap/candidate-1-bars.json",
+      "/var/lib/factorlab-alpaca-paper/p17-05-runtime-proof/source-overlap/candidate-0-bars.json",
+      "/var/lib/factorlab-alpaca-paper/p17-05-runtime-proof/source-overlap/candidate-3-bars.json",
+      "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/p17-05-publication-before.json",
+      "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-probe-replacement.json",
+      "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-probe-previous.json",
+      "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-v179-v182-financial/V182-installed-pair.json",
+      "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-v179-v182-financial/V179-installed-pair.json",
+      "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/owner-tick-observations-fc5a6a5e82161d848547ad15f18da86bdc80bb4e.json",
+      "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/owner-tick-observations-96ddbe68dade0c36c1056c69847a961244073c05.json",
+      "/var/lib/factorlab-alpaca-paper/p23-01-preserved-evidence/post396-owner-roundtrip/owner-tick-observations.json",
+      "/opt/factorlab/repo/docs/validation/ci-perf-03/run-43721499381.json",
+      "/opt/factorlab/repo/docs/validation/ci-perf-03/run-43717685960.json"
+    ],
+    "scope": "DEPTH_4_TEXT_AND_SYMLINKS_NOT_SQLITE_OR_COMPRESSED_MANIFEST_CONTENT"
+  },
+  "deletion_receipt": {
+    "objects_deleted": [],
+    "reclaimed_bytes": 0,
+    "status": "NOT_EXECUTED_INCOMPLETE_REFERENCE_COVERAGE"
+  },
+  "limitations": [
+    "Initial process/config matching includes prefix matches and is conservative; exact release boundaries require reconciliation.",
+    "Receipt audit depth four; oversized text, SQLite references and compressed snapshot metadata not inspected.",
+    "Absence of a scanned reference does not establish UNREFERENCED."
+  ],
+  "runtime_admission_audit": [
+    {
+      "market": "alpaca",
+      "binding_count": 7,
+      "binding_root_keys": [
+        "map"
+      ]
+    },
+    {
+      "market": "alpaca",
+      "receipts": [
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/14f1cf1e825346039f4923b4ff028ca2.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv",
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": [
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407",
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407",
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407",
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407",
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/2fe369eb493748d7b5cd1b9f8b5b507b.json",
+          "paths": [
+            "/opt/factorlab-alpaca/current/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3c15dd4a722e4f11b2de2f974f45c9f2.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/3f2ba17ddc914dc3b9685a3390bcebe0.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/0e10f13a98041b7838d89bd208f95cd20cf72fca/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": [
+            "a043d564bdf430bda2f87ef3559ae23f0b0dc509430aceb4e8115238be6cf901",
+            "a043d564bdf430bda2f87ef3559ae23f0b0dc509430aceb4e8115238be6cf901",
+            "a043d564bdf430bda2f87ef3559ae23f0b0dc509430aceb4e8115238be6cf901",
+            "a043d564bdf430bda2f87ef3559ae23f0b0dc509430aceb4e8115238be6cf901",
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407",
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407",
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407",
+            "2553e39fc82d843593865ea91c0dcc7713dee41ac3c9f60f0d256cceeccb3407"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/51a72110da654f1a9182978b583bad32.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/b31159beb258a5b8f116c51d56eaca3faa0874eb/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/b31159beb258a5b8f116c51d56eaca3faa0874eb/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/69987442f8be4fc6909e4eb1a882146c.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/6f76faf736b5414f9d96dd9ea7c3b2d6.json",
+          "paths": [
+            "/opt/factorlab-alpaca/current/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/fc5a6a5e82161d848547ad15f18da86bdc80bb4e/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/a964280a5fe4467cb1e0e921953c6f60.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/7d7fb75f95ff71deca389e37ffee492996fc28bd/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/b4536d2f1b264c8c8e4fe83f895ca13a.json",
+          "paths": [
+            "/opt/factorlab-alpaca/current/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/2ce8c9bfd35f7f514289c94e015c784b7b7daf89/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/2ce8c9bfd35f7f514289c94e015c784b7b7daf89/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": []
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/dc74cfc8f20d4b229d22492992b3a5a0.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/96ddbe68dade0c36c1056c69847a961244073c05/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/ce0dea99d8ec171290c5e1ab7da668c399c32ec0/venv/bin/python",
+            "/opt/factorlab-alpaca/releases/ce0dea99d8ec171290c5e1ab7da668c399c32ec0/venv/lib/python3.13/site-packages",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/35a97f8950ae7b8b813ee47d49e07240f0cb0991a4c99a2f8ca8b07ad763aa8f",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/5a3b721c53b3edfa14475baea1751c91b32c8fcc51ece847c52409dea46a3ee3",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/71d2dd9b25317e28d0b9d04d860ca3455d4abcd38d157932dd55d7711cd2c5b7",
+            "/var/lib/factorlab-alpaca-paper/r01-return/strategy-releases/d5271af9f9af861310efef862e1d5315137e2715a9cc7202565d81812f0eb3c5"
+          ],
+          "runtime_sha256": [
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "128fe067859d199aa2e207fe98567f2364ac33d0608ba6090657cb8f8f6cc678",
+            "c931647f8f5d8bfaba193684062e637893afdd9893d665d13a50ba9210051f2e",
+            "c931647f8f5d8bfaba193684062e637893afdd9893d665d13a50ba9210051f2e",
+            "c931647f8f5d8bfaba193684062e637893afdd9893d665d13a50ba9210051f2e",
+            "c931647f8f5d8bfaba193684062e637893afdd9893d665d13a50ba9210051f2e"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-03a2a2a7f573924c9ed6019388d8f07af96f378e86994ea1c96ee92969a61a66.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/80d22fa23b2bedd557684dd4db9559e6180ffb9e/venv/bin/python",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"
+          ],
+          "runtime_sha256": [
+            "16f97f24013fb6664cbccf8fd022808ada81f1a219364cf48b99b6c83885e83b"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-2683f9d86f1b3d1ad69d0bd311db939f8bbcb0e7ee18e8e8e9ae40c861873409.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/cdb0b2bbe6926ab01fbb7cb586f70b7a3a6d82b1/venv/bin/python",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"
+          ],
+          "runtime_sha256": [
+            "1e5ea5116d5ba5b649b9031673edcbc25d02b17a088da0a6106bbd876b502686"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-5f64a81fb54cf2d2b684f681c888c3ca02d78a576c751be656c844863f332944.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/2e02729157b1e6a9c277506533d1af1fc1a6a1a0/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/2e02729157b1e6a9c277506533d1af1fc1a6a1a0/venv/bin/python",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"
+          ],
+          "runtime_sha256": [
+            "48b8ce8d36665c9dca39f3336ff26a9b09c7aef307faba1658afad9bb60a441e"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-b0330060e418ab755d2a485cd5e7f36de0b60bd2da796c96fccab7a5dc9e0b39.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/e451adc3308ae401e8e5bb8cc8dc3f6a930b6d14/venv/bin/python",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"
+          ],
+          "runtime_sha256": [
+            "2f6bbe99e06ef297ecc1fcc134d8e11a4df25f31ee29fc9e9afba903c907f335"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-bd8fc4a2e4d5ad5fd975c228cd566f120e85673044b049cf877457f585fe2c8e.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/p16-01-financing-v1/venv/bin/python",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"
+          ],
+          "runtime_sha256": [
+            "a043d564bdf430bda2f87ef3559ae23f0b0dc509430aceb4e8115238be6cf901"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-cab2e100edfdde97eb0858b3d08f655b4167a0cee87bf4d8a22566866b91e670.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/e9791e129fb9e0de8a489d17691e959023849e21/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/e9791e129fb9e0de8a489d17691e959023849e21/venv/bin/python",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"
+          ],
+          "runtime_sha256": [
+            "6ef90c4a5bdce7d846a9c65b49540cfd408506a69737e26e791055c882866cc1"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-d48a5a4d0fe055aab1c1efa16367eb989086b2c5a0422116bef9066118089388.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/a90e00dec582966804c53104694b744008850c59/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/a90e00dec582966804c53104694b744008850c59/venv/bin/python",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"
+          ],
+          "runtime_sha256": [
+            "274b4d5bcf19fc89f9255a1946918a2d3f32499af860dfaeb792cabaecd59916"
+          ]
+        },
+        {
+          "receipt": "/var/lib/factorlab-alpaca-paper/r01-return/runtime-admissions/reference-eb09d7cce0bc0f65dfb711901974571745c2f1cf6df88fa12925c0ca80518e02.json",
+          "paths": [
+            "/opt/factorlab-alpaca/releases/97d029a419105203141c6b3a385ff03f28ae52ff/venv/lib/python3.13/site-packages",
+            "/opt/factorlab-alpaca/releases/97d029a419105203141c6b3a385ff03f28ae52ff/venv/bin/python",
+            "/opt/factorlab/python/cpython-3.13.18-linux-x86_64-gnu/bin/python3.13"
+          ],
+          "runtime_sha256": [
+            "0fe15405f87133df561a7740e93295d23f108fa7f707e2cc12b6be12f35da2c2"
+          ]
+        }
+      ],
+      "admission_digests_without_path_receipt": [
+        "762369d8098312e886d799c8cde3e235a998abf319617a049cbb21c555781600"
+      ]
+    },
+    {
+      "market": "binance",
+      "receipts": [],
+      "admission_digests_without_path_receipt": []
+    }
+  ],
+  "unresolved_runtime_identity_blocks_cleanup": true,
+  "runtime_admission_audit_scope": "Persisted receipt paths and current/previous admission columns; binding contents not yet decoded; historical states and compressed sources pending."
+}

@@ -1,0 +1,16 @@
+{
+  "Name": "FactorLab VM Metrics Read",
+  "IsCustom": true,
+  "Description": "Read Azure Monitor metric definitions and values at an assigned VM scope.",
+  "Actions": [
+    "Microsoft.Insights/metricDefinitions/read",
+    "Microsoft.Insights/metrics/read"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/subscriptions/<subscription-id>/resourceGroups/rg-factorlab-demo",
+    "/subscriptions/<subscription-id>/resourceGroups/factorlab-test"
+  ]
+}
