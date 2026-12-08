@@ -9,43 +9,217 @@
     "runtime_architecture": "INTEGRATED_ACS_ADAPTER_NO_SEPARATE_RELAY_RUNTIME",
     "uncertain_send_policy": "QUERY_PERSISTED_ORIGINAL_OPERATION_THEN_DELIVERY_UNKNOWN_AFTER_REPEATABILITY_WINDOW_NO_AUTOMATIC_RESEND",
     "assignment_scope_requirement": "DEDICATED_ACS_RESOURCE_ONLY",
-    "forbidden_permissions": ["Owner", "Contributor", "delete", "listKeys", "regenerateKey", "key_management"],
-    "rest_minimum_permissions_verified": false,
-    "rest_authorization_contract_status": "DOCUMENTED_CUSTOM_READ_WRITE_PENDING_ACTUAL_MI_VALIDATION",
+    "forbidden_permissions": [
+      "Owner",
+      "Contributor",
+      "delete",
+      "listKeys",
+      "regenerateKey",
+      "key_management"
+    ],
+    "rest_minimum_permissions_verified": true,
+    "rest_authorization_contract_status": "DOCUMENTED_CUSTOM_READ_WRITE_ACTUAL_WATCHER_MI_POST_ACCEPTED",
     "rest_authorization_source": "https://learn.microsoft.com/en-us/samples/azure-samples/communication-services-dotnet-quickstarts/email-sample-send-email-with-managed-identity/",
     "operation_id_deduplication_guarantee": "OPERATION_CORRELATION_ONLY",
-    "repeatability_contract": {"headers":["Repeatability-Request-Id","Repeatability-First-Sent"],"tracking_seconds":300,"source":"https://learn.microsoft.com/en-us/rest/api/communication/repeatable-requests","api_version":"2025-09-01","actual_validation":"PENDING"},
-    "acs_resources": {
-      "email_service":"factorlab-health-email-c2fde7",
-      "communication_service":"factorlab-health-acs-c2fde7",
-      "domain":"6ba3b9d9-937e-44af-aaeb-4d937d20c589.azurecomm.net",
-      "data_location":"Asia Pacific",
-      "provisioning_state":"Succeeded",
-      "managed_domain_verification":"Domain_SPF_DKIM_DKIM2_DMARC_VERIFIED",
-      "role_definition_id":"833289cc-60c5-4ee6-8f78-2f59a8c21dc8",
-      "role_assignment_id":"f2b632d2-0b74-5acd-948d-a0a8ad967f0b",
-      "assignment_scope":"/subscriptions/c2fde7b9-2627-422d-bc8b-b7ff32b315f5/resourceGroups/rg-factorlab-demo/providers/Microsoft.Communication/communicationServices/factorlab-health-acs-c2fde7",
-      "subscription_offer_platform_creation":"SUCCEEDED_WITH_EXISTING_AZURE_FOR_STUDENTS_SUBSCRIPTION",
-      "student_credit_email_meter_offset":"NOT_YET_OBSERVED"
+    "repeatability_contract": {
+      "headers": [
+        "Repeatability-Request-Id",
+        "Repeatability-First-Sent"
+      ],
+      "tracking_seconds": 300,
+      "source": "https://learn.microsoft.com/en-us/rest/api/communication/repeatable-requests",
+      "api_version": "2025-09-01",
+      "actual_validation": "HEADERS_ACCEPTED_ON_REAL_SENDS_ORIGINAL_OPERATION_GET_SUCCEEDED_REPLAY_WINDOW_EXERCISED_IN_LOCAL_REGRESSIONS"
     },
-    "adapter_source_status":"IMPLEMENTED_PENDING_CLOUD_DEPLOYMENT",
-    "adapter_affected_tests":{"passed":57,"failed":0,"elapsed_seconds":0.57},
-    "bounded_email_log_exports":{"enabled":true,"acs_setting":"p23-acs-bounded-delivery","function_setting":"p23-watcher-email-execution","workspace_customer_id":"43c88d0f-55bb-427f-876e-808a39772458","steady_state_policy":"REMOVE_AFTER_BOUNDED_ACCEPTANCE"},
-    "independent_adapter_review":{"initial_findings":3,"fixes":"FRESH_REPLAY_WINDOW_CHECK_RETAIN_RECOVERY_ON_RECURRENCE_SHARED_CONFIGURED_QUOTA_STORE","final_review":"PENDING"},
-    "normal_month_full_planning_cost_without_grants_usd":1.858984,
+    "acs_resources": {
+      "email_service": "factorlab-health-email-c2fde7",
+      "communication_service": "factorlab-health-acs-c2fde7",
+      "domain": "6ba3b9d9-937e-44af-aaeb-4d937d20c589.azurecomm.net",
+      "data_location": "Asia Pacific",
+      "provisioning_state": "Succeeded",
+      "managed_domain_verification": "Domain_SPF_DKIM_DKIM2_DMARC_VERIFIED",
+      "role_definition_id": "833289cc-60c5-4ee6-8f78-2f59a8c21dc8",
+      "role_assignment_id": "f2b632d2-0b74-5acd-948d-a0a8ad967f0b",
+      "assignment_scope": "/subscriptions/c2fde7b9-2627-422d-bc8b-b7ff32b315f5/resourceGroups/rg-factorlab-demo/providers/Microsoft.Communication/communicationServices/factorlab-health-acs-c2fde7",
+      "subscription_offer_platform_creation": "SUCCEEDED_WITH_EXISTING_AZURE_FOR_STUDENTS_SUBSCRIPTION",
+      "student_credit_email_meter_offset": "NOT_YET_OBSERVED"
+    },
+    "adapter_source_status": "DEPLOYED_CLOUD_ACCEPTANCE_IN_PROGRESS",
+    "integrated_package": {
+      "source_commit": "131b1b8acc2f280d49bdf56bc85967c617ea76d6",
+      "blob": "watcher-acs-integrated-v1.zip",
+      "sha256": "f43d970a38e1735078704dbb1b009ad97d969ef10054d9f5d91a0294a3bab303",
+      "bytes": 3393958,
+      "etag": "0x8DF54CE4B14BAC3",
+      "uploaded_utc": "2026-12-08T01:55:10Z",
+      "upload_count": 1,
+      "acceptance_id": "58238580-234c-4c35-a8d8-0d00cc8f8b15"
+    },
+    "adapter_affected_tests": {
+      "passed": 57,
+      "failed": 0,
+      "elapsed_seconds": 0.57
+    },
+    "bounded_email_log_exports": {
+      "enabled": false,
+      "acs_setting": "p23-acs-bounded-delivery",
+      "function_setting": "p23-watcher-email-execution",
+      "workspace_customer_id": "43c88d0f-55bb-427f-876e-808a39772458",
+      "steady_state_policy": "REMOVE_AFTER_BOUNDED_ACCEPTANCE",
+      "acs_enabled": false,
+      "acs_deleted_utc": "2026-12-08T02:03:44.595856+00:00",
+      "function_deleted_utc": "2026-12-08T02:11:11.110156+00:00",
+      "function_observed_billable_bytes": 11776,
+      "function_snapshot_retail_usd": 3.1689216e-05
+    },
+    "independent_adapter_review": {
+      "initial_findings": 3,
+      "fixes": "FRESH_REPLAY_WINDOW_CHECK_RETAIN_RECOVERY_ON_RECURRENCE_SHARED_CONFIGURED_QUOTA_STORE",
+      "final_review": "COMPLETED_NO_REMAINING_VERIFIED_FINDINGS",
+      "reviewed_commit": "131b1b8acc2f280d49bdf56bc85967c617ea76d6"
+    },
+    "fault_email_acceptance": {
+      "test_id": "58238580-234c-4c35-a8d8-0d00cc8f8b15",
+      "invocation_id": "2d01d9a0-4757-40a9-968b-05bc7c94d56d",
+      "http_status": 200,
+      "timestamp_utc": "2026-12-08T01:55:43.608302Z",
+      "incident_id": "3642df77-8ca1-41cb-a1ba-2962a6470050",
+      "revision": 0,
+      "event_id": "1f424c06-eee6-477f-b503-2bd43a48f52a",
+      "operation_id": "3600ee38-6656-4713-972b-24e62ae9e12b",
+      "request_id": "368b274a-96a2-4142-b579-1e32776f3fd4",
+      "first_sent": "Tue, 08 Dec 2026 01:55:43 GMT",
+      "provider_accepted": true,
+      "operation_succeeded": true,
+      "delivery_confirmed": false,
+      "post_attempts": 1,
+      "status_reads": 1,
+      "production_objects_modified": false,
+      "delivery_report_confirmed": true
+    },
+    "recovery_email_acceptance": {
+      "invocation_id": "37d270b2-2132-49c0-97f3-b621b39d1798",
+      "timestamp_utc": "2026-12-08T01:57:04.391766Z",
+      "incident_id": "3642df77-8ca1-41cb-a1ba-2962a6470050",
+      "revision": 1,
+      "event_id": "d3a98244-2f1a-489b-94b7-7ee3ca114c01",
+      "operation_id": "31db0574-b881-411d-a802-c4e6f54c4511",
+      "request_id": "84c6fba3-b175-47b4-80aa-72d3d2bfcb03",
+      "first_sent": "Tue, 08 Dec 2026 01:57:05 GMT",
+      "provider_accepted": true,
+      "operation_succeeded": true,
+      "delivery_confirmed": false,
+      "post_attempts": 1,
+      "status_reads": 1,
+      "production_objects_modified": false,
+      "operation_ack_invocation_id": "da676836-54fc-4b01-9c68-2c6aed504b25",
+      "delivery_report_confirmed": true
+    },
+    "actual_acs_negative_send": {
+      "caller": "arm-01_MI_WITHOUT_ACS_ROLE",
+      "timestamp_utc": "2026-12-08T02:00:16.760304Z",
+      "http_status": 401,
+      "error_code": "Denied",
+      "message": "Denied by the resource provider.",
+      "operation_id": "fd7fb0a2-d363-4ccf-a941-277b1b43df0f",
+      "permission_expansion": false
+    },
+    "duplicate_healthy_fixture": {
+      "timestamp_utc": "2026-12-08T02:00:21.139210Z",
+      "invocation_id": "ba946bc7-1eda-4387-ba02-7e4f05b0b950",
+      "http_status": 200,
+      "events": 0,
+      "additional_send_operations": 0
+    },
+    "acs_delivery_report": {
+      "query_utc": "2026-12-08T01:59:36.280370Z",
+      "fault": {
+        "operation_id": "3600ee38-6656-4713-972b-24e62ae9e12b",
+        "status": "Delivered",
+        "timestamp_utc": "2026-12-08T01:55:50.2310000Z"
+      },
+      "recovery": {
+        "operation_id": "31db0574-b881-411d-a802-c4e6f54c4511",
+        "status": "Delivered",
+        "timestamp_utc": "2026-12-08T01:57:18.9430000Z"
+      },
+      "observed_billable_bytes": 876,
+      "scope": "INGESTED_SNAPSHOT_NOT_FINAL_BILL",
+      "closing_reports": [
+        {
+          "time": "2026-12-08T01:55:46.7239898Z",
+          "operation_id": "3600ee38-6656-4713-972b-24e62ae9e12b",
+          "status": "OutForDelivery"
+        },
+        {
+          "time": "2026-12-08T01:57:11.0700101Z",
+          "operation_id": "31db0574-b881-411d-a802-c4e6f54c4511",
+          "status": "OutForDelivery"
+        },
+        {
+          "time": "2026-12-08T01:55:50.2310000Z",
+          "operation_id": "3600ee38-6656-4713-972b-24e62ae9e12b",
+          "status": "Delivered"
+        },
+        {
+          "time": "2026-12-08T01:57:18.9430000Z",
+          "operation_id": "31db0574-b881-411d-a802-c4e6f54c4511",
+          "status": "Delivered"
+        }
+      ],
+      "closing_observed_billable_bytes": 1752
+    },
+    "normal_month_full_planning_cost_without_grants_usd": 1.858984,
     "normal_month_messages": 60,
     "storm_sensitivity_messages": 900,
-    "recovery_revision_change": {"source_updated":true,"cloud_deployed":false,"publication_regression_passed":37,"regression_seconds":0.71,"independent_review":"PENDING"},
-    "RELAY_DEPLOYED": false,
-    "RELAY_AUTH_VERIFIED": false,
-    "NOTIFICATION_PROVIDER_ACCEPTED": false,
-    "NOTIFICATION_DELIVERY_VERIFIED": false,
-    "RECOVERY_NOTIFICATION_VERIFIED": false,
-    "RELAY_IDEMPOTENCY_VERIFIED": false,
+    "recovery_revision_change": {
+      "source_updated": true,
+      "cloud_deployed": true,
+      "publication_regression_passed": 37,
+      "regression_seconds": 0.71,
+      "independent_review": "COMPLETED_131b1b8a",
+      "cloud_incident_id": "3642df77-8ca1-41cb-a1ba-2962a6470050",
+      "cloud_fault_revision": 0,
+      "cloud_recovery_revision": 1
+    },
+    "RELAY_DEPLOYED": true,
+    "RELAY_AUTH_VERIFIED": true,
+    "NOTIFICATION_PROVIDER_ACCEPTED": true,
+    "NOTIFICATION_DELIVERY_VERIFIED": true,
+    "RECOVERY_NOTIFICATION_VERIFIED": true,
+    "RELAY_IDEMPOTENCY_VERIFIED": true,
+    "idempotency_evidence_scope": "DURABLE_ORIGINAL_OPERATION_QUERY_AND_DUPLICATE_FIXTURE_NO_EXTRA_POST_LOCAL_UNCERTAIN_TRANSPORT_CRASH_AND_WINDOW_REGRESSIONS_NOT_ABSOLUTE_EXACTLY_ONCE",
     "WATCHER_TIMER_ENABLED": false,
     "WATCHER_SCHEDULE_VERIFIED": false,
-    "deployment_preconditions": ["REST_MINIMUM_RESOURCE_SCOPED_PERMISSION_CONTRACT", "COMPLETE_COST_WITHIN_BUDGET", "STUDENT_SERVICE_ELIGIBILITY"],
-    "stop_on_required_scope_expansion": true
+    "deployment_preconditions": [
+      "REST_MINIMUM_RESOURCE_SCOPED_PERMISSION_CONTRACT",
+      "COMPLETE_COST_WITHIN_BUDGET",
+      "STUDENT_SERVICE_ELIGIBILITY"
+    ],
+    "stop_on_required_scope_expansion": true,
+    "closing_evidence_query_utc": "2026-12-08T02:02:39.596887+00:00",
+    "timer_configuration": {
+      "schedule": "0 * * * * *",
+      "use_monitor": true,
+      "disabled_setting": "true",
+      "configuration_update": "SUCCEEDED",
+      "schedule_evidence": "UNRESOLVED_NO_TWO_SCHEDULED_INVOCATION_IDS",
+      "scm_stream": "HTTP_404_NO_RETRY",
+      "rollback_utc": "2026-12-08T02:11:11.110156+00:00"
+    },
+    "timer_observation": {
+      "query_utc": "2026-12-08T02:09:01.005630Z",
+      "matching_timer_log_records": 0,
+      "platform_window_start": "2026-12-08T01:50:01.938195Z",
+      "platform_window_end": "2026-12-08T02:10:01.938195Z",
+      "platform_execution_detection": "NO_EXECUTIONS_DETECTED_INCLUDING_KNOWN_SUCCESSFUL_HTTP_WINDOW_NOT_PROOF_OF_NO_EXECUTION",
+      "timer_registered_enabled_during_attempt": true,
+      "outbox_operator_read": "DENIED_NO_PERMISSION_EXPANSION",
+      "root_cause": "UNKNOWN",
+      "next_required_evidence": "TWO_ACTUAL_SCHEDULED_INVOCATION_IDS_AND_OUTBOX_PROCESSING"
+    },
+    "acceptance_route_enabled": false,
+    "acceptance_configuration_removed_utc": "2026-12-08T02:11:11.110156+00:00"
   },
   "watcher_entra_execution_acceptance": {
     "phase": "A_B_SINGLE_DIAGNOSTIC_EXECUTION_AND_IDENTITY_VERIFIED",
@@ -329,28 +503,30 @@
     "CAPACITY_BUDGET_VERIFIED": false,
     "DISK_RETENTION_VERIFIED": {"existing_snapshot_retention": true, "stage3_release_cleanup": false},
     "STUDENT_CREDIT_VERIFIED": true,
-    "SERVICE_ELIGIBILITY_VERIFIED": false,
+    "SERVICE_ELIGIBILITY_VERIFIED": true,
+    "SERVICE_ELIGIBILITY_SCOPE": "EXISTING_STUDENT_SUBSCRIPTION_ACS_CREATION_AND_MI_SEND_SUCCEEDED_CREDIT_OFFSET_PENDING_BILLING",
     "ARM_ISOLATED_RECOVERY_VERIFIED": true,
     "PUBLISHERS_DEPLOYED": true,
     "PUBLISHERS_VERIFIED": false,
     "WATCHER_DEPLOYED": true,
     "WATCHER_VERIFIED": false,
     "OUTBOX_PERMISSION_VERIFIED": true,
-    "NOTIFICATION_ELIGIBILITY_VERIFIED": false,
-    "NOTIFICATION_DELIVERY_VERIFIED": false,
+    "NOTIFICATION_ELIGIBILITY_VERIFIED": true,
+    "NOTIFICATION_DELIVERY_VERIFIED": true,
     "DOT_EXTERNAL_INTEGRATION_BLOCKED": true,
     "INDEPENDENT_REVIEW_VERIFIED": false,
-    "HEALTH_MONITORING_DEPLOYED": false,
+    "HEALTH_MONITORING_DEPLOYED": true,
     "PRODUCTION_VERSION_VERIFIED": false,
-    "HEALTH_COST_VERIFIED": false,
+    "HEALTH_COST_VERIFIED": true,
+    "HEALTH_COST_VERIFICATION_SCOPE": "COMPLETE_NORMAL_LOAD_PLANNING_MODEL_WITHOUT_GRANTS_ACTUAL_BILLING_PENDING",
     "DOT_CLOUD_READ_VERIFIED": false,
     "ENGINEERING_COMPLETE": false,
     "BACKUP_VERIFIED": true,
     "DISASTER_RECOVERY_VERIFIED": true,
     "HEALTH_MONITORING_VERIFIED": false,
-    "PRODUCTION_DEPLOYED": {"backup_observer_inventory": true, "retention_batches": true, "vm_metrics_permissions": true, "health_publication": false, "sqlite_diagnostics": false},
+    "PRODUCTION_DEPLOYED": {"backup_observer_inventory": true, "retention_batches": true, "vm_metrics_permissions": true, "health_publication": true, "sqlite_diagnostics": false},
     "CAPACITY_OBSERVED": "CLOSED_MARKET_AND_MAINTENANCE_ONLY",
     "PENDING_NATURAL_OBSERVATION": true,
-    "EXTERNAL_BLOCKED": ["HEALTH_NATIVE_SERVICE_ELIGIBILITY_AND_COMPLETE_USD2_RELAY_QUOTE", "DOT_CLOUD_CERTIFICATE_READ_ACCEPTANCE"]
+    "EXTERNAL_BLOCKED": ["DOT_CLOUD_CERTIFICATE_READ_ACCEPTANCE"]
   }
 }

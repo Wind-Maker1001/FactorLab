@@ -14,7 +14,7 @@
     "consumption_plan_provisioning": "Succeeded",
     "function_app_created": true,
     "storage_created": true,
-    "relay_created": false,
+    "relay_created": true,
     "eastus_attempt": "RequestDisallowedByAzure_ALLOWED_REGION_POLICY",
     "japaneast_prices": {
       "blob_write_per_10000": 0.05,
@@ -25,7 +25,8 @@
       "logic_builtin_per_action": 2.8e-05,
       "logic_standard_connector_per_action": 0.00013
     },
-    "status": "DIAGNOSTIC_EXECUTION_VERIFIED_FORMAL_TIMER_DISABLED_COMPLETE_COST_AND_RELAY_PENDING"
+    "status": "INTEGRATED_ACS_DEPLOYED_FAULT_AND_RECOVERY_SEND_OPERATIONS_SUCCEEDED",
+    "relay_architecture": "INTEGRATED_EXISTING_WATCHER_NO_SECOND_FUNCTION_APP"
   },
   "grant_eligibility": "UNCONFIRMED",
   "grant_remaining": "UNCONFIRMED",
@@ -123,39 +124,22 @@
       "subtotal_with_existing_no_grant_model_usd": 2.41488
     },
     "scenario_scope": "DECIMAL_10KB_TRANSFER_ASSUMPTION_NOT_MEASURED_BILLABLE_SIZE_OR_PROVIDER_ATTEMPT_CHARGING",
-    "student_credit_service_eligibility": "NOT_ESTABLISHED",
+    "student_credit_service_eligibility": "PLATFORM_CREATION_AND_ACTUAL_MI_SEND_SUCCEEDED_CREDIT_OFFSET_PENDING_BILLING",
     "service_free_grant_applied": false,
-    "deployment_status": "ACS_AND_MANAGED_DOMAIN_CREATED_LINKED_RESOURCE_SCOPED_ROLE_ASSIGNED"
+    "deployment_status": "DEPLOYED_FAULT_AND_RECOVERY_SEND_OPERATIONS_SUCCEEDED",
+    "bounded_acceptance_log_snapshot": {
+      "billable_bytes": 1752,
+      "usd_per_gb": 2.691,
+      "retail_usd": 4.714632e-06,
+      "scope": "INGESTED_SNAPSHOT_NOT_FINAL_INVOICE"
+    }
   },
   "relay_sensitivity": {
-    "architecture": "Entra-authenticated Consumption Request trigger, validation and fixed-recipient OAuth email connector",
-    "implementation_status": "NOT_PROVISIONED_OR_AUTHENTICATED",
-    "assumed_builtin_actions_per_delivery_attempt": 6,
-    "standard_connector_actions_per_delivery_attempt": 1,
-    "cost_per_attempt_excluding_retention_network": 0.000275,
-    "one_fault_and_recovery": {
-      "attempts": 2,
-      "cost": 0.00055
-    },
-    "ten_incidents_per_day_with_one_escalation_each": {
-      "attempts_per_month": 900,
-      "cost": 0.2475
-    },
-    "same_scenario_with_three_attempts_per_event": {
-      "attempts_per_month": 2700,
-      "cost": 0.7425
-    },
-    "quantity_status": "SCENARIOS_NOT_DEPLOYED_WORKFLOW_QUOTE"
+    "architecture": "HISTORICAL_LOGIC_APPS_CANDIDATE_NOT_DEPLOYED_SUPERSEDED_BY_INTEGRATED_ACS",
+    "ongoing_runtime_cost_usd": 0
   },
   "missing_cost_items": [
-    "actual host lock acquire/release and other operations",
-    "actual deployment package traffic",
-    "measured retained Blob capacity",
-    "Logic Apps workflow run-history capacity",
-    "OAuth mail connector account eligibility and any existing license cost",
-    "network egress and token traffic",
-    "actual retry frequency and outage duration",
-    "actual Functions billed memory and duration"
+    "Actual Functions billed duration/memory, retained storage, retries, transfer and host operations remain measured-billing inputs; their planning allowances are included in integrated_acs_normal_month."
   ],
   "proposed_steady_outbox_optimization": {
     "implemented": false,

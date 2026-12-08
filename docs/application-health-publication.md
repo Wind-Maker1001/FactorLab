@@ -117,6 +117,16 @@ access to directories. Use `deploy/azure/health_package.py` to normalize
 archive permissions before uploading an immutable package. A successful
 upload does not establish that the runtime can read the mounted files.
 
+`POST /api/email-acceptance/{test_id}/{stage}` uses the same enforced Entra
+allowlists and accepts only the deployment's `FACTORLAB_EMAIL_ACCEPTANCE_ID`.
+Stages are `fault` and `healthy`; two distinct healthy samples confirm recovery.
+The real state machine, conditional outbox and ACS adapter run against an
+`email-acceptance/<test_id>/` prefix, never production node objects or `watch.json`.
+Acceptance and production share the configured watch account/container's quota
+ledger. Responses distinguish provider acceptance, send-operation success and
+external delivery confirmation and include the real InvocationID. Remove the
+acceptance ID setting when acceptance ends; the route then returns 404.
+
 ## Azure and mail configuration
 
 - Reuse a suitable Hot LRS Blob account with private containers and
