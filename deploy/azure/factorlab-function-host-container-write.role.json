@@ -1,0 +1,14 @@
+{
+  "Name": "FactorLab Function Host Container Write",
+  "IsCustom": true,
+  "Description": "Allow the Timer schedule monitor to initialize its host container without blob delete or key access.",
+  "Actions": [
+    "Microsoft.Storage/storageAccounts/blobServices/containers/write"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/subscriptions/c2fde7b9-2627-422d-bc8b-b7ff32b315f5/resourceGroups/rg-factorlab-demo"
+  ]
+}

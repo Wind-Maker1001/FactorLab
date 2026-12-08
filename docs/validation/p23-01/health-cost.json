@@ -71,12 +71,23 @@
       "cost": 0.216,
       "quantity_status": "PLANNING_NOT_MEASURED"
     },
+    "timer_container_create_attempts": {
+      "count": 43200,
+      "cost": 0.216,
+      "billing_category": "List and Create Container operations",
+      "quantity_status": "ONE_CREATE_IF_NOT_EXISTS_REQUEST_PER_MINUTE_STATUS_UPDATE_PLANNING_NOT_MEASURED_BILLING",
+      "price_per_10000_usd": 0.05,
+      "price_product": "General Block Blob v2 / Hot LRS / LRS List and Create Container Operations",
+      "price_region": "japaneast",
+      "source": "https://learn.microsoft.com/en-us/rest/api/storageservices/create-container#billing",
+      "retail_query_utc_date": "2026-12-08"
+    },
     "other_host_reads": {
       "count": 129600,
       "cost": 0.05184,
       "quantity_status": "PLANNING_NOT_MEASURED"
     },
-    "storage_transaction_subtotal": 1.0368,
+    "storage_transaction_subtotal": 1.2528,
     "functions_requests_without_grant": {
       "count": 43200,
       "cost": 0.00864
@@ -87,8 +98,8 @@
       "gb_seconds": 43200,
       "cost": 0.6912
     },
-    "subtotal_with_compute_grant_before_missing_items": 1.0368,
-    "subtotal_without_compute_grant_before_missing_items": 1.73664
+    "subtotal_with_compute_grant_before_missing_items": 1.2528,
+    "subtotal_without_compute_grant_before_missing_items": 1.95264
   },
   "acs_email_candidate": {
     "region": "japaneast",
@@ -123,7 +134,7 @@
       "email_subtotal_usd": 0.67824,
       "subtotal_with_existing_no_grant_model_usd": 2.41488
     },
-    "scenario_scope": "DECIMAL_10KB_TRANSFER_ASSUMPTION_NOT_MEASURED_BILLABLE_SIZE_OR_PROVIDER_ATTEMPT_CHARGING",
+    "scenario_scope": "HISTORICAL_PRE_TIMER_CONTAINER_CREATE_CORRECTION_DECIMAL_10KB_TRANSFER_ASSUMPTION_NOT_MEASURED_BILLING",
     "student_credit_service_eligibility": "PLATFORM_CREATION_AND_ACTUAL_MI_SEND_SUCCEEDED_CREDIT_OFFSET_PENDING_BILLING",
     "service_free_grant_applied": false,
     "deployment_status": "DEPLOYED_FAULT_AND_RECOVERY_SEND_OPERATIONS_SUCCEEDED",
@@ -145,13 +156,14 @@
     "implemented": false,
     "potential_write_saving_per_30_days": 0.216,
     "reason_deferred": "Preserve durable ordering evidence across idle periods and watcher restarts before removing sample-watermark persistence.",
-    "normal_transaction_subtotal_if_proven": 0.8208
+    "normal_transaction_subtotal_if_proven": 1.0368
   },
-  "decision": "INTEGRATED_NORMAL_LOAD_PLANNING_TOTAL_USD1_858984_WITHOUT_GRANTS_WITHIN_USD2_PROCEED_BOUNDED_PLATFORM_VALIDATION",
+  "decision": "TIMER_CONTAINER_CREATE_CORRECTION_PLANNING_USD2_074984_EXCEEDS_USD2_NO_STEADY_ENABLEMENT_OR_ARCHITECTURE_REPLAN",
   "integrated_acs_normal_month": {
     "architecture": "EXISTING_WATCHER_SYSTEM_ASSIGNED_MI_NO_SECOND_RUNTIME",
     "quantity_status": "PLANNING_ALLOWANCES_NOT_MEASURED_BILLING",
-    "base_without_grants_usd": 1.73664,
+    "base_without_grants_usd": 1.95264,
+    "timer_container_create_correction_usd": 0.216,
     "emails": 60,
     "extra_repeat_attempt_allowance": 60,
     "email_and_10kb_transfer_for_120_attempts_usd": 0.030144,
@@ -161,13 +173,22 @@
     "network_token_and_unmodeled_host_operation_allowance_usd": 0.05,
     "steady_state_log_export": "DISABLED",
     "bounded_acceptance_log_allowance_usd": 0.001,
-    "monthly_total_usd": 1.858984,
-    "annual_total_usd": 22.307808,
-    "monthly_remaining_usd": 0.141016,
+    "monthly_total_usd": 2.074984,
+    "annual_total_usd": 24.899808,
+    "monthly_remaining_usd": -0.074984,
+    "within_monthly_budget": false,
     "free_grants_applied": false,
     "student_credit_discount_applied": false,
     "send_attempt_cap_per_month": 120,
     "cap_behavior": "PRESERVE_OUTBOX_DEFER_TO_NEXT_MONTH_NO_DELETE",
     "storm_900_messages": "EXCEEDS_CAPPED_ALLOWANCE_QUEUE_REMAINDER_NOT_900_AUTOMATIC_SENDS"
+  },
+  "timer_bounded_validation_snapshot": {
+    "query_utc": "2026-12-08T02:43:16.084974+00:00",
+    "records": 64,
+    "billable_bytes": 0,
+    "retail_snapshot_usd": 0,
+    "scope": "RETURNED_POSTFIX_WINDOW_ISBILLABLE_TRUE_ONLY_NOT_FINAL_INVOICE",
+    "export_removed_utc": "2026-12-08T02:43:42.393827+00:00"
   }
 }

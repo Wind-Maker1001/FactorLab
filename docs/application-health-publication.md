@@ -143,7 +143,12 @@ acceptance ID setting when acceptance ends; the route then returns 404.
   identity-based `AzureWebJobsStorage` connection and deployment storage
   authentication. [Container RBAC](https://learn.microsoft.com/azure/storage/common/storage-auth-aad-rbac-portal)
   and [blob path conditions](https://learn.microsoft.com/azure/storage/blobs/storage-auth-abac-examples)
-  describe the scopes.
+  describe the scopes. The Timer schedule monitor calls Create Container
+  before writing schedule status even when `azure-webjobs-hosts` already
+  exists. Its container write grant must remain host-container-scoped;
+  do not add host management permissions to the application outbox role.
+  Container write also permits host-container property/metadata updates,
+  not only creation.
 - Assign the watcher MI a custom role with only CommunicationServices
   Read/Write at the dedicated ACS resource. This is resource-scoped minimum
   RBAC, not strict send-only. No keys or client secrets are used.
