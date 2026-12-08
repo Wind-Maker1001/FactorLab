@@ -56,7 +56,7 @@ def renew_delivery(event, now):
 def enqueue(incident, node, channel, kind, codes, sampled_at, now):
     event = dict(
         schema_version=1, source='factorlab-app-health', incident_id=incident['incident_id'],
-        revision=incident['revision'] if kind == 'ESCALATION' else 0,
+        revision=incident['revision'],
         node=node, channel=channel, kind=kind, fault_codes=codes,
         status_blob=f'{node}.json',
         sampled_at_utc=None if sampled_at is None else sampled_at.isoformat(),
@@ -71,14 +71,16 @@ def close_incident(incident):
     incident.update(incident_id=None, reported=False, healthy_samples=0, seen_codes=[], revision=0)
 
 
-def observe_incident(incident, node, channel, codes, sampled_at, now):
+def observe_incident(incident, node, channel, codes, sampled_at, now, *, retain_pending=False):
     """Apply new evidence and indicate whether the pending events can be sent."""
     if codes is None:
         incident['healthy_samples'] = 0
         return False
 
     pending = incident['pending']
-    recovering = any(event['kind'] == 'RECOVERY' for event in pending)
+    recovering = (bool(pending) and pending[-1]['kind'] == 'RECOVERY') if retain_pending else any(
+        event['kind'] == 'RECOVERY' for event in pending)
+
     if channel == 'APPLICATION' or not codes:
         last = incident['last_sampled_at']
         if last is not None:
@@ -93,6 +95,11 @@ def observe_incident(incident, node, channel, codes, sampled_at, now):
 
     if codes:
         incident['healthy_samples'] = 0
+        if recovering and retain_pending:
+            incident['revision'] += 1
+            incident['seen_codes'] = codes
+            enqueue(incident, node, channel, 'FAULT', codes, sampled_at, now)
+            return True
         if recovering:
             pending[:] = [event for event in pending if event['kind'] != 'RECOVERY']
         if incident['incident_id'] is None:
@@ -113,11 +120,13 @@ def observe_incident(incident, node, channel, codes, sampled_at, now):
 
     incident['healthy_samples'] = 2
     if not recovering:
+        incident['revision'] += 1
         enqueue(incident, node, channel, 'RECOVERY', codes, sampled_at, now)
     return True
 
 
-def watch_once(status_blobs, state_blobs, deliver, *, now=None, expected_roles=DEFAULT_EXPECTED_ROLES):
+def watch_once(status_blobs, state_blobs, deliver, *, now=None,
+               expected_roles=DEFAULT_EXPECTED_ROLES, retain_pending=False):
     """Persist the outbox before delivery and acknowledge each accepted event."""
     if (not isinstance(expected_roles, Mapping) or expected_roles.keys() != DEFAULT_EXPECTED_ROLES.keys()
             or any(role not in ('PRIMARY', 'STANDBY') for role in expected_roles.values())):
@@ -150,7 +159,9 @@ def watch_once(status_blobs, state_blobs, deliver, *, now=None, expected_roles=D
                 reported=False, incident_id=None, pending=[], healthy_samples=0,
                 last_sampled_at=None, seen_codes=[], revision=0,
             ))
-            if observe_incident(incident, node, channel, codes, sampled_at, now):
+            observed_ready = observe_incident(incident, node, channel, codes, sampled_at, now,
+                                              retain_pending=retain_pending)
+            if observed_ready or (retain_pending and incident['pending']):
                 ready.append(incident)
 
     if state != previous:
@@ -166,7 +177,7 @@ def watch_once(status_blobs, state_blobs, deliver, *, now=None, expected_roles=D
                 close_incident(incident)
                 persist()
                 break
-            if now >= datetime.fromisoformat(event['expires_at_utc']):
+            if not retain_pending and now >= datetime.fromisoformat(event['expires_at_utc']):
                 recovery_confirmed = (incident['healthy_samples'] == 2
                                       and any(item['kind'] == 'RECOVERY' for item in pending))
                 if event['kind'] != 'RECOVERY' and recovery_confirmed:
@@ -182,7 +193,10 @@ def watch_once(status_blobs, state_blobs, deliver, *, now=None, expected_roles=D
                 break
             pending.pop(0)
             if event['kind'] == 'RECOVERY':
-                close_incident(incident)
+                if retain_pending and pending:
+                    incident['reported'] = False
+                else:
+                    close_incident(incident)
             else:
                 incident['reported'] = True
             persist()

@@ -513,6 +513,8 @@ def test_recovery_preserves_unsent_fault_and_escalation_across_restart():
     pending = state.get(STATE_BLOB)['demo-01/APPLICATION']['pending']
     assert [event['kind'] for event in pending] == ['FAULT', 'ESCALATION', 'RECOVERY']
     assert pending[0]['event_id'] == fault_id
+    assert [event['revision'] for event in pending] == [0, 1, 2]
+    assert len({event['incident_id'] for event in pending}) == 1
     # A new invocation reads only durable state, not a retained watcher instance.
     delivered = []
     outcomes = tick(4, deliver=lambda event: delivered.append(deepcopy(event)) or True)

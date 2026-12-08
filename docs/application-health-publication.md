@@ -2,8 +2,8 @@
 
 Each VM replaces one block blob every minute in the private
 `factorlab-app-health` container. A separate cloud timer reads both blobs and
-sends major faults and confirmed recoveries through the existing FactorLab
-HTTPS webhook transport. The publisher reads application health snapshots
+sends major faults and confirmed recoveries through an integrated ACS Email
+adapter using the watcher's managed identity. The publisher reads application health snapshots
 through the existing health evaluators. It runs in a separate systemd service
 without any dependency from a trading service. The watcher can raise a
 publication fault while either VM is unreachable.
@@ -134,24 +134,32 @@ upload does not establish that the runtime can read the mounted files.
   authentication. [Container RBAC](https://learn.microsoft.com/azure/storage/common/storage-auth-aad-rbac-portal)
   and [blob path conditions](https://learn.microsoft.com/azure/storage/blobs/storage-auth-abac-examples)
   describe the scopes.
-- Configure an existing authenticated mail relay, or an approved Logic Apps
-  Consumption request workflow and OAuth mail connector. With Logic Apps,
-  disable SAS trigger authentication and restrict the Entra authorization
-  policy to the watcher's principal object ID, issuer and audience. Use the
-  unsigned callback URL in the Function setting and the policy's audience in
-  `FACTORLAB_MAIL_AUDIENCE`. [Logic Apps request authorization](https://learn.microsoft.com/azure/logic-apps/logic-apps-securing-a-logic-app)
-- In the relay, use a fixed sender, recipient and subject, for example
-  `FactorLab application health`. Validate the version and expiry and
-  include only source, node, channel, kind, revision, event and incident IDs,
-  expiry, fault codes and `application_health` (when present) in the email.
-  Return a 2xx response after the mail
-  connector accepts the message. Dot's cloud Gmail trigger should match the
-  confirmed sender and subject and validate sender authentication.
+- Assign the watcher MI a custom role with only CommunicationServices
+  Read/Write at the dedicated ACS resource. This is resource-scoped minimum
+  RBAC, not strict send-only. No keys or client secrets are used.
+- Configure fixed `FACTORLAB_ACS_ENDPOINT`, `FACTORLAB_ACS_SENDER` and
+  `FACTORLAB_ACS_RECIPIENT`. Subjects identify the health transition; the
+  body contains the published event, never trading/account records.
+- Keep provider acceptance, send-operation success and recipient delivery
+  separate. A successful send operation acknowledges the watcher event,
+  while its independent audit remains in `email/<transition SHA256>.json`.
+  Only a correlated provider delivery report or recipient receipt establishes
+  actual delivery. Dot's mail trigger must validate sender authentication.
+- The adapter uses REST API 2025-09-01. Persist the original request body,
+  operation ID, Repeatability-Request-Id and IMF-fixdate Repeatability-First-Sent
+  before POST. After uncertainty query the original operation first; a 404
+  permits at most one identical replay within five minutes. An unresolved
+  operation is retained as DELIVERY_UNKNOWN, never resent with fresh IDs.
+- The shared conditional quota ledger caps POST at 5/minute, 10/hour and
+  120/month, including retries; status reads at 10/minute and 20/hour.
+  Each transition permits at most two POSTs and four status reads. Quota
+  exhaustion defers for one hour, retaining pending events. Monthly exhaustion
+  retains them until the next month; no automatic deletion or unlimited retries.
 
 Dot treats mail as a wake-up signal. It deduplicates repeated `event_id`
 values and records a verified logical transition by
-`(incident_id, kind, revision)`. The initial `FAULT` and `RECOVERY` use
-revision `0`. While an application incident remains open, a sample with
+`(incident_id, kind, revision)`. The initial `FAULT` uses revision `0`;
+`ESCALATION`, `RECOVERY` and a recurrent `FAULT` use increasing revisions. While an application incident remains open, a sample with
 any major code first seen in that incident queues an `ESCALATION` with the
 next positive revision. The escalation carries the major codes from that
 sample. A code that drops out and returns during the same incident keeps
@@ -159,12 +167,11 @@ its existing coverage. The watcher persists transitions before delivery
 and sends them in order within each incident. Outbox writes use the read
 ETag with `If-Match`, or `If-None-Match: *` for initial creation. A conflicting
 write fails the invocation before its next send; the next timer invocation
-reads current durable state. A crash after relay acceptance but before
-outbox acknowledgement can redeliver the same event ID, so receiver-side
-deduplication remains required. Retries within the 10-minute
-validity reuse the event ID. If the transition remains eligible for
-delivery after expiry, a replacement gets a new event ID and keeps the
-same logical transition key.
+reads current durable state. The ACS path retains original pending events,
+even after their ten-minute wake-up validity expires. A crash after operation
+success but before watcher acknowledgement reuses the retained send audit,
+not a new POST. The generic webhook path retains its existing expiry renewal
+and at-least-once acceptance semantics for other callers.
 
 Dot discards an expired notification and fetches the current blob before
 acting on a live notification. A `PUBLICATION` fault is confirmed when an
@@ -175,11 +182,10 @@ increasing timestamps and with the respective fault clear. Duplicate and
 older samples do not advance recovery or create escalations. An unknown
 application sample preserves the incident and resets the recovery count,
 including when a recovery notification is awaiting delivery. Confirmed
-recovery is queued after still-valid unsent fault and escalation notifications.
-Once recovery is confirmed, expired fault and escalation notifications are
-removed rather than renewed. If none was acknowledged, the watcher closes the
-incident without sending a standalone recovery. A renewed fault removes the
-queued recovery but preserves the fault/escalation order. Publication
+recovery is queued after unsent fault and escalation notifications. In the
+ACS retained path, recurrence preserves an already queued recovery and appends
+a new FAULT revision, since the recovery may already have reached ACS. Original
+operation queries continue even when current observations are unknown. Publication
 recovery confirms that fresh samples resumed. The applications can still
 report faults in those samples.
 
@@ -208,8 +214,8 @@ Set the appropriate node, role, Python interpreter and approved account.
   package. Include the same revision's `src/factorlab` as the package's
   `factorlab/` directory. Install the specified `requirements.txt`
   dependencies with the Functions Python build process. Set
-  `FACTORLAB_HEALTH_ACCOUNT`, `FACTORLAB_MAIL_WEBHOOK_URL` and
-  `FACTORLAB_MAIL_AUDIENCE`. To use a separate account for watch state,
+  `FACTORLAB_HEALTH_ACCOUNT`, `FACTORLAB_ACS_ENDPOINT`,
+  `FACTORLAB_ACS_SENDER` and `FACTORLAB_ACS_RECIPIENT`. To use a separate account for watch state,
   set `FACTORLAB_WATCH_ACCOUNT`. Container overrides are available via
   `FACTORLAB_HEALTH_CONTAINER` and `FACTORLAB_WATCH_CONTAINER`.
   To override the default roles, set `FACTORLAB_HEALTH_EXPECTED_ROLES`

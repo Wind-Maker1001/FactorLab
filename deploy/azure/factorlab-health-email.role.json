@@ -1,0 +1,15 @@
+{
+  "Name": "FactorLab Health ACS Resource Read Write",
+  "IsCustom": true,
+  "Description": "Resource-scoped managed-identity ACS Email authorization.",
+  "Actions": [
+    "Microsoft.Communication/CommunicationServices/Read",
+    "Microsoft.Communication/CommunicationServices/Write"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/subscriptions/c2fde7b9-2627-422d-bc8b-b7ff32b315f5/resourceGroups/rg-factorlab-demo/providers/Microsoft.Communication/communicationServices/factorlab-health-acs-c2fde7"
+  ]
+}

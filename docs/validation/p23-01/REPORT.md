@@ -64,6 +64,18 @@ ARM 注册信息确认仅有 `check_application_health`，入口为 `function_ap
 
 最小候选为原 App 的 `FunctionAppLogs` 临时导出到现有 workspace，不新增 AI component、不修改部署包/MI/Storage/RBAC；先确认接收与查询能力，再决定是否需要 Error 级 app-setting override。导出会把日本区域日志发送到 Malaysia West 并产生按量摄入；不能把默认日志导出称作仅 Error 过滤。若需要 override，则涉及 Host 回收，启用和恢复均可能重启，必须先确认无关键执行并确定有界维护窗口；当前未执行。回滚只删除本次临时诊断设置，并仅恢复本次更改的设置，不改共享 workspace 全局保留策略。workspace 已核实为 PerGB2018、保留 30 天、dailyQuotaGb=-1（没有日摄入上限），摄入和查询公共入口 Enabled。接入前需确定跨区数据接收和 30 天保留是否可接受；不能擅自更改共享 workspace 的额度/保留配置。实际摄入量、费用、当前内存变化尚无新增测量；本轮未启用日志摄入，未产生本轮新日志存储量。TODO：确定临时接收端及维护方案后验证日志确实可查询，才允许一次密钥路径复现。
 
+### ACS Relay 最终收尾预检
+
+本轮新增恢复 revision 合同：同一 incident 的 FAULT 从0开始、ESCALATION 递增，RECOVERY 使用下一 revision；恢复后复发撤销待发恢复时不回退 revision。此前恢复固定为0，与严格递增要求不符。源码与跨调用持久化顺序测试已修改，健康发布回归37项通过（0.71秒，既有 factorlab-py313 环境；初始 uv 命令不可用，未执行测试）；尚未部署到云端，不改变既有已验收包的事实。正常负载确定为60封/月，900封仅作异常风暴敏感性；达到预算发送上限时保留 Outbox 并有界退避。
+
+`273fb451` 与远端原分支一致，已 fetch 最新 main 并确认 `93cb75dd` 是当前 HEAD 的祖先。ACS 发送适配器集成现有 Watcher，复用其 SystemAssigned MI 和 Blob Outbox，不创建独立 Relay Function App。2026-12-08 已在原学生订阅创建专用 Email service `factorlab-health-email-c2fde7`、Communication service `factorlab-health-acs-c2fde7` 及 Azure-managed domain；资源为 global、数据位置 Asia Pacific，域 SPF/DKIM/DKIM2/DMARC 验证通过，已关联到专用 ACS。
+
+Email 零售价为 $0.00025/封、$0.00012/MB。集成模型以60封/月正常负载，另留60次重复发送尝试、适配器计算、条件读写、1 GB审计存储、网络/token/额外宿主操作和有界验收日志预算，合计规划 $1.858984/月、$22.307808/年，不扣赠送配额或学生额度。月度发送尝试上限120，超限保留 Outbox 到下一月；900封风暴仅敏感性情景，不能自动全量发送。数量和10 KB传输均为规划假设，不称实际账单。资源创建已证明原学生订阅可用；邮件计量实际抵扣学生额度尚未出账。完整计算见 health-cost.json。
+
+[官方限额](https://learn.microsoft.com/azure/communication-services/concepts/service-limits#rate-limits-for-email)：Azure-managed domain 每订阅5封/分钟、10封/小时，状态查询10次/分钟、20次/小时。发送操作 Succeeded 只代表已出站等待投递，不代表接收端收到。[Repeatable Requests](https://learn.microsoft.com/en-us/rest/api/communication/repeatable-requests) 明确适用于 Email Send API：`Repeatability-Request-Id` GUID 与原始 UTC IMF-fixdate `Repeatability-First-Sent` 必须持久化，窗口五分钟，超窗412；Operation-Id 仅用于长操作关联。适配器发送前条件持久化原请求、两个GUID和首次时间，不确定结果先 GET 原 operation，只有窗口内原 operation 404 才允许至多一次原请求重放；无法确认保留 DELIVERY_UNKNOWN，不以本地标记宣称跨系统 exactly-once。
+
+[官方 Managed Identity 邮件示例](https://learn.microsoft.com/en-us/samples/azure-samples/communication-services-dotnet-quickstarts/email-sample-send-email-with-managed-identity/) 明确自定义角色包含 CommunicationServices Read 与 Write 即可，不需要照搬 SMTP EmailServices Write。已创建角色 `833289cc-60c5-4ee6-8f78-2f59a8c21dc8`，仅这两个 Actions；赋权 `f2b632d2-0b74-5acd-948d-a0a8ad967f0b` 仅位于专用 ACS 资源，成员为现有 Watcher MI。授权模型为 RESOURCE_SCOPED_MINIMUM_RBAC，非 STRICT_SEND_ONLY。尚待云端 MI 实际验证，不根据资源创建成功宣称发送成功。适配器、健康发布和 Function 受影响测试57项通过（0.57秒）。独立审查发现并已修复重放时间检查过旧、异步恢复发送后复发丢通知、验收与正式配置覆盖导致配额账本分离三个问题；最终复审待完成。ACS 投递及 Function 执行临时日志已导出到既有 workspace，验收结束删除。TODO：部署集成包、完成实际故障/恢复投递和最终独立审查；Timer 保持禁用。
+
 ### Entra 安全入口与执行验收（批次 A/B）
 
 批次 C 有界补充采集：两节点在 `14:16–14:26Z` 持续发布成功。demo-01 最新 `14:26:08.961766Z`，发布服务 InvocationID `980224e7c0b44e39b6a463e179e071d4`，CPUUsageNSec 376,762,000；独立发布 timer inactive，不能将其等同于发布停止，最近分钟发布日志持续存在。arm-01 最新 `14:26:32.320479Z`，InvocationID `ce03c32b0002461c8665d64e4c2ec3ba`，CPUUsageNSec 217,557,000；timer active/waiting，配置一分钟，实测相邻周期约 65 秒。两节点 MemoryPeak 未记录，不推算峰值。发布失败恢复和完整代际字段验收未完成，PUBLISHERS_VERIFIED 保持 false；未重启或重新部署任何生产服务。

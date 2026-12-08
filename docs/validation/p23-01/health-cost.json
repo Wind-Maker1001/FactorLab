@@ -16,7 +16,15 @@
     "storage_created": true,
     "relay_created": false,
     "eastus_attempt": "RequestDisallowedByAzure_ALLOWED_REGION_POLICY",
-    "japaneast_prices": {"blob_write_per_10000": 0.05, "blob_read_other_per_10000": 0.004, "hot_lrs_gb_month": 0.02, "functions_per_million": 0.2, "functions_per_gb_second": 0.000016, "logic_builtin_per_action": 0.000028, "logic_standard_connector_per_action": 0.00013},
+    "japaneast_prices": {
+      "blob_write_per_10000": 0.05,
+      "blob_read_other_per_10000": 0.004,
+      "hot_lrs_gb_month": 0.02,
+      "functions_per_million": 0.2,
+      "functions_per_gb_second": 1.6e-05,
+      "logic_builtin_per_action": 2.8e-05,
+      "logic_standard_connector_per_action": 0.00013
+    },
     "status": "DIAGNOSTIC_EXECUTION_VERIFIED_FORMAL_TIMER_DISABLED_COMPLETE_COST_AND_RELAY_PENDING"
   },
   "grant_eligibility": "UNCONFIRMED",
@@ -27,8 +35,8 @@
     "blob_other_per_10000": 0.004,
     "hot_lrs_gb_month": 0.0208,
     "functions_per_million_requests": 0.2,
-    "functions_per_gb_second": 0.000016,
-    "logic_apps_builtin_per_action_without_grant": 0.000025,
+    "functions_per_gb_second": 1.6e-05,
+    "logic_apps_builtin_per_action_without_grant": 2.5e-05,
     "logic_apps_standard_connector_per_action": 0.000125,
     "logic_apps_retention_per_gb_month": 0.12
   },
@@ -39,17 +47,85 @@
     "logic_apps_standard_connector_effective_from": "2017-11-01"
   },
   "normal_month": {
-    "publisher_writes": {"count": 86400, "cost": 0.432},
-    "status_and_outbox_reads": {"count": 129600, "cost": 0.05184},
-    "outbox_writes": {"count": 43200, "cost": 0.216},
-    "host_lease_renewals": {"count": 172800, "cost": 0.06912, "category": "Other", "quantity_status": "ASSUMED_TWO_LEASES_RENEWED_EVERY_30_SECONDS"},
-    "timer_status_writes": {"count": 43200, "cost": 0.216, "quantity_status": "PLANNING_NOT_MEASURED"},
-    "other_host_reads": {"count": 129600, "cost": 0.05184, "quantity_status": "PLANNING_NOT_MEASURED"},
+    "publisher_writes": {
+      "count": 86400,
+      "cost": 0.432
+    },
+    "status_and_outbox_reads": {
+      "count": 129600,
+      "cost": 0.05184
+    },
+    "outbox_writes": {
+      "count": 43200,
+      "cost": 0.216
+    },
+    "host_lease_renewals": {
+      "count": 172800,
+      "cost": 0.06912,
+      "category": "Other",
+      "quantity_status": "ASSUMED_TWO_LEASES_RENEWED_EVERY_30_SECONDS"
+    },
+    "timer_status_writes": {
+      "count": 43200,
+      "cost": 0.216,
+      "quantity_status": "PLANNING_NOT_MEASURED"
+    },
+    "other_host_reads": {
+      "count": 129600,
+      "cost": 0.05184,
+      "quantity_status": "PLANNING_NOT_MEASURED"
+    },
     "storage_transaction_subtotal": 1.0368,
-    "functions_requests_without_grant": {"count": 43200, "cost": 0.00864},
-    "functions_compute_without_grant": {"assumed_gb": 0.5, "assumed_seconds_per_invocation": 2, "gb_seconds": 43200, "cost": 0.6912},
+    "functions_requests_without_grant": {
+      "count": 43200,
+      "cost": 0.00864
+    },
+    "functions_compute_without_grant": {
+      "assumed_gb": 0.5,
+      "assumed_seconds_per_invocation": 2,
+      "gb_seconds": 43200,
+      "cost": 0.6912
+    },
     "subtotal_with_compute_grant_before_missing_items": 1.0368,
     "subtotal_without_compute_grant_before_missing_items": 1.73664
+  },
+  "acs_email_candidate": {
+    "region": "japaneast",
+    "retail_price_query_date_utc": "2026-12-07",
+    "sent_email_usd_each": 0.00025,
+    "data_transferred_usd_per_mb": 0.00012,
+    "price_source": "https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20'Email'%20and%20armRegionName%20eq%20'japaneast'",
+    "azure_managed_domain_limits": {
+      "send_per_minute": 5,
+      "send_per_hour": 10,
+      "status_reads_per_minute": 10,
+      "status_reads_per_hour": 20,
+      "increase_available": false
+    },
+    "quota_source": "https://learn.microsoft.com/azure/communication-services/concepts/service-limits#rate-limits-for-email",
+    "normal_month_message_count": 60,
+    "normal_month_message_cost_usd": 0.015,
+    "normal_month_10kb_decimal_data_cost_usd": 7.2e-05,
+    "normal_month_subtotal_with_existing_no_grant_model_usd": 1.751712,
+    "normal_month_remaining_before_relay_and_other_missing_items_usd": 0.248288,
+    "budget_exhaustion_policy": "PRESERVE_UNSENT_OUTBOX_BOUNDED_BACKOFF_NO_DELETE_NO_UNBOUNDED_RETRY",
+    "scenario_900_messages_10kb_each": {
+      "send_usd": 0.225,
+      "data_usd": 0.00108,
+      "email_subtotal_usd": 0.22608,
+      "subtotal_with_existing_no_grant_model_usd": 1.96272,
+      "remaining_monthly_budget_before_relay_host_and_other_missing_items_usd": 0.03728
+    },
+    "scenario_2700_messages_10kb_each": {
+      "send_usd": 0.675,
+      "data_usd": 0.00324,
+      "email_subtotal_usd": 0.67824,
+      "subtotal_with_existing_no_grant_model_usd": 2.41488
+    },
+    "scenario_scope": "DECIMAL_10KB_TRANSFER_ASSUMPTION_NOT_MEASURED_BILLABLE_SIZE_OR_PROVIDER_ATTEMPT_CHARGING",
+    "student_credit_service_eligibility": "NOT_ESTABLISHED",
+    "service_free_grant_applied": false,
+    "deployment_status": "ACS_AND_MANAGED_DOMAIN_CREATED_LINKED_RESOURCE_SCOPED_ROLE_ASSIGNED"
   },
   "relay_sensitivity": {
     "architecture": "Entra-authenticated Consumption Request trigger, validation and fixed-recipient OAuth email connector",
@@ -57,17 +133,57 @@
     "assumed_builtin_actions_per_delivery_attempt": 6,
     "standard_connector_actions_per_delivery_attempt": 1,
     "cost_per_attempt_excluding_retention_network": 0.000275,
-    "one_fault_and_recovery": {"attempts": 2, "cost": 0.00055},
-    "ten_incidents_per_day_with_one_escalation_each": {"attempts_per_month": 900, "cost": 0.2475},
-    "same_scenario_with_three_attempts_per_event": {"attempts_per_month": 2700, "cost": 0.7425},
+    "one_fault_and_recovery": {
+      "attempts": 2,
+      "cost": 0.00055
+    },
+    "ten_incidents_per_day_with_one_escalation_each": {
+      "attempts_per_month": 900,
+      "cost": 0.2475
+    },
+    "same_scenario_with_three_attempts_per_event": {
+      "attempts_per_month": 2700,
+      "cost": 0.7425
+    },
     "quantity_status": "SCENARIOS_NOT_DEPLOYED_WORKFLOW_QUOTE"
   },
-  "missing_cost_items": ["actual host lock acquire/release and other operations", "actual deployment package traffic", "measured retained Blob capacity", "Logic Apps workflow run-history capacity", "OAuth mail connector account eligibility and any existing license cost", "network egress and token traffic", "actual retry frequency and outage duration", "actual Functions billed memory and duration"],
+  "missing_cost_items": [
+    "actual host lock acquire/release and other operations",
+    "actual deployment package traffic",
+    "measured retained Blob capacity",
+    "Logic Apps workflow run-history capacity",
+    "OAuth mail connector account eligibility and any existing license cost",
+    "network egress and token traffic",
+    "actual retry frequency and outage duration",
+    "actual Functions billed memory and duration"
+  ],
   "proposed_steady_outbox_optimization": {
     "implemented": false,
     "potential_write_saving_per_30_days": 0.216,
     "reason_deferred": "Preserve durable ordering evidence across idle periods and watcher restarts before removing sample-watermark persistence.",
     "normal_transaction_subtotal_if_proven": 0.8208
   },
-  "decision": "ORIGINAL_USD1_LIMIT_SUPERSEDED: student balance and grant term verified; finalize native service eligibility, authenticated relay and full expected cost against USD2 before creation"
+  "decision": "INTEGRATED_NORMAL_LOAD_PLANNING_TOTAL_USD1_858984_WITHOUT_GRANTS_WITHIN_USD2_PROCEED_BOUNDED_PLATFORM_VALIDATION",
+  "integrated_acs_normal_month": {
+    "architecture": "EXISTING_WATCHER_SYSTEM_ASSIGNED_MI_NO_SECOND_RUNTIME",
+    "quantity_status": "PLANNING_ALLOWANCES_NOT_MEASURED_BILLING",
+    "base_without_grants_usd": 1.73664,
+    "emails": 60,
+    "extra_repeat_attempt_allowance": 60,
+    "email_and_10kb_transfer_for_120_attempts_usd": 0.030144,
+    "adapter_compute_120_operations_0_5gb_10seconds_usd": 0.0096,
+    "adapter_storage_2000_writes_4000_reads_usd": 0.0116,
+    "retained_storage_1gb_usd": 0.02,
+    "network_token_and_unmodeled_host_operation_allowance_usd": 0.05,
+    "steady_state_log_export": "DISABLED",
+    "bounded_acceptance_log_allowance_usd": 0.001,
+    "monthly_total_usd": 1.858984,
+    "annual_total_usd": 22.307808,
+    "monthly_remaining_usd": 0.141016,
+    "free_grants_applied": false,
+    "student_credit_discount_applied": false,
+    "send_attempt_cap_per_month": 120,
+    "cap_behavior": "PRESERVE_OUTBOX_DEFER_TO_NEXT_MONTH_NO_DELETE",
+    "storm_900_messages": "EXCEEDS_CAPPED_ALLOWANCE_QUEUE_REMAINDER_NOT_900_AUTOMATIC_SENDS"
+  }
 }
