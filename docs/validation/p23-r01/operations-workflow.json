@@ -1,0 +1,538 @@
+{
+  "schema_version": 1,
+  "task": "P23-R01 workflow B",
+  "repository_revision": "9d5eb0852d8645d71fd5e7453adb844f08353f1a",
+  "started_utc": "2026-12-08T14:01:22Z",
+  "completed_utc": "2026-12-08T14:20:46.439857Z",
+  "status": "OPERATIONS_WORKFLOW_VERIFIED",
+  "constraints": {
+    "production_writes": 0,
+    "notification_triggers": 0,
+    "rbac_changes": 0,
+    "restarts": 0,
+    "deployments": 0,
+    "disaster_drills": 0,
+    "commits": 0
+  },
+  "evidence": {
+    "report": "../p23-01/REPORT.md",
+    "contract": "../../application-health-publication.md",
+    "historical_dot": "../p23-01/P23-01-Dot-Production-Read-Receipt-20261208.json",
+    "current_dot": "P23-R01-Dot-Production-Read-Receipt-20261208T141943Z.json",
+    "cost": "../p23-01/health-cost.json",
+    "capacity": "../p23-01/restore-capacity.json"
+  },
+  "observations": [
+    {
+      "started_utc": "2026-12-08T14:02:11.161771Z",
+      "duration_seconds": 2.844,
+      "identity": "Existing maintenance SSH identity",
+      "input": "Read-only systemctl show allowlisted service properties; statvfs and selected /proc/meminfo fields",
+      "returncode": 0,
+      "output": {
+        "observed_utc": "2026-12-08T14:02:12.437090Z",
+        "binance": {
+          "active_state": "failed",
+          "sub_state": "failed",
+          "result": "exit-code",
+          "exit_status": 78,
+          "exit_timestamp_utc": "2026-12-08T00:01:49Z",
+          "invocation_id": "675cf8bab026460aa9fce83ef99d237f",
+          "memory_peak_bytes": 402653184
+        },
+        "alpaca": {
+          "active_state": "active",
+          "sub_state": "running",
+          "result": "success",
+          "invocation_id": "0d946510246f41ab94182539050ea4ac",
+          "memory_current_bytes": 120147968,
+          "memory_peak_bytes": 285696000
+        },
+        "tradfi": {
+          "active_state": "active",
+          "sub_state": "running",
+          "result": "success",
+          "invocation_id": "045288712867444fa8c67f282c2727ca",
+          "memory_current_bytes": 16744448,
+          "memory_peak_bytes": 35725312
+        },
+        "publisher": {
+          "active_state": "activating",
+          "sub_state": "start",
+          "invocation_id": "7acc2461e4f64b96823a43f1ef342b7f",
+          "memory_current_bytes": 34922496
+        },
+        "publisher_timer": {
+          "active_state": "inactive",
+          "sub_state": "dead",
+          "interpretation": "Primary uses existing minute health trigger; independent publisher timer inactivity does not establish publication failure"
+        },
+        "resources": {
+          "disk_available_bytes": 19377983488,
+          "disk_target_bytes": 20000000000,
+          "disk_target_shortfall_bytes": 622016512,
+          "mem_available_kib": 398916,
+          "swap_total_kib": 2097148,
+          "swap_free_kib": 1650516,
+          "scope": "Primary single sample; service historical peaks are not simultaneous peaks"
+        }
+      }
+    },
+    {
+      "started_utc": "2026-12-08T14:02:42.112047Z",
+      "duration_seconds": 3.032,
+      "identity": "Existing SSH identity with existing sudo; primary managed identity for ARM GET",
+      "input": "Read selected health receipt fields and GET registered check_application_health function; tokens retained only in remote memory",
+      "returncode": 0,
+      "output": {
+        "observed_utc": "2026-12-08T14:02:42.759293Z",
+        "timer_registration_read": {
+          "http": 403,
+          "classification": "READ_DENIED",
+          "current_actual_state": "UNKNOWN",
+          "last_reported_state": "Disabled=false after final budget authorization",
+          "last_reported_state_reference": "report lines 216-228",
+          "interpretation": "403 does not establish disabled Timer or failed execution"
+        },
+        "binance_legacy_receipt": {
+          "status": "EXITED",
+          "heartbeat_unix": 1795809281.0959413,
+          "account_recovered": true,
+          "unknown_count": 0,
+          "interpretation": "Stale legacy path; not current account evidence"
+        },
+        "alpaca_initial_path": {
+          "path": "/var/lib/factorlab-alpaca-paper/state/health.json",
+          "result": "FileNotFoundError"
+        },
+        "tradfi_observed_at": "2026-12-08T14:02:13.309287Z"
+      }
+    },
+    {
+      "started_utc": "2026-12-08T14:02:56.960284Z",
+      "duration_seconds": 2.515,
+      "input": "Bounded publisher journal read since 13:59 UTC, maximum 12 lines; bounded-depth Alpaca health filename lookup",
+      "returncode": 0,
+      "output": {
+        "observed_utc": "2026-12-08T14:02:56.861796Z",
+        "primary_publications": [
+          {
+            "status": "PUBLISHED",
+            "sampled_at_utc": "2026-12-08T14:01:10.756719Z"
+          },
+          {
+            "status": "PUBLISHED",
+            "sampled_at_utc": "2026-12-08T14:02:11.044163Z"
+          }
+        ],
+        "latest_sample_age_seconds": 45.817633,
+        "freshness_limit_seconds": 180,
+        "interpretation": "Recent primary publisher success; not a new authenticated Blob content read",
+        "alpaca_candidate_paths": [
+          "/var/lib/factorlab-alpaca-paper/r01-return/health.json",
+          "/var/lib/factorlab-alpaca-paper/health.json"
+        ]
+      }
+    },
+    {
+      "started_utc": "2026-12-08T14:03:08.756738Z",
+      "duration_seconds": 2.562,
+      "input": "Allowlisted fields from discovered top-level Alpaca receipt and TradFi receipt",
+      "returncode": 0,
+      "output": {
+        "alpaca_top_level_receipt": {
+          "healthy": false,
+          "account_recovered": false,
+          "trade_stream": "STOPPED",
+          "classification": "STALE_NOT_CURRENT_HEALTH; resolved by next observation"
+        },
+        "tradfi_observed_at": "2026-12-08T14:02:43.483159Z"
+      }
+    },
+    {
+      "started_utc": "2026-12-08T14:03:22.011652Z",
+      "duration_seconds": 1.718,
+      "input": "Receipt mtime, heartbeat and allowlisted scalar operational state fields",
+      "returncode": 0,
+      "output": {
+        "observed_utc": "2026-12-08T14:03:22.206726Z",
+        "alpaca_top_level_receipt": {
+          "mtime_utc": "2026-11-27T19:56:39.778085Z",
+          "heartbeat": "2026-11-27T19:56:39.777956Z",
+          "revision": "80d22fa23b2bedd557684dd4db9559e6180ffb9e",
+          "interpretation": "Historical receipt; excludes STOPPED and unrecovered fields from current application verdict. Current service running; current semantic health requires actual publisher input receipt or refreshed authenticated Blob."
+        },
+        "tradfi": {
+          "mtime_utc": "2026-12-08T14:03:13.526603Z",
+          "mode": "READ_ONLY_SIGNAL_OBSERVER",
+          "execution_status": "COMPLETED",
+          "target_status": "NO_STRATEGY_CONFIGURED",
+          "interpretation": "Fresh observer activity; not evidence of strategy activation or trading health"
+        }
+      }
+    }
+  ],
+  "reused_dot_receipt": {
+    "started_utc": "2026-12-08T13:32:56.342819Z",
+    "completed_utc": "2026-12-08T13:33:25.722404Z",
+    "duration_seconds": 29.379585,
+    "reuse_scope": "Same-day final delivery baseline for authenticated objects, watermarks, pending events and independent notification audit. Freshness was true at original reads, not reasserted as fresh at workflow completion approximately 30 minutes later.",
+    "authentication_http": 200,
+    "publishers": {
+      "demo-01": {
+        "sampled_at_utc": "2026-12-08T13:33:06.183136Z",
+        "age_at_read_seconds": 7.1,
+        "role": "PRIMARY",
+        "binance_major_codes": [
+          "SERVICE_UNAVAILABLE"
+        ],
+        "alpaca_major_codes": [],
+        "tradfi_major_codes": []
+      },
+      "arm-01": {
+        "sampled_at_utc": "2026-12-08T13:32:12.313205Z",
+        "age_at_read_seconds": 64.3,
+        "role": "STANDBY",
+        "major_codes": []
+      }
+    },
+    "watcher": {
+      "last_modified_utc": "2026-12-08T13:33:00Z",
+      "watermarks": {
+        "demo-01/PUBLICATION": "2026-12-08T13:32:06.089795Z",
+        "demo-01/APPLICATION": "2026-12-08T13:32:06.089795Z",
+        "arm-01/PUBLICATION": "2026-12-08T13:32:12.313205Z",
+        "arm-01/APPLICATION": "2026-12-08T13:32:12.313205Z"
+      },
+      "pending_events": [],
+      "application_incident": {
+        "node": "demo-01",
+        "incident_id": "e80d2743-1b74-4b72-9ccb-d7bcdf944009",
+        "reported": true,
+        "revision": 0
+      }
+    },
+    "notification_audit": {
+      "enumeration_complete": true,
+      "listed_audits": 1,
+      "operation_id": "aa4d87f6-678e-44da-aa69-0bdace463b3e",
+      "state": "SEND_OPERATION_SUCCEEDED",
+      "provider_accepted": true,
+      "operation_succeeded": true,
+      "delivery_confirmed": false,
+      "post_attempts": 1,
+      "status_reads": 1,
+      "distinction": "Acknowledged event and empty pending list do not prove recipient delivery. Earlier isolated FAULT/RECOVERY Delivered evidence is separate from this natural production FAULT."
+    }
+  },
+  "inherited_recovery_and_handoff": {
+    "source": "report lines 21-27,119-123,155-184,200-228",
+    "arm_isolated_recovery_verified": true,
+    "recovery_snapshot": "backup-20261207T090212Z",
+    "published_for_execution": false,
+    "primary_capacity_budget_verified": false,
+    "binance": "Existing SERVICE_UNAVAILABLE handoff retained; current failed/78 service confirms unresolved operational fault. No restart or recovery trigger.",
+    "alpaca": "Prior OperationalError root cause unresolved; inherited isolated recovery does not prove current account health. Current service generation differs from historical report; no new activation inference.",
+    "tradfi": "Existing observer and mailbox/offsite semantic recovery evidence inherited; observation continuity gap remains historical fact. No new drill.",
+    "timer": "Prior scheduled invocation and cross-Host persistence evidence inherited. Current operator ARM GET confirms enabled one-minute Timer; current Dot read confirms four persisted watermarks advanced to node samples.",
+    "other": [
+      "Host Key root cause UNKNOWN",
+      "Binance Git provenance UNKNOWN",
+      "Dot certificate renewal due before 2027-03-02T18:41:41Z",
+      "Natural open-market observation remains separate from this pre-open snapshot"
+    ]
+  },
+  "cost": {
+    "evidence_as_of": "2026-12-08 final report",
+    "planned_monthly_usd": 2.074984,
+    "planned_annual_usd": 24.899808,
+    "authorized_monthly_usd": 2.5,
+    "authorized_annual_usd": 30,
+    "monthly_headroom_usd": 0.425016,
+    "student_estimated_available_usd": 95.77,
+    "pending_charges_usd": 4.23,
+    "credit_expiry_utc": "2027-11-22T14:54:02Z",
+    "spending_limit": "On",
+    "interpretation": "Planning model and inherited balance observation, not new actual billing or fresh credit query. No new billable infrastructure provisioned."
+  },
+  "followup_observations": [
+    {
+      "started_utc": "2026-12-08T14:05:24.318569Z",
+      "duration_seconds": 2.532,
+      "input": "Existing maintenance SSH identity; read systemd publisher unit and drop-in, allowlisted EnvironmentFile entries only",
+      "output": {
+        "observed_utc": "2026-12-08T14:05:24.981722Z",
+        "publisher_dropin": "/etc/systemd/system/factorlab-app-health-publish.service.d/10-health-sources.conf",
+        "actual_inputs": {
+          "binance": "/var/lib/factorlab-demo/execute-state-reset-20261128/cloud-health.json",
+          "alpaca": "/var/lib/factorlab-alpaca-paper/r01-return/health.json",
+          "tradfi": "/var/lib/factorlab-tradfi-observer/tradfi-health.json"
+        }
+      }
+    },
+    {
+      "started_utc": "2026-12-08T14:06:13.678841Z",
+      "duration_seconds": 3.344,
+      "input": "Read actual bound publisher source receipts through existing maintenance SSH identity",
+      "output": {
+        "observed_utc": "2026-12-08T14:06:15.575329Z",
+        "alpaca": {
+          "heartbeat": "2026-12-08T14:05:58.962204Z",
+          "age_seconds": 16.613125,
+          "healthy": true,
+          "account_recovered": true,
+          "trade_stream": "CONNECTED",
+          "revision": "86b59cf77fca345597aaa4d4c5a026173e49e3d1",
+          "pid": 2557613,
+          "execution_enabled": true,
+          "execution_state": "RUNNING",
+          "strategy_state": "RUNNING",
+          "market_state": "CONNECTED",
+          "market_open": false,
+          "next_open": "2026-12-08T14:30:00Z"
+        },
+        "binance": {
+          "heartbeat_unix": 1796688109.318429,
+          "status": "EXITED",
+          "account_recovered": false,
+          "unknown_count": 0,
+          "pid": 2217352
+        },
+        "interpretation": "Alpaca current semantic receipt is healthy; stale top-level receipt is not operative. No new account requests, activation, or trading authorization."
+      }
+    },
+    {
+      "started_utc": "2026-12-08T14:06:27.317413Z",
+      "duration_seconds": 3.313,
+      "input": "Existing operator Azure CLI session at $OPERATOR_PYTHON -m azure.cli; ARM GET registered function, projected non-secret fields",
+      "returncode": 0,
+      "output": {
+        "name": "factorlab-health-watch-c2fde7/check_application_health",
+        "isDisabled": false,
+        "trigger": "timerTrigger",
+        "schedule": "0 * * * * *",
+        "useMonitor": true
+      },
+      "interpretation": "Resolves earlier primary-MI 403. Current registration enabled; scheduled execution and cross-Host persistence evidence inherited, not replaced by configuration read."
+    },
+    {
+      "input": "Existing operator CLI account show and current Storage login-auth watch.json read",
+      "output": {
+        "subscription_state": "Enabled",
+        "watch_json": "Authorization denied: operator does not have required Blob data permission",
+        "windows_PATH_az": "absent",
+        "WSL_az": "absent",
+        "intended_operator_CLI": "$OPERATOR_PYTHON -m azure.cli"
+      },
+      "interpretation": "No account keys, exported Dot keys, alternate improvised principals or RBAC changes used; no existing locally usable authorized Blob reader identified. Failed download produced no repository artifact."
+    },
+    {
+      "started_utc": "2026-12-08T14:07:25.815989Z",
+      "duration_seconds": 3.329,
+      "input": "Existing standby SSH key [existing standby maintenance identity] and established azureuser maintenance channel; read-only systemctl, bounded publisher journal and statvfs; resource address resolved through existing operator ARM session",
+      "returncode": 0,
+      "output": {
+        "observed_utc": "2026-12-08T14:07:27.301538Z",
+        "publisher": {
+          "Result": "success",
+          "ExecMainStatus": 0,
+          "ActiveState": "inactive",
+          "SubState": "dead",
+          "InvocationID": "dc95431ea0d54f11a2335f7fa7f188c3"
+        },
+        "publisher_timer": {
+          "ActiveState": "active",
+          "SubState": "waiting",
+          "UnitFileState": "enabled"
+        },
+        "publications": [
+          "2026-12-08T14:04:32.311063Z",
+          "2026-12-08T14:05:37.310840Z",
+          "2026-12-08T14:06:42.310650Z"
+        ],
+        "latest_sample_age_seconds": 44.990888,
+        "freshness_limit_seconds": 180,
+        "applications": {
+          "binance": "masked/inactive",
+          "alpaca": "masked/inactive",
+          "tradfi": "masked/inactive"
+        },
+        "disk_available_bytes": 52141473792
+      },
+      "interpretation": "Expected standby isolation; latest oneshot finished successfully and timer waiting. Publisher success/fresh timestamp is not a new authenticated Blob GET."
+    }
+  ],
+  "current_authenticated_snapshot": {
+    "evidence": "P23-R01-Dot-Production-Read-Receipt-20261208T141943Z.json",
+    "started_utc": "2026-12-08T14:19:43.917382Z",
+    "completed_utc": "2026-12-08T14:20:46.439857Z",
+    "nodes": {
+      "demo-01": {
+        "read": 200,
+        "publication_state": "FRESH",
+        "current_application_verdict": "MAJOR_CODES_REPORTED",
+        "blob_last_modified_utc": "2026-12-08T14:19:18Z",
+        "schema_version": 1,
+        "node": "demo-01",
+        "role": "PRIMARY",
+        "sampled_at_utc": "2026-12-08T14:19:13.643851Z",
+        "valid_for_seconds": 180,
+        "age_seconds": 47.578,
+        "applications": {
+          "binance": {
+            "major_fault_codes": [
+              "SERVICE_UNAVAILABLE"
+            ]
+          },
+          "alpaca": {
+            "major_fault_codes": []
+          },
+          "tradfi": {
+            "major_fault_codes": []
+          }
+        }
+      },
+      "arm-01": {
+        "read": 200,
+        "publication_state": "FRESH",
+        "current_application_verdict": "NO_MAJOR_CODES_REPORTED",
+        "blob_last_modified_utc": "2026-12-08T14:19:42Z",
+        "schema_version": 1,
+        "node": "arm-01",
+        "role": "STANDBY",
+        "sampled_at_utc": "2026-12-08T14:19:42.315611Z",
+        "valid_for_seconds": 180,
+        "age_seconds": 22.851,
+        "applications": {
+          "binance": {
+            "major_fault_codes": []
+          },
+          "alpaca": {
+            "major_fault_codes": []
+          },
+          "tradfi": {
+            "major_fault_codes": []
+          }
+        }
+      }
+    },
+    "watcher": {
+      "read_http": 200,
+      "blob_last_modified_utc": "2026-12-08T14:20:00Z",
+      "watermarks": {
+        "demo-01/PUBLICATION": {
+          "last_sampled_at": "2026-12-08T14:19:13.643851Z",
+          "incident_id": null,
+          "revision": 0,
+          "reported": false,
+          "healthy_samples": 0,
+          "seen_codes": [],
+          "age_at_watch_read_seconds": 55.249,
+          "behind_node_sample_seconds": 0
+        },
+        "demo-01/APPLICATION": {
+          "last_sampled_at": "2026-12-08T14:19:13.643851Z",
+          "incident_id": "e80d2743-1b74-4b72-9ccb-d7bcdf944009",
+          "revision": 0,
+          "reported": true,
+          "healthy_samples": 0,
+          "seen_codes": [
+            "BINANCE_SERVICE_UNAVAILABLE"
+          ],
+          "age_at_watch_read_seconds": 55.249,
+          "behind_node_sample_seconds": 0
+        },
+        "arm-01/PUBLICATION": {
+          "last_sampled_at": "2026-12-08T14:19:42.315611Z",
+          "incident_id": null,
+          "revision": 0,
+          "reported": false,
+          "healthy_samples": 0,
+          "seen_codes": [],
+          "age_at_watch_read_seconds": 26.578,
+          "behind_node_sample_seconds": 0
+        },
+        "arm-01/APPLICATION": {
+          "last_sampled_at": "2026-12-08T14:19:42.315611Z",
+          "incident_id": null,
+          "revision": 0,
+          "reported": false,
+          "healthy_samples": 0,
+          "seen_codes": [],
+          "age_at_watch_read_seconds": 26.578,
+          "behind_node_sample_seconds": 0
+        }
+      },
+      "pending_events": [],
+      "pending_coverage_complete": true,
+      "missing_or_invalid": []
+    },
+    "audit": {
+      "enumeration_complete": true,
+      "records": [
+        {
+          "file": "email/budget.json",
+          "http": 200,
+          "last_modified_utc": "2026-12-08T02:08:00Z",
+          "etag": "\"0x8DF54D01599D363\"",
+          "listed_etag": "0x8DF54D01599D363",
+          "listed_last_modified_utc": "2026-12-08T02:08:00Z",
+          "classification": "NON_EVENT_CONTROL_OBJECT",
+          "safe_field_names": [
+            "month"
+          ]
+        },
+        {
+          "file": "email/d2218903b739e5acb316140867d01b1f3e2ad3704cf103f0ec32e5850526f341.json",
+          "http": 200,
+          "last_modified_utc": "2026-12-08T02:08:00Z",
+          "etag": "\"0x8DF54D015E4B410\"",
+          "listed_etag": "0x8DF54D015E4B410",
+          "listed_last_modified_utc": "2026-12-08T02:08:00Z",
+          "operation_id": "aa4d87f6-678e-44da-aa69-0bdace463b3e",
+          "state": "SEND_OPERATION_SUCCEEDED",
+          "provider_accepted": true,
+          "operation_succeeded": true,
+          "delivery_confirmed": false,
+          "provider_status": "Succeeded",
+          "next_attempt_at": "2026-12-08T02:09:00.136024Z",
+          "post_attempts": 1,
+          "status_reads": 1,
+          "event": {
+            "schema_version": 1,
+            "event_id": "80d68fe7-a4e3-440f-aad3-937e7c88af68",
+            "incident_id": "e80d2743-1b74-4b72-9ccb-d7bcdf944009",
+            "revision": 0,
+            "node": "demo-01",
+            "channel": "APPLICATION",
+            "kind": "FAULT",
+            "fault_codes": [
+              "BINANCE_SERVICE_UNAVAILABLE"
+            ],
+            "status_blob": "demo-01.json",
+            "sampled_at_utc": "2026-12-08T02:05:11.995218Z",
+            "created_at_utc": "2026-12-08T02:06:00.022100Z",
+            "expires_at_utc": "2026-12-08T02:16:00.022100Z"
+          },
+          "first_sent_utc": null,
+          "recipient_delivery_verdict": "UNVERIFIED",
+          "first_sent_utc_status": "NOT_NORMALIZED_FROM_CURRENT_READ"
+        }
+      ],
+      "pages": [
+        {
+          "http": 200,
+          "observed_utc": "2026-12-08T14:20:36.934710Z",
+          "objects": 2,
+          "continuation_present": false
+        }
+      ],
+      "listed_audits": 1,
+      "all_gets_succeeded": true,
+      "list_http": 200,
+      "listed_objects": 2,
+      "control_objects": 1
+    },
+    "interpretation": "Monitoring workflow verified, not all applications healthy. Binance SERVICE_UNAVAILABLE remains under routine operations. SEND_OPERATION_SUCCEEDED is not DELIVERED. Sequential reads are not an atomic snapshot."
+  }
+}

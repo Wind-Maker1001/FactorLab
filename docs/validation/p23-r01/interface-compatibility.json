@@ -1,0 +1,105 @@
+{
+  "workflow": "P23-R01-C",
+  "date": "2026-12-08",
+  "status": "PASS",
+  "source": {
+    "repository": "$REPOSITORY",
+    "commit": "9d5eb0852d8645d71fd5e7453adb844f08353f1a"
+  },
+  "installation": {
+    "wheel": "$LOCAL_EVIDENCE/p23-r01-wheel/factorlab-0.1.0.dev0-py3-none-any.whl",
+    "builder": "tools/research/build_research_wheel.py --commit 9d5eb0852d8645d71fd5e7453adb844f08353f1a",
+    "embedded_research_build_commit": "9d5eb0852d8645d71fd5e7453adb844f08353f1a",
+    "version": "0.1.0.dev0",
+    "python": "3.13.9 Windows AMD64",
+    "executable": "$RESEARCH_ENV/Scripts/python.exe",
+    "console": "$RESEARCH_ENV/Scripts/factorlab-research.exe",
+    "module": "$RESEARCH_ENV/Lib/site-packages/factorlab/__init__.py",
+    "dependencies": "Local site-packages; reused installed numerical distribution files plus pip-installed missing requirements. External reference .pth removed.",
+    "versions": {
+      "numpy": "2.3.5",
+      "pandas": "2.3.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.7.2",
+      "cvxpy": "1.9.4",
+      "skfolio": "1.15.10",
+      "pyarrow": "22.0.0",
+      "exchange-calendars": "4.13.4",
+      "threadpoolctl": "3.8.0",
+      "psutil": "7.2.2",
+      "pytest": "8.4.2",
+      "python-dateutil": "4.0.0",
+      "pytz": "2026.6",
+      "tzdata": "2026.6"
+    }
+  },
+  "acceptance_evidence_read": [
+    "../p23-02/REPORT.md",
+    "../p23-03/REPORT.md",
+    "../../data/DATA_ASSET_INVENTORY.md"
+  ],
+  "contracts_read": [
+    "docs/research/research-catalog.md",
+    "docs/data/ASSET_DISCOVERY.md",
+    "docs/execution-lightweight-install.md",
+    "docs/application-health-publication.md"
+  ],
+  "focused_installed_tests": {
+    "passed": 70,
+    "failed": 0,
+    "seconds": 12.28,
+    "junit": "$LOCAL_EVIDENCE/p23-r01-interface-final.xml",
+    "environment": {
+      "PYTHONPATH": "$REPOSITORY",
+      "FACTORLAB_ROUND2_WHEEL_COMMIT": "9d5eb0852d8645d71fd5e7453adb844f08353f1a"
+    },
+    "pytest_arguments": "-q --import-mode=importlib -o addopts='' -o pythonpath=''",
+    "test_files": [
+      "tests/research/test_research_catalog_integration.py",
+      "tests/research/test_research_catalog_cli.py",
+      "tests/research/test_component_installed_runner.py",
+      "tests/research/test_research_dispatch_parallel.py",
+      "tests/integrations/test_function_health_package.py",
+      "tests/integrations/test_app_health_publication.py"
+    ],
+    "coverage": [
+      "Independent data catalog and research-catalog management namespaces, separate databases and authorities",
+      "Controlled supply, data matching, repeated demand no-op and data catalog rebuild",
+      "Same native run ID preserved under different store IDs; qualified result/reproduce/compare/reuse references",
+      "Real installed component study through Runner, Tracker, isolated workers and committed checkpoint",
+      "Offline parallel dispatch overlap, independent lane failure, admission refusal, staging recovery, original-bundle retry and interrupted collection",
+      "Health publication schema, independent reconciliation, faults/recovery, authenticated blob wire contracts and Linux archive permissions"
+    ]
+  },
+  "lightweight_installation": {
+    "executable": "$CORE_ENV/Scripts/python.exe",
+    "python": "3.14.0 Windows AMD64",
+    "wheel": "Same pinned merged wheel installed --no-deps",
+    "heavy_dependencies_available": false,
+    "imports_passed_without_heavy_modules": [
+      "factorlab.trading",
+      "factorlab.strategies.loader",
+      "factorlab.strategies.worker",
+      "factorlab.integrations.binance_futures_trading.demo_instance_owner",
+      "factorlab.experiments.research_catalog",
+      "factorlab.integrations.app_health",
+      "factorlab.integrations.app_health_watch"
+    ],
+    "console_help": "PASS; both catalog namespaces and dispatch/local/validate/plan commands present",
+    "console_operations": [
+      "research-catalog configure with explicit empty source registry: exit 0",
+      "research-catalog refresh: exit 0, SOURCE_RECEIPTS and EXPLICIT_REGISTERED_SOURCES",
+      "results against research catalog: exit 0, historical-discovery independence warning retained",
+      "catalog register unavailable explicit version_store: exit 0, UNAVAILABLE retained",
+      "catalog roots against separate asset database: exit 0"
+    ],
+    "dependency_metadata": "Only unconditional runtime requirement is tzdata>=2026.4; research numerical and GPU dependencies remain optional extras"
+  },
+  "integration_defects": [],
+  "harness_findings": [
+    "Repository pytest pythonpath=src must be overridden with -o pythonpath='' for installed testing; repository root alone is supplied for examples fixtures.",
+    "External numerical dependency .pth is incompatible with strategy worker filesystem allowlist. Localizing dependencies restored the real installed Runner test without product changes.",
+    "Supply fixtures require pyarrow and component environment receipts require exchange-calendars; missing dependencies were installed before final passing run."
+  ],
+  "deployment_compatibility": "Installed lightweight health publisher/watcher import without numerical libraries; focused health schema, transport, reconciliation and deployment-archive permission tests pass. Existing runtime-identity admission remains authoritative for production package upgrades."
+}
