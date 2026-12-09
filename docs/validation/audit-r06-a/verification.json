@@ -13,6 +13,13 @@
     {"selection": "independent installed wheel execution fixtures", "passed": 104, "failed": 1, "note": "Historical research-journal fixture requires optional yaml absent from execution-only environment; execution cases pass."},
     {"selection": "Linux protected credentials and Alpaca lifecycle", "passed": 42, "failed": 0, "interpreter": "CPython 3.12 Ubuntu WSL supplementary POSIX coverage"}
   ],
+  "pr_418_capacity_followup": {
+    "existing_targeted_cases_passed": 76,
+    "new_capacity_cases_passed": 3,
+    "failed_final_cases": 0,
+    "selection": "test_binance_demo_strategy_session.py, test_demo_strategy_supervisor.py, test_demo_continuous_campaign.py, test_incremental_paper_storage.py",
+    "note": "Initial new-test assumptions corrected for metadata-only protocol storage and mandatory restart GET reconciliation; final three capacity cases pass. Existing 76 cases passed unchanged."
+  },
   "independent_review": {
     "primitive_receipt_credential_boundaries": "no confirmed new correctness findings",
     "standalone_window_authorization": "no confirmed new correctness findings",

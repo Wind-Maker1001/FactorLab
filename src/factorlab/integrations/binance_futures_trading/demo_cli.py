@@ -94,8 +94,8 @@ def open_session(root, store, runtime, requests, *, campaign=None, require_bound
 
     journal = root / journal_id(binding['account_id'])
     journal.mkdir(exist_ok=True)
-    with (closing(PaperStore(journal / 'protocol.sqlite3')) as protocol_store,
-          closing(PaperStore(journal / 'controller.sqlite3')) as controller_store):
+    with (closing(PaperStore(journal / 'protocol.sqlite3', continuous_capacity=continuous)) as protocol_store,
+          closing(PaperStore(journal / 'controller.sqlite3', continuous_capacity=continuous)) as controller_store):
         session = DemoSession(credential, protocol_store=protocol_store, controller_store=controller_store,
             account_id=binding['account_id'], configuration=binding['configuration'], authorization=authorization,
             limits=DEMO_LIMITS, write_guard=guard if campaign is not None else None,
