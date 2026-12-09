@@ -9,12 +9,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phase', choices=('pilot', 'formal'))
     parser.add_argument('--snapshot', required=True, type=Path)
+    parser.add_argument('--definition', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--calibration', type=Path)
     args = parser.parse_args()
     if (args.phase == 'formal') != (args.calibration is not None):
         parser.error('--calibration is required for formal and unavailable for pilot')
-    run(args.output, snapshot=args.snapshot, design_path=Path('configs/mc05_f04a_grid_tail.json'),
+    run(args.output, snapshot=args.snapshot, design_path=args.definition,
         calibration_path=args.calibration)
 
 

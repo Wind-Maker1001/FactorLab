@@ -1,7 +1,6 @@
 from dataclasses import FrozenInstanceError, replace
 from decimal import Decimal
 import json
-from pathlib import Path
 
 import pytest
 
@@ -11,8 +10,18 @@ from factorlab.experiments.grid_parameter_space import (
 
 
 @pytest.fixture
-def base():
-    return load_base(Path(__file__).resolve().parents[2] / 'configs' / 'mc05_f02_grid_tail.json')
+def base(tmp_path):
+    definition = dict(
+        grid=dict(mode='geometric', lower=80, upper=120, levels=4,
+            initial_cash=1000, initial_inventory=0, initial_price=100,
+            quantity=10, max_inventory=100, max_cash_committed=1000,
+            fee_bps=4, slippage_bps=6),
+        rules=dict(min_notional='5', min_quantity='0.01', quantity_unit='0.01',
+            step_size='0.01', tick_size='0.01'),
+        capital='1000', fee_rate='.0004', slippage='.0006', capacity='.10')
+    path = tmp_path / 'synthetic-definition.json'
+    path.write_text(json.dumps(definition), encoding='utf-8')
+    return load_base(path)
 
 
 def test_frozen_definition_roundtrip(base, tmp_path):

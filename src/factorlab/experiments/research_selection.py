@@ -12,7 +12,11 @@ import subprocess
 from factorlab.experiments.research_tasks import CPU_ENTRIES, ENTRIES, RESEARCH_ENTRIES
 
 _MIB = 1024**2
-_REPORT = "docs/validation/mc-colab-02/REPORT.md"
+# MC-COLAB-02 local measurement medians, originally published in its report's
+# Observed local conclusions. Cold includes process startup/imports/instrumentation;
+# steady includes exact runner summaries but excludes external interval analysis.
+# Million-path cells used a 4096 MiB GPU pool; these are not hardware-independent costs.
+_REPORT = "src/factorlab/experiments/research_selection.py#_report_evidence"
 
 
 def _host_available_bytes() -> int:

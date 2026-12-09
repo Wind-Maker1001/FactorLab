@@ -3823,10 +3823,54 @@
         "results/p15-r01-funding-carry/risk-v1/replay-base-v1-negative_funding_sum_168-sides.csv"
       ],
       "validation": "Scoped source/test/tool/CI search found no executable callers. Deletion-only historical reporting closure leaves current accounting, financial algorithms and assertions unchanged; no redundant tests."
+    },
+    {
+      "project": "top-level-final-consumer-closure",
+      "preservation_record_commit": "88eae92d89b98df0ea48cd65b46e405693f01bf2",
+      "public_removed": [
+        "configs/exploratory_real_601857_2018.json",
+        "configs/grid_independent_sample_preregistration.json",
+        "configs/grid_lifecycle_nvda_hourly.json",
+        "configs/grid_paper_nvda.json",
+        "configs/grid_paper_nvda_hourly.json",
+        "configs/grid_paper_nvda_rules.json",
+        "configs/mc05_f01_grid_tail.json",
+        "configs/mc05_f02_grid_tail.json",
+        "configs/mc05_f03_grid_tail.json",
+        "configs/mc05_f04a_grid_tail.json",
+        "docs/validation/mc-05-f01/planning.json",
+        "docs/validation/mc-05-f01/run/deterministic.csv",
+        "docs/validation/mc-05-f02/audit.json",
+        "docs/validation/mc-05-f02/model-calibration.json",
+        "docs/validation/mc-05-f02/planning.json",
+        "docs/validation/mc-05-f02/regime-state-statistics.json",
+        "docs/validation/mc-05-f02/REPORT.md",
+        "docs/validation/mc-05-f02/sqlite-wal-calibration.json",
+        "docs/validation/mc-05-f02/STATISTICS.md",
+        "docs/validation/mc-05-f02/run/decisions.json",
+        "docs/validation/mc-05-f02/run/definition.json",
+        "docs/validation/mc-05-f02/run/deterministic.csv",
+        "docs/validation/mc-05-f02/run/groups.json",
+        "docs/validation/mc-05-f02/run/path-evidence.json",
+        "docs/validation/mc-05-f02/run/paths.csv",
+        "docs/validation/mc-05-f02/run/summary.json",
+        "docs/validation/mc-05-f02/run/tails.json",
+        "docs/validation/mc-05-f04c-02/DATA_COVERAGE.md",
+        "docs/validation/mc-05-f04c-02/PROTOCOL.md",
+        "docs/validation/mc-05-f04c/AUDIT.json",
+        "docs/validation/mc-05-f04c/DATA_COVERAGE.md",
+        "docs/validation/mc-05-f04c/FINANCIAL.md",
+        "docs/validation/mc-05-f04c/OBSERVATIONS.json.gz",
+        "docs/validation/mc-05-f04c/PARTICIPATION.md",
+        "docs/validation/mc-05-f04c/REPORT.md",
+        "docs/validation/mc-05-f03/run/paths.csv",
+        "docs/validation/mc-colab-02/REPORT.md"
+      ],
+      "validation": "Three parameter-space fixture tests passed; mocked pilot and formal CLI calls verified caller definition propagation. Timing evidence extraction preserves all existing numerical values and placement predicates."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1764,
+    "removed_paths": 1801,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

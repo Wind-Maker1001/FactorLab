@@ -25627,6 +25627,214 @@
       ],
       "preservation_record_commit": "a8e775d6b8799a9b5f1beb69cd8e0d639998deec",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-results-final-preservation"
+    },
+    {
+      "project": "top-level-final-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "configs/exploratory_real_601857_2018.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "600c08fb40f7a377a292f66446e948dcdb360e40"
+        },
+        {
+          "source": "configs/grid_independent_sample_preregistration.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "3677249b2361e3262583c4354c181f76123d4b95"
+        },
+        {
+          "source": "configs/grid_lifecycle_nvda_hourly.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "1197f92b064ca3540a4011e997002eff20898d57"
+        },
+        {
+          "source": "configs/grid_paper_nvda.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "93b57eb8e2865fb6c72f4983a3ceadca305ebce9"
+        },
+        {
+          "source": "configs/grid_paper_nvda_hourly.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "19bc024e8f58fe18385caf09b20015f9a4ac7019"
+        },
+        {
+          "source": "configs/grid_paper_nvda_rules.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "040be186757ac0a58dee779bd3b83d55f4b0df4a"
+        },
+        {
+          "source": "configs/mc05_f01_grid_tail.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "b1ad6da8a9e99f5380401557cfd657ae6bf605c1"
+        },
+        {
+          "source": "configs/mc05_f02_grid_tail.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "3f607d087868291e232f2e6fb2dfcd4215da69be"
+        },
+        {
+          "source": "configs/mc05_f03_grid_tail.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "9b3a1e70d643977255e9d841ce04f28615818a0f"
+        },
+        {
+          "source": "configs/mc05_f04a_grid_tail.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "b8f76de0d49e61dc0181ce417009931b87892a5e"
+        },
+        {
+          "source": "docs/validation/mc-05-f01/planning.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "1c4d843247f0a0d84bbd48e395dbf9cf975be728"
+        },
+        {
+          "source": "docs/validation/mc-05-f01/run/deterministic.csv",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "2b9e47760b6e45cce9ae4caec11791e292c4ee17"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/audit.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "079c2550249399bd9919db6b5d09da78310e713f"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/model-calibration.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "4022e4c9b8790da9bebd3f7606e7cb39df05d0a1"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/planning.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "d33422dc527dc70f4c88d4106c08a150b251ef98"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/regime-state-statistics.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "212830529419f1097faf8283086a0576fd99fe13"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/REPORT.md",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "d85f4a14939d4f75f2ccd2dfc64931c88ff72152"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/sqlite-wal-calibration.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "3c80e5933b4b978543c0382da547f7f6b4ecd459"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/STATISTICS.md",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "a0e8666be7a137947e352da6bff149a4c17acc11"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/run/decisions.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "b60ebe94dd50da827b8d0ee9e8e237d24f4c7a1c"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/run/definition.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "a24a1488540caf5e6ca1fdbd331fe412dbf7756c"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/run/deterministic.csv",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "8b137891791fe96927ad78e64b0aad7bded08bdc"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/run/groups.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "886d2d9f64f6730aa2b0bfd97528372d159d61a1"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/run/path-evidence.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "b7d11b8258f11b10e38160d2ea61ce7697de1591"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/run/paths.csv",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "7eb369cce63816e025ffdcc2d0d99d4f7831eab0"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/run/summary.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "eebac1cb23d6c23f502654cfba38941148c43dc0"
+        },
+        {
+          "source": "docs/validation/mc-05-f02/run/tails.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "873f46da96957577ab65811056d0ac653dbf5ca4"
+        },
+        {
+          "source": "docs/validation/mc-05-f04c-02/DATA_COVERAGE.md",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "b34823500837458084b6e044565588219e05b8f2"
+        },
+        {
+          "source": "docs/validation/mc-05-f04c-02/PROTOCOL.md",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "18a6c9ac094859d75909f7a5764fc62734f2d4f9"
+        },
+        {
+          "source": "docs/validation/mc-05-f04c/AUDIT.json",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "54816313124b0af822f2694f920ce74e4d84d020"
+        },
+        {
+          "source": "docs/validation/mc-05-f04c/DATA_COVERAGE.md",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "614425118a220d0dda33bbbcaf5765d6e22c3296"
+        },
+        {
+          "source": "docs/validation/mc-05-f04c/FINANCIAL.md",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "b1b69ded5b5c814737e3e03d3bb22bd8c14a99ff"
+        },
+        {
+          "source": "docs/validation/mc-05-f04c/OBSERVATIONS.json.gz",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "1012bbc82351d49b48ae07dbf171da70d993a6c3"
+        },
+        {
+          "source": "docs/validation/mc-05-f04c/PARTICIPATION.md",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "109958440f54fa9e635911d9bcd8d1d55cc1c04d"
+        },
+        {
+          "source": "docs/validation/mc-05-f04c/REPORT.md",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "68438c99f986cd9891d37406dfbb70907ed41b7d"
+        },
+        {
+          "source": "docs/validation/mc-05-f03/run/paths.csv",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "101a64e7ac6943a66614c0f61767200d90ceb9af"
+        },
+        {
+          "source": "docs/validation/mc-colab-02/REPORT.md",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "8145bbc493268b125f9333ffbd14adf1ad3e0344"
+        },
+        {
+          "source": "tests/research/test_grid_parameter_space.py",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "705fdd43a1034fdad6785b16d807ae04b323a6fc"
+        },
+        {
+          "source": "tools/research/run_mc05_f04a.py",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "28f8744e801308143d38ef2b4cc7122e9d8fdfe3"
+        },
+        {
+          "source": "src/factorlab/experiments/research_selection.py",
+          "source_commit": "8070fee5eae5d5f84a6fd73f922b9181af504b6b",
+          "source_blob": "f531db546f487283c64870038a64398ee8f875d9"
+        }
+      ],
+      "preservation_record_commit": "88eae92d89b98df0ea48cd65b46e405693f01bf2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-top-level-final-preservation"
     }
   ]
 }

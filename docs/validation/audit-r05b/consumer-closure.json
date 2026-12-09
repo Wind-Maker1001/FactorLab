@@ -141,7 +141,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/grid_independent_sample_preregistration.json",
@@ -151,7 +151,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/grid_lifecycle_nvda_hourly.json",
@@ -161,7 +161,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/grid_lifecycle_nvda_hourly.json",
@@ -171,7 +171,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/mc05_f01_grid_tail.json",
@@ -181,7 +181,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/mc05_f02_grid_tail.json",
@@ -191,7 +191,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/mc05_f02_grid_tail.json",
@@ -201,7 +201,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/mc05_f03_grid_tail.json",
@@ -211,7 +211,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/mc05_f04a_grid_tail.json",
@@ -221,7 +221,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/mc05_f04a_grid_tail.json",
@@ -231,7 +231,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/mc05_f06.json",
@@ -110551,7 +110551,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/mc-05-f02/REPORT.md",
@@ -110561,7 +110561,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/mc-05-f02/REPORT.md",
@@ -110571,7 +110571,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/mc-05-f02/run/definition.json",
@@ -110581,7 +110581,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/mc-05-f02/run/definition.json",
@@ -110591,7 +110591,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/mc-05-f02/run/definition.json",
@@ -110601,7 +110601,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/mc-05-f02/run/definition.json",
@@ -110611,7 +110611,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/mc-05-f04c/DATA_COVERAGE.md",
@@ -110621,7 +110621,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/mc-05-f04c/DATA_COVERAGE.md",
@@ -110631,7 +110631,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/mc-05/run/definition.json",
@@ -470975,6 +470975,56 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "configs/exploratory_real_601857_2018.json": {
+      "destination": "reproduction/factor_discovery/snapshot/configs/exploratory_real_601857_2018.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/grid_independent_sample_preregistration.json": {
+      "destination": "reproduction/grid-paper-scenarios/snapshot/configs/grid_independent_sample_preregistration.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/grid_lifecycle_nvda_hourly.json": {
+      "destination": "reproduction/grid-paper-scenarios/snapshot/configs/grid_lifecycle_nvda_hourly.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/grid_paper_nvda.json": {
+      "destination": "reproduction/grid-paper-scenarios/snapshot/configs/grid_paper_nvda.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/grid_paper_nvda_hourly.json": {
+      "destination": "reproduction/grid-paper-scenarios/snapshot/configs/grid_paper_nvda_hourly.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/grid_paper_nvda_rules.json": {
+      "destination": "reproduction/grid-paper-scenarios/snapshot/configs/grid_paper_nvda_rules.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/mc05_f01_grid_tail.json": {
+      "destination": "reproduction/mc-05-grid-tail/snapshot/configs/mc05_f01_grid_tail.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/mc05_f02_grid_tail.json": {
+      "destination": "reproduction/mc-05-grid-tail/snapshot/configs/mc05_f02_grid_tail.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/mc05_f03_grid_tail.json": {
+      "destination": "reproduction/mc-05-grid-tail/snapshot/configs/mc05_f03_grid_tail.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/mc05_f04a_grid_tail.json": {
+      "destination": "reproduction/mc-05-grid-tail/snapshot/configs/mc05_f04a_grid_tail.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/mc05_grid_tail.json": {
       "destination": "reproduction/mc-05-grid-tail/snapshot/configs/mc05_grid_tail.json",
       "research_commit": null,
@@ -471545,6 +471595,136 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/mc-05-f01/planning.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f01/planning.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f01/run/deterministic.csv": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f01/run/deterministic.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/REPORT.md": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/STATISTICS.md": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/STATISTICS.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/audit.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/audit.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/model-calibration.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/model-calibration.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/planning.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/planning.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/regime-state-statistics.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/regime-state-statistics.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/run/decisions.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/run/decisions.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/run/definition.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/run/definition.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/run/deterministic.csv": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/run/deterministic.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/run/groups.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/run/groups.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/run/path-evidence.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/run/path-evidence.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/run/paths.csv": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/run/paths.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/run/summary.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/run/summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/run/tails.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/run/tails.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f02/sqlite-wal-calibration.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f02/sqlite-wal-calibration.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f03/run/paths.csv": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f03/run/paths.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f04c-02/DATA_COVERAGE.md": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f04c-02/DATA_COVERAGE.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f04c-02/PROTOCOL.md": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f04c-02/PROTOCOL.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f04c/AUDIT.json": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f04c/AUDIT.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f04c/DATA_COVERAGE.md": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f04c/DATA_COVERAGE.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f04c/FINANCIAL.md": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f04c/FINANCIAL.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f04c/OBSERVATIONS.json.gz": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f04c/OBSERVATIONS.json.gz",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f04c/PARTICIPATION.md": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f04c/PARTICIPATION.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-05-f04c/REPORT.md": {
+      "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05-f04c/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/mc-05/REPORT.md": {
       "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05/REPORT.md",
       "research_commit": null,
@@ -471582,6 +471762,11 @@
     },
     "docs/validation/mc-05/run/tails.json": {
       "destination": "projects/monte_carlo/MC05/snapshot/docs/validation/mc-05/run/tails.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/mc-colab-02/REPORT.md": {
+      "destination": "projects/monte_carlo/colab/snapshot/docs/validation/mc-colab-02/REPORT.md",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
