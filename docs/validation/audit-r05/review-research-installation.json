@@ -1,0 +1,9 @@
+{
+  "removed_unused_modules": [
+    "factorlab_research.tools.data.summarize_p3_d05_notices",
+    "factorlab_research.tools.research.p22_02_study",
+    "factorlab_research.tools.research.p22_04_prepare"
+  ],
+  "installed": true,
+  "validation": "Clean noneditable build and reinstallation removes three unnecessary public-helper copies; stale local build/lib was cleared before final build."
+}

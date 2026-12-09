@@ -23,7 +23,7 @@ HISTORY_NODES = [
     'tests/research/test_pit_event_evidence.py::test_existing_public_metadata_stays_unknown_without_original_bytes',
     'tests/research/test_pit_event_evidence.py::test_public_receipts_bind_exact_published_bytes_across_checkouts',
     'tests/research/test_tdx_delivery_seal.py::test_all_published_tdx_files_in_clean_checkout',
-    'tests/market_structure/test_delivery.py::test_protected_tracked_content_is_unchanged',
+    'tests/migration/test_market_structure_preservation.py::test_protected_tracked_content_is_unchanged',
 ]
 UPSTREAM_BOUND = {
     'tests/research/test_c01_preservation.py':'independently pinned upstream control/preimages unavailable',

@@ -19,9 +19,12 @@ def measure(plan, output, workers):
     started = time.perf_counter()
     with (output / 'run.log').open('w', encoding='utf-8') as log:
         child = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
-        process = psutil.Process(child.pid)
         while child.poll() is None:
-            processes = [process] + process.children(recursive=True)
+            try:
+                process = psutil.Process(child.pid)
+                processes = [process] + process.children(recursive=True)
+            except psutil.NoSuchProcess:
+                processes = []
             rss = 0
             for member in processes:
                 try:

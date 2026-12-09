@@ -1,0 +1,25 @@
+{
+  "scope": "Actual two-repository migration diff, imports, path consumers, public interfaces and historical identity",
+  "research_commit": "432aead180cd793cc98b024607f11f7f7640cda1",
+  "public_candidate": "15521280e0eb097dee9d26c134ce409682e6c37a",
+  "findings": [
+    {
+      "issue": "Historical preservation test selectors retained deleted path",
+      "files": [
+        "tools/ci/run_checks.py",
+        "tests/research/test_c01_source_reachability.py"
+      ],
+      "resolution": "Updated both current selectors to relocated test; historical frozen inventories and assertions unchanged"
+    }
+  ],
+  "remaining_confirmed_findings": 0,
+  "selector_verification": "Both current selector literals resolve to retained historical test function; no assertion or historical inventory changes",
+  "codex_closure_followup": {
+    "public_fix": "aac8ca39",
+    "research_fix": "b75a20c",
+    "scope": "Restored notice/study/credit preparation helpers, research duplicate removal, RSS process-exit race, real subprocess test and original 85-source consumers",
+    "confirmed_remaining_defects": 0,
+    "additional_consumer_omissions": 0,
+    "method": "Read-only independent code review and supplementary tracked basename search; reference candidate scan plus semantic review, not complete sys.path or path dataflow analysis"
+  }
+}
