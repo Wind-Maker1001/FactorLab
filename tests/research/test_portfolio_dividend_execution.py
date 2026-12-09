@@ -61,6 +61,28 @@ def scenario(root, *, empty=False, same_day=False):
     return days, bars, targets, benchmark, config, fees, plans
 
 
+@pytest.mark.parametrize('opening, sells', [(8.8, True), (7.92, False)])
+def test_ex_dividend_exchange_reference_price(tmp_path, opening, sells):
+    calendar = pd.bdate_range('2024-01-02', periods=6)
+    symbol = SYMBOLS[0]
+    source = artifact(tmp_path, 'terms.json', {'scope': LABELS})
+    action = event(source, security_id=symbol, revision=2, available_at=KNOWN,
+                   record_date=str(calendar[1].date()), day=str(calendar[2].date()),
+                   pay_date=str(calendar[4].date()), cash=Decimal('1.2'))
+    plan = plan_for(tmp_path / 'plan', calendar[1:], events=[action], symbol=symbol)
+    prices = [10., 10., opening, opening, opening, opening]
+    bars = pd.DataFrame(dict(date=calendar, symbol=symbol, raw_open=prices,
+                             raw_close=prices, volume=100000, trade_status=1, is_st=0))
+    benchmark = pd.DataFrame(dict(date=calendar, adj_open=100., adj_close=100.))
+    targets = pd.DataFrame(dict(date=calendar[:2], symbol=symbol, target_weight=[1., 0.]))
+    config = ExecutionBacktestConfig(initial_cash=10000)
+    result = AShareExecutionBacktester(config, zero_fees()).run_target_weights(
+        targets, bars, benchmark, dividend_plans={symbol: plan})
+    assert bool((result.trades.side == 'sell').any()) is sells
+    if not sells:
+        assert not result.rejections.empty
+
+
 def execute(inputs, plans=True):
     days, bars, targets, benchmark, config, fees, dividend_plans = inputs
     return AShareExecutionBacktester(config, fees).run_target_weights(

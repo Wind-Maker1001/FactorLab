@@ -1,0 +1,863 @@
+{
+  "schema": "AUDIT_R01_HISTORICAL_IMPACT_SCREENING_V1",
+  "repository": "D:/Code/FactorLab-worktrees/audit-r01",
+  "original_repro": "D:/Code/research/FactorLab-AUDIT-01/repro/repro_results.json",
+  "review": "D:/Code/research/FactorLab-AUDIT-R00/REVIEWED-FINDINGS.json",
+  "archive": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip",
+  "archive_reference_format": "absolute archive path followed by !/member",
+  "operations": {
+    "original_files_modified": false,
+    "historical_scripts_executed": false,
+    "account_replays": 0,
+    "model_training_runs": 0
+  },
+  "local_runs": {
+    "path": "D:/Code/FactorLab-independent-candidate/local-runs",
+    "final_bounded_listing": "empty"
+  },
+  "findings": [
+    {
+      "id": "AUD-A-001",
+      "status": "evidenced_trigger",
+      "scope": "Full-span execution eligibility used for earlier construction; changed selection not computed",
+      "original": "D:/Code/FactorLab-worktrees/audit-r01/results/p14-04-alpha-discovery/accounts/base",
+      "evidence_files": [
+        "frozen-contract.json",
+        "execution-qualification.json",
+        "source-qualification.json",
+        "validation-selection-lock.json"
+      ],
+      "execution_commit": "0244403a50f26094f0ab150659f265832b06c85d",
+      "windows": {
+        "research": [
+          "2023-11-01",
+          "2024-11-01"
+        ],
+        "validation": [
+          "2024-11-08",
+          "2025-05-01"
+        ],
+        "test": [
+          "2025-05-08",
+          "2026-11-01"
+        ]
+      },
+      "observed": {
+        "WAVESUSDT": {
+          "status": "UNRESOLVED_EXIT_FUNDING_IDENTITY",
+          "last_positive_volume_open": "2024-06-11T08:00:00+00:00",
+          "post_observed_trading_funding_events": 1119
+        },
+        "EOSUSDT": {
+          "status": "NO_EXECUTION_RULE_IDENTITY",
+          "last_positive_volume_open": "2025-05-21T08:00:00+00:00"
+        },
+        "FTMUSDT": {
+          "status": "UNRESOLVED_EXIT_FUNDING_IDENTITY",
+          "last_positive_volume_open": "2023-01-02T11:00:00+00:00",
+          "post_observed_trading_funding_events": 2697
+        }
+      },
+      "original_validation_selection": {
+        "selected": [],
+        "rejected": [
+          "residual_continuation",
+          "crowding_failed_trend",
+          "isolated_liquidity_reversal"
+        ],
+        "frozen_utc": "2026-11-30T13:41:51.759018+00:00",
+        "contract_sha256": "c1f9f0b6adbdeb2027501f1f6e3ec8048c6de094afe7b96a1d3a0d1b32222169"
+      },
+      "input_availability": {
+        "frozen_manifest": true,
+        "input_identity_map": true,
+        "rule_identity_entries": 29,
+        "terminal_identity_entries": 31,
+        "normalized_data_located": false,
+        "runtime_binding": "Supply original normalized main and adjacent terminal funding roots via CLI.",
+        "bounded_search_roots": [
+          "D:/Code/FactorLab-independent-candidate/local-runs",
+          "D:/Code/FactorLab-local",
+          "D:/Code/FactorLab-worktrees/audit-r01/results/p14-04-alpha-discovery"
+        ]
+      },
+      "missing_inputs": {
+        "main": "All original normalized files named by frozen-contract.json input_identity: qualification_manifest.json, each of 30 symbols' bars_1h.parquet and funding.parquet, and 29 current_rules.json files; EOS has no original rule identity",
+        "terminal": "Original adjacent one-day funding root: qualification_manifest.json and 30 symbol/funding.parquet files named by terminal_funding_identity",
+        "binding": "Original MAIN_DATA and TERMINAL_DATA locations are deliberately absent from the published contract; hashes are available but do not supply data bytes"
+      },
+      "computation": {
+        "eligibility_comparison": "blocked_missing_original_inputs",
+        "selection_comparison": "not_computed",
+        "changed_result_count": null
+      },
+      "affected_result_ids_to_screen": [
+        "P14-04/{research,validation,test}/{residual_continuation,crowding_failed_trend,isolated_liquidity_reversal,skip_momentum_168,negative_funding_sum_168,funding_momentum_168,residual_reversal_24,DYNAMIC_EQUAL_WEIGHT,DYNAMIC_INVERSE_VOLATILITY}",
+        "P14-04/validation-selection-lock",
+        "P14-04/accounts/{base,double_cost,execution_stress}/same named policies"
+      ],
+      "minimal_recomputation": "Supply identity-bound originals; compare eligibility at research end 2024-11-01 and validation end 2025-05-01 against full end 2026-11-01, then recompute selection. Only changed targets/accounts require later replay. No inferred corrected selections."
+    },
+    {
+      "id": "AUD-A-002",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p9-01/result.json",
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p9-d02/results.json",
+        "D:/Code/FactorLab-worktrees/audit-r01/configs/research/csi500_5y.yaml"
+      ],
+      "evidence": "Saved repro reverses loser/winner scores (+0.10 to -0.10 and -0.10 to +0.10). Actual P9 receipts identify B_factor_score but do not establish defective cross_market factory provenance. CSI500 config explicitly says no completed formal five-year run.",
+      "unknown": "Actual run factory and REV1/REV5 input columns",
+      "minimal_recomputation": "Establish provenance; regenerate affected FactorScore predictions, IC and portfolios, not learned models"
+    },
+    {
+      "id": "AUD-A-004",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p20-05/REPORT.md",
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p20-05/evidence.json"
+      ],
+      "referenced_run": "D:/Code/FactorLab-local/p20-05-lifecycle-v5",
+      "evidence": "Actual two-cycle lifecycle and 39-score MLP/GRU reloads. Saved repro accepts Jan 2 same-date values at pre-open US/CN decisions.",
+      "unknown": "Explicit decision_times without availability and a genuinely not-yet-known feature in actual run",
+      "minimal_recomputation": "Inspect original input clocks; rebuild affected samples/predictions; train only if changed training samples"
+    },
+    {
+      "id": "AUD-A-007",
+      "status": "not_triggered",
+      "original_paths": [
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/REPORT.md"
+      ],
+      "evidence": "Report names neutrality-remediation/results/performance.json with VaR/CVaR. Saved repro one -50% and 99 zero returns selects excessive tail mass: old signed CVaR -0.005 versus loss ES 0.10.",
+      "available_inputs": "Archived dated return and paired-analysis outputs",
+      "minimal_recomputation": "Tail fields and dependent decisions only; no NAV replay",
+      "scope": "Available mechanism-reviewed return streams only; exact remediation performance output unavailable",
+      "tail_recomputation": {
+        "method": "Linear empirical 5% quantile and inclusive-tail mean compared with exact 5% lower-tail probability-mass mean",
+        "results": [
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/best-combination-adverse_funding-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03624291277317325,
+            "original_formula_cvar_95": -0.05851617580764082,
+            "corrected_signed_cvar_95": -0.05851617580764082,
+            "corrected_loss_cvar_95": 0.05851617580764082,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/best-combination-base-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03600550223922025,
+            "original_formula_cvar_95": -0.05837075517012731,
+            "corrected_signed_cvar_95": -0.05837075517012731,
+            "corrected_loss_cvar_95": 0.05837075517012731,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/best-combination-double_cost-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.036115280089849995,
+            "original_formula_cvar_95": -0.058522983711720315,
+            "corrected_signed_cvar_95": -0.058522983711720315,
+            "corrected_loss_cvar_95": 0.058522983711720315,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/best-combination-execution_stress-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03609691537543876,
+            "original_formula_cvar_95": -0.05811368994898879,
+            "corrected_signed_cvar_95": -0.05811368994898879,
+            "corrected_loss_cvar_95": 0.05811368994898879,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/best-single-adverse_funding-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.029348340544562243,
+            "original_formula_cvar_95": -0.04302264767935931,
+            "corrected_signed_cvar_95": -0.04302264767935931,
+            "corrected_loss_cvar_95": 0.04302264767935931,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/best-single-base-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.02908528712254693,
+            "original_formula_cvar_95": -0.042827302593205885,
+            "corrected_signed_cvar_95": -0.042827302593205885,
+            "corrected_loss_cvar_95": 0.042827302593205885,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/best-single-double_cost-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.029119087570655185,
+            "original_formula_cvar_95": -0.04313201877958773,
+            "corrected_signed_cvar_95": -0.04313201877958773,
+            "corrected_loss_cvar_95": 0.04313201877958773,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/best-single-execution_stress-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.029267599672336594,
+            "original_formula_cvar_95": -0.04234978110709266,
+            "corrected_signed_cvar_95": -0.04234978110709266,
+            "corrected_loss_cvar_95": 0.04234978110709266,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-beta_neutral-adverse_funding-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.01638506336469638,
+            "original_formula_cvar_95": -0.023292725493902936,
+            "corrected_signed_cvar_95": -0.023292725493902936,
+            "corrected_loss_cvar_95": 0.023292725493902936,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-beta_neutral-base-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.016144592526741414,
+            "original_formula_cvar_95": -0.023125369912395353,
+            "corrected_signed_cvar_95": -0.023125369912395353,
+            "corrected_loss_cvar_95": 0.023125369912395353,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-beta_neutral-double_cost-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.01650538224397844,
+            "original_formula_cvar_95": -0.02333385398018872,
+            "corrected_signed_cvar_95": -0.02333385398018872,
+            "corrected_loss_cvar_95": 0.02333385398018872,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-beta_neutral-execution_stress-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.015277294199486209,
+            "original_formula_cvar_95": -0.02336251129746135,
+            "corrected_signed_cvar_95": -0.02336251129746135,
+            "corrected_loss_cvar_95": 0.02336251129746135,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-equal-adverse_funding-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03376648428178068,
+            "original_formula_cvar_95": -0.04900011970602028,
+            "corrected_signed_cvar_95": -0.04900011970602028,
+            "corrected_loss_cvar_95": 0.04900011970602028,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-equal-base-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03365440687672086,
+            "original_formula_cvar_95": -0.048835678323811985,
+            "corrected_signed_cvar_95": -0.048835678323811985,
+            "corrected_loss_cvar_95": 0.048835678323811985,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-equal-double_cost-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03433040104514976,
+            "original_formula_cvar_95": -0.04912363959880051,
+            "corrected_signed_cvar_95": -0.04912363959880051,
+            "corrected_loss_cvar_95": 0.04912363959880051,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-equal-execution_stress-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03313721617864568,
+            "original_formula_cvar_95": -0.04834069343864858,
+            "corrected_signed_cvar_95": -0.04834069343864858,
+            "corrected_loss_cvar_95": 0.04834069343864858,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-inverse_volatility-adverse_funding-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.030484037181483833,
+            "original_formula_cvar_95": -0.045178250822758906,
+            "corrected_signed_cvar_95": -0.045178250822758906,
+            "corrected_loss_cvar_95": 0.045178250822758906,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-inverse_volatility-base-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03024488266981606,
+            "original_formula_cvar_95": -0.04497379826498086,
+            "corrected_signed_cvar_95": -0.04497379826498086,
+            "corrected_loss_cvar_95": 0.04497379826498086,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-inverse_volatility-double_cost-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.030313996798643623,
+            "original_formula_cvar_95": -0.04515272457944919,
+            "corrected_signed_cvar_95": -0.04515272457944919,
+            "corrected_loss_cvar_95": 0.04515272457944919,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-inverse_volatility-execution_stress-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.030325147642249906,
+            "original_formula_cvar_95": -0.045109549265582964,
+            "corrected_signed_cvar_95": -0.045109549265582964,
+            "corrected_loss_cvar_95": 0.045109549265582964,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-notional_neutral-adverse_funding-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.02277268697940589,
+            "original_formula_cvar_95": -0.03534110318467866,
+            "corrected_signed_cvar_95": -0.03534110318467866,
+            "corrected_loss_cvar_95": 0.03534110318467866,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-notional_neutral-base-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.022557610840080164,
+            "original_formula_cvar_95": -0.0351763137599981,
+            "corrected_signed_cvar_95": -0.0351763137599981,
+            "corrected_loss_cvar_95": 0.0351763137599981,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-notional_neutral-double_cost-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.022700453790996025,
+            "original_formula_cvar_95": -0.03537132101712899,
+            "corrected_signed_cvar_95": -0.03537132101712899,
+            "corrected_loss_cvar_95": 0.03537132101712899,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-notional_neutral-execution_stress-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.022495003005493244,
+            "original_formula_cvar_95": -0.035577766249634754,
+            "corrected_signed_cvar_95": -0.035577766249634754,
+            "corrected_loss_cvar_95": 0.035577766249634754,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-rank_buffer-adverse_funding-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03376648428178068,
+            "original_formula_cvar_95": -0.04900011970602028,
+            "corrected_signed_cvar_95": -0.04900011970602028,
+            "corrected_loss_cvar_95": 0.04900011970602028,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-rank_buffer-base-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03365440687672086,
+            "original_formula_cvar_95": -0.048835678323811985,
+            "corrected_signed_cvar_95": -0.048835678323811985,
+            "corrected_loss_cvar_95": 0.048835678323811985,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-rank_buffer-double_cost-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03433040104514976,
+            "original_formula_cvar_95": -0.04912363959880051,
+            "corrected_signed_cvar_95": -0.04912363959880051,
+            "corrected_loss_cvar_95": 0.04912363959880051,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-rank_buffer-execution_stress-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03313721617864568,
+            "original_formula_cvar_95": -0.04834069343864858,
+            "corrected_signed_cvar_95": -0.04834069343864858,
+            "corrected_loss_cvar_95": 0.04834069343864858,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-risk_adjusted-adverse_funding-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.032090708326472615,
+            "original_formula_cvar_95": -0.04642894904499595,
+            "corrected_signed_cvar_95": -0.04642894904499595,
+            "corrected_loss_cvar_95": 0.04642894904499595,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-risk_adjusted-base-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.031772579561123504,
+            "original_formula_cvar_95": -0.0462641963436932,
+            "corrected_signed_cvar_95": -0.0462641963436932,
+            "corrected_loss_cvar_95": 0.0462641963436932,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-risk_adjusted-double_cost-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03215594954707458,
+            "original_formula_cvar_95": -0.04654901087765928,
+            "corrected_signed_cvar_95": -0.04654901087765928,
+            "corrected_loss_cvar_95": 0.04654901087765928,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-risk_adjusted-execution_stress-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.03108337347828357,
+            "original_formula_cvar_95": -0.0458004226869227,
+            "corrected_signed_cvar_95": -0.0458004226869227,
+            "corrected_loss_cvar_95": 0.0458004226869227,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-risk_budget-adverse_funding-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.02069682614400078,
+            "original_formula_cvar_95": -0.033280737394971796,
+            "corrected_signed_cvar_95": -0.033280737394971796,
+            "corrected_loss_cvar_95": 0.033280737394971796,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-risk_budget-base-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.020544575433543846,
+            "original_formula_cvar_95": -0.03309140901755443,
+            "corrected_signed_cvar_95": -0.03309140901755443,
+            "corrected_loss_cvar_95": 0.03309140901755443,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-risk_budget-double_cost-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.021229914883074987,
+            "original_formula_cvar_95": -0.0332801132915458,
+            "corrected_signed_cvar_95": -0.0332801132915458,
+            "corrected_loss_cvar_95": 0.0332801132915458,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          },
+          {
+            "original": "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/mechanism-reviewed/method-risk_budget-execution_stress-returns.csv",
+            "days": 600,
+            "start": "2025-02-12 23:00:00+00:00",
+            "end": "2026-10-04 23:00:00+00:00",
+            "original_formula_var_95": -0.020941675617848564,
+            "original_formula_cvar_95": -0.03366849117938169,
+            "corrected_signed_cvar_95": -0.03366849117938169,
+            "corrected_loss_cvar_95": 0.03366849117938169,
+            "selected_tail_observations": 30,
+            "required_tail_mass": 30.0,
+            "excess_probability_mass": 0.0,
+            "changed": false
+          }
+        ],
+        "changed_streams": 0,
+        "producer_match": "Return identities match mechanism-reviewed/tracks.json. Exact neutrality-remediation/results/performance.json and source-bound return arrays are absent from archive. These linked diagnostics do not replace missing original fields."
+      },
+      "blocked_missing_original_inputs": [
+        "docs/validation/p11-05/neutrality-remediation/results/performance.json",
+        "Identity-bound return arrays consumed by its performance producer"
+      ]
+    },
+    {
+      "id": "AUD-A-008",
+      "status": "evidenced_trigger",
+      "original_paths": [
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p10-04/shared_account_alpaca_schemes.csv",
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p10-04/shared_account_risk.json",
+        "D:/Code/FactorLab-worktrees/audit-r01/configs/research/p10_04_external_validation.json"
+      ],
+      "row_key": {
+        "window": "twenty",
+        "scheme": "risk_budget_inv_vol_3"
+      },
+      "original_metrics_preserved": {
+        "days": 5032,
+        "fills": 9283,
+        "fees": 63640.70297854701,
+        "net_return": 2.400457684938758,
+        "max_dd": -0.15272729362379522,
+        "cagr": 0.06321016798098222,
+        "sharpe": 0.8086737107937526
+      },
+      "calibration": {
+        "window": "dev_b",
+        "start": "2019-01-01",
+        "end": "2022-12-31",
+        "weights": {
+          "v69": 0.6237362098839672,
+          "v179": 0.1883203146012108,
+          "v182": 0.1879434755148221
+        }
+      },
+      "application": {
+        "start": "2006-11-20",
+        "end": "2026-11-20"
+      },
+      "corrected_metadata": {
+        "result_id": "P10-04/twenty/risk_budget_inv_vol_3",
+        "classification": "RETROSPECTIVE_CALIBRATED_DIAGNOSTIC",
+        "causal_historical_result": false,
+        "eligible_for_causal_ranking": false,
+        "eligible_for_causal_superiority_claim": false,
+        "reason": "2019-2022 dev_b calibration is applied to an account history beginning in 2006",
+        "financial_metrics_recomputed": false,
+        "original_row_unchanged": true
+      },
+      "minimal_recomputation": "None for this linked metadata correction. A new causal allocation experiment would require separate replay; none performed."
+    },
+    {
+      "id": "AUD-A-014",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p20-r01/REPORT.md"
+      ],
+      "evidence": "Documented cross_market execution consumer",
+      "unknown": "Strict-vintage setting and valid source price with NaT available_at or signal_at",
+      "minimal_recomputation": "Inspect original source rows, not reconstructed grid gaps; recompute only paths admitting invalid provenance"
+    },
+    {
+      "id": "AUD-A-015",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/factor-results/folds.json",
+        "D:/Code/FactorLab-worktrees/audit-r01/configs/research/p11_05_cross_sectional_frozen.json"
+      ],
+      "evidence": "Fold-01 half-open validation 2024-11-07 to 2025-02-05; test starts 2025-02-12. Inclusive validation endpoint is a candidate, but seven-day embargo means test-first-point leakage is not triggered in this run.",
+      "minimal_recomputation": "Validation correlation and selection only first; replay changed targets",
+      "computation_status": "blocked_missing_original_inputs",
+      "missing_inputs": [
+        "Original factor score matrices for factor-results/validation-locks.json score IDs, including each validation right endpoint and cross sections",
+        "Original manifest binding those factor score matrices"
+      ],
+      "available_inputs": "Archive has folds.json, validation-locks.json, summary.csv and decision-time-eligibility.parquet, but no score matrices. signed-target-impact.parquet is not factor endpoint data."
+    },
+    {
+      "id": "AUD-A-016",
+      "status": "not_triggered",
+      "scope": "Canonical P11-05 adjacent test-fold calendar only",
+      "original_paths": [
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/factor-results/folds.json"
+      ],
+      "evidence": "Ten 60-day tests advance by 60 days, 2025-02-12 to 2026-10-05; no inter-fold calendar slots to dilute canonical coverage",
+      "unknown": "Sparse individual-factor series or other runs",
+      "minimal_recomputation": "None for canonical fold-gap trigger; inspect planned versus reindexed dates for sparse series before changing coverage"
+    },
+    {
+      "id": "AUD-A-017",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-03/results/folds.json",
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-03/overlay-ablation/paired-comparisons.json",
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-05/REPORT.md"
+      ],
+      "evidence": "Canonical P11-03 tests are adjacent 2025-03-08 to 2026-10-29 and P11-05 tests also adjacent. P11-03 mechanism-only histories have selected-fold absences (short relative strength two folds, cross momentum one).",
+      "unknown": "Sparse mechanism stream actually passed to paired_evidence",
+      "minimal_recomputation": "Check dated paired samples; recompute HAC/MBB and decisions only for real missing sessions or separated segments"
+    },
+    {
+      "id": "AUD-A-023",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p9-d02/results.json"
+      ],
+      "evidence": "Actual FactorScore/Ridge fold-0 account replay 2023-03-13 to 2023-05-08. 000540.SZ May 8 previous close 0.63 and lower limit/open 0.60 are documented, but are not an evidenced dividend event.",
+      "unknown": "Dividend plan, ex-date, held order and changed limit decision coincide",
+      "minimal_recomputation": "Join dividend plans with attempted orders; replay only changed account paths"
+    },
+    {
+      "id": "AUD-A-024",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/research/FactorLab-AUDIT-01/repro/repro_results.json",
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p9-d02/results.json"
+      ],
+      "evidence": "Saved repro has 11 lower-limit mismatches for prices 1-20: 1.65 gives 1.48 instead of 1.49; 4.35 gives 3.91 instead of 3.92. Actual P9-D02 0.63 to 0.60 ST event does not demonstrate a rounding discrepancy.",
+      "unknown": "Actual attempted order at differing exact Decimal boundary",
+      "minimal_recomputation": "Screen order/prior-close/ST/tick inputs; replay changed decisions only; .BJ remains schema rejection"
+    },
+    {
+      "id": "AUD-A-025",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p20-r01/REPORT.md"
+      ],
+      "evidence": "Daily Top5 equal-weight next-open US account uses cross_market.ExecutionEngine",
+      "unknown": "Cash-shortage resize uses original requested-quantity fee in an actual event",
+      "minimal_recomputation": "Inspect cash-binding buys with fee/lot inputs; replay from first changed fill, not fee-only adjustment"
+    },
+    {
+      "id": "AUD-A-026",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p8-r10/summary.json",
+        "D:/Code/FactorLab-worktrees/audit-r01/docs/validation/p8-r08/orders_lifecycle.csv"
+      ],
+      "evidence": "Actual NVDAUSDT study 2026-05-14 to 2026-11-23, 4632 bars, 593 funding events, 10-USDT budget",
+      "available_inputs": "Retained lifecycle tables and R04B/R07 hourly/funding series",
+      "minimal_recomputation": "Event-screen cancellation and reservation release; replay affected trajectories only",
+      "computation_status": "blocked_missing_original_inputs",
+      "lifecycle_inspection": {
+        "rows": 10,
+        "cancelled_buy_rows": [
+          {
+            "client_order_id": "fl-9624718bcfb044b8-g-00000001",
+            "campaign_id": "demo-18a8dd9673194131bc2d9b2170731088",
+            "limit_price": "158.63000",
+            "orig_qty": "0.0400",
+            "filled_qty": "0.0000",
+            "status": "CANCELED",
+            "created_at_utc": "2026-11-14T17:22:02.299000+00:00",
+            "updated_at_utc": "2026-11-14T17:25:09.879000+00:00"
+          },
+          {
+            "client_order_id": "fl-b77ee78873704451-g-00000001",
+            "campaign_id": "demo-c5b931026bf948fbaa6f55110c465af0",
+            "limit_price": "158.83000",
+            "orig_qty": "0.0400",
+            "filled_qty": "0.0000",
+            "status": "CANCELED",
+            "created_at_utc": "2026-11-14T18:52:20.795000+00:00",
+            "updated_at_utc": "2026-11-14T19:07:35.011000+00:00"
+          },
+          {
+            "client_order_id": "fl-d7345f8795464a65-g-00000003",
+            "campaign_id": "demo-31a02a398c7147318f8956791936a8fe",
+            "limit_price": "159.47000",
+            "orig_qty": "0.0400",
+            "filled_qty": "0.0000",
+            "status": "CANCELED",
+            "created_at_utc": "2026-11-15T09:24:20.411000+00:00",
+            "updated_at_utc": "2026-11-15T10:51:39.399000+00:00"
+          }
+        ],
+        "observed": "Dispatched BUY cancellations are zero-filled 0.04-unit orders. No available cash, reservation, desired quantity or replacement decision snapshots appear in this file. Cancellation alone does not establish stale-target clipping."
+      },
+      "missing_inputs": [
+        "P8-R10 per-rebalance decision/order/account trajectory with pre-cancel available cash, BUY reservation, raw and clipped desired quantity, post-cancel available cash and replacement quantity",
+        "P8-R08 account/decision snapshots linked to cancelled order IDs fl-9624718bcfb044b8-g-00000001, fl-b77ee78873704451-g-00000001, fl-d7345f8795464a65-g-00000003"
+      ]
+    },
+    {
+      "id": "AUD-A-027",
+      "status": "not_triggered",
+      "scope": "Inspected P10-04 strategy_order rows only",
+      "original_paths": [
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p10-04/shared_account_alpaca_schemes.csv"
+      ],
+      "evidence": "Actual target equal-weight row has 908 overlapping-symbol days but strategy_order, zero cash contention and zero shared-volume-cap events. Actual twenty inverse-vol row likewise strategy_order with zero contention/cap events.",
+      "unknown": "Other proportional_cash variants with invalid quote demand or jointly binding same-symbol cap",
+      "minimal_recomputation": "Find actual proportional_cash cases before replay; overlap alone is not trigger evidence"
+    },
+    {
+      "id": "AUD-A-035",
+      "status": "candidate",
+      "original_paths": [
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-03/overlay-ablation/returns.csv",
+        "D:/Code/FactorLab-archives/P13-04-20261130/history.zip!/docs/validation/p11-03/REPORT.md",
+        "D:/Code/FactorLab-worktrees/audit-r01/configs/research/p11_03_f01_overlay_frozen.json"
+      ],
+      "evidence": "Actual 1620-cell six-base/nine-arm/ten-fold/three-cost overlay study. Report describes 26304 consecutive bars per BTC/ETH/SOL and B matching static_B; neither demonstrates missing covariance on a zero-weight asset.",
+      "available_inputs": "Archived overlay returns.csv, calibrations.json, metrics.csv, paired-comparisons.json and frozen-definition.json; none supplies decision covariance together with active base weights.",
+      "minimal_recomputation": "Inspect decision covariance validity and nonzero holdings together; recompute B/E exposure and replay changed paths only",
+      "computation_status": "blocked_missing_original_inputs",
+      "inspected_detailed_path": {
+        "path": "D:\\Code\\FactorLab-local\\evidence\\p11-03-supplement-20261129",
+        "exists": false
+      },
+      "missing_inputs": [
+        "Original frozen-input data.npz containing hourly BTCUSDT/ETHUSDT/SOLUSDT arrays and calendar",
+        "Original overlay.json input definition and per-decision base weights/overlay snapshots under p11-03-supplement-20261129"
+      ]
+    }
+  ]
+}

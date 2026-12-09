@@ -58,7 +58,8 @@ def compute_instrument_batch(bars, calendar, market, names=None, holding=5, stri
         raise ContractError('bars include non-session dates')
     if strict_vintage:
         cutoffs = bars.date.map(calendar.schedule.close)
-        if (pd.to_datetime(bars.available_at, utc=True) > cutoffs).any():
+        available_at = pd.to_datetime(bars.available_at, utc=True)
+        if (available_at.isna() | (available_at > cutoffs)).any():
             raise ContractError('input unavailable at historical signal time')
     ids = sorted(bars.instrument_id.unique())
     grid = pd.MultiIndex.from_product([ids, dates], names=['instrument_id', 'date'])

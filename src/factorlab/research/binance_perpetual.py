@@ -1883,40 +1883,33 @@ def simulate_binance_candidate(
                     desired_weight = min(decision.target_weight, D(str(common["max_weight"])))
                     buy_limit = _ceil_step(book["ask"] * (D("1") + limit_buffer), rules.tick_size)
                     sell_limit = max(rules.tick_size, _floor_step(book["bid"] * (D("1") - limit_buffer), rules.tick_size))
-                    desired_qty = target_quantity(
-                        equity=max(ZERO, acct_now["equity"]),
-                        weight=desired_weight,
-                        price=buy_limit,
-                        budget_price=buy_limit,
-                        fee_rate=assumptions.fee_rate,
-                        current=acct_now["inventory"],
-                        available=acct_now["available"],
-                        step=rules.step_size,
-                    )
-                    if desired_qty < acct_now["inventory"]:
-                        desired_qty = target_quantity(
-                            equity=max(ZERO, acct_now["equity"]),
-                            weight=desired_weight,
-                            price=sell_limit,
-                            budget_price=sell_limit,
-                            fee_rate=assumptions.fee_rate,
-                            current=acct_now["inventory"],
-                            available=acct_now["available"],
-                            step=rules.step_size,
-                        )
-                    ref_cap_price = buy_limit if desired_qty >= acct_now["inventory"] else sell_limit
-                    desired_qty = min(
-                        desired_qty,
-                        _floor_step(guardrails.max_notional / ref_cap_price, rules.step_size),
-                        guardrails.max_quantity,
-                    )
+                    def desired_quantity(account, available):
+                        def at_price(price):
+                            return target_quantity(
+                                equity=max(ZERO, account["equity"]), weight=desired_weight,
+                                price=price, budget_price=price, fee_rate=assumptions.fee_rate,
+                                current=account["inventory"], available=available, step=rules.step_size)
+                        quantity = at_price(buy_limit)
+                        if quantity < account["inventory"]:
+                            quantity = at_price(sell_limit)
+                        cap_price = buy_limit if quantity >= account["inventory"] else sell_limit
+                        return min(quantity,
+                                   _floor_step(guardrails.max_notional / cap_price, rules.step_size),
+                                   guardrails.max_quantity)
+
+                    desired_qty = desired_quantity(acct_now, max(ZERO, acct_now["equity"]))
                     delta = desired_qty - acct_now["inventory"]
 
                     # Cancel stale or conflicting working orders
                     for oo in open_orders:
                         ok = oo.intent.client_order_id
+                        remaining = oo.intent.quantity - oo.cumulative_filled_quantity
                         should_cancel = (
-                            (delta > ZERO and oo.intent.side is Side.SELL)
+                            remaining > abs(delta)
+                            or (oo.intent.side is Side.BUY and (
+                                (acct_now["inventory"] + remaining) * buy_limit > guardrails.max_notional
+                                or acct_now["inventory"] + remaining > guardrails.max_quantity))
+                            or (delta > ZERO and oo.intent.side is Side.SELL)
                             or (delta < ZERO and oo.intent.side is Side.BUY)
                             or (delta == ZERO)
                             or (delta > ZERO and oo.intent.side is Side.BUY and oo.intent.limit_price != buy_limit)
@@ -1936,6 +1929,7 @@ def simulate_binance_candidate(
 
                     open_orders = list(controller.account().open_orders)
                     acct_now = _read_usdm_account(broker, symbol)
+                    desired_qty = desired_quantity(acct_now, acct_now["available"])
                     delta = desired_qty - acct_now["inventory"]
                     if delta >= ZERO or acct_now["inventory"] == ZERO:
                         consecutive_exit_attempts = 0
@@ -2100,8 +2094,8 @@ def simulate_binance_candidate(
         acct_final = _read_usdm_account(broker, symbol)
         pos_final = broker.state.positions.get(symbol)
         unrealized_final = pos_final.quantity * (pos_final.mark_price - pos_final.entry_price) if pos_final else ZERO
-        # PaperBroker USD-M cash = initial_cash + realized_trade_pnl - total_fees + total_funding
-        # equity = cash + unrealized_final
+        # TODO: Reconstruct equity from an independent fill/cash ledger; this only
+        # compares two views of the same PaperBroker state.
         equity_residual = abs(float(acct_final["equity"] - (broker.state.cash["USDT"] + unrealized_final)))
         if equity_residual > 1e-6:
             raise ValueError(f"equity mark-to-market reconciliation mismatch ({equity_residual:.8f} USDT)")

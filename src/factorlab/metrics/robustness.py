@@ -142,7 +142,19 @@ def _child_seed(seed: int, identity: str) -> int:
     return int.from_bytes(digest[:4], byteorder="big")
 
 
-def _bootstrap_means(values: np.ndarray, options: RobustnessOptions, seed: int) -> np.ndarray:
+def block_starts(total, block, segments=None):
+    """Non-circular starts that never cross a declared contiguous segment."""
+    starts = np.arange(max(0, total - block + 1))
+    if segments is not None:
+        labels = np.asarray(segments)
+        if labels.shape != (total,):
+            raise RobustnessError("segments must label every calendar slot")
+        boundaries = np.r_[0, np.cumsum(labels[1:] != labels[:-1])]
+        starts = starts[boundaries[starts] == boundaries[starts + block - 1]]
+    return starts
+
+
+def _bootstrap_means(values: np.ndarray, options: RobustnessOptions, seed: int, segments=None) -> np.ndarray:
     """Sample whole calendar blocks, including missing slots, without wrapping."""
     total = len(values)
     block = options.bootstrap_block_days
@@ -150,9 +162,12 @@ def _bootstrap_means(values: np.ndarray, options: RobustnessOptions, seed: int) 
     blocks = int(math.ceil(total / block))
     offsets = np.arange(block)
     means = np.full(options.bootstrap_repetitions, np.nan)
+    eligible = block_starts(total, block, segments)
+    if not len(eligible):
+        return means
     for first in range(0, len(means), 128):
         count = min(128, len(means) - first)
-        starts = rng.integers(0, total - block + 1, size=(count, blocks))
+        starts = rng.choice(eligible, size=(count, blocks))
         indices = (starts[:, :, None] + offsets).reshape(count, -1)[:, :total]
         samples = values[indices]
         observed = np.isfinite(samples)
@@ -233,7 +248,7 @@ def bootstrap_uncertainty(
 
 def mean_uncertainty(
     values: Sequence[float], *, signal_dates: int, options: RobustnessOptions,
-    identity: str = "mean",
+    identity: str = "mean", segments=None,
 ) -> Dict[str, Any]:
     """Mean, HAC normal CI/p-value and percentile block-bootstrap CI.
 
@@ -286,10 +301,17 @@ def mean_uncertainty(
         result["status"] = "DEGENERATE_VARIANCE"
         return result
     variance_sum = base
+    boundaries = None
+    if segments is not None:
+        labels = np.asarray(segments)
+        if labels.shape != array.shape:
+            raise RobustnessError("segments must label every calendar slot")
+        boundaries = np.r_[0, np.cumsum(labels[1:] != labels[:-1])]
     for lag in range(1, options.hac_lags + 1):
-        variance_sum += 2.0 * (1.0 - lag / (options.hac_lags + 1.0)) * float(
-            residual[lag:] @ residual[:-lag]
-        )
+        products = residual[lag:] * residual[:-lag]
+        if boundaries is not None:
+            products = products[boundaries[lag:] == boundaries[:-lag]]
+        variance_sum += 2.0 * (1.0 - lag / (options.hac_lags + 1.0)) * float(products.sum())
     if not math.isfinite(variance_sum):
         raise RobustnessError("non-finite arithmetic in the HAC covariance")
     tolerance = np.finfo(float).eps * base * (2 * options.hac_lags + 1) * 16
@@ -309,7 +331,7 @@ def mean_uncertainty(
         hac_p_value=float(2.0 * norm.sf(abs(statistic))),
         hac_ci_lower=mean - critical * se, hac_ci_upper=mean + critical * se,
     )
-    bootstrap = _bootstrap_means(array, options, seed)
+    bootstrap = _bootstrap_means(array, options, seed, segments)
     valid_bootstrap = bootstrap[np.isfinite(bootstrap)]
     result["bootstrap_valid_repetitions"] = int(len(valid_bootstrap))
     if len(valid_bootstrap) < math.ceil(options.bootstrap_repetitions * 0.95):

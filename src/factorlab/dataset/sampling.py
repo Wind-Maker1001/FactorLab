@@ -75,6 +75,8 @@ class HistorySampler:
         if req.availability_column and decision_times is None:
             raise ConfigurationError("Explicit decision times required for available-at inputs")
         if decision_times is not None:
+            if not req.availability_column:
+                raise ConfigurationError("Explicit decision times require an availability column")
             decisions = pd.DatetimeIndex(pd.to_datetime(decision_times, utc=True)).tz_convert(None)
             if len(decisions) != len(keys) or decisions.hasnans:
                 raise ConfigurationError("One nonmissing decision time per sample required")

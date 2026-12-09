@@ -189,10 +189,10 @@ def run_history(definition, data_path, output, commit):
                         regime_rows.append(dict(fold=fold['id'],candidate_id=identifier,case=case['id'],
                             date=date.isoformat(),state=state,net_return=float(daily_row['return'])))
                     rows.append(dict(fold=fold['id'],candidate_id=identifier,stage='test',case=case['id'],**scored))
-                    results.setdefault((identifier, case['id']), []).append(_daily_nav(result))
+                    results.setdefault((identifier, case['id']), []).append(_daily_nav(result).assign(fold=fold['id']))
                     if case['id'] == 'base' and identifier in finalists:
                         rank = finalists.index(identifier)
-                        rank_returns[rank].append(_daily_nav(result))
+                        rank_returns[rank].append(_daily_nav(result).assign(fold=fold['id']))
                         rank_metrics[rank].append(scored)
                 except (ValueError, ArithmeticError) as exc:
                     failures.append(dict(fold=fold['id'],candidate_id=identifier,stage='test',case=case['id'],error=repr(exc)))

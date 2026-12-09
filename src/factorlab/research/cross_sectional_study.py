@@ -23,9 +23,14 @@ def paired_ic(scores, labels, minimum):
         rank_ic=x.rank(axis=1).corrwith(y.rank(axis=1), axis=1))).where(enough, axis=0)
 
 
+def window_scores(scores, window):
+    start, end = map(pd.Timestamp, window)
+    return scores.loc[(scores.index >= start) & (scores.index < end)]
+
+
 def window_labels(labels, window, horizon):
     start, end = map(pd.Timestamp, window)
-    result = labels.loc[(labels.index >= start) & (labels.index < end)].copy()
+    result = window_scores(labels, window).copy()
     mature = result.index + pd.Timedelta(days=horizon, hours=1) < end
     return result.where(pd.Series(mature, index=result.index), axis=0)
 
@@ -96,10 +101,10 @@ def run_factor_study(panel, contract, output, *, feature_cache=None):
         selected = []
         # Decorrelation uses validation scores only, not subsequent test prices.
         for candidate in ranked:
-            own = scores[candidate['score']].loc[fold['validation'][0]:fold['validation'][1]].stack()
+            own = window_scores(scores[candidate['score']], fold['validation']).stack()
             redundant = False
             for other in selected:
-                comparison = scores[other['score']].loc[fold['validation'][0]:fold['validation'][1]].stack()
+                comparison = window_scores(scores[other['score']], fold['validation']).stack()
                 correlation = own.corr(comparison)
                 if pd.notna(correlation) and abs(correlation) >= contract['screening']['max_absolute_pair_correlation']:
                     redundant = True
@@ -136,9 +141,11 @@ def run_factor_study(panel, contract, output, *, feature_cache=None):
         horizon = int(identity.rsplit('-h', 1)[1])
         # Restore purge/embargo calendar slots between tests if any exist.
         calendar = pd.date_range(daily.index.min(), daily.index.max(), freq='D')
+        planned_dates = len(daily)
         daily = daily.reindex(calendar)
         daily.to_csv(daily_root/(identity+'.csv'), index_label='timestamp')
-        for row in summarize(daily, horizon_days=horizon, identity=identity, inference=contract['inference']):
+        for row in summarize(daily, horizon_days=horizon, identity=identity,
+                             inference=contract['inference'], signal_dates=planned_dates):
             rows.append(dict(id=identity, horizon_days=horizon, **row))
     family = len(contract['factor_definitions'])*len(processing['transforms'])*len(labels)*3
     summary = adjust_family(rows, family)

@@ -110,7 +110,7 @@ def metrics(values, market=None):
 def make_targets(panel, config):
     allowed = eligibility(panel, **config['universe'])
     _, _, _, qualification = prepare_execution_panel(panel, *config['data_range'])
-    executable = [row['symbol'] for row in qualification if row['status'] == 'CONDITIONAL_EXECUTABLE']
+    executable = allowed.columns
     # Source admissions remain separate from execution qualification.
     raw_scores, volatility, beta, breadth = mechanism_scores(panel, allowed)
     scores = {key: value.rank(axis=1, pct=True) for key, value in raw_scores.items()}

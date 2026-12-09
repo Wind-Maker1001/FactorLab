@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from factorlab.metrics.robustness import RobustnessOptions, mean_uncertainty
+from factorlab.metrics.robustness import RobustnessOptions, block_starts, mean_uncertainty
 from factorlab.research.monte_carlo import _loss_tail
 
 
@@ -169,7 +169,7 @@ def classify_verdict(decision, oos_eligibility="FRESH_UNCONSUMED_OOS"):
     return "RETAIN_CHAMPION"
 
 
-def paired_evidence(challenger, champion, policy, family_size):
+def paired_evidence(challenger, champion, policy, family_size, *, calendar=None):
     """HAC and block-bootstrap mean differences on exactly aligned OOS days.
 
     Both two-sided intervals use Bonferroni confidence over the full searched
@@ -177,19 +177,36 @@ def paired_evidence(challenger, champion, policy, family_size):
     """
     if not challenger.date.equals(champion.date):
         raise ValueError("paired OOS calendars differ")
-    difference = challenger.strategy_return.to_numpy() - champion.strategy_return.to_numpy()
+    planned_dates = len(challenger)
+    if ('fold' in challenger) != ('fold' in champion):
+        raise ValueError("paired OOS fold declarations differ")
+    if 'fold' in challenger and not challenger.fold.equals(champion.fold):
+        raise ValueError("paired OOS fold declarations differ")
+    # The supplied dates declare market slots unless a fuller calendar is given.
+    if calendar is not None:
+        challenger = challenger.set_index('date').reindex(calendar).rename_axis('date').reset_index()
+        champion = champion.set_index('date').reindex(calendar).rename_axis('date').reset_index()
+    segments = challenger.fold.to_numpy() if 'fold' in challenger else None
+    left, right = challenger.strategy_return.to_numpy(), champion.strategy_return.to_numpy()
+    difference = left - right
     options = RobustnessOptions(confidence_level=1-(1-policy.confidence)/family_size,
         hac_lags=policy.block_days-1, bootstrap_block_days=policy.block_days,
         bootstrap_repetitions=policy.resamples, min_valid_days=policy.min_oos_days,
         min_coverage=1., holding_days=1, random_seed=policy.seed)
-    raw = mean_uncertainty(difference, signal_dates=len(difference), options=options,
-                           identity="champion_paired_net_returns")
+    raw = mean_uncertainty(difference, signal_dates=planned_dates, options=options,
+                           identity="champion_paired_net_returns", segments=segments)
     evidence = {k: (None if isinstance(v, (float, np.floating)) and not np.isfinite(v) else v)
                 for k, v in raw.items()}
-    blocks = [difference[i:i+policy.block_days] for i in range(0, len(difference), policy.block_days)
-              if i+policy.block_days <= len(difference)]
+    starts = block_starts(len(difference), policy.block_days, segments)
+    segment_origins = np.zeros(len(difference), dtype=int)
+    if segments is not None and len(segments):
+        boundaries = np.r_[True, segments[1:] != segments[:-1]]
+        segment_origins = np.maximum.accumulate(np.where(boundaries, np.arange(len(segments)), 0))
+    blocks = [difference[i:i+policy.block_days] for i in starts
+              if (i - segment_origins[i]) % policy.block_days == 0
+              and np.isfinite(difference[i:i+policy.block_days]).all()]
     evidence.update(family_size=family_size, confidence=options.confidence_level,
-        annual_mean_improvement=float(difference.mean()*policy.periods_per_year),
+        annual_mean_improvement=float(np.nanmean(difference)*policy.periods_per_year),
         positive_block_fraction=float(np.mean([b.mean() > 0 for b in blocks])) if blocks else 0.,
         interpretation="conditional historical OOS evidence; weak dependence and stability assumed; no profit guarantee")
     # Nonlinear objectives need paired block resampling of both return streams.
@@ -197,12 +214,14 @@ def paired_evidence(challenger, champion, policy, family_size):
     scores = []
     rng = np.random.default_rng(policy.seed)
     n = len(difference)
-    left, right = challenger.strategy_return.to_numpy(), champion.strategy_return.to_numpy()
-    if n >= 2*policy.block_days:
+    eligible = block_starts(n, policy.block_days, segments)
+    if n >= 2*policy.block_days and len(eligible):
         for _ in range(policy.resamples):
-            starts = rng.integers(0, n-policy.block_days+1, size=math.ceil(n/policy.block_days))
-            positions = (starts[:, None]+np.arange(policy.block_days)).ravel()[:n]
-            a, b = objective(left[positions], policy), objective(right[positions], policy)
+            sampled = rng.choice(eligible, size=math.ceil(n/policy.block_days))
+            positions = (sampled[:, None]+np.arange(policy.block_days)).ravel()[:n]
+            paired = np.isfinite(left[positions]) & np.isfinite(right[positions])
+            a, b = (objective(left[positions][paired], policy),
+                    objective(right[positions][paired], policy))
             if a is not None and b is not None:
                 scores.append(a-b)
     alpha = (1-options.confidence_level)/2
