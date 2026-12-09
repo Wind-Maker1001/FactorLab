@@ -113791,7 +113791,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r03/design.json",
@@ -113801,7 +113801,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04a/preregistration-lock.json",
@@ -113811,7 +113811,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04a/verified-assets.json",
@@ -113821,7 +113821,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04a/verified-assets.json",
@@ -113831,7 +113831,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04a/verified-assets.json",
@@ -113841,7 +113841,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04a/verified-assets.json",
@@ -113851,7 +113851,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04a/verified-assets.json",
@@ -113861,7 +113861,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04a/verified-assets.json",
@@ -113871,7 +113871,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04a/verified-assets.json",
@@ -113881,7 +113881,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04a/verified-assets.json",
@@ -113891,7 +113891,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/e02-preflight/preflight.json",
@@ -113901,7 +113901,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/e02-preflight/preflight.json",
@@ -113911,7 +113911,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/e02-preflight/preflight.json",
@@ -113921,7 +113921,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/e02-preflight/preflight.json",
@@ -113931,7 +113931,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/e02-preflight/preflight.json",
@@ -113941,7 +113941,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/e03-assessment.json",
@@ -113951,7 +113951,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/e03-assessment.json",
@@ -113961,7 +113961,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/exploratory-history/design.json",
@@ -113971,7 +113971,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/exploratory-history/design.json",
@@ -113981,7 +113981,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/exploratory-history/design.json",
@@ -113991,7 +113991,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/exploratory-history/design.json",
@@ -114001,7 +114001,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/exploratory-history/design.json",
@@ -114011,7 +114011,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/exploratory-history/design.json",
@@ -114021,7 +114021,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/exploratory-history/design.json",
@@ -114031,7 +114031,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/preflight/preflight.json",
@@ -114041,7 +114041,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/preflight/preflight.json",
@@ -114051,7 +114051,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/preflight/preflight.json",
@@ -114061,7 +114061,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/preflight/preflight.json",
@@ -114071,7 +114071,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b-e01/preflight/preflight.json",
@@ -114081,7 +114081,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r04b/snapshot-manifest.json",
@@ -114091,7 +114091,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r07/design.json",
@@ -114101,7 +114101,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r07/design.json",
@@ -114111,7 +114111,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r13/normalized/window-1.json",
@@ -476607,6 +476607,306 @@
     },
     "docs/validation/p6-b01/nvda/runs/real/requests/f93b7d9c0f40c74544db110d339e9cab3740f2e674dbf3351afc7242543fd539.json": {
       "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/f93b7d9c0f40c74544db110d339e9cab3740f2e674dbf3351afc7242543fd539.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r02/data-identity.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r02/data-identity.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r02/fills.csv": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r02/fills.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r02/reproduction.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r02/reproduction.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r02/study.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r02/study.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r02/summary.csv": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r02/summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r02/targeted-tests.xml": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r02/targeted-tests.xml",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r03/design.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r03/design.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04a/network-observations.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04a/network-observations.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04a/preregistration-lock.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04a/preregistration-lock.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04a/verified-assets.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04a/verified-assets.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/account-disposition.csv": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/admission.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/admission.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/assessment.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/assessment.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/e02-preflight/preflight.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/e02-preflight/preflight.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/e02-source-observations.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/e02-source-observations.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/e03-affected-tests.xml": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/e03-affected-tests.xml",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/e03-assessment.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/e03-assessment.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/e03-direct-tests.xml": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/e03-direct-tests.xml",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/admission.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/admission.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/base/B/arithmetic/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/base/B/arithmetic/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/base/B/atr/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/base/B/atr/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/base/B/geometric/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/base/B/geometric/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/base/D/arithmetic/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/base/D/arithmetic/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/base/D/atr/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/base/D/atr/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/base/D/geometric/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/base/D/geometric/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/base/cash/arithmetic/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/base/cash/arithmetic/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/base/fixed_budget_buy_hold/arithmetic/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/base/fixed_budget_buy_hold/arithmetic/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/data-identity.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/data-identity.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/design.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/design.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/reconciliation.json": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/stress/B/arithmetic/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/stress/B/arithmetic/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/stress/B/atr/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/stress/B/atr/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/stress/B/geometric/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/stress/B/geometric/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/stress/D/arithmetic/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/stress/D/arithmetic/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/stress/D/atr/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/stress/D/atr/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/stress/D/geometric/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/stress/D/geometric/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/stress/cash/arithmetic/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/stress/cash/arithmetic/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/stress/fixed_budget_buy_hold/arithmetic/fifo.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/stress/fixed_budget_buy_hold/arithmetic/fifo.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/study.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/exploratory-history/study.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/exploratory-history/summary.csv": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/preflight/preflight.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/preflight/preflight.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b-e01/targeted-tests.xml": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b-e01/targeted-tests.xml",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b/auxiliary-evidence.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b/auxiliary-evidence.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b/certification.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b/certification.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b/network-observations.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b/network-observations.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b/resource-budget.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b/resource-budget.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b/snapshot-manifest.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b/snapshot-manifest.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r04b/supplementary-requests.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r04b/supplementary-requests.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r05/coverage.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r05/coverage.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r05/summary.csv": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r05/summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r05/targeted-tests.xml": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r05/targeted-tests.xml",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r07/comparisons.csv": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r07/comparisons.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r07/design.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r07/design.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r07/metrics.csv": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r07/metrics.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r07/original-control-funding.csv": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r07/original-control-funding.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r07/weekend-grid/validation.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r07/weekend-grid/validation.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r09/R04B-base-baseline-funding-settlements.csv": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r09/R04B-base-baseline-hourly.csv": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r09/R07-base-baseline-funding-settlements.csv": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r09/R07-base-baseline-hourly.csv": {
+      "destination": null,
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },

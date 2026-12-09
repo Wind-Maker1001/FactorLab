@@ -315,3 +315,5 @@ Scoped grid consumer review retains current execution, financial policy, forward
 Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure.
 
 F03 reporting requires an explicit caller baseline run instead of a historical repository result directory. Existing full price digest, baseline CSV, latent event comparisons and source/calibration identity checks remain unchanged.
+
+已闭合网格记账和执行历史工程结果 60 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
