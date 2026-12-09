@@ -17591,11 +17591,11 @@
     },
     {
       "source": "tests/research/test_cross_sectional_neutrality.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "MIXED_CURRENT_AND_HISTORICAL",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Three current paired-inference, initial-capital drawdown and partial-fill exposure cases retained unchanged; fixed 152-hypothesis registry test preserved with complete four-test original privately.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -17617,7 +17617,9 @@
           "family": "p11-cross-sectional",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "historical_destination": "reproduction/cross-sectional-neutrality/snapshot/tests/research/test_cross_sectional_neutrality.py",
+      "research_commit": "4e78225bd27c38bd575ba63a958e97d25aa500a5"
     },
     {
       "source": "tests/research/test_cross_sectional_neutrality_review.py",

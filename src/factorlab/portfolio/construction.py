@@ -195,3 +195,75 @@ def compare_targets(old, new, beta, *, k, signed, windows):
                 max_abs_beta=float(exposure.iloc[np.flatnonzero(mask)].abs().max()) if mask.any() else None))
     return changed, rows
 
+
+def exposure_episodes(frame, column, tolerance):
+    """Durations are measured on the complete hourly observed account grid."""
+    known = frame[column].notna()
+    flagged = frame[column].abs().gt(tolerance) & known
+    starts = flagged & ~flagged.shift(fill_value=False)
+    groups = starts.cumsum()
+    lengths = flagged[flagged].groupby(groups[flagged]).size()
+    return dict(observations=len(frame), known_observations=int(known.sum()),
+                unavailable_observations=int((~known).sum()),
+                deviating_observations=int(flagged.sum()),
+                frequency=float(flagged.sum()/known.sum()) if known.any() else None,
+                unknown_intervals_break_episodes=True, episodes=len(lengths),
+                maximum_hours=int(lengths.max()) if len(lengths) else 0,
+                total_hours=int(flagged.sum()))
+
+
+
+def realized_exposure(target, fills, snapshots, beta, prices, *, delay_bars=0):
+    """Reconstruct signed quantities at each recorded post-open account snapshot.
+
+    Funding and intermediate fill events retain their original records; this
+    hourly estimator does not reinterpret an intrabar transient as a full hour.
+    """
+    states = snapshots.loc[snapshots.phase.eq('open')].copy()
+    states['timestamp'] = pd.to_datetime(states.timestamp, utc=True)
+    states = states.set_index('timestamp')
+    symbols = list(prices.columns)
+    grid = states.index
+    signed_fills = fills.copy()
+    signed_fills['timestamp'] = pd.to_datetime(signed_fills.timestamp, utc=True)
+    signed_fills['signed_quantity'] = signed_fills.quantity*np.where(signed_fills.side.eq('BUY'), 1., -1.)
+    changes = signed_fills.pivot_table(index='timestamp', columns='symbol', values='signed_quantity', aggfunc='sum')
+    # Reindex after accumulating all fills, including those between grid marks.
+    union = changes.index.union(grid).sort_values()
+    quantity = changes.reindex(index=union, columns=symbols, fill_value=0.).fillna(0.).cumsum().reindex(grid)
+    marks = prices.reindex(index=grid, columns=symbols)
+    weights = quantity*marks
+    weights = weights.div(states.equity, axis=0)
+    historical_beta = beta.reindex(beta.index.union(grid)).sort_index().ffill().shift(1).reindex(grid)
+    product = weights*historical_beta
+    unknown = (weights.ne(0.) & historical_beta.isna()).any(axis=1)
+    actual_beta = product.sum(axis=1).mask(unknown)
+    execution_grid = prices.index
+    target = target.loc[(target.index >= grid[0]-pd.Timedelta(hours=1)) &
+                        (target.index <= grid[-1])]
+    positions = execution_grid.searchsorted(target.index, side='right')+delay_bars
+    available = positions < len(execution_grid)
+    scheduled = target.iloc[np.flatnonzero(available)].copy()
+    scheduled.index = execution_grid[positions[available]]
+    prior = target.loc[target.index < grid[0]]
+    first = execution_grid.searchsorted(grid[0])+delay_bars
+    if len(prior) and first < len(execution_grid) and execution_grid[first] not in scheduled.index:
+        scheduled.loc[execution_grid[first]] = prior.iloc[-1]
+    schedule_grid = scheduled.index.union(grid).sort_values()
+    requested = scheduled.reindex(schedule_grid).ffill().reindex(grid).fillna(0.)
+    target_beta = (requested*historical_beta).sum(axis=1).mask((requested.ne(0)&historical_beta.isna()).any(axis=1))
+    result = pd.DataFrame(dict(target_gross=requested.abs().sum(axis=1), target_net=requested.sum(axis=1),
+        actual_gross=states.gross/states.equity, actual_net=states.net_notional/states.equity,
+        target_beta=target_beta, actual_beta=actual_beta,
+        beta_estimate_unavailable=unknown,
+        target_long=requested.clip(lower=0).sum(axis=1),
+        target_short=-requested.clip(upper=0).sum(axis=1),
+        actual_long=weights.clip(lower=0).sum(axis=1), actual_short=-weights.clip(upper=0).sum(axis=1),
+        concentration_hhi=weights.pow(2).sum(axis=1), max_absolute_weight=weights.abs().max(axis=1),
+        reserved_utilization=states.reserved_utilization))
+    result['long_unfilled_weight'] = (requested.clip(lower=0)-weights.clip(lower=0)).clip(lower=0).sum(axis=1)
+    result['short_unfilled_weight'] = ((-requested.clip(upper=0))-(-weights.clip(upper=0))).clip(lower=0).sum(axis=1)
+    result['net_tracking_error'] = result.actual_net-result.target_net
+    result['beta_tracking_error'] = result.actual_beta-result.target_beta
+    return result
+

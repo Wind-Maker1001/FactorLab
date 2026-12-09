@@ -8,7 +8,7 @@ import pytest
 from factorlab.metrics.robustness import RobustnessOptions, block_starts, mean_uncertainty
 from factorlab.research import alpha_workflow, multi_mechanism_overlay
 from factorlab.research.champion import SelectionPolicy, paired_evidence
-from factorlab.research.cross_sectional_neutrality import performance
+from factorlab.metrics.risk import crypto_daily_performance as performance
 from factorlab.research.cross_sectional_statistics import summarize
 from factorlab.research.cross_sectional_study import window_scores
 

@@ -495,3 +495,86 @@ __all__ = [
     "evaluate_model_robustness", "holm_adjust", "inference_protocol", "mean_uncertainty",
     "validate_robustness_evaluation",
 ]
+
+
+def _sharpe_parts(values):
+    observed = np.isfinite(values)
+    r = values[observed]
+    mean, std = r.mean(), r.std(ddof=0)
+    if std == 0:
+        # CASH is the declared zero-risk reference, not an estimated ratio.
+        if np.count_nonzero(r) == 0:
+            return 0., np.zeros(len(r))
+        return np.nan, np.full(len(r), np.nan)
+    ratio = mean/std*np.sqrt(365)
+    influence = np.sqrt(365)*((r-mean)/std-mean*((r-mean)**2-std**2)/(2*std**3))
+    return float(ratio), influence
+
+
+
+def paired_inference(left, right, *, options, identity, metric):
+    """HAC influence-function Sharpe inference and paired moving calendar blocks."""
+    if not left.index.equals(right.index):
+        raise ValueError('paired calendars differ')
+    if left.index.has_duplicates or not left.index.is_monotonic_increasing:
+        raise ValueError('paired calendar must be unique and sorted')
+    calendar = pd.date_range(left.index.min(), left.index.max(), freq='D')
+    x, y = left.reindex(calendar).to_numpy(float), right.reindex(calendar).to_numpy(float)
+    jointly_observed = np.isfinite(x) & np.isfinite(y)
+    x[~jointly_observed] = np.nan
+    y[~jointly_observed] = np.nan
+    if metric == 'mean_return':
+        return mean_uncertainty(x-y, signal_dates=len(left), options=options, identity=identity)
+    if metric != 'sharpe_diff':
+        raise ValueError('unknown paired metric')
+    sx, ix = _sharpe_parts(x)
+    sy, iy = _sharpe_parts(y)
+    effect = sx-sy
+    values = np.full(len(calendar), np.nan)
+    values[jointly_observed] = effect+ix-iy
+    result = mean_uncertainty(values, signal_dates=len(left), options=options,
+                              identity=identity)
+    result['mean'] = effect
+    result['estimand'] = 'ANNUALIZED_SHARPE_DIFFERENCE'
+    result['cash_ratio_convention'] = 'ZERO_REFERENCE_FOR_IDENTICALLY_ZERO_RETURNS'
+    seed = int.from_bytes(hashlib.sha256((str(options.random_seed)+'\n'+identity).encode()).digest()[:4], 'big')
+    rng = np.random.default_rng(seed)
+    block = options.bootstrap_block_days
+    if len(x) < block:
+        result.update(bootstrap_status='INSUFFICIENT_CALENDAR', bootstrap_valid_repetitions=0,
+                      bootstrap_ci_lower=np.nan, bootstrap_ci_upper=np.nan)
+        return result
+    offsets = np.arange(block)
+    draws = np.full(options.bootstrap_repetitions, np.nan)
+    for i in range(len(draws)):
+        starts = rng.integers(0, len(x)-block+1, size=math.ceil(len(x)/block))
+        indices = (starts[:, None]+offsets).reshape(-1)[:len(x)]
+        bx, by = x[indices], y[indices]
+        if np.isfinite(bx).sum() >= 2:
+            draws[i] = _sharpe_parts(bx)[0]-_sharpe_parts(by)[0]
+    valid = draws[np.isfinite(draws)]
+    result['bootstrap_valid_repetitions'] = len(valid)
+    if len(valid) >= .95*len(draws):
+        tail = (1-options.confidence_level)/2
+        lo, hi = np.quantile(valid, [tail, 1-tail])
+        result.update(bootstrap_status='OK', bootstrap_ci_lower=float(lo), bootstrap_ci_upper=float(hi))
+    else:
+        result.update(bootstrap_status='INSUFFICIENT_VALID_REPETITIONS',
+                      bootstrap_ci_lower=np.nan, bootstrap_ci_upper=np.nan)
+    return result
+
+
+
+def compare_tracks(tracks, family, options):
+    rows = []
+    for hypothesis in family:
+        case = hypothesis['case']
+        left = tracks[(hypothesis['left'], case)]
+        right = (pd.Series(0., index=left.index) if hypothesis['right'] == 'cash'
+                 else tracks[(hypothesis['right'], case)])
+        rows.append(dict(**hypothesis, **paired_inference(left, right, options=options,
+            identity=hypothesis['id'], metric=hypothesis['metric'])))
+    result = pd.DataFrame(rows)
+    result['holm_p_value'] = holm_adjust(result.hac_p_value, family_size=len(family))
+    return result
+

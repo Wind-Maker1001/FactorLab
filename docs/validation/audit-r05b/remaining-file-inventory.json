@@ -32487,12 +32487,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 10975,
-      "physical_lines": 210,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 10975,
       "baseline_physical_lines": 210,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "4e78225bd27c38bd575ba63a958e97d25aa500a5",
+      "destination": "reproduction/p11-cross-sectional/snapshot/src/factorlab/research/cross_sectional_neutrality.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/cross_sectional_parallel.py",
@@ -53387,8 +53390,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3641,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 512,
+    "BASELINE_RETAINED": 3640,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 513,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

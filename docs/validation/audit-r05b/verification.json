@@ -2068,10 +2068,18 @@
         "src/factorlab/research/cross_sectional_remediation.py"
       ],
       "validation": "Complete 382-line original controller reviewed. Exact generic function bodies extracted into existing responsibility modules; five current tests retained without assertion changes, historical freeze test privately preserved. Current target/ranking/binding/journal module, P16 independent-report audit case and complete shared-account module: 31 passed in 6.25 seconds."
+    },
+    {
+      "project": "cross-sectional-neutrality-registry",
+      "research_commit": "4e78225bd27c38bd575ba63a958e97d25aa500a5",
+      "public_removed": [
+        "src/factorlab/research/cross_sectional_neutrality.py"
+      ],
+      "validation": "Complete 211-line original module reviewed. Current mathematical bodies moved unchanged into metrics and portfolio modules. Three current tests plus neutrality boundary reviews, remediation exposure reviews and inference-boundary regressions: 18 passed in 3.57 seconds. Fixed historical family test preserved privately before split."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 635,
+    "removed_paths": 636,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

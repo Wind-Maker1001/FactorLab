@@ -177,3 +177,5 @@ Historical Binance P7-R01 study controller preserved at `2f7ccae` before removal
 Historical P11-05 remediation entrypoints preserved at `0c496e87976cd2765096c81a0fecbd4e55e63f6a` before removal. Negative-result conditions retained. Current target diagnostics, candidate ranking, immutable binding, journal recovery and account-audit contracts remain public while their mixed-source closure proceeds.
 
 Historical P11-05 remediation controller preserved at `68a50587f61c59321e6cb856d3705a7861ea9063` before removal. Original campaign and supplemental-freeze test preserved before splitting. Current target/ranking/input-integrity/journal and account-audit primitives moved unchanged into existing modules; 31 impacted cases passed. Fixed historical roots and 7840/5712 campaign orchestration removed.
+
+Historical P11-05 neutrality registry preserved at `4e78225bd27c38bd575ba63a958e97d25aa500a5` before removal. Fixed 152-hypothesis registry and complete original test module preserved before splitting. Current paired inference, performance and realized exposure calculations moved unchanged to existing metrics and portfolio modules; 18 impacted cases passed.

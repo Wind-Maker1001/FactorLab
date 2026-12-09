@@ -41270,11 +41270,14 @@
       "source_blob": "0f4c23e72711d504d66edb55c9af1bd03066e5af",
       "bytes": 10975,
       "physical_lines": 210,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
       "implemented_public_extractions": {
         "performance": "src/factorlab/metrics/risk.py"
-      }
+      },
+      "research_commit": "4e78225bd27c38bd575ba63a958e97d25aa500a5",
+      "redistribution_review": "REVIEWED_AUTHORED_HISTORICAL_SOURCE_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Financial performance moved unchanged to metrics.risk.crypto_daily_performance, paired inference and declared-family comparisons to metrics.robustness, realized exposure and episodes to portfolio.construction. All current consumers rebound. Three generic tests retained; frozen 152-hypothesis registry assertion preserved with complete original four-test module privately."
     },
     {
       "source": "src/factorlab/research/cross_sectional_parallel.py",

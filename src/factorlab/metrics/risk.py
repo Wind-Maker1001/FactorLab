@@ -238,3 +238,30 @@ __all__ = [
     "sortino_ratio",
     "tracking_error",
 ]
+
+
+def crypto_daily_performance(returns, market=None):
+    """365-day annualization for the original crypto daily observation unit."""
+    r = np.asarray(returns, dtype=float)
+    if not np.isfinite(r).all():
+        return dict(status='NONINVESTABLE_OR_MISSING', days=len(r))
+    nav = compound_nav(r)
+    drawdown = nav_drawdowns(nav)
+    std = r.std(ddof=1) if len(r) > 1 else np.nan
+    downside = downside_rms(r)
+    annual = nav[-1]**(365/len(r))-1 if nav[-1] > 0 else -1.
+    loss_var, loss_es = _loss_tail(-r, .95)
+    var = -loss_var
+    result = dict(status='OK', days=len(r), net_return=float(nav[-1]-1),
+        annual_return=float(annual), max_drawdown=float(-drawdown.min()),
+        sharpe=float(r.mean()/std*np.sqrt(365)) if std else None,
+        sortino=float(r.mean()/downside*np.sqrt(365)) if downside else None,
+        calmar=float(annual/-drawdown.min()) if drawdown.min() else None,
+        var_95=var, cvar_95=-loss_es)
+    if market is not None:
+        m = np.asarray(market, dtype=float)
+        joint = np.isfinite(m)
+        result['market_beta'] = (sample_beta(r[joint], m[joint], np.var(m[joint], ddof=1))
+                                 if joint.sum() > 1 and np.var(m[joint]) else None)
+    return result
+

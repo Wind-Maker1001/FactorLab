@@ -473640,6 +473640,11 @@
       "research_commit": "2f7ccae",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "src/factorlab/research/cross_sectional_neutrality.py": {
+      "destination": "reproduction/p11-cross-sectional/snapshot/src/factorlab/research/cross_sectional_neutrality.py",
+      "research_commit": "4e78225bd27c38bd575ba63a958e97d25aa500a5",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "src/factorlab/research/cross_sectional_remediation.py": {
       "destination": "reproduction/p11-cross-sectional/snapshot/src/factorlab/research/cross_sectional_remediation.py",
       "research_commit": "68a50587f61c59321e6cb856d3705a7861ea9063",

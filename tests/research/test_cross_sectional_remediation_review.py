@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.research.cross_sectional_portfolios import construct_targets
-from factorlab.research.cross_sectional_neutrality import realized_exposure
+from factorlab.portfolio.construction import realized_exposure
 
 
 def test_shortage_budget_applies_between_scheduled_rebalances():

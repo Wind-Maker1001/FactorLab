@@ -3,16 +3,11 @@ import pandas as pd
 import pytest
 
 from factorlab.metrics.robustness import RobustnessOptions
-from factorlab.research.cross_sectional_neutrality import (
-    comparison_family, exposure_episodes, paired_inference, performance, realized_exposure,
-)
+from factorlab.metrics.robustness import paired_inference
+from factorlab.metrics.risk import crypto_daily_performance as performance
+from factorlab.portfolio.construction import exposure_episodes, realized_exposure
 
 
-def test_frozen_family_preserves_six_categories_and_both_metrics():
-    family = comparison_family()
-    assert len(family) == 152
-    assert len({row['id'] for row in family}) == 152
-    assert len({row['category'] for row in family}) == 6
 
 
 def test_paired_sharpe_uses_same_blocks_and_preserves_calendar_gaps():
