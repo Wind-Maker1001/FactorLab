@@ -383,3 +383,5 @@ Current tested deployment preparation, activation, bounded capability probes and
 Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public.
 
 Current independent-candidate source qualification, comparison, transactional backup recovery and bounded caller-defined spot acquisition remain public capabilities with direct safety consumers. Factual security identities and survey schema labels remain intact.
+
+Complete historical alpha-discovery and funding-carry result families retire after their fixed report controllers and executable consumers close. All positive, negative, failed and accounting outputs are preserved together in exclusive local archive plus original Git; no restricted payload is redistributed. Current financial algorithms and independently declared tests remain unchanged.

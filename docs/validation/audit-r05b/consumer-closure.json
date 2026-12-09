@@ -128031,7 +128031,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "results/p14-04-alpha-discovery/accounts/double_cost/frozen-contract.json",
@@ -128041,7 +128041,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "results/p14-04-alpha-discovery/accounts/execution_stress/frozen-contract.json",
@@ -128051,7 +128051,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "results/p15-r01-funding-carry/mechanisms-v1/protocol.json",
@@ -128061,7 +128061,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "results/p15-r01-funding-carry/prospective-contract.json",
@@ -128071,7 +128071,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "results/p15-r01-funding-carry/prospective-contract.json",
@@ -128081,7 +128081,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "results/p15-r01-funding-carry/prospective-contract.json",
@@ -128091,7 +128091,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "results/p15-r01-funding-carry/prospective-contract.json",
@@ -128101,7 +128101,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "results/p15-r01-funding-carry/prospective-contract.json",
@@ -128111,7 +128111,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "results/p15-r01-funding-carry/prospective-contract.json",
@@ -128121,7 +128121,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/application/data_ingestion.py",
@@ -477762,6 +477762,626 @@
     },
     "examples/research/verify_tdx_samples.py": {
       "destination": "reproduction/verify_tdx_samples/snapshot/examples/research/verify_tdx_samples.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/DYNAMIC_EQUAL_WEIGHT-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/DYNAMIC_EQUAL_WEIGHT-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/DYNAMIC_INVERSE_VOLATILITY-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/DYNAMIC_INVERSE_VOLATILITY-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/account-audits.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/account-audits.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/account-contributions.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/account-contributions.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/account-fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/account-fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/account-incremental-inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/account-incremental-inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/account-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/account-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/artifact-manifest.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/artifact-manifest.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/crowding_failed_trend-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/crowding_failed_trend-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/execution-qualification.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/execution-qualification.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/frozen-contract.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/frozen-contract.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/isolated_liquidity_reversal-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/isolated_liquidity_reversal-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/negative_funding_sum_168-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/negative_funding_sum_168-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/research/fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/research/fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/research/inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/research/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/research/score-correlations.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/research/score-correlations.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/research/screen-errors.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/research/screen-errors.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/research/screen-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/research/screen-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/residual_continuation-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/residual_continuation-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/residual_reversal_24-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/residual_reversal_24-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/skip_momentum_168-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/skip_momentum_168-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/source-qualification.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/source-qualification.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/test-reveal.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/test-reveal.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/test/concentration-exclusions.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/test/concentration-exclusions.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/test/fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/test/fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/test/inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/test/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/test/score-correlations.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/test/score-correlations.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/test/screen-errors.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/test/screen-errors.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/test/screen-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/test/screen-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/validation-selection-lock.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/validation-selection-lock.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/validation/fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/validation/fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/validation/inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/validation/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/validation/score-correlations.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/validation/score-correlations.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/validation/screen-errors.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/validation/screen-errors.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/base/validation/screen-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/base/validation/screen-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/DYNAMIC_EQUAL_WEIGHT-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/DYNAMIC_EQUAL_WEIGHT-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/DYNAMIC_INVERSE_VOLATILITY-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/DYNAMIC_INVERSE_VOLATILITY-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/account-audits.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/account-audits.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/account-contributions.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/account-contributions.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/account-fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/account-fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/account-incremental-inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/account-incremental-inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/account-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/account-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/artifact-manifest.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/artifact-manifest.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/crowding_failed_trend-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/crowding_failed_trend-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/execution-qualification.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/execution-qualification.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/frozen-contract.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/frozen-contract.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/isolated_liquidity_reversal-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/isolated_liquidity_reversal-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/negative_funding_sum_168-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/negative_funding_sum_168-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/research/fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/research/fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/research/inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/research/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/research/score-correlations.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/research/score-correlations.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/research/screen-errors.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/research/screen-errors.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/research/screen-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/research/screen-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/residual_continuation-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/residual_continuation-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/residual_reversal_24-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/residual_reversal_24-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/skip_momentum_168-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/skip_momentum_168-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/source-qualification.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/source-qualification.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/test-reveal.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/test-reveal.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/test/concentration-exclusions.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/test/concentration-exclusions.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/test/fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/test/fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/test/inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/test/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/test/score-correlations.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/test/score-correlations.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/test/screen-errors.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/test/screen-errors.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/test/screen-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/test/screen-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/validation-selection-lock.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/validation-selection-lock.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/validation/fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/validation/fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/validation/inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/validation/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/validation/score-correlations.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/validation/score-correlations.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/validation/screen-errors.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/validation/screen-errors.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/double_cost/validation/screen-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/double_cost/validation/screen-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/DYNAMIC_EQUAL_WEIGHT-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/DYNAMIC_EQUAL_WEIGHT-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/DYNAMIC_INVERSE_VOLATILITY-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/DYNAMIC_INVERSE_VOLATILITY-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/account-audits.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/account-audits.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/account-contributions.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/account-contributions.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/account-fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/account-fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/account-incremental-inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/account-incremental-inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/account-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/account-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/artifact-manifest.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/artifact-manifest.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/crowding_failed_trend-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/crowding_failed_trend-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/execution-qualification.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/execution-qualification.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/frozen-contract.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/frozen-contract.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/isolated_liquidity_reversal-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/isolated_liquidity_reversal-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/negative_funding_sum_168-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/negative_funding_sum_168-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/research/fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/research/fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/research/inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/research/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/research/score-correlations.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/research/score-correlations.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/research/screen-errors.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/research/screen-errors.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/research/screen-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/research/screen-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/residual_continuation-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/residual_continuation-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/residual_reversal_24-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/residual_reversal_24-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/skip_momentum_168-account-daily.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/skip_momentum_168-account-daily.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/source-qualification.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/source-qualification.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/test-reveal.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/test-reveal.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/test/concentration-exclusions.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/test/concentration-exclusions.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/test/fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/test/fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/test/inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/test/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/test/score-correlations.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/test/score-correlations.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/test/screen-errors.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/test/screen-errors.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/test/screen-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/test/screen-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/validation-selection-lock.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/validation-selection-lock.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/validation/fixed-policy-stability.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/validation/fixed-policy-stability.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/validation/inference.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/validation/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/validation/score-correlations.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/validation/score-correlations.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/validation/screen-errors.json": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/validation/screen-errors.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p14-04-alpha-discovery/accounts/execution_stress/validation/screen-summary.csv": {
+      "destination": "projects/alpha_discovery/snapshot/results/p14-04-alpha-discovery/accounts/execution_stress/validation/screen-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/activation.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/activation.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/artifact-manifest.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/artifact-manifest.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/attribution-v1/attribution-summary.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/attribution-v1/attribution-summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/attribution-v1/base-side-price-attribution.csv": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/attribution-v1/base-side-price-attribution.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/attribution-v1/double_cost-side-price-attribution.csv": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/attribution-v1/double_cost-side-price-attribution.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/attribution-v1/execution_stress-side-price-attribution.csv": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/attribution-v1/execution_stress-side-price-attribution.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/controls-v1/family.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/controls-v1/family.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/controls-v1/inference.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/controls-v1/inference.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/controls-v1/summary.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/controls-v1/summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/controls-v1/target-exposures.csv": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/controls-v1/target-exposures.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/initial-observation-20261130T170000Z.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/initial-observation-20261130T170000Z.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/mechanisms-v1/inference.csv": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/mechanisms-v1/inference.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/mechanisms-v1/protocol.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/mechanisms-v1/protocol.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/mechanisms-v1/quantiles-summary.csv": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/mechanisms-v1/quantiles-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/mechanisms-v1/summary.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/mechanisms-v1/summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/prospective-contract.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/prospective-contract.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/risk-v1/account-risk-summary.csv": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/risk-v1/account-risk-summary.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/risk-v1/account-risk-summary.json": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/risk-v1/account-risk-summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "results/p15-r01-funding-carry/risk-v1/replay-base-v1-negative_funding_sum_168-sides.csv": {
+      "destination": "projects/funding_carry/snapshot/results/p15-r01-funding-carry/risk-v1/replay-base-v1-negative_funding_sum_168-sides.csv",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
