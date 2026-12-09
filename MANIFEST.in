@@ -14,6 +14,7 @@ prune docs/migration
 prune .github
 prune qbot
 prune tools
+include tools/research/colab_job.py tools/research/colab_resources.py
 recursive-include tools/security *.py
 prune local-cache
 prune local-envs

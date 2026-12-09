@@ -24,6 +24,12 @@ def source(tmp_path):
     (root / 'src/factorlab/__init__.py').write_text('')
     (root / '.gitignore').write_text('*.egg-info/\n__pycache__/\nbuild/\ndist/\n')
     (root / 'setup.py').write_bytes((ROOT / 'setup.py').read_bytes())
+    tools = root / 'tools/research'
+    tools.mkdir(parents=True)
+    for name in ('colab_job.py', 'colab_resources.py'):
+        (tools / name).write_bytes((ROOT / 'tools/research' / name).read_bytes())
+    (root / 'MANIFEST.in').write_text(
+        'include tools/research/colab_job.py tools/research/colab_resources.py\n')
     (root / 'pyproject.toml').write_text('''[build-system]
 requires = ["setuptools", "wheel"]
 build-backend = "setuptools.build_meta"
@@ -121,15 +127,46 @@ def test_checkout_wheel_identity_comes_from_git_not_resource(checkout):
     assert json.loads((checkout / 'src' / RESOURCE).read_text())['commit'] == COMMIT
 
 
+def assert_colab_resources(root):
+    with zipfile.ZipFile(next((root / 'dist').glob('*.whl'))) as wheel:
+        for name in ('colab_job.py', 'colab_resources.py'):
+            assert wheel.read('factorlab/resources/' + name) == (
+                ROOT / 'tools/research' / name).read_bytes()
+
+
+@pytest.mark.parametrize('preinjected', [False, True])
+def test_direct_wheel_contains_colab_sibling_resources(source, tmp_path, preinjected):
+    if preinjected:
+        for name in ('colab_job.py', 'colab_resources.py'):
+            (source / 'src/factorlab/resources' / name).write_bytes(
+                (source / 'tools/research' / name).read_bytes())
+    package(source, '--wheel')
+    assert_colab_resources(source)
+    installed = tmp_path / 'installed'
+    with zipfile.ZipFile(next((source / 'dist').glob('*.whl'))) as wheel:
+        wheel.extractall(installed)
+    controller = installed / 'factorlab/resources/colab_job.py'
+    result = subprocess.run([sys.executable, str(controller), '--help'], cwd=tmp_path,
+                            check=True, capture_output=True, text=True)
+    assert 'usage:' in result.stdout.lower()
+    subprocess.run([sys.executable, '-I', '-c',
+                    'import sys; sys.path.insert(0, sys.argv[1]); '
+                    'import colab_resources; assert callable(colab_resources.Resources)',
+                    str(controller.parent)], cwd=tmp_path, check=True, capture_output=True, text=True)
+
+
 def test_checkout_sdist_to_wheel_identity(checkout):
     expected = git(checkout, 'rev-parse', '--verify', 'HEAD')
     package(checkout)
+    assert_colab_resources(checkout)
     assert wheel_commit(checkout) == expected
     assert json.loads((checkout / 'src' / RESOURCE).read_text())['commit'] == COMMIT
 
 
 @pytest.mark.parametrize('path', ['src/factorlab/__init__.py', 'pyproject.toml',
-                                 'src/factorlab/new_module.py'])
+                                 'src/factorlab/new_module.py',
+                                 'tools/research/colab_job.py',
+                                 'tools/research/colab_resources.py'])
 def test_dirty_build_inputs_are_rejected(checkout, path):
     changed = checkout / path
     changed.write_text(changed.read_text() + '\n# modified\n' if changed.exists() else '# new\n')
