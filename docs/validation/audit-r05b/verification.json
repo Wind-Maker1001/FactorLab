@@ -3946,10 +3946,18 @@
         "tests/integrations/measure_demo_reconciliation_m14.py"
       ],
       "validation": "Targeted extracted gateway recovery cases cover ordinary, repeated and late-fill reconciliation with exact fee and durable-state assertions."
+    },
+    {
+      "project": "s04-safety-controller-closure",
+      "preservation_record_commit": "02ce571665a1c2728d5a00ad7d341e2302826435",
+      "public_removed": [
+        "tools/validate_p8_s04_demo.py"
+      ],
+      "validation": "Targeted acceptance budget and health-schema tests passed after unchanged helper extraction. Operational controller was not executed."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1852,
+    "removed_paths": 1853,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

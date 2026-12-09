@@ -1,11 +1,10 @@
 """Acceptance planning consumes the account health's real funds schema."""
 from copy import deepcopy
 from decimal import Decimal as D
-import ast
 
 import pytest
 
-from test_s04_validation_budget import ROOT, RULES, validation
+from test_s04_validation_budget import RULES, validation
 
 
 @pytest.fixture
@@ -77,24 +76,3 @@ def test_tick_quantity_and_total_notional_still_constrain_real_schema(official_h
     assert validation.acceptance_plan(official_health, rules, dict(askPrice='150'))['mode'] == 'ZERO_POST_SWITCH_ONLY'
     official_health['global_budget']['remaining_notional'] = '7'
     assert validation.acceptance_plan(official_health, RULES, dict(askPrice='150'))['mode'] == 'ZERO_POST_SWITCH_ONLY'
-
-
-def test_hold_phases_have_accurate_evidence_and_no_order_claims():
-    source = (ROOT / 'tools/validate_p8_s04_demo.py').read_text(encoding='utf-8')
-    tree = ast.parse(source)
-    phases = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == 'dict':
-            fields = {kw.arg: kw.value for kw in node.keywords}
-            name = fields.get('name')
-            if isinstance(name, ast.Constant) and str(name.value).startswith(('phase2_', 'phase3_')):
-                phases[name.value] = fields
-    hold = phases['phase2_hold_hot_switch_and_restart_recovery']
-    fault = phases['phase3_hot_switch_and_automatic_fault_rollback']
-    assert ast.literal_eval(hold['active_order_restart_verified']) is False
-    assert ast.literal_eval(fault['cancellation_verified']) is False
-    assert 'zero_post_verified' in hold and 'zero_post_verified' in fault
-    assert 'resting_order_before_restart' not in hold
-    assert 'a2-resting-buy' not in source
-    assert "'a2-hold'" in source
-    assert "real_fill_verified=False" in source

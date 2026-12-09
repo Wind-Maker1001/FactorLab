@@ -66862,7 +66862,7 @@
       "purpose": "On-host P8-S04 official Binance USD-M Demo end-to-end conformance runner.",
       "physical_lines": 520,
       "bytes": 23997,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_ENGINEERING",
       "family": "research_workflows",
       "destination": "archives/engineering/research_workflows/snapshot/tools/validate_p8_s04_demo.py",
@@ -66870,10 +66870,13 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "ca49dd4c94bfdde980370e85d8b275ad97797fa7",
-      "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "RETAINED_PENDING_CONSUMER_CLOSURE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
-      "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA"
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "02ce571665a1c2728d5a00ad7d341e2302826435",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-final-preservation",
+      "consumer_closure": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original."
     },
     {
       "source": "tools/validate_portfolio_continuous.py",
@@ -68977,10 +68980,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "b260d0aab2b82145f39ad013627f9915db2578ff",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-fixture-final-preservation",
+      "preservation_record_commit": "02ce571665a1c2728d5a00ad7d341e2302826435",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Account-health schema tests use an independently declared synthetic account instead of historical official observations. Reserved exit budget, last-post rejection, NAV loss, available margin and invalid-funds assertions remain unchanged. Operational validation capability remains public."
+      "consumer_closure": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original."
     },
     {
       "source": "tests/research/test_grid_monte_carlo.py",
@@ -69737,6 +69740,30 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-reconciliation-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Offline fixed-scale reconciliation timing and GET-count measurement controller retires. Current reconciliation tests retain independently declared canceled-order history, late-fill fee accounting, unchanged durable state without new fills, repeated gateway recovery idempotence and GET-only exchange access. Financial gateway implementation remains unchanged."
+    },
+    {
+      "source": "src/factorlab/integrations/binance_futures_trading/demo_acceptance.py",
+      "source_commit": "a17ab6289731f362852467e86bf552c9d88d571c",
+      "source_blob": "cb9094e0a7458f1215b923c39a20c3c448f7852d",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "02ce571665a1c2728d5a00ad7d341e2302826435",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original."
+    },
+    {
+      "source": "tests/integrations/test_s04_validation_budget.py",
+      "source_commit": "a17ab6289731f362852467e86bf552c9d88d571c",
+      "source_blob": "35c34967ac696369b07de1e8e6719a44a310663e",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "02ce571665a1c2728d5a00ad7d341e2302826435",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original."
     }
   ],
   "mixed_registration_closures": {

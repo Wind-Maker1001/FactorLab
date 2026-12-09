@@ -33406,15 +33406,15 @@
     },
     {
       "path": "src/factorlab/integrations/binance_futures_trading/demo_acceptance.py",
-      "category": "ACTIVE_OPERATION_TOOL",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
-      "reason": "Current optional broker/data adapters and account-owner operational stack consumed by trading and integration runtimes: durable order/ledger identity, recovery, market admission, Demo/Paper gates and explicit deployment controls remain current capabilities.",
+      "reason": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original.",
       "bytes": 2607,
       "physical_lines": 59,
       "baseline_bytes": 2607,
       "baseline_physical_lines": 59,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "REVIEWED_DIRECTORY_CONSUMER_CLOSURE"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "src/factorlab/integrations/binance_futures_trading/demo_allocations.py",
@@ -44058,13 +44058,13 @@
       "path": "tests/integrations/test_s04_validation_budget.py",
       "category": "CURRENT_SOFTWARE_TEST",
       "planned_action": "KEEP",
-      "reason": "Observed contract cases include test_authoritative_buy_and_reduce_only_sell_with_fees_verify, test_budget_profiles, test_budget_race_downgrades_only_reconciled_zero_fill, test_each_phase_replans_instead_of_spending_last_post. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
+      "reason": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original.",
       "bytes": 10325,
       "physical_lines": 188,
       "baseline_bytes": 10325,
       "baseline_physical_lines": 188,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "CONTRACT_INVENTORY_REVIEW"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_s04_validation_budget_restart.py",
@@ -44082,7 +44082,7 @@
       "path": "tests/integrations/test_s04_validation_health_schema.py",
       "category": "CURRENT_SOFTWARE_TEST",
       "planned_action": "KEEP",
-      "reason": "Account-health schema tests use an independently declared synthetic account instead of historical official observations. Reserved exit budget, last-post rejection, NAV loss, available margin and invalid-funds assertions remain unchanged. Operational validation capability remains public.",
+      "reason": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original.",
       "bytes": 4987,
       "physical_lines": 99,
       "baseline_bytes": 4987,
@@ -56599,12 +56599,15 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "bytes": 23997,
-      "physical_lines": 520,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 23997,
       "baseline_physical_lines": 520,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+      "destination": "archives/engineering/research_workflows/snapshot/tools/validate_p8_s04_demo.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/validate_portfolio_continuous.py",
@@ -56997,9 +57000,9 @@
   "counts_by_category": {
     "CURRENT_RELEASE_LEGAL_BUILD": 18,
     "CURRENT_CI_CONTROLS": 5,
-    "HISTORICAL_ENGINEERING": 8,
+    "HISTORICAL_ENGINEERING": 7,
     "CORE": 500,
-    "PUBLIC_RESEARCH_INFRASTRUCTURE": 209,
+    "PUBLIC_RESEARCH_INFRASTRUCTURE": 210,
     "CURRENT_DEPLOYMENT": 75,
     "CURRENT_DEPENDENCIES": 37,
     "CURRENT_PUBLIC_DOCUMENTATION": 49,
@@ -57008,7 +57011,7 @@
     "CURRENT_OPERATIONAL_VALIDATION": 2,
     "CURRENT_SOFTWARE_TEST": 935,
     "PUBLIC_FINANCIAL_DOMAIN": 136,
-    "ACTIVE_OPERATION_TOOL": 171,
+    "ACTIVE_OPERATION_TOOL": 170,
     "TEST_PACKAGE_SUPPORT": 6,
     "CURRENT_TEST_SUPPORT": 11,
     "UNRESOLVED": 63,
@@ -57022,7 +57025,7 @@
   },
   "counts_by_planned_action": {
     "KEEP": 2301,
-    "MIGRATE": 11,
+    "MIGRATE": 10,
     "FOLLOW_CONSUMERS": 42,
     "REVIEW": 63,
     "SPLIT": 16
@@ -57040,8 +57043,8 @@
   },
   "unreviewed_count": 0,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2423,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1302,
+    "BASELINE_RETAINED": 2422,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1303,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "REMOVED_RELOCATED_PUBLIC": 1,
     "NEW": 10

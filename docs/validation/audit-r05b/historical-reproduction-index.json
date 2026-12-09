@@ -26177,6 +26177,34 @@
       ],
       "preservation_record_commit": "ee9fab22cec0143322eb7d193f2fcb78a1dd2d07",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-reconciliation-final-preservation"
+    },
+    {
+      "project": "s04-safety-controller-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/validate_p8_s04_demo.py",
+          "source_commit": "a17ab6289731f362852467e86bf552c9d88d571c",
+          "source_blob": "ca49dd4c94bfdde980370e85d8b275ad97797fa7"
+        },
+        {
+          "source": "src/factorlab/integrations/binance_futures_trading/demo_acceptance.py",
+          "source_commit": "a17ab6289731f362852467e86bf552c9d88d571c",
+          "source_blob": "cb9094e0a7458f1215b923c39a20c3c448f7852d"
+        },
+        {
+          "source": "tests/integrations/test_s04_validation_budget.py",
+          "source_commit": "a17ab6289731f362852467e86bf552c9d88d571c",
+          "source_blob": "35c34967ac696369b07de1e8e6719a44a310663e"
+        },
+        {
+          "source": "tests/integrations/test_s04_validation_health_schema.py",
+          "source_commit": "a17ab6289731f362852467e86bf552c9d88d571c",
+          "source_blob": "fe105095488d5c5554574969e2a1f51d19fc70d5"
+        }
+      ],
+      "preservation_record_commit": "02ce571665a1c2728d5a00ad7d341e2302826435",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-final-preservation"
     }
   ]
 }

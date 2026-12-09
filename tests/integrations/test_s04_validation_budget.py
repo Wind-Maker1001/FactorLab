@@ -1,7 +1,5 @@
 """Bounded validation entry/exit admission and authoritative fill evidence."""
 from decimal import Decimal as D
-import importlib.util
-from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
@@ -11,10 +9,7 @@ from test_binance_demo_grid_network import network_grid, writes
 from test_binance_demo_network import wired
 from factorlab.trading.contracts import OrderStatus, Side
 
-ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('s04_validation', ROOT / 'tools/validate_p8_s04_demo.py')
-validation = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(validation)
+from factorlab.integrations.binance_futures_trading import demo_acceptance as validation
 
 
 def planning_health(posts=2, notional='100'):
