@@ -67156,6 +67156,30 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-examples-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure."
+    },
+    {
+      "source": "tests/research/test_mc_grid_tail_convergence.py",
+      "source_commit": "427d28c89748dcb39422a201e185b43bf72b0cb2",
+      "source_blob": "fd4b2c3968e8eeacf62e61e67f8d5ac5c018efcd",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-fixtures-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "F06 and convergence current tests use independent synthetic grid and study declarations instead of historical repository configuration. Versioned RNG seed and slot semantics, conditioned-tail inventory and participation assertions remain intact."
+    },
+    {
+      "source": "tests/research/test_mc05_f06.py",
+      "source_commit": "427d28c89748dcb39422a201e185b43bf72b0cb2",
+      "source_blob": "632b9e3f31caad9cfaa77405af06b10477e1c2b1",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-fixtures-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "F06 and convergence current tests use independent synthetic grid and study declarations instead of historical repository configuration. Versioned RNG seed and slot semantics, conditioned-tail inventory and participation assertions remain intact."
     }
   ],
   "mixed_registration_closures": {

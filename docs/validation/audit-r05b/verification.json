@@ -3355,6 +3355,12 @@
         "docs/validation/p7-r09/R07-base-baseline-hourly.csv"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
+    },
+    {
+      "project": "mc-fixtures-closure",
+      "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764",
+      "public_removed": [],
+      "validation": "18 retained F06 and convergence cases passed across initial15 and exact corrected cases; no current assertion removed or weakened."
     }
   ],
   "incremental_delivered_inventory": {

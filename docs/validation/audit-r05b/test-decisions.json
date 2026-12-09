@@ -24275,10 +24275,10 @@
     {
       "source": "tests/research/test_mc05_f06.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "F06 and convergence current tests use independent synthetic grid and study declarations instead of historical repository configuration. Versioned RNG seed and slot semantics, conditioned-tail inventory and participation assertions remain intact.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24310,7 +24310,8 @@
           "family": "mc-05-grid-tail",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764"
     },
     {
       "source": "tests/research/test_mc05_f06_audit.py",
@@ -24519,10 +24520,10 @@
     {
       "source": "tests/research/test_mc_grid_tail_convergence.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "F06 and convergence current tests use independent synthetic grid and study declarations instead of historical repository configuration. Versioned RNG seed and slot semantics, conditioned-tail inventory and participation assertions remain intact.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24579,7 +24580,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764"
     },
     {
       "source": "tests/research/test_mc_grid_tail_f04a.py",

@@ -23426,6 +23426,24 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "mc-fixtures-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tests/research/test_mc_grid_tail_convergence.py",
+          "source_commit": "427d28c89748dcb39422a201e185b43bf72b0cb2",
+          "source_blob": "fd4b2c3968e8eeacf62e61e67f8d5ac5c018efcd"
+        },
+        {
+          "source": "tests/research/test_mc05_f06.py",
+          "source_commit": "427d28c89748dcb39422a201e185b43bf72b0cb2",
+          "source_blob": "632b9e3f31caad9cfaa77405af06b10477e1c2b1"
+        }
+      ],
+      "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-fixtures-preservation"
     }
   ]
 }

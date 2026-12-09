@@ -11,7 +11,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def definition():
-    return study.load_definition(ROOT/'configs/research/mc05_f06.json', ROOT)
+    from tests.research.test_mc_grid_tail_convergence import settings
+    value, _, _ = settings()
+    value.update(protocol=study.PROTOCOL, seeds=[1729,2718,31415,57721,65537],
+        sizes=[10000,100000,1000000], horizons=[168,720,2160],
+        generation_chunk_size=1000, execution_batch_size=1000, generator_batch_size=128,
+        bootstrap_block_size=24, audit_random_paths=2,
+        rng=dict(version='F06-U32-PERMUTATION-v1',multiplier=2654435761,
+            increment=1013904223,chunk_bits=20,seed_slots=8,horizon_slots=4,
+            interpretation='unique effective seed identities, not a proof of disjoint RNG subsequences'))
+    return value
 
 
 def test_stream_allocation_at_million_scale():
@@ -75,7 +84,7 @@ def test_invalid_requests_do_not_create_success_output(tmp_path, monkeypatch, se
     monkeypatch.setattr(study, 'scenario_models', lambda *args, **kwargs: ({}, None))
     request = selection.copy()
     if request.pop('invalid_start', False):
-        config['start'] = '2026-11-13T00:00:00Z'
+        config['start'] = '2051-07-01T00:00:00Z'
     with pytest.raises(ValueError):
         study.run_study(tmp_path/'invalid', definition=config, snapshot='unused', root=ROOT, **request)
     assert not (tmp_path/'invalid').exists()
