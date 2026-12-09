@@ -1858,6 +1858,13 @@
       "validation": "Full assertion review plus independent synthetic golden manifest and public factor catalog structure. No implementation/assertion changes and no redundant test execution.",
       "restricted_test": "tests/trading/test_ordered_allocation.py",
       "restriction": "Historical actual-input node excluded from research upload; original Git blob directly preserved into local restricted archive. Public safety assertion split remains pending."
+    },
+    {
+      "current_tools": [
+        "tools/measure_runtime_migration.py",
+        "tools/ci/p18_package_update_measure.py"
+      ],
+      "validation": "Complete source review of both tools and tracked executable consumer search. Real installed strategy-package/deployment measurement remains current capability, not a fixed campaign. No implementation or assertion changed; no measurement rerun."
     }
   ]
 }

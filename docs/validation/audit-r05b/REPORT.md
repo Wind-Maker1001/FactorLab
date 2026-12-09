@@ -129,3 +129,5 @@ P12/P13 calibration/reference 与 P22 covariance 历史验收驱动完成三文�
 P22 covariance 完整 15 文件历史工程证据按原始 Git blob 保全推送至 `e1e8fbe1c22972bf650c862f9809532097056efd` 后迁出，包括安装回执、数值/性能/派生影响指标和原审查/失败历史。其 13f0f003 implementation 身份及 Linux cross-build/runtime 区分保持；不冒充本轮验证。通用 REPORT/review/performance basename 命中已批量标为无关输出文件名。
 
 Regime 合成测试脱离历史控制器：因果识别/targets、负结果与平局、单 seed 正式 replay 断言保留，辅助代码仅在测试目录；固定 100/20 次 campaign 断言及完整原测试保全推送至 `2d5cdfc`。不新增生产接口、不重跑历史 campaign。
+
+Runtime migration 与单包更新测量工具归属修正为当前离线运维能力：调用者选择 runtime/source/revision/实例规模，复用真实 V2 package/deployment 路径及 owner-lock 拒绝，无内嵌行情/账户观察数据。保留两工具及其共享 helper，不因历史编号移除当前能力。
