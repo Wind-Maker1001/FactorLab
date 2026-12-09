@@ -51204,12 +51204,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 11956,
-      "physical_lines": 217,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11956,
       "baseline_physical_lines": 217,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "0c496e87976cd2765096c81a0fecbd4e55e63f6a",
+      "destination": "projects/cross_sectional/snapshot/tools/research/complete_cross_sectional_remediation.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/describe_p16_basis.py",
@@ -51831,12 +51834,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 1745,
-      "physical_lines": 42,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1745,
       "baseline_physical_lines": 42,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "0c496e87976cd2765096c81a0fecbd4e55e63f6a",
+      "destination": "projects/cross_sectional/snapshot/tools/research/run_cross_sectional_remediation.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/run_demo_grid_r08.py",
@@ -53378,8 +53384,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3644,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 509,
+    "BASELINE_RETAINED": 3642,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 511,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

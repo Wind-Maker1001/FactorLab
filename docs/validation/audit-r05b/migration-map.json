@@ -59511,8 +59511,11 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "e6ea2162fac75b4d46ceb704498af96f7508fe85",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "0c496e87976cd2765096c81a0fecbd4e55e63f6a",
+      "redistribution_review": "REVIEWED_AUTHORED_HISTORICAL_SOURCE_NO_INPUT_PAYLOAD",
+      "consumer_closure": "No tracked Python importer or executable caller of either entrypoint. The mixed remediation implementation only optionally binds the postprocessor source when present; its financial diagnostics, immutable binding, checkpoint and account-audit contracts remain public pending minimal primitive closure."
     },
     {
       "source": "tools/research/describe_p16_basis.py",
@@ -60301,8 +60304,11 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "092925b4554bf94d8c84457d84c769e3a115923d",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "0c496e87976cd2765096c81a0fecbd4e55e63f6a",
+      "redistribution_review": "REVIEWED_AUTHORED_HISTORICAL_SOURCE_NO_INPUT_PAYLOAD",
+      "consumer_closure": "No tracked Python importer or executable caller of either entrypoint. The mixed remediation implementation only optionally binds the postprocessor source when present; its financial diagnostics, immutable binding, checkpoint and account-audit contracts remain public pending minimal primitive closure."
     },
     {
       "source": "tools/research/run_demo_grid_r08.py",

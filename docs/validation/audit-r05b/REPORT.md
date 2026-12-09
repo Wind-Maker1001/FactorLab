@@ -173,3 +173,5 @@ Three original registered benchmark profiles preserved at `86ea42b4b01bd71404c5b
 Historical Binance P7-R01 evidence publisher preserved at `9b4e0b59db293cdc73c358be5226989a15767a32` before removal. Negative-result conditions retained. Current temporal, accounting and SQLite resource-release regressions are untouched; mixed study primitives remain a separate closure.
 
 Historical Binance P7-R01 study controller preserved at `2f7ccae` before removal. Negative-result conditions retained. Current temporal, prediction-quality, initial-equity drawdown, strategy watermark, Decimal partial-fill and SQLite resource-release assertions now bind existing trading.strategy_replay primitives; 15 targeted cases passed. Fixed training registry and research orchestration are removed.
+
+Historical P11-05 remediation entrypoints preserved at `0c496e87976cd2765096c81a0fecbd4e55e63f6a` before removal. Negative-result conditions retained. Current target diagnostics, candidate ranking, immutable binding, journal recovery and account-audit contracts remain public while their mixed-source closure proceeds.
