@@ -29757,15 +29757,15 @@
     },
     {
       "path": "src/factorlab/experiments/regime_optimization_study.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current registered regime workload uses caller specification, folds, symbols and arms, preserving fold-local selection locks before held-out execution. No fixed campaign window or acquired input is embedded.",
       "bytes": 20049,
       "physical_lines": 369,
       "baseline_bytes": 20049,
       "baseline_physical_lines": 369,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/regime_workloads.py",
@@ -35409,15 +35409,15 @@
     },
     {
       "path": "src/factorlab/research/strategy_stress/frozen.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current registered frozen_funding strategy instantiates FrozenFundingIntent with caller panel and configuration. The causal funding algorithm is supported public functionality, not historical ownership.",
       "bytes": 3072,
       "physical_lines": 56,
       "baseline_bytes": 3072,
       "baseline_physical_lines": 56,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/research/strategy_stress/scenarios.py",
@@ -52614,27 +52614,27 @@
     },
     {
       "path": "tools/research/colab_mc_colab_02.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current installed/version-verified registered Colab workload execution, resource measurement and result bundling. Operational scratch directory name is not a historical research payload.",
       "bytes": 6283,
       "physical_lines": 124,
       "baseline_bytes": 6283,
       "baseline_physical_lines": 124,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "tools/research/colab_monte_carlo.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current Colab controller default launcher; preserves registered worker execution and resource lifecycle.",
       "bytes": 3322,
       "physical_lines": 73,
       "baseline_bytes": 3322,
       "baseline_physical_lines": 73,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "tools/research/colab_resources.py",
@@ -53547,15 +53547,15 @@
     },
     {
       "path": "tools/research/run_mc_colab_benchmark.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-configured benchmark run/compare/cost CLI now imports the retained generic benchmark owner. Fixed report generator retired separately.",
       "bytes": 2333,
       "physical_lines": 52,
       "baseline_bytes": 2333,
       "baseline_physical_lines": 52,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "tools/research/run_mc_grid_tail_convergence.py",

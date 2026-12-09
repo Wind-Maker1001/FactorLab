@@ -3103,6 +3103,16 @@
         "src/factorlab/research/model_drift/controlled.py"
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    },
+    {
+      "paths": [
+        "src/factorlab/experiments/regime_optimization_study.py",
+        "src/factorlab/research/strategy_stress/frozen.py",
+        "tools/research/colab_monte_carlo.py",
+        "tools/research/colab_mc_colab_02.py",
+        "tools/research/run_mc_colab_benchmark.py"
+      ],
+      "evidence": "Scoped registered regime, stress and Colab consumer closure. Generic launcher rebind validated with18 benchmark/launcher cases; no financial algorithm changes."
     }
   ],
   "installed_validation": [

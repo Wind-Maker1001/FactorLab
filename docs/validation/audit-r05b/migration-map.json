@@ -34724,10 +34724,9 @@
     {
       "source": "src/factorlab/experiments/regime_optimization_study.py",
       "family": "public-orchestration-operation",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current registered regime workload uses caller specification, folds, symbols and arms, preserving fold-local selection locks before held-out execution. No fixed campaign window or acquired input is embedded.",
       "destination": "reproduction/historical_workflows/snapshot/src/factorlab/experiments/regime_optimization_study.py",
       "module_header": "Predeclared causal regime study using existing Grid and signal accounts.",
       "callables": [
@@ -34821,7 +34820,9 @@
       "bytes": 20049,
       "physical_lines": 369,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current registered regime workload uses caller specification, folds, symbols and arms, preserving fold-local selection locks before held-out execution. No fixed campaign window or acquired input is embedded."
     },
     {
       "source": "src/factorlab/experiments/regime_workloads.py",
@@ -51204,10 +51205,9 @@
     {
       "source": "src/factorlab/research/strategy_stress/frozen.py",
       "family": "strategy_stress",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current registered frozen_funding strategy instantiates FrozenFundingIntent with caller panel and configuration. The causal funding algorithm is supported public functionality, not historical ownership.",
       "destination": "reproduction/strategy_stress/snapshot/src/factorlab/research/strategy_stress/frozen.py",
       "module_header": "Causal rerun of the frozen 168-hour negative-funding control.",
       "callables": [
@@ -51230,7 +51230,9 @@
       "bytes": 3072,
       "physical_lines": 56,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current registered frozen_funding strategy instantiates FrozenFundingIntent with caller panel and configuration. The causal funding algorithm is supported public functionality, not historical ownership."
     },
     {
       "source": "src/factorlab/research/strategy_stress/scenarios.py",
@@ -61488,32 +61490,36 @@
       "purpose": "Colab-only concentrated MC-COLAB-02 study, invoked by the existing controller.",
       "physical_lines": 124,
       "bytes": 6283,
-      "action": "MIGRATE",
-      "category": "HISTORICAL_RESEARCH",
+      "action": "KEEP",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "family": "monte_carlo/colab",
       "destination": "projects/monte_carlo/colab/snapshot/tools/research/colab_mc_colab_02.py",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "reason": "Current installed/version-verified registered Colab workload execution, resource measurement and result bundling. Operational scratch directory name is not a historical research payload.",
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "421625034c2405a9a20a5f62a95986491caf7186",
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current installed/version-verified registered Colab workload execution, resource measurement and result bundling. Operational scratch directory name is not a historical research payload."
     },
     {
       "source": "tools/research/colab_monte_carlo.py",
       "purpose": "Run the native GPU Monte Carlo implementation inside a Colab kernel.",
       "physical_lines": 73,
       "bytes": 3322,
-      "action": "MIGRATE",
-      "category": "HISTORICAL_RESEARCH",
+      "action": "KEEP",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "family": "monte_carlo",
       "destination": "projects/monte_carlo/snapshot/tools/research/colab_monte_carlo.py",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "reason": "Current Colab controller default launcher; preserves registered worker execution and resource lifecycle.",
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "44752d12de65ec9a255510bdcc7608f68b48e444",
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current Colab controller default launcher; preserves registered worker execution and resource lifecycle."
     },
     {
       "source": "tools/research/colab_resources.py",
@@ -62683,11 +62689,11 @@
       "purpose": "Run MC-COLAB-02 locally or in a Colab terminal with an identical configuration.",
       "physical_lines": 52,
       "bytes": 2333,
-      "action": "SPLIT",
-      "category": "HISTORICAL_RESEARCH",
+      "action": "KEEP",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "family": "monte_carlo/colab",
       "destination": "projects/monte_carlo/colab/snapshot/tools/research/run_mc_colab_benchmark.py",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "reason": "Current caller-configured benchmark run/compare/cost CLI now imports the retained generic benchmark owner. Fixed report generator retired separately.",
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "74d4adcd3f45e3724f18f603a10d465cea34b5ec",
@@ -62696,7 +62702,8 @@
       "preservation_record_commit": "c473802f67476cb0f2ac22553e8c0e16da61ad42",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-colab-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current benchmark launcher uses existing generic owner. Duplicate legacy benchmark and fixed campaign report retired; registered profiles, controller, workers and resource capabilities retained."
+      "consumer_closure": "Current caller-configured benchmark run/compare/cost CLI now imports the retained generic benchmark owner. Fixed report generator retired separately.",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "tools/research/run_mc_grid_tail_convergence.py",
