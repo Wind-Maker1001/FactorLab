@@ -3644,6 +3644,12 @@
         "tests/research/test_exploratory_statistical_delivery.py"
       ],
       "validation": "Extraction validation reused:52 pilot cases,2 acquisition CLI cases,35 audit cases, plus actual load_frozen successful-path regression after correcting expected-contract variable shadowing. Authoritative statistical audit suite passed36 cases in2.92s, including the loader shadowing regression and independent publication pin rejections."
+    },
+    {
+      "project": "shared-final-closure",
+      "preservation_record_commit": "57738c32a283990f89ff3504937e833f1668e9eb",
+      "public_removed": [],
+      "validation": "Sixteen targeted cases passed during extraction. Authoritative integration selection passed13 shared-account, isolation, calendar, proxy and causal-calibration cases in3.24s;23 unrelated cases deselected. Financial formulas unchanged."
     }
   ],
   "incremental_delivered_inventory": {

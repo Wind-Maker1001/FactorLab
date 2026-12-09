@@ -1,5 +1,4 @@
 from pathlib import Path
-from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -74,7 +73,6 @@ def test_invalid_open_does_not_consume_valid_buy_cash():
 @pytest.mark.parametrize('bad_rate', [None, 'NaN', 'Infinity', 'bad'])
 def test_grid_proxy_rejects_invalid_funding_summary(tmp_path, bad_rate):
     import json
-    from factorlab.research.external_validation.config import ExternalValidationConfig
     from factorlab.research.external_validation.shared_portfolio import _evaluate_binance_isolated_account_and_cross_exchange
 
     bars = tmp_path / 'bars.parquet'
@@ -82,17 +80,13 @@ def test_grid_proxy_rejects_invalid_funding_summary(tmp_path, bad_rate):
                  index=pd.date_range('2024-01-02', periods=3, freq='h', tz='UTC')).to_parquet(bars)
     funding = tmp_path / 'funding.json'
     funding.write_text(json.dumps([{'rate': bad_rate}]))
-    from dataclasses import replace
-    config = ExternalValidationConfig()
-    config = replace(config, packages=replace(config.packages,
-                     binance_nvda_bars=str(bars), binance_nvda_funding=str(funding)))
     with pytest.raises((ValueError, TypeError)):
         _evaluate_binance_isolated_account_and_cross_exchange(
-            config=config, alpaca_target_nav=None, alpaca_v179_nav=pd.Series(dtype=float))
+            bars_path=bars, funding_path=funding, initial_usdt=10., total_initial_capital_usd=300000.,
+            alpaca_target_nav=None, alpaca_v179_nav=pd.Series(dtype=float))
 
 
 def test_proxy_receipt_discloses_model_and_excludes_full_cost_ranking(tmp_path):
-    from factorlab.research.external_validation.config import ExternalValidationConfig
     from factorlab.research.external_validation.shared_portfolio import _evaluate_binance_isolated_account_and_cross_exchange
 
     dates = pd.date_range('2024-01-02', '2024-01-05 23:00', freq='h', tz='UTC')
@@ -100,13 +94,10 @@ def test_proxy_receipt_discloses_model_and_excludes_full_cost_ranking(tmp_path):
     pd.DataFrame({'close': np.resize([200., 198., 202.], len(dates))}, index=dates).to_parquet(bars)
     funding = tmp_path / 'funding.json'
     funding.write_text('[{"rate": 0.01}]')
-    from dataclasses import replace
-    config = ExternalValidationConfig()
-    config = replace(config, packages=replace(config.packages,
-                     binance_nvda_bars=str(bars), binance_nvda_funding=str(funding)))
     nav = pd.Series([100., 101., 102., 103.], index=pd.date_range('2024-01-02', periods=4))
     result = _evaluate_binance_isolated_account_and_cross_exchange(
-        config=config, alpaca_target_nav=None, alpaca_v179_nav=nav)
+        bars_path=bars, funding_path=funding, initial_usdt=10., total_initial_capital_usd=300000.,
+        alpaca_target_nav=None, alpaca_v179_nav=nav)
     contract = result['binance_grid_standalone_overlap']['model_contract']
     assert contract['quantity_cap'] == .04
     assert contract['funding_included'] is False
@@ -125,32 +116,12 @@ def test_shared_symbol_capacity_precedes_cash_allocation():
 
 
 @pytest.mark.parametrize('calibration_end,eligible', [('2022-12-30', True), ('2023-01-03', False)])
-def test_calibration_must_precede_application_for_causal_ranking(monkeypatch, calibration_end, eligible):
-    import factorlab.research.external_validation.shared_portfolio as shared
-    from factorlab.research.external_validation.config import ExternalValidationConfig
+def test_calibration_must_precede_application_for_causal_ranking(calibration_end, eligible):
+    from factorlab.research.external_validation.shared_portfolio import calibration_role
 
-    config = ExternalValidationConfig()
-    base = {}
-    panels = {}
-    for window, start in [('target', '2023-01-03'), ('twenty', '2006-11-20'), ('dev_b', calibration_end)]:
-        dates = pd.bdate_range(start, periods=2) if window != 'dev_b' else pd.bdate_range(end=start, periods=2)
-        for strategy in config.strategies:
-            base[strategy, window, 'normal'] = SimpleNamespace(daily=pd.DataFrame(
-                {'net_daily': [.01, -.01], 'nav': [101., 99.99]}, index=dates))
-        panels[window] = SimpleNamespace(benchmark_close=pd.Series([100., 101.], index=dates))
-
-    def replay(**kwargs):
-        dates = base['v69', kwargs['window_name'], 'normal'].daily.index
-        return {'window': kwargs['window_name'], 'daily_returns': pd.Series([.01, -.01], index=dates),
-                'daily_nav': pd.Series([101., 99.99], index=dates), 'cagr': 0., 'max_dd': -.01}
-
-    monkeypatch.setattr(shared, 'simulate_alpaca_shared_account', replay)
-    monkeypatch.setattr(shared, 'build_signal_provider', lambda *args, **kwargs: None)
-    monkeypatch.setattr(shared, 'verify_pr260_shared_capital_policy_contract', lambda **kwargs: {})
-    monkeypatch.setattr(shared, '_evaluate_binance_isolated_account_and_cross_exchange', lambda **kwargs: {})
-    result = shared.run_shared_account_study(config, panels, base)
-    rows = {(row['window'], row['scheme']): row for row in result['alpaca_shared_account_schemes']}
-    assert rows['target', 'risk_budget_inv_vol_3']['causal_ranking_eligible'] is eligible
-    control = rows['twenty', 'risk_budget_inv_vol_3']
+    result = calibration_role(pd.Timestamp(calibration_end), pd.Timestamp('2023-01-03'))
+    assert result['causal_ranking_eligible'] is eligible
+    assert result['result_role'] == ('causal_strategy' if eligible else 'noncausal_calibration_control')
+    control = calibration_role(pd.Timestamp(calibration_end), pd.Timestamp('2006-11-20'))
     assert control['result_role'] == 'noncausal_calibration_control'
-    assert {'window': 'twenty', 'scheme': 'risk_budget_inv_vol_3'} not in result['alpaca_causal_ranking_candidates']
+    assert control['causal_ranking_eligible'] is False

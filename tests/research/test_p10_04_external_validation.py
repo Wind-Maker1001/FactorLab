@@ -39,7 +39,7 @@ from factorlab.research.external_validation.shared_portfolio import (
     aggregate_isolated_cross_exchange_portfolios,
     align_cross_market_navs,
     simulate_alpaca_shared_account,
-    verify_pr260_shared_capital_policy_contract,
+    verify_shared_capital_policy_contract,
 )
 
 
@@ -320,7 +320,7 @@ def test_joint_mc_models_reproducible_and_fat_tailed() -> None:
 
 
 def test_pr260_shared_capital_policy_contract_and_shared_simulation() -> None:
-    contract = verify_pr260_shared_capital_policy_contract(
+    contract = verify_shared_capital_policy_contract(
         account_id="test-alpaca-shared",
         capital_usd=300_000.0,
         strategy_budgets={"v69": 100_000.0, "v179": 100_000.0, "v182": 100_000.0},

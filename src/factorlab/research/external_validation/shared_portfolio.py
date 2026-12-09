@@ -1,4 +1,4 @@
-"""Phase 6: Multi-strategy shared account joint risk research built on #260 public CapitalPolicy.
+"""Shared account execution and isolated cross-exchange risk aggregation.
 
 Strictly separates Alpaca (US Equities USD account) and Binance (USD-M Perpetual USDT account).
 Never assumes cash or margin can be shared across exchanges, never substitutes a naive sum
@@ -22,9 +22,8 @@ from factorlab.research.monte_carlo import _loss_tail
 from factorlab.trading.capital import CapitalPolicy, CapitalPolicyMode
 from factorlab.trading.portfolio_execution import PortfolioStore
 
-from .config import DEFAULT_TICKERS, ExternalValidationConfig
+from .config import DEFAULT_TICKERS
 from .replay import (
-    IndependentReplayResult,
     MarketPanel,
     build_signal_provider,
     compute_risk_metrics,
@@ -483,15 +482,15 @@ def aggregate_isolated_cross_exchange_portfolios(
     return results
 
 
-def verify_pr260_shared_capital_policy_contract(
+def verify_shared_capital_policy_contract(
     account_id: str,
     capital_usd: float,
     strategy_budgets: dict[str, float],
     fee_rate: float,
     max_symbol_usd: float,
 ) -> dict[str, Any]:
-    """Instantiate and verify the real #260 PortfolioStore + CapitalPolicy(SHARED_SAME_DIRECTION) contract."""
-    with tempfile.TemporaryDirectory(prefix="p10-04-pr260-policy-") as tmp:
+    """Verify the PortfolioStore shared-same-direction capital policy contract."""
+    with tempfile.TemporaryDirectory(prefix="shared-capital-policy-") as tmp:
         db_path = Path(tmp) / "shared_account.sqlite3"
         store = PortfolioStore(db_path)
         try:
@@ -793,196 +792,25 @@ def simulate_alpaca_shared_account(
     }
 
 
-def run_shared_account_study(
-    config: ExternalValidationConfig,
-    markets: dict[str, MarketPanel],
-    base_results: dict[tuple[str, str, str], IndependentReplayResult],
-) -> dict[str, Any]:
-    """Execute complete Phase 6 multi-strategy shared account research (Alpaca + Binance isolated)."""
-    pkg = Path(config.packages.v179_v182_dir)
-    wmap = config.window_map()
-    sa = config.shared_account
-
-    # Fixed dev_b calibration is causal only for applications after its final observation.
-    dev_vols = {}
-    for s in ("v69", "v179", "v182"):
-        r_dev = base_results[(s, "dev_b", "normal")].daily["net_daily"].to_numpy(dtype=np.float64)
-        dev_vols[s] = float(r_dev.std(ddof=1) * math.sqrt(252.0))
-    inv_v = {s: 1.0 / max(1e-6, v) for s, v in dev_vols.items()}
-    inv_sum = sum(inv_v.values())
-    risk_budget_weights = {s: inv_v[s] / inv_sum for s in ("v69", "v179", "v182")}
-
-    # 2. Verify #260 public CapitalPolicy contract on SQLite store
-    pr260_contract = verify_pr260_shared_capital_policy_contract(
-        account_id="alpaca-paper-shared-research",
-        capital_usd=sa.alpaca_initial_capital_usd,
-        strategy_budgets={s: sa.alpaca_initial_capital_usd / 3.0 for s in ("v69", "v179", "v182")},
-        fee_rate=sa.alpaca_fee_rate,
-        max_symbol_usd=sa.alpaca_initial_capital_usd * sa.alpaca_max_symbol_weight,
-    )
-
-    # 3. Pairwise correlation, simultaneous loss, and lower-tail dependence between individual strategies
-    tail_dependence: dict[str, Any] = {}
-    for win_name in ("target", "twenty"):
-        df_r = pd.DataFrame({s: base_results[(s, win_name, "normal")].daily["net_daily"] for s in ("v69", "v179", "v182")})
-        corr = df_r.corr()
-        # Lower 5% tail conditional correlation & joint loss fraction
-        pairs_info = {}
-        for a, b in (("v69", "v179"), ("v69", "v182"), ("v179", "v182")):
-            qa, qb = df_r[a].quantile(0.05), df_r[b].quantile(0.05)
-            both_loss = float(((df_r[a] < 0) & (df_r[b] < 0)).mean())
-            both_tail = float(((df_r[a] <= qa) & (df_r[b] <= qb)).mean())
-            tail_cond = both_tail / 0.05
-            pairs_info[f"{a}_vs_{b}"] = {
-                "daily_pearson_corr": float(corr.at[a, b]),
-                "simultaneous_loss_day_fraction": both_loss,
-                "joint_5pct_tail_exceedance_prob": both_tail,
-                "empirical_lower_tail_dependence_lambda_L": float(tail_cond),
-            }
-        all3_loss = float(((df_r["v69"] < 0) & (df_r["v179"] < 0) & (df_r["v182"] < 0)).mean())
-        tail_dependence[win_name] = {
-            "all_three_simultaneous_loss_day_fraction": all3_loss,
-            "pairs": pairs_info,
-        }
-
-    # 4. Run all Alpaca shared-account allocation schemes + compare against naive weighted sum
-    schemes: list[tuple[str, tuple[str, ...], dict[str, float], bool]] = [
-        ("equal_weight_3", ("v69", "v179", "v182"), {"v69": 1 / 3, "v179": 1 / 3, "v182": 1 / 3}, False),
-        ("risk_budget_inv_vol_3", ("v69", "v179", "v182"), risk_budget_weights, False),
-        ("fixed_20_40_40", ("v69", "v179", "v182"), {"v69": 0.20, "v179": 0.40, "v182": 0.40}, False),
-        ("pair_v69_v179_50_50", ("v69", "v179"), {"v69": 0.50, "v179": 0.50}, False),
-        ("pair_v69_v182_50_50", ("v69", "v182"), {"v69": 0.50, "v182": 0.50}, False),
-        ("pair_v179_v182_50_50", ("v179", "v182"), {"v179": 0.50, "v182": 0.50}, False),
-        ("dynamic_regime_research_only", ("v69", "v179", "v182"), {"v69": 1 / 3, "v179": 1 / 3, "v182": 1 / 3}, True),
-    ]
-
-    alpaca_rows: list[dict[str, Any]] = []
-    alpaca_daily_navs: dict[str, pd.Series] = {}
-
-    for win_name in ("target", "twenty"):
-        win = wmap[win_name]
-        market = markets[win_name]
-        sp_daily = market.benchmark_close.pct_change(fill_method=None)
-        cached_providers = {
-            s: build_signal_provider(s, market, package_dir=pkg, omit_sndk=False)
-            for s in ("v69", "v179", "v182")
-        }
-        for sname, strats, alloc, is_dyn in schemes:
-            res = simulate_alpaca_shared_account(
-                strategies=strats,
-                allocation_weights=alloc,
-                market=market,
-                package_dir=pkg,
-                window_name=win_name,
-                start=win.start,
-                end=win.end,
-                initial_capital=sa.alpaca_initial_capital_usd,
-                fee_rate=sa.alpaca_fee_rate,
-                account_gross_cap=sa.alpaca_gross_cap,
-                max_symbol_weight=sa.alpaca_max_symbol_weight,
-                dynamic_regime_mode=is_dyn,
-                providers={s: cached_providers[s] for s in strats},
-            )
-            res.pop("daily_returns")
-            nav_shared = res.pop("daily_nav")
-            if win_name == "target":
-                alpaca_daily_navs[sname] = nav_shared
-
-            # Naive independent weighted sum (explicitly contrasted against true shared account!)
-            naive_r = sum(alloc[s] * base_results[(s, win_name, "normal")].daily["net_daily"] for s in strats)
-            naive_m = compute_risk_metrics(naive_r, sp_daily.reindex(naive_r.index))
-            res["scheme"] = sname
-            calibration_end = max(
-                base_results[(s, "dev_b", "normal")].daily.index.max() for s in strats
-            ) if sname == "risk_budget_inv_vol_3" else None
-            causal = calibration_end is None or calibration_end < nav_shared.index.min()
-            res["calibration_end"] = calibration_end.isoformat() if calibration_end is not None else None
-            res["causal_ranking_eligible"] = bool(causal)
-            res["result_role"] = "causal_strategy" if causal else "noncausal_calibration_control"
-            res["naive_independent_weighted_cagr"] = naive_m["cagr"]
-            res["naive_independent_weighted_max_dd"] = naive_m["max_dd"]
-            res["naive_independent_weighted_sharpe"] = naive_m["sharpe"]
-            res["shared_minus_naive_cagr_pp"] = ((res["cagr"] or 0.0) - (naive_m["cagr"] or 0.0)) * 100.0
-            res["shared_minus_naive_mdd_pp"] = (res["max_dd"] - naive_m["max_dd"]) * 100.0
-            alpaca_rows.append(res)
-
-    # 5. Execution-order sensitivity on Alpaca shared account (strategy_order vs reverse_order vs proportional_cash)
-    order_sensitivity: list[dict[str, Any]] = []
-    win_t = wmap["target"]
-    target_providers = {
-        s: build_signal_provider(s, markets["target"], package_dir=pkg, omit_sndk=False)
-        for s in ("v69", "v179", "v182")
-    }
-    for order_mode in ("strategy_order", "reverse_order", "proportional_cash"):
-        r_ord = simulate_alpaca_shared_account(
-            strategies=("v69", "v179", "v182"),
-            allocation_weights={"v69": 1 / 3, "v179": 1 / 3, "v182": 1 / 3},
-            market=markets["target"],
-            package_dir=pkg,
-            window_name="target",
-            start=win_t.start,
-            end=win_t.end,
-            initial_capital=sa.alpaca_initial_capital_usd,
-            fee_rate=sa.alpaca_fee_rate,
-            account_gross_cap=sa.alpaca_gross_cap,
-            max_symbol_weight=sa.alpaca_max_symbol_weight,
-            execution_order=order_mode,
-            providers=target_providers,
-        )
-        r_ord.pop("daily_returns")
-        r_ord.pop("daily_nav")
-        order_sensitivity.append(r_ord)
-
-    # 6. Binance USD-M Independent Account (NVDAUSDT Grid) & Isolated Cross-Exchange Risk Aggregation
-    binance_summary = _evaluate_binance_isolated_account_and_cross_exchange(
-        config=config,
-        alpaca_target_nav=alpaca_daily_navs.get("equal_weight_3"),
-        alpaca_v179_nav=base_results[("v179", "target", "normal")].daily["nav"],
-    )
-
-    return {
-        "pr260_shared_capital_policy_contract": pr260_contract,
-        "dev_b_calibrated_risk_budget_weights": risk_budget_weights,
-        "dev_b_strategy_annualized_vol": dev_vols,
-        "strategy_tail_dependence": tail_dependence,
-        "alpaca_shared_account_schemes": alpaca_rows,
-        "alpaca_causal_ranking_candidates": [
-            {"window": row["window"], "scheme": row["scheme"]}
-            for row in alpaca_rows if row["causal_ranking_eligible"]
-        ],
-        "alpaca_execution_order_sensitivity": order_sensitivity,
-        "binance_isolated_and_cross_exchange": binance_summary,
-    }
+def calibration_role(calibration_end, application_start):
+    """Exclude controls calibrated on or after the first application observation."""
+    causal = calibration_end is None or calibration_end < application_start
+    return dict(calibration_end=calibration_end.isoformat() if calibration_end is not None else None,
+        causal_ranking_eligible=bool(causal),
+        result_role='causal_strategy' if causal else 'noncausal_calibration_control')
 
 
 def _evaluate_binance_isolated_account_and_cross_exchange(
     *,
-    config: ExternalValidationConfig,
+    bars_path: Path,
+    funding_path: Path,
+    initial_usdt: float,
+    total_initial_capital_usd: float,
     alpaca_target_nav: pd.Series | None,
     alpaca_v179_nav: pd.Series,
 ) -> dict[str, Any]:
-    """Evaluate Binance USD-M NVDAUSDT grid account separately and compute isolated cross-exchange risk."""
-    repo_root = Path(__file__).resolve().parents[4]
-    bars_path = (
-        Path(config.packages.binance_nvda_bars)
-        if config.packages.binance_nvda_bars
-        else repo_root / "configs" / "research" / "data" / "nvdausdt_1h_audited.parquet"
-    )
-    funding_path = (
-        Path(config.packages.binance_nvda_funding)
-        if config.packages.binance_nvda_funding
-        else repo_root / "configs" / "research" / "data" / "nvdausdt_funding_audited.json"
-    )
-
-    if not bars_path.is_file():
-        return {
-            "status": "PUBLISHED_R11_EVIDENCE_ONLY_LOCAL_PARQUET_ABSENT",
-            "account_isolation_policy": "STRICT_NO_CROSS_EXCHANGE_CASH_OR_MARGIN_SHARING",
-            "binance_account_currency": "USDT",
-            "alpaca_account_currency": "USD",
-            "note": f"Audited Binance parquet not found at {bars_path}; refer to frozen P8-R11/P8-S02-F01 reports.",
-        }
-
+    """Evaluate the explicitly supplied grid proxy independently from the equity account."""
+    bars_path, funding_path = Path(bars_path), Path(funding_path)
     bars = pd.read_parquet(bars_path)
     ts_col = next((c for c in ("open_time", "timestamp", "date") if c in bars.columns), None)
     if ts_col is not None:
@@ -1007,7 +835,6 @@ def _evaluate_binance_isolated_account_and_cross_exchange(
         mean_funding_bps_8h = float(np.mean(rates) * 1e4) if rates else None
 
     # Simulate transparent 1x long-only NVDAUSDT grid proxy on 1h UTC closes -> daily UTC EOD NAV
-    initial_usdt = float(config.shared_account.binance_initial_capital_usdt)
     grid_nav_daily = _simulate_simple_nvda_grid_daily(
         bars["close"],
         initial_capital_usdt=initial_usdt,
@@ -1070,7 +897,7 @@ def _evaluate_binance_isolated_account_and_cross_exchange(
     agg_results = aggregate_isolated_cross_exchange_portfolios(
         aligned,
         binance_weights=(0.0, 0.05, 0.10, 0.20),
-        total_initial_capital_usd=float(config.shared_account.alpaca_initial_capital_usd),
+        total_initial_capital_usd=total_initial_capital_usd,
         usd_per_usdt=1.0,
     )
 
@@ -1115,7 +942,7 @@ def _evaluate_binance_isolated_account_and_cross_exchange(
             "omitted_trading_days": 0,
             "pnl_reconciliation_error": align_meta["binance_pnl_reconciliation_error"],
             "risk_statistics_calendar": CROSS_MARKET_CALENDAR,
-            "r11_reference_note": "Diagnostic proxy only; not a replication of full-cost P8-R11/P8-S02-F01 strategy results.",
+            "interpretation": "Diagnostic proxy only; not a replication of a full-cost strategy.",
         },
         "cross_exchange_correlations": {
             "natural_calendar_alpaca_vs_binance_grid_daily_corr": corr_nat_grid,

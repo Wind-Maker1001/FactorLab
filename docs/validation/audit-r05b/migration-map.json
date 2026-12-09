@@ -46975,7 +46975,7 @@
     {
       "source": "src/factorlab/research/external_validation/shared_portfolio.py",
       "family": "independent-strategy-validation",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -47070,8 +47070,12 @@
       "source_blob": "119cbb6c4722f30a3bea0ddcac592e72185ff9ec",
       "bytes": 54823,
       "physical_lines": 1159,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "57738c32a283990f89ff3504937e833f1668e9eb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-shared-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Shared portfolio keeps current calendar, NAV alignment, isolated-account aggregation and shared cash/inventory algorithms. Exclusive fixed historical campaign orchestration retires; causal calibration classification remains independently tested. Proxy paths and account capital are explicit caller inputs without historical report fallback."
     },
     {
       "source": "src/factorlab/research/external_validation/tier2_indicators.py",
@@ -68346,6 +68350,30 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
+    },
+    {
+      "source": "tests/research/test_audit_r01_shared.py",
+      "source_commit": "7d36947c36a11980f21dbbdc4178096b873bc67d",
+      "source_blob": "cdc699313515bcd490fb972b50ac540f1a2ec37f",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "57738c32a283990f89ff3504937e833f1668e9eb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-shared-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Shared portfolio keeps current calendar, NAV alignment, isolated-account aggregation and shared cash/inventory algorithms. Exclusive fixed historical campaign orchestration retires; causal calibration classification remains independently tested. Proxy paths and account capital are explicit caller inputs without historical report fallback."
+    },
+    {
+      "source": "tests/research/test_p10_04_external_validation.py",
+      "source_commit": "7d36947c36a11980f21dbbdc4178096b873bc67d",
+      "source_blob": "c713b0df320171921d426cbd7126199318614c01",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "57738c32a283990f89ff3504937e833f1668e9eb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-shared-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Shared portfolio keeps current calendar, NAV alignment, isolated-account aggregation and shared cash/inventory algorithms. Exclusive fixed historical campaign orchestration retires; causal calibration classification remains independently tested. Proxy paths and account capital are explicit caller inputs without historical report fallback."
     }
   ],
   "mixed_registration_closures": {

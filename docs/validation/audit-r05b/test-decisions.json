@@ -15248,10 +15248,10 @@
     {
       "source": "tests/research/test_audit_r01_shared.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Shared portfolio keeps current calendar, NAV alignment, isolated-account aggregation and shared cash/inventory algorithms. Exclusive fixed historical campaign orchestration retires; causal calibration classification remains independently tested. Proxy paths and account capital are explicit caller inputs without historical report fallback.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -15288,7 +15288,8 @@
           "family": "independent-strategy-validation",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "57738c32a283990f89ff3504937e833f1668e9eb"
     },
     {
       "source": "tests/research/test_baostock_effective_semantics.py",
@@ -26527,10 +26528,10 @@
     {
       "source": "tests/research/test_p10_04_external_validation.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Shared portfolio keeps current calendar, NAV alignment, isolated-account aggregation and shared cash/inventory algorithms. Exclusive fixed historical campaign orchestration retires; causal calibration classification remains independently tested. Proxy paths and account capital are explicit caller inputs without historical report fallback.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Unit and contract tests for FactorLab external strategy independent validation (P10-04).",
       "fixtures": [],
       "test_functions": [
@@ -26591,7 +26592,8 @@
           "family": "independent-strategy-validation",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "57738c32a283990f89ff3504937e833f1668e9eb"
     },
     {
       "source": "tests/research/test_p10_consumer_admission.py",
