@@ -51831,24 +51831,30 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 11755,
-      "physical_lines": 170,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11755,
       "baseline_physical_lines": 170,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/p9_c03_evidence.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/p9_corporate_action_accounting.py",
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 13543,
-      "physical_lines": 206,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 13543,
       "baseline_physical_lines": 206,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/p9_corporate_action_accounting.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/p9_execution_preflight.py",
@@ -51870,12 +51876,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 10260,
-      "physical_lines": 189,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 10260,
       "baseline_physical_lines": 189,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/p9_fee_sensitivity.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/parallel_p17_capital.py",
@@ -53909,8 +53918,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3467,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 259,
+    "BASELINE_RETAINED": 3464,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 262,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

@@ -27824,10 +27824,10 @@
     {
       "source": "tests/research/test_p9_fee_sensitivity.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_bad_fill_rejected, test_commission_slippage_and_sum, test_daily_cash_and_fee_reconciliation, test_default_complete_coverage_and_gap_rejected. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current fee boundaries, same-fill repricing, cash reconciliation and record-close vendor candidate discovery use existing public fee/accounting machinery with explicit caller-owned inputs. Complete original mixed tests and historical controllers retained locally without redistribution.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "P9-C01 fee boundaries, saved ledger validation and same-fill diagnostics.",
       "fixtures": [],
       "test_functions": [
@@ -27855,7 +27855,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "e5cbf9465ddcf17eccb88df09ceaf663b17ca8d2"
     },
     {
       "source": "tests/research/test_p9_market_evidence.py",
@@ -32569,10 +32570,10 @@
     {
       "source": "tests/research/test_shared_corporate_actions.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_candidate_intersection_uses_record_close_not_current_holding, test_date_only_publication_does_not_invent_record_day_availability, test_evidenced_tax_is_separate_from_unchanged_trading_fees, test_incomplete_and_unsupported_remain_unknown. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current fee boundaries, same-fill repricing, cash reconciliation and record-close vendor candidate discovery use existing public fee/accounting machinery with explicit caller-owned inputs. Complete original mixed tests and historical controllers retained locally without redistribution.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [
         "account",
@@ -32612,7 +32613,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "e5cbf9465ddcf17eccb88df09ceaf663b17ca8d2"
     },
     {
       "source": "tests/research/test_shared_portfolio.py",

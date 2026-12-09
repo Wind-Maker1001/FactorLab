@@ -60293,7 +60293,7 @@
       "purpose": "Verify fixed P9-C02 events against issuer originals and frozen account receipts.",
       "physical_lines": 170,
       "bytes": 11755,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "evidence_qualified_replay/P9",
       "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/p9_c03_evidence.py",
@@ -60301,15 +60301,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "4b7f2fd3a01fff21c8073a7bcb38aa617e78a5f2",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "e5cbf9465ddcf17eccb88df09ceaf663b17ca8d2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-fee-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current fee boundaries, same-fill repricing, cash reconciliation and record-close vendor candidate discovery use existing public fee/accounting machinery with explicit caller-owned inputs. Complete original mixed tests and historical controllers retained locally without redistribution."
     },
     {
       "source": "tools/research/p9_corporate_action_accounting.py",
       "purpose": "Bounded held-security event discovery and independent saved-fill accounting.",
       "physical_lines": 206,
       "bytes": 13543,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "evidence_qualified_replay/P9",
       "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/p9_corporate_action_accounting.py",
@@ -60317,8 +60321,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "00e39b19e6118e82aea2d5b0b6aeea2a87afb2e0",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "e5cbf9465ddcf17eccb88df09ceaf663b17ca8d2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-fee-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current fee boundaries, same-fill repricing, cash reconciliation and record-close vendor candidate discovery use existing public fee/accounting machinery with explicit caller-owned inputs. Complete original mixed tests and historical controllers retained locally without redistribution."
     },
     {
       "source": "tools/research/p9_execution_preflight.py",
@@ -60345,7 +60353,7 @@
       "purpose": "Reprice saved P9-01 fills; never execute targets or infer counterfactual NAV.",
       "physical_lines": 189,
       "bytes": 10260,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "evidence_qualified_replay/P9",
       "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/p9_fee_sensitivity.py",
@@ -60353,8 +60361,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "233559eaccfeedf9de48ced871d6a87228e482cd",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "e5cbf9465ddcf17eccb88df09ceaf663b17ca8d2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-fee-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current fee boundaries, same-fill repricing, cash reconciliation and record-close vendor candidate discovery use existing public fee/accounting machinery with explicit caller-owned inputs. Complete original mixed tests and historical controllers retained locally without redistribution."
     },
     {
       "source": "tools/research/parallel_p17_capital.py",
@@ -63166,6 +63178,30 @@
       "public_removal": "REMOVED_WORKTREE",
       "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
       "consumer_closure": "Only direct executable consumer is the jointly archived historical preparation test. Its assertions concern fixed two-cycle original-job discovery, artifact-copy layout and engineering simulated label clocks, not current provider/runtime behavior. Current prospective maturity/recovery and model reuse tests remain public."
+    },
+    {
+      "source": "tests/research/test_p9_fee_sensitivity.py",
+      "source_commit": "22570c6fca1a236ae327fe6e3a58a287b445e1c9",
+      "source_blob": "a9180e00d59a9be8cd9a35baf9647d0056dc4093",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "e5cbf9465ddcf17eccb88df09ceaf663b17ca8d2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-fee-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current fee boundaries, same-fill repricing, cash reconciliation and record-close vendor candidate discovery use existing public fee/accounting machinery with explicit caller-owned inputs. Complete original mixed tests and historical controllers retained locally without redistribution."
+    },
+    {
+      "source": "tests/research/test_shared_corporate_actions.py",
+      "source_commit": "22570c6fca1a236ae327fe6e3a58a287b445e1c9",
+      "source_blob": "340ec28777c66546037b9cdf25efa5329f9f8fbc",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "e5cbf9465ddcf17eccb88df09ceaf663b17ca8d2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-fee-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current fee boundaries, same-fill repricing, cash reconciliation and record-close vendor candidate discovery use existing public fee/accounting machinery with explicit caller-owned inputs. Complete original mixed tests and historical controllers retained locally without redistribution."
     }
   ],
   "mixed_registration_closures": {

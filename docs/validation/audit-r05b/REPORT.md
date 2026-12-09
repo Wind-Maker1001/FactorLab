@@ -229,3 +229,5 @@ Historical two-cycle checkpoint reuse/interruption engineering probe privately p
 Historical Qlib reference generator and comparator privately preserved before retirement. Current feature algorithms and numerical/missingness contracts remain public.
 
 Historical two-cycle Ridge reuse and simulated-availability preparation controller/tests privately preserved and retired jointly. Current prospective maintenance and natural label/model safety contracts remain public.
+
+Historical fee and corporate-action evidence controllers preserved locally and retired jointly. Current fee schedule, cash-ledger and corporate-action record-close discovery assertions use existing public machinery; caller-owned schedules and source inputs replace frozen campaign bindings. Complete original tests retained.

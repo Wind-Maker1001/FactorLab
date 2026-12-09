@@ -2421,10 +2421,20 @@
         "tests/research/test_prospective_integration.py"
       ],
       "validation": "Complete212-line historical controller and74-line exclusive preparation tests reviewed. Joint consumer closure removes historical preparation only. Current prospective providers and natural maturity/source-binding assertions unchanged; no redundant tests."
+    },
+    {
+      "project": "fee-corporate-action-controller-closure",
+      "preservation_record_commit": "e5cbf9465ddcf17eccb88df09ceaf663b17ca8d2",
+      "public_removed": [
+        "tools/research/p9_fee_sensitivity.py",
+        "tools/research/p9_c03_evidence.py",
+        "tools/research/p9_corporate_action_accounting.py"
+      ],
+      "validation": "Agent retained fee21 cases passed plus caller-configuration case passed; corporate-action record-close discovery case passed. Authoritative integrated two-module suite50 passed in1.97s."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 809,
+    "removed_paths": 812,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

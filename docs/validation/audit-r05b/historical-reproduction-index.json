@@ -19109,6 +19109,39 @@
         }
       ],
       "reproduction": "Original source checkout and separately authorized vendor inputs. Original tests retained intact; current public receipt/recovery assertions are not a historical rerun."
+    },
+    {
+      "project": "fee-corporate-action-controller-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/p9_fee_sensitivity.py",
+          "source_commit": "22570c6fca1a236ae327fe6e3a58a287b445e1c9",
+          "source_blob": "233559eaccfeedf9de48ced871d6a87228e482cd"
+        },
+        {
+          "source": "tools/research/p9_c03_evidence.py",
+          "source_commit": "22570c6fca1a236ae327fe6e3a58a287b445e1c9",
+          "source_blob": "4b7f2fd3a01fff21c8073a7bcb38aa617e78a5f2"
+        },
+        {
+          "source": "tools/research/p9_corporate_action_accounting.py",
+          "source_commit": "22570c6fca1a236ae327fe6e3a58a287b445e1c9",
+          "source_blob": "00e39b19e6118e82aea2d5b0b6aeea2a87afb2e0"
+        },
+        {
+          "source": "tests/research/test_p9_fee_sensitivity.py",
+          "source_commit": "22570c6fca1a236ae327fe6e3a58a287b445e1c9",
+          "source_blob": "a9180e00d59a9be8cd9a35baf9647d0056dc4093"
+        },
+        {
+          "source": "tests/research/test_shared_corporate_actions.py",
+          "source_commit": "22570c6fca1a236ae327fe6e3a58a287b445e1c9",
+          "source_blob": "340ec28777c66546037b9cdf25efa5329f9f8fbc"
+        }
+      ],
+      "preservation_record_commit": "e5cbf9465ddcf17eccb88df09ceaf663b17ca8d2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-fee-final-preservation"
     }
   ]
 }

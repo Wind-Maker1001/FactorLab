@@ -145,17 +145,9 @@ def test_date_only_publication_does_not_invent_record_day_availability(account, 
 
 
 def test_candidate_intersection_uses_record_close_not_current_holding(tmp_path):
-    import importlib.util
     from io import BytesIO
-    from pathlib import Path
-    import sys
     import zipfile
-
-    tool = Path(__file__).resolve().parents[2] / 'tools/research/p9_corporate_action_accounting.py'
-    sys.path.insert(0, str(tool.parent))
-    spec = importlib.util.spec_from_file_location('p9_c02_tool', tool)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    from factorlab.strategies.shared_corporate_actions import discover_vendor_candidates
     stock = tmp_path / 'stock.zip'
     # A sold-after-record position qualifies; an ex-date-only purchase does not.
     events = pd.DataFrame(dict(instrument=['000001.SZ', '000002.SZ', '000003.SZ'],
@@ -171,7 +163,7 @@ def test_candidate_intersection_uses_record_close_not_current_holding(tmp_path):
             archive.writestr(f'stock/{table}/2024-01-01_2024-12-31.parquet', stream.getvalue())
     holdings = pd.DataFrame(dict(date=pd.to_datetime(['2024-01-04', '2024-01-05']),
         symbol=['000001.SZ', '000002.SZ']))
-    candidates, native, shards = module.discover(stock, {'a': holdings}, '2024-01-03', '2024-01-10',
+    candidates, native, shards = discover_vendor_candidates(stock, {'a': holdings}, '2024-01-03', '2024-01-10',
         pd.to_datetime(['2024-01-03', '2024-01-04', '2024-01-05', '2024-01-08']))
     assert [c['symbol'] for c in candidates] == ['000001.SZ']
     assert candidates[0]['affected_accounts'] == 'a'
