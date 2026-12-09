@@ -1,8 +1,10 @@
 # FactorLab
 
-开源、可审计、可复现的 A 股多因子研究与策略验证平台的研究软件测试版。
-面向学生、教师和研究者，保留原14因子、四模型、统计推断、两级回测、自动因子发现、
-市场结构和 Forward 软件合同。独立导入包为 `factorlab`，源码位于 `src/factorlab`。
+公共量化研究、金融计算、交易执行与运维基础设施。独立导入包为 `factorlab`。
+提供因子与模型、组合构建、统计推断、回测、数据资格及 Forward 软件合同；
+研究任务通过原有 Runner、Tracker、Catalog 和 Dispatch 执行、追踪与发现。
+具体项目与冻结复现逐步分离至私有 [FactorLab-Research](https://github.com/Wind-Maker1001/FactorLab-Research)，
+使用 `factorlab_research` 命名空间并单向依赖固定提交的 FactorLab 安装包。
 
 **NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED**
 
@@ -54,8 +56,9 @@ Ridge、LightGBM、XGBoost，输出 Fast/Execution 回测、统计、图表、�
 当前迁移的独立信任根尚未审查，正式消费者有额外拒绝门禁。不得用当前成分回填历史，
 不得从文件存在、自报 PASS、合成测试或新 SHA 推导金融认证。
 
-市场结构32项合同中仅14项有合成实现，其余18项保持 CONTRACT_ONLY。日线执行模型
-包含 T+1、整手、停牌、涨跌停、现金和费用近似，不能重现真实盘口。旧模型 pickle
+市场结构项目位于 FactorLab-Research：32项合同中仅14项有合成实现，其余18项保持 CONTRACT_ONLY；
+原始报告与历史验收证据仍在本仓库保留。仓库职责和复现入口见[科研资产边界](docs/research/repository-boundary.md)。
+日线执行模型包含 T+1、整手、停牌、涨跌停、现金和费用近似，不能重现真实盘口。旧模型 pickle
 绑定旧模块名；新版本须重新训练并生成新身份清单，不能冒用旧收据。
 
 软件按 [LICENSE](LICENSE) 中的 MIT 许可证发布，保留上游版权声明
