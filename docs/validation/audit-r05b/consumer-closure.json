@@ -110741,7 +110741,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p13-03/REPORT.md",
@@ -110751,7 +110751,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p13-03/REPORT.md",
@@ -110761,7 +110761,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p13-03/REPORT.md",
@@ -110771,7 +110771,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p13-03/REPORT.md",
@@ -110781,7 +110781,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p14-01/REPORT.md",
@@ -470977,6 +470977,14 @@
     "docs/validation/p13-01/REPORT.md": {
       "destination": "archives/engineering/p13-01/snapshot/docs/validation/p13-01/REPORT.md",
       "research_commit": "5482d7db4bc692ac9e85384487f8ca5b3f329d5b"
+    },
+    "docs/validation/p13-02/REPORT.md": {
+      "destination": "archives/engineering/p13-02/snapshot/docs/validation/p13-02/REPORT.md",
+      "research_commit": "0406fa2f5bb7d2e5b9facf82f920cb6a25efe8ee"
+    },
+    "docs/validation/p13-03/REPORT.md": {
+      "destination": "archives/engineering/p13-03/snapshot/docs/validation/p13-03/REPORT.md",
+      "research_commit": "0406fa2f5bb7d2e5b9facf82f920cb6a25efe8ee"
     },
     "docs/validation/p14-01/REPORT.md": {
       "destination": "archives/engineering/p14-01/snapshot/docs/validation/p14-01/REPORT.md",

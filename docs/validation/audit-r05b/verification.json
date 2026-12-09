@@ -1764,10 +1764,19 @@
         "destination": "tools/capture_demo_ro_snapshot.py"
       },
       "validation": "Five synthetic shell-quoting/tar regular/traversal/symlink/hardlink/FIFO security cases passed. Operational function body unchanged. No SSH/SCP connection or remote capture executed."
+    },
+    {
+      "project": "p13-engineering-reports",
+      "research_commit": "0406fa2f5bb7d2e5b9facf82f920cb6a25efe8ee",
+      "public_removed": [
+        "docs/validation/p13-02/REPORT.md",
+        "docs/validation/p13-03/REPORT.md"
+      ],
+      "validation": "Both reports fully read; source-only historical engineering text/aggregate metrics, no embedded market/account payload. Reused consumer graph, no non-basename consumer outside migration ledgers. No executable or financial assertion change; no redundant rerun."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 465,
+    "removed_paths": 467,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

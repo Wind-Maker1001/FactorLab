@@ -133,3 +133,5 @@ Regime 合成测试脱离历史控制器：因果识别/targets、负结果与�
 Runtime migration 与单包更新测量工具归属修正为当前离线运维能力：调用者选择 runtime/source/revision/实例规模，复用真实 V2 package/deployment 路径及 owner-lock 拒绝，无内嵌行情/账户观察数据。保留两工具及其共享 helper，不因历史编号移除当前能力。
 
 只读 demo SQLite snapshot 工具移至 `tools/capture_demo_ro_snapshot.py`，当前 shell quoting 与 tar escape 五种安全断言通过。原始工具已在既有科研提交保全，历史命令仍用原 checkout；未执行远端采集、未迁移任何快照或账户输入。
+
+P13-02/P13-03 两份完整历史工程报告按原 Git blob 保全推送至 `0406fa2f5bb7d2e5b9facf82f920cb6a25efe8ee` 后迁出；原性能限定、输入缺口、失败及旧删除/复现映射保持原样，不冒充本轮验证。无当前可执行消费者，不变更金融实现或测试。

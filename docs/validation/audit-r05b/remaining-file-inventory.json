@@ -6241,24 +6241,28 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 7445,
-      "physical_lines": 60,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 7445,
       "baseline_physical_lines": 60,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "0406fa2f5bb7d2e5b9facf82f920cb6a25efe8ee",
+      "destination": "archives/engineering/p13-02/snapshot/docs/validation/p13-02/REPORT.md"
     },
     {
       "path": "docs/validation/p13-03/REPORT.md",
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 7063,
-      "physical_lines": 49,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 7063,
       "baseline_physical_lines": 49,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "0406fa2f5bb7d2e5b9facf82f920cb6a25efe8ee",
+      "destination": "archives/engineering/p13-03/snapshot/docs/validation/p13-03/REPORT.md"
     },
     {
       "path": "docs/validation/p14-01/REPORT.md",
@@ -52412,8 +52416,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3811,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 465,
+    "BASELINE_RETAINED": 3809,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 467,
     "NEW": 10
   }
 }
