@@ -24708,15 +24708,15 @@
     },
     {
       "path": "examples/research/audit_tdx_local.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Generic TDX staging CLI exercised by current lossless/quarantine/publication tests; windows now mandatory.",
       "bytes": 2028,
       "physical_lines": 37,
       "baseline_bytes": 2028,
       "baseline_physical_lines": 37,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "examples/research/audit_tdx_quality.py",
@@ -24735,15 +24735,15 @@
     },
     {
       "path": "examples/research/baostock_source_probe.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Version-pinned supervised native SDK source diagnostic; dates/config/wheel now explicit.",
       "bytes": 18088,
       "physical_lines": 331,
       "baseline_bytes": 18088,
       "baseline_physical_lines": 331,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "examples/research/benchmark_factor_evaluation.py",
@@ -25086,27 +25086,27 @@
     },
     {
       "path": "examples/research/grid_paper_demo.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Generic caller-owned CSV paper-accounting CLI; no fixed study input.",
       "bytes": 4139,
       "physical_lines": 70,
       "baseline_bytes": 4139,
       "baseline_physical_lines": 70,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "examples/research/grid_synthetic_demo.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Caller-owned synthetic replay entrypoint referenced by current experiment manifest.",
       "bytes": 542,
       "physical_lines": 18,
       "baseline_bytes": 542,
       "baseline_physical_lines": 18,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "examples/research/notebooks/.gitattributes",
@@ -25221,15 +25221,15 @@
     },
     {
       "path": "examples/research/real_factor_label_smoke.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Configured single-symbol raw factor/label and read-only-cache diagnostic; historical config/symbol defaults removed.",
       "bytes": 19492,
       "physical_lines": 406,
       "baseline_bytes": 19492,
       "baseline_physical_lines": 406,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "examples/research/real_hfq_evidence_pilot.py",
@@ -25248,15 +25248,15 @@
     },
     {
       "path": "examples/research/refetch_benchmark.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Configured isolated benchmark repair with version/hash/deadline boundaries; historical config default removed.",
       "bytes": 12802,
       "physical_lines": 253,
       "baseline_bytes": 12802,
       "baseline_physical_lines": 253,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "examples/research/research_pipeline_synthetic.py",
@@ -25362,15 +25362,15 @@
     },
     {
       "path": "examples/research/review_yhh30m_release.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Active committed-byte publication admission scanner and immutable exception identities consumed by CI and adversarial safety suites; not a retired study controller.",
       "bytes": 17631,
       "physical_lines": 325,
       "baseline_bytes": 17631,
       "baseline_physical_lines": 325,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "examples/research/scalable_factor_computation.py",

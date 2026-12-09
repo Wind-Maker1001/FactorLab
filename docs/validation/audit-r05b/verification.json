@@ -3542,6 +3542,18 @@
         "src/factorlab/experiments/grid_fifo.py"
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    },
+    {
+      "paths": [
+        "examples/research/review_yhh30m_release.py",
+        "examples/research/refetch_benchmark.py",
+        "examples/research/real_factor_label_smoke.py",
+        "examples/research/audit_tdx_local.py",
+        "examples/research/baostock_source_probe.py",
+        "examples/research/grid_synthetic_demo.py",
+        "examples/research/grid_paper_demo.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
   ],
   "installed_validation": [

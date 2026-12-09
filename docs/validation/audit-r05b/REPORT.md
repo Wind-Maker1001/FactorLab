@@ -319,3 +319,5 @@ F03 reporting requires an explicit caller baseline run instead of a historical r
 已闭合网格记账和执行历史工程结果 60 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
 
 F06 and convergence current tests use independent synthetic grid and study declarations instead of historical repository configuration. Versioned RNG seed and slot semantics, conditioned-tail inventory and participation assertions remain intact.
+
+Configured repair, raw smoke, TDX staging, supervised source diagnostics and generic paper/synthetic examples remain current capabilities after historical defaults are removed. Active committed-byte publication admission scanner retains its exact security policy.

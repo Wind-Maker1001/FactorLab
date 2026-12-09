@@ -25820,10 +25820,9 @@
     {
       "source": "examples/research/audit_tdx_local.py",
       "family": "audit_tdx_local",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Generic TDX staging CLI exercised by current lossless/quarantine/publication tests; windows now mandatory.",
       "destination": "reproduction/audit_tdx_local/snapshot/examples/research/audit_tdx_local.py",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "92f52f546ccf9b0eab7cc7d37306ddef76d7865c",
@@ -25834,7 +25833,8 @@
       "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-examples-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure."
+      "consumer_closure": "Generic TDX staging CLI exercised by current lossless/quarantine/publication tests; windows now mandatory.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "examples/research/audit_tdx_quality.py",
@@ -25858,10 +25858,9 @@
     {
       "source": "examples/research/baostock_source_probe.py",
       "family": "baostock_source_probe",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Version-pinned supervised native SDK source diagnostic; dates/config/wheel now explicit.",
       "destination": "reproduction/baostock_source_probe/snapshot/examples/research/baostock_source_probe.py",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "5a5dfd78f5cb79a33e0e41bd21d4e23239a5ebb3",
@@ -25872,7 +25871,8 @@
       "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-examples-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure."
+      "consumer_closure": "Version-pinned supervised native SDK source diagnostic; dates/config/wheel now explicit.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "examples/research/benchmark_factor_evaluation.py",
@@ -26252,32 +26252,34 @@
     {
       "source": "examples/research/grid_paper_demo.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Generic caller-owned CSV paper-accounting CLI; no fixed study input.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/examples/research/grid_paper_demo.py",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "78dc9b5cce6e7e7bfc236f1bdb2f49359e75efeb",
       "bytes": 4139,
       "physical_lines": 70,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Generic caller-owned CSV paper-accounting CLI; no fixed study input."
     },
     {
       "source": "examples/research/grid_synthetic_demo.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Caller-owned synthetic replay entrypoint referenced by current experiment manifest.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/examples/research/grid_synthetic_demo.py",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "777ce98a0af8e276eb54203c4ab7b09b12fa56bb",
       "bytes": 542,
       "physical_lines": 18,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Caller-owned synthetic replay entrypoint referenced by current experiment manifest."
     },
     {
       "source": "examples/research/notebooks/.gitattributes",
@@ -26395,10 +26397,9 @@
     {
       "source": "examples/research/real_factor_label_smoke.py",
       "family": "real_factor_label_smoke",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Configured single-symbol raw factor/label and read-only-cache diagnostic; historical config/symbol defaults removed.",
       "destination": "reproduction/real_factor_label_smoke/snapshot/examples/research/real_factor_label_smoke.py",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "d2bc52dd145fe9fec7974c294402a017b386db7c",
@@ -26409,7 +26410,8 @@
       "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-examples-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure."
+      "consumer_closure": "Configured single-symbol raw factor/label and read-only-cache diagnostic; historical config/symbol defaults removed.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "examples/research/real_hfq_evidence_pilot.py",
@@ -26433,10 +26435,9 @@
     {
       "source": "examples/research/refetch_benchmark.py",
       "family": "refetch_benchmark",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Configured isolated benchmark repair with version/hash/deadline boundaries; historical config default removed.",
       "destination": "reproduction/refetch_benchmark/snapshot/examples/research/refetch_benchmark.py",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "efb219157ad8bfffa1f1c2cc3a93429ced92a276",
@@ -26447,7 +26448,8 @@
       "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-examples-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current source, TDX and HFQ evidence contracts retain independent synthetic safety assertions in existing data and diagnostics owners. Caller scopes replace historical windows, security and request defaults. Fixed examples and the complete P21 executable/result dossier retire together; active publication admission scanner remains current infrastructure."
+      "consumer_closure": "Configured isolated benchmark repair with version/hash/deadline boundaries; historical config default removed.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "examples/research/research_pipeline_synthetic.py",
@@ -26562,17 +26564,18 @@
     {
       "source": "examples/research/review_yhh30m_release.py",
       "family": "review_yhh30m_release",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Active committed-byte publication admission scanner and immutable exception identities consumed by CI and adversarial safety suites; not a retired study controller.",
       "destination": "reproduction/review_yhh30m_release/snapshot/examples/research/review_yhh30m_release.py",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "040259d59fbc6e7e29dd117ab17421ea62fc9902",
       "bytes": 17631,
       "physical_lines": 325,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Active committed-byte publication admission scanner and immutable exception identities consumed by CI and adversarial safety suites; not a retired study controller."
     },
     {
       "source": "examples/research/scalable_factor_computation.py",
