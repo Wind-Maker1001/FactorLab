@@ -3565,5 +3565,17 @@
       "subprocess_test": "1 passed in5.30s: isolated installed module, real RSS sampling and NOT_COMPUTABLE rejection",
       "final_ordinary_wheel": "PENDING_REMAINING_SOURCE_CLOSURES"
     }
+  ],
+  "collection_checks": [
+    {
+      "stage": "POST_NATIVE_P16_P8_SOURCE_CLOSURE",
+      "status": "PASSED",
+      "collected": 14359,
+      "total_before_deselection": 14364,
+      "deselected": 5,
+      "elapsed_seconds": 133.39,
+      "evidence": "audit-r05b-post-native-collection.txt",
+      "scope": "Current default selectors; earlier P4 historical import collection error resolved. Later source batches require final-state collection."
+    }
   ]
 }
