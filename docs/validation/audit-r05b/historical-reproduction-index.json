@@ -18484,6 +18484,20 @@
         }
       ],
       "reproduction": "Original source checkout and separately authorized vendor inputs. Original tests retained intact; current public receipt/recovery assertions are not a historical rerun."
+    },
+    {
+      "project": "p21-historical-diagnostics",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "f9a99b5392327946a1e8c4f8b21eded118e449fa",
+      "assets": [
+        {
+          "source": "tools/validation/p21_04_study.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2d2bf550ac7e63a077b5cf0d3debcbb24475f03b",
+          "destination": "projects/model_lifecycle/snapshot/tools/validation/p21_04_study.py"
+        }
+      ],
+      "reproduction": "Original source checkout and separately authorized vendor inputs. Original tests retained intact; current public receipt/recovery assertions are not a historical rerun."
     }
   ]
 }

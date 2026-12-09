@@ -205,3 +205,5 @@ P6 历史行情快照、固定配置及示例 23 项按受限本地归档和原 
 Standard registered worker now accepts caller-owned study identity/seeds without historical admission defaults. Frozen original worker/audit and original complete test module privately preserved first. Differential and sequence calendar-mask assertions retained against existing public APIs; historical standard controller family remains pending, not marked removed.
 
 Fixed standard 84-job orchestration, primary-seed fusion and P20 launcher privately preserved and removed. Registered worker and public ensemble machinery remain public; preparation/audit and natural observation closure remain pending.
+
+Historical P21-04 drift evidence reconstruction and controlled dispatch launcher preserved privately before retirement. Registered model_drift capability and its current tests remain public.

@@ -2251,10 +2251,18 @@
         "tools/validation/p20_r01_standard_study.py"
       ],
       "validation": "Complete source review of suite/fusion/launcher and scoped import search confirm isolated historical closure. No current test or registered workload calls these controllers. Current worker protocol, financial execution, preprocessing and ensemble implementations unchanged; no redundant tests."
+    },
+    {
+      "project": "p21-historical-diagnostics",
+      "research_commit": "f9a99b5392327946a1e8c4f8b21eded118e449fa",
+      "public_removed": [
+        "tools/validation/p21_04_study.py"
+      ],
+      "validation": "Complete 229-line source review and scoped Python consumer search establish CLI-only historical closure. No current implementation or test assertions changed; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 723,
+    "removed_paths": 724,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
