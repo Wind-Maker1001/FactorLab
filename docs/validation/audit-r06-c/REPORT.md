@@ -70,13 +70,13 @@ python tools/validation/core_dependencies.py --root . --output docs/validation/a
 
 - 三个 native adapter 合计 **195 → 183 行**；共享发布实现 **22 行**；该组净 **+10 行**。收益是删除两份并发/清理逻辑，不是源码行数节省。
 - 新公共源码文件 **10 个、1,608 行**：HTTP 173、市场记录 17、表达式合同/evaluator 115/742、feature cache 263、重采样 40、推断合同 53、evaluation 合同 118、组合原语 65、原生发布 22。大部分为已有实现迁移，不作为新算法或重复代码减少量。
-- 所有受影响生产源码净 **+177 行**。其中组合原语包含 **56 行**既有冻结计算函数的独立保留副本；这是保留冻结源码身份的显式代价，不计为去重。新增配置合同/兼容导出也计入净增。
+- 所有受影响生产源码净 **+188 行**（含可选 YAML 导入修复新增 11 行）。其中组合原语包含 **56 行**既有冻结计算函数的独立保留副本；这是保留冻结源码身份的显式代价，不计为去重。新增配置合同/兼容导出也计入净增。
 
 完整逐文件前后行数见 `change-summary.json`。没有将搬迁的 1,608 行算作删除，也没有沿用原审计的预计瘦身量。
 
 ## 定向验证
 
-共 **628 项通过**，仅运行受影响的定向集合。测试使用既有参考实现、冻结实现、数值边界和现有公开入口，不以单纯 import identity 代替金融等价性。
+初次验收共 **628 项通过**，仅运行受影响的定向集合；下述 Review P2 修复另运行 134 项相关回归，不重复初次验收全集。测试使用既有参考实现、冻结实现、数值边界和现有公开入口，不以单纯 import identity 代替金融等价性。
 
 | 集合 | 通过 | 主要证据 |
 |---|---:|---|
@@ -90,6 +90,22 @@ python tools/validation/core_dependencies.py --root . --output docs/validation/a
 原生数值验证包括 Grid 逐步 Paper/native parity、Tier-2 数组与账户轨迹 parity、协方差 Decimal/extreme-value 回归。发布测试包括三个适配器各自的双进程竞争、编译失败、无效产物/既有缓存损坏和权限错误清理。组合新增八个冻结精确权重与前缀因果等价用例，覆盖四种 long-only 方法及调仓控制。
 
 独立审查记录见 `independent-review.md`。
+
+## Review P2：Metrics 的可选 PyYAML 边界
+
+Review 基线 `af883ac4`。`config.__init__` 原先顶层导入 YAML Loader，使 `metrics.robustness → config.inference` 在缺少 PyYAML 的数值环境中失败。现仅将 `load_config` / `discover_repository_root` 改为模块级按需属性；配置类型仍直接导出，`__all__`、`dir()`、module/from/star 导入以及原 loader 函数身份保持兼容。未改变依赖声明、统计合同归属或算法。
+
+架构重新测量仍为 3,198 runtime 模块边、15 个模块 SCC、213 条包边和一个聚合 SCC：完整静态图本就计入延迟导入，不能把延迟加载记成删除边。`optional-yaml-architecture.json` 记录 Loader 边从包初始化阶段移至属性访问阶段；`dependencies-after.json` 及 `change-summary.json` 已更新。
+
+本次仅运行配置导入边界、配置/路径、model robustness 和 inference boundaries：**134 passed in 15.22s**，见 `optional-yaml-tests.xml`。未重跑初次 628 项全集。
+
+源码外 wheel 安装验证：
+
+- 在 `T:/TEMP/factorlab-r06c-p2-LRMlNi/` 构建 wheel，创建不共享 site-packages 的全新 venv；从该目录以 `python -I` 运行 `optional-yaml-wheel.py`。安装包实际来自 venv 的 `Lib/site-packages`，不是源码 checkout。
+- Python 3.14.0，NumPy 2.3.5、Pandas 2.3.3、SciPy 1.16.3；以模块发现和 distribution 查询双重确认 **未安装 PyYAML**。四个要求的模块均成功导入；累计收益、年化波动、HAC/MBB 均值区间和固定族 Holm 调整计算通过，Loader 未初始化。
+- 随后仅安装 PyYAML 6.0.4，新隔离进程中经原公开入口加载配置成功，配置类型、路径基准、未注册因子拒绝及已安装 wheel 的 source-root 行为均通过。前后数值推断结果相同。
+
+原始安装态结果见 `optional-yaml-numeric.json` / `optional-yaml-config.json`，复现脚本见 `optional-yaml-wheel.py`，命令与独立复审见 `optional-yaml.md` / `independent-review.md`。
 
 ## R05 迁移边界
 

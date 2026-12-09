@@ -32,3 +32,13 @@ Reviewed inference configuration, robustness/resampling and historical exports, 
 - Moved evaluation classes/helpers preserve serialization, validation and undefined-value handling.
 - `ResearchDataAdapter` preserves its baseline implementation, including PIT cutoffs, unsupported historical-knowledge rejection, SEC selection and metadata. The historical import re-exports the same class.
 - Streaming `file_hash` preserves baseline chunking and bytes, and its dataset compatibility export remains available.
+
+## Optional-YAML P2 follow-up review
+
+Review baseline: `af883ac4`. An additional independent read-only review covered only `config/__init__.py`, `test_config_import_boundary.py`, and `optional-yaml-wheel.py`. Result: **zero verified new correctness findings**.
+
+- Lazy lookup of the two loader exports does not recurse: unknown `loader` attribute lookup raises `AttributeError`, allowing Python's submodule import resolution. Directly returning the original functions preserves module, from-import and star-import compatibility. Configuration types remain eager exports; model imports do not load YAML.
+- Fresh-process regression makes YAML unavailable and exercises representative numeric/inference work while asserting the loader remains uninitialized.
+- Installed-wheel validation independently checks that PyYAML is not installed/discoverable and that FactorLab comes from the isolated venv. It then tests real numeric calculations, followed by public configuration loading after PyYAML installation.
+
+Execution evidence: 134 focused regressions passed; both source-external installed-wheel phases passed. The initial 628-test acceptance suite was not repeated. Original review conclusions above describe the initial scope; this follow-up specifically closes the optional-dependency initialization gap identified in PR review.

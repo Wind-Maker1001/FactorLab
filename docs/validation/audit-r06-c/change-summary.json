@@ -434,6 +434,12 @@
       "delta": 22
     },
     {
+      "path": "src/factorlab/config/__init__.py",
+      "before": 62,
+      "after": 73,
+      "delta": 11
+    },
+    {
       "path": "src/factorlab/config/inference.py",
       "before": 0,
       "after": 53,
@@ -626,7 +632,7 @@
       "delta": -35
     }
   ],
-  "source_net_lines": 177,
+  "source_net_lines": 188,
   "new_source_files": 10,
   "new_source_lines": 1608
 }

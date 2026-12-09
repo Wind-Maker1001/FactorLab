@@ -1,0 +1,34 @@
+{
+  "phase": "config",
+  "python": "3.14.0 (main, Oct 14 2025, 21:24:05) [MSC v.1944 64 bit (AMD64)]",
+  "package": "T:\\TEMP\\factorlab-r06c-p2-LRMlNi\\env\\Lib\\site-packages\\factorlab\\__init__.py",
+  "versions": {
+    "factorlab": "0.1.0.dev0",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3"
+  },
+  "yaml_installed": true,
+  "loader_initialized": true,
+  "cumulative_return": -0.009999999999999898,
+  "inference": {
+    "calendar_slots": 60,
+    "signal_dates": 60,
+    "valid_dates": 60,
+    "missing_metric_dates": 0,
+    "coverage": 1.0,
+    "mean": 0.00032322321745534787,
+    "status": "OK",
+    "hac_standard_error": 0.0011011210737557457,
+    "hac_statistic": 0.29354012484102754,
+    "hac_p_value": 0.7691093343306186,
+    "hac_ci_lower": -0.001834934429723986,
+    "hac_ci_upper": 0.0024813808646346816,
+    "bootstrap_status": "OK",
+    "bootstrap_valid_repetitions": 100,
+    "bootstrap_ci_lower": -0.002386835359863275,
+    "bootstrap_ci_upper": 0.0024810413681932313,
+    "bootstrap_seed": 1819761281
+  },
+  "result": "PASS"
+}
