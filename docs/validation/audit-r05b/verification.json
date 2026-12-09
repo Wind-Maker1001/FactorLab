@@ -2620,10 +2620,18 @@
         "tools/research/run_demo_grid_r08.py"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped Python search found no launcher caller. Full launcher source inspected; only retired R08 analysis entry point used. No current runtime or assertions changed; no redundant tests."
+    },
+    {
+      "project": "discovery-consumer-closure",
+      "preservation_record_commit": "ef07151b33754333fb6b9b4989c0b43a70b042b3",
+      "public_removed": [
+        "tests/research/test_factor_discovery_delivery.py"
+      ],
+      "validation": "Authoritative four-module suite134 passed in61.01s, including LightGBM/XGBoost feature selection and private-input rejection/binding contracts."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 926,
+    "removed_paths": 927,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

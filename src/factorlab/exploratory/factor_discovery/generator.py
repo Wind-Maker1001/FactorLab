@@ -192,7 +192,7 @@ def _original_expression(node: Node) -> str:
 
 
 def generate_candidates(
-    config: DiscoveryConfig = DiscoveryConfig(),
+    config: DiscoveryConfig,
 ) -> GenerationResult:
     """Compile and deduplicate bounded templates, then truncate audit records.
 

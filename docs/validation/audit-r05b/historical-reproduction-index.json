@@ -19890,6 +19890,89 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "discovery-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/exploratory/factor_discovery/contracts.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "72bdf5ac0fdbd6f8fc84445bad208cac02ac8073"
+        },
+        {
+          "source": "src/factorlab/exploratory/factor_discovery/evaluation.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "def8a55e3c2cbca02a02fd4b181aecf682f1fa23"
+        },
+        {
+          "source": "src/factorlab/exploratory/factor_discovery/generator.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "68b5b215865dff61dec31be3b0e024bd0b49c462"
+        },
+        {
+          "source": "src/factorlab/exploratory/factor_discovery/redundancy.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "70bcd2ee523abc9afd9eccd5cabc215d01d91cf5"
+        },
+        {
+          "source": "src/factorlab/exploratory/factor_discovery/runner.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "0bb3340f6f24870bae547673ba667e5652d8a2ec"
+        },
+        {
+          "source": "src/factorlab/exploratory/factor_discovery/__main__.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "7b6323e8261ec120a958a9bd9a8b172043301dc8"
+        },
+        {
+          "source": "src/factorlab/exploratory/factor_discovery/synthetic.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "fe1768f5a79e0a9b12dd47a313e727437a73d063"
+        },
+        {
+          "source": "src/factorlab/validation/factor_selection.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "f75443a380c87a853aa6453966c8b17055c4c915"
+        },
+        {
+          "source": "src/factorlab/research/cross_sectional_workflow.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "75f1e0335f9b181588e211e350b52a0518dbf78d"
+        },
+        {
+          "source": "tests/research/test_factor_discovery_delivery.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "013f5e01fef532cd69a35e6df1c492d2edfba072"
+        },
+        {
+          "source": "tests/research/test_factor_discovery_engine.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "2a0c0151e6fd2de92820a5a91c2309d406b3a032"
+        },
+        {
+          "source": "tests/research/test_factor_discovery_generator.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "4574a32c0b666fa93c5836606cc93f463e1df591"
+        },
+        {
+          "source": "tests/research/test_factor_discovery_integration.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "344fdf63c4538d54614ff37d82003ad1d454a012"
+        },
+        {
+          "source": "tests/research/test_walk_forward_factor_selection.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "80d37ef3dca2b7f5ca8a3090315bdfb1300a42ac"
+        },
+        {
+          "source": "src/factorlab/exploratory/factor_discovery/private_inputs.py",
+          "source_commit": "158f8a6af3121340dcd9e6663d7337642f84135d",
+          "source_blob": "5ae870b084be87d66d352b15a09aba5744f91651"
+        }
+      ],
+      "preservation_record_commit": "ef07151b33754333fb6b9b4989c0b43a70b042b3",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-discovery-final-preservation"
     }
   ]
 }

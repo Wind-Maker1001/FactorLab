@@ -19956,10 +19956,10 @@
     {
       "source": "tests/research/test_factor_discovery_delivery.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "family": "frozen-market-data-publication",
-      "reason": "upstream historical publication including private-input lineage",
-      "status": "EXPLICIT_CI_PUBLICATION_SELECTOR",
+      "reason": "Current bounded discovery and private-input admission use caller-owned dates, seed, immutable manifest/receipt/label pins and sample count. Actual-value binding, ordering, budgets and receipt integrity retained. Exclusive historical delivery and committed-fixture assertions archived intact. Cross-sectional CLI uses installed sibling source files with identical hash inputs.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "The committed public reports remain independently inspectable and bounded.",
       "fixtures": [],
       "test_functions": [
@@ -19974,15 +19974,16 @@
       "consumers": [
         "tools/ci/run_checks.py"
       ],
-      "destination": "projects/frozen-market-data-publication/snapshot/tests/research/test_factor_discovery_delivery.py"
+      "destination": "projects/frozen-market-data-publication/snapshot/tests/research/test_factor_discovery_delivery.py",
+      "preservation_record_commit": "ef07151b33754333fb6b9b4989c0b43a70b042b3"
     },
     {
       "source": "tests/research/test_factor_discovery_engine.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current bounded discovery and private-input admission use caller-owned dates, seed, immutable manifest/receipt/label pins and sample count. Actual-value binding, ordering, budgets and receipt integrity retained. Exclusive historical delivery and committed-fixture assertions archived intact. Cross-sectional CLI uses installed sibling source files with identical hash inputs.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Manual numerical, adversarial AST, calendar, isolation and budget checks.",
       "fixtures": [
         "bars"
@@ -20038,15 +20039,16 @@
           "family": "exploratory-factor-discovery",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "ef07151b33754333fb6b9b4989c0b43a70b042b3"
     },
     {
       "source": "tests/research/test_factor_discovery_generator.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current bounded discovery and private-input admission use caller-owned dates, seed, immutable manifest/receipt/label pins and sample count. Actual-value binding, ordering, budgets and receipt integrity retained. Exclusive historical delivery and committed-fixture assertions archived intact. Cross-sectional CLI uses installed sibling source files with identical hash inputs.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Generation determinism, structural audit, and data/search boundary tests.",
       "fixtures": [],
       "test_functions": [
@@ -20079,15 +20081,16 @@
           "family": "exploratory-factor-discovery",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "ef07151b33754333fb6b9b4989c0b43a70b042b3"
     },
     {
       "source": "tests/research/test_factor_discovery_integration.py",
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current bounded discovery and private-input admission use caller-owned dates, seed, immutable manifest/receipt/label pins and sample count. Actual-value binding, ordering, budgets and receipt integrity retained. Exclusive historical delivery and committed-fixture assertions archived intact. Cross-sectional CLI uses installed sibling source files with identical hash inputs.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Integrated acceptance, generic-math replay, leakage and financial isolation.",
       "fixtures": [
         "integrated"
@@ -20135,7 +20138,8 @@
       ],
       "literal_dependencies": [],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "preservation_record_commit": "ef07151b33754333fb6b9b4989c0b43a70b042b3"
     },
     {
       "source": "tests/research/test_factor_evaluation_service.py",
@@ -35092,10 +35096,10 @@
     {
       "source": "tests/research/test_walk_forward_factor_selection.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-software",
-      "reason": "Synthetic training/validation/test perturbation, mature-label/purge/embargo, model feature persistence, exact redundant-pair diagnostics and rejection budgets verify current public WalkForwardRunner/TrainFactorSelector; historical discovery imports removed without removing assertions.",
-      "status": "ASSERTIONS_INSPECTED",
+      "reason": "Current bounded discovery and private-input admission use caller-owned dates, seed, immutable manifest/receipt/label pins and sample count. Actual-value binding, ordering, budgets and receipt integrity retained. Exclusive historical delivery and committed-fixture assertions archived intact. Cross-sectional CLI uses installed sibling source files with identical hash inputs.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Train-only selection evidence, feature plumbing, and deterministic receipts.",
       "fixtures": [],
       "test_functions": [
@@ -35144,7 +35148,8 @@
           "family": "exploratory-factor-discovery",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "ef07151b33754333fb6b9b4989c0b43a70b042b3"
     },
     {
       "source": "tests/research/test_walk_forward_factory_equivalence.py",

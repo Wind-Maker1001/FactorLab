@@ -22,8 +22,8 @@ from factorlab.metrics._factor_arrays import _PreparedFactors
 
 @dataclass(frozen=True)
 class RedundancyConfig:
-    development_start: str = "2023-07-03"
-    development_end: str = "2023-12-15"
+    development_start: str
+    development_end: str
     minimum_cross_section: int = 20
     minimum_evaluation_dates: int = 60
     minimum_pair_coverage: float = 0.8
@@ -86,7 +86,7 @@ def _paired_pearson(left, right):
 
 
 def diagnose_redundancy(
-    frame, candidates, originals, config=RedundancyConfig(), deadline=None, *, summary_only=False
+    frame, candidates, originals, config, deadline=None, *, summary_only=False
 ):
     names = list(candidates) + list(originals)
     if len(names) != len(set(names)) or not set(["date", "symbol"] + names).issubset(

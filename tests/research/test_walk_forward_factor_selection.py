@@ -287,7 +287,7 @@ def test_invalid_config(overrides):
 ])
 def test_public_redundancy_config_rejects_invalid_fields(changes):
     with pytest.raises(DiscoveryError):
-        RedundancyConfig(**changes)
+        RedundancyConfig(**(dict(development_start="2023-07-03", development_end="2023-12-15") | changes))
 
 
 def test_public_redundancy_preserves_daily_evidence_and_record_budget():

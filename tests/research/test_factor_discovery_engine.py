@@ -103,7 +103,7 @@ def test_every_candidate_invariant_to_future_prices_with_no_stock_crosstalk():
         if name not in ("date", "symbol", "adj_factor"):
             altered.loc[mask, name] *= 9
     first, second = ExpressionEngine(frame, dates), ExpressionEngine(altered, dates)
-    for record in generate_candidates().records:
+    for record in generate_candidates(config=DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17)).records:
         if record["status"] != "GENERATED":
             continue
         a, b = (
@@ -284,7 +284,7 @@ def test_invalid_identity_dates_numeric_types_and_calendar_rejected(bars, change
         dates = dates[::-1]
     else:
         value = {
-            "bad_date": "2023-02-30",
+            "bad_date": "2051-02-30",
             "numeric_date": 20230102,
             "intraday": pd.Timestamp(dates[0]) + pd.Timedelta(hours=1),
             "timezone": pd.Timestamp(dates[0], tz="Asia/Shanghai"),
@@ -302,20 +302,20 @@ def test_static_limits_cache_operation_and_windows_portable_clock_budgets(
     node = op("SafeDiv", f("volume"), op("RollingMean", f("volume"), n=5))
     for changes in ({"max_depth": 1}, {"max_nodes": 2}, {"max_lookback": 2}):
         with pytest.raises(DiscoveryError, match="COMPLEXITY_LIMIT"):
-            compile_expression(node, replace(DiscoveryConfig(), **changes))
+            compile_expression(node, replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), **changes))
     for changes in (
         {"max_cell_operations": 1},
         {"max_cached_subexpressions": 1},
         {"max_cache_bytes": 1},
     ):
-        config = replace(DiscoveryConfig(), **changes)
+        config = replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), **changes)
         output = ExpressionEngine(frame, dates, config).compute(
             compile_expression(node, config)
         )
         assert output.status == "BUDGET_EXCEEDED" and output.values.isna().all()
     with pytest.raises(DiscoveryError, match="BUDGET_EXCEEDED"):
-        ExpressionEngine(frame, dates, replace(DiscoveryConfig(), max_panel_rows=1))
-    config = replace(DiscoveryConfig(), max_expression_seconds=1)
+        ExpressionEngine(frame, dates, replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), max_panel_rows=1))
+    config = replace(DiscoveryConfig(development_start="2051-07-03", development_end="2051-12-15", seed=17), max_expression_seconds=1)
     engine = ExpressionEngine(frame, dates, config)
     clock = iter((0.0, 2.0, 3.0))
     monkeypatch.setattr(

@@ -1,7 +1,6 @@
 """Independent command; no formal configuration, Forward or trading imports."""
 
 import argparse
-from dataclasses import replace
 import json
 from pathlib import Path
 
@@ -18,6 +17,8 @@ def main():
     parser.add_argument("--mode", choices=("synthetic", "private"), default="synthetic")
     parser.add_argument("--development-start")
     parser.add_argument("--development-end")
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--admission", type=Path)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--frozen-receipt", type=Path)
     parser.add_argument(
@@ -37,17 +38,17 @@ def main():
             )
         )
         return 0
-    config = DiscoveryConfig()
-    changes = {}
-    for name in ("development_start", "development_end"):
-        if getattr(args, name):
-            changes[name] = getattr(args, name)
-    config = replace(config, **changes)
+    if any(getattr(args, name) is None for name in ("development_start", "development_end", "seed")):
+        parser.error("--development-start, --development-end and --seed are required for discovery")
+    config = DiscoveryConfig(args.development_start, args.development_end, args.seed)
     if args.mode == "synthetic":
         result = run_synthetic(config, output_root=args.output_root / "synthetic")
         receipt, destination = result.receipt, result.destination
     else:
-        status, loaded, reason = load_private_inputs(args.manifest, args.frozen_receipt)
+        if args.admission is None:
+            parser.error("--admission is required for private discovery")
+        admission = json.loads(args.admission.read_text(encoding="utf-8"))
+        status, loaded, reason = load_private_inputs(args.manifest, args.frozen_receipt, admission=admission)
         if status == "SUCCESS":
             bars, benchmark, calendar, labels, evidence, universe = loaded
             result = run_frames(
@@ -61,6 +62,7 @@ def main():
                 output_root=args.output_root / "private",
                 real_data_status=status,
                 real_data_reason=reason,
+                private_admission=admission,
                 private_input_paths=(args.manifest, args.frozen_receipt),
             )
             receipt, destination = result.receipt, result.destination

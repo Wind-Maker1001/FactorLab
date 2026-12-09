@@ -50,7 +50,7 @@ def run_frames(
     bars,
     benchmark,
     calendar,
-    config=DiscoveryConfig(),
+    config,
     *,
     evidence,
     labels=None,
@@ -59,6 +59,7 @@ def run_frames(
     real_data_status="NOT_RUN",
     real_data_reason="private real input not requested",
     private_input_paths=None,
+    private_admission=None,
 ):
     """Only prices <= development end enter the engine; labels stay external."""
     started = time.perf_counter()
@@ -81,7 +82,7 @@ def run_frames(
         )
     if not evidence["synthetic_only"]:
         approved, real_data_reason = verify_private_frames(
-            bars, benchmark, calendar, labels, universe, evidence, private_input_paths
+            bars, benchmark, calendar, labels, universe, evidence, private_input_paths, private_admission
         )
         # Execute the newly loaded anchored snapshots, so callers cannot mutate
         # their frames after the binding check and before label evaluation.
@@ -363,7 +364,7 @@ def run_frames(
 
 
 def run_synthetic(
-    config=DiscoveryConfig(),
+    config,
     output_root="results/exploratory/factor-discovery/synthetic",
 ):
     bars, benchmark, calendar = make_synthetic_data(seed=config.seed)

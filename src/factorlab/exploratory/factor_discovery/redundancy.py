@@ -40,7 +40,7 @@ def _paired_pearson(left, right):
     )
 
 
-def original_structure_hashes(config=DiscoveryConfig()):
+def original_structure_hashes(config):
     """Read-only documented translations; AMIHU needs unavailable Abs/scale."""
     from .contracts import Node
     from .engine import compile_expression
@@ -93,7 +93,7 @@ def original_structure_hashes(config=DiscoveryConfig()):
 
 
 def diagnose_redundancy(
-    frame, candidates, originals, config=DiscoveryConfig(), deadline=None, *, summary_only=False
+    frame, candidates, originals, config, deadline=None, *, summary_only=False
 ):
     names = list(candidates) + list(originals)
     if len(names) != len(set(names)) or not set(["date", "symbol"] + names).issubset(

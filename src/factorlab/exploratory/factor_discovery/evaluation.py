@@ -22,7 +22,7 @@ class DiscoveryEvaluation:
     processed: pd.DataFrame
 
 
-def development_frame(factors, labels, calendar, config=DiscoveryConfig()):
+def development_frame(factors, labels, calendar, config):
     """Keep signal-only formation rows; mask labels crossing development end."""
     required = {
         "date",
@@ -77,7 +77,7 @@ def development_frame(factors, labels, calendar, config=DiscoveryConfig()):
 
 
 def evaluate_discovery(
-    factors, labels, calendar, config=DiscoveryConfig(), deadline=None
+    factors, labels, calendar, config, deadline=None
 ):
     frame, names = development_frame(factors, labels, calendar, config)
     if frame.empty or not names:
