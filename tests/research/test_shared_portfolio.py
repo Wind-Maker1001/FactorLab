@@ -10,9 +10,7 @@ import pytest
 from factorlab.backtest.execution import AShareExecutionBacktester, ExecutionBacktestConfig, PositionBook
 from factorlab.backtest.fees import FeeSchedule
 from factorlab.errors import ConfigurationError, SchemaError
-from factorlab.strategies.real_shared_portfolio import (
-    InputBlocked, audit_ledger, evaluate, execute, monthly_targets, validate_panel,
-)
+from factorlab.strategies.real_shared_portfolio import InputBlocked, audit_ledger, evaluate, execute, monthly_targets
 
 ROOT = Path(__file__).resolve().parents[2]
 SYMBOLS = ['000001.SZ', '601857.SH']
@@ -41,7 +39,7 @@ def test_shared_cash_order_lots_fees_and_daily_valuation():
     assert audit['status'] == 'PASSED'
     assert targets.groupby('date').target_weight.sum().eq(1).all()
     assert (result.trades.execution_date > result.trades.signal_date).all()
-    nav, evaluation, metrics = evaluate(result, dates, config, 'equal_weight', source_kind='SYNTHETIC')
+    nav, evaluation, metrics = evaluate(result, dates, dict(config, universe_id='SYNTHETIC_SHARED_UNIVERSE'), 'equal_weight', source_kind='SYNTHETIC')
     assert len(nav) == len(dates)
     assert nav.iloc[0].cash == config['initial_cash']
     assert metrics['market_index_status'] == 'UNAVAILABLE'
@@ -185,7 +183,7 @@ def test_saved_execution_artifact_drift_is_rejected(tmp_path, artifact):
 
     config, dates, history, reference = fixture()
     result, _, decisions, _ = execute(history, dates, SYMBOLS, reference, 'equal_weight', config)
-    nav, _, metrics = evaluate(result, dates, config, 'equal_weight', source_kind='SYNTHETIC')
+    nav, _, metrics = evaluate(result, dates, dict(config, universe_id='SYNTHETIC_SHARED_UNIVERSE'), 'equal_weight', source_kind='SYNTHETIC')
     frames = dict(nav=nav, trades=result.trades, rejections=result.rejections,
                   decisions=decisions, target_comparison=result.target_comparison)
     for name, frame in frames.items():

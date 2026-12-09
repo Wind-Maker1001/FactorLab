@@ -155,7 +155,7 @@ def evaluate(result, calendar, config, scheme, *, source_kind='REAL_CANDIDATE'):
     nav['concentration_hhi'] = weights.apply(lambda s: float(s.pow(2).sum())).reindex(dates, fill_value=0.)
     nav['maximum_security_weight'] = weights.max().reindex(dates, fill_value=0.)
     nav = nav.rename_axis('date').reset_index()
-    context = EvaluationContext(dataset_id=config['bars_sha256'], universe_id='P6_R01_FROZEN_ANNUAL',
+    context = EvaluationContext(dataset_id=config['bars_sha256'], universe_id=config['universe_id'],
         label=config['return_basis'], label_id='RAW_PRICE', benchmark_id='MODEL_CASH_ZERO_RETURN_NOT_INDEX',
         calendar=tuple(dates.strftime('%Y-%m-%d')), holding_days=1, source_kind=source_kind)
     evaluation = ResearchEvaluation(context).portfolio(scheme, nav, trades=result.trades, positions=result.positions)

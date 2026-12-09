@@ -29507,10 +29507,10 @@
     {
       "source": "tests/research/test_real_comparison.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic software checks; actual historical results are separate private artifacts.",
       "fixtures": [
         "sample"
@@ -29549,7 +29549,8 @@
         }
       ],
       "fixture_ownership": "CURRENT_SYNTHETIC_COMPARISON_CONFIGURATION",
-      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure."
+      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure.",
+      "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d"
     },
     {
       "source": "tests/research/test_real_data_readiness.py",
@@ -29766,10 +29767,10 @@
     {
       "source": "tests/research/test_real_total_return.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Artificial holdings test bounded rights, never historical evidence.",
       "fixtures": [],
       "test_functions": [
@@ -29792,7 +29793,8 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d"
     },
     {
       "source": "tests/research/test_redundancy_pair_batches.py",
@@ -32043,10 +32045,10 @@
     {
       "source": "tests/research/test_risk_comparison.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic checks for budget translation, execution and descriptive pairing.",
       "fixtures": [
         "account"
@@ -32083,7 +32085,8 @@
         }
       ],
       "fixture_ownership": "CURRENT_SYNTHETIC_COMPARISON_CONFIGURATION",
-      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure."
+      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure.",
+      "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d"
     },
     {
       "source": "tests/research/test_risk_exposures.py",
@@ -32641,10 +32644,10 @@
     {
       "source": "tests/research/test_shared_portfolio.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic execution, causal signals and strict no-fill valuation boundaries.",
       "fixtures": [],
       "test_functions": [
@@ -32688,7 +32691,8 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d"
     },
     {
       "source": "tests/research/test_signal_lock_native.py",
@@ -33652,10 +33656,10 @@
     {
       "source": "tests/research/test_strategy_robustness.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic integration checks, not evidence of historical profitability.",
       "fixtures": [],
       "test_functions": [
@@ -33696,7 +33700,8 @@
         }
       ],
       "fixture_ownership": "CURRENT_SYNTHETIC_COMPARISON_CONFIGURATION",
-      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure."
+      "fixture_dependency_closure": "Historical P5/P6 config reads replaced by caller-owned synthetic fixtures. Assertions unchanged; historical CLI entry still requires separate closure.",
+      "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d"
     },
     {
       "source": "tests/research/test_strategy_stress_adapters.py",

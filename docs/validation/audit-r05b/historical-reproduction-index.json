@@ -20545,6 +20545,74 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "strategy-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/strategies/real_comparison.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "240f983e686dd1ad0c14e5bd8ca10885cacc158c"
+        },
+        {
+          "source": "src/factorlab/strategies/risk_comparison.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "93e6bc50dd70c149807b8157f0caf6a9e6bc34e0"
+        },
+        {
+          "source": "src/factorlab/strategies/robustness_real.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "2accedf0f22ea46f49ade12069538e0c6e3490bd"
+        },
+        {
+          "source": "src/factorlab/strategies/real_total_return.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "abcd42b94f6d981619f720539314a68ebe6cca10"
+        },
+        {
+          "source": "src/factorlab/strategies/real_shared_portfolio.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "fd830eb8910ddbe2fefe9938e21842fa30ea5dff"
+        },
+        {
+          "source": "tests/research/test_real_comparison.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "8a082abe45f3ec7f15aab3166d9c2ad64db4da40"
+        },
+        {
+          "source": "tests/research/test_risk_comparison.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "7fc50fb38712b68df01889626d6f8f9a2ad7f5c4"
+        },
+        {
+          "source": "tests/research/test_strategy_robustness.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "262d624c16eeb924a36128d311cd72f6e7cab8d7"
+        },
+        {
+          "source": "tests/research/test_real_total_return.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "edbdd8534ac5c8ecfaad5fd36ec5896878465ddc"
+        },
+        {
+          "source": "tests/research/test_shared_portfolio.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "0f2d59cb5967008a97faec998de18485f78bb20c"
+        },
+        {
+          "source": "tools/research/run_real_strategy_comparison.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "4fae788c4b96a385fa1f3a6876e9b56843428862"
+        },
+        {
+          "source": "tools/run_strategy_robustness.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "d77e3c70a944d022990687fa84b305732ecf064e"
+        }
+      ],
+      "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-strategy-final-preservation"
     }
   ]
 }

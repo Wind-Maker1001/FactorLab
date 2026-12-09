@@ -1,6 +1,4 @@
 """Synthetic checks for budget translation, execution and descriptive pairing."""
-import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -8,7 +6,7 @@ import pytest
 
 from factorlab.errors import SchemaError
 from factorlab.strategies.real_comparison import compare, execute_signals, NAMES
-from factorlab.strategies.risk_comparison import budget_signals, observations, paired_tables, run, BLOCKED
+from factorlab.strategies.risk_comparison import budget_signals, observations, paired_tables
 
 
 @pytest.fixture
@@ -83,14 +81,3 @@ def test_same_budget_pairing_and_cost_identity(account):
     assert tables['paired_leave_one_security_out'].securities.eq(1).all()
 
 
-def test_missing_data_cannot_produce_empirical_results(tmp_path):
-    frozen = tmp_path / 'frozen.json'
-    frozen.write_text(json.dumps(dict(manifest_sha256='0' * 64, windows=[])))
-    config = tmp_path / 'config.json'
-    config.write_text(json.dumps(dict(frozen_sample=str(frozen), manifest_sha256='0' * 64,
-                                     scope='SYNTHETIC', safety='FORMAL_ADMISSION_BLOCKED')))
-    output = tmp_path / 'blocked'
-    receipt = run(config, tmp_path / 'missing', tmp_path / 'missing', tmp_path / 'missing', output)
-    assert receipt['status'] == BLOCKED
-    assert receipt['real_accounts_run'] == 0
-    assert not (output / 'account-metrics.csv').exists()

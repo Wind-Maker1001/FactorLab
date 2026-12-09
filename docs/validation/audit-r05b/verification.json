@@ -2750,6 +2750,12 @@
         "docs/validation/p21-05/natural-prediction.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
+    },
+    {
+      "project": "strategy-consumer-closure",
+      "preservation_record_commit": "a228a824699d9ecc678284775f2b91c83fef881d",
+      "public_removed": [],
+      "validation": "Authoritative twelve-module financial and strategy consumer suite136 passed in16.31s."
     }
   ],
   "incremental_delivered_inventory": {
