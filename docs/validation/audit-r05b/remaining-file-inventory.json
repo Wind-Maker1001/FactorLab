@@ -3519,12 +3519,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "EXTERNAL_PRESERVATION_REQUIRED",
       "reason": "Vendor/platform source response or normalized raw market observation; private repository does not establish redistribution permission.",
-      "bytes": 8997,
-      "physical_lines": 13,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 8997,
       "baseline_physical_lines": 13,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "LICENSE_UNCONFIRMED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "LICENSE_UNCONFIRMED",
+      "research_commit": null,
+      "destination": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/research/prediction/pm-03/summary.json",
@@ -53399,9 +53402,9 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3637,
+    "BASELINE_RETAINED": 3636,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 516,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 124,
     "NEW": 10
   }
 }

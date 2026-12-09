@@ -2100,10 +2100,18 @@
         "tools/research/report_p16_accounts.py"
       ],
       "validation": "Complete 74-line historical reporter reviewed; no embedded payload or credentials and no tracked Python caller. Fixed combined family and insufficient 140-day equity coverage conclusion preserved privately. Current inference and independent account audit primitives unchanged; no redundant tests."
+    },
+    {
+      "project": "prediction-pm03-restricted-sample",
+      "preservation_record_commit": "35d70e86f5f8403c2905d0e43562a0c0de45d2dd",
+      "public_removed": [
+        "docs/research/prediction/pm-03/real-sample.jsonl"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Saved graph and scoped Python search show no reader of fixed prediction sample; similarly named producer writes caller-selected outputs. No runtime or assertion changes."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 639,
+    "removed_paths": 640,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

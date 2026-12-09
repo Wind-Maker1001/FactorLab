@@ -185,3 +185,5 @@ Historical P16 basis-carry exporter preserved at `2d1daac3422c745ec88d833622c981
 Historical P16 basis strategy preserved at `86b7688e4179cddc17229c8691390c78548f8133` before removal. Original strategy and complete test module preserved before splitting. Current caller-owned paired replay uses existing wallet lifecycle unchanged; ten financial and reserve cases passed. Three strategy-selection cases remain in private original test source.
 
 Historical P16 combined carry reporter preserved at `b94d8b4082fefbd9096d21b9aa1fee09d5d1bc35` before removal. Frozen campaign bindings preserved. Current registered account engine and dual-wallet financial/safety regressions remain public; mixed strategy tests are a separate closure.
+
+PM03 固定预测样本族 1 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传原始行情锚点。当前 prediction 软件能力和合成断言不变。
