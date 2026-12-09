@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from factorlab.experiments.mc_grid_tail_f04c_windows import candidate_windows, screen_initial_orders
 from factorlab.experiments.mc_grid_tail_f04c_cases import extract_execution_cases
-from factorlab.experiments.mc_grid_tail_f04c_data import MarketData
+from factorlab.integrations.binance.market import MarketData
 from factorlab.experiments.grid_execution_audit import audit_account
 from factorlab.experiments.grid_execution_clock import ResearchExecution
 from factorlab.experiments.grid_paper import run_experiment

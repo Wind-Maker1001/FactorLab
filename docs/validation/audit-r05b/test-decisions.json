@@ -17515,10 +17515,10 @@
     {
       "source": "tests/research/test_cross_sectional_execution.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -17556,7 +17556,8 @@
           "family": "p11-multi-mechanism",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_cross_sectional_factors.py",
@@ -21882,10 +21883,10 @@
     {
       "source": "tests/research/test_grid_exposure_benchmark.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -21909,7 +21910,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_grid_funding.py",
@@ -22019,10 +22021,10 @@
     {
       "source": "tests/research/test_grid_independent.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "ARCHIVE",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "ARCHIVED_WITH_PUBLIC_CONTRACT_COVERAGE",
       "purpose": "Direct independent-sample admission, matrix and bounded reference contracts.",
       "fixtures": [],
       "test_functions": [
@@ -22068,7 +22070,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_grid_inventory_risk.py",
@@ -22253,8 +22256,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "grid-risk-liquidation",
-      "reason": "test_frozen_mapping_cannot_be_replaced validates the original P7-R04A mapping; remaining cases exercise bounded confirmed liquidation, illegal tails, dust and unconstrained execution. Current cases need synthetic config/rules instead of study.load_design(ROOT).",
-      "status": "INSPECTED_ASSERTIONS",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Frozen source identity and confirmed, bounded risk liquidation regressions.",
       "fixtures": [],
       "test_functions": [
@@ -22309,7 +22312,8 @@
         "test_unconstrained_r03_exit_preserves_aggregate_order",
         "test_untradeable_exit_keeps_real_inventory"
       ],
-      "sharing_requirement": "Preserve liquidation assertions and parameterization; replace its frozen load_design configuration dependency with independent synthetic config/rules, then use public Paper/FIFO extraction."
+      "sharing_requirement": "Preserve liquidation assertions and parameterization; replace its frozen load_design configuration dependency with independent synthetic config/rules, then use public Paper/FIFO extraction.",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_grid_paper.py",
@@ -22368,10 +22372,10 @@
     {
       "source": "tests/research/test_grid_paper_experiment.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Unified Grid/Controller/Broker/Store research integration evidence.",
       "fixtures": [
         "inputs"
@@ -22429,7 +22433,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_grid_parameter_inference.py",
@@ -22501,10 +22506,10 @@
     {
       "source": "tests/research/test_grid_parameter_study.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Behavioral checks for parameter-study reductions and selection.",
       "fixtures": [],
       "test_functions": [
@@ -22549,7 +22554,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_grid_parameter_validation.py",
@@ -22745,10 +22751,10 @@
     {
       "source": "tests/research/test_grid_temporal_stability.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -22784,7 +22790,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_grid_weekend.py",
@@ -23981,10 +23988,10 @@
     {
       "source": "tests/research/test_mc05_f04c_02.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24059,15 +24066,16 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_mc05_f04c_02_offline.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "ARCHIVE",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "ARCHIVED_WITH_PUBLIC_CONTRACT_COVERAGE",
       "purpose": "",
       "fixtures": [
         "study"
@@ -24095,7 +24103,8 @@
           "family": "mc-05-grid-tail",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_mc05_f04c_02_reservation.py",
@@ -24545,10 +24554,10 @@
     {
       "source": "tests/research/test_mc_grid_tail_f04c_data.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24570,7 +24579,8 @@
           "family": "mc-05-grid-tail",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
     },
     {
       "source": "tests/research/test_mc_regime_jump.py",

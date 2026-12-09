@@ -29,6 +29,72 @@ def read_json(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+def bounded_reference(directory, prices, *, capital=1000, volume=100,
+                      target='1', maximum='.1', step='.01'):
+    times = pd.date_range('2026-01-01', periods=len(prices), freq='h', tz='UTC')
+    bars = [dict(id=f'synthetic-{i}', time=time.isoformat(), price=price, close=price,
+                 high=price+1, low=price-1, volume=volume, completed_bar=True)
+            for i, (time, price) in enumerate(zip(times, prices))]
+    config = GridConfig(lower=160, upper=240, levels=8, initial_cash=1000,
+        initial_inventory=0, initial_price=200, quantity=1, max_inventory=1,
+        max_cash_committed=1000, max_drawdown=1, breakout='pause')
+    rules = GridRules(D('.01'), D(step), D('.01'), D('.01'), D(5))
+    run_experiment(directory, bars=bars, config=config, rules=rules,
+        capital=capital, fee_rate=D('.0004'), slippage=D('.0006'), participation=D('.01'),
+        market=Market.BINANCE_USDM, instrument_id='SYNTHETIC', interval='1h',
+        buy_hold=True, reference_budget=dict(max_inventory=target, max_order=maximum))
+    return read_json(directory / 'result.json'), pd.read_csv(directory / 'daily.csv')
+
+
+def test_bounded_reference_uses_first_closed_price_not_future(tmp_path):
+    first, nav = bounded_reference(tmp_path / 'first', [200, 199, 198, 205])
+    changed, _ = bounded_reference(tmp_path / 'changed', [200, 1500, 3000, 5000])
+    for result in (first, changed):
+        quantities = [D(order['intent']['quantity']) for order in result['orders'].values()]
+        assert len(quantities) == 10
+        assert max(quantities) <= D('.1')
+        assert sum(quantities) == D(1)
+    assert nav.inventory.max() <= 1
+    assert nav.inventory.iloc[0] == 0
+    assert nav.inventory.iloc[1] == 1
+    fills = pd.read_csv(tmp_path / 'first/trades.csv')
+    assert len(fills) == 10
+    assert fills.execution_date.eq('2026-01-01T01:00:00+00:00').all()
+
+
+def test_bounded_reference_rounding_and_shared_volume(tmp_path):
+    result, nav = bounded_reference(tmp_path / 'budget', [200, 199, 198], capital=150)
+    quantity = (D(150)/(D(200)*D('1.0006')*D('1.0004'))) // D('.01') * D('.01')
+    assert sum(D(order['intent']['quantity']) for order in result['orders'].values()) == quantity
+    assert nav.committed.max() <= 150
+    _, partial = bounded_reference(tmp_path / 'partial', [200, 199, 198, 197], volume=5)
+    assert partial.inventory.tolist() == pytest.approx([0, .05, .1, .15])
+
+
+@pytest.mark.parametrize('target,maximum,step,capital,legal', [
+    ('.11', '.10', '.01', 100, True), ('1', '.10', '.01', 23, True),
+    ('.10', '.10', '.01', 100, True), ('.02', '.10', '.01', 100, False),
+    ('.11', '.02', '.01', 100, False), ('.05', '.04', '.01', 100, False),
+])
+def test_bounded_reference_exact_legal_partition(tmp_path, target, maximum, step, capital, legal):
+    if not legal:
+        with pytest.raises(ValueError, match='bounded reference'):
+            bounded_reference(tmp_path / 'reference', [200, 200], capital=capital,
+                              target=target, maximum=maximum, step=step)
+        return
+    result, nav = bounded_reference(tmp_path / 'reference', [200, 200], capital=capital,
+                                    target=target, maximum=maximum, step=step)
+    intents = [order['intent'] for order in result['orders'].values()]
+    quantities = [D(intent['quantity']) for intent in intents]
+    expected = min(D(target), D(capital)/(D(200)*D('1.0006')*D('1.0004')))
+    assert sum(quantities, D(0)) == expected // D(step) * D(step)
+    assert all(q % D(step) == 0 and D('.01') <= q <= D(maximum) for q in quantities)
+    assert all(D(intent['quantity']) * D(intent['limit_price']) >= D(5) for intent in intents)
+    assert sum(D(intent['quantity']) * D(intent['limit_price']) * D('1.0004')
+               for intent in intents) <= D(capital)
+    assert nav.committed.max() <= capital
+
+
 def test_four_arm_authoritative_receipts(tmp_path, inputs, monkeypatch):
     def forbidden(*args, **kwargs):
         raise AssertionError('legacy matching engine must not execute')

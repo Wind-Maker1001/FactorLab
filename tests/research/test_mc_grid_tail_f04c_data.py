@@ -3,11 +3,12 @@ from decimal import Decimal
 import pytest
 
 from factorlab.errors import DataQualityError
-from factorlab.experiments.mc_grid_tail_f04c_data import HOUR, MINUTE, _aggregate, _normalize
+from factorlab.integrations.binance.market import INTERVALS, _aggregate, _normalize
+HOUR, MINUTE = INTERVALS["1h"], INTERVALS["1m"]
 from factorlab.integrations.binance.market import milliseconds
 
 
-START = milliseconds('2026-08-05')
+START = milliseconds('2050-08-05')
 
 
 def _row(start, *, duration=MINUTE, low='97.00', volume='0.12', count=2):
@@ -43,8 +44,8 @@ def test_exact_hourly_aggregation_uses_all_completed_minutes():
     result = _aggregate(minutes, hours, 60, 'minute to hour')
     assert result['ohlcv_matches'] == 1
     assert all(value == 0 for value in result['auxiliary_mismatches'].values())
-    assert minutes[0]['time'] == hours[0]['time'] == '2026-08-05T00:00:00+00:00'
-    assert minutes[-1]['available_at'] == hours[0]['available_at'] == '2026-08-05T01:00:00+00:00'
+    assert minutes[0]['time'] == hours[0]['time'] == '2050-08-05T00:00:00+00:00'
+    assert minutes[-1]['available_at'] == hours[0]['available_at'] == '2050-08-05T01:00:00+00:00'
 
     wrong_hour = hours[0] | {'volume': Decimal('7.19')}
     with pytest.raises(DataQualityError, match='minute to hour volume mismatch'):

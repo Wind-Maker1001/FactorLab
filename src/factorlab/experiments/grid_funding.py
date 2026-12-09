@@ -1,5 +1,6 @@
 """Funding overlays on immutable Paper research exports; no ledger writes."""
 import csv
+import pandas as pd
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 import json
@@ -21,12 +22,12 @@ def cashflow(quantity, price, rate):
     return -D(quantity) * D(price) * D(rate)
 
 
-def settlements(rows, start=START, end=END):
+def settlements(rows, start=START, end=END, *, symbol='NVDAUSDT'):
     events = []
     seen = set()
     for row in rows:
         time = datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(milliseconds=int(row['fundingTime']))
-        if row['symbol'] != 'NVDAUSDT' or not start <= time < end:
+        if row['symbol'] != symbol or not start <= time < end:
             raise ValueError('funding outside contract/window')
         key = (time, row.get('rateType'))
         if key in seen:
@@ -212,3 +213,51 @@ def run(evidence, funding_file, output):
                     completeness='Observed API events; no assumed fixed schedule or fabricated events')
     (output/'coverage.json').write_text(json.dumps(coverage, indent=2))
     return summaries
+
+
+
+def observed_times(values):
+    return pd.to_datetime(values, utc=True) + pd.Timedelta(hours=1) - pd.Timedelta(microseconds=1)
+
+
+
+def control_funding(nav, fills, events, directory, *, capital):
+    """Use completed-hour executions, not the exported bar-open labels."""
+    fill_times = observed_times(fills.execution_date)
+    quantities = [D(r.executed_shares) * (1 if r.side == 'BUY' else -1)
+                  for r in fills.itertuples()]
+    flows = []
+    for time, price, rate, kind in events:
+        position = sum((q for t, q in zip(fill_times, quantities) if t < time), D(0))
+        flows.append(dict(time=time.isoformat(), quantity=position, mark_price=price,
+                          rate=rate, rate_type=kind, funding=cashflow(position, price, rate)))
+    times = observed_times(nav.date)
+    adjusted = []
+    for row, time in zip(nav.itertuples(), times):
+        inventory = sum((q for t,q in zip(fill_times, quantities) if t <= time), D(0))
+        if float(inventory) != float(row.inventory):
+            raise ValueError('control funding position differs from hourly inventory')
+        amount = sum((r['funding'] for r in flows if timestamp(r['time']) <= time), D(0))
+        adjusted.append(dict(time=time.isoformat(), original_nav=D(row.equity),
+                             cumulative_funding=amount, research_nav=D(row.equity)+amount))
+    total = sum((r['funding'] for r in flows), D(0))
+    directory.mkdir(parents=True)
+    pd.DataFrame(flows).to_csv(directory/'settlements.csv', index=False)
+    pd.DataFrame(adjusted).to_csv(directory/'nav.csv', index=False)
+    return dict(funding=float(total), adjusted_profit=float(D(nav.equity.iloc[-1])-D(capital)+total),
+                adjusted_hourly_drawdown_pct=float(drawdown([r['research_nav'] for r in adjusted])))
+
+
+
+def funding_projection(frame, *, start, end, symbol):
+    if (frame.isna().any().any() or not frame.funding_time.is_monotonic_increasing
+            or not frame.funding_rate.map(lambda x: D(x).is_finite()).all()
+            or not frame.mark_price.map(lambda x: D(x).is_finite() and D(x) > 0).all()):
+        raise ValueError('invalid funding time, rate or historical mark price')
+    rows = [dict(symbol=symbol, fundingTime=int(r.funding_time.value // 1000000),
+                 fundingRate=str(r.funding_rate), markPrice=str(r.mark_price), rateType=r.rate_type)
+            for r in frame.itertuples()]
+    events = settlements(rows, start, end, symbol=symbol)
+    if not events:
+        raise ValueError('observed funding events required')
+    return events

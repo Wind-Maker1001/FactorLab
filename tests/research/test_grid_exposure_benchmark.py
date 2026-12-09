@@ -3,7 +3,7 @@ from decimal import Decimal
 import pandas as pd
 import pytest
 
-from factorlab.experiments.grid_exposure_benchmark import chunks, simulate, stats, fifo_control
+from tests.research.grid_control_fixture import chunks, simulate, stats, fifo_control
 
 
 def bars(prices, volume=100):

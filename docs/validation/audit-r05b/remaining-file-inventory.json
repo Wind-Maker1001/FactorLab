@@ -23235,12 +23235,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 1156,
-      "physical_lines": 26,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1156,
       "baseline_physical_lines": 26,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/grid-paper-scenarios/snapshot/examples/research/grid_independent_demo.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "examples/research/grid_lifecycle_demo.py",
@@ -27702,12 +27705,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 150740,
-      "physical_lines": 2900,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 150740,
       "baseline_physical_lines": 2900,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/demo_grid_performance.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/experiments/execution_comparison.py",
@@ -27810,12 +27816,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 14672,
-      "physical_lines": 268,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 14672,
       "baseline_physical_lines": 268,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_exposure_benchmark.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/experiments/grid_f11_f08_offline.py",
@@ -27918,12 +27927,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 13473,
-      "physical_lines": 259,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 13473,
       "baseline_physical_lines": 259,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_independent.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/experiments/grid_inventory_risk.py",
@@ -28074,12 +28086,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 11491,
-      "physical_lines": 194,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11491,
       "baseline_physical_lines": 194,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_temporal_stability.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/experiments/grid_weekend.py",
@@ -28434,12 +28449,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 11346,
-      "physical_lines": 220,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11346,
       "baseline_physical_lines": 220,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc_grid_tail_f04c_data.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_f04c_windows.py",
@@ -44466,12 +44484,15 @@
       "category": "UNRESOLVED",
       "planned_action": "REVIEW",
       "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "bytes": 11333,
-      "physical_lines": 213,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11333,
       "baseline_physical_lines": 213,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "UNRESOLVED",
+      "research_commit": null,
+      "destination": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tests/research/test_grid_inventory_risk.py",
@@ -44970,12 +44991,15 @@
       "category": "UNRESOLVED",
       "planned_action": "REVIEW",
       "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "bytes": 10821,
-      "physical_lines": 221,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 10821,
       "baseline_physical_lines": 221,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "UNRESOLVED",
+      "research_commit": null,
+      "destination": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tests/research/test_mc05_f04c_02_reservation.py",
@@ -51135,12 +51159,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 4677,
-      "physical_lines": 89,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 4677,
       "baseline_physical_lines": 89,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/audit_p11_03_overlays.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/audit_p4_04_allocation.py",
@@ -52236,12 +52263,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 7047,
-      "physical_lines": 124,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 7047,
       "baseline_physical_lines": 124,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/grid/snapshot/tools/research/run_grid_inventory_risk.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/run_grid_monte_carlo.py",
@@ -52296,24 +52326,30 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 8301,
-      "physical_lines": 157,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 8301,
       "baseline_physical_lines": 157,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/monte_carlo/MC05/snapshot/tools/research/run_mc05_f04c.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/run_mc05_f04c_02.py",
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 19510,
-      "physical_lines": 340,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 19510,
       "baseline_physical_lines": 340,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/monte_carlo/MC05/snapshot/tools/research/run_mc05_f04c_02.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/run_mc05_f06.py",
@@ -53759,8 +53795,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3517,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 214,
+    "BASELINE_RETAINED": 3505,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 226,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 545,
     "NEW": 10
   }

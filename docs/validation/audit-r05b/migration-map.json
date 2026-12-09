@@ -23763,7 +23763,7 @@
     {
       "source": "examples/research/grid_independent_demo.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -23772,8 +23772,12 @@
       "source_blob": "3f0939b90192789683b28d9a5bf4afc04cbb65f4",
       "bytes": 1156,
       "physical_lines": 26,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "examples/research/grid_lifecycle_demo.py",
@@ -26339,7 +26343,7 @@
     {
       "source": "src/factorlab/experiments/demo_grid_performance.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -26529,8 +26533,12 @@
       "source_blob": "f68b9d5eafcd30916b8f70bf787d88d246f9dc49",
       "bytes": 150740,
       "physical_lines": 2900,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "src/factorlab/experiments/execution_comparison.py",
@@ -26991,7 +26999,7 @@
     {
       "source": "src/factorlab/experiments/grid_exposure_benchmark.py",
       "family": "grid-paper-scenarios",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
@@ -27087,12 +27095,16 @@
       "source_blob": "f20fc45e8bacf87270bb29c537f6c010a320fe2c",
       "bytes": 14672,
       "physical_lines": 268,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
       "implemented_public_extractions": {
         "fifo_control": "src/factorlab/trading/fifo.py"
       },
-      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED"
+      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "src/factorlab/experiments/grid_f11_f08_offline.py",
@@ -28216,7 +28228,7 @@
     {
       "source": "src/factorlab/experiments/grid_independent.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -28316,8 +28328,12 @@
       "source_blob": "3cc7de5b52b90394288dc34b9ec18a295e95cb29",
       "bytes": 13473,
       "physical_lines": 259,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "src/factorlab/experiments/grid_inventory_risk.py",
@@ -29542,7 +29558,7 @@
     {
       "source": "src/factorlab/experiments/grid_temporal_stability.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -29591,8 +29607,12 @@
       "source_blob": "b3492ffb91981bee102d294680e3c0efa98c9021",
       "bytes": 11491,
       "physical_lines": 194,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "src/factorlab/experiments/grid_weekend.py",
@@ -32044,7 +32064,7 @@
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f04c_data.py",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -32125,8 +32145,12 @@
       "source_blob": "2e7c2cddb2df3c44cc6637ec30713517d2ced83b",
       "bytes": 11346,
       "physical_lines": 220,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f04c_windows.py",
@@ -59431,7 +59455,7 @@
       "purpose": "Independent FIFO, cash and event-time funding checks of supplemental overlay cells.",
       "physical_lines": 89,
       "bytes": 4677,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "funding_carry/multi_mechanism",
       "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/audit_p11_03_overlays.py",
@@ -59439,8 +59463,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "0da16e3089ee177041a39223819dce170a71b9a5",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "tools/research/audit_p4_04_allocation.py",
@@ -60809,7 +60837,7 @@
       "purpose": "Frozen R09 matrix; existing Paper execution, FIFO and funding only.",
       "physical_lines": 124,
       "bytes": 7047,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "grid",
       "destination": "projects/grid/snapshot/tools/research/run_grid_inventory_risk.py",
@@ -60817,8 +60845,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "a1a30848e9789b93ae4bee755052c4552eb838b0",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "tools/research/run_grid_monte_carlo.py",
@@ -60889,7 +60921,7 @@
       "purpose": "Run the bounded NVDAUSDT close-observation study offline. NO LIVE MONEY.",
       "physical_lines": 157,
       "bytes": 8301,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "monte_carlo/MC05",
       "destination": "projects/monte_carlo/MC05/snapshot/tools/research/run_mc05_f04c.py",
@@ -60897,15 +60929,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "137bda4604acc3013cc4c3aeb4a2ea109cb57479",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "tools/research/run_mc05_f04c_02.py",
       "purpose": "Run the preregistered, bounded real-market F04C-02 study. NO LIVE MONEY.",
       "physical_lines": 340,
       "bytes": 19510,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "monte_carlo/MC05",
       "destination": "projects/monte_carlo/MC05/snapshot/tools/research/run_mc05_f04c_02.py",
@@ -60913,8 +60949,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "fa2a679e953dca2b111744234ae1bea2cd4216af",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     },
     {
       "source": "tools/research/run_mc05_f06.py",
@@ -62849,6 +62889,126 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-real-model-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Current panel, runner, diagnostics and execution safety use existing public machinery with caller-owned registry, refs, target, history, horizon and source identity. Fixed campaign and complete original tests preserved locally; no restricted payload uploaded."
+    },
+    {
+      "source": "tests/research/test_grid_independent.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "a1dba7f8af96770ee126e1f180f5b06e47aa0b76",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+    },
+    {
+      "source": "tests/research/test_mc05_f04c_02_offline.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "acadf5695aa007bea6eade5904c903c1473ee93f",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+    },
+    {
+      "source": "tests/research/test_grid_p2_regressions.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "e9c93e10cff2ea6b49c0a9df44e353c96dd2baaf",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+    },
+    {
+      "source": "tests/research/test_grid_exposure_benchmark.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "110d06cf76a82d7f72fb1235002aee7cd177cb4c",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+    },
+    {
+      "source": "tests/research/test_cross_sectional_execution.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "d84374a5205d0b876c032b8adf5f8a5e2f2cbbbc",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+    },
+    {
+      "source": "tests/research/test_grid_parameter_study.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "dfbec1bf5656ac88bbac31e2da0ccc036710c658",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+    },
+    {
+      "source": "tests/research/test_grid_temporal_stability.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "cc529eb24ba16326b7f075449c128a5febf791b2",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+    },
+    {
+      "source": "tests/research/test_mc_grid_tail_f04c_data.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "1b2b59b2d454876dd6d85729509f7c5478315756",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+    },
+    {
+      "source": "tests/research/test_mc05_f04c_02.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "46b33c5bc7f183c271044231726dfb7705b8a717",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+    },
+    {
+      "source": "tests/research/test_grid_paper_experiment.py",
+      "source_commit": "3239cd620bc4c4ba36505276377fc7757a0520b6",
+      "source_blob": "7b371559e2e331ec8510261a9d2aae7e61f7c1e5",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
     }
   ],
   "mixed_registration_closures": {

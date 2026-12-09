@@ -135,7 +135,7 @@ def test_unavailable_grid_output_levels_fail_before_materialization(tmp_path, le
 
 def test_fixed_limit_control_matches_existing_r06_execution():
     from factorlab.experiments.grid_parameter_space import load_base
-    from factorlab.experiments.grid_exposure_benchmark import simulate, stats
+    from tests.research.grid_control_fixture import simulate, stats
     base = load_base(Path(__file__).parents[2] / 'configs/mc05_grid_tail.json')
     prices = np.array([[204.34, 210., 200., 220., 180.]])
     bars = [{'time': f'2026-11-15T0{i}:00:00Z', 'close': price, 'volume': 10}

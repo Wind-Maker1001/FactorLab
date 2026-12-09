@@ -531,3 +531,121 @@ def run_comparison(output, *, bars, config, **kwargs):
         results.append(run_experiment(output / mode, bars=bars, config=replace(config, mode=mode), **kwargs))
     compare_results(results).to_csv(output / 'comparison.csv', index=False)
     return results
+
+
+def partition_control_orders(quantity, limit, *, step, minimum_notional, maximum_order):
+    """Partition without leaving an illegal sub-minimum final order."""
+    step = D(step)
+    minimum = max(step, (D(minimum_notional) / limit / step).to_integral_value(rounding='ROUND_CEILING') * step)
+    if not quantity:
+        return []
+    count = int((quantity / D(maximum_order)).to_integral_value(rounding='ROUND_CEILING'))
+    if quantity < count * minimum:
+        raise ValueError('target cannot be partitioned into legal minimum-notional orders')
+    result = []
+    for remaining_orders in range(count - 1, -1, -1):
+        part = min(D(maximum_order), quantity - remaining_orders * minimum)
+        result.append(part)
+        quantity -= part
+    return result
+
+
+
+def simulate_passive_control(bars, *, capital, step, minimum_notional, maximum_order, maximum_inventory, participation, fee_bps, slip_bps, quantity=None, targets=None):
+    """Persistent initial LIMITs or one-hour cancel/replace lagged target LIMITs.
+
+    Dynamic targets are grid-dependent, not independent buy-and-hold signals.
+    No order generated at a close can trade at that same close. USDM equity is
+    represented by a fully collateralized cash-equivalent ledger, with committed
+    capital measured as entry basis plus outstanding buy reservations.
+    """
+    from types import SimpleNamespace
+    from factorlab.trading.execution import execution_candidate
+    from factorlab.trading.contracts import OrderType, Side
+    capital, step = D(capital), D(step)
+    def floor_step(value):
+        return value // step * step
+    fee, slip = D(fee_bps)/10000, D(slip_bps)/10000
+    cash, position, basis = capital, D(0), D(0)
+    orders, rows, fills = [], [], []
+    for i, bar in enumerate(bars):
+        close = D(bar['close'])
+        budget = D(int(D(bar['volume']))) * D(participation)
+        active = []
+        for order in orders:
+            candidate = execution_candidate(order, ask=close, bid=close, budget=budget,
+                                            slippage=slip, step=step)
+            if candidate:
+                q, price = candidate
+                if order.intent.side == Side.BUY:
+                    # Full collateral budget, including already filled entry basis.
+                    q = min(q, floor_step(max(D(0), capital-basis)/(price*(1+fee))),
+                            floor_step(max(D(0), cash)/(price*(1+fee))))
+                if q:
+                    cost = q*price*fee
+                    if order.intent.side == Side.BUY:
+                        cash -= q*price + cost
+                        basis += q*price
+                        position += q
+                    else:
+                        basis -= basis*q/position
+                        position -= q
+                        cash += q*price-cost
+                    budget -= q
+                    order.cumulative_filled_quantity += q
+                    fills.append(dict(execution_date=bar['time'], side=order.intent.side.value,
+                        executed_shares=float(q), execution_price=float(price), fee=float(cost),
+                        slippage=float(q*abs(price-close)), trade_notional=float(q*price),
+                        transaction_cost=float(cost+q*abs(price-close))))
+            if order.cumulative_filled_quantity < order.intent.quantity:
+                active.append(order)
+        orders = active if quantity is not None else []
+        if i == 0 and quantity is not None or targets is not None:
+            target = D(quantity) if quantity is not None else D(targets[i])
+            target = floor_step(min(D(maximum_inventory), target, capital/(close*(1+slip)*(1+fee))))
+            delta = target-position
+            side = Side.BUY if delta >= 0 else Side.SELL
+            limit = (close*(1+slip) // step * step if side == Side.BUY else
+                     (close*(1-slip)/step).to_integral_value(rounding='ROUND_CEILING')*step)
+            try:
+                parts = partition_control_orders(abs(delta), limit, step=step, minimum_notional=minimum_notional, maximum_order=maximum_order)
+            except ValueError:
+                if quantity is not None:
+                    raise
+                # A lagged target may require an untradeable dust adjustment.
+                parts = []
+            for q in parts:
+                orders.append(SimpleNamespace(intent=SimpleNamespace(side=side,
+                    order_type=OrderType.LIMIT, limit_price=limit, quantity=q),
+                    cumulative_filled_quantity=D(0)))
+        reserved = sum(((o.intent.quantity-o.cumulative_filled_quantity)*o.intent.limit_price*(1+fee)
+                        for o in orders if o.intent.side == Side.BUY), D(0))
+        rows.append(dict(date=bar['time'], close=float(close), inventory=float(position),
+            equity=float(cash+position*close), net_exposure=float(position*close),
+            committed=float(basis+reserved), cash=float(cash)))
+    columns = ['execution_date', 'side', 'executed_shares', 'execution_price', 'fee',
+               'slippage', 'trade_notional', 'transaction_cost']
+    return pd.DataFrame(rows), pd.DataFrame(fills, columns=columns)
+
+
+
+def passive_control_stats(nav, fills, *, capital, annualization_periods):
+    import numpy as np
+    capital = float(capital)
+    equity = np.r_[capital, nav.equity.to_numpy()]
+    returns = np.diff(equity)/equity[:-1]
+    vol = float(np.std(returns, ddof=1))
+    down = float(np.sqrt(np.mean(np.minimum(returns, 0)**2)))
+    pnl = float(equity[-1]-capital)
+    return dict(net_pnl=pnl, net_return=pnl/capital,
+        max_drawdown=float(np.max(1-equity/np.maximum.accumulate(equity))),
+        mean_notional=float(nav.net_exposure.mean()), max_notional=float(nav.net_exposure.max()),
+        max_committed=float(nav.committed.max()), holding_fraction=float(nav.inventory.ne(0).mean()),
+        fills=len(fills), turnover_usdt=float(fills.trade_notional.sum()),
+        turnover_initial_capital=float(fills.trade_notional.sum()/capital),
+        fees=float(fills.fee.sum()), slippage=float(fills.slippage.sum()),
+        total_cost=float(fills.transaction_cost.sum()), hourly_volatility=vol,
+        annualized_volatility=vol*np.sqrt(annualization_periods), downside_hourly=down,
+        sharpe=float(np.mean(returns)/vol*np.sqrt(annualization_periods)) if vol else None,
+        sortino=float(np.mean(returns)/down*np.sqrt(annualization_periods)) if down else None)
+

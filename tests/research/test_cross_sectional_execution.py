@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from factorlab.experiments.grid_exposure_benchmark import fifo_control
+from factorlab.trading.fifo import fifo_control
 from factorlab.research.multi_mechanism_execution import replay
 
 
