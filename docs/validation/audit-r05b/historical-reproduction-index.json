@@ -23610,6 +23610,279 @@
       ],
       "preservation_record_commit": "c7303a09fcdd8a010bb0dd33ee8d4029bed72392",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-forward-final-preservation"
+    },
+    {
+      "project": "closed-safety-dossiers",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "b13e0a9f3bc912e9dbef1a1e06ea7c4fa39df690",
+      "assets": [
+        {
+          "source": "docs/validation/p2-05/performance.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "12fed69a2965f564a846ead7b7710e6584cd345d"
+        },
+        {
+          "source": "docs/validation/p23-02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "181fb4f026c16ba2c5e6859ceff1bd6a1e38ebb6"
+        },
+        {
+          "source": "docs/validation/p3-09/evidence/manifest.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ea033d362537f681a0cad7fa78fec2f655ed9f86"
+        },
+        {
+          "source": "docs/validation/p3-09/evidence/prediction-comparison.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "865a9dc414ca19e50f856471fbae46ac4b5746a6"
+        },
+        {
+          "source": "docs/validation/p3-09/evidence/score/factor_score/folds.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "fd804940f95e67c7d55367b90e863b3b12a0a727"
+        },
+        {
+          "source": "docs/validation/p3-09/evidence/score/lightgbm/folds.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "fb52abca74a19a92995f28efa391422db3827401"
+        },
+        {
+          "source": "docs/validation/p3-09/evidence/score/ridge/folds.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "766e824062f67af7c9707ec8788276b8b7f58eb3"
+        },
+        {
+          "source": "docs/validation/p3-09/evidence/score/xgboost/folds.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "bc1b27a57dba4a8d2d0355dcb270965df32087d2"
+        },
+        {
+          "source": "docs/validation/p3-09/evidence/summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d993b4eba1ea41a50db45d0310b339c85e8637eb"
+        },
+        {
+          "source": "docs/validation/p3-12/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ea0f6bb4b8e9e09779c801804c6c4e45f127e40e"
+        },
+        {
+          "source": "docs/validation/p3-12/results.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "7f355bdb71f2c47bac2eac3c42f34f57ead91e6f"
+        },
+        {
+          "source": "docs/validation/p6-d01/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d6b363e06b26b41ea591682c542a9d0058f3791d"
+        },
+        {
+          "source": "docs/validation/p6-d01/manifest.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "528bf9ead7c7dfa589d834c07924d011e9b272f2"
+        },
+        {
+          "source": "docs/validation/p6-d01/quality.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "8666b6e8ffc9b1f65f38ea85eb1e39168b161473"
+        },
+        {
+          "source": "docs/validation/p6-d01/year-coverage.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "8d034c364a4623a5ddd28d288114142024ebc292"
+        },
+        {
+          "source": "docs/validation/p6-e01/EVENT_EVIDENCE.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "da6f7624aaf733e13c60c42f354650d2fac3e620"
+        },
+        {
+          "source": "docs/validation/p6-e01/FIELD_COVERAGE.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e5f22a9b698299caa16a3ed364d654b77105dfa1"
+        },
+        {
+          "source": "docs/validation/p6-e01/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6578ec7ed850a8631752415cf43bc08f1939bc4c"
+        },
+        {
+          "source": "docs/validation/p6-e01/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f6e02a0ce6f1ca159a1e976446b8751fdaec7f81"
+        },
+        {
+          "source": "docs/validation/p6-r01/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "945b9a5132d8e2446c80009d121a20056d924957"
+        },
+        {
+          "source": "docs/validation/p6-r01/account-metrics.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f35c2c8987790fd27f31ff1f90f089cd65d29982"
+        },
+        {
+          "source": "docs/validation/p6-r01/annual.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "96aadce494cf0109fc5efea5e96aadfab96a3244"
+        },
+        {
+          "source": "docs/validation/p6-r01/exposure-returns.png",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "82616b97e4cf44604230c1b780d2bf133bc29c33"
+        },
+        {
+          "source": "docs/validation/p6-r01/frozen-sample.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "026c970254d3d3179c07d84dfa6b748498aaa5b0"
+        },
+        {
+          "source": "docs/validation/p6-r01/industry.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "8c5062d81a26e67dc3bfcb6e7860009095cc2549"
+        },
+        {
+          "source": "docs/validation/p6-r01/leave_one_security_out.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d91abfa8f99f66e1a85c4fba9cdc0c6698f09409"
+        },
+        {
+          "source": "docs/validation/p6-r01/overall.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ee309ac38c9b108d4717c9cb59af921b75ede9cd"
+        },
+        {
+          "source": "docs/validation/p6-r01/real-summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d1874c1202b40fdd89136d5f6454479c184c15c8"
+        },
+        {
+          "source": "docs/validation/p9-01/daily-nav.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "81d19eb131f1f20e01c42aeba2eee90703faeda4"
+        },
+        {
+          "source": "docs/validation/p9-01/result.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1f495f5cf08a206ae34a8378550945ec47afa343"
+        },
+        {
+          "source": "docs/validation/p9-01/valuation-gaps.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "53fde656d2e23889df09e6b76237f6eceb4b2969"
+        },
+        {
+          "source": "docs/validation/p9-01/verification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ff9277477dbefaaf688372978f033b478903e535"
+        },
+        {
+          "source": "docs/validation/p9-c02/corporate-action-events.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f03bd2786e2e8759cd2c1f6912f17e83971937a7"
+        },
+        {
+          "source": "docs/validation/p9-c02/verification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "fc0508bb002fd079be78c45612b8915ddc874b2e"
+        },
+        {
+          "source": "docs/validation/p9-d01/public-sources.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a839ec4417b0124a9917299f0b5aa3f504901b0d"
+        },
+        {
+          "source": "docs/validation/p9-d01/result.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d7c3355cc99389b95c69390d359dab8acff017ca"
+        },
+        {
+          "source": "docs/validation/p9-d01/verification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d403579d78b12afbdecae4464ccad71341ec7ac2"
+        },
+        {
+          "source": "docs/validation/p9-d02-preflight/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "932524fdb06f6e94a3c8640ae55d3ff192072b0a"
+        },
+        {
+          "source": "docs/validation/p9-d02-preflight/summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b677bd2b225795a218ca343214b3f78647e2a8af"
+        },
+        {
+          "source": "docs/validation/p9-d02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "233f59b4bfe3df26c78d41a487f2d5cb91e124f0"
+        },
+        {
+          "source": "docs/validation/p9-d02/evidence-consumption.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c40ed742bd66bc6c2ef7edcd892b884459d4507a"
+        },
+        {
+          "source": "docs/validation/p9-d02/results.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6cf72d2a2fbf69260f7157570c3a07f5f154b833"
+        },
+        {
+          "source": "docs/validation/p9-d02/verification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "7b987bb68622a49c5f1430fc3c73aefd8bde6310"
+        },
+        {
+          "source": "docs/validation/p9-d03/evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9eb477b2b61ac4784a56c5992f8edac76f52983e"
+        },
+        {
+          "source": "docs/validation/p9-d03/valuation-policy.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "bf25f5efed15f5204ea1e228e97a6e62db59e622"
+        },
+        {
+          "source": "docs/validation/p9-d03/verification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6235b2b2c5ec6804d46a499a76e67fc4650d9f6b"
+        },
+        {
+          "source": "docs/validation/p9-d06/delisting-timeline.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b9ba85f5f21eaaac87deae9023625ce545a84c45"
+        },
+        {
+          "source": "docs/validation/p9-d06/execution-results.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9a44b810462e953bbae71c24a194f9d4cd3904c1"
+        },
+        {
+          "source": "docs/validation/p9-d06/remaining-blockers.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e987db1c06307215d7894b396ca748e35d6d8825"
+        },
+        {
+          "source": "docs/validation/p9-d06/rights-transition.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e93a2f2b757c4f219e7fad32872a4048c512ec81"
+        },
+        {
+          "source": "docs/validation/p9-d06/valuation-evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ee25ab19ac5aff7b038f52773c4e1a48cd2cee3b"
+        },
+        {
+          "source": "docs/validation/p9-d06/verification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "828599529cf9064d4b68975faa7148a777e466dd"
+        },
+        {
+          "source": "docs/validation/tradfi-joint-production/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0b5a3b06d239f28017ed47173230fdbff7778780"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }
