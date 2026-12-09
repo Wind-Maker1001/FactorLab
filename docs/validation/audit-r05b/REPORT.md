@@ -1,0 +1,59 @@
+# AUDIT-R05B：科研与工程历史资产归属治理
+
+状态：实施中。
+
+公共基线：`3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82`。
+科研基线：`88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95`。
+依赖方向：FactorLab-Research → FactorLab。
+
+本轮覆盖全部 Git 跟踪资产，并对 tests、tools、docs/validation 中测试与可执行验收代码分类。公共金融、安全、恢复、安装及 API 合同保留；项目测试随项目；退役工程控制器进入科研仓库独立工程历史档案。迁移前保全目标，目标提交推送成功后才移除公共来源。原始回执、hash 与历史资格不重写。
+
+## 当前执行状态
+
+- 两仓库 main 基线已获取，独立 R05B 分支/worktree 已创建。
+- 项目族及测试生命周期分类进行中，已开始按保全成功的批次删除公共历史资产。测试及可执行验收清单现有 1,440 条逐文件记录，包含全部 1,063 个 `tests/` 跟踪路径；仍有未决生命周期与 fixture 闭包，不能据此宣告语义分类完成。
+- `test_perp_risk.py` 已确认需按节点拆分：固定七场景交付归历史实验，其余金融合同保留。只读 Paper 导出解析闭包已原样提取至 `research/perp_risk_inputs.py`，相关测试改用公共入口；合成规则、价格与 Monte Carlo fixture 已提取到 `tests/research/perp_risk_fixtures.py`，两文件回归通过 48 项（5.68s）；固定交付节点仍保留原入口，待科研保全推送后移出。
+- 已从基线 Git blob 向科研档案补充保全 17 个历史测试/fixture，公共来源尚未移除，许可与复现闭包检查仍待完成。
+- P16 basis 测试已识别六个直接验证公共 replay 钱包准备金与资金费合同的节点，并提取到 `test_replay_wallet_reserves.py`，六项全部通过（4.86s）；原文件保留至历史保全推送。Liquidity-carry 测试已逐断言确认属于具体冻结项目协议，随该项目保全。
+- 公共绩效统计已提取至 `metrics/risk.py`，当前 alpha 与多机制执行消费者已改用该入口；原历史实现不改。公共目标选择所需 Pareto `nondominated` 已归入 `research/objectives.py`，不再通过历史 grid study 导入。
+- Walk-forward 测试剩余 discovery import 已解除，summary-only 与预算等公共诊断断言原样保留；10 项定向回归通过（26 项未选择）。
+- `grid_monte_carlo` 的峰值内存探针与 close-only 小时观察构造已归入既有资源/网格输入模块，当前两个消费者不再导入该历史实验。初次 native 回归因测试环境缺少既定 `ziglang` 依赖而失败（18 failed、21 passed、1 skipped）；安装项目声明的可选依赖后，native、输入、置换与四模型特征选择联合回归通过 76 项（141.57s）。
+- 共享账户账务核对已原样提取至 `backtest/accounting.py`，公司行动消费者不再依赖历史共享组合策略；28 项公司行动账务回归通过（4.17s）。
+- 市场面板与执行所用 funding event 身份/信号校验已从历史 multi-mechanism campaign 提取到 `cross_sectional_data.py`；同时间 Regular/Special 结算经济合同未确认的既有 TODO 和拒绝边界保留，相关数据、执行及钱包回归通过 23 项（6.10s）。
+- 通用 Paper runner 已提取至 `research/paper.py`，网格模拟、压力测试及资金费测试改用公共入口；保持执行、费用、资金费 tie 与回执语义，排除历史固定场景及 inventory-risk 分支。相关回归通过 83 项（28.11s）。
+- HAC 均值标准误已归入既有 `metrics/robustness.py`，当前跨策略分配不再导入历史 model study；34 项回归通过（5.67s）。受价格资格门控的 raw feature/label 面板闭包归入既有 `price_inputs.py`，复用正式 factor expression API，保留窗口、缺失路径与横截面计算；35 项价格消费合同回归通过（4.06s）。
+- Grid 预算执行闭包已原样归入 `strategies/grid_budget.py`，当前压力适配器不再依赖历史实验路径；执行、恢复与压力工作负载回归通过 56 项（9.38s）。通用 paired-stress 控制器及其精确资源计量闭包已分别归入 `strategy_stress/study.py` 和既有 `research_resources.py`，相关回归通过 18 项（18.97s）。
+- 当前横截面 replay 所用 NPZ 面板加载器和 factor study 所用 UTC 半开 walk-forward folds 已分别归入 `cross_sectional_data.py`、`cross_sectional_study.py`，不再通过历史 multi-mechanism campaign 导入；相关回归通过 17 项（10.60s），注册 campaign 消费者尚未闭合。
+- 注册 factor 工作负载使用的资格统计、合同冻结和 universe 阶段已归入既有 `factor_workloads.py`，不再导入历史 CLI；34 项注册研究合同回归通过（13.39s）。
+- 注册 grid-scan 的配置构建与指标归约闭包已归入 `grid_simulation/scan.py`，注册入口保持不变，历史 parameter study 原件不改；scan、study、batch 与 discovery 联合回归通过 134 项（14.55s）。
+- P22-02 measure 测试的单个节点已逐断言确认是历史 sibling-subprocess 控制器集成，随 measure/study 脚本保全；当前 strategy component、包身份、runtime mismatch 与 Runner continuation 测试及参数化 V2 examples 保留公共归属。
+- 已对本次检查时的 1,952 个已复制资产（1,652 个独立原始 Git blob）进行目标字节与原始 blob 的直接比较，全部一致。该检查验证原件复制完整性，不代表许可审查或已推送保全完成；其后新增复制仍需纳入最终检查。
+- 已生成当前残留 inventory、静态/字面量 consumer closure 及基线/工作区架构比较。其状态均为实施中；文本候选与计算型动态入口尚待语义闭合，不作为零残留证明。
+- `docs/validation/p17-05/evidence.json` 含账户信息，科研工作区副本已撤下，禁止再分发；原始证据由基线提交及迁移映射所记 Git blob 保全，原始回执不改写。`p7-r04b-e01/exploratory-history/reconciliation.json` 的账户标识来源尚未确认，也已排除出科研上传副本并保留原始提交/blob；同族 `account-disposition.csv` 与 `exploratory-history/summary.csv` 中的 16 个账户标识均与该记录一致，两份副本也已排除上传并保留原始 Git 身份。P22-06 与 P23-R01 的另外两处命中已由生成代码确认为合成或 modeled-sleeve 标签。P21-03 的 `empirical/alpaca-paper.json` 经生成代码确认复制了已排除 P17-05 的账户观察（权益、现金与购买力），派生副本亦已排除上传，原始 Git 身份保留。P6-B01 的 `bars.parquet`、`funding.parquet`、`mark.parquet` 经 schema 检查确认保留逐条供应商观察，许可未确认，按原始输入规则排除上传；原始 Git 身份保留，缺少授权输入的复现保持 DATA_LIMITED。
+- 当前横截面账务审计使用的 signed FIFO 原语已从历史 benchmark 提取至 `trading/fifo.py`，保持费用分配与多空损益计算不变；历史原件仍在保全快照中。
+- 当前风险与永续执行消费者所用 `cashflow`、`position_settlements` 及时间解析闭包已提取至 `trading/funding.py`；固定日期、标的过滤及历史报告逻辑未纳入公共原语。
+- AUDIT-CLOSE 继续拥有其测试配置、CI selector、安全回归及 archive replay 修改；R05B 独立 worktree 不覆盖该工作区，后续共享修改按安全合同协调。
+
+P20 注册 model benchmark 适配器经闭包检查确认绑定冻结日期、seed 矩阵及历史回执协议，已改判随历史项目迁移；通用 `TrainingRequest`、预处理、checkpoint、预测回执及 `model_lifecycle` 保留。适配器和五个历史测试文件的基线原件已保全到科研工作区，共享注册与混合测试的八个基线原件也已保全。混合 standard-study 测试中当前共享预处理与模型 reload 断言已原样提取到既有 neural model 测试；初次定向执行因缺少可选 torch 依赖而跳过两项；按项目声明范围安装 torch 2.14.1 后，两项均通过（29.69s，8 deselected）。公共来源尚未移除。
+
+P7-R09 四份 baseline hourly/funding-settlements CSV 保留逐小时 close 与逐笔 rate/mark 观察，且被后续 funding-adaptive study 直接作为行情输入；这些并非仅含汇总统计的结果。再分发许可未确认，科研上传副本已排除，原始 Git 身份保留，相关复现需要授权输入。
+
+P19-R01 的 `traded-grid-funding-events.csv` 经协议输入链确认派生自上述 P7-R09 结算数据，仍保留逐笔 time/rate/mark 观察，故同样排除上传并保留原始 Git 身份。
+
+`tests/fixtures/p12_02_stochastic/paths.npz` 的全部冻结 study/scenario 路径已由固定 seed 的合成校准精确重现；7 项回归通过（5.60s，18 条既有 NumPy timezone warnings），该 fixture 不按历史行情输入排除。
+
+混合 `automatic.py` 的基线原件已补充保全到 Binance 历史项目快照，公共通用能力保留，历史模式节点及验证/dispatch 分支已记录拆分边界；尚未删除公共分支。迁移映射中 608 条无保全状态记录经批量核对为 598 条 KEEP 与 10 条公共内部迁移，不是待复制历史资产。
+
+## 未闭合的公共消费者
+
+`research/automatic.py` 的 Binance 模式仍依赖 `research/binance_perpetual.py`。该合同显式限定 NVDAUSDT，并包含历史消费截止时间及既有研究身份；模拟器同时依赖 `experiments/grid_f11_f08_offline.py` 的 campaign 生命周期。现有公共 Paper、资金费和限价退出原语不足以等价替换 POST 配额、限价带、合成订单簿及退出尝试语义。最小符号提取仍会带入近乎完整历史引擎，不能作为通用原语迁移。后续按历史消费者随项目迁移的边界，继续拆分 `automatic.py` 的历史执行模式与通用自定义策略能力；不能将整个 campaign 引擎复制后宣称公共提取完成。原实现保留，混合消费者闭包尚未完成。
+
+## 验证
+
+`test_cross_sectional_audit.py` 与 `test_cross_sectional_execution.py` 在本轮 signed FIFO 提取后通过：20 passed（4.64s）。资金费原语提取后，`test_perp_risk.py`、`test_perp_risk_paper_funding.py` 与 `test_market_economics_math.py` 通过：59 passed（5.87s）。随后只读 Paper 输入闭包提取后，前两文件再次通过：48 passed（2.94s），覆盖导出完整性及资金费时序拒绝边界。
+
+基线默认收集记录为 14729/14731 项、2 deselected、1 error；错误来自历史控制器读取缺失的 `.github/workflows/market-admission.yml`，需按其生命周期处理，不伪造工作流或删除有效断言。本轮安装验证、迁移后默认收集及独立 diff 审查尚未完成。R05 旧验证记录仅是历史证据，不充作 R05B 结果。
+
+## 已交付批次：P13-01
+
+科研提交 `5482d7db4bc692ac9e85384487f8ca5b3f329d5b` 已推送，远端分支身份已确认。MIT 源码、两个测量控制器、共享冻结加载器和原始性能报告按原相对布局保全；不包含行情输入。公共侧已移除无当前消费者的完整 study 控制器和报告。共享 benchmark/helper 仍有其他退役控制器消费者，随这些闭包后续迁出，当前不制造断裂导入。定向工具与测试引用检查未发现被移除入口的当前消费者，未重跑无关数值测试。AUDIT-CLOSE #421 已纳入（`fddecabd05d4661f1365cfc1c19d9e8a7208d402`），本批不修改其测试选择或金融安全合同。
