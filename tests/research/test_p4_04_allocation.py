@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from tools.research.audit_p4_04_allocation import (
+from factorlab.application.signal_propagation import (
     compare_feedback, rank_distance, ranking, weight_distance,
 )
 from factorlab.application.research_pipeline import prediction_targets

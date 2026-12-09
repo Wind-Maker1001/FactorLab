@@ -27232,10 +27232,10 @@
     {
       "source": "tests/research/test_p4_04_allocation.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_feedback_comparison_ignores_only_extra_telemetry, test_ranking_ties_are_not_broken_by_symbol, test_real_allocator_contract_across_objectives, test_union_support_distance_includes_exited_symbols. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current ranking, rank distance, weight distance and feedback comparison extend existing signal propagation. Four synthetic tests retain tie, support union, allocator and execution mismatch assertions. Fixed allocation and CSMAR query controllers and closed tri-source dossiers retire with complete originals.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Attribution adapters preserve ties, union support and actual execution differences.",
       "fixtures": [],
       "test_functions": [
@@ -27251,7 +27251,8 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "3c6caadab4fdf72d0ff650180ae9539b71354995"
     },
     {
       "source": "tests/research/test_p5_d01_data_quality.py",

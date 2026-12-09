@@ -321,3 +321,5 @@ F03 reporting requires an explicit caller baseline run instead of a historical r
 F06 and convergence current tests use independent synthetic grid and study declarations instead of historical repository configuration. Versioned RNG seed and slot semantics, conditioned-tail inventory and participation assertions remain intact.
 
 Configured repair, raw smoke, TDX staging, supervised source diagnostics and generic paper/synthetic examples remain current capabilities after historical defaults are removed. Active committed-byte publication admission scanner retains its exact security policy.
+
+Current ranking, rank distance, weight distance and feedback comparison extend existing signal propagation. Four synthetic tests retain tie, support union, allocator and execution mismatch assertions. Fixed allocation and CSMAR query controllers and closed tri-source dossiers retire with complete originals.

@@ -23444,6 +23444,94 @@
       ],
       "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-fixtures-preservation"
+    },
+    {
+      "project": "allocation-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/audit_p4_04_allocation.py",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "5eafe653c719898d182cd7224a69338092dec8fe"
+        },
+        {
+          "source": "tools/data/query_p3_d02_csmar.py",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "e882572ed80cfb5d16cc5c1300acf89e409874be"
+        },
+        {
+          "source": "docs/validation/tri-source/assets/inventory.csv",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "a4cb93a238aea2394cdb48c884a3fd4b6f1780fe"
+        },
+        {
+          "source": "docs/validation/tri-source/assets/provenance.json",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "60be9ffe105f3c8bd721800461cfb030e7cc404c"
+        },
+        {
+          "source": "docs/validation/tri-source/assets/REPORT.md",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "c298ac02c54d0ca242ab19ddeca81ed96e8a4f8b"
+        },
+        {
+          "source": "docs/validation/tri-source/assets/summary.json",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "a1b996dae6b6dcf7bc6f91e9e3de9debe641dbbd"
+        },
+        {
+          "source": "docs/validation/tri-source/market/input-manifest.json",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "4f529475049716eb386207db69212263e1751d33"
+        },
+        {
+          "source": "docs/validation/tri-source/market/REPORT.md",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "a8b090200cdbde1670f63778aa8ef50bcdda487e"
+        },
+        {
+          "source": "docs/validation/tri-source/market/summary.json",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "3ec3a44879e21aeeb6649205ed3881475ecfb538"
+        },
+        {
+          "source": "docs/validation/tri-source/semantics/corporate-actions.csv",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "73835fa75c0ae428d4047803a88d7a67c52bff5c"
+        },
+        {
+          "source": "docs/validation/tri-source/semantics/identity-membership.csv",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "412b2582ec18f48c43894014d42d4052621ae23e"
+        },
+        {
+          "source": "docs/validation/tri-source/semantics/REPORT.md",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "ce8f6c80107408e1843fec28d2d6a41b7ca7d205"
+        },
+        {
+          "source": "docs/validation/tri-source/market/fixed24/REPORT.md",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "f4e59e1e11229d0ba0b3eff4a3a18b6428701a30"
+        },
+        {
+          "source": "docs/validation/tri-source/market/pilot-final/REPORT.md",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "4365c34da5890ca1aaaa1438e09fb50442d3bee0"
+        },
+        {
+          "source": "src/factorlab/application/signal_propagation.py",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "3d667d362ab8c6da9d5686e7abdbce4428a048af"
+        },
+        {
+          "source": "tests/research/test_p4_04_allocation.py",
+          "source_commit": "1f0352fff89a744a9fd6dec32301cdfbeb56f1ad",
+          "source_blob": "b659a240cdec69337e87ba8578aaf8ee65931a90"
+        }
+      ],
+      "preservation_record_commit": "3c6caadab4fdf72d0ff650180ae9539b71354995",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-allocation-final-preservation"
     }
   ]
 }

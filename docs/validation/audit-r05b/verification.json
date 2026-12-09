@@ -3361,10 +3361,31 @@
       "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764",
       "public_removed": [],
       "validation": "18 retained F06 and convergence cases passed across initial15 and exact corrected cases; no current assertion removed or weakened."
+    },
+    {
+      "project": "allocation-consumer-closure",
+      "preservation_record_commit": "3c6caadab4fdf72d0ff650180ae9539b71354995",
+      "public_removed": [
+        "tools/research/audit_p4_04_allocation.py",
+        "tools/data/query_p3_d02_csmar.py",
+        "docs/validation/tri-source/assets/inventory.csv",
+        "docs/validation/tri-source/assets/provenance.json",
+        "docs/validation/tri-source/assets/REPORT.md",
+        "docs/validation/tri-source/assets/summary.json",
+        "docs/validation/tri-source/market/input-manifest.json",
+        "docs/validation/tri-source/market/REPORT.md",
+        "docs/validation/tri-source/market/summary.json",
+        "docs/validation/tri-source/semantics/corporate-actions.csv",
+        "docs/validation/tri-source/semantics/identity-membership.csv",
+        "docs/validation/tri-source/semantics/REPORT.md",
+        "docs/validation/tri-source/market/fixed24/REPORT.md",
+        "docs/validation/tri-source/market/pilot-final/REPORT.md"
+      ],
+      "validation": "All four synthetic allocation comparison tests passed; scoped tri-source source/test/tool consumer closure complete after fixed-income retirement."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1479,
+    "removed_paths": 1493,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
