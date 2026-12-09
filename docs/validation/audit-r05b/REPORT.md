@@ -34,7 +34,7 @@
 - 当前风险与永续执行消费者所用 `cashflow`、`position_settlements` 及时间解析闭包已提取至 `trading/funding.py`；固定日期、标的过滤及历史报告逻辑未纳入公共原语。
 - 已纳入 AUDIT-CLOSE #421（`fddecabd05d4661f1365cfc1c19d9e8a7208d402`），保留其测试配置、CI selector、安全回归及 archive replay 合同。
 
-P20 注册 model benchmark 适配器经闭包检查确认绑定冻结日期、seed 矩阵及历史回执协议，已改判随历史项目迁移；通用 `TrainingRequest`、预处理、checkpoint、预测回执及 `model_lifecycle` 保留。适配器和五个历史测试文件的基线原件已保全到科研工作区，共享注册与混合测试的八个基线原件也已保全。混合 standard-study 测试中当前共享预处理与模型 reload 断言已原样提取到既有 neural model 测试；初次定向执行因缺少可选 torch 依赖而跳过两项；按项目声明范围安装 torch 2.14.1 后，两项均通过（29.69s，8 deselected）。公共来源尚未移除。
+P20 注册 model benchmark 适配器经闭包检查确认绑定冻结日期、seed 矩阵及历史回执协议，已改判随历史项目迁移；通用 `TrainingRequest`、预处理、checkpoint、预测回执及 `model_lifecycle` 保留。适配器和五个历史测试文件的基线原件已保全到科研工作区，共享注册与混合测试的八个基线原件也已保全。混合 standard-study 测试中当前共享预处理与模型 reload 断言已原样提取到既有 neural model 测试；初次定向执行因缺少可选 torch 依赖而跳过两项；按项目声明范围安装 torch 2.14.1 后，两项均通过（29.69s，8 deselected）。原 standard-study 混合测试随后已保全推送并迁出；适配器及共享注册的剩余消费者继续处理。
 
 P7-R09 四份 baseline hourly/funding-settlements CSV 保留逐小时 close 与逐笔 rate/mark 观察，且被后续 funding-adaptive study 直接作为行情输入；这些并非仅含汇总统计的结果。再分发许可未确认，科研上传副本已排除，原始 Git 身份保留，相关复现需要授权输入。
 
@@ -46,13 +46,13 @@ P19-R01 的 `traded-grid-funding-events.csv` 经协议输入链确认派生自�
 
 ## 未闭合的公共消费者
 
-`research/automatic.py` 的 Binance 模式仍依赖 `research/binance_perpetual.py`。该合同显式限定 NVDAUSDT，并包含历史消费截止时间及既有研究身份；模拟器同时依赖 `experiments/grid_f11_f08_offline.py` 的 campaign 生命周期。现有公共 Paper、资金费和限价退出原语不足以等价替换 POST 配额、限价带、合成订单簿及退出尝试语义。最小符号提取仍会带入近乎完整历史引擎，不能作为通用原语迁移。后续按历史消费者随项目迁移的边界，继续拆分 `automatic.py` 的历史执行模式与通用自定义策略能力；不能将整个 campaign 引擎复制后宣称公共提取完成。原实现保留，混合消费者闭包尚未完成。
+`research/automatic.py` 的 Binance 模式仍依赖 `research/binance_perpetual.py`。该合同显式限定 NVDAUSDT，并包含历史消费截止时间及既有研究身份；模拟器同时依赖 `experiments/grid_f11_f08_offline.py` 的 campaign 生命周期。POST 配额、限价带、合成订单簿及退出尝试语义已从原实验提取至 `research/paper_execution.py`，因果输入及配置构造扩展既有 `strategies/grid_adaptive.py`，18 项定向回归通过。金融模拟器必须完整保留，不能仅保留资金费算术或 target_quantity。固定 NVDA 选拔、历史消费注册与导出仍需迁出；`automatic.py` 的历史执行模式、通用自定义策略能力及混合测试正在按此边界拆分。
 
 ## 验证
 
 `test_cross_sectional_audit.py` 与 `test_cross_sectional_execution.py` 在本轮 signed FIFO 提取后通过：20 passed（4.64s）。资金费原语提取后，`test_perp_risk.py`、`test_perp_risk_paper_funding.py` 与 `test_market_economics_math.py` 通过：59 passed（5.87s）。随后只读 Paper 输入闭包提取后，前两文件再次通过：48 passed（2.94s），覆盖导出完整性及资金费时序拒绝边界。
 
-基线默认收集记录为 14729/14731 项、2 deselected、1 error；错误来自历史控制器读取缺失的 `.github/workflows/market-admission.yml`，需按其生命周期处理，不伪造工作流或删除有效断言。本轮安装验证、迁移后默认收集及独立 diff 审查尚未完成。R05 旧验证记录仅是历史证据，不充作 R05B 结果。
+基线默认收集记录为 14729/14731 项、2 deselected、1 error；错误来自历史控制器读取缺失的 `.github/workflows/market-admission.yml`，需按其生命周期处理，不伪造工作流或删除有效断言。迁移后默认收集在现有 factorlab-py313 环境通过（14493/14501 项，8 deselected；口径为后续 P20 测试迁出前）。本轮安装验证及独立 diff 审查尚未完成。R05 旧验证记录仅是历史证据，不充作 R05B 结果。
 
 ## 已交付批次：P13-01
 
@@ -82,9 +82,7 @@ MC-04 固定七场景控制器及 demo 闭包已保全到科研提交 `c3f584e80
 
 Regime campaign：353 份派生回放、统计及合成诊断结果已保全推送至 `b78563dff4b9184717a3376b0a017cfafbcc7227`；112 份含原始行情价格或嵌套价格锚的未修改资产隔离到本地，公共原件保留，未推断数据再分发许可。
 
-当前安全节点定向验证：13 passed、1 failed。失败为严格源码身份拒绝尚未提交的 7 份公共原语；不放宽身份合同。后接的默认收集因命令链中止尚未运行，待原语及消费者形成一致提交后仅重跑失败节点。
-
-公共原语及调用方已提交为 ；此前失败的严格源码身份节点复测通过（1 passed in 4.35s），未放宽断言。默认收集仍在运行。
+安全节点首次定向验证为 13 passed、1 failed，失败原因是严格源码身份拒绝尚未提交的 7 份公共原语。公共原语及调用方形成一致提交 `b7ca6427` 后，仅复测失败节点并通过（1 passed in 4.35s），身份合同未放宽。
 
 默认收集（base Python）：14457/14465 项、8 deselected、4 errors。修正保留测量工具对已迁出捕获脚本的地址常量依赖，复用现有 Environment.DEMO.host；另三个错误来自 base 环境缺少 baostock，改用已具备该依赖的现有 factorlab-py313 环境进行定向验证和收集。
 
@@ -94,6 +92,6 @@ P20 混合测试已物理拆分：原测试完整保全于科研提交 `552a15e4
 
 现有 factorlab-py313 环境默认收集通过：14493/14501 项，8 deselected，287.41s；torch/mcp 可选模块各有模块级 skip。测量工具依赖修复定向验证 5 passed in 1.09s。该收集口径在后续 P20 测试迁出之前。
 
-Binance 金融依赖闭包：预算持久化 broker、执行假设、限价退出规划提取到 research.paper_execution；因果小时输入、合成 funding 和 Grid 配置构造扩展既有 strategies.grid_adaptive。函数体不变，旧研究入口改为使用同一公共实现，定向回归运行中。原始文件在仓库外本地保全，未据此授权上传含历史观察的源码。
+Binance 金融依赖闭包：预算持久化 broker、执行假设、限价退出规划提取到 research.paper_execution；因果小时输入、合成 funding 和 Grid 配置构造扩展既有 strategies.grid_adaptive。函数体不变，旧研究入口改为使用同一公共实现，18 项定向回归通过。原始文件在仓库外本地保全，未据此授权上传含历史观察的源码。
 
 执行原语提取定向回归：18 passed in 17.16s，覆盖离线生命周期、限价退出及因果 funding。

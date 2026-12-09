@@ -1,0 +1,1683 @@
+{
+  "status": "IN_PROGRESS",
+  "public_baseline": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+  "research_baseline": "88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95",
+  "public_removal": "NOT_STARTED",
+  "research_preservation": "COPIED_NOT_YET_COMMITTED",
+  "checks": [
+    {
+      "name": "signed_fifo_current_consumers",
+      "command": "python -m pytest tests/research/test_cross_sectional_audit.py tests/research/test_cross_sectional_execution.py -q",
+      "result": "PASSED",
+      "passed": 20,
+      "seconds": 4.64
+    },
+    {
+      "name": "funding_primitive_current_consumers",
+      "command": "python -m pytest tests/research/test_perp_risk.py tests/research/test_perp_risk_paper_funding.py tests/research/test_market_economics_math.py -q",
+      "result": "PASSED",
+      "passed": 59,
+      "seconds": 5.87
+    },
+    {
+      "name": "paper_risk_input_extraction",
+      "command": "python -m pytest tests/research/test_perp_risk.py tests/research/test_perp_risk_paper_funding.py -q",
+      "result": "PASSED",
+      "passed": 48,
+      "seconds": 2.94
+    },
+    {
+      "name": "synthetic_risk_fixture_initial_import",
+      "result": "FAILED",
+      "collection_errors": 2,
+      "failure": "ModuleNotFoundError: No module named 'perp_risk_fixtures'",
+      "resolution": "Use the existing tests.research package import convention."
+    },
+    {
+      "name": "synthetic_risk_fixture_corrected_import",
+      "command": "python -m pytest tests/research/test_perp_risk.py tests/research/test_perp_risk_paper_funding.py -q",
+      "result": "PASSED",
+      "passed": 48,
+      "seconds": 5.68
+    },
+    {
+      "name": "public_wallet_reserve_partition",
+      "command": "python -m pytest tests/research/test_replay_wallet_reserves.py -q",
+      "result": "PASSED",
+      "passed": 6,
+      "seconds": 4.86,
+      "original_test_file": "Retained pending research preservation push; temporary duplicate nodes are not a final collection count."
+    },
+    {
+      "name": "public_redundancy_decoupling",
+      "command": "python -m pytest tests/research/test_walk_forward_factor_selection.py -q -k 'summary_only_redundancy or public_redundancy'",
+      "result": "PASSED",
+      "passed": 10,
+      "deselected": 26,
+      "seconds": 4.22
+    },
+    {
+      "name": "performance_extraction_initial_oracle",
+      "result": "FAILED",
+      "passed": 110,
+      "failed": 72,
+      "failure": "crypto_reference used return-side quantile/threshold CVaR rather than the existing signed loss-side quantile/fractional-tail arithmetic; includes signed-zero and one-ULP differences.",
+      "resolution": "Corrected independent sorted-loss reference to existing implementation convention; no financial implementation change."
+    },
+    {
+      "name": "performance_historical_differential",
+      "result": "PASSED",
+      "performance_comparisons": 162,
+      "tail_comparisons": 36,
+      "evidence_type": "Synchronous inline differential execution"
+    },
+    {
+      "name": "risk_and_objective_regressions",
+      "command": "python -m pytest tests/research/test_financial_risk_primitives.py tests/research/test_parameter_robustness.py tests/research/test_strategy_package_receipts.py -q",
+      "result": "PASSED",
+      "passed": 210,
+      "warnings": 3,
+      "seconds": 38.1
+    },
+    {
+      "name": "grid_helpers_initial_native_regression",
+      "result": "FAILED",
+      "passed": 21,
+      "failed": 18,
+      "skipped": 1,
+      "seconds": 21.23,
+      "failure": "Native parity requires declared optional ziglang distribution absent in the core runtime.",
+      "resolution": "Installed existing project optional ranges ziglang>=0.15,<0.16, lightgbm>=4.5,<4.7 and xgboost==2.1.4; subsequent native/four-model regression passed."
+    },
+    {
+      "name": "accounting_extraction_corporate_actions",
+      "command": "python -m pytest tests/research/test_shared_corporate_actions.py -q",
+      "result": "PASSED",
+      "passed": 28,
+      "seconds": 4.17
+    },
+    {
+      "name": "funding_observation_identity_extraction",
+      "command": "python -m pytest tests/research/test_cross_sectional_economic_data.py tests/research/test_cross_sectional_execution.py tests/research/test_replay_wallet_reserves.py -q",
+      "result": "PASSED",
+      "passed": 23,
+      "seconds": 6.1
+    },
+    {
+      "name": "grid_helpers_native_and_four_models",
+      "command": "python -m pytest tests/research/test_grid_batch_simulation.py tests/research/test_grid_batch_inputs.py tests/research/test_permutation_workloads.py tests/research/test_walk_forward_factor_selection.py -q",
+      "result": "PASSED",
+      "passed": 76,
+      "seconds": 141.57
+    },
+    {
+      "name": "hac_current_allocation_consumers",
+      "command": "python -m pytest tests/research/test_cross_strategy_study.py tests/research/test_cross_strategy_workloads.py -q",
+      "result": "PASSED",
+      "passed": 34,
+      "seconds": 5.67
+    },
+    {
+      "name": "generic_paper_extraction",
+      "command": "python -m pytest tests/research/test_perp_risk_paper_funding.py tests/research/test_grid_batch_simulation.py tests/research/test_grid_batch_funding.py tests/research/test_strategy_stress_adapters.py tests/research/test_strategy_stress_execution_contracts.py -q",
+      "result": "PASSED",
+      "passed": 83,
+      "seconds": 28.11
+    },
+    {
+      "name": "qualified_raw_panel_extraction",
+      "command": "python -m pytest tests/research/test_price_consumption.py -q",
+      "result": "PASSED",
+      "passed": 35,
+      "seconds": 4.06
+    },
+    {
+      "name": "budget_strategy_execution_relocation",
+      "command": "python -m pytest tests/research/test_grid_regime_budget.py tests/research/test_strategy_stress_adapters.py tests/research/test_strategy_stress_execution_contracts.py tests/research/test_stress_workloads.py -q",
+      "result": "PASSED",
+      "passed": 56,
+      "seconds": 9.38
+    },
+    {
+      "name": "paired_stress_controller_and_resource_extraction",
+      "command": "python -m pytest tests/research/test_strategy_stress_study.py tests/research/test_stress_workloads.py tests/research/test_research_resources.py -q",
+      "result": "PASSED",
+      "passed": 18,
+      "seconds": 18.97
+    },
+    {
+      "name": "registered_grid_scan_extraction",
+      "command": "python -m pytest tests/research/test_registered_grid_scan.py tests/research/test_grid_parameter_study.py tests/research/test_research_batch.py tests/research/test_research_discovery.py -q",
+      "result": "PASSED",
+      "passed": 134,
+      "seconds": 14.55
+    },
+    {
+      "name": "registered_factor_stage_extraction",
+      "command": "python -m pytest tests/research/test_registered_research.py -q",
+      "result": "PASSED",
+      "passed": 34,
+      "seconds": 13.39
+    },
+    {
+      "name": "panel_and_fold_consumer_extraction",
+      "command": "python -m pytest tests/research/test_cross_sectional_study.py tests/research/test_cross_sectional_registered.py tests/research/test_audit_inference_boundaries.py -q",
+      "result": "PASSED",
+      "passed": 17,
+      "seconds": 10.6
+    },
+    {
+      "name": "retained_neural_preprocessing_initial_environment",
+      "command": "python -m pytest tests/research/test_neural_models.py -q -k training_forwards_shared_preprocessor",
+      "result": "SKIPPED",
+      "skipped": 2,
+      "deselected": 8,
+      "seconds": 16.18,
+      "reason": "Optional torch distribution missing; not a passing validation."
+    },
+    {
+      "name": "retained_neural_preprocessing_with_declared_torch",
+      "command": "python -m pytest tests/research/test_neural_models.py -q -k training_forwards_shared_preprocessor",
+      "result": "PASSED",
+      "passed": 2,
+      "deselected": 8,
+      "seconds": 29.69
+    }
+  ],
+  "baseline_default_collection": {
+    "collected": 14729,
+    "total_reported": 14731,
+    "deselected": 2,
+    "errors": 1,
+    "failure": "Historical revision controller requires missing .github/workflows/market-admission.yml",
+    "disposition": "Lifecycle separation pending; do not fabricate a workflow or discard assertions."
+  },
+  "installed_public_acceptance": "NOT_RUN",
+  "installed_research_acceptance": "NOT_RUN",
+  "post_migration_default_collection": "NOT_RUN",
+  "independent_diff_review": "NOT_RUN",
+  "counting": "Checks overlap; passed counts must not be summed as unique test coverage.",
+  "redistribution_screening": {
+    "status": "IN_PROGRESS",
+    "method": "Credential-shaped and account-field pattern search; matching account values inspected structurally without publishing values. Pattern absence is not license or credential clearance.",
+    "account_field_candidates": [
+      "docs/validation/p7-r04b-e01/exploratory-history/reconciliation.json",
+      "docs/validation/p23-r01/research-workflow.json",
+      "docs/validation/p22-06/positive-comparison.json"
+    ],
+    "candidate_status": "PROVENANCE_REVIEW_REQUIRED_BEFORE_PUSH",
+    "confirmed_exclusion": "docs/validation/p17-05/evidence.json",
+    "raw_vendor_inputs": "Previously excluded unconfirmed-license input paths remain excluded.",
+    "account_candidate_dispositions": {
+      "docs/validation/p22-06/positive-comparison.json": {
+        "status": "SYNTHETIC_FIXTURE_LABEL",
+        "evidence": "docs/validation/p22-06/acceptance.py:62-71 creates deterministic synthetic controlled-offline metadata."
+      },
+      "docs/validation/p23-r01/research-workflow.json": {
+        "status": "MODELED_SLEEVE_LABEL",
+        "evidence": "docs/validation/p23-r01/prepare_research.py:45-49 generates symbol + -MODELED-SLEEVE labels; candidate values match suffix."
+      },
+      "docs/validation/p7-r04b-e01/exploratory-history/reconciliation.json": {
+        "status": "EXCLUDED_ORIGINAL_GIT_PRESERVED",
+        "evidence": "No exact source literal origin established; account values not published in this review."
+      }
+    },
+    "vendor_table_exclusions": {
+      "sources": [
+        "docs/validation/p6-b01/nvda/runs/real/bars.parquet",
+        "docs/validation/p6-b01/nvda/runs/real/funding.parquet",
+        "docs/validation/p6-b01/nvda/runs/real/mark.parquet"
+      ],
+      "status": "EXCLUDED_ORIGINAL_GIT_PRESERVED",
+      "evidence": "Parquet schema inspection confirms bar/funding/mark observations; no redistribution permission established."
+    },
+    "account_csv_exclusions": {
+      "sources": [
+        "docs/validation/p7-r04b-e01/account-disposition.csv",
+        "docs/validation/p7-r04b-e01/exploratory-history/summary.csv"
+      ],
+      "status": "EXCLUDED_ORIGINAL_GIT_PRESERVED",
+      "distinct_accounts_per_file": 16,
+      "matching_excluded_reconciliation_per_file": 16,
+      "reason": "All 16 account identifiers match the excluded reconciliation record; account provenance remains unconfirmed. Original commit/blob retained without redistribution."
+    },
+    "derived_account_observation_exclusions": {
+      "sources": [
+        "docs/validation/p21-03/empirical/alpaca-paper.json"
+      ],
+      "status": "EXCLUDED_ORIGINAL_GIT_PRESERVED",
+      "producer": "tools/validation/p21_03_execution_study.py:81-92",
+      "reason": "Producer copies official_paper_observation from excluded p17-05 account evidence, including account equity, cash and buying power. Original commit/blob retained without redistribution."
+    },
+    "jsonl_account_provenance": [
+      {
+        "source": "docs/validation/p21-03/capacity/capacity.jsonl",
+        "records": 9,
+        "account_review": "NO_ACCOUNT_FIELDS_IN_RECURSIVE_SCHEMA_REVIEW",
+        "content": "Derived capacity scenario metrics; input redistribution is a separate review."
+      },
+      {
+        "source": "docs/validation/p21-03/empirical/binance-demo/fills.jsonl",
+        "records": 20,
+        "account_review": "EXPLICIT_GENERATOR_ALIAS_CONFIRMED",
+        "producer": "tools/validation/p21_03_execution_study.py:29-43",
+        "content": "Execution/replay attribution output; not a raw vendor observation table. Account alias review does not certify other content."
+      },
+      {
+        "source": "docs/validation/p21-03/empirical/binance-demo/groups.jsonl",
+        "records": 10,
+        "account_review": "EXPLICIT_GENERATOR_ALIAS_CONFIRMED",
+        "producer": "tools/validation/p21_03_execution_study.py:29-43",
+        "content": "Execution/replay attribution output; not a raw vendor observation table. Account alias review does not certify other content."
+      },
+      {
+        "source": "docs/validation/p21-03/empirical/binance-demo/orders.jsonl",
+        "records": 31,
+        "account_review": "EXPLICIT_GENERATOR_ALIAS_CONFIRMED",
+        "producer": "tools/validation/p21_03_execution_study.py:29-43",
+        "content": "Execution/replay attribution output; not a raw vendor observation table. Account alias review does not certify other content."
+      },
+      {
+        "source": "docs/validation/p21-03/empirical/funding-carry/fills.jsonl",
+        "records": 618,
+        "account_review": "EXPLICIT_GENERATOR_ALIAS_CONFIRMED",
+        "producer": "src/factorlab/research/execution_tca/funding.py:35-37",
+        "content": "Execution/replay attribution output; not a raw vendor observation table. Account alias review does not certify other content."
+      },
+      {
+        "source": "docs/validation/p21-03/empirical/funding-carry/groups.jsonl",
+        "records": 96,
+        "account_review": "EXPLICIT_GENERATOR_ALIAS_CONFIRMED",
+        "producer": "src/factorlab/research/execution_tca/funding.py:35-37",
+        "content": "Execution/replay attribution output; not a raw vendor observation table. Account alias review does not certify other content."
+      },
+      {
+        "source": "docs/validation/p21-03/empirical/funding-carry/orders.jsonl",
+        "records": 618,
+        "account_review": "EXPLICIT_GENERATOR_ALIAS_CONFIRMED",
+        "producer": "src/factorlab/research/execution_tca/funding.py:35-37",
+        "content": "Execution/replay attribution output; not a raw vendor observation table. Account alias review does not certify other content."
+      }
+    ],
+    "embedded_market_csv_exclusions": {
+      "sources": [
+        "docs/validation/p7-r09/R04B-base-baseline-funding-settlements.csv",
+        "docs/validation/p7-r09/R04B-base-baseline-hourly.csv",
+        "docs/validation/p7-r09/R07-base-baseline-funding-settlements.csv",
+        "docs/validation/p7-r09/R07-base-baseline-hourly.csv"
+      ],
+      "status": "EXCLUDED_ORIGINAL_GIT_PRESERVED",
+      "evidence": "Embedded hourly close series and settlement rate/mark observations remain vendor data despite accompanying replay output. grid_funding_adaptive.py:277-320 consumes them as historical market inputs; redistribution permission is unconfirmed."
+    },
+    "derived_settlement_csv_exclusions": {
+      "sources": [
+        "docs/validation/p19-r01/traded-grid-funding-events.csv"
+      ],
+      "status": "EXCLUDED_ORIGINAL_GIT_PRESERVED",
+      "evidence": "Event-level overlay retains time/rate/mark observations from excluded P7-R09 historical settlements. GRID_PROTOCOL.md:66 identifies that original input; redistribution permission is unconfirmed."
+    },
+    "npz_fixture_provenance": {
+      "source": "tests/fixtures/p12_02_stochastic/paths.npz",
+      "status": "SYNTHETIC_PATHS_EXACTLY_REPRODUCED",
+      "producer_contract": "tests/research/test_p12_02_stochastic_generation_baseline.py:20-40",
+      "metadata": "tests/fixtures/p12_02_stochastic/metadata.json",
+      "seed": 912,
+      "calibration_seed": 721,
+      "result": "7 passed, 18 warnings in 5.60s",
+      "command": "python -m pytest tests/research/test_p12_02_stochastic_generation_baseline.py -q",
+      "coverage": "All stored study/scenario paths compared elementwise against synthetic calibration, including calibration errors and seeded batch boundaries."
+    },
+    "nested_json_account_candidates": {
+      "files": 30,
+      "method": "Recursive JSON key inspection over copied assets; field paths and types only, no account values published. Declared evidence class alone is not clearance.",
+      "records": [
+        {
+          "source": "configs/research/p16_r01_alpha_discovery.json",
+          "fields": [
+            "/original_shadow/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "configs/research/p20_r01_model_benchmark.json",
+          "fields": [
+            "/account"
+          ],
+          "status": "BACKTEST_CONFIGURATION_NOT_ACCOUNT_OBSERVATION",
+          "evidence": "Account object defines engine, execution, fees, initial cash and selection, not an observed broker identity."
+        },
+        {
+          "source": "configs/strategies/frozen_sleeves/d12086.json",
+          "fields": [
+            "/*/account_id"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "configs/strategies/frozen_sleeves/k11709.json",
+          "fields": [
+            "/*/account_id"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "configs/strategies/frozen_sleeves/v11900.json",
+          "fields": [
+            "/*/account_id"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "configs/strategies/frozen_sleeves/z7780.json",
+          "fields": [
+            "/*/account_id"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/research/p21-r01/e/qualification-matrix.json",
+          "fields": [
+            "/sources/ACCOUNT"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/exh-02/evidence.json",
+          "fields": [
+            "/paper/prewindow_observation/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/exh-02/paper-capabilities.json",
+          "fields": [
+            "/account",
+            "/open_window_observation/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/p11-02/official-observation-20261201.json",
+          "fields": [
+            "/account"
+          ],
+          "status": "OFFICIAL_PAPER_CONTEXT_CONFIRMED",
+          "evidence": "docs/validation/p11-02/REPORT.md:19-54 explicitly identifies original owner Paper credentials and official Paper observations.",
+          "qualification": "Paper context is established; this does not authorize production data or credential redistribution."
+        },
+        {
+          "source": "docs/validation/p11-02/official-paper.json",
+          "fields": [
+            "/account",
+            "/account/buying_power"
+          ],
+          "status": "OFFICIAL_PAPER_CONTEXT_CONFIRMED",
+          "evidence": "docs/validation/p11-02/REPORT.md:19-54 explicitly identifies original owner Paper credentials and official Paper observations.",
+          "qualification": "Paper context is established; this does not authorize production data or credential redistribution."
+        },
+        {
+          "source": "docs/validation/p14-02/measurements.json",
+          "fields": [
+            "/account"
+          ],
+          "status": "HISTORICAL_REPLAY_PERFORMANCE_CONTEXT_CONFIRMED",
+          "evidence": "tools/research/benchmark_p14_02.py:43-59 constructs parameterized replay accounts with calculated initial capital; docs/validation/p14-02/REPORT.md:52-67 describes the twelve-account engineering workload.",
+          "qualification": "Account field names the benchmark workload, not an observed production broker account. Historical input permissions remain separately reviewed."
+        },
+        {
+          "source": "docs/validation/p16-02/official-roundtrip.json",
+          "fields": [
+            "/plans/*/request/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/p16-04/completed-window-capital-orders.json",
+          "fields": [
+            "/portfolio.sqlite3/capital_accounts/*/account",
+            "/portfolio.sqlite3/capital_instances/*/account",
+            "/portfolio.sqlite3/portfolio_allocations/*/account"
+          ],
+          "status": "OFFICIAL_DEMO_CONTEXT_CONFIRMED",
+          "evidence": "docs/validation/p16-04/REPORT.md:1,66-82 identifies the official Demo deployment and its ledger.",
+          "qualification": "Demo context is established; account labels and credential-shaped content remain subject to provenance review."
+        },
+        {
+          "source": "docs/validation/p16-04/completed-window-operational.json",
+          "fields": [
+            "/account",
+            "/research_observation/account"
+          ],
+          "status": "OFFICIAL_DEMO_CONTEXT_CONFIRMED",
+          "evidence": "docs/validation/p16-04/REPORT.md:1,66-82 identifies the official Demo deployment and its ledger.",
+          "qualification": "Demo context is established; account labels and credential-shaped content remain subject to provenance review."
+        },
+        {
+          "source": "docs/validation/p16-04/final-capital-orders.json",
+          "fields": [
+            "/portfolio.sqlite3/capital_accounts/*/account",
+            "/portfolio.sqlite3/capital_instances/*/account",
+            "/portfolio.sqlite3/portfolio_allocations/*/account"
+          ],
+          "status": "OFFICIAL_DEMO_CONTEXT_CONFIRMED",
+          "evidence": "docs/validation/p16-04/REPORT.md:1,66-82 identifies the official Demo deployment and its ledger.",
+          "qualification": "Demo context is established; account labels and credential-shaped content remain subject to provenance review."
+        },
+        {
+          "source": "docs/validation/p16-04/final-operational.json",
+          "fields": [
+            "/account",
+            "/research_observation/account"
+          ],
+          "status": "OFFICIAL_DEMO_CONTEXT_CONFIRMED",
+          "evidence": "docs/validation/p16-04/REPORT.md:1,66-82 identifies the official Demo deployment and its ledger.",
+          "qualification": "Demo context is established; account labels and credential-shaped content remain subject to provenance review."
+        },
+        {
+          "source": "docs/validation/p16-04/nullable-capital-order-audit.json",
+          "fields": [
+            "/portfolio.sqlite3/capital_accounts/*/account",
+            "/portfolio.sqlite3/capital_instances/*/account",
+            "/portfolio.sqlite3/portfolio_allocations/*/account"
+          ],
+          "status": "OFFICIAL_DEMO_CONTEXT_CONFIRMED",
+          "evidence": "docs/validation/p16-04/REPORT.md:1,66-82 identifies the official Demo deployment and its ledger.",
+          "qualification": "Demo context is established; account labels and credential-shaped content remain subject to provenance review."
+        },
+        {
+          "source": "docs/validation/p16-04/nullable-operational.json",
+          "fields": [
+            "/account",
+            "/research_observation/account"
+          ],
+          "status": "OFFICIAL_DEMO_CONTEXT_CONFIRMED",
+          "evidence": "docs/validation/p16-04/REPORT.md:1,66-82 identifies the official Demo deployment and its ledger.",
+          "qualification": "Demo context is established; account labels and credential-shaped content remain subject to provenance review."
+        },
+        {
+          "source": "docs/validation/p17-04/evidence.json",
+          "fields": [
+            "/accounts/*/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/p22-01/PERFORMANCE.json",
+          "fields": [
+            "/parallel/*/account",
+            "/sequential/*/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/p22-01/PERFORMANCE_FOLLOWUP.json",
+          "fields": [
+            "/installed_persistent_runner_measure/parallel/*/account",
+            "/installed_persistent_runner_measure/sequential/*/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/p22-06/positive-comparison.json",
+          "fields": [
+            "/binding/walk_forward/strategies/*/account_id",
+            "/rows/*/financial_qualification/strategies/*/account_id"
+          ],
+          "status": "PREVIOUS_PRODUCER_REVIEW_RETAINED",
+          "evidence": "See redistribution_screening.account_candidate_dispositions for exact generator evidence."
+        },
+        {
+          "source": "docs/validation/p23-r01/research-workflow.json",
+          "fields": [
+            "/cross_catalog_comparison/issues/*/actual/*/account_id",
+            "/cross_catalog_comparison/issues/*/expected/*/account_id"
+          ],
+          "status": "PREVIOUS_PRODUCER_REVIEW_RETAINED",
+          "evidence": "See redistribution_screening.account_candidate_dispositions for exact generator evidence."
+        },
+        {
+          "source": "docs/validation/p7-r12/synthetic-shadow.json",
+          "fields": [
+            "/source/payload/binding/account",
+            "/source/payload/proposals/*/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/p7-r13/normalized/window-1.json",
+          "fields": [
+            "/evidence/source/payload/binding/account",
+            "/evidence/source/payload/proposals/*/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/p7-r13/normalized/window-2.json",
+          "fields": [
+            "/evidence/source/payload/binding/account",
+            "/evidence/source/payload/proposals/*/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/p9-d02-preflight/summary.json",
+          "fields": [
+            "/holdings/accounts/*/account",
+            "/holdings/affected_held_security_days/*/account",
+            "/holdings/interrupted_account/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "docs/validation/p9-d06/valuation-evidence.json",
+          "fields": [
+            "/account"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        },
+        {
+          "source": "results/p15-r01-funding-carry/activation.json",
+          "fields": [
+            "/account_id"
+          ],
+          "status": "PROVENANCE_REVIEW_REQUIRED"
+        }
+      ]
+    },
+    "account_literal_candidates": {
+      "qualification": "Exact source literal matches locate candidates only; test reuse does not prove identity provenance or authorize redistribution. No account values included.",
+      "records": [
+        {
+          "source": "configs/research/p16_r01_alpha_discovery.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "src/factorlab/research/prospective_carry.py:104",
+                "tests/research/test_prospective_carry.py:23",
+                "tests/research/test_prospective_carry.py:32"
+              ],
+              "total_locations": 3
+            }
+          ]
+        },
+        {
+          "source": "configs/strategies/frozen_sleeves/d12086.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_maintenance_ridge.py:323",
+                "tests/test_independent_candidate_tool.py:69",
+                "tests/test_independent_candidate_tool.py:92"
+              ],
+              "total_locations": 3
+            }
+          ]
+        },
+        {
+          "source": "configs/strategies/frozen_sleeves/k11709.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_maintenance_ridge.py:323",
+                "tests/test_independent_candidate_tool.py:69",
+                "tests/test_independent_candidate_tool.py:92"
+              ],
+              "total_locations": 3
+            }
+          ]
+        },
+        {
+          "source": "configs/strategies/frozen_sleeves/v11900.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_maintenance_ridge.py:323",
+                "tests/test_independent_candidate_tool.py:69",
+                "tests/test_independent_candidate_tool.py:92"
+              ],
+              "total_locations": 3
+            }
+          ]
+        },
+        {
+          "source": "configs/strategies/frozen_sleeves/z7780.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_maintenance_ridge.py:323",
+                "tests/test_independent_candidate_tool.py:69",
+                "tests/test_independent_candidate_tool.py:92"
+              ],
+              "total_locations": 3
+            }
+          ]
+        },
+        {
+          "source": "docs/research/p21-r01/e/qualification-matrix.json",
+          "labels": [
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/exh-02/evidence.json",
+          "labels": [
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/exh-02/paper-capabilities.json",
+          "labels": [
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p16-02/official-roundtrip.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_demo_grid_performance.py:31"
+              ],
+              "total_locations": 1
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p16-04/completed-window-capital-orders.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_demo_grid_performance.py:31"
+              ],
+              "total_locations": 1
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p16-04/final-capital-orders.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_demo_grid_performance.py:31"
+              ],
+              "total_locations": 1
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p16-04/nullable-capital-order-audit.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_demo_grid_performance.py:31"
+              ],
+              "total_locations": 1
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p17-04/evidence.json",
+          "labels": [
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            },
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            },
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            },
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            },
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            },
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p22-06/positive-comparison.json",
+          "labels": [
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p23-r01/research-workflow.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "examples/external_strategy/run.py:32",
+                "examples/external_strategy/run.py:90",
+                "examples/research/collect_exchange_article.py:31",
+                "examples/research/collect_exchange_article.py:43",
+                "examples/research/forward_evaluation_synthetic_demo.py:61",
+                "src/factorlab/diagnostics/model_readiness/profiling.py:78",
+                "src/factorlab/experiments/mc_grid_tail_convergence.py:423",
+                "src/factorlab/experiments/research_discovery.py:188",
+                "src/factorlab/integrations/alpaca/cloud_runtime.py:44",
+                "src/factorlab/integrations/binance_futures_trading/market.py:27",
+                "src/factorlab/integrations/binance_futures_trading/market.py:29",
+                "src/factorlab/integrations/binance_futures_trading/stream.py:46",
+                "src/factorlab/integrations/binance_futures_trading/stream.py:47",
+                "src/factorlab/integrations/binance_futures_trading/stream.py:50",
+                "src/factorlab/integrations/binance_futures_trading/stream.py:51",
+                "src/factorlab/research/alpha_workflow.py:371",
+                "src/factorlab/research/cross_sectional_economics.py:118",
+                "src/factorlab/research/cross_sectional_economics.py:213",
+                "src/factorlab/research/cross_sectional_economics.py:231",
+                "src/factorlab/research/cross_sectional_remediation.py:260",
+                "src/factorlab/research/model_benchmark/suite.py:74",
+                "src/factorlab/research/p16_liquidity_carry.py:165",
+                "src/factorlab/research/strategy_package_replay.py:466",
+                "src/factorlab/strategies/runtime_migration.py:601",
+                "src/factorlab/strategies/runtime_migration.py:613"
+              ],
+              "total_locations": 803
+            },
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            },
+            {
+              "exact_literal_locations": [
+                "examples/external_strategy/run.py:35",
+                "examples/external_strategy/run.py:90",
+                "examples/research/forward_evaluation_synthetic_demo.py:159",
+                "src/factorlab/integrations/alpaca/market_data/stream.py:18",
+                "src/factorlab/integrations/binance_equity_trading/reports.py:35",
+                "src/factorlab/integrations/binance_equity_trading/reports.py:40",
+                "tests/cross_market/test_contracts.py:131",
+                "tests/cross_market/test_contracts.py:133",
+                "tests/cross_market/test_exploratory_scenario.py:23",
+                "tests/cross_market/test_exploratory_scenario.py:25",
+                "tests/cross_market/test_model_factory_equivalence.py:62",
+                "tests/cross_market/test_p2_cash_account.py:64",
+                "tests/cross_market/test_p2_cash_account.py:65",
+                "tests/cross_market/test_p2_cash_account.py:77",
+                "tests/cross_market/test_p2_cash_account.py:79",
+                "tests/cross_market/test_p2_cash_account.py:96",
+                "tests/cross_market/test_p2_cash_account.py:97",
+                "tests/cross_market/test_p2_cash_account.py:111",
+                "tests/cross_market/test_p2_cash_account.py:125",
+                "tests/cross_market/test_p2_cash_account.py:127",
+                "tests/cross_market/test_p2_cash_account.py:130",
+                "tests/cross_market/test_p2_cash_account.py:131",
+                "tests/cross_market/test_p2_cash_account.py:142",
+                "tests/cross_market/test_p2_cash_account.py:144",
+                "tests/cross_market/test_p2_cash_account.py:146"
+              ],
+              "total_locations": 384
+            },
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            },
+            {
+              "exact_literal_locations": [
+                "examples/external_strategy/run.py:90",
+                "examples/external_strategy/run.py:117",
+                "examples/research/forward_evaluation_synthetic_demo.py:160",
+                "src/factorlab/data/exchange_history.py:119",
+                "src/factorlab/integrations/alpaca/market_data/inputs.py:67",
+                "src/factorlab/integrations/alpaca/market_data/inputs.py:73",
+                "src/factorlab/integrations/alpaca/market_data/quality.py:14",
+                "src/factorlab/integrations/alpaca/market_data/quality.py:53",
+                "src/factorlab/integrations/alpaca/market_data/quality.py:67",
+                "src/factorlab/integrations/alpaca/market_data/stream.py:20",
+                "src/factorlab/integrations/binance_equity/market.py:96",
+                "src/factorlab/integrations/binance_futures_trading/fake.py:154",
+                "src/factorlab/integrations/binance_futures_trading/market.py:60",
+                "src/factorlab/integrations/binance_futures_trading/stream.py:60",
+                "src/factorlab/integrations/binance_futures_trading/stream.py:76",
+                "src/factorlab/strategies/pairs_statistics.py:155",
+                "src/factorlab/strategies/pairs_trading.py:179",
+                "tests/cross_market/test_contracts.py:131",
+                "tests/cross_market/test_contracts.py:133",
+                "tests/cross_market/test_exploratory_scenario.py:23",
+                "tests/cross_market/test_exploratory_scenario.py:25",
+                "tests/cross_market/test_exploratory_scenario.py:97",
+                "tests/cross_market/test_exploratory_scenario.py:123",
+                "tests/cross_market/test_exploratory_scenario.py:129",
+                "tests/cross_market/test_p2_cash_account.py:82"
+              ],
+              "total_locations": 148
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p7-r12/synthetic-shadow.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/test_grid_forward_evidence.py:22",
+                "tests/test_grid_forward_evidence.py:31",
+                "tests/test_grid_forward_evidence.py:218"
+              ],
+              "total_locations": 3
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p7-r13/normalized/window-1.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_demo_grid_performance.py:31"
+              ],
+              "total_locations": 1
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p7-r13/normalized/window-2.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_demo_grid_performance.py:31"
+              ],
+              "total_locations": 1
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p9-d02-preflight/summary.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "tests/research/test_p9_execution_preflight.py:221",
+                "tools/data/dq03_event_relations.py:102",
+                "tools/research/p9_c03_evidence.py:21",
+                "tools/research/p9_corporate_action_accounting.py:22",
+                "tools/research/p9_execution_preflight.py:325",
+                "tools/research/p9_fee_sensitivity.py:137"
+              ],
+              "total_locations": 6
+            },
+            {
+              "exact_literal_locations": [
+                "tools/data/dq03_event_relations.py:102",
+                "tools/research/p9_c03_evidence.py:21",
+                "tools/research/p9_corporate_action_accounting.py:22",
+                "tools/research/p9_execution_preflight.py:325",
+                "tools/research/p9_fee_sensitivity.py:137"
+              ],
+              "total_locations": 5
+            },
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            }
+          ]
+        },
+        {
+          "source": "docs/validation/p9-d06/valuation-evidence.json",
+          "labels": [
+            {
+              "exact_literal_locations": [],
+              "total_locations": 0
+            }
+          ]
+        },
+        {
+          "source": "results/p15-r01-funding-carry/activation.json",
+          "labels": [
+            {
+              "exact_literal_locations": [
+                "src/factorlab/research/prospective_carry.py:104",
+                "tests/research/test_prospective_carry.py:23",
+                "tests/research/test_prospective_carry.py:32"
+              ],
+              "total_locations": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "preservation_byte_validation": {
+    "status": "PASSED",
+    "assets": 1952,
+    "unique_original_blobs": 1652,
+    "method": "Direct destination byte comparison against original Git blob; restricted original-Git-only assets excluded.",
+    "failures": [],
+    "qualification": "Validates copied original bytes, not permission clearance, project closure or pushed preservation."
+  },
+  "pending_preservation_reconciliation": {
+    "unset_records": 608,
+    "keep_records": 598,
+    "relocate_public_records": 10,
+    "historical_copy_backlog_in_unset_records": 0,
+    "qualification": "Counts reflect existing mapping decisions, not completion of semantic classification."
+  },
+  "automatic_binance_preservation": {
+    "source": "src/factorlab/research/automatic.py",
+    "destination": "reproduction/binance_perpetual/snapshot/src/factorlab/research/automatic.py",
+    "status": "COPIED_NOT_YET_COMMITTED",
+    "public_removal": "NOT_STARTED"
+  },
+  "delivered_batches": [
+    {
+      "project": "p13-01",
+      "research_commit": "5482d7db4bc692ac9e85384487f8ca5b3f329d5b",
+      "remote_preservation": "LS_REMOTE_CONFIRMED",
+      "public_removed": [
+        "docs/validation/p13-01/REPORT.md",
+        "tools/research/benchmark_p13_01_study.py"
+      ],
+      "shared_dependencies_retained_pending_historical_consumer_batches": [
+        "tools/research/benchmark_p13_01.py",
+        "tools/research/benchmark_p12_03.py"
+      ],
+      "validation": "Scoped tests/tools references: no current consumers of removed study entry; only its own historical report documents it. No unaffected numerical tests rerun.",
+      "audit_close_integrated": "fddecabd05d4661f1365cfc1c19d9e8a7208d402"
+    },
+    {
+      "project": "p14-01",
+      "research_commit": "c47f1b2e49e8909b05443dd05edb37c253d9ec34",
+      "remote_preservation": "LS_REMOTE_CONFIRMED",
+      "public_removed": [
+        "docs/validation/p14-01/REPORT.md",
+        "docs/validation/p14-01/measurements.json",
+        "tools/research/benchmark_p14_01_cuda.py",
+        "tools/research/benchmark_p14_01_study.py",
+        "tools/research/profile_p14_01.py"
+      ],
+      "retained_shared_helper": "validate_p14_01.py subsequently moved with unified-tier2 closure at research commit e623daf0056b71942dc3fe3454ff5c04943b4f2b",
+      "validation": "Archived Python sources parse; scoped tests/tools consumer search finds no current consumers of removed entries. Native implementation and numerical tests unchanged; no historical performance experiments rerun.",
+      "public_push": "SUCCESSFUL_PUSH_ADVERTISEMENT_aea51d61"
+    },
+    {
+      "project": "unified-tier2",
+      "research_commit": "e623daf0056b71942dc3fe3454ff5c04943b4f2b",
+      "remote_preservation": "SUCCESSFUL_PUSH_ADVERTISEMENT",
+      "public_removed": [
+        "tools/research/benchmark_unified_tier2.py",
+        "tools/research/validate_p14_01.py"
+      ],
+      "validation": "Both original entry points and sibling dependencies AST-parse; scoped tests and tools searches find only the internal benchmark-to-validator edge. Numerical implementations unchanged.",
+      "shared_helpers_retained": "P12/P13 still serve other historical controllers.",
+      "public_push": "SUCCESSFUL_PUSH_ADVERTISEMENT_aea51d61"
+    },
+    {
+      "project": "engineering-research-workflows",
+      "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+      "remote_preservation": "SUCCESSFUL_PUSH_ADVERTISEMENT",
+      "preserved_source_count": 48,
+      "public_removed": [
+        "tools/benchmark_e001_report.py",
+        "tools/benchmark_r10_capacity_worker.py",
+        "tools/benchmark_r10_evidence.py",
+        "tools/p11_01_compare_portfolio_state.py",
+        "tools/p11_01_legacy_order_recovery.py",
+        "tools/p11_01_offline_resources.py",
+        "tools/probe_p17_05_alpaca_transition.py",
+        "tools/profile_portfolio_imports.py",
+        "tools/profile_portfolio_objects.py",
+        "tools/research/benchmark_cross_strategy.py",
+        "tools/research/benchmark_p13_02.py",
+        "tools/research/benchmark_p14_02.py",
+        "tools/research/benchmark_p8_perf01.py",
+        "tools/research/benchmark_structured_risk.py",
+        "tools/research/measure_research_agent.py",
+        "tools/research/measure_research_mcp.py",
+        "tools/research/measure_strategy_package.py",
+        "tools/research/validate_overfitting.py",
+        "tools/research/validate_p15_03_history.py",
+        "tools/research/validate_p15_03_portfolios.py",
+        "tools/research/validate_p23_04.py",
+        "tools/research/validate_permutation_research.py",
+        "tools/research/validate_stationary_bootstrap.py",
+        "tools/research/validate_strategy_stress.py",
+        "tools/research/validate_strategy_stress_equivalence.py",
+        "tools/research/validate_unified_market_compute.py",
+        "tools/validate_p17_component_coexistence.py",
+        "tools/validate_p17_sustained_components.py",
+        "tools/validate_portfolio_continuous.py",
+        "tools/validate_portfolio_orders.py",
+        "tools/validate_portfolio_packages.py",
+        "tools/validate_portfolio_replay.py",
+        "tools/validate_portfolio_resources.py",
+        "tools/validate_shadow_account.py",
+        "tools/validate_shadow_portfolio.py"
+      ],
+      "retained_pending_consumer_closure": [
+        "tools/measure_demo_get_recovery.py",
+        "tools/measure_runtime_migration.py",
+        "tools/measure_signal_resources.py",
+        "tools/measure_tradfi_projection.py",
+        "tools/p10_12_online_acceptance.py",
+        "tools/p11_01_compare_runtime_decisions.py",
+        "tools/p11_01_fixture_runtime_comparison.py",
+        "tools/research/benchmark_p12_03.py",
+        "tools/research/benchmark_p13_01.py",
+        "tools/research/benchmark_research_feature_cache.py",
+        "tools/research/validate_regime_optimization.py",
+        "tools/validate_p8_s04_demo.py",
+        "tools/validate_tradfi_demo.py"
+      ],
+      "validation": "Existing dependency candidates reused by batch and retained-consumer transitive closure. Current tests, CI measurements and current documentation consumers conservatively retained. Source parsing and source identity checks reused; no numerical implementation changes or historical experiment reruns."
+    },
+    {
+      "project": "p11-paired-runtime-comparison",
+      "research_commit": "af639a21d29b44fa534c8c65b844a27935d46ef9",
+      "remote_preservation": "SUCCESSFUL_PUSH_ADVERTISEMENT",
+      "public_removed": [
+        "tests/integrations/test_p11_01_runtime_comparison.py",
+        "tools/p11_01_compare_runtime_decisions.py",
+        "tools/p11_01_fixture_runtime_comparison.py"
+      ],
+      "assertions": "All five parameterized cases preserved unchanged with synthetic SQLite journal and mocked subprocess fixture. Tests exercise retired comparison controllers, not current runtime implementation."
+    },
+    {
+      "project": "perpetual-risk-mixed-test",
+      "research_commit": "49b8e3ecf0976d1c2743e85fc9cb64063393d38a",
+      "remote_preservation": "SUCCESSFUL_PUSH_ADVERTISEMENT",
+      "historical_node_removed": "tests/research/test_perp_risk.py::test_repeatable_offline_delivery",
+      "current_assertions": "All other eleven test functions unchanged; use already-extracted public Paper input closure and synthetic fixtures.",
+      "validation": "Reuse existing48-test risk/Paper input regression and59-test funding/math regression. Removal only of preserved fixed seven-scenario node and unused imports; no unaffected tests rerun.",
+      "historical_experiment": "Still publicly retained until frozen demo consumer moves."
+    },
+    {
+      "project": "perpetual-risk-controller-closure",
+      "research_commit": "c3f584e80b4c2d15705a0b03aee459372146d6c6",
+      "remote_preservation": "SUCCESSFUL_PUSH_ADVERTISEMENT",
+      "public_removed": [
+        "examples/research/perp_risk_demo.py",
+        "src/factorlab/experiments/perp_risk.py"
+      ],
+      "public_consumers": "Existing graph identifies only frozen example, split historical test node, archival inventories and MC documentation. Scoped research-test source search after split confirms zero remaining experiment imports. MC documentation now identifies original checkout and current public risk/input APIs.",
+      "validation": "Current risk math unchanged; extracted input/fixture regression already passed. No unaffected financial test rerun."
+    },
+    {
+      "project": "historical-research-workflow-sources",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "remote_preservation": "SUCCESSFUL_PUSH_ADVERTISEMENT",
+      "preserved_source_count": 51,
+      "excluded_source_count": 4,
+      "excluded_sources": {
+        "tools/prepare_p10_12_alpaca.py": "EMBEDDED_ACCOUNT_BASELINE_OBSERVATION",
+        "tools/research/run_evidence_consumption.py": "EMBEDDED_VENDOR_OBSERVATION_LITERAL",
+        "tools/research/run_oos_recovery.py": "EMBEDDED_VENDOR_OBSERVATION_LITERAL",
+        "tools/research/run_targeted_valuation.py": "EMBEDDED_VENDOR_OBSERVATION_LITERAL"
+      },
+      "public_removal": "PENDING_CONSUMER_CLOSURE",
+      "review": "Actual source bodies reviewed, including embedded Python, observation literals and external/private dependency references. Prior AST and identity checks reused. Excluded copies moved outside the research worktree into a restricted local archive; public originals remain."
+    },
+    {
+      "project": "historical-research-workflow-public-closure",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "remote_preservation": "SUCCESSFUL_PUSH_ADVERTISEMENT",
+      "public_removed": [
+        "tools/capture_p11_01_binance_market.py",
+        "tools/evidence/backup_runtime.py",
+        "tools/evidence/calendar_lookup.py",
+        "tools/p11_01_capital_inventory.py",
+        "tools/p11_01_test_market_facts.py",
+        "tools/p11_02_input_evidence.py",
+        "tools/p7_r04a_inventory.py",
+        "tools/p7_r04b_certify.py",
+        "tools/p7_r04b_sources.py",
+        "tools/replay_frozen_features.py",
+        "tools/reproduce_p7_r12.py",
+        "tools/research/prepare_multisecurity_input.py",
+        "tools/research/run_bh_lifecycle_study.py",
+        "tools/research/run_binance_champion_research.py",
+        "tools/research/run_p8_e02.py",
+        "tools/research/run_p8_r09.py",
+        "tools/research/run_p8_r10_study.py",
+        "tools/research/run_real_total_return.py",
+        "tools/research/run_risk_matched_comparison.py",
+        "tools/research/run_shared_portfolio.py",
+        "tools/research/study_open_interest.py",
+        "tools/research/summarize_permutation_evidence.py",
+        "tools/research/summarize_strategy_robustness.py",
+        "tools/research/summarize_strategy_stress.py",
+        "tools/research/verify_multisecurity_input.py",
+        "tools/validation/p17_05_source_audit.py",
+        "tools/validation/p23_03_research_catalog.py",
+        "tools/validation/test_p17_frozen_coexistence.py"
+      ],
+      "retained_pending_consumer_closure": [
+        "tools/activate_p10_12_alpaca.py",
+        "tools/activate_p10_12_binance.py",
+        "tools/compare_independent_candidate.py",
+        "tools/evidence/alpaca_backup.py",
+        "tools/p10_12_capital_evidence.py",
+        "tools/p11_01_paper_capabilities.py",
+        "tools/p11_01_prepare_instance.py",
+        "tools/p11_02_natural_evidence.py",
+        "tools/prepare_p10_12_binance.py",
+        "tools/prepare_p11_01_binance.py",
+        "tools/qualify_independent_candidate.py",
+        "tools/research/capture_demo_ro_snapshot.py",
+        "tools/research/p8_data_evidence.py",
+        "tools/research/parallel_p17_capital.py",
+        "tools/research/replay_p17_capital.py",
+        "tools/research/replay_p17_capital_precision.py",
+        "tools/research/run_exploratory_real.py",
+        "tools/research/run_external_strategy_validation.py",
+        "tools/research/run_oos_execution.py",
+        "tools/research/run_p8_r11_study.py",
+        "tools/research/run_real_model_walkforward.py",
+        "tools/research/run_real_strategy_comparison.py",
+        "tools/research/run_strategy_robustness.py"
+      ],
+      "validation": "Existing source consumer graph reused with retained-consumer transitive closure. Tests, public source, current docs and excluded original source consumers remain blockers for their targets. Only closed retired CLI/source entries removed; numerical implementations unchanged and no unaffected tests rerun."
+    },
+    {
+      "project": "historical-revision-contract",
+      "research_commit": "7fe9a8101813c5afe6b6bba69264e5f64a70a621",
+      "remote_preservation": "SUCCESSFUL_PUSH_ADVERTISEMENT",
+      "public_removed": [
+        "tests/market_admission/test_revision_contract.py"
+      ],
+      "assertions": "All four original test functions, parameterized attacks and original clone fixture retained unchanged. They bind legacy qbot preimages and upstream coverage, not current runtime financial gates.",
+      "selector_update": "Remove only archived file from UPSTREAM_BOUND. All AUDIT-CLOSE current security node selections unchanged.",
+      "historical_reproduction": "NOT_RUN_MISSING_ORIGINAL_INDEPENDENT_WORKFLOW",
+      "validation": "Current financial/security nodes and default collection pending after removal."
+    },
+    {
+      "project": "regime-derived-artifacts",
+      "research_commit": "b78563dff4b9184717a3376b0a017cfafbcc7227",
+      "remote_preservation": "SUCCESSFUL_PUSH_ADVERTISEMENT",
+      "preserved_count": 353,
+      "excluded_count": 112,
+      "public_removal": "PENDING_CONSUMER_CLOSURE",
+      "review": "45 schema groups and shared producers; excludes raw signal reference prices and nested Grid prior-close anchors."
+    },
+    {
+      "project": "regime-derived-artifact-public-closure",
+      "research_commit": "b78563dff4b9184717a3376b0a017cfafbcc7227",
+      "public_removed": [
+        "docs/validation/p19-06/historical/data.json",
+        "docs/validation/p19-06/historical/grid/B-schedule.csv",
+        "docs/validation/p19-06/historical/grid/C-schedule.csv",
+        "docs/validation/p19-06/historical/grid/D-schedule.csv",
+        "docs/validation/p19-06/historical/grid/STATIC-schedule.csv",
+        "docs/validation/p19-06/historical/grid/f1/fit-and-support.json",
+        "docs/validation/p19-06/historical/grid/f1/fixed/candidate_daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/fixed/declared-search.json",
+        "docs/validation/p19-06/historical/grid/f1/frozen.json",
+        "docs/validation/p19-06/historical/grid/f1/replays/013bc683a3a6c268dd618eaebad6e4674b6aa301a8cc2dde3857e866e5e795c8/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/013bc683a3a6c268dd618eaebad6e4674b6aa301a8cc2dde3857e866e5e795c8/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/013bc683a3a6c268dd618eaebad6e4674b6aa301a8cc2dde3857e866e5e795c8/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/15101c1b39c47dfc14bddd8191a7d440150370f0f3f115708ab428cd3c1d56b5/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/15101c1b39c47dfc14bddd8191a7d440150370f0f3f115708ab428cd3c1d56b5/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/15101c1b39c47dfc14bddd8191a7d440150370f0f3f115708ab428cd3c1d56b5/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/291170a1f5b761bc231069c2803c35bdf28725b8bdbec061410bed18fd6d3173/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/291170a1f5b761bc231069c2803c35bdf28725b8bdbec061410bed18fd6d3173/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/291170a1f5b761bc231069c2803c35bdf28725b8bdbec061410bed18fd6d3173/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/2f3570a10541fbbffa203b808c2bfa98638ae43dc2fb8b3b0460aebdcc3688f5/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/2f3570a10541fbbffa203b808c2bfa98638ae43dc2fb8b3b0460aebdcc3688f5/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/2f3570a10541fbbffa203b808c2bfa98638ae43dc2fb8b3b0460aebdcc3688f5/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/373a2f3dd6e5f635189a9b4c094b2c643c1a0cf78d46a0264e853b616b496fae/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/373a2f3dd6e5f635189a9b4c094b2c643c1a0cf78d46a0264e853b616b496fae/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/373a2f3dd6e5f635189a9b4c094b2c643c1a0cf78d46a0264e853b616b496fae/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/399814fce59669d44e3f393f205f88fb3dbb6462f4ca1208c9e41c57d9a02f83/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/399814fce59669d44e3f393f205f88fb3dbb6462f4ca1208c9e41c57d9a02f83/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/399814fce59669d44e3f393f205f88fb3dbb6462f4ca1208c9e41c57d9a02f83/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/41d32ac4a06dcac053d7ab063609b8b11255cccf7f6ad0f7dffba0f44f4432ea/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/41d32ac4a06dcac053d7ab063609b8b11255cccf7f6ad0f7dffba0f44f4432ea/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/41d32ac4a06dcac053d7ab063609b8b11255cccf7f6ad0f7dffba0f44f4432ea/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/5861f1d05049326ef3fb237c465c4df84ef31f5e1d58c6bcee86be74a993048e/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/5861f1d05049326ef3fb237c465c4df84ef31f5e1d58c6bcee86be74a993048e/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/5861f1d05049326ef3fb237c465c4df84ef31f5e1d58c6bcee86be74a993048e/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/61e31e8ad38ca38d3ae0d18b0fbb03dfb4535d23ed712755ca82cc68eb3d08e2/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/61e31e8ad38ca38d3ae0d18b0fbb03dfb4535d23ed712755ca82cc68eb3d08e2/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/61e31e8ad38ca38d3ae0d18b0fbb03dfb4535d23ed712755ca82cc68eb3d08e2/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/6c8fd659089692f5d4bcf93c44320db673f316146986591de49806d724e7bc3f/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/6c8fd659089692f5d4bcf93c44320db673f316146986591de49806d724e7bc3f/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/6c8fd659089692f5d4bcf93c44320db673f316146986591de49806d724e7bc3f/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/6daf73fe996ec8ccf661ab5147072f4c8618f647a841028ed3fc997938dfac9a/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/6daf73fe996ec8ccf661ab5147072f4c8618f647a841028ed3fc997938dfac9a/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/6daf73fe996ec8ccf661ab5147072f4c8618f647a841028ed3fc997938dfac9a/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/708d8668b628d2686aa7d6025a5b3aae8f4d0fa36f8249560ba228a079b3e078/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/708d8668b628d2686aa7d6025a5b3aae8f4d0fa36f8249560ba228a079b3e078/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/708d8668b628d2686aa7d6025a5b3aae8f4d0fa36f8249560ba228a079b3e078/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/85cfd4d2a773172c8cebf418e4a9134ee93c0f34402f14eac47b2a59e7765c4d/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/85cfd4d2a773172c8cebf418e4a9134ee93c0f34402f14eac47b2a59e7765c4d/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/85cfd4d2a773172c8cebf418e4a9134ee93c0f34402f14eac47b2a59e7765c4d/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/8765a81dbd2e45a6aa894543983db736e1b95cbafb7dd7f385b021c055cc26a4/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/8765a81dbd2e45a6aa894543983db736e1b95cbafb7dd7f385b021c055cc26a4/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/8765a81dbd2e45a6aa894543983db736e1b95cbafb7dd7f385b021c055cc26a4/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/8cc009236c9c6b1db74b7c209ddc56844457b345d29986faabce83f8bf8296e3/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/8cc009236c9c6b1db74b7c209ddc56844457b345d29986faabce83f8bf8296e3/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/8cc009236c9c6b1db74b7c209ddc56844457b345d29986faabce83f8bf8296e3/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/9128256d202c49b904b0e187553755b9d13a4a28f785d8cd521612d408c78306/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/9128256d202c49b904b0e187553755b9d13a4a28f785d8cd521612d408c78306/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/9128256d202c49b904b0e187553755b9d13a4a28f785d8cd521612d408c78306/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/a88e0a0538f0d5f1e23fbab893fe260dc1261ece0dc913383ff9529bda41a5d7/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/a88e0a0538f0d5f1e23fbab893fe260dc1261ece0dc913383ff9529bda41a5d7/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/a88e0a0538f0d5f1e23fbab893fe260dc1261ece0dc913383ff9529bda41a5d7/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ab3af04858175c739afa10ebe904bd8dee206c31560410a9b81b0dc29bce5499/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ab3af04858175c739afa10ebe904bd8dee206c31560410a9b81b0dc29bce5499/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ab3af04858175c739afa10ebe904bd8dee206c31560410a9b81b0dc29bce5499/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/af5431feb68c8dddebb22caa6adf054537830438d5ecd8465d1bd34bddfba380/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/af5431feb68c8dddebb22caa6adf054537830438d5ecd8465d1bd34bddfba380/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/af5431feb68c8dddebb22caa6adf054537830438d5ecd8465d1bd34bddfba380/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/bb9735b24e92edd7ddbd42a57e27b49cd8a1c8b734f277cc7303ecd4c698ff9c/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/bb9735b24e92edd7ddbd42a57e27b49cd8a1c8b734f277cc7303ecd4c698ff9c/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/bb9735b24e92edd7ddbd42a57e27b49cd8a1c8b734f277cc7303ecd4c698ff9c/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/bfad79bb6c2501d83f15a4c490bc03f4ed4b5aca5baa01c63a688ac75ce343d9/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/bfad79bb6c2501d83f15a4c490bc03f4ed4b5aca5baa01c63a688ac75ce343d9/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/bfad79bb6c2501d83f15a4c490bc03f4ed4b5aca5baa01c63a688ac75ce343d9/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ce7b6d8954f93915d0184b8980ad5f3e271387f94642ccd0c4b0a851a766e365/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ce7b6d8954f93915d0184b8980ad5f3e271387f94642ccd0c4b0a851a766e365/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ce7b6d8954f93915d0184b8980ad5f3e271387f94642ccd0c4b0a851a766e365/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d01fcd2039841a28a6480bcec0b5055ef0b8a570cc7ef97fff7202e3f260d52e/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d01fcd2039841a28a6480bcec0b5055ef0b8a570cc7ef97fff7202e3f260d52e/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d01fcd2039841a28a6480bcec0b5055ef0b8a570cc7ef97fff7202e3f260d52e/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d2b04f0b392f2c6e41707f0db2cec9757ce1a67e5529efaa88e20845951b5ed0/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d2b04f0b392f2c6e41707f0db2cec9757ce1a67e5529efaa88e20845951b5ed0/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d2b04f0b392f2c6e41707f0db2cec9757ce1a67e5529efaa88e20845951b5ed0/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d2e3a296d83e5b72febd26d55107c41640467bf6e84e1c524362ef1fc228294d/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d2e3a296d83e5b72febd26d55107c41640467bf6e84e1c524362ef1fc228294d/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d2e3a296d83e5b72febd26d55107c41640467bf6e84e1c524362ef1fc228294d/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d5d149dd60202691b18544c96d2cd22eac3251f2002bd8f43c658cdf0e3dc101/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d5d149dd60202691b18544c96d2cd22eac3251f2002bd8f43c658cdf0e3dc101/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/d5d149dd60202691b18544c96d2cd22eac3251f2002bd8f43c658cdf0e3dc101/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/e5b6956bdf8800cf32b2f62e82cab781e40c65b6fd15a0cf32551e87584c9896/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/e5b6956bdf8800cf32b2f62e82cab781e40c65b6fd15a0cf32551e87584c9896/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/e5b6956bdf8800cf32b2f62e82cab781e40c65b6fd15a0cf32551e87584c9896/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ece411825685d2c045d91d67ebb44d3002ff2d9e840f18559765345ca268a24b/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ece411825685d2c045d91d67ebb44d3002ff2d9e840f18559765345ca268a24b/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/ece411825685d2c045d91d67ebb44d3002ff2d9e840f18559765345ca268a24b/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0/daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0/events.csv",
+        "docs/validation/p19-06/historical/grid/f1/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0/fills.csv",
+        "docs/validation/p19-06/historical/grid/f1/risk/candidate_daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/risk/declared-search.json",
+        "docs/validation/p19-06/historical/grid/f1/trend/candidate_daily.csv",
+        "docs/validation/p19-06/historical/grid/f1/trend/declared-search.json",
+        "docs/validation/p19-06/historical/grid/f2/fit-and-support.json",
+        "docs/validation/p19-06/historical/grid/f2/fixed/candidate_daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/fixed/declared-search.json",
+        "docs/validation/p19-06/historical/grid/f2/frozen.json",
+        "docs/validation/p19-06/historical/grid/f2/replays/012d474646d0a4b2174d4603c301a2fb1bc5717f05c550f8a8dbc9075cf2b356/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/012d474646d0a4b2174d4603c301a2fb1bc5717f05c550f8a8dbc9075cf2b356/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/012d474646d0a4b2174d4603c301a2fb1bc5717f05c550f8a8dbc9075cf2b356/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/06b0641affdd14147e634254fdf40c5c5c04f14b28f5e6ea0a70dd026f46e07c/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/06b0641affdd14147e634254fdf40c5c5c04f14b28f5e6ea0a70dd026f46e07c/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/06b0641affdd14147e634254fdf40c5c5c04f14b28f5e6ea0a70dd026f46e07c/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/108a3230ca42f67af5a81290ef8c5772cd8ef07772ebf3af9a65ed4a41e5932f/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/108a3230ca42f67af5a81290ef8c5772cd8ef07772ebf3af9a65ed4a41e5932f/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/108a3230ca42f67af5a81290ef8c5772cd8ef07772ebf3af9a65ed4a41e5932f/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/15e5b39218f364a8249337423d4878ad91535c6a028042f4f17c8188274ac6e0/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/15e5b39218f364a8249337423d4878ad91535c6a028042f4f17c8188274ac6e0/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/15e5b39218f364a8249337423d4878ad91535c6a028042f4f17c8188274ac6e0/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/1c8fda653a2dd5cfd861f9fbffe426ac1487dc22d5af1622d58ba607fe95db95/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/1c8fda653a2dd5cfd861f9fbffe426ac1487dc22d5af1622d58ba607fe95db95/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/1c8fda653a2dd5cfd861f9fbffe426ac1487dc22d5af1622d58ba607fe95db95/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/21e9b19cffb7abc7cd1bdc8b9d2ec5b350f70e7ae4034051d5d3fb2dead9e090/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/21e9b19cffb7abc7cd1bdc8b9d2ec5b350f70e7ae4034051d5d3fb2dead9e090/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/21e9b19cffb7abc7cd1bdc8b9d2ec5b350f70e7ae4034051d5d3fb2dead9e090/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/302246235e73768d9f9a9ae3614810b8e39e6b4693eb1a18e090f9787710585d/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/302246235e73768d9f9a9ae3614810b8e39e6b4693eb1a18e090f9787710585d/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/302246235e73768d9f9a9ae3614810b8e39e6b4693eb1a18e090f9787710585d/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/33b10ebd229b3663ca77cc457b605e1932affe225dd2c5de8125664fddbdbc5a/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/33b10ebd229b3663ca77cc457b605e1932affe225dd2c5de8125664fddbdbc5a/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/33b10ebd229b3663ca77cc457b605e1932affe225dd2c5de8125664fddbdbc5a/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/3ac4395095e256c166f040e2c02d98d797bb56f4192b4e456e52d19177a88d36/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/3ac4395095e256c166f040e2c02d98d797bb56f4192b4e456e52d19177a88d36/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/3ac4395095e256c166f040e2c02d98d797bb56f4192b4e456e52d19177a88d36/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/3de15ae1363999da5aa14ace2e21300d2c67230d83493a6918eb205ba5bc249a/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/3de15ae1363999da5aa14ace2e21300d2c67230d83493a6918eb205ba5bc249a/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/3de15ae1363999da5aa14ace2e21300d2c67230d83493a6918eb205ba5bc249a/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/402ae350c7d4dc17f24277a4e6b6a46a08b0ef6cbefbeb3efa66a8c66506c35b/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/402ae350c7d4dc17f24277a4e6b6a46a08b0ef6cbefbeb3efa66a8c66506c35b/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/402ae350c7d4dc17f24277a4e6b6a46a08b0ef6cbefbeb3efa66a8c66506c35b/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/45f83f3edd1a7d980643a94fb266d630941dbc692a26ceebb824d73d943e552a/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/45f83f3edd1a7d980643a94fb266d630941dbc692a26ceebb824d73d943e552a/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/45f83f3edd1a7d980643a94fb266d630941dbc692a26ceebb824d73d943e552a/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/4656b66790ee6cc9cf93cb922d3497c69b4c406c65f5c546133efa68d2987eb5/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/4656b66790ee6cc9cf93cb922d3497c69b4c406c65f5c546133efa68d2987eb5/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/4656b66790ee6cc9cf93cb922d3497c69b4c406c65f5c546133efa68d2987eb5/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/4c2846958a0b1179f9169a3701712bb0fdd7d208abc24cb207ded89fbd3e3458/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/4c2846958a0b1179f9169a3701712bb0fdd7d208abc24cb207ded89fbd3e3458/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/4c2846958a0b1179f9169a3701712bb0fdd7d208abc24cb207ded89fbd3e3458/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/5e6741927c6ea04496fa98afd765a3c6d74e9026b52d311fb624d37cadc5bd71/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/5e6741927c6ea04496fa98afd765a3c6d74e9026b52d311fb624d37cadc5bd71/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/5e6741927c6ea04496fa98afd765a3c6d74e9026b52d311fb624d37cadc5bd71/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/6ff614b5d194af963494f5b5a749d1f112d074f71e7303e38a441afe3f87a29d/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/6ff614b5d194af963494f5b5a749d1f112d074f71e7303e38a441afe3f87a29d/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/6ff614b5d194af963494f5b5a749d1f112d074f71e7303e38a441afe3f87a29d/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/744df0a5989e60ad06244d6dee0ed5c6593d08479402bef53753597d80e84500/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/744df0a5989e60ad06244d6dee0ed5c6593d08479402bef53753597d80e84500/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/744df0a5989e60ad06244d6dee0ed5c6593d08479402bef53753597d80e84500/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/7562c10e763f578e9a8622bab896783e55ea69d3a9bd76a949284151994f1313/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/7562c10e763f578e9a8622bab896783e55ea69d3a9bd76a949284151994f1313/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/7562c10e763f578e9a8622bab896783e55ea69d3a9bd76a949284151994f1313/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/75f7d16e27d0c6b4be38e20f1fa56c30e2e68f94a7084d9a8450d3325b4394a0/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/75f7d16e27d0c6b4be38e20f1fa56c30e2e68f94a7084d9a8450d3325b4394a0/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/75f7d16e27d0c6b4be38e20f1fa56c30e2e68f94a7084d9a8450d3325b4394a0/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/7dfb62963dd83790b22afdbfb3ee432c4c54e56738d5942d46b5186347c32159/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/7dfb62963dd83790b22afdbfb3ee432c4c54e56738d5942d46b5186347c32159/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/7dfb62963dd83790b22afdbfb3ee432c4c54e56738d5942d46b5186347c32159/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/811a1e8134cd8f291db76a8ad9128a577a4f3b0bdd79e6df99787cd3dae250a9/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/811a1e8134cd8f291db76a8ad9128a577a4f3b0bdd79e6df99787cd3dae250a9/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/811a1e8134cd8f291db76a8ad9128a577a4f3b0bdd79e6df99787cd3dae250a9/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/89dafd479b3cc4e5b8ca700d7603bd590abd75287b0f005afd3d7f9cd37a8d40/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/89dafd479b3cc4e5b8ca700d7603bd590abd75287b0f005afd3d7f9cd37a8d40/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/89dafd479b3cc4e5b8ca700d7603bd590abd75287b0f005afd3d7f9cd37a8d40/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/a582f62968d446164c5024f6901ee2e586d0a79bd4a7a2e3045db0693cb58a60/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/a582f62968d446164c5024f6901ee2e586d0a79bd4a7a2e3045db0693cb58a60/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/a582f62968d446164c5024f6901ee2e586d0a79bd4a7a2e3045db0693cb58a60/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/a5bec655522d72e1b8225a62fc7c104cbf131e13a7c6ff85d33e4f974bdec133/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/a5bec655522d72e1b8225a62fc7c104cbf131e13a7c6ff85d33e4f974bdec133/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/a5bec655522d72e1b8225a62fc7c104cbf131e13a7c6ff85d33e4f974bdec133/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/c74917f57e34e23a14d7229f57ed7bbf7d48ebcb922e3172231660a5822d48d4/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/c74917f57e34e23a14d7229f57ed7bbf7d48ebcb922e3172231660a5822d48d4/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/c74917f57e34e23a14d7229f57ed7bbf7d48ebcb922e3172231660a5822d48d4/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/d1adcfde83515cea3f22ef5916a3aff9b5198c23b016f0ec00e5161ddb23464a/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/d1adcfde83515cea3f22ef5916a3aff9b5198c23b016f0ec00e5161ddb23464a/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/d1adcfde83515cea3f22ef5916a3aff9b5198c23b016f0ec00e5161ddb23464a/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/d6c5aa8a9073b254ae62847310f682de9c5718208eda404284fab3346b7fb8f2/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/d6c5aa8a9073b254ae62847310f682de9c5718208eda404284fab3346b7fb8f2/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/d6c5aa8a9073b254ae62847310f682de9c5718208eda404284fab3346b7fb8f2/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/e1275cacb44e6e2e1eed73180690f16c4025135e04e55ae8114ab7c813a00abc/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/e1275cacb44e6e2e1eed73180690f16c4025135e04e55ae8114ab7c813a00abc/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/e1275cacb44e6e2e1eed73180690f16c4025135e04e55ae8114ab7c813a00abc/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/fea1c2a9d19dff6c53b2d0fbd6fa8111a03ddb0fa9ffadedc03b133e4a6af7e3/daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/fea1c2a9d19dff6c53b2d0fbd6fa8111a03ddb0fa9ffadedc03b133e4a6af7e3/events.csv",
+        "docs/validation/p19-06/historical/grid/f2/replays/fea1c2a9d19dff6c53b2d0fbd6fa8111a03ddb0fa9ffadedc03b133e4a6af7e3/fills.csv",
+        "docs/validation/p19-06/historical/grid/f2/risk/candidate_daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/risk/declared-search.json",
+        "docs/validation/p19-06/historical/grid/f2/trend/candidate_daily.csv",
+        "docs/validation/p19-06/historical/grid/f2/trend/declared-search.json",
+        "docs/validation/p19-06/historical/grid/test/A/daily.csv",
+        "docs/validation/p19-06/historical/grid/test/A/events.csv",
+        "docs/validation/p19-06/historical/grid/test/A/fills.csv",
+        "docs/validation/p19-06/historical/grid/test/B/daily.csv",
+        "docs/validation/p19-06/historical/grid/test/B/events.csv",
+        "docs/validation/p19-06/historical/grid/test/B/fills.csv",
+        "docs/validation/p19-06/historical/grid/test/C/daily.csv",
+        "docs/validation/p19-06/historical/grid/test/C/events.csv",
+        "docs/validation/p19-06/historical/grid/test/C/fills.csv",
+        "docs/validation/p19-06/historical/grid/test/D/daily.csv",
+        "docs/validation/p19-06/historical/grid/test/D/events.csv",
+        "docs/validation/p19-06/historical/grid/test/D/fills.csv",
+        "docs/validation/p19-06/historical/grid/test/STATIC/daily.csv",
+        "docs/validation/p19-06/historical/grid/test/STATIC/events.csv",
+        "docs/validation/p19-06/historical/grid/test/STATIC/fills.csv",
+        "docs/validation/p19-06/historical/inference.json",
+        "docs/validation/p19-06/historical/performance.json",
+        "docs/validation/p19-06/historical/selection-lock.json",
+        "docs/validation/p19-06/historical/signal/A-schedule.csv",
+        "docs/validation/p19-06/historical/signal/B-schedule.csv",
+        "docs/validation/p19-06/historical/signal/C-schedule.csv",
+        "docs/validation/p19-06/historical/signal/D-schedule.csv",
+        "docs/validation/p19-06/historical/signal/STATIC-schedule.csv",
+        "docs/validation/p19-06/historical/signal/f1/fit-and-support.json",
+        "docs/validation/p19-06/historical/signal/f1/fixed/candidate_daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/fixed/declared-search.json",
+        "docs/validation/p19-06/historical/signal/f1/fixed/overfitting.json",
+        "docs/validation/p19-06/historical/signal/f1/fixed/selection.json",
+        "docs/validation/p19-06/historical/signal/f1/frozen.json",
+        "docs/validation/p19-06/historical/signal/f1/performance.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/4a55387a5c190627b307b809542d438ad62895c9f833a3f2c778807dd07eea2f/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/4a55387a5c190627b307b809542d438ad62895c9f833a3f2c778807dd07eea2f/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/4a55387a5c190627b307b809542d438ad62895c9f833a3f2c778807dd07eea2f/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/58272149c13eecc884fb4526ef8811881465f35320043be0cbaa631ece01ddf9/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/58272149c13eecc884fb4526ef8811881465f35320043be0cbaa631ece01ddf9/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/58272149c13eecc884fb4526ef8811881465f35320043be0cbaa631ece01ddf9/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/5939b786abd32921703cd7b0479c0cecf744fabe15a95670c5734c67383c50d2/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/5939b786abd32921703cd7b0479c0cecf744fabe15a95670c5734c67383c50d2/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/5939b786abd32921703cd7b0479c0cecf744fabe15a95670c5734c67383c50d2/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/5945777d39e958f93ffc7f67abe8ffced6a460f54e8886265e973f8b3d5eeb17/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/5945777d39e958f93ffc7f67abe8ffced6a460f54e8886265e973f8b3d5eeb17/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/5945777d39e958f93ffc7f67abe8ffced6a460f54e8886265e973f8b3d5eeb17/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/6358e1aa506f5a8c0fc162ad3c42342756d522200c2a1edf5ee5158f69276e7f/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/6358e1aa506f5a8c0fc162ad3c42342756d522200c2a1edf5ee5158f69276e7f/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/6358e1aa506f5a8c0fc162ad3c42342756d522200c2a1edf5ee5158f69276e7f/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/c0bb061f9e19c91bc16c6f773942319bf9487d4a4e67b1f3c13c40e35e9c935e/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/c0bb061f9e19c91bc16c6f773942319bf9487d4a4e67b1f3c13c40e35e9c935e/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/c0bb061f9e19c91bc16c6f773942319bf9487d4a4e67b1f3c13c40e35e9c935e/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/d8ddb5935e4af899798c4036a34b73ecf904b028299ec051e2017aa26f04ab0c/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/d8ddb5935e4af899798c4036a34b73ecf904b028299ec051e2017aa26f04ab0c/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/d8ddb5935e4af899798c4036a34b73ecf904b028299ec051e2017aa26f04ab0c/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/f8f2769a27e00b419a660e678bad9d4b2398d2e724c29b09bcf036d1370b221c/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/f8f2769a27e00b419a660e678bad9d4b2398d2e724c29b09bcf036d1370b221c/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/f8f2769a27e00b419a660e678bad9d4b2398d2e724c29b09bcf036d1370b221c/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/replays/fb3b845e6ccf40ceb3abe80fe9639472209460cd027e8ee9acfd929a34e01e88/daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/fb3b845e6ccf40ceb3abe80fe9639472209460cd027e8ee9acfd929a34e01e88/events.csv",
+        "docs/validation/p19-06/historical/signal/f1/replays/fb3b845e6ccf40ceb3abe80fe9639472209460cd027e8ee9acfd929a34e01e88/metrics.json",
+        "docs/validation/p19-06/historical/signal/f1/risk/candidate_daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/risk/declared-search.json",
+        "docs/validation/p19-06/historical/signal/f1/risk/overfitting.json",
+        "docs/validation/p19-06/historical/signal/f1/risk/selection.json",
+        "docs/validation/p19-06/historical/signal/f1/trend/candidate_daily.csv",
+        "docs/validation/p19-06/historical/signal/f1/trend/declared-search.json",
+        "docs/validation/p19-06/historical/signal/f1/trend/overfitting.json",
+        "docs/validation/p19-06/historical/signal/f1/trend/selection.json",
+        "docs/validation/p19-06/historical/signal/f2/fit-and-support.json",
+        "docs/validation/p19-06/historical/signal/f2/fixed/candidate_daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/fixed/declared-search.json",
+        "docs/validation/p19-06/historical/signal/f2/fixed/overfitting.json",
+        "docs/validation/p19-06/historical/signal/f2/fixed/selection.json",
+        "docs/validation/p19-06/historical/signal/f2/frozen.json",
+        "docs/validation/p19-06/historical/signal/f2/performance.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/249baf262eea3c5b53533324e51d37434ad58035df616d4a3a007c34c480a2af/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/249baf262eea3c5b53533324e51d37434ad58035df616d4a3a007c34c480a2af/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/249baf262eea3c5b53533324e51d37434ad58035df616d4a3a007c34c480a2af/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/4a55387a5c190627b307b809542d438ad62895c9f833a3f2c778807dd07eea2f/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/4a55387a5c190627b307b809542d438ad62895c9f833a3f2c778807dd07eea2f/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/4a55387a5c190627b307b809542d438ad62895c9f833a3f2c778807dd07eea2f/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/58272149c13eecc884fb4526ef8811881465f35320043be0cbaa631ece01ddf9/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/58272149c13eecc884fb4526ef8811881465f35320043be0cbaa631ece01ddf9/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/58272149c13eecc884fb4526ef8811881465f35320043be0cbaa631ece01ddf9/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/5939b786abd32921703cd7b0479c0cecf744fabe15a95670c5734c67383c50d2/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/5939b786abd32921703cd7b0479c0cecf744fabe15a95670c5734c67383c50d2/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/5939b786abd32921703cd7b0479c0cecf744fabe15a95670c5734c67383c50d2/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/5945777d39e958f93ffc7f67abe8ffced6a460f54e8886265e973f8b3d5eeb17/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/5945777d39e958f93ffc7f67abe8ffced6a460f54e8886265e973f8b3d5eeb17/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/5945777d39e958f93ffc7f67abe8ffced6a460f54e8886265e973f8b3d5eeb17/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/6358e1aa506f5a8c0fc162ad3c42342756d522200c2a1edf5ee5158f69276e7f/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/6358e1aa506f5a8c0fc162ad3c42342756d522200c2a1edf5ee5158f69276e7f/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/6358e1aa506f5a8c0fc162ad3c42342756d522200c2a1edf5ee5158f69276e7f/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/c0bb061f9e19c91bc16c6f773942319bf9487d4a4e67b1f3c13c40e35e9c935e/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/c0bb061f9e19c91bc16c6f773942319bf9487d4a4e67b1f3c13c40e35e9c935e/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/c0bb061f9e19c91bc16c6f773942319bf9487d4a4e67b1f3c13c40e35e9c935e/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/d8ddb5935e4af899798c4036a34b73ecf904b028299ec051e2017aa26f04ab0c/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/d8ddb5935e4af899798c4036a34b73ecf904b028299ec051e2017aa26f04ab0c/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/d8ddb5935e4af899798c4036a34b73ecf904b028299ec051e2017aa26f04ab0c/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/f8f2769a27e00b419a660e678bad9d4b2398d2e724c29b09bcf036d1370b221c/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/f8f2769a27e00b419a660e678bad9d4b2398d2e724c29b09bcf036d1370b221c/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/f8f2769a27e00b419a660e678bad9d4b2398d2e724c29b09bcf036d1370b221c/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/replays/fb3b845e6ccf40ceb3abe80fe9639472209460cd027e8ee9acfd929a34e01e88/daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/fb3b845e6ccf40ceb3abe80fe9639472209460cd027e8ee9acfd929a34e01e88/events.csv",
+        "docs/validation/p19-06/historical/signal/f2/replays/fb3b845e6ccf40ceb3abe80fe9639472209460cd027e8ee9acfd929a34e01e88/metrics.json",
+        "docs/validation/p19-06/historical/signal/f2/risk/candidate_daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/risk/declared-search.json",
+        "docs/validation/p19-06/historical/signal/f2/risk/overfitting.json",
+        "docs/validation/p19-06/historical/signal/f2/risk/selection.json",
+        "docs/validation/p19-06/historical/signal/f2/trend/candidate_daily.csv",
+        "docs/validation/p19-06/historical/signal/f2/trend/declared-search.json",
+        "docs/validation/p19-06/historical/signal/f2/trend/overfitting.json",
+        "docs/validation/p19-06/historical/signal/f2/trend/selection.json",
+        "docs/validation/p19-06/historical/signal/test/A/daily.csv",
+        "docs/validation/p19-06/historical/signal/test/A/events.csv",
+        "docs/validation/p19-06/historical/signal/test/A/metrics.json",
+        "docs/validation/p19-06/historical/signal/test/B/daily.csv",
+        "docs/validation/p19-06/historical/signal/test/B/events.csv",
+        "docs/validation/p19-06/historical/signal/test/B/metrics.json",
+        "docs/validation/p19-06/historical/signal/test/C/daily.csv",
+        "docs/validation/p19-06/historical/signal/test/C/events.csv",
+        "docs/validation/p19-06/historical/signal/test/C/metrics.json",
+        "docs/validation/p19-06/historical/signal/test/D/daily.csv",
+        "docs/validation/p19-06/historical/signal/test/D/events.csv",
+        "docs/validation/p19-06/historical/signal/test/D/metrics.json",
+        "docs/validation/p19-06/historical/signal/test/STATIC/daily.csv",
+        "docs/validation/p19-06/historical/signal/test/STATIC/events.csv",
+        "docs/validation/p19-06/historical/signal/test/STATIC/metrics.json",
+        "docs/validation/p19-06/historical/states.json",
+        "docs/validation/p19-06/historical/status.json",
+        "docs/validation/p19-06/synthetic-superseded-seeds.json",
+        "docs/validation/p19-06/synthetic.json"
+      ],
+      "retained_pending_consumer_closure": [
+        "docs/validation/p19-06/historical/grid/A-schedule.csv",
+        "docs/validation/p19-06/historical/protocol.json"
+      ],
+      "closure": "Reused candidate graph: 20484 basename candidates are not actual project references. Exact project-prefix search in source/tests/tools found only runtime use of A-schedule in historical benchmark suite; protocol retained for existing audit reference. Financial producers and configuration remain unchanged.",
+      "validation": "Data-only relocation; unchanged original snapshots preserved first; no numerical tests rerun."
+    },
+    {
+      "project": "binance-mixed-engine-originals",
+      "research_commit": "bda2eed66a1c170e22d652d7d567ece4d4361b85",
+      "assets": [
+        {
+          "source": "src/factorlab/research/binance_perpetual.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "14b3886ba82845f976b50e887789fcdcba6f1859",
+          "destination": "reproduction/binance_perpetual/snapshot/src/factorlab/research/binance_perpetual.py"
+        },
+        {
+          "source": "tests/research/test_binance_champion_research.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "825ec711425cd1900a3c7ea8f0c5abf91579fe70",
+          "destination": "reproduction/binance_perpetual/snapshot/tests/research/test_binance_champion_research.py"
+        }
+      ],
+      "public_removal": "NOT_STARTED",
+      "ownership": "Retain simulator financial contracts, split fixed campaign orchestration and assertion fixtures."
+    },
+    {
+      "project": "p20-mixed-test-split",
+      "research_commit": "552a15e4b2147bff4aa7da7e59fd022f7aa41a2a",
+      "public_removed": [
+        "tests/test_p20_standard_study.py"
+      ],
+      "retained_current_node": "tests/research/test_neural_models.py::test_training_forwards_shared_preprocessor_and_reloads",
+      "validation": "Reuse prior two passed extracted preprocessing cases. All original historical assertions preserved unchanged."
+    }
+  ],
+  "incremental_delivered_inventory": {
+    "removed_paths": 430,
+    "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
+  },
+  "post_workflow_collection": {
+    "collected": 14760,
+    "total_before_deselection": 14762,
+    "deselected": 2,
+    "errors": 1,
+    "seconds": 47.44,
+    "error": "Existing historical revision_contract loads missing .github/workflows/market-admission.yml; unchanged from baseline failure.",
+    "scope": "All public tests after first35 engineering workflow removals; no new collection error."
+  },
+  "pending_source_identity_validation": {
+    "status": "PASSED_AFTER_COHERENT_EXTRACTION_COMMIT",
+    "passed": 13,
+    "failed": 1,
+    "node": "tests/research/status_candidate/test_preservation.py::test_source_identity_includes_the_integrated_adapter",
+    "cause": "Seven legitimate untracked public primitive source files are not part of HEAD; strict committed-source identity correctly rejects the working tree.",
+    "default_collection": "RUNNING",
+    "resolution": "Commit coherent primitive extractions and consumers; retain strict identity checks, then rerun only failed gate.",
+    "resolution_commit": "b7ca6427",
+    "rerun": "1 passed in 4.35s"
+  },
+  "default_collection_after_revision_migration": {
+    "status": "FAILED",
+    "interpreter": "D:/Environments/anaconda3/python.exe",
+    "collected": 14457,
+    "total": 14465,
+    "deselected": 8,
+    "errors": 4,
+    "elapsed_seconds": 293.82,
+    "causes": [
+      "Retained measure_p16_demo_market imported BASE from archived capture script; replaced with existing Environment.DEMO.host without endpoint change.",
+      "Three collection errors require baostock, absent in base interpreter but installed in dedicated factorlab-py313 environment."
+    ],
+    "followup": "Targeted measurement tests then collection using existing factorlab-py313 environment running."
+  },
+  "default_collection_dedicated_py313": {
+    "status": "PASS",
+    "interpreter": "D:/Environments/factorlab-py313/Scripts/python.exe",
+    "collected": 14493,
+    "total": 14501,
+    "deselected": 8,
+    "elapsed_seconds": 287.41,
+    "optional_module_skips": [
+      "torch",
+      "mcp"
+    ],
+    "scope": "After revision migration and before subsequent P20 test removal"
+  },
+  "measurement_dependency_repair": {
+    "status": "PASS",
+    "tests": 5,
+    "elapsed_seconds": 1.09,
+    "source": "tools/measure_p16_demo_market.py",
+    "change": "Reuse existing Environment.DEMO.host instead of importing a retired capture script"
+  },
+  "execution_helper_extraction": {
+    "status": "PASS",
+    "sources": [
+      "src/factorlab/research/paper_execution.py",
+      "src/factorlab/strategies/grid_adaptive.py"
+    ],
+    "tests": [
+      "tests/research/test_p8_r09_f11_f08_offline.py",
+      "tests/research/test_grid_funding_adaptive_r10.py"
+    ],
+    "financial_bodies": "Relocated unchanged, historical studies consume the public implementation",
+    "result": "18 passed in 17.16s"
+  },
+  "incremental_delivery_counts": {
+    "public_removed": 430,
+    "preservation_counts": {
+      "COPIED_NOT_YET_COMMITTED": 1354,
+      "NOT_APPLICABLE_OR_UNMARKED": 608,
+      "ORIGINAL_GIT_COMMIT_RETAINED_NO_REDISTRIBUTION": 48,
+      "RESEARCH_COMMITTED_PUSHED": 467,
+      "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION": 116
+    },
+    "classification": "Existing asset ledger; no new repository scan; not a zero-residue claim."
+  }
+}
