@@ -3181,10 +3181,29 @@
       "preservation_record_commit": "6611efe8795eb561ed7a59a03f722885c223cd57",
       "public_removed": [],
       "validation": "21 empirical, lifecycle, funding-benchmark and weekend tests passed in the configured environment."
+    },
+    {
+      "project": "p8-grid-dossiers",
+      "preservation_record_commit": "d4d41cb2fd72ab82806cec9d9bce680d047142aa",
+      "public_removed": [
+        "docs/validation/p8-r08/REPORT.md",
+        "docs/validation/p8-r08/benchmarks.csv",
+        "docs/validation/p8-r08/deterministic_stress.csv",
+        "docs/validation/p8-r08/fills_and_funding.csv",
+        "docs/validation/p8-r08/generations.csv",
+        "docs/validation/p8-r08/historical_windows.csv",
+        "docs/validation/p8-r08/orders_lifecycle.csv",
+        "docs/validation/p8-r08/summary.json",
+        "docs/validation/p8-r08/tail_risk_scenarios.csv",
+        "docs/validation/p8-r09/REPORT.md",
+        "docs/validation/p8-r10/REPORT.md",
+        "docs/validation/p8-r10/summary.json"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1344,
+    "removed_paths": 1356,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
