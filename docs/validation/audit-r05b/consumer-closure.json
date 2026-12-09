@@ -470970,6 +470970,11 @@
     "No zero-residue or complete-closure claim is made."
   ],
   "delivered_removals": {
+    "configs/research/p10_04_external_validation.json": {
+      "destination": "reproduction/independent-strategy-validation/snapshot/configs/research/p10_04_external_validation.json",
+      "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "configs/research/p5-r02-601857-2018.json": {
       "destination": "reproduction/p5-r02-601857-2018/snapshot/configs/research/p5-r02-601857-2018.json",
       "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",

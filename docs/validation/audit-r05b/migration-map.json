@@ -445,8 +445,11 @@
       "source_blob": "66c61bcccdc49aa563550d61c24b1c64b7f0b403",
       "bytes": 4376,
       "physical_lines": 160,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "Historical external validation CLI and pipeline already preserved and removed; tracked executable search finds no remaining fixed-path consumer. Current config roundtrip and financial regression tests use caller-owned configurations. Historical commands require original checkout."
     },
     {
       "source": "configs/research/p11_03_bh_lifecycle_frozen.json",

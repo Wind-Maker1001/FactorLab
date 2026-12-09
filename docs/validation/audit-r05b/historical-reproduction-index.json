@@ -17739,6 +17739,20 @@
         }
       ],
       "reproduction": "Original implementation checkout plus authorized original V69/V179/V182 packages and frozen dependency environment. Not an installed-current-package reproduction claim."
+    },
+    {
+      "project": "reproduction/p10-04-config",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
+      "assets": [
+        {
+          "source": "configs/research/p10_04_external_validation.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "66c61bcccdc49aa563550d61c24b1c64b7f0b403",
+          "destination": "reproduction/independent-strategy-validation/snapshot/configs/research/p10_04_external_validation.json"
+        }
+      ],
+      "reproduction": "Original implementation checkout and pinned source identities; separately authorized research inputs required. Relocated configs do not establish new source identity."
     }
   ]
 }

@@ -153,3 +153,5 @@ Current independent-account CLI relocated to `tools/run_strategy_robustness.py`;
 Five historical external-validation campaign controllers preserved at `ac71e934927bec42e5913a8afcc3feae896b03fd` before removal. Current replay/shared-account/Monte Carlo/configuration APIs and workloads remain public. Daily-null DSR approximation moved unchanged to existing metrics; original source is retained for frozen reproduction.
 
 After external-validation historical campaign removal, the retained financial and shared-account regression modules passed all 36 cases in 19.04 seconds.
+
+Historical P10-04 external-validation fixed configuration preserved and pushed at `c39264c910cdfa77969fb4ed817b19b9a65b2040` before public removal. Current configuration API and financial regressions use caller-owned synthetic fixtures; original study reproduction requires original checkout and authorized inputs.

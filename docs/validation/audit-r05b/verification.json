@@ -1968,10 +1968,18 @@
         "tools/research/run_external_strategy_validation.py"
       ],
       "validation": "Five-file historical source closure removed after research preservation push. Retained external-validation and shared-account regression modules: 36 passed in 19.04 seconds. Includes accounting, stress/slippage/partial-fill, output-level replay parity, DSR multiple-testing penalty, calendar/missingness and shared-account safety contracts."
+    },
+    {
+      "project": "external-validation-fixed-config",
+      "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
+      "public_removed": [
+        "configs/research/p10_04_external_validation.json"
+      ],
+      "validation": "Complete fixed configuration read: authored parameters, source locations, dates and no embedded external source or observations. Historical pipeline consumer removed; retained public financial/shared-account regression passed 36 tests. No executable change and no redundant rerun."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 619,
+    "removed_paths": 620,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
