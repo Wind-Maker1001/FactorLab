@@ -293,3 +293,5 @@ Current operational acceptance and funding observation retain their safety contr
 Bounded market acquisition remains in the current feed owner with quote-volume and request-boundary assertions. Fixed P16 measurement and P8 report/reconciliation campaigns retire with complete originals. Independent conflict fixtures and declared inventory licensing close P16 and P21 dossier consumers; funding observation no longer reads the historical P15 configuration.
 
 Fixed funding analysis and publication controllers are preserved and retired. Generic replay requires caller candidate identity and uses the same declared initial capital as replay economics for independent audit. Retained freeze source bindings reference no retired controller.
+
+原生扫描和来源准入历史诊断结果 24 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。

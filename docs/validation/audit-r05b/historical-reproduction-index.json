@@ -22211,6 +22211,134 @@
       ],
       "preservation_record_commit": "e8c1cea5120862b23b20911ac55ac7402b6fdb39",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-funding-shell-final-preservation"
+    },
+    {
+      "project": "native-data-dossiers",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "6793056f136fcb93c7cc1b5f0d88b4972aea6262",
+      "assets": [
+        {
+          "source": "docs/validation/dq-02b/partition-quality.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "34e44998332f0dceffc23aa7764df482fcee19e4"
+        },
+        {
+          "source": "docs/validation/dq-02b/verification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "23df66b92bf3833f68b8e4264317dd04338ca5f4"
+        },
+        {
+          "source": "docs/validation/dq-03/january-identity-ambiguity.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "57cc96c1137d9e1009a5bc5181cea5ae8ab13bc2"
+        },
+        {
+          "source": "docs/validation/dq-c01/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f7b383fb43150e60495f7dd73baee6d220536c87"
+        },
+        {
+          "source": "docs/validation/dq-c01/data-admission-matrix.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0eaaeb67797ac7aaed037fd21db099d07e9317fd"
+        },
+        {
+          "source": "docs/validation/dq-c01/evidence-index.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f93745bd41672fa49cc820d5486203181baf9811"
+        },
+        {
+          "source": "docs/validation/dq-c01/remaining-work.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "95eac093e66b5897ed24c6eb9a95a725635e67fd"
+        },
+        {
+          "source": "docs/validation/dq-c01/research-impact.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "12d49d956b1deb58b4d8257bbd3ea9999fd508df"
+        },
+        {
+          "source": "docs/validation/dq-c01/verification.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "733d74160df5b788c95f3b042647d85269184f6e"
+        },
+        {
+          "source": "docs/validation/p3-d05/ACTION_MATRIX.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b5557c6d6b2e0e3da63b8f17634893538c25d812"
+        },
+        {
+          "source": "docs/validation/p3-d05/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "57c90243e786ad1636d5eeb6de59aea25af2300d"
+        },
+        {
+          "source": "docs/validation/p3-d05/official-responses.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2dd765afccac002a13db310aa883571ee429f956"
+        },
+        {
+          "source": "docs/validation/p3-d05/real.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "909a27a7f15f89f419f2e9cc15359437f411ca07"
+        },
+        {
+          "source": "docs/validation/p3-d06/README.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "57aedf676f9d41f6e5ed2024374a415700610f88"
+        },
+        {
+          "source": "docs/validation/p3-d06/diagnostics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3af7263fd11f1083cee065f613ec3e6c67d81e19"
+        },
+        {
+          "source": "docs/validation/p3-d06/extension-assets.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4c8eaf0b07b21305e28abc506484972273a4e179"
+        },
+        {
+          "source": "docs/validation/p3-d06/factors.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f7b322b1241a937e87444e7f4969976e1ba07340"
+        },
+        {
+          "source": "docs/validation/p3-d06/input-manifest.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a2abd0737e92da9849974407d8c657ac2902d9c8"
+        },
+        {
+          "source": "docs/validation/p3-d06/membership-identity-status.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0df7b1bc942c92c7ff48b39f1c82c902e88af053"
+        },
+        {
+          "source": "docs/validation/p3-d06/walk-forward-windows.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2bb98be572b7b1bb9101a3856e7db7f8fc6e15a3"
+        },
+        {
+          "source": "docs/validation/p3-d07/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "42b15d698f63ea5c15aed8094e2169128dfc5db1"
+        },
+        {
+          "source": "docs/validation/p3-d07/minimum-evidence.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a190f5d32cfa628c6943f9ea23cc1bf75682a455"
+        },
+        {
+          "source": "docs/validation/p3-d07/real-multisource.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "619c0bacfb506561816f4ed37d66c57b9349995b"
+        },
+        {
+          "source": "docs/validation/p4-01/input-definition.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2baa89a71b1277e2389acefef4f618b2ce6692db"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }

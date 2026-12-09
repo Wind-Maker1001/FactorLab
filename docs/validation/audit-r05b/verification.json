@@ -3089,10 +3089,41 @@
         "tools/research/publish_funding_carry.py"
       ],
       "validation": "Generic replay CLI imports and required candidate argument checked. Scoped consumers found no affected current tests; earlier funding observation five safety cases remain valid."
+    },
+    {
+      "project": "native-data-dossiers",
+      "preservation_record_commit": "6793056f136fcb93c7cc1b5f0d88b4972aea6262",
+      "public_removed": [
+        "docs/validation/dq-02b/partition-quality.csv",
+        "docs/validation/dq-02b/verification.json",
+        "docs/validation/dq-03/january-identity-ambiguity.csv",
+        "docs/validation/dq-c01/REPORT.md",
+        "docs/validation/dq-c01/data-admission-matrix.csv",
+        "docs/validation/dq-c01/evidence-index.json",
+        "docs/validation/dq-c01/remaining-work.csv",
+        "docs/validation/dq-c01/research-impact.csv",
+        "docs/validation/dq-c01/verification.json",
+        "docs/validation/p3-d05/ACTION_MATRIX.csv",
+        "docs/validation/p3-d05/REPORT.md",
+        "docs/validation/p3-d05/official-responses.json",
+        "docs/validation/p3-d05/real.json",
+        "docs/validation/p3-d06/README.md",
+        "docs/validation/p3-d06/diagnostics.json",
+        "docs/validation/p3-d06/extension-assets.json",
+        "docs/validation/p3-d06/factors.csv",
+        "docs/validation/p3-d06/input-manifest.json",
+        "docs/validation/p3-d06/membership-identity-status.md",
+        "docs/validation/p3-d06/walk-forward-windows.csv",
+        "docs/validation/p3-d07/REPORT.md",
+        "docs/validation/p3-d07/minimum-evidence.csv",
+        "docs/validation/p3-d07/real-multisource.json",
+        "docs/validation/p4-01/input-definition.json"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1279,
+    "removed_paths": 1303,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
