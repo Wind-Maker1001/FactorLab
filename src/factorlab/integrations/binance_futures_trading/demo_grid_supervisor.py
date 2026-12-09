@@ -783,15 +783,18 @@ class GridSupervisorRuntime:
         return max((session._now() - facts.observed_at).total_seconds(),
                    session.client.monotonic() - facts.read_started_monotonic)
 
-    def health_snapshot(self):
+    def health_snapshot(self, publication=None):
+        """Reuse projections only within the current control/health publication."""
         mode_label = 'EXECUTE' if self.execute else 'PREVIEW'
         desired = self._effective_desired()
         session = self.bridge.session if self.bridge is not None else None
-        consumer_status = self.consumer.status() if self.consumer is not None else None
+        consumer_status = (publication if publication is not None else self.consumer.status()
+                           ) if self.consumer is not None else None
         account = consumer_status['account'] if consumer_status is not None else (
             session.status() if session is not None else None)
-        metrics = (worker_metrics(session, self.feed, self.runtime, self.requests)
-                   if session is not None and self.feed is not None else {})
+        metrics = (publication['metrics'] if publication is not None else
+                   worker_metrics(session, self.feed, self.runtime, self.requests)
+                   ) if session is not None and self.feed is not None else {}
         quote = self.watermarks()[1]
         api = metrics.get('api') or self.requests.snapshot()
         endpoints = api['endpoints']
@@ -1003,15 +1006,16 @@ def run(args, *, root=None, credentials=None):
         )
         worker.open_or_defer()
 
-        def publish_health():
-            _write_health_json(health_path, worker.health_snapshot(), strict_permissions=strict_permissions)
+        def publish_health(publication=None):
+            _write_health_json(health_path, worker.health_snapshot(publication),
+                               strict_permissions=strict_permissions)
 
         def report(raw):
             base = json.loads(raw)
             base['feed_reason'] = base['reason']
             payload = worker.control_payload(base)
             control.report(payload)
-            publish_health()
+            publish_health(payload)
             print(json.dumps(payload, default=str), flush=True)
 
         supervisor = DemoSupervisor(worker, poll_seconds=args.poll_seconds,
@@ -1041,7 +1045,7 @@ def run(args, *, root=None, credentials=None):
                 watermarks=worker.watermarks(),
             ))
             control.report(payload)
-            publish_health()
+            publish_health(payload)
             print(json.dumps(payload, default=str), flush=True)
             for sig, handler in original.items():
                 signal.signal(sig, handler)

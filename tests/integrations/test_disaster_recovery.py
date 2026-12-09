@@ -278,12 +278,25 @@ def test_gzip_expansion_and_restore_peak_budget_before_temporary_creation(source
     stored = {record['path'] for record in encoded['databases'].values()}
     expanded = sum(record['bytes'] for record in encoded['databases'].values()) + sum(
         (snapshot / name).stat().st_size for name in encoded['files'] if name not in stored)
-    required = 2 * expanded + storage.WORKSPACE_MARGIN
+    required = expanded + storage.WORKSPACE_MARGIN
     monkeypatch.setattr(storage.shutil, 'disk_usage', lambda _: SimpleNamespace(free=required - 1))
+    created = []
+    original = storage.tempfile.TemporaryDirectory
+
+    def temporary(*args, **kwargs):
+        created.append(kwargs['dir'])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(storage.tempfile, 'TemporaryDirectory', temporary)
     with pytest.raises(SafetyBlocked, match=f'required_bytes={required}'):
         storage.restore_state(snapshot, tmp_path / 'restore')
-    assert not list(tmp_path.glob('.snapshot-expand-*'))
+    assert created == []
     assert not (tmp_path / 'restore').exists()
+    monkeypatch.setattr(storage.shutil, 'disk_usage', lambda _: SimpleNamespace(free=required))
+    storage.restore_state(snapshot, tmp_path / 'restore')
+    assert created == [tmp_path]
+    assert (tmp_path / 'restore' / storage._QUARANTINE).is_file()
+    assert not list(tmp_path.glob('.snapshot-expand-*'))
 
 
 def test_gzip_copy_failure_cleans_unpublished_snapshot(source, tmp_path, monkeypatch):

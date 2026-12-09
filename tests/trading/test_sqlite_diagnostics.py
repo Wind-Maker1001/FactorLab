@@ -98,6 +98,9 @@ def test_transaction_diagnostic_preserves_failure_and_incremental_cache(phase, r
         store.commit_count = store.transaction_count = 0
         store._cached_payload = store._cached_state = 'cached'
         store._record_cache = {'order': 'cached'}
+        store._encoded_orders_json = {'order': 'cached'}
+        store._encoded_confirmations_json = {'confirmation': 'cached'}
+        store._encoded_funding_json = {'funding': 'cached'}
         store._records_loaded = True
         expected = primary
         with pytest.raises(sqlite3.OperationalError) as caught:
@@ -119,7 +122,13 @@ def test_transaction_diagnostic_preserves_failure_and_incremental_cache(phase, r
         if phase != 'BEGIN IMMEDIATE':
             assert store._cached_payload is None and store._cached_state is None
             assert store._record_cache == {} and not store._records_loaded
+            assert store._encoded_orders_json == {}
+            assert store._encoded_confirmations_json == {}
+            assert store._encoded_funding_json == {}
         else:
             assert store._record_cache == {'order': 'cached'}
+            assert store._encoded_orders_json == {'order': 'cached'}
+            assert store._encoded_confirmations_json == {'confirmation': 'cached'}
+            assert store._encoded_funding_json == {'funding': 'cached'}
         assert store.transaction_count == (phase != 'BEGIN IMMEDIATE')
         assert store.commit_count == (phase == 'COMMIT')

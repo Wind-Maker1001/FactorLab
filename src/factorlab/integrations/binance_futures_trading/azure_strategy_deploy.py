@@ -7,12 +7,12 @@ from pathlib import Path
 import subprocess
 import sys
 
-from .strategy_deployment import DeploymentStore
-from .strategy_package import build_package, install_package, load_package
-from .champion_release_adapter import adapt_selection
 
 
 def accept(root, archive, candidate, *, mode='hot'):
+    from .strategy_deployment import DeploymentStore
+    from .strategy_package import install_package
+
     release, manifest = install_package(archive, root / 'strategy-releases')
     with closing(DeploymentStore(root / 'strategy-deployment.sqlite3')) as store:
         return store.request(manifest, candidate, mode=mode)
@@ -23,6 +23,9 @@ def cycle(root, inbox, *, mode='hot'):
     for candidate_file in sorted(inbox.glob('*.candidate.json')):
         # Selector publishes complete envelopes by atomic rename. No destructive consumption.
         try:
+            from .strategy_package import build_package, install_package
+            from .champion_release_adapter import adapt_selection
+
             envelope = json.loads(candidate_file.read_bytes())
             if 'selection' in envelope and envelope['selection'].get('promoted') is not True:
                 adapt_selection(envelope['selection'], {})
@@ -57,11 +60,14 @@ def cycle(root, inbox, *, mode='hot'):
 
 def drive(root, inbox, mode):
     """Root timer delegates all package/SQLite work to the existing service user."""
-    subprocess.run(['runuser', '-u', 'factorlab-demo', '--', sys.executable, '-m', __package__ +
-        '.azure_strategy_deploy', 'cycle', '--state-root', str(root), '--inbox', str(inbox),
-        '--mode', mode], check=True, capture_output=True, text=True)
-    import sqlite3
+    if next(inbox.glob('*.candidate.json'), None) is not None:
+        subprocess.run(['runuser', '-u', 'factorlab-demo', '--', sys.executable, '-m', __package__ +
+            '.azure_strategy_deploy', 'cycle', '--state-root', str(root), '--inbox', str(inbox),
+            '--mode', mode], check=True, capture_output=True, text=True)
     path = root / 'strategy-deployment.sqlite3'
+    if not path.exists():
+        return dict(event='STRATEGY_INBOX_CYCLE')
+    import sqlite3
     with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
         row = db.execute("SELECT boot FROM switches WHERE phase='READY_RESTART'").fetchone()
     if row:
@@ -88,6 +94,8 @@ def main(argv=None):
     p.add_argument('--mode', choices=('hot', 'restart'), default='hot')
     args = p.parse_args(argv)
     if args.action == 'build':
+        from .strategy_package import build_package
+
         result = build_package(args.source, json.loads(args.manifest.read_bytes()), args.archive)
     elif args.action == 'accept':
         result = dict(switch=accept(args.state_root, args.archive,
@@ -97,6 +105,8 @@ def main(argv=None):
     elif args.action == 'drive':
         result = drive(args.state_root, args.inbox, args.mode)
     else:
+        from .strategy_deployment import DeploymentStore
+
         with closing(DeploymentStore(args.state_root / 'strategy-deployment.sqlite3')) as store:
             if args.action == 'rollback':
                 store.rollback('OPERATOR_RESTORE_PREVIOUS_STABLE')
