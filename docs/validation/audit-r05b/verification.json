@@ -1708,6 +1708,12 @@
         "configs/research/p8-03/fixed.json"
       ],
       "validation": "Complete configuration content reviewed: symbols, date bounds, schemas, member paths and hashes only. Reused saved consumer graph and already-passed 25 synthetic bounded evidence tests; no affected executable change."
+    },
+    {
+      "project": "ordered-allocation-synthetic-contract",
+      "public_test": "tests/trading/test_ordered_allocation.py",
+      "historical_preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "validation": "Complete current module passed. Independent equal-price synthetic positions exercise reduction-first, partial-fill gate, legacy gross-limit rejection and forward/reverse opening allocation. Original observed-price/holdings fixture excluded from research upload."
     }
   ],
   "incremental_delivered_inventory": {

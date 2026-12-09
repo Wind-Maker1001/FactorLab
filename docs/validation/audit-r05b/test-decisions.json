@@ -36949,11 +36949,11 @@
     },
     {
       "source": "tests/trading/test_ordered_allocation.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP_AFTER_SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Historical actual-input node embeds observed market prices and holdings/account-like values without confirmed redistribution provenance. Preserve outside research Git. Current allocation/partial-fill/opening-budget assertions must remain until independently authored synthetic coverage replaces the historical fixture.",
-      "status": "RESTRICTED_HISTORICAL_FIXTURE_PUBLIC_CONTRACT_SPLIT_PENDING",
+      "reason": "Historical actual-input fixture replaced by independently authored equal-price synthetic positions; all four legacy/original-order and forward/reverse combinations retain reduction-first, partial-fill, instance-gross and ordered-budget safety assertions.",
+      "status": "PHYSICAL_SPLIT_COMPLETED_LOCAL_RESTRICTED_PRESERVATION",
       "purpose": "",
       "fixtures": [],
       "test_functions": [

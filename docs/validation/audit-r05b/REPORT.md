@@ -121,3 +121,5 @@ P17 parallel/precision 两个历史控制器完成联合迁出；固定 24 账�
 P8 固定报表控制器迁出；原测试保全于 `516ebfb1d8c8cdd45768ac2dcfef30ec77b5be05`。当前身份绑定、单位语义、缺失值、归档隐私与 admission 合同保留；分红 entitlement 对账改用独立合成回执，仍拒绝来源错配、重复/多版本事件与金额漂移。
 
 P8 固定配置保全推送至 `5738777e056c1a9542bf36abbe8ea84fa9c6d1f8` 后迁出；其中仅有符号、日期、schema/member 路径及身份 hash，不含供应商观察数据。历史命令明确使用原 checkout，当前合成测试无需该配置。
+
+ordered-allocation 的实际输入历史节点已替换为独立合成价格/持仓；legacy/original-order × 正反顺序四组合仍覆盖减仓确认、部分成交门禁、instance gross 拒绝与顺序预算分配。完整当前模块定向通过；原件只在本地受限归档和原 Git 对象保全，未上传科研仓库。
