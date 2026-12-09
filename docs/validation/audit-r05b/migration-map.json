@@ -745,7 +745,7 @@
     {
       "source": "configs/research/p20_r01_standard.json",
       "family": "p20_r01_standard",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -754,8 +754,12 @@
       "source_blob": "14ab7d98b1f99a904e646fb2ac51f57310419c71",
       "bytes": 5755,
       "physical_lines": 222,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "5eee223c7c6f80dda4e398d11155ec60b78fa584",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-retired-protocol-preservation",
+      "consumer_closure": "Only historical controller readers already retired. No current fixed protocol reader; public registered workers accept caller-owned protocols and current safety tests use synthetic inputs."
     },
     {
       "source": "configs/research/p21_06_market_economics.json",
@@ -1102,7 +1106,7 @@
     {
       "source": "configs/research/p9-02/recovery.json",
       "family": "p9-02",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1111,8 +1115,12 @@
       "source_blob": "3267523d4be5501cb76e749589daadea8955a478",
       "bytes": 611,
       "physical_lines": 11,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "5eee223c7c6f80dda4e398d11155ec60b78fa584",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-retired-protocol-preservation",
+      "consumer_closure": "Only historical controller readers already retired. No current fixed protocol reader; public registered workers accept caller-owned protocols and current safety tests use synthetic inputs."
     },
     {
       "source": "configs/research/p9-c01/fee-contracts.json",
@@ -1132,7 +1140,7 @@
     {
       "source": "configs/research/p9-d01/candidate.json",
       "family": "p9-d01",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1141,13 +1149,17 @@
       "source_blob": "5dba4205e4741593bc35330baca1096a3eb6fe49",
       "bytes": 11231,
       "physical_lines": 228,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "5eee223c7c6f80dda4e398d11155ec60b78fa584",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-retired-protocol-preservation",
+      "consumer_closure": "Only historical controller readers already retired. No current fixed protocol reader; public registered workers accept caller-owned protocols and current safety tests use synthetic inputs."
     },
     {
       "source": "configs/research/p9-d02-evidence-consumption.json",
       "family": "p9-d02-evidence-consumption",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1156,13 +1168,17 @@
       "source_blob": "f65819882bd3314ea9067f09372944f512cc7772",
       "bytes": 1240,
       "physical_lines": 20,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "5eee223c7c6f80dda4e398d11155ec60b78fa584",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-retired-protocol-preservation",
+      "consumer_closure": "Only historical controller readers already retired. No current fixed protocol reader; public registered workers accept caller-owned protocols and current safety tests use synthetic inputs."
     },
     {
       "source": "configs/research/p9-d02/preflight.json",
       "family": "p9-d02",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1171,8 +1187,12 @@
       "source_blob": "3e458596f3a93ff1ebde9891031320783d08a2bb",
       "bytes": 1256,
       "physical_lines": 36,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "5eee223c7c6f80dda4e398d11155ec60b78fa584",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-retired-protocol-preservation",
+      "consumer_closure": "Only historical controller readers already retired. No current fixed protocol reader; public registered workers accept caller-owned protocols and current safety tests use synthetic inputs."
     },
     {
       "source": "configs/research/pm04_history_anchor.json",

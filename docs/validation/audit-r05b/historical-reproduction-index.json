@@ -18639,6 +18639,39 @@
       ],
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
       "original_scope_and_mixed_test_preservation": "602df95fb8cb8e0d55a23b7015147ea8ed51c166"
+    },
+    {
+      "project": "retired-protocols",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "5eee223c7c6f80dda4e398d11155ec60b78fa584",
+      "assets": [
+        {
+          "source": "configs/research/p20_r01_standard.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "14ab7d98b1f99a904e646fb2ac51f57310419c71"
+        },
+        {
+          "source": "configs/research/p9-02/recovery.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3267523d4be5501cb76e749589daadea8955a478"
+        },
+        {
+          "source": "configs/research/p9-d01/candidate.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5dba4205e4741593bc35330baca1096a3eb6fe49"
+        },
+        {
+          "source": "configs/research/p9-d02-evidence-consumption.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f65819882bd3314ea9067f09372944f512cc7772"
+        },
+        {
+          "source": "configs/research/p9-d02/preflight.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3e458596f3a93ff1ebde9891031320783d08a2bb"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }

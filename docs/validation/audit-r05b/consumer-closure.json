@@ -451,7 +451,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-02/recovery.json",
@@ -461,7 +461,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-d02-evidence-consumption.json",
@@ -471,7 +471,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-d02-evidence-consumption.json",
@@ -481,7 +481,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-d02/preflight.json",
@@ -491,7 +491,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-d02/preflight.json",
@@ -501,7 +501,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-d02/preflight.json",
@@ -511,7 +511,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-d02/preflight.json",
@@ -521,7 +521,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-d02/preflight.json",
@@ -531,7 +531,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p9-d02/preflight.json",
@@ -541,7 +541,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/pm04_matrix.json",
@@ -471035,6 +471035,11 @@
       "research_commit": "d7fdcc4f8192c82733a5618828f40266c2cc255b",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "configs/research/p20_r01_standard.json": {
+      "destination": "reproduction/p20_r01_standard/snapshot/configs/research/p20_r01_standard.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/p5-r02-601857-2018.json": {
       "destination": "reproduction/p5-r02-601857-2018/snapshot/configs/research/p5-r02-601857-2018.json",
       "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
@@ -471054,6 +471059,26 @@
       "destination": "reproduction/p8-03/snapshot/configs/research/p8-03/fixed.json",
       "research_commit": "5738777e056c1a9542bf36abbe8ea84fa9c6d1f8",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/p9-02/recovery.json": {
+      "destination": "reproduction/p9-02/snapshot/configs/research/p9-02/recovery.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p9-d01/candidate.json": {
+      "destination": "reproduction/p9-d01/snapshot/configs/research/p9-d01/candidate.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p9-d02-evidence-consumption.json": {
+      "destination": "reproduction/p9-d02-evidence-consumption/snapshot/configs/research/p9-d02-evidence-consumption.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p9-d02/preflight.json": {
+      "destination": "reproduction/p9-d02/snapshot/configs/research/p9-d02/preflight.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "docs/research/prediction/pm-03/real-sample.jsonl": {
       "destination": null,

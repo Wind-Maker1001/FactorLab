@@ -2292,10 +2292,22 @@
         "src/factorlab/research/oos_execution_recovery.py"
       ],
       "validation": "Affected synthetic evidence suite:188 passed initially; five expected Decimal amounts corrected for changed prices, exact five rerun passed. Generic preflight30 passed before final synthetic substitution. Joint P10 consumer/G04 admission25 passed. Patches integrated with newline-tolerant application; no predicate or arithmetic changes beyond explicit caller scopes/fixture expected values. Original/current controllers and mixed originals preserved locally and accessible Git; no original fixture payload uploaded."
+    },
+    {
+      "project": "retired-protocols",
+      "preservation_record_commit": "5eee223c7c6f80dda4e398d11155ec60b78fa584",
+      "public_removed": [
+        "configs/research/p20_r01_standard.json",
+        "configs/research/p9-02/recovery.json",
+        "configs/research/p9-d01/candidate.json",
+        "configs/research/p9-d02-evidence-consumption.json",
+        "configs/research/p9-d02/preflight.json"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped Python fixed-path search after historical controller closures found no reader for these five configs. Original/current bytes locally preserved once; no config payload uploaded. No implementation or assertion changes, no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 743,
+    "removed_paths": 748,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
