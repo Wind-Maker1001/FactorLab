@@ -93,6 +93,8 @@ TODO：取得上述字段级外部合同后，另行生成候选证据并通过�
 
 基线：`f9a3ba9`（启动时最新origin/main）。固定配置：[fixed.json](../../../configs/research/p8-03/fixed.json)。D01 manifest为`800d8413ee7d2b0adc90adde6b38f5b290f12cd08189515afecf49268bde876a`，行情为`795d567e6ae3af6d96c7ab454f2dae4ca6f07f3cb481a934327a1b3c10d90611`。外部二进制输入严格按字节SHA256；仓库内继承文本明确按LF文本身份绑定，以处理Git签出换行，不对二进制做归一化。原生大ZIP身份沿用上游引用，不重新宣称读取认证。
 
+以下历史命令须在原始提交的隔离 checkout 中执行，并自行提供获授权输入；工具及原始测试保存在私有科研仓库 `projects/research_workflows/snapshot/`。当前公共测试使用合成回执，不代表复现本报告结果。
+
 ```sh
 python -I -B -X utf8 tools/research/p8_data_evidence.py \
   --config configs/research/p8-03/fixed.json \
