@@ -1349,6 +1349,26 @@
       "source_blob": "e882572ed80cfb5d16cc5c1300acf89e409874be"
     },
     {
+      "source": "tools/data/summarize_p3_d05_notices.py",
+      "lifecycle": "ACTIVE_TOOL",
+      "imports": [
+        "argparse",
+        "hashlib",
+        "json",
+        "pathlib"
+      ],
+      "bytes": 3080,
+      "action": "KEEP",
+      "reason": "Retained public tests/evidence/test_p3_d05.py dynamically imports this helper from tools/data; Research has no current consumers.",
+      "source_commit": "92ce9300d1c600bede6da6bf8d9f8e0cb05ef48a",
+      "consumers": [
+        "tests/evidence/test_p3_d05.py"
+      ],
+      "status": "RESTORED_PUBLIC_CONSUMER",
+      "physical_lines": 60,
+      "source_blob": "a4333c3b5db30562e876f0db140d6a236b53adfc"
+    },
+    {
       "source": "tools/research/acquire_multi_mechanism_data.py",
       "lifecycle": "RESEARCH_ASSET",
       "imports": [
@@ -2350,14 +2370,62 @@
       ],
       "bytes": 2352,
       "action": "HOLD",
-      "reason": "Checkout-relative resource or source identity contract requires explicit resource binding before migration.",
+      "reason": "Keep the sibling subprocess launcher closure and P22-02 frozen representative reproduction commands together at their original paths.",
       "source_commit": "92ce9300d1c600bede6da6bf8d9f8e0cb05ef48a",
       "consumers": [
+        "tools/research/p22_02_measure.py",
+        "docs/validation/p22-02/CONTRACT.md",
         "docs/validation/p22-02/REPRODUCE.md"
       ],
       "status": "RETAINED",
       "physical_lines": 54,
       "source_blob": "eb7db26efcd8e718707035c5994289a80795446c"
+    },
+    {
+      "source": "tools/research/p22_02_study.py",
+      "lifecycle": "RESEARCH_ASSET",
+      "imports": [
+        "argparse",
+        "dataclasses",
+        "factorlab.research.strategy_component_study",
+        "importlib.metadata",
+        "importlib.util",
+        "json",
+        "pathlib"
+      ],
+      "bytes": 4323,
+      "action": "HOLD",
+      "reason": "Keep the sibling subprocess launcher closure and P22-02 frozen representative reproduction commands together at their original paths.",
+      "source_commit": "92ce9300d1c600bede6da6bf8d9f8e0cb05ef48a",
+      "consumers": [
+        "tools/research/p22_02_measure.py",
+        "docs/validation/p22-02/CONTRACT.md",
+        "docs/validation/p22-02/REPRODUCE.md"
+      ],
+      "status": "RETAINED",
+      "physical_lines": 80,
+      "source_blob": "b91f04a262c6aa04296569f11f6a31c5bab53d4e"
+    },
+    {
+      "source": "tools/research/p22_04_prepare.py",
+      "lifecycle": "RESEARCH_ASSET",
+      "imports": [
+        "argparse",
+        "json",
+        "numpy",
+        "pandas",
+        "pathlib"
+      ],
+      "bytes": 8517,
+      "action": "HOLD",
+      "reason": "Retained docs/validation/p22-r01/prepare_joint.py executes this file through runpy.run_path; Research has no current consumer.",
+      "source_commit": "92ce9300d1c600bede6da6bf8d9f8e0cb05ef48a",
+      "consumers": [
+        "docs/validation/p22-r01/prepare_joint.py"
+      ],
+      "status": "RESTORED_PUBLIC_CONSUMER",
+      "physical_lines": 128,
+      "source_blob": "c337a702e6c6ef4002f1e58cd13a7a52b1cfbf2b"
     },
     {
       "source": "tools/research/p8_data_evidence.py",

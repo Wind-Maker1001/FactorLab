@@ -6,7 +6,7 @@
 
 私有 [FactorLab-Research](https://github.com/Wind-Maker1001/FactorLab-Research) 已推送 `432aead180cd793cc98b024607f11f7f7640cda1`，GitHub 提交接口确认可访问。科研包明确绑定基线 FactorLab 完整提交，命名空间 `factorlab_research`，依赖方向仅为科研仓库 → FactorLab；无 submodule、共享可变源码或源码路径注入。
 
-219 个原始候选均存在于基线。逐项处置见 `migration-map.json` 和 `retained-assets.json`。本轮迁移 85 个文件，包括市场结构项目、45 个工具和附随测试/元数据：先复制、安装验证、提交推送，再移除公共原文件。85 包含原始候选之外的附随测试，不能与 219 直接相加比较。跨项目保全测试拆留公共仓库；一个仍有公共消费者的配置仅复制为科研测试 fixture，原件保留。
+219 个原始候选均存在于基线。逐项处置见 `migration-map.json` 和 `retained-assets.json`。经 review 闭包修正后，本轮迁移 82 个文件，包括市场结构项目、42 个工具和附随测试/元数据：先复制、安装验证、提交推送，再移除公共原文件。82 包含原始候选之外的附随测试，不能与 219 直接相加比较。跨项目保全测试拆留公共仓库；一个仍有公共消费者的配置仅复制为科研测试 fixture，原件保留。
 
 ## 保留与暂缓依据
 
@@ -40,8 +40,18 @@
 
 `architecture-comparison.json` 采用同一 R06-A 显式边口径、排除 TYPE_CHECKING，保留 top/all 模块和包 SCC、动态引用及部署入口。模块 861 → 851，内部边 3544 → 3519；未追求 SCC 归零。五个公共生产/科研 fresh-process 导入闭包均不加载科研包；各测一次且环境依赖集合不同，不作性能结论。
 
-跨仓库转移原文件 492,534 字节、10,727 物理行；纯删除 0、内部移动 0、共享 fixture 复制 1。第一实现提交快照的 Python 文件净减 83、物理行净减 10,686，工具净减 45、测试 Python 文件净减 28，文档净增 2；该快照排除忽略的验证材料，不能当作后续证据加入后的最终净值。新增公共内容为文档、验证材料和保全测试拆分，无新增运行兼容层。
+跨仓库转移原文件 476,614 字节、10,459 物理行；纯删除 0、内部移动 0、共享 fixture 复制 1。第一实现提交快照的 Python 文件净减 83、物理行净减 10,686，工具净减 45、测试 Python 文件净减 28，文档净增 2；该快照排除忽略的验证材料，不能当作后续证据加入后的最终净值。新增公共内容为文档、验证材料和保全测试拆分，无新增运行兼容层。
 
 同构建链 wheel 为 3,082,674 → 3,051,943 字节。当前文件逻辑字节和 Windows FileStandardInfo 分配空间单独记录；无历史分配空间基线，不宣称磁盘节约量。Git 历史不变，跨仓库迁移不代表两仓库合计内容减少。
 
 Azure B2ats v2 / 2 vCPU / 1 GiB / Ubuntu 24.04 x64 / 最短一分钟周期及生产依赖不变。不部署生产、不发布 PyPI/sdist、不重跑全部历史研究。交付独立 PR，等待合并与最终复审。
+
+## PR #420 review 闭包修正
+
+公共 notice helper 恢复原位，分类 KEEP/ACTIVE_TOOL；P22 RSS 测量器及 study 原 sibling 闭包保持 HOLD。原 85 文件批量核查另确认 `docs/validation/p22-r01/prepare_joint.py` 的 runpy 消费者，恢复 `p22_04_prepare.py` 并 HOLD。三个科研副本没有当前消费者，已删除，避免长期双份维护；科研修复提交 `9945b4db4b7050ba31390900bb1912cc79f9924b` 位于 `fix/audit-r05-review-closure`。原科研初次交付提交及 291/279 测试材料保持历史证据，不作为此次重跑结果。
+
+此次 `test_p3_d05.py` 9 项全部通过；真实 measure → study 安装态子进程以既有 invalid-window 合成负例通过，保留 NOT_COMPUTABLE 与原原因；采样期间观察到进程退出枚举竞态，已将 NoSuchProcess 处理覆盖树枚举。`p22_04_prepare` 生成输入与 manifest 通过，不执行历史研究。科研清理本地旧 build 输出后非 editable 重装，确认三个副本不再安装。
+
+依赖补齐且不安装科研包的默认 `pytest --collect-only` 收集 14729 项（2 项 deselect），没有迁移引入的模块收集错误；唯一错误为原基线也缺少 `.github/workflows/market-admission.yml` 的历史安全控制前置条件，另有可选 torch skip。没有删除测试、跳过该错误或放宽断言。批量核查和实际验证见 `review-consumers.json`、`review-validation.json` 及本轮 XML。
+
+科研修复分支最终提交 `b75a20cc5fb33ef2da54f2ecc989a16dca9e7420`。含此次证据的规模快照相对迁移基线：Python 文件净减 76、物理行净减 10,245、工具净减 42、测试文件净减 27；文档净增 21，逻辑字节净增 463,245。该值为加入最终说明前的标记快照，不将新增验证材料当作源码减量。公共 wheel 和模块图未改变，无需重复构建或架构测试。

@@ -1,0 +1,20 @@
+{
+  "command": "python -I -m pytest --collect-only",
+  "default_configuration": true,
+  "research_package_installed": false,
+  "summary": "======== 14729/14731 tests collected (2 deselected), 1 error in 31.74s ========",
+  "collection_errors": [
+    {
+      "test": "tests/market_admission/test_revision_contract.py",
+      "error": "FileNotFoundError: .github/workflows/market-admission.yml",
+      "present_in_migration_baseline": false
+    }
+  ],
+  "migration_module_collection_errors": 0,
+  "optional_skips": [
+    "torch not installed"
+  ],
+  "notice_tests_passed": 9,
+  "measure_subprocess_tests_passed": 1,
+  "credit_preparer": "Restored p22_04_prepare CLI generated controlled inputs and manifest successfully; no historical Runner study executed"
+}

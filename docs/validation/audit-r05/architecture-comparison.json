@@ -1014,9 +1014,9 @@
     }
   },
   "transfer": {
-    "files": 85,
-    "original_bytes": 492534,
-    "physical_lines": 10727,
+    "files": 82,
+    "original_bytes": 476614,
+    "physical_lines": 10459,
     "pure_deletions": 0,
     "internal_moves": 0,
     "shared_fixture_copies": 1
@@ -1105,6 +1105,52 @@
       "tool_python_files": -45,
       "document_files": 15,
       "document_bytes": 590108
+    }
+  },
+  "review_correction": {
+    "restored_public_tools": 3,
+    "remaining_migrated_tools": 42,
+    "public_source_modules_unchanged": true,
+    "research_commit": "9945b4db4b7050ba31390900bb1912cc79f9924b",
+    "research_final_commit": "b75a20cc5fb33ef2da54f2ecc989a16dca9e7420"
+  },
+  "review_evidence_inclusive_size_snapshot": {
+    "baseline": "92ce9300d1c600bede6da6bf8d9f8e0cb05ef48a",
+    "definitions": {
+      "physical_lines": "bytes.splitlines()",
+      "documents": "all docs/ files plus Markdown outside docs/",
+      "worktree": "tracked and nonignored new regular files; excludes .git, ignored environments/build/cache/results; logical bytes, not allocated disk blocks",
+      "git_history": "unchanged; not measured as worktree savings"
+    },
+    "before": {
+      "files": 4335,
+      "tracked_bytes": 143428287,
+      "python_files": 2341,
+      "python_physical_lines": 439545,
+      "test_python_files": 960,
+      "tool_python_files": 390,
+      "document_files": 1572,
+      "document_bytes": 112030479
+    },
+    "after": {
+      "files": 4276,
+      "tracked_bytes": 143891532,
+      "python_files": 2265,
+      "python_physical_lines": 429300,
+      "test_python_files": 933,
+      "tool_python_files": 348,
+      "document_files": 1593,
+      "document_bytes": 112966746
+    },
+    "delta": {
+      "files": -59,
+      "tracked_bytes": 463245,
+      "python_files": -76,
+      "python_physical_lines": -10245,
+      "test_python_files": -27,
+      "tool_python_files": -42,
+      "document_files": 21,
+      "document_bytes": 936267
     }
   }
 }
