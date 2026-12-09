@@ -1,0 +1,175 @@
+{
+  "python": "3.14.0 (main, Oct 14 2025, 21:24:05) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "win32",
+  "baseline": "0fbbd4e8",
+  "results": [
+    {
+      "mode": "before",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 4.299067299987655,
+      "cpu_seconds": 4.21875,
+      "file_bytes": 8272890,
+      "read_bytes": 827289000,
+      "memory": {
+        "working_set_bytes": 38834176,
+        "peak_working_set_bytes": 46252032,
+        "private_committed_bytes": 29130752,
+        "peak_pagefile_bytes": 37089280
+      }
+    },
+    {
+      "mode": "before",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 4.02084549999563,
+      "cpu_seconds": 4.0,
+      "file_bytes": 8272890,
+      "read_bytes": 827289000,
+      "memory": {
+        "working_set_bytes": 37720064,
+        "peak_working_set_bytes": 45973504,
+        "private_committed_bytes": 27877376,
+        "peak_pagefile_bytes": 36679680
+      }
+    },
+    {
+      "mode": "before",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 3.7582215000293218,
+      "cpu_seconds": 3.71875,
+      "file_bytes": 8272890,
+      "read_bytes": 827289000,
+      "memory": {
+        "working_set_bytes": 37457920,
+        "peak_working_set_bytes": 45752320,
+        "private_committed_bytes": 27615232,
+        "peak_pagefile_bytes": 36352000
+      }
+    },
+    {
+      "mode": "after",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 0.020064499985892326,
+      "cpu_seconds": 0.015625,
+      "file_bytes": 8272890,
+      "read_bytes": 6553600,
+      "memory": {
+        "working_set_bytes": 36679680,
+        "peak_working_set_bytes": 36679680,
+        "private_committed_bytes": 25513984,
+        "peak_pagefile_bytes": 25513984
+      }
+    },
+    {
+      "mode": "after",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 0.01977509999414906,
+      "cpu_seconds": 0.03125,
+      "file_bytes": 8272890,
+      "read_bytes": 6553600,
+      "memory": {
+        "working_set_bytes": 36585472,
+        "peak_working_set_bytes": 36585472,
+        "private_committed_bytes": 25423872,
+        "peak_pagefile_bytes": 25423872
+      }
+    },
+    {
+      "mode": "after",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 0.02489270002115518,
+      "cpu_seconds": 0.03125,
+      "file_bytes": 8272890,
+      "read_bytes": 6553600,
+      "memory": {
+        "working_set_bytes": 36675584,
+        "peak_working_set_bytes": 36675584,
+        "private_committed_bytes": 25559040,
+        "peak_pagefile_bytes": 25559040
+      }
+    },
+    {
+      "mode": "before",
+      "kind": "worker",
+      "seconds": 0.9890656000352465,
+      "cpu_seconds": 0.9375,
+      "memory": {
+        "working_set_bytes": 99401728,
+        "peak_working_set_bytes": 99401728,
+        "private_committed_bytes": 879951872,
+        "peak_pagefile_bytes": 879951872
+      },
+      "numeric_imported": true
+    },
+    {
+      "mode": "before",
+      "kind": "worker",
+      "seconds": 0.9729826000402682,
+      "cpu_seconds": 0.90625,
+      "memory": {
+        "working_set_bytes": 99258368,
+        "peak_working_set_bytes": 99258368,
+        "private_committed_bytes": 879755264,
+        "peak_pagefile_bytes": 879755264
+      },
+      "numeric_imported": true
+    },
+    {
+      "mode": "before",
+      "kind": "worker",
+      "seconds": 1.0568267999915406,
+      "cpu_seconds": 1.0625,
+      "memory": {
+        "working_set_bytes": 99332096,
+        "peak_working_set_bytes": 99332096,
+        "private_committed_bytes": 879812608,
+        "peak_pagefile_bytes": 879812608
+      },
+      "numeric_imported": true
+    },
+    {
+      "mode": "after",
+      "kind": "worker",
+      "seconds": 0.1577911000349559,
+      "cpu_seconds": 0.15625,
+      "memory": {
+        "working_set_bytes": 37068800,
+        "peak_working_set_bytes": 37068800,
+        "private_committed_bytes": 25968640,
+        "peak_pagefile_bytes": 25968640
+      },
+      "numeric_imported": false
+    },
+    {
+      "mode": "after",
+      "kind": "worker",
+      "seconds": 0.1469284999766387,
+      "cpu_seconds": 0.15625,
+      "memory": {
+        "working_set_bytes": 37158912,
+        "peak_working_set_bytes": 37158912,
+        "private_committed_bytes": 25931776,
+        "peak_pagefile_bytes": 25931776
+      },
+      "numeric_imported": false
+    },
+    {
+      "mode": "after",
+      "kind": "worker",
+      "seconds": 0.1338419000385329,
+      "cpu_seconds": 0.125,
+      "memory": {
+        "working_set_bytes": 37388288,
+        "peak_working_set_bytes": 37388288,
+        "private_committed_bytes": 26406912,
+        "peak_pagefile_bytes": 26406912
+      },
+      "numeric_imported": false
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "linux",
+  "results": [
+    {
+      "mode": "before",
+      "requests": 100000,
+      "seconds": 2.337958943000018,
+      "cpu_seconds": 2.334976643,
+      "checkpoints": [
+        {
+          "requests": 10000,
+          "retained": 10000,
+          "allocated_bytes": 6758266,
+          "peak_allocated_bytes": 6759340,
+          "memory": {
+            "peak_rss_bytes": 41250816,
+            "rss_bytes": 41222144,
+            "pss_bytes": 33851392,
+            "uss_bytes": 30781440
+          }
+        },
+        {
+          "requests": 50000,
+          "retained": 50000,
+          "allocated_bytes": 33799734,
+          "peak_allocated_bytes": 33800808,
+          "memory": {
+            "peak_rss_bytes": 98365440,
+            "rss_bytes": 98590720,
+            "pss_bytes": 91219968,
+            "uss_bytes": 88150016
+          }
+        },
+        {
+          "requests": 100000,
+          "retained": 100000,
+          "allocated_bytes": 67513462,
+          "peak_allocated_bytes": 67514536,
+          "memory": {
+            "peak_rss_bytes": 170553344,
+            "rss_bytes": 170790912,
+            "pss_bytes": 163424256,
+            "uss_bytes": 160350208
+          }
+        }
+      ]
+    },
+    {
+      "mode": "after",
+      "requests": 100000,
+      "seconds": 2.283256086999984,
+      "cpu_seconds": 2.2809463,
+      "checkpoints": [
+        {
+          "requests": 10000,
+          "retained": 256,
+          "allocated_bytes": 199694,
+          "peak_allocated_bytes": 201523,
+          "memory": {
+            "peak_rss_bytes": 26398720,
+            "rss_bytes": 26681344,
+            "pss_bytes": 19304448,
+            "uss_bytes": 16211968
+          }
+        },
+        {
+          "requests": 50000,
+          "retained": 256,
+          "allocated_bytes": 200218,
+          "peak_allocated_bytes": 210835,
+          "memory": {
+            "peak_rss_bytes": 26398720,
+            "rss_bytes": 26681344,
+            "pss_bytes": 19304448,
+            "uss_bytes": 16211968
+          }
+        },
+        {
+          "requests": 100000,
+          "retained": 256,
+          "allocated_bytes": 200810,
+          "peak_allocated_bytes": 211459,
+          "memory": {
+            "peak_rss_bytes": 26398720,
+            "rss_bytes": 26681344,
+            "pss_bytes": 19304448,
+            "uss_bytes": 16211968
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -35,12 +35,87 @@ def test_backup_unit_preserves_recovery_after_cgroup_termination():
     assert service['Type'] == 'oneshot'
     assert service['RuntimeDirectory'] == 'factorlab-demo-backup'
     assert service['RuntimeDirectoryMode'] == '0700'
-    assert service['TimeoutStartSec'] == '20min'
+    assert service['TimeoutStartSec'] == '45min'
     assert service['TimeoutStartFailureMode'] == 'abort'
     assert service['WatchdogSignal'] == 'SIGTERM'
     assert service['TimeoutAbortSec'] == '15s'
     assert service['KillMode'] == 'control-group'
-    assert service['TimeoutStopSec'] == '6min'
+    assert service['TimeoutStopSec'] == '13min'
+
+
+def test_readiness_and_completion_share_deadline(monkeypatch):
+    import socket
+
+    clock = [0.0]
+    observed = []
+
+    class Channel:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def fileno(self):
+            return 3
+
+        def close(self):
+            pass
+
+        def settimeout(self, seconds):
+            observed.append(seconds)
+
+        def recv(self, _):
+            clock[0] = 7.0
+            return b'R'
+
+        def sendall(self, _):
+            pass
+
+    class Process(Channel):
+        def communicate(self, *, timeout=None):
+            observed.append(timeout)
+            if timeout is not None:
+                raise subprocess.TimeoutExpired('worker', timeout)
+            return '', ''
+
+        def kill(self):
+            observed.append('killed')
+
+    monkeypatch.setattr(socket, 'socketpair', lambda: (Channel(), Channel()))
+    monkeypatch.setattr(backup.time, 'monotonic', lambda: clock[0])
+    monkeypatch.setattr(subprocess, 'Popen', lambda *_, **__: Process())
+
+    def resume():
+        clock[0] += 2.0
+
+    with pytest.raises(subprocess.TimeoutExpired):
+        backup.SystemdRunner().run_python_module('unused', [], timeout=10, on_snapshot_ready=resume)
+    assert observed == [10.0, 1.0, 1.0, 'killed', None]
+
+
+@pytest.mark.skipif(sys.platform != 'linux', reason='POSIX inherited readiness socket')
+def test_real_readiness_worker_deadline_reaps_child(tmp_path, monkeypatch):
+    import time as clock
+    module = tmp_path / 'r10_deadline_worker.py'
+    marker = tmp_path / 'worker.pid'
+    module.write_text('import os, signal, socket, sys\n'
+                      'from pathlib import Path\n'
+                      'Path(sys.argv[1]).write_text(str(os.getpid()))\n'
+                      'channel = socket.socket(fileno=int(os.environ["FACTORLAB_SNAPSHOT_READY_FD"]))\n'
+                      'channel.sendall(b"R")\n'
+                      'channel.recv(1)\n'
+                      'signal.pause()\n')
+    monkeypatch.setenv('PYTHONPATH', str(tmp_path))
+    started = clock.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired):
+        backup.SystemdRunner().run_python_module('r10_deadline_worker', [str(marker)],
+                                                timeout=0.5, on_snapshot_ready=lambda: None)
+    elapsed = clock.monotonic() - started
+    assert 0.45 <= elapsed < 1.5
+    with pytest.raises(ProcessLookupError):
+        os.kill(int(marker.read_text()), 0)
+    print(f'readiness_deadline_seconds={elapsed:.6f} budget_seconds=0.5')
 
 
 @pytest.mark.parametrize('mailbox', [False, True])

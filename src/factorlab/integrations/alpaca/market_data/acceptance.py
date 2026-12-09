@@ -108,7 +108,7 @@ def run(args):
                            'time_mismatches': [str(x.date()) for x in shared if any(calendar.at(x, c) != local.at(x, c) for c in ('open', 'close'))]}
     quality['clock'] = client.clock()[0]
     for feed in args.feeds:
-        source = MarketDataClient(credentials, feed=feed)
+        source = MarketDataClient(credentials, feed=feed, evidence_limit=None)
         item = {'feed': feed, 'endpoints': {}}
         variants = {}
         for adjustment in ('raw', 'split', 'dividend', 'spin-off', 'all'):

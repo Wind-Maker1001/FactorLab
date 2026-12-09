@@ -172,7 +172,7 @@ def finish_alpaca_backup(recovery_file, state_root, runner):
             cleanup = runner.run_python_module(MODULE, [
                 'cleanup-periodic', '--state-root', str(state_root),
                 '--destination', attempt['destination'],
-            ])
+            ], timeout=300)
             cleanup.check_returncode()
         recovery_file.unlink()
         storage._sync_directory(recovery_file.parent)

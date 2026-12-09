@@ -102,6 +102,62 @@ def test_snapshot_descendant_hwm_and_sqlite(tmp_path):
     assert result['azure_cpu_credits']['status'] == 'UNKNOWN'
 
 
+@pytest.mark.parametrize('suffix', [b'', b'\n', b'\n{truncated', b'\n[]\ninvalid\n'])
+def test_latest_capacity_record_ignores_partial_tail(tmp_path, suffix):
+    path = tmp_path / 'capacity.jsonl'
+    expected = {'message': '跨块' * 40000, 'observed_at': 2}
+    path.write_bytes(b'{"observed_at":1}\n' + json.dumps(expected, ensure_ascii=False).encode() + suffix)
+    assert capacity.latest_capacity_sample(path) == expected
+    path.write_bytes(b'')
+    assert capacity.latest_capacity_sample(path) is None
+    path.unlink()
+    assert capacity.latest_capacity_sample(path) is None
+
+
+def test_latest_capacity_open_extent_survives_rotation_and_append(tmp_path, monkeypatch):
+    path = tmp_path / 'capacity.jsonl'
+    path.write_bytes(b'{"observed_at":1}\n')
+    original_open = Path.open
+
+    class AppendingReader:
+        def __init__(self, stream):
+            self.stream = stream
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.stream.close()
+        def seek(self, offset, whence=0):
+            position = self.stream.seek(offset, whence)
+            if whence == 2:
+                with original_open(path, 'ab') as writer:
+                    writer.write(b'{"observed_at":2}\n')
+            return position
+        def read(self, size):
+            return self.stream.read(size)
+
+    monkeypatch.setattr(Path, 'open', lambda self, *a, **kw: AppendingReader(original_open(self, *a, **kw)))
+    assert capacity.latest_capacity_sample(path) == {'observed_at': 1}
+    monkeypatch.setattr(Path, 'open', original_open)
+    path.replace(tmp_path / 'old.jsonl')
+    path.write_bytes(b'{"observed_at":3}\n')
+    assert capacity.latest_capacity_sample(path) == {'observed_at': 3}
+    path.write_bytes(b'{broken')
+    assert capacity.latest_capacity_sample(path) is None
+
+
+def test_database_discovery_prunes_restores_and_other_instances(tmp_path):
+    for relative in ('active.sqlite3', 'nested/market.sqlite3', 'restore/private.sqlite3',
+                     'snapshot/private.sqlite3', 'other/private.sqlite3',
+                     '.restore-drill-fixture/private.sqlite3'):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    (tmp_path / 'restore/restore-quarantine.json').write_text('{}')
+    (tmp_path / 'snapshot/backup-manifest.json').write_text('{}')
+    (tmp_path / 'other/health.json').write_text('{}')
+    assert capacity.discover_databases(tmp_path) == [tmp_path / 'active.sqlite3', tmp_path / 'nested/market.sqlite3']
+
+
 def test_bounded_collection_and_boot_safe_deltas(tmp_path):
     first = dict(observed_at=100, boot_id='a', cpu_ticks=[10, 0, 5, 80, 5, 0, 0, 0, 50, 0],
                  swap_in_pages=1, swap_out_pages=2, oom_kill=0,

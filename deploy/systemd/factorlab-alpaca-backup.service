@@ -10,8 +10,11 @@ RuntimeDirectoryMode=0700
 Environment=FACTORLAB_ALPACA_STATE_ROOT=/var/lib/factorlab-alpaca-paper
 ExecStart=/opt/factorlab-alpaca/current/venv/bin/python -m factorlab.integrations.disaster_recovery schedule-alpaca --state-root ${FACTORLAB_ALPACA_STATE_ROOT} --backup-root /var/backups/factorlab-alpaca-paper --release /opt/factorlab-alpaca/current --recovery-file ${RUNTIME_DIRECTORY}/restart.json --snapshot-timeout 900
 ExecStopPost=/opt/factorlab-alpaca/current/venv/bin/python -m factorlab.integrations.disaster_recovery finish-alpaca-backup --state-root ${FACTORLAB_ALPACA_STATE_ROOT} --recovery-file ${RUNTIME_DIRECTORY}/restart.json
-TimeoutStartSec=25min
-TimeoutStopSec=3min
+# Stop 120 + snapshot 900 (including readiness/restart) + describe 900
+# + independent recovery (restart 120 + cleanup 300), with scheduling headroom.
+TimeoutStartSec=40min
+# ExecStopPost must cover restart 120 + cleanup 300 independently.
+TimeoutStopSec=8min
 MemoryMax=192M
 CPUQuota=50%
 Nice=10

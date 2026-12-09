@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
@@ -32,9 +33,54 @@ class ObservationLedger:
             id INTEGER PRIMARY KEY CHECK(id=1), starts INTEGER NOT NULL,
             disconnects INTEGER NOT NULL, recoveries INTEGER NOT NULL,
             disconnected INTEGER NOT NULL)''')
-        self.db.execute('INSERT OR IGNORE INTO lifecycle VALUES (1,0,0,0,0)')
-        self.db.execute('UPDATE lifecycle SET starts=starts+1 WHERE id=1')
-        self.db.commit()
+        self.db.execute('''CREATE TABLE IF NOT EXISTS daily_summary (
+            day TEXT PRIMARY KEY, samples INTEGER NOT NULL,
+            first_observed_at TEXT NOT NULL, market_failure_samples INTEGER NOT NULL)''')
+        self.db.execute('''CREATE TABLE IF NOT EXISTS summary_watermark (
+            id INTEGER PRIMARY KEY CHECK(id=1), sample_rowid INTEGER NOT NULL)''')
+        self.db.execute('''CREATE TABLE IF NOT EXISTS receipt_sets (
+            digest TEXT PRIMARY KEY, payload TEXT NOT NULL)''')
+        with self.db:
+            self._update_summary()
+            self.db.execute('INSERT OR IGNORE INTO lifecycle VALUES (1,0,0,0,0)')
+            self.db.execute('UPDATE lifecycle SET starts=starts+1 WHERE id=1')
+
+    def _update_summary(self):
+        watermark = self.db.execute(
+            'SELECT sample_rowid FROM summary_watermark WHERE id=1').fetchone()
+        after = 0 if watermark is None else watermark[0]
+        self.db.execute('''INSERT INTO daily_summary
+            SELECT day, count(*), min(observed_at),
+                   sum(json_extract(payload, '$.market_error') IS NOT NULL)
+            FROM samples WHERE rowid>? GROUP BY day
+            ON CONFLICT(day) DO UPDATE SET
+                samples=daily_summary.samples+excluded.samples,
+                first_observed_at=min(daily_summary.first_observed_at,excluded.first_observed_at),
+                market_failure_samples=daily_summary.market_failure_samples+excluded.market_failure_samples''',
+            (after,))
+        self.db.execute('''INSERT INTO summary_watermark VALUES
+            (1, (SELECT coalesce(max(rowid),0) FROM samples))
+            ON CONFLICT(id) DO UPDATE SET sample_rowid=excluded.sample_rowid''')
+
+    def rebuild_summary(self):
+        """Atomically rebuild derived daily statistics from retained source samples."""
+        with self.db:
+            self.db.execute('DELETE FROM daily_summary')
+            self.db.execute('DELETE FROM summary_watermark')
+            self._update_summary()
+
+    def observation(self, observed_at):
+        """Read a historical sample, resolving immutable or legacy inline receipts."""
+        payload = json.loads(self.db.execute(
+            'SELECT payload FROM samples WHERE observed_at=?', (observed_at,)).fetchone()[0])
+        if 'receipt_set_sha256' in payload:
+            digest = payload.pop('receipt_set_sha256')
+            receipts = self.db.execute(
+                'SELECT payload FROM receipt_sets WHERE digest=?', (digest,)).fetchone()[0]
+            if hashlib.sha256(receipts.encode('utf-8')).hexdigest() != digest:
+                raise ValueError('Receipt-set SHA-256 mismatch')
+            payload['receipts'] = json.loads(receipts)
+        return payload
 
     def record(self, snapshot):
         connected = snapshot['market_error'] is None
@@ -52,13 +98,20 @@ class ObservationLedger:
             history = dict(snapshot)
             history['quotes'] = {symbol: {key: quote[key] for key in ('time', 'fresh') if key in quote}
                                  for symbol, quote in snapshot['quotes'].items()}
+            if 'receipts' in history:
+                receipts = json.dumps(history.pop('receipts'), ensure_ascii=True,
+                                      sort_keys=True, separators=(',', ':'))
+                digest = hashlib.sha256(receipts.encode('utf-8')).hexdigest()
+                self.db.execute('INSERT OR IGNORE INTO receipt_sets VALUES (?,?)',
+                                (digest, receipts))
+                history['receipt_set_sha256'] = digest
             self.db.execute('INSERT INTO samples VALUES (?,?,?)',
                             (snapshot['observed_at'], day, json.dumps(history)))
+            self._update_summary()
+            count, first, failures = self.db.execute(
+                '''SELECT samples, first_observed_at, market_failure_samples
+                   FROM daily_summary WHERE day=?''', (day,)).fetchone()
         atomic_json(self.root / 'tradfi-health.json', snapshot)
-        count, first, failures = self.db.execute(
-            '''SELECT count(*), min(observed_at),
-               sum(json_extract(payload, '$.market_error') IS NOT NULL)
-               FROM samples WHERE day=?''', (day,)).fetchone()
         daily = {'day': day, 'samples': count, 'first_observed_at': first,
                  'last': snapshot, 'market_failure_samples': failures,
                  'execution_owner': 'factorlab-demo-execute.service',

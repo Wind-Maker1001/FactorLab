@@ -1021,20 +1021,29 @@ class SystemdRunner:
         if on_snapshot_ready is not None:
             import socket
 
+            deadline = time.monotonic() + timeout
+
+            def remaining():
+                seconds = deadline - time.monotonic()
+                if seconds <= 0:
+                    raise subprocess.TimeoutExpired(cmd, timeout)
+                return seconds
+
             parent, child = socket.socketpair()
             with parent, child:
-                parent.settimeout(timeout)
                 env['FACTORLAB_SNAPSHOT_READY_FD'] = str(child.fileno())
                 with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                       text=True, env=env, pass_fds=(child.fileno(),), **identity) as process:
                     child.close()
                     try:
+                        parent.settimeout(remaining())
                         if parent.recv(1) != b'R':
-                            stdout, stderr = process.communicate(timeout=timeout)
+                            stdout, stderr = process.communicate(timeout=remaining())
                             return subprocess.CompletedProcess(cmd, process.returncode or 1, stdout, stderr)
                         on_snapshot_ready()
+                        parent.settimeout(remaining())
                         parent.sendall(b'C')
-                        stdout, stderr = process.communicate(timeout=timeout)
+                        stdout, stderr = process.communicate(timeout=remaining())
                         return subprocess.CompletedProcess(cmd, process.returncode, stdout, stderr)
                     except BaseException:
                         process.kill()

@@ -179,6 +179,7 @@ _NUMERIC_TRIGGER_PREFIXES = (
     'factorlab.strategies.grid_restore',
     'factorlab.experiments',
     'factorlab.integrations.alpaca',
+    'factorlab.cross_market.calendar',
 )
 _NUMERIC_SYMBOL_NAMES = frozenset({'DualMAAdapter', 'DualMAStrategy'})
 
@@ -262,13 +263,11 @@ def _check_dependencies(manifest):
 
 
 def _prepare_runtime(source_root: Path, package: Path, manifest: dict):
-    # Preload the numerical libraries only for non-lightweight packages that
-    # require them (or declare an America/New_York exchange calendar).
-    # P10-11 lightweight and frozen-model packages use audited imports directly.
+    # Lightweight and frozen-model packages use audited imports directly.
     lightweight = 'model' in manifest or manifest.get('runtime_profile') == 'lightweight'
     if not lightweight:
         import factorlab.strategies.adapters  # noqa: F401
-        if _needs_numeric_preimport(package, manifest) or manifest.get('calendar_timezone') == 'America/New_York':
+        if _needs_numeric_preimport(package, manifest):
             try:
                 import numpy  # noqa: F401
                 import pandas as pd

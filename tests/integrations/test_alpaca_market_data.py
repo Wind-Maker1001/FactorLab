@@ -32,6 +32,46 @@ def test_symbols_first_pagination_and_provenance():
     assert 'key' not in str(client.evidence)
 
 
+@pytest.mark.parametrize('status', [200, 403, 'network'])
+def test_request_evidence_is_bounded_on_success_and_failure(status):
+    def request(*_):
+        if status == 'network':
+            raise TimeoutError('fixture')
+        return Response(status, {}, {})
+    client = MarketDataClient(Credentials('a', 'b'), feed='iex', request=request,
+                              attempts=1, evidence_limit=3)
+    for index in range(20):
+        try:
+            client.latest('quotes', [str(index)])
+        except MarketDataError:
+            pass
+    assert len(client.evidence) == 3
+    assert client.evidence_total == 20
+    assert client.evidence_dropped == 17
+    assert client.evidence[0]['params']['symbols'] == '17'
+    client.evidence.clear()
+    try:
+        client.latest('quotes', ['last'])
+    except MarketDataError:
+        pass
+    assert len(client.evidence) == 1
+    assert client.evidence_total == 21
+
+
+def test_complete_request_evidence_capture_preserves_all_pages():
+    count = 0
+    def request(*_):
+        nonlocal count
+        count += 1
+        return Response(200, {}, {'bars': {}, 'next_page_token': str(count) if count < 300 else None})
+    client = MarketDataClient(Credentials('a', 'b'), feed='iex', request=request, evidence_limit=None)
+    client.bars(['AAPL'], '2026-11-20', '2026-11-23', asof='2026-11-24')
+    assert len(client.evidence) == 300
+    assert client.evidence_total == 300 and client.evidence_dropped == 0
+    assert 'page_token' not in client.evidence[0]['params']
+    assert client.evidence[-1]['params']['page_token'] == '299'
+
+
 def test_permission_does_not_retry_or_switch_feed():
     calls = []
     def request(url, headers, timeout):

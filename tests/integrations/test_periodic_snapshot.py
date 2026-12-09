@@ -115,7 +115,7 @@ def mock_readiness_transport(monkeypatch):
             calls.append(self.name + ':close')
 
         def settimeout(self, timeout):
-            assert timeout == 20
+            assert 0 < timeout <= 20
 
         def recv(self, size):
             assert size == 1
@@ -228,10 +228,11 @@ def test_scheduled_backup_cli_preserves_bounded_child_error(tmp_path, monkeypatc
     assert len(output.err) < 8300
 
 
+@pytest.mark.parametrize('describe_timeout', [False, True])
 @pytest.mark.parametrize('snapshot_timeout', [300, 900])
 @pytest.mark.parametrize('release_name, revision', [(REVISION, None), ('financing-release', REVISION)])
 def test_scheduled_backup_records_only_stop_to_resume_window(state, tmp_path, release_name, revision,
-                                                            snapshot_timeout):
+                                                            snapshot_timeout, describe_timeout):
     release = tmp_path / release_name
     release.mkdir()
     backups = tmp_path / 'backups'
@@ -255,6 +256,8 @@ def test_scheduled_backup_records_only_stop_to_resume_window(state, tmp_path, re
             if args[0] == 'describe':
                 assert timeout == snapshot_timeout
                 storage.verify_snapshot(Path(args[-1]))
+                if describe_timeout:
+                    raise subprocess.TimeoutExpired(args, timeout)
                 return subprocess.CompletedProcess(args, 0, '{}', '')
             assert calls == ['stop']
             assert timeout == snapshot_timeout
@@ -267,11 +270,20 @@ def test_scheduled_backup_records_only_stop_to_resume_window(state, tmp_path, re
                 complete()
             return subprocess.CompletedProcess(args, 0, '{}', '')
 
-    result = dr.scheduled_alpaca_backup(state, backups, release, tmp_path / 'resume.json', 2, Runner(),
-                                       revision=revision, snapshot_timeout=snapshot_timeout)
+    def schedule():
+        return dr.scheduled_alpaca_backup(state, backups, release, tmp_path / 'resume.json', 2, Runner(),
+                                         revision=revision, snapshot_timeout=snapshot_timeout)
+
+    if describe_timeout:
+        with pytest.raises(subprocess.TimeoutExpired):
+            schedule()
+        retained, = backups.iterdir()
+        storage.verify_snapshot(retained)
+    else:
+        result = schedule()
+        assert result['verified']
+        assert result['maintenance_downtime_seconds'] >= 0
     assert calls == ['stop', 'start']
-    assert result['verified']
-    assert result['maintenance_downtime_seconds'] >= 0
     assert not (tmp_path / 'resume.json').exists()
 
 
@@ -319,7 +331,8 @@ def test_recovery_cleans_only_recorded_attempt(state, tmp_path, restart):
         def start_unit(self, unit):
             starts.append(unit)
 
-        def run_python_module(self, module, args):
+        def run_python_module(self, module, args, *, timeout):
+            assert timeout == 300
             assert dr.main(args) == 0
             return subprocess.CompletedProcess(args, 0, '{}', '')
 

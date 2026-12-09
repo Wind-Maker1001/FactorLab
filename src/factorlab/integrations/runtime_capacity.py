@@ -193,14 +193,58 @@ def interval_metrics(previous, current):
                 databases=databases)
 
 
+def latest_capacity_sample(path):
+    """Read the last valid object within the opened file's initial byte extent."""
+    try:
+        stream = path.open('rb')
+    except FileNotFoundError:
+        return None
+    with stream:
+        position = stream.seek(0, os.SEEK_END)
+        fragments = []
+        while position:
+            size = min(position, 64 * 1024)
+            position -= size
+            stream.seek(position)
+            parts = stream.read(size).split(b'\n')
+            for part in reversed(parts[1:]):
+                fragments.append(part)
+                raw = b''.join(reversed(fragments))
+                fragments.clear()
+                try:
+                    item = json.loads(raw.decode('utf-8', errors='replace'))
+                except ValueError:
+                    continue
+                if isinstance(item, dict):
+                    return item
+            fragments.append(parts[0])
+        try:
+            item = json.loads(b''.join(reversed(fragments)).decode('utf-8', errors='replace'))
+        except ValueError:
+            return None
+        return item if isinstance(item, dict) else None
+
+
+def discover_databases(state_root):
+    """Discover this instance's databases, pruning explicitly restored snapshots."""
+    found = []
+    for directory, children, files in os.walk(state_root, followlinks=False):
+        if ('restore-quarantine.json' in files or 'backup-manifest.json' in files
+                or (Path(directory) != state_root and
+                    ('cloud-health.json' in files or 'health.json' in files))):
+            children.clear()
+            continue
+        children[:] = [name for name in children if not name.startswith(
+            ('.restore-drill-', '.snapshot-expand-', '.snapshot-create-', '.retention-delete-'))]
+        found.extend(Path(directory) / name for name in files if name.endswith('.sqlite3'))
+    return sorted(found)
+
+
 def record_capacity(result, monitor_dir):
-    from factorlab.integrations.binance_futures_trading.demo_cloud_monitor import (
-        append_bounded_jsonl, load_jsonl,
-    )
+    from factorlab.integrations.binance_futures_trading.demo_cloud_monitor import append_bounded_jsonl
 
     path = monitor_dir / 'capacity-samples.jsonl'
-    samples = load_jsonl(path)
-    result['interval'] = interval_metrics(samples[-1] if samples else None, result)
+    result['interval'] = interval_metrics(latest_capacity_sample(path), result)
     result['worker_peak_scope'] = 'Live descendants VmHWM only; workers exiting between health passes are not observed'
     return append_bounded_jsonl(path, result, max_bytes=8 * 1024 * 1024,
                                 retention_seconds=8 * 86400, now=result['observed_at'])
@@ -228,7 +272,7 @@ def main():
         args.state_root = Path(os.environ.get('FACTORLAB_ALPACA_STATE_ROOT', '/var/lib/factorlab-alpaca-paper'))
     if args.state_root:
         args.health = args.health or args.state_root / ('health.json' if args.alpaca else 'cloud-health.json')
-        args.database.extend(sorted(args.state_root.rglob('*.sqlite3')))
+        args.database = sorted(set(args.database) | set(discover_databases(args.state_root)))
     health = json.loads(args.health.read_text(encoding='utf-8')) if args.health else None
     if health is not None:
         from factorlab.integrations.binance_futures_trading.demo_cloud_monitor import sanitize_sample

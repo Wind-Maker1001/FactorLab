@@ -622,9 +622,12 @@ def sanitize_sample(health_payload: dict, *, observed_at: float | None = None) -
 
 
 def load_jsonl(path: Path) -> list[dict]:
+    return list(_iter_jsonl(path))
+
+
+def _iter_jsonl(path: Path):
     if not path.exists():
-        return []
-    records: list[dict] = []
+        return
     with path.open('r', encoding='utf-8', errors='replace') as stream:
         for line in stream:
             line = line.strip()
@@ -635,8 +638,7 @@ def load_jsonl(path: Path) -> list[dict]:
             except ValueError:
                 continue
             if isinstance(item, dict):
-                records.append(item)
-    return records
+                yield item
 
 
 def backfill_from_journald(
@@ -1861,23 +1863,41 @@ def generate_daily_report(
     cfg = load_alert_config() if alert_config is None else alert_config
     backup_records = load_c07_backup_records(backup_root)
 
-    samples = load_jsonl(monitor_path / 'samples.jsonl')
+    samples = []
+    latest_sample = None
+    strategy_switch_events = {}
+    window_start = now_ts - max(seconds for _, seconds in WINDOWS)
+    for sample in _iter_jsonl(monitor_path / 'samples.jsonl'):
+        latest_sample = sample
+        if (
+            (_safe_float(sample.get('observed_at')) or -1.0) >= window_start
+            and (_safe_float(sample.get('observed_at')) or float('inf')) <= now_ts + 5.0
+        ):
+            samples.append(sample)
+        for event in (sample.get('strategy_release') or {}).get('events', []):
+            if event.get('at', 0) >= now_ts - 86400:
+                strategy_switch_events[event['seq']] = event
     alert_state = load_alert_state(monitor_path)
-    alert_events = load_jsonl(monitor_path / 'alert-events.jsonl')
 
-    latest_sample = sanitize_sample(current_health, observed_at=now_ts) if current_health is not None else (
-        samples[-1] if samples else None
-    )
+    if current_health is not None:
+        latest_sample = sanitize_sample(current_health, observed_at=now_ts)
+    if latest_sample:
+        for event in (latest_sample.get('strategy_release') or {}).get('events', []):
+            if event.get('at', 0) >= now_ts - 86400:
+                strategy_switch_events[event['seq']] = event
     windows = summarize_all_windows(
         samples, now=now_ts, expected_interval_seconds=expected_interval_seconds,
         backup_records=backup_records,
     )
     w24 = windows['24h']
 
-    events_24h = [e for e in alert_events if (_safe_float(e.get('observed_at')) or 0.0) >= now_ts - 86400]
-    fired_24h = sum(1 for e in events_24h if e.get('event') in {'ALERT_FIRING', 'ALERT_ESCALATED'})
-    resolved_24h = sum(1 for e in events_24h if e.get('event') == 'ALERT_RESOLVED')
-    maintenance_events_24h = sum(1 for e in events_24h if e.get('event') == 'MAINTENANCE_RESTART')
+    fired_24h = resolved_24h = maintenance_events_24h = 0
+    for event in _iter_jsonl(monitor_path / 'alert-events.jsonl'):
+        if (_safe_float(event.get('observed_at')) or 0.0) >= now_ts - 86400:
+            kind = event.get('event')
+            fired_24h += kind in {'ALERT_FIRING', 'ALERT_ESCALATED'}
+            resolved_24h += kind == 'ALERT_RESOLVED'
+            maintenance_events_24h += kind == 'MAINTENANCE_RESTART'
 
     # Three explicitly separated pillars
     service_liveness = dict(
@@ -1933,11 +1953,7 @@ def generate_daily_report(
     report = dict(
         version=1,
         strategy_release=latest_sample.get('strategy_release') if latest_sample else None,
-        strategy_switch_events=list({
-            e['seq']: e for sample in samples + ([latest_sample] if latest_sample else [])
-            for e in (sample.get('strategy_release') or {}).get('events', [])
-            if e.get('at', 0) >= now_ts - 86400
-        }.values()),
+        strategy_switch_events=list(strategy_switch_events.values()),
         report_date_utc=datetime.fromtimestamp(now_ts, timezone.utc).strftime('%Y-%m-%d'),
         generated_at_utc=_iso_utc(now_ts),
         environment='BINANCE_USDM_DEMO_NO_LIVE_MONEY',
