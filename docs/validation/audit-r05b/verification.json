@@ -1784,5 +1784,16 @@
     "current_release_location": "src/factorlab/integrations/binance_futures_trading/champion_release_adapter.py",
     "stress_regimes": "Explicit authored caller inputs; no imported historical observed-rate default",
     "remaining_family_migration": "multi_mechanism campaign and registered consumers remain classified historical, with original OOS logic campaign-local."
-  }
+  },
+  "classification_updates": [
+    {
+      "current_tests": [
+        "tests/research/test_adjustment_foundation.py",
+        "tests/research/test_factor_candidates.py"
+      ],
+      "validation": "Full assertion review plus independent synthetic golden manifest and public factor catalog structure. No implementation/assertion changes and no redundant test execution.",
+      "restricted_test": "tests/trading/test_ordered_allocation.py",
+      "restriction": "Historical actual-input node excluded from research upload; original Git blob directly preserved into local restricted archive. Public safety assertion split remains pending."
+    }
+  ]
 }

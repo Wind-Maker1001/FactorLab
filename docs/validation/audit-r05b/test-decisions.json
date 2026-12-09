@@ -14888,11 +14888,11 @@
     },
     {
       "source": "tests/research/test_adjustment_foundation.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "All 15 function contracts exercise current adjustment/event/PIT/input-unit mathematics on authored synthetic fixtures. Frozen rational golden bytes are an independent current oracle, not historical research results.",
+      "status": "ASSERTION_OWNERSHIP_CONFIRMED",
       "purpose": "Independent synthetic Golden and whole-Builder information-boundary tests.",
       "fixtures": [],
       "test_functions": [
@@ -14927,8 +14927,7 @@
       "fixture_dependencies": [
         "from tests.research.market_data_fixture import anchor, build, cutoffs, event, evidence, raw, snapshot",
         "tests/research/market_data_fixture.py"
-      ],
-      "node_decision_reference": "mixed_node_details"
+      ]
     },
     {
       "source": "tests/research/test_akshare_failure_contract.py",
@@ -19905,11 +19904,11 @@
     },
     {
       "source": "tests/research/test_factor_candidates.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "All six function contracts exercise current factor registry, causality, missingness, train-only selection, diagnostics and common-sample rejection on synthetic inputs. The pinned catalog is public API definition metadata, not a historical strategy result.",
+      "status": "ASSERTION_OWNERSHIP_CONFIRMED",
       "purpose": "Candidate contracts and temporal isolation on fixed-seed artificial observations.",
       "fixtures": [
         "built"
@@ -19933,8 +19932,7 @@
       "literal_dependencies": [
         "docs/validation/p3-11/catalog.json"
       ],
-      "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "fixture_dependencies": []
     },
     {
       "source": "tests/research/test_factor_discovery_delivery.py",
@@ -36953,8 +36951,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Historical actual-input node embeds observed market prices and holdings/account-like values without confirmed redistribution provenance. Preserve outside research Git. Current allocation/partial-fill/opening-budget assertions must remain until independently authored synthetic coverage replaces the historical fixture.",
+      "status": "RESTRICTED_HISTORICAL_FIXTURE_PUBLIC_CONTRACT_SPLIT_PENDING",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -36970,7 +36968,11 @@
       ],
       "literal_dependencies": [],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "redistribution_review": "EXCLUDED_UNCONFIRMED_OBSERVED_PRICES_AND_HOLDINGS",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+      "source_blob": "bde8d28591ee9a366d7ad330266360300b3057ba"
     },
     {
       "source": "tests/trading/test_ownership_admission.py",

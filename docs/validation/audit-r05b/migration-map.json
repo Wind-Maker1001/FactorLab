@@ -61673,6 +61673,19 @@
       "preservation": "RESEARCH_COMMITTED_PUSHED",
       "research_commit": "692926267cb301223149a22d96f9bc53af34c988",
       "public_removal": "RETAINED_CURRENT_ASSERTIONS_AFTER_SPLIT"
+    },
+    {
+      "source": "tests/trading/test_ordered_allocation.py",
+      "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+      "source_blob": "bde8d28591ee9a366d7ad330266360300b3057ba",
+      "category": "MIXED_CURRENT_AND_HISTORICAL",
+      "family": "ordered-allocation-historical-fixture",
+      "action": "SPLIT_EXTERNAL_PRESERVATION_REQUIRED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "redistribution_review": "EXCLUDED",
+      "restriction": "UNCONFIRMED_OBSERVED_MARKET_PRICES_AND_HOLDINGS_FIXTURE",
+      "public_removal": "RETAINED_PENDING_SYNTHETIC_FINANCIAL_CONTRACT_SPLIT",
+      "reason": "Current allocation safety must not disappear with historical actual-input fixture; no redistribution authorization inferred from test source."
     }
   ],
   "mixed_registration_closures": {
