@@ -5,7 +5,7 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
-from factorlab.experiments.grid_paper import run_experiment
+from factorlab.research.paper import run_experiment
 from factorlab.strategies.grid_budget import FrozenScheduleBudgetPolicy, make_schedule_budget_factory
 from factorlab.strategies.grid_execution import D
 from factorlab.trading.contracts import Side, OrderStatus as S

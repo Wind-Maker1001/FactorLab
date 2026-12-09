@@ -24264,6 +24264,124 @@
       ],
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation"
+    },
+    {
+      "project": "paper-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/grid_paper.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "8cfa1fdb337a2a9327db686ed55a6979fea888a9"
+        },
+        {
+          "source": "src/factorlab/research/paper.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "1c5f36db722b889e16517900f4d02fae3053619d"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_empirical.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "afa8a54931e78ff7de87f66a4f4d2432d4f8395e"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_funding_adaptive.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "0355a100bd808e87dfbd9bd8da1312861ab590c8"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_lifecycle.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "c577e4ba02703879572bea8b1130327e4c253fab"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_parameter_validation.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "c9904a9ce382e1020b9050e3a4a73fbd9a85ec55"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_permutation.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "3cd283991babf35d6acc875eedabc29f5a39e6f4"
+        },
+        {
+          "source": "src/factorlab/experiments/regime_optimization_study.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "a4a0f29591acf40e418d2137236a1fec73191fba"
+        },
+        {
+          "source": "tests/test_grid_fifo.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "7ab6cf4637328bfc5848691047f76af3b9ea0995"
+        },
+        {
+          "source": "tests/research/grid_control_fixture.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "f92109cca6b92f15ea2f319ecef1ed382ea881be"
+        },
+        {
+          "source": "tests/research/test_grid_inventory_risk.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "acf8f743cfc8a33f42fd93530e7bdc4200d32e6a"
+        },
+        {
+          "source": "tests/research/test_grid_lifecycle.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "7d2d4aacb29f5f78f11a034d9867f4273628ec12"
+        },
+        {
+          "source": "tests/research/test_grid_p2_regressions.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "4f462f4caa97e5c1e7d20feb2a16d777f0804b02"
+        },
+        {
+          "source": "tests/research/test_grid_paper_experiment.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "75e0ac0b3f450e71e91d655d4e40a31195cadf33"
+        },
+        {
+          "source": "tests/research/test_regime_optimization_grid.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "21c87de937c77b6026e89f56cb35cefc6e320634"
+        },
+        {
+          "source": "tests/research/test_regime_optimization_replay.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "f189e1c60ec3cf0f42946fdebe314667b5a2bc99"
+        },
+        {
+          "source": "tests/research/test_strategy_stress_execution_contracts.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "22d94259a607828139fdb78770a6f3383ce89808"
+        },
+        {
+          "source": "tests/research/test_stress_workloads.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "4f04b4d19bf783113570f839a2b55aa94f3be66a"
+        },
+        {
+          "source": "examples/research/grid_paper_demo.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "78dc9b5cce6e7e7bfc236f1bdb2f49359e75efeb"
+        },
+        {
+          "source": "tools/research/benchmark_grid_scenario_generation.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "43907660e360eb30ac61c64cf9d4cb06e04a6864"
+        },
+        {
+          "source": "tools/research/profile_grid_batch.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "c9a20f9ad0be6252089db092da9e967b8749eba2"
+        },
+        {
+          "source": "tools/research/run_grid_batch.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "77ec7d9aaa67981db37f75ed089646e2f2561bb6"
+        }
+      ],
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation"
     }
   ]
 }

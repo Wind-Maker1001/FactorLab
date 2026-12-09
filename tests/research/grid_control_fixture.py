@@ -1,5 +1,5 @@
 """Explicit passive-control execution rules for synthetic regression paths."""
-from factorlab.experiments.grid_paper import (partition_control_orders,
+from factorlab.research.paper import (partition_control_orders,
     simulate_passive_control, passive_control_stats)
 from factorlab.trading.fifo import fifo_control
 

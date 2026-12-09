@@ -56,7 +56,7 @@ def save_account(root, account):
     account.events.to_csv(root / 'events.csv', index=False)
     write(root / 'metrics.json', account.metrics)
     if account.audit is not None:
-        from factorlab.experiments.grid_paper import _write
+        from factorlab.research.paper import _write
         account.audit['daily'].to_csv(root / 'hourly.csv', index=False)
         account.audit['funding_ledger'].to_csv(root / 'funding.csv', index=False)
         _write(root / 'account-audit.json', account.audit['result'])

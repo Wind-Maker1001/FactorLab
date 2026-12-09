@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab.experiments.grid_paper import run_experiment
+from factorlab.research.paper import run_experiment
 from factorlab.research.cross_sectional_data import ResearchPanel
 from factorlab.research.multi_mechanism_execution import replay
 from factorlab.research.regime_replay import RegimeReplay

@@ -10,8 +10,9 @@ import pandas as pd
 from factorlab.dataset.identity import json_hash
 from factorlab._identity import source_context_root
 from factorlab.experiments.provenance import capture_provenance
-from factorlab.evaluation.research import EvaluationContext, ResearchEvaluation
-from factorlab.strategies.grid_execution import GridExecution, _project_paper_account
+from factorlab.evaluation.research import EvaluationContext, ResearchEvaluation, compare_results
+from factorlab.strategies.grid import GridConfig
+from factorlab.strategies.grid_execution import GridExecution, _project_paper_account, project_paper_account
 from factorlab.trading.contracts import FundingEvent, funding_event_id, Market, OrderIntent, OrderType, Side, OrderStatus, Position, ZERO, decimal_value
 from factorlab.trading.control import RiskLimits, TradingController, RiskRejected
 from factorlab.trading.execution import execution_candidate
@@ -27,6 +28,14 @@ EVIDENCE = ['SOFTWARE_ONLY', 'SYNTHETIC_QUOTE_EXECUTION', 'NO LIVE MONEY',
 
 def D(value):
     return Decimal(str(value))
+
+
+def deterministic_bars():
+    """Small fixed daily path with oscillation, a gap and ATR warmup."""
+    prices = [100, 90, 80, 90, 100, 110, 120, 100, 85, 95, 105, 115]
+    return [dict(id=f'bar-{i}', time=str(day.date()), price=price, volume=20,
+                 completed_bar=True, high=price + 2, low=price - 2, close=price)
+            for i, (day, price) in enumerate(zip(pd.bdate_range('2026-01-01', periods=len(prices)), prices))]
 
 
 def _write(path, value):
@@ -83,7 +92,7 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                    market=Market.BINANCE_EQUITY, instrument_id=SYMBOL, data_identity=None,
                    interval='1d', buy_hold=False, reference_budget=None,
                    account_id='research-grid', max_exit_quantity=None,
-                   scenario=None, synthetic_capacity=None,
+                   scenario=None, synthetic_capacity=None, inventory_risk=None,
                    research_wal=False, grid_factory=None, provenance=None,
                    research_execution=None, in_memory_store=False, return_artifacts=False,
                    funding=None):
@@ -98,13 +107,13 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
     rate and mark_price settle carried holdings at their exact UTC instants before
     the next hourly close observation/fills, including funding first at exact ties.
     """
-    if grid_factory is not None and (no_trade or buy_hold):
+    if grid_factory is not None and (inventory_risk is not None or no_trade or buy_hold):
         raise ValueError('research Grid factory requires a dedicated strategy arm')
     if scenario not in {None, 'CLOSE_ONLY_SCENARIO'}:
         raise ValueError('unknown execution scenario')
     if research_execution is not None and (
             interval != '1h' or scenario is not None or no_trade or buy_hold
-            or grid_factory is not None):
+            or inventory_risk is not None or grid_factory is not None):
         raise ValueError('research execution clock requires a real hourly Grid arm')
     close_only = scenario == 'CLOSE_ONLY_SCENARIO'
     if close_only:
@@ -192,8 +201,13 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
     try:
         controller = TradingController(broker, store, clock=lambda: now[0], initialize_state=initialize,
             limits=RiskLimits(capital, capital, capital, 1000))
-        grid_type = grid_factory or GridExecution
-        grid = grid_type(config, rules, deployment_id='research', account_id=account_id,
+        grid_type, risk_options = grid_factory or GridExecution, {}
+        if inventory_risk is not None:
+            from factorlab.experiments.grid_inventory_risk import InventoryRiskGrid
+            if interval != '1h' or inventory:
+                raise ValueError('inventory risk research requires hourly bars and zero endowment')
+            grid_type, risk_options = InventoryRiskGrid, dict(inventory_risk=inventory_risk)
+        grid = grid_type(config, rules, **risk_options, deployment_id='research', account_id=account_id,
             market=market, instrument_id=instrument_id, initial_equity=capital,
             fee_rate=fee_rate, fees=fee_estimate, max_exit_quantity=max_exit_quantity)
         rows, trades, risk = [], [], []
@@ -465,6 +479,8 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
             daily.to_csv(output / 'daily.csv', index=False)
             ledger.to_csv(output / 'trades.csv', index=False)
             _write(output / 'evaluation.json', result.to_dict())
+            if inventory_risk is not None:
+                _write(output / 'inventory-risk.json', dict(rule=inventory_risk, events=grid.risk_events))
             _write(output / 'result.json', final)
             _write(output / 'manifest.json', dict(schema_version=SCHEMA_VERSION,
                 dataset_id=dataset_id, data_identity=data_identity,
@@ -477,6 +493,7 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
                 synthetic_capacity=synthetic_capacity,
                 account_id=account_id, reference_budget=reference_budget,
                 max_exit_quantity=max_exit_quantity,
+                **({'inventory_risk': inventory_risk} if inventory_risk is not None else {}),
                 **({'research_grid': grid.deployment()} if grid_factory is not None else {}),
                 **({'research_execution': research_execution.model()} if research_execution is not None else {}),
                 market=market.value, instrument_id=instrument_id,
@@ -502,3 +519,133 @@ def run_experiment(output, *, bars, config, rules, capital, fee_rate, slippage,
         return result
     finally:
         store.db.close()
+
+
+def run_comparison(output, *, bars, config, **kwargs):
+    """Evaluate four arms with the identical window, endowment and Paper fees."""
+    output = Path(output).resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    bars = list(bars)
+    results = [run_experiment(output / 'no-trade', bars=bars, config=config, no_trade=True, **kwargs)]
+    for mode in ('arithmetic', 'geometric', 'atr'):
+        results.append(run_experiment(output / mode, bars=bars, config=replace(config, mode=mode), **kwargs))
+    compare_results(results).to_csv(output / 'comparison.csv', index=False)
+    return results
+
+
+def partition_control_orders(quantity, limit, *, step, minimum_notional, maximum_order):
+    """Partition without leaving an illegal sub-minimum final order."""
+    step = D(step)
+    minimum = max(step, (D(minimum_notional) / limit / step).to_integral_value(rounding='ROUND_CEILING') * step)
+    if not quantity:
+        return []
+    count = int((quantity / D(maximum_order)).to_integral_value(rounding='ROUND_CEILING'))
+    if quantity < count * minimum:
+        raise ValueError('target cannot be partitioned into legal minimum-notional orders')
+    result = []
+    for remaining_orders in range(count - 1, -1, -1):
+        part = min(D(maximum_order), quantity - remaining_orders * minimum)
+        result.append(part)
+        quantity -= part
+    return result
+
+
+
+def simulate_passive_control(bars, *, capital, step, minimum_notional, maximum_order, maximum_inventory, participation, fee_bps, slip_bps, quantity=None, targets=None):
+    """Persistent initial LIMITs or one-hour cancel/replace lagged target LIMITs.
+
+    Dynamic targets are grid-dependent, not independent buy-and-hold signals.
+    No order generated at a close can trade at that same close. USDM equity is
+    represented by a fully collateralized cash-equivalent ledger, with committed
+    capital measured as entry basis plus outstanding buy reservations.
+    """
+    from types import SimpleNamespace
+    from factorlab.trading.execution import execution_candidate
+    from factorlab.trading.contracts import OrderType, Side
+    capital, step = D(capital), D(step)
+    def floor_step(value):
+        return value // step * step
+    fee, slip = D(fee_bps)/10000, D(slip_bps)/10000
+    cash, position, basis = capital, D(0), D(0)
+    orders, rows, fills = [], [], []
+    for i, bar in enumerate(bars):
+        close = D(bar['close'])
+        budget = D(int(D(bar['volume']))) * D(participation)
+        active = []
+        for order in orders:
+            candidate = execution_candidate(order, ask=close, bid=close, budget=budget,
+                                            slippage=slip, step=step)
+            if candidate:
+                q, price = candidate
+                if order.intent.side == Side.BUY:
+                    # Full collateral budget, including already filled entry basis.
+                    q = min(q, floor_step(max(D(0), capital-basis)/(price*(1+fee))),
+                            floor_step(max(D(0), cash)/(price*(1+fee))))
+                if q:
+                    cost = q*price*fee
+                    if order.intent.side == Side.BUY:
+                        cash -= q*price + cost
+                        basis += q*price
+                        position += q
+                    else:
+                        basis -= basis*q/position
+                        position -= q
+                        cash += q*price-cost
+                    budget -= q
+                    order.cumulative_filled_quantity += q
+                    fills.append(dict(execution_date=bar['time'], side=order.intent.side.value,
+                        executed_shares=float(q), execution_price=float(price), fee=float(cost),
+                        slippage=float(q*abs(price-close)), trade_notional=float(q*price),
+                        transaction_cost=float(cost+q*abs(price-close))))
+            if order.cumulative_filled_quantity < order.intent.quantity:
+                active.append(order)
+        orders = active if quantity is not None else []
+        if i == 0 and quantity is not None or targets is not None:
+            target = D(quantity) if quantity is not None else D(targets[i])
+            target = floor_step(min(D(maximum_inventory), target, capital/(close*(1+slip)*(1+fee))))
+            delta = target-position
+            side = Side.BUY if delta >= 0 else Side.SELL
+            limit = (close*(1+slip) // step * step if side == Side.BUY else
+                     (close*(1-slip)/step).to_integral_value(rounding='ROUND_CEILING')*step)
+            try:
+                parts = partition_control_orders(abs(delta), limit, step=step, minimum_notional=minimum_notional, maximum_order=maximum_order)
+            except ValueError:
+                if quantity is not None:
+                    raise
+                # A lagged target may require an untradeable dust adjustment.
+                parts = []
+            for q in parts:
+                orders.append(SimpleNamespace(intent=SimpleNamespace(side=side,
+                    order_type=OrderType.LIMIT, limit_price=limit, quantity=q),
+                    cumulative_filled_quantity=D(0)))
+        reserved = sum(((o.intent.quantity-o.cumulative_filled_quantity)*o.intent.limit_price*(1+fee)
+                        for o in orders if o.intent.side == Side.BUY), D(0))
+        rows.append(dict(date=bar['time'], close=float(close), inventory=float(position),
+            equity=float(cash+position*close), net_exposure=float(position*close),
+            committed=float(basis+reserved), cash=float(cash)))
+    columns = ['execution_date', 'side', 'executed_shares', 'execution_price', 'fee',
+               'slippage', 'trade_notional', 'transaction_cost']
+    return pd.DataFrame(rows), pd.DataFrame(fills, columns=columns)
+
+
+
+def passive_control_stats(nav, fills, *, capital, annualization_periods):
+    import numpy as np
+    capital = float(capital)
+    equity = np.r_[capital, nav.equity.to_numpy()]
+    returns = np.diff(equity)/equity[:-1]
+    vol = float(np.std(returns, ddof=1))
+    down = float(np.sqrt(np.mean(np.minimum(returns, 0)**2)))
+    pnl = float(equity[-1]-capital)
+    return dict(net_pnl=pnl, net_return=pnl/capital,
+        max_drawdown=float(np.max(1-equity/np.maximum.accumulate(equity))),
+        mean_notional=float(nav.net_exposure.mean()), max_notional=float(nav.net_exposure.max()),
+        max_committed=float(nav.committed.max()), holding_fraction=float(nav.inventory.ne(0).mean()),
+        fills=len(fills), turnover_usdt=float(fills.trade_notional.sum()),
+        turnover_initial_capital=float(fills.trade_notional.sum()/capital),
+        fees=float(fills.fee.sum()), slippage=float(fills.slippage.sum()),
+        total_cost=float(fills.transaction_cost.sum()), hourly_volatility=vol,
+        annualized_volatility=vol*np.sqrt(annualization_periods), downside_hourly=down,
+        sharpe=float(np.mean(returns)/vol*np.sqrt(annualization_periods)) if vol else None,
+        sortino=float(np.mean(returns)/down*np.sqrt(annualization_periods)) if down else None)
+

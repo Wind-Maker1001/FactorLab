@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from factorlab.backtest.fees import FeeRule, FeeSchedule
-from factorlab.experiments.grid_paper import deterministic_bars, run_comparison, run_experiment
+from factorlab.research.paper import deterministic_bars, run_comparison, run_experiment
 from factorlab.strategies.grid import GridConfig, GridStrategy
 from factorlab.strategies.grid_execution import GridRules
 from factorlab.trading.storage import PaperStore

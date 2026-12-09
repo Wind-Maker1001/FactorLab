@@ -26656,7 +26656,7 @@
     {
       "source": "examples/research/grid_paper_demo.py",
       "family": "grid-paper-scenarios",
-      "action": "KEEP",
+      "action": "SPLIT",
       "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "reason": "Generic caller-owned CSV paper-accounting CLI; no fixed study input.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/examples/research/grid_paper_demo.py",
@@ -26664,10 +26664,13 @@
       "source_blob": "78dc9b5cce6e7e7bfc236f1bdb2f49359e75efeb",
       "bytes": 4139,
       "physical_lines": 70,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "consumer_closure": "Generic caller-owned CSV paper-accounting CLI; no fixed study input."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED"
     },
     {
       "source": "examples/research/grid_synthetic_demo.py",
@@ -29758,10 +29761,10 @@
       "physical_lines": 184,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "6611efe8795eb561ed7a59a03f722885c223cd57",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-residual-preservation",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Fixed empirical study, lifecycle reproduction, funding benchmark campaign and weekend driver slices retire with complete original modules preserved. Generic financial calculations, account lifecycle and current synthetic safety assertions remain in their existing owners."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "src/factorlab/experiments/grid_execution_audit.py",
@@ -31077,10 +31080,10 @@
       "physical_lines": 1066,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "8acfc4b4178baca8737f0c8398f7f90916255250",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-r10-final-preservation",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current funding, paired windows, causal execution and local-cache timeline safety retained. Only fixed R04B/R07 acquisition and R10/R11 campaign runner slices leave mixed modules; complete originals retained locally without redistribution."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "src/factorlab/experiments/grid_funding_benchmark.py",
@@ -31328,10 +31331,10 @@
       "physical_lines": 153,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "6611efe8795eb561ed7a59a03f722885c223cd57",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-residual-preservation",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Fixed empirical study, lifecycle reproduction, funding benchmark campaign and weekend driver slices retire with complete original modules preserved. Generic financial calculations, account lifecycle and current synthetic safety assertions remain in their existing owners."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "src/factorlab/experiments/grid_monte_carlo.py",
@@ -31557,7 +31560,7 @@
     {
       "source": "src/factorlab/experiments/grid_paper.py",
       "family": "grid-paper-scenarios",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
@@ -31778,12 +31781,16 @@
       "source_blob": "90bdfb27fc2662f8f06100ebfa326d2597f35e16",
       "bytes": 32197,
       "physical_lines": 533,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
       "implemented_public_extractions": {
         "run_experiment": "src/factorlab/research/paper.py"
       },
-      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED"
+      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "src/factorlab/experiments/grid_parameter_inference.py",
@@ -32122,15 +32129,15 @@
       "physical_lines": 174,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "90e16bd3e0170581ac9959bc958ce08b87048870",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-validation-preservation",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Window freezing requires independent caller snapshot identity, explicit boundaries and provenance; actual bytes remain independently verified by existing loader. Fixed certified-snapshot campaign defaults retire with complete originals. Replay and financial audit contracts remain unchanged."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "src/factorlab/experiments/grid_permutation.py",
       "family": "grid-paper-scenarios",
-      "action": "KEEP",
+      "action": "SPLIT",
       "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "reason": "Caller-frozen identity verification and transformed OHLCV replay through authoritative Paper execution.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_permutation.py",
@@ -32158,10 +32165,13 @@
       "source_blob": "3cd283991babf35d6acc875eedabc29f5a39e6f4",
       "bytes": 4464,
       "physical_lines": 86,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "consumer_closure": "Caller-frozen identity verification and transformed OHLCV replay through authoritative Paper execution."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED"
     },
     {
       "source": "src/factorlab/experiments/grid_r10_study.py",
@@ -36228,7 +36238,7 @@
     {
       "source": "src/factorlab/experiments/regime_optimization_study.py",
       "family": "public-orchestration-operation",
-      "action": "KEEP",
+      "action": "SPLIT",
       "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "reason": "Current registered regime workload uses caller specification, folds, symbols and arms, preserving fold-local selection locks before held-out execution. No fixed campaign window or acquired input is embedded.",
       "destination": "reproduction/historical_workflows/snapshot/src/factorlab/experiments/regime_optimization_study.py",
@@ -36323,10 +36333,13 @@
       "source_blob": "a4a0f29591acf40e418d2137236a1fec73191fba",
       "bytes": 20049,
       "physical_lines": 369,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "consumer_closure": "Current registered regime workload uses caller specification, folds, symbols and arms, preserving fold-local selection locks before held-out execution. No fixed campaign window or acquired input is embedded."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED"
     },
     {
       "source": "src/factorlab/experiments/regime_workloads.py",
@@ -62918,7 +62931,7 @@
       "purpose": "Isolate CPU/CUDA price generation from sequential Grid Paper execution.",
       "physical_lines": 62,
       "bytes": 3312,
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "category": "HISTORICAL_ENGINEERING",
       "family": "grid",
       "destination": "archives/engineering/grid/snapshot/tools/research/benchmark_grid_scenario_generation.py",
@@ -62926,8 +62939,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "43907660e360eb30ac61c64cf9d4cb06e04a6864",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "tools/research/benchmark_p12_03.py",
@@ -63793,10 +63810,10 @@
       "source_blob": "c9a20f9ad0be6252089db092da9e967b8749eba2",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "tools/research/profile_p14_01.py",
@@ -64258,10 +64275,10 @@
       "source_blob": "77ec7d9aaa67981db37f75ed089646e2f2561bb6",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "tools/research/run_grid_inventory_risk.py",
@@ -66422,10 +66439,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "tests/research/test_grid_exposure_benchmark.py",
@@ -66506,10 +66523,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "tests/research/test_prospective_integration.py",
@@ -66843,10 +66860,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-family-final-preservation",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved."
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     },
     {
       "source": "tests/research/test_real_comparison.py",
@@ -67819,6 +67836,102 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+    },
+    {
+      "source": "src/factorlab/research/paper.py",
+      "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+      "source_blob": "1c5f36db722b889e16517900f4d02fae3053619d",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
+    },
+    {
+      "source": "tests/test_grid_fifo.py",
+      "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+      "source_blob": "7ab6cf4637328bfc5848691047f76af3b9ea0995",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
+    },
+    {
+      "source": "tests/research/grid_control_fixture.py",
+      "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+      "source_blob": "f92109cca6b92f15ea2f319ecef1ed382ea881be",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
+    },
+    {
+      "source": "tests/research/test_grid_inventory_risk.py",
+      "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+      "source_blob": "acf8f743cfc8a33f42fd93530e7bdc4200d32e6a",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
+    },
+    {
+      "source": "tests/research/test_grid_lifecycle.py",
+      "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+      "source_blob": "7d2d4aacb29f5f78f11a034d9867f4273628ec12",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
+    },
+    {
+      "source": "tests/research/test_regime_optimization_replay.py",
+      "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+      "source_blob": "f189e1c60ec3cf0f42946fdebe314667b5a2bc99",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
+    },
+    {
+      "source": "tests/research/test_strategy_stress_execution_contracts.py",
+      "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+      "source_blob": "22d94259a607828139fdb78770a6f3383ce89808",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
+    },
+    {
+      "source": "tests/research/test_stress_workloads.py",
+      "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+      "source_blob": "4f04b4d19bf783113570f839a2b55aa94f3be66a",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
     }
   ],
   "mixed_registration_closures": {

@@ -229,7 +229,7 @@ def _fifo_holding_hours(
 
 
 def _paired_execution_artifacts(out_dir, *, cleanup_dir, **execution):
-    from factorlab.experiments.grid_paper import run_experiment
+    from factorlab.research.paper import run_experiment
     from factorlab.experiments.grid_lifecycle import lifecycle_metrics
     import pandas as pd
 

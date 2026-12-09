@@ -22140,10 +22140,10 @@
     {
       "source": "tests/research/test_grid_inventory_risk.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "FIFO gates exercised through authoritative Paper transactions.",
       "fixtures": [],
       "test_functions": [
@@ -22204,15 +22204,16 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     },
     {
       "source": "tests/research/test_grid_lifecycle.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Lifecycle diagnosis through the shared hourly Paper research entry point.",
       "fixtures": [],
       "test_functions": [
@@ -22255,7 +22256,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     },
     {
       "source": "tests/research/test_grid_monte_carlo.py",
@@ -22321,7 +22323,7 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "grid-risk-liquidation",
-      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
       "status": "SPLIT_VALIDATED",
       "purpose": "Frozen source identity and confirmed, bounded risk liquidation regressions.",
       "fixtures": [],
@@ -22378,7 +22380,7 @@
         "test_untradeable_exit_keeps_real_inventory"
       ],
       "sharing_requirement": "Preserve liquidation assertions and parameterization; replace its frozen load_design configuration dependency with independent synthetic config/rules, then use public Paper/FIFO extraction.",
-      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     },
     {
       "source": "tests/research/test_grid_paper.py",
@@ -22439,7 +22441,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
       "status": "SPLIT_VALIDATED",
       "purpose": "Unified Grid/Controller/Broker/Store research integration evidence.",
       "fixtures": [
@@ -22499,7 +22501,7 @@
           "lifecycle": "CORE"
         }
       ],
-      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     },
     {
       "source": "tests/research/test_grid_parameter_inference.py",
@@ -29986,7 +29988,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved.",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
       "status": "SPLIT_VALIDATED",
       "purpose": "Frozen policy switches share Grid authority and historical funding cashflows.",
       "fixtures": [],
@@ -30030,7 +30032,7 @@
           "lifecycle": "CORE"
         }
       ],
-      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688"
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     },
     {
       "source": "tests/research/test_regime_optimization_market.py",
@@ -30067,10 +30069,10 @@
     {
       "source": "tests/research/test_regime_optimization_replay.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Actual-account integration for frozen hourly regime schedules.",
       "fixtures": [
         "study"
@@ -30146,7 +30148,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     },
     {
       "source": "tests/research/test_regime_optimization_selection.py",
@@ -33847,10 +33850,10 @@
     {
       "source": "tests/research/test_strategy_stress_execution_contracts.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Financial execution contracts exercised through native replay adapters.",
       "fixtures": [],
       "test_functions": [
@@ -33903,7 +33906,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     },
     {
       "source": "tests/research/test_strategy_stress_scenarios.py",
@@ -34079,10 +34083,10 @@
     {
       "source": "tests/research/test_stress_workloads.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [
         "portable_inputs"
@@ -34150,7 +34154,8 @@
           "family": "strategy_stress",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     },
     {
       "source": "tests/research/test_structured_risk.py",
@@ -35579,10 +35584,10 @@
     {
       "source": "tests/test_grid_fifo.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "FIFO partial-fill economics and authoritative evidence checks.",
       "fixtures": [
         "account"
@@ -35626,7 +35631,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     },
     {
       "source": "tests/test_grid_forward.py",
@@ -45475,6 +45481,13 @@
       ],
       "destination": "projects/research_workflows/snapshot/tools/validation/test_p17_frozen_coexistence.py",
       "decision_source": "tool-decisions.json"
+    },
+    {
+      "source": "tests/research/grid_control_fixture.py",
+      "action": "SPLIT",
+      "status": "SPLIT_VALIDATED",
+      "reason": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934"
     }
   ],
   "mixed_node_details": [

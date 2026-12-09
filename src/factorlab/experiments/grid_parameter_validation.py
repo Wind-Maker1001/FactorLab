@@ -11,7 +11,7 @@ import pandas as pd
 from factorlab.experiments.grid_empirical import load_hourly
 from factorlab.experiments.grid_fifo import attribution
 from factorlab.experiments.grid_monte_carlo import close_bars
-from factorlab.experiments.grid_paper import _write, run_experiment
+from factorlab.research.paper import _write, run_experiment
 from factorlab.research.grid_simulation import COLUMNS, freeze_prices, simulate
 from factorlab.trading.contracts import Market
 

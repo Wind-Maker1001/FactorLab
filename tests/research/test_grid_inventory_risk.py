@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from factorlab.experiments.grid_inventory_risk import InventoryRiskGrid
-from factorlab.experiments.grid_paper import run_experiment
+from factorlab.research.paper import run_experiment
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 from factorlab.trading.contracts import Market, OrderType, Side
@@ -130,20 +130,6 @@ def test_future_prices_do_not_change_prefix(tmp_path):
     other, other_trades = execute(tmp_path/'two', 'age', prices=prices[:-1]+[110])
     pd.testing.assert_frame_equal(nav.iloc[:-1], other.iloc[:-1])
     pd.testing.assert_frame_equal(trades.iloc[:1], other_trades.iloc[:1])
-
-
-def test_empty_cap_account_summary(tmp_path):
-    from tools.research.run_grid_inventory_risk import summarize
-    directory = tmp_path/'empty'
-    nav, trades = execute(directory, 'cap', prices=[100,100,100], market=Market.BINANCE_USDM)
-    events = [(pd.Timestamp(nav.date.iloc[1]).to_pydatetime(), D(100), D('.001'), 'Regular')]
-    row = summarize(directory, 'fixture', 'base', 'cap',
-                    [dict(time=nav.date.iloc[-1])], events)
-    assert row['fills'] == 0
-    assert row['exit_fees'] == 0
-    assert row['exit_slippage'] == 0
-    assert row['mean_holding_hours'] == 0
-    assert row['max_cash_equity_residual'] == 0
 
 
 def test_usdm_cash_and_equity_conserve(tmp_path):

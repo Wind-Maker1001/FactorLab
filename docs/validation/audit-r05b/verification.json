@@ -3541,10 +3541,18 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "public_removed": [],
       "validation": "64 affected execution cases passed before import switch; two explicit execution/F06 constructor cases and 15 direct Paper assertions passed after owner rebinding. Caller capital=2000 reaches actual account equity and matching return/utilization denominators; neutral original-economics export identity remains unchanged."
+    },
+    {
+      "project": "paper-consumer-closure",
+      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
+      "public_removed": [
+        "src/factorlab/experiments/grid_paper.py"
+      ],
+      "validation": "67 targeted Paper and inventory tests passed during owner extraction; exclusive retired campaign-summary test removed separately. MC import closure must complete before duplicate owner removal."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1590,
+    "removed_paths": 1591,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

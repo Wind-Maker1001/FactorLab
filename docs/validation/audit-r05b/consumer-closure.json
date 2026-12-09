@@ -153061,7 +153061,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153071,7 +153071,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153081,7 +153081,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153091,7 +153091,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153101,7 +153101,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153111,7 +153111,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153121,7 +153121,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153131,7 +153131,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153141,7 +153141,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153151,7 +153151,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153161,7 +153161,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153171,7 +153171,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153181,7 +153181,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153191,7 +153191,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153201,7 +153201,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153211,7 +153211,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153221,7 +153221,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153231,7 +153231,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153241,7 +153241,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153251,7 +153251,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153261,7 +153261,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153271,7 +153271,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153281,7 +153281,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153291,7 +153291,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153301,7 +153301,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153311,7 +153311,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153321,7 +153321,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153331,7 +153331,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153341,7 +153341,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153351,7 +153351,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153361,7 +153361,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153371,7 +153371,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153381,7 +153381,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153391,7 +153391,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153401,7 +153401,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153411,7 +153411,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153421,7 +153421,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153431,7 +153431,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153441,7 +153441,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153451,7 +153451,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153461,7 +153461,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153471,7 +153471,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153481,7 +153481,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153491,7 +153491,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153501,7 +153501,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153511,7 +153511,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153521,7 +153521,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153531,7 +153531,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153541,7 +153541,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153551,7 +153551,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153561,7 +153561,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153571,7 +153571,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153581,7 +153581,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153591,7 +153591,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153601,7 +153601,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153611,7 +153611,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153621,7 +153621,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153631,7 +153631,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153641,7 +153641,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153651,7 +153651,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153661,7 +153661,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153671,7 +153671,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153681,7 +153681,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153691,7 +153691,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153701,7 +153701,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153711,7 +153711,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153721,7 +153721,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153731,7 +153731,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153741,7 +153741,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153751,7 +153751,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153761,7 +153761,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153771,7 +153771,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153781,7 +153781,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153791,7 +153791,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153801,7 +153801,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153811,7 +153811,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153821,7 +153821,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153831,7 +153831,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153841,7 +153841,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153851,7 +153851,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153861,7 +153861,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153871,7 +153871,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153881,7 +153881,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153891,7 +153891,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153901,7 +153901,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153911,7 +153911,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153921,7 +153921,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153931,7 +153931,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153941,7 +153941,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153951,7 +153951,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153961,7 +153961,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153971,7 +153971,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153981,7 +153981,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -153991,7 +153991,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154001,7 +154001,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154011,7 +154011,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154021,7 +154021,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154031,7 +154031,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154041,7 +154041,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154051,7 +154051,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154061,7 +154061,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154071,7 +154071,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154081,7 +154081,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154091,7 +154091,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154101,7 +154101,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154111,7 +154111,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154121,7 +154121,7 @@
       "symbols": "",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_paper.py",
@@ -154131,7 +154131,7 @@
       "symbols": "InventoryRiskGrid",
       "consumer_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/grid_parameter_study.py",
@@ -477582,6 +477582,11 @@
     },
     "src/factorlab/experiments/grid_independent.py": {
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_independent.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "src/factorlab/experiments/grid_paper.py": {
+      "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_paper.py",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },

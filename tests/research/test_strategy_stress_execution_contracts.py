@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab.experiments.grid_paper import deterministic_bars
+from factorlab.research.paper import deterministic_bars
 from factorlab.research.strategy_stress.adapters import FundingCarryReplayAdapter, GridReplayAdapter
 from factorlab.research.strategy_stress.scenarios import Scenario, StressComponent, transform_ohlcv
 from factorlab.strategies.grid import GridConfig

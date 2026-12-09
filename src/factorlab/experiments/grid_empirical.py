@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 from factorlab.trading.storage import PaperStore
 
 
