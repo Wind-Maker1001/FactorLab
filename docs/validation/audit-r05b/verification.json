@@ -3908,6 +3908,15 @@
         "tools/p16_order_acceptance_strategy.py"
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    },
+    {
+      "paths": [
+        "tools/measure_runtime_migration.py",
+        "tools/measure_signal_resources.py",
+        "tools/measure_tradfi_projection.py",
+        "tools/measure_demo_get_recovery.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
   ],
   "installed_validation": [

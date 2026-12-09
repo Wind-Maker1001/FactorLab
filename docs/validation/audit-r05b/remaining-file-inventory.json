@@ -52743,15 +52743,15 @@
     },
     {
       "path": "tools/measure_demo_get_recovery.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit-state bounded GET-only Preview diagnostic enforces absolute time, request and evidence byte budgets, records receipt timing and account freshness, and refuses non-GET traffic. No embedded historical account/result input.",
       "bytes": 11113,
       "physical_lines": 227,
       "baseline_bytes": 11113,
       "baseline_physical_lines": 227,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/measure_p16_demo_market.py",
@@ -52800,39 +52800,39 @@
     },
     {
       "path": "tools/measure_runtime_migration.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit source/revision/interpreter runtime-admission measurement constructs local packages and instruments subprocess stage/resource boundaries without replacing runtime computation. Caller counts and isolated workspace define workload, not historical financial inputs.",
       "bytes": 14307,
       "physical_lines": 282,
       "baseline_bytes": 14307,
       "baseline_physical_lines": 282,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/measure_signal_resources.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-plan installed V2 decision workload records process-tree resources and actual worker receipts, verifies SQLite state recovery and repeated-decision nonwrites. No market reader or historical account simulation.",
       "bytes": 5273,
       "physical_lines": 108,
       "baseline_bytes": 5273,
       "baseline_physical_lines": 108,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/measure_tradfi_projection.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current isolated import, synthetic observation ledger and caller-metadata projection resource workload uses simulated requests and measures actual storage, CPU and memory. Synthetic timestamp and quote population define workload rather than acquired research history.",
       "bytes": 4663,
       "physical_lines": 98,
       "baseline_bytes": 4663,
       "baseline_physical_lines": 98,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/migrate_alpaca_v69_runtime.py",
@@ -56320,10 +56320,10 @@
   ],
   "counts_by_category": {
     "UNREVIEWED": 643,
-    "HISTORICAL_ENGINEERING": 14,
+    "HISTORICAL_ENGINEERING": 10,
     "CORE": 365,
     "REPRODUCTION_ONLY": 63,
-    "PUBLIC_RESEARCH_INFRASTRUCTURE": 112,
+    "PUBLIC_RESEARCH_INFRASTRUCTURE": 116,
     "HISTORICAL_RESEARCH": 224,
     "CURRENT_SOFTWARE_TEST": 936,
     "PUBLIC_FINANCIAL_DOMAIN": 4,
@@ -56341,8 +56341,8 @@
   },
   "counts_by_planned_action": {
     "REVIEW": 706,
-    "MIGRATE": 217,
-    "KEEP": 1615,
+    "MIGRATE": 213,
+    "KEEP": 1619,
     "ARCHIVE": 60,
     "EXTRACT_PUBLIC_THEN_ARCHIVE": 3,
     "FOLLOW_CONSUMERS": 42,

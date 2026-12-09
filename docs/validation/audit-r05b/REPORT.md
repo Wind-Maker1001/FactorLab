@@ -375,3 +375,5 @@ Explicit-input native pairs preparation, replay invariance verification and pair
 Unconsumed fixed Monte Carlo campaign renderer embeds historical capital, costs and capacity narrative. Complete source is preserved before retirement; current execution, independent accounting audit and statistical owners remain unchanged.
 
 Current constrained runtime acceptance, recovery soak, read-only replacement preflight and DEMO_ONLY order acceptance remain public operational safety capabilities. Their native protocol labels and order identifiers are not historical research bindings.
+
+Caller-driven runtime admission, installed signal recovery, synthetic TradFi projection and bounded GET-only Preview resource diagnostics remain current public operational tools. Synthetic workload constants are not historical campaign assets.
