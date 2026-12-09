@@ -26592,10 +26592,10 @@
     {
       "source": "tests/research/test_p12_02_stochastic_generation_baseline.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "family": "grid-stochastic-original-adapters",
-      "reason": "Exact frozen R09/R10/R11 output adapter regression, including AST extraction of the original R10 generator prefix and legacy fixed seed/count contracts; migrate with original campaign machinery and stored paths.",
-      "status": "INSPECTED_ASSERTIONS",
+      "reason": "Current stochastic path/seed/calibration and zero-count boundaries exercise existing generator directly. Fixed R09 runner/report/artifact slices and redundant adapter retired; generic evaluation workers and tail aggregation retained. Complete originals preserved locally.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Frozen legacy paths, including neighbours of both seeded batch boundaries.",
       "fixtures": [
         "calibration"
@@ -26653,7 +26653,8 @@
         }
       ],
       "destination": "projects/grid-stochastic-original-adapters/snapshot/tests/research/test_p12_02_stochastic_generation_baseline.py",
-      "fixture_entry_dependency": "tests/research/test_p12_02_stochastic_generation_baseline.py"
+      "fixture_entry_dependency": "tests/research/test_p12_02_stochastic_generation_baseline.py",
+      "preservation_record_commit": "c2ba24fb4da5fa8e66140d592026d6280d290b04"
     },
     {
       "source": "tests/research/test_p12_03_performance.py",

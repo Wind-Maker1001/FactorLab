@@ -19709,6 +19709,24 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "r09-fixed-campaign-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/p8_r09_study.py",
+          "source_commit": "9d84a1c71aad80a6766e6c7ba8a303bfcec2c21c",
+          "source_blob": "a0dca31cdda47747aa4b9242c255b8b220765a3b"
+        },
+        {
+          "source": "tests/research/test_p12_02_stochastic_generation_baseline.py",
+          "source_commit": "9d84a1c71aad80a6766e6c7ba8a303bfcec2c21c",
+          "source_blob": "76cf46dee90e36544b6341349315e4f522c83b7c"
+        }
+      ],
+      "preservation_record_commit": "c2ba24fb4da5fa8e66140d592026d6280d290b04",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-r09-final-preservation"
     }
   ]
 }

@@ -33055,7 +33055,7 @@
     {
       "source": "src/factorlab/experiments/p8_r09_study.py",
       "family": "p8-r09-grid-exits",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -33118,8 +33118,12 @@
       "source_blob": "a0dca31cdda47747aa4b9242c255b8b220765a3b",
       "bytes": 70903,
       "physical_lines": 1245,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "c2ba24fb4da5fa8e66140d592026d6280d290b04",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-r09-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current stochastic path/seed/calibration and zero-count boundaries exercise existing generator directly. Fixed R09 runner/report/artifact slices and redundant adapter retired; generic evaluation workers and tail aggregation retained. Complete originals preserved locally."
     },
     {
       "source": "src/factorlab/experiments/p8_r11_report.py",
@@ -57120,7 +57124,7 @@
     {
       "source": "tests/research/test_p12_02_stochastic_generation_baseline.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "family": "grid-stochastic-original-adapters",
       "reason": "Exact frozen R09/R10/R11 output adapter regression, including AST extraction of the original R10 generator prefix and legacy fixed seed/count contracts; migrate with original campaign machinery and stored paths.",
       "status": "INSPECTED_ASSERTIONS",
@@ -57186,9 +57190,12 @@
       "source_blob": "76cf46dee90e36544b6341349315e4f522c83b7c",
       "bytes": 5015,
       "physical_lines": 93,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "c2ba24fb4da5fa8e66140d592026d6280d290b04",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-r09-final-preservation",
+      "consumer_closure": "Current stochastic path/seed/calibration and zero-count boundaries exercise existing generator directly. Fixed R09 runner/report/artifact slices and redundant adapter retired; generic evaluation workers and tail aggregation retained. Complete originals preserved locally."
     },
     {
       "source": "tests/research/test_p16_basis_carry.py",

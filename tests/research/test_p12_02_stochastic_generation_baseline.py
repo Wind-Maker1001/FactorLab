@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlab.experiments import grid_synthetic, grid_r10_study, p8_r09_study, p8_r11_study
+from factorlab.experiments import grid_synthetic, grid_r10_study, p8_r11_study
 from factorlab.research.monte_carlo import MonteCarloInput
 from factorlab.research.regime_jump import CalibrationError
 
@@ -64,8 +64,9 @@ def test_fixed_seed_frozen_paths(calibration, monkeypatch, study, calibration_er
     kwargs = {key: metadata[key] for key in ("anchor_price", "n_steps", "seed")}
     count = metadata["n_paths"]
     if study == "r09":
-        output, receipt, start = p8_r09_study._generate_stochastic_scenarios(Path("fixture"), n_paths=count, **kwargs)
-        actual = {k: (description, paths) for k, description, paths in output}
+        output, receipt, start = grid_synthetic.generate_stochastic_grid_paths(
+            Path("fixture"), n_paths_map=dict.fromkeys(KEYS, count), **kwargs)
+        actual = {k: (description, paths) for k, (description, _, paths) in output.items()}
     elif study == "r11":
         actual, receipt, start = p8_r11_study._generate_mc_paths(
             Path("fixture"), n_paths_map=dict.fromkeys(KEYS, count), **kwargs)

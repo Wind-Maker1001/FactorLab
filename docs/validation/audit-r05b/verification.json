@@ -2560,6 +2560,12 @@
         "docs/validation/p22-02/checks.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped executable/config search for p19-01,p19-02,p20-02,p20-05,p21-04,p21-06,p22-02 found only historical example output naming and unrelated local-artifact naming, no dossier input reader. Saved lifecycle mapping classifies completed engineering dossiers. Complete production/performance/failed-attempt records retained locally; no contents uploaded. Current implementation/tests unchanged; no redundant tests."
+    },
+    {
+      "project": "r09-fixed-campaign-closure",
+      "preservation_record_commit": "c2ba24fb4da5fa8e66140d592026d6280d290b04",
+      "public_removed": [],
+      "validation": "All7 affected frozen-path/seed/calibration-error/zero-count assertions passed in3.11s. Scoped patch applied cleanly against authoritative files; no fixture payload changes and no redundant rerun."
     }
   ],
   "incremental_delivered_inventory": {

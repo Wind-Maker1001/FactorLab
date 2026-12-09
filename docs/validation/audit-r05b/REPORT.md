@@ -239,3 +239,5 @@ R10/R11 fixed acquisition and campaign runner slices locally preserved and remov
 Fixed standard real-data study, training-integration and proxy controllers preserved locally and retired. Current RAW feature input-subset, partition temporal isolation and uninterrupted qualification assertions remain public; three current cases passed. Complete original tests retained.
 
 历史运行时与性能工程验收及生产观测 31 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
+
+Fixed R09 campaign runner/report/artifact slices and redundant synthetic adapter retired after local preservation. Current stochastic baselines call the existing generator directly, preserving seven path/seed/calibration/error/zero-count assertions; current evaluation workers unchanged.
