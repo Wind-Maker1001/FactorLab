@@ -3650,10 +3650,24 @@
       "preservation_record_commit": "57738c32a283990f89ff3504937e833f1668e9eb",
       "public_removed": [],
       "validation": "Sixteen targeted cases passed during extraction. Authoritative integration selection passed13 shared-account, isolation, calendar, proxy and causal-calibration cases in3.24s;23 unrelated cases deselected. Financial formulas unchanged."
+    },
+    {
+      "project": "model-configs-closure",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "public_removed": [
+        "configs/research/p11_03_bh_lifecycle_frozen.json",
+        "configs/research/p11_05_cross_sectional_frozen.json",
+        "configs/research/p19_04_batch_example.json",
+        "configs/research/p19_r01_traded_grid_protocol.json",
+        "configs/research/p20_02_neural.json",
+        "configs/research/p20_r01_model_benchmark.json",
+        "configs/research/p21_06_market_economics.json"
+      ],
+      "validation": "All4 model worker synthetic-fixture tests passed in2.77s; checkpoint, availability, prediction arithmetic, seed/protocol/artifact rejection and weight assertions retained."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1619,
+    "removed_paths": 1626,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

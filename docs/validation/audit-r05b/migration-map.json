@@ -492,7 +492,7 @@
     {
       "source": "configs/research/p11_03_bh_lifecycle_frozen.json",
       "family": "p11_03_bh_lifecycle_frozen",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -501,8 +501,12 @@
       "source_blob": "54efe0a6895059063add0211945d7432e20d3189",
       "bytes": 866,
       "physical_lines": 11,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions."
     },
     {
       "source": "configs/research/p11_03_f01_overlay_frozen.json",
@@ -564,7 +568,7 @@
     {
       "source": "configs/research/p11_05_cross_sectional_frozen.json",
       "family": "p11-cross-sectional",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -573,8 +577,12 @@
       "source_blob": "d5b51f39a80dc7480b420c997bdf1c9ece037ad8",
       "bytes": 4825,
       "physical_lines": 113,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions."
     },
     {
       "source": "configs/research/p14_04_alpha_discovery.json",
@@ -659,7 +667,7 @@
     {
       "source": "configs/research/p19_04_batch_example.json",
       "family": "p19_04_batch_example",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -668,8 +676,12 @@
       "source_blob": "136bf0c408ff13aa81c5378996da1957e916c712",
       "bytes": 750,
       "physical_lines": 28,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions."
     },
     {
       "source": "configs/research/p19_06_regime_optimization.json",
@@ -728,7 +740,7 @@
     {
       "source": "configs/research/p19_r01_traded_grid_protocol.json",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -737,13 +749,17 @@
       "source_blob": "940819515b361a31fe96691231ce4940002f36fd",
       "bytes": 6819,
       "physical_lines": 111,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions."
     },
     {
       "source": "configs/research/p20_02_neural.json",
       "family": "p20_02_neural",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -752,13 +768,17 @@
       "source_blob": "433cbd5a4c49d5875338138394a8a944a6853801",
       "bytes": 912,
       "physical_lines": 16,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions."
     },
     {
       "source": "configs/research/p20_r01_model_benchmark.json",
       "family": "p20-model-benchmark",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -767,8 +787,12 @@
       "source_blob": "eb667ba70168a6b6eacc0f6da573382193c0a168",
       "bytes": 3838,
       "physical_lines": 71,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions."
     },
     {
       "source": "configs/research/p20_r01_standard.json",
@@ -792,7 +816,7 @@
     {
       "source": "configs/research/p21_06_market_economics.json",
       "family": "p21_06_market_economics",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -801,8 +825,12 @@
       "source_blob": "0457b986c1af824e4927e5fbba4b252a7eab39b8",
       "bytes": 1995,
       "physical_lines": 19,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions."
     },
     {
       "source": "configs/research/p4-02-synthetic.json",
@@ -59777,7 +59805,7 @@
     {
       "source": "tests/research/test_model_benchmark_worker.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "family": "p20-model-benchmark",
       "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
       "status": "CONSUMER_CLOSURE_INSPECTED",
@@ -59819,9 +59847,12 @@
       "source_blob": "85abeb887c496d148b4b1ae845a1e56037779aac",
       "bytes": 4840,
       "physical_lines": 92,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation",
+      "consumer_closure": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions."
     },
     {
       "source": "tests/research/test_model_benchmark_workload.py",

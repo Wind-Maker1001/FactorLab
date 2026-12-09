@@ -24855,6 +24855,54 @@
       ],
       "preservation_record_commit": "57738c32a283990f89ff3504937e833f1668e9eb",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-shared-final-preservation"
+    },
+    {
+      "project": "model-configs-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "configs/research/p11_03_bh_lifecycle_frozen.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "54efe0a6895059063add0211945d7432e20d3189"
+        },
+        {
+          "source": "configs/research/p11_05_cross_sectional_frozen.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "d5b51f39a80dc7480b420c997bdf1c9ece037ad8"
+        },
+        {
+          "source": "configs/research/p19_04_batch_example.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "136bf0c408ff13aa81c5378996da1957e916c712"
+        },
+        {
+          "source": "configs/research/p19_r01_traded_grid_protocol.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "940819515b361a31fe96691231ce4940002f36fd"
+        },
+        {
+          "source": "configs/research/p20_02_neural.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "433cbd5a4c49d5875338138394a8a944a6853801"
+        },
+        {
+          "source": "configs/research/p20_r01_model_benchmark.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "eb667ba70168a6b6eacc0f6da573382193c0a168"
+        },
+        {
+          "source": "configs/research/p21_06_market_economics.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "0457b986c1af824e4927e5fbba4b252a7eab39b8"
+        },
+        {
+          "source": "tests/research/test_model_benchmark_worker.py",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "85abeb887c496d148b4b1ae845a1e56037779aac"
+        }
+      ],
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation"
     }
   ]
 }

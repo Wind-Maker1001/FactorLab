@@ -25009,10 +25009,10 @@
     {
       "source": "tests/research/test_model_benchmark_worker.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "family": "p20-model-benchmark",
-      "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
-      "status": "CONSUMER_CLOSURE_INSPECTED",
+      "reason": "Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic external-matrix worker contracts without a Qlib dependency.",
       "fixtures": [
         "arm"
@@ -25046,7 +25046,8 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_worker.py"
+      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_worker.py",
+      "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148"
     },
     {
       "source": "tests/research/test_model_benchmark_workload.py",

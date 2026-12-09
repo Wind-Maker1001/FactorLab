@@ -311,7 +311,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p6-r01-strategy-robustness.json",
@@ -471025,6 +471025,11 @@
       "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "configs/research/p11_03_bh_lifecycle_frozen.json": {
+      "destination": "reproduction/p11_03_bh_lifecycle_frozen/snapshot/configs/research/p11_03_bh_lifecycle_frozen.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/p11_03_f01_overlay_frozen.json": {
       "destination": "reproduction/p11_03_f01_overlay_frozen/snapshot/configs/research/p11_03_f01_overlay_frozen.json",
       "research_commit": null,
@@ -471037,6 +471042,11 @@
     },
     "configs/research/p11_03_multi_mechanism_frozen.json": {
       "destination": "reproduction/p11-multi-mechanism/snapshot/configs/research/p11_03_multi_mechanism_frozen.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p11_05_cross_sectional_frozen.json": {
+      "destination": "reproduction/p11-cross-sectional/snapshot/configs/research/p11_05_cross_sectional_frozen.json",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
@@ -471055,6 +471065,11 @@
       "research_commit": "78d94b65b305b65daea84e02fc63158bfe9d6a79",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "configs/research/p19_04_batch_example.json": {
+      "destination": "reproduction/p19_04_batch_example/snapshot/configs/research/p19_04_batch_example.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/p19_06_regime_optimization.json": {
       "destination": "reproduction/p19_06_regime_optimization/snapshot/configs/research/p19_06_regime_optimization.json",
       "research_commit": "6a6f46b06dd810e7a73d003a6cb0377f15f72a57",
@@ -471070,8 +471085,28 @@
       "research_commit": "d7fdcc4f8192c82733a5618828f40266c2cc255b",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "configs/research/p19_r01_traded_grid_protocol.json": {
+      "destination": "reproduction/grid-paper-scenarios/snapshot/configs/research/p19_r01_traded_grid_protocol.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p20_02_neural.json": {
+      "destination": "reproduction/p20_02_neural/snapshot/configs/research/p20_02_neural.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p20_r01_model_benchmark.json": {
+      "destination": "reproduction/p20-model-benchmark/snapshot/configs/research/p20_r01_model_benchmark.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/p20_r01_standard.json": {
       "destination": "reproduction/p20_r01_standard/snapshot/configs/research/p20_r01_standard.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p21_06_market_economics.json": {
+      "destination": "reproduction/p21_06_market_economics/snapshot/configs/research/p21_06_market_economics.json",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
