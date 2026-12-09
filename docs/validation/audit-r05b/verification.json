@@ -3899,6 +3899,15 @@
         "tools/research/run_cross_sectional_adverse.py"
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    },
+    {
+      "paths": [
+        "tools/evidence/p16_capacity.py",
+        "tools/evidence/p16_soak.py",
+        "tools/evidence/p16_runtime_preflight.py",
+        "tools/p16_order_acceptance_strategy.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
   ],
   "installed_validation": [

@@ -52503,39 +52503,39 @@
     },
     {
       "path": "tools/evidence/p16_capacity.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current Windows Job Object acceptance workload enforces aggregate2CPU/1GiB constraints around signed-futures, capital, intervention and recovery tests; explicit soak branch consumes current soak tool.",
       "bytes": 5023,
       "physical_lines": 100,
       "baseline_bytes": 5023,
       "baseline_physical_lines": 100,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/evidence/p16_runtime_preflight.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit-state/source read-only deployment preflight reconstructs actual saved nonterminal receipts and compares old/new strategy decisions in isolated subprocesses without account access or admission.",
       "bytes": 4578,
       "physical_lines": 93,
       "baseline_bytes": 4578,
       "baseline_physical_lines": 93,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/evidence/p16_soak.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current configurable repeated rebalance/restart and two-instance recovery acceptance records real process high-water usage and exit status, restoring instrumentation; no historical market input or results.",
       "bytes": 3753,
       "physical_lines": 84,
       "baseline_bytes": 3753,
       "baseline_physical_lines": 84,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/evidence/p20_03_proxy.py",
@@ -53280,15 +53280,15 @@
     },
     {
       "path": "tools/p16_order_acceptance_strategy.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current DEMO_ONLY acceptance package implementation is embedded by prepare_p16_order_acceptance and exercised by integration tests. Native order correlation, no repeated writes, partial-fill flatten races and reduce-only bounds are current safety contracts.",
       "bytes": 5481,
       "physical_lines": 82,
       "baseline_bytes": 5481,
       "baseline_physical_lines": 82,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/p7_r04a_inventory.py",
@@ -56320,11 +56320,11 @@
   ],
   "counts_by_category": {
     "UNREVIEWED": 643,
-    "HISTORICAL_ENGINEERING": 15,
+    "HISTORICAL_ENGINEERING": 14,
     "CORE": 365,
     "REPRODUCTION_ONLY": 63,
-    "PUBLIC_RESEARCH_INFRASTRUCTURE": 108,
-    "HISTORICAL_RESEARCH": 227,
+    "PUBLIC_RESEARCH_INFRASTRUCTURE": 112,
+    "HISTORICAL_RESEARCH": 224,
     "CURRENT_SOFTWARE_TEST": 936,
     "PUBLIC_FINANCIAL_DOMAIN": 4,
     "TEST_PACKAGE_SUPPORT": 6,
@@ -56341,8 +56341,8 @@
   },
   "counts_by_planned_action": {
     "REVIEW": 706,
-    "MIGRATE": 221,
-    "KEEP": 1611,
+    "MIGRATE": 217,
+    "KEEP": 1615,
     "ARCHIVE": 60,
     "EXTRACT_PUBLIC_THEN_ARCHIVE": 3,
     "FOLLOW_CONSUMERS": 42,

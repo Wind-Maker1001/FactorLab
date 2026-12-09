@@ -373,3 +373,5 @@ Closed historical lifecycle, cross-sectional, model benchmark and economics camp
 Explicit-input native pairs preparation, replay invariance verification and paired basis input binding remain public CLI capabilities. Historical example invocations do not define implementation ownership. Delivered inventory now resolves retained split owners and excludes preserved removals from current-category counts.
 
 Unconsumed fixed Monte Carlo campaign renderer embeds historical capital, costs and capacity narrative. Complete source is preserved before retirement; current execution, independent accounting audit and statistical owners remain unchanged.
+
+Current constrained runtime acceptance, recovery soak, read-only replacement preflight and DEMO_ONLY order acceptance remain public operational safety capabilities. Their native protocol labels and order identifiers are not historical research bindings.
