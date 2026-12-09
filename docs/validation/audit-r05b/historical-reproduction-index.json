@@ -24670,6 +24670,24 @@
       ],
       "preservation_record_commit": "7f854027c0f10dd4ea3bec56f9326678cee896e2",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8-final-preservation"
+    },
+    {
+      "project": "p16-fixed-report-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/describe_p16_basis.py",
+          "source_commit": "1f70413010a561dba620f5081b5b518732ee07de",
+          "source_blob": "0a3bc578033ae956e30c1aec738f90b3d2606ec3"
+        },
+        {
+          "source": "tools/research/describe_p16_risk.py",
+          "source_commit": "1f70413010a561dba620f5081b5b518732ee07de",
+          "source_blob": "04edf8179be37cf744fedc93b2a28154a904045a"
+        }
+      ],
+      "preservation_record_commit": "a20eff93b1bc98f872a91e3e24964a6a4a561018",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p16-reports-final-preservation"
     }
   ]
 }

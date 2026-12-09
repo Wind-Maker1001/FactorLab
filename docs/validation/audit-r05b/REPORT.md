@@ -355,3 +355,5 @@ Original MC05 report and run evidence, exact original-byte manifest verifier and
 Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.
 
 Current lifecycle engine retains financial, FIFO, funding and cancel/fill contracts. Unified execution forwards caller instrument and opening wallet including CASH accounting. Unconsumed historical S02 handoff publisher and official Gen1/Gen2 reconstruction retire with only their exclusive assertions; unused imports are removed.
+
+Unconsumed P16 report controllers bind historical candidate/control capture layouts, fixed10000 capital and BTC benchmark assumptions. Complete source is preserved locally; current basis/liquidity replay, generic metrics and account audit contracts remain in their existing public owners.

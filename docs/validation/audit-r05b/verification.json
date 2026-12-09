@@ -3605,10 +3605,19 @@
       "preservation_record_commit": "7f854027c0f10dd4ea3bec56f9326678cee896e2",
       "public_removed": [],
       "validation": "Eight retained unified lifecycle tests passed after historical handoff extraction. Additional actual engine/FIFO test passed with caller wallet1234.50 and SYNTHUSDT instrument, including CASH wallet assertions. Financial execution engines and generic algorithms remain intact."
+    },
+    {
+      "project": "p16-fixed-report-closure",
+      "preservation_record_commit": "a20eff93b1bc98f872a91e3e24964a6a4a561018",
+      "public_removed": [
+        "tools/research/describe_p16_basis.py",
+        "tools/research/describe_p16_risk.py"
+      ],
+      "validation": "Scoped source/test/tool/CI search found no executable callers. Deletion-only historical reporting closure leaves current accounting, financial algorithms and assertions unchanged; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1608,
+    "removed_paths": 1610,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

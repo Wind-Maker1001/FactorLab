@@ -63400,7 +63400,7 @@
       "purpose": "Describe funding, price exposure and financing sensitivity of saved basis accounts.",
       "physical_lines": 53,
       "bytes": 2758,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "funding_carry/basis",
       "destination": "projects/funding_carry/basis/snapshot/tools/research/describe_p16_basis.py",
@@ -63408,15 +63408,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "0a3bc578033ae956e30c1aec738f90b3d2606ec3",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "a20eff93b1bc98f872a91e3e24964a6a4a561018",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p16-reports-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Unconsumed P16 report controllers bind historical candidate/control capture layouts, fixed10000 capital and BTC benchmark assumptions. Complete source is preserved locally; current basis/liquidity replay, generic metrics and account audit contracts remain in their existing public owners."
     },
     {
       "source": "tools/research/describe_p16_risk.py",
       "purpose": "Describe realized account beta and calendar stability without selecting candidates.",
       "physical_lines": 57,
       "bytes": 2922,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "funding_carry/p16",
       "destination": "projects/funding_carry/p16/snapshot/tools/research/describe_p16_risk.py",
@@ -63424,8 +63428,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "04edf8179be37cf744fedc93b2a28154a904045a",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "a20eff93b1bc98f872a91e3e24964a6a4a561018",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p16-reports-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Unconsumed P16 report controllers bind historical candidate/control capture layouts, fixed10000 capital and BTC benchmark assumptions. Complete source is preserved locally; current basis/liquidity replay, generic metrics and account audit contracts remain in their existing public owners."
     },
     {
       "source": "tools/research/evaluate_funding_carry.py",
