@@ -73,3 +73,7 @@ P19-R01 的 `traded-grid-funding-events.csv` 经协议输入链确认派生自�
 P11 paired-runtime 比较闭包另已保全至科研提交 `af639a21d29b44fa534c8c65b844a27935d46ef9`：两个 retired 比较控制器及其五个参数化拒绝/成功断言共同迁出，合成 SQLite journal 与 subprocess fixture 原样保留。首次工程 workflow 清理后默认测试收集为 14760/14762、2 deselected、1 error（47.44s）；唯一错误仍是既有 historical revision_contract 读取缺失的 market-admission.yml，未出现新增收集错误。
 
 MC-04 固定七场景控制器及 demo 闭包已保全到科研提交 `c3f584e80b4c2d15705a0b03aee459372146d6c6`，公共历史源码与 demo 已移除，Monte Carlo 文档改为历史 checkout 入口并保留当前风险/只读 Paper API 指引。公共金融测试不再导入历史实验模块；所有当前算术、资金费、隔离、费用与 MC 输入断言保留。
+
+## 已交付批次：科研 workflow 源码
+
+科研提交 `f74597832404f73843f45dd63c8e661f2060fbdc` 已保全并推送 51 份经内容审阅的 MIT 源码；另 4 份包含账户基线观察或供应商观察字面量的原始源码排除上传，并保留公共原件、原始 Git 身份及工作区外的本地受限归档。按既有消费者图和保留消费者的传递闭包，公共侧移除 28 个闭合历史入口；23 个仍随测试、当前文档、公共源码或被排除源码的消费者闭包继续处理。未改变金融实现，未重跑无关测试。
