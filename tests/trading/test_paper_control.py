@@ -88,15 +88,24 @@ def test_partial_fill_cancel_and_late_full_fill(market):
     accepted = c.submit(order)
     assert c.submit(order) == accepted
     assert len(c.broker.state.orders) == 1
+    futures = market == Market.BINANCE_USDM
+    assert c.account().assets[0].total == D("10000")
     assert c.account().assets[0].reserved == D("200.200")
     partial = c.fill("one", D("0.5"))
     account = c.account()
     assert account.positions[0].quantity == D("0.5")
+    assert account.assets[0].total == (D("9999.95") if futures else D("9949.95"))
+    assert account.assets[0].reserved == (D("200.15") if futures else D("150.15"))
     assert c.replay(partial) is False
     assert c.account() == account
     canceled = c.cancel("one")
     assert canceled.status == S.CANCELED
     assert canceled.cumulative_filled_quantity == D("0.5")
+    account = c.account()
+    assert account.assets[0].total == (D("9999.95") if futures else D("9949.95"))
+    assert account.assets[0].reserved == (D("50") if futures else D("0"))
+    assert c.replay(canceled) is False
+    assert c.account() == account
     # A full execution already in flight can arrive after cancel confirmation.
     late = replace(canceled, status=S.FILLED, cumulative_filled_quantity=D("2"),
                    fill_price=D("100"), cumulative_fee=D("0.2"), event_id="late-fill")
@@ -105,9 +114,15 @@ def test_partial_fill_cancel_and_late_full_fill(market):
     assert account.reconciled and not account.open_orders
     assert account.positions[0].quantity == D("2")
     assert c.broker.state.orders["one"].snapshot.cumulative_fee == D("0.2")
-    futures = market == Market.BINANCE_USDM
     assert account.assets[0].total == (D('9999.8') if futures else D('9799.8'))
     assert account.assets[0].reserved == (D('200') if futures else D('0'))
+    if not futures:
+        assert account.assets[0].total + sum(
+            p.quantity * p.mark_price for p in account.positions) == D("9999.80")
+    assert c.replay(late) is False
+    assert c.account() == account
+    assert c.replay(replace(late, event_id="late-fill-another-report"))
+    assert c.account() == account
 
 
 def test_conflicting_order_and_event_ids_are_rejected():
@@ -292,6 +307,10 @@ def test_kill_switch_allows_cancel_and_owned_reduce_only(market):
     c = controller(market=market)
     c.submit(intent(market=market))
     c.fill("one", D("2"))
+    futures = market == Market.BINANCE_USDM
+    account = c.account()
+    assert account.assets[0].total == (D("9999.80") if futures else D("9799.80"))
+    assert account.assets[0].reserved == (D("200") if futures else D("0"))
     c.submit(intent("pending", market=market))
     c.set_kill_switch()
     with pytest.raises(RiskRejected, match="KILL_SWITCH"):
@@ -302,7 +321,13 @@ def test_kill_switch_allows_cancel_and_owned_reduce_only(market):
     c.submit(intent("exit", side=Side.SELL, market=market, reduce=True))
     with pytest.raises(RiskRejected, match="INVALID_REDUCE_ONLY"):
         c.submit(intent("double-exit", side=Side.SELL, market=market, reduce=True))
-    c.fill("exit", D("2"), D("110"))
+    before_sale = c.account()
+    sale = c.fill("exit", D("2"), D("110"))
+    account = c.account()
+    assert account.assets[0].total - before_sale.assets[0].total == (
+        D("19.78") if futures else D("219.78"))
+    assert c.replay(sale) is False
+    assert c.account() == account
     account = c.reconcile()
     assert not account.positions and not account.open_orders
     assert account.assets[0].total == D("10019.58")

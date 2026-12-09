@@ -83,6 +83,119 @@ class Broker:
         return event
 
 
+class LocalEventWriter:
+    def __init__(self, store):
+        self.store = store
+
+    def resume(self):
+        pass
+
+    def submit(self, event, *, committed_at):
+        from factorlab.trading.ledger_reducers import reduce_portfolio_event
+        assert not self.store.db.in_transaction
+        with self.store.transaction():
+            reduce_portfolio_event(self.store.db, event)
+
+
+def test_owned_creation_observes_without_sqlite_writer_lock(setup, tmp_path):
+    from contextlib import closing
+    import sqlite3
+
+    broker, store, executor = setup
+    read = broker.read_account
+    observed = []
+
+    def account():
+        observed.append(store.db.in_transaction)
+        with closing(sqlite3.connect(tmp_path / 'portfolio.sqlite', timeout=0)) as contender:
+            contender.execute('BEGIN IMMEDIATE')
+            contender.rollback()
+        return read()
+
+    broker.read_account = account
+    intent = OrderIntent(Market.BINANCE_EQUITY, 'AAPL', Side.BUY, OrderType.LIMIT,
+                         D(1), D(10), 'owned')
+    identity = executor.create(account_id='paper', strategy_id='test', strategy_version='1',
+        trading_session='day', weights={}, owned_symbols=['AAPL'], now=NOW,
+        direct_orders=[(intent, D(10))], event_writer=LocalEventWriter(store))
+    assert observed == [False]
+    assert store.portfolio_order('owned')['attempted'] is False
+    assert len(store.orders(identity)) == 1
+    assert broker.posts == []
+
+
+def test_owned_creation_retry_does_not_refetch_admission_account(setup):
+    broker, store, executor = setup
+    intent = OrderIntent(Market.BINANCE_EQUITY, 'AAPL', Side.BUY, OrderType.LIMIT,
+                         D(1), D(10), 'owned')
+    request = dict(account_id='paper', strategy_id='test', strategy_version='1',
+        trading_session='day', weights={}, owned_symbols=['AAPL'], now=NOW,
+        direct_orders=[(intent, D(10))], event_writer=LocalEventWriter(store))
+    identity = executor.create(**request)
+
+    def unavailable():
+        raise ConnectionError('new admission account unavailable')
+
+    broker.read_account = unavailable
+    assert executor.create(**request) == identity
+    with pytest.raises(ValueError, match='different targets or ownership'):
+        executor.create(**{**request, 'strategy_version': 'changed'})
+    assert len(store.orders(identity)) == 1
+    assert broker.posts == []
+
+
+def test_owned_creation_failed_admission_leaves_no_outbox(setup):
+    broker, store, executor = setup
+    intent = OrderIntent(Market.BINANCE_EQUITY, 'AAPL', Side.BUY, OrderType.LIMIT,
+                         D(1), D(10), 'owned')
+
+    class FailedWriter(LocalEventWriter):
+        def submit(self, event, *, committed_at):
+            raise OSError('durable writer unavailable')
+
+    with pytest.raises(OSError, match='durable writer unavailable'):
+        executor.create(account_id='paper', strategy_id='test', strategy_version='1',
+            trading_session='day', weights={}, owned_symbols=['AAPL'], now=NOW,
+            direct_orders=[(intent, D(10))], event_writer=FailedWriter(store))
+    assert store.account_orders('paper') == []
+    assert store.db.execute('SELECT count(*) FROM portfolio_plans').fetchone()[0] == 0
+    assert not store.db.in_transaction
+    assert broker.posts == []
+
+
+@pytest.mark.parametrize('bundled', [False, True])
+def test_owned_recovery_batches_canceled_history_and_keeps_late_fills(setup, bundled):
+    broker, store, executor = setup
+    broker.mode = 'pending'
+    identity = create(executor, {'AAPL': D('.5')}, symbols=['AAPL'])
+    run(executor, identity)
+    original, = broker.posts
+    executor.cancel(identity, original.client_order_id)
+    calls = []
+
+    def batch(client_ids):
+        assert not store.db.in_transaction
+        calls.append(tuple(client_ids))
+        observations = {client_id: broker.events[client_id] for client_id in client_ids}
+        return observations.__getitem__
+
+    def observe():
+        return broker.read_account(), batch([original.client_order_id])
+
+    broker.query_orders = batch
+    observe = observe if bundled else None
+    executor.reconcile('paper', observe=observe, event_writer=LocalEventWriter(store))
+    assert calls == [(original.client_order_id,)]
+    assert store.holdings('paper', 'test')['AAPL'] == 0
+    broker.confirm(original.client_order_id, original.quantity, S.FILLED)
+    executor.reconcile('paper', observe=observe, event_writer=LocalEventWriter(store))
+    executor.reconcile('paper', observe=observe, event_writer=LocalEventWriter(store))
+    assert store.holdings('paper', 'test')['AAPL'] == original.quantity
+    assert store.portfolio_order(original.client_order_id)['filled_notional'] == original.quantity * D(10)
+    assert len(calls) == (3 if bundled else 2)
+    assert len(broker.posts) == 1
+
+
 @pytest.fixture
 def setup(tmp_path):
     broker = Broker()

@@ -251,7 +251,8 @@ class PaperBroker:
                 old.quantity, self.state.short_proceeds.get(symbol, ZERO), signed, price)
         if intent.reduce_only and (old.quantity * signed >= 0 or abs(signed) > abs(old.quantity)):
             raise ValueError("reduce-only fill would increase risk")
-        if self.state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY, Market.BINANCE_SPOT}:
+        if self.state.market in {Market.BINANCE_EQUITY, Market.ALPACA_US_EQUITY,
+                                 Market.BINANCE_SPOT, Market.CHINA_ASHARE}:
             if new_quantity < 0 and (self.state.equity_margin is None or
                     (not self.state.equity_margin.allow_short and new_quantity < min(ZERO, old.quantity))):
                 raise ValueError("cash-funded paper inventory does not support short sales")
