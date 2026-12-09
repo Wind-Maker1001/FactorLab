@@ -3200,6 +3200,12 @@
         "docs/validation/p8-r10/summary.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
+    },
+    {
+      "project": "grid-validation-closure",
+      "preservation_record_commit": "90e16bd3e0170581ac9959bc958ce08b87048870",
+      "public_removed": [],
+      "validation": "Eight grid parameter validation tests passed, including mismatched caller identity and altered snapshot-byte rejection."
     }
   ],
   "incremental_delivered_inventory": {

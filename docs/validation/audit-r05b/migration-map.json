@@ -31166,7 +31166,7 @@
     {
       "source": "src/factorlab/experiments/grid_parameter_validation.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -31206,8 +31206,12 @@
       "source_blob": "d5f1dea07c62fc57d6ff0f468653c0ce2001bfbe",
       "bytes": 10459,
       "physical_lines": 174,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "90e16bd3e0170581ac9959bc958ce08b87048870",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-validation-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Window freezing requires independent caller snapshot identity, explicit boundaries and provenance; actual bytes remain independently verified by existing loader. Fixed certified-snapshot campaign defaults retire with complete originals. Replay and financial audit contracts remain unchanged."
     },
     {
       "source": "src/factorlab/experiments/grid_permutation.py",
@@ -66483,6 +66487,18 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-fixed-income-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Historical fixed-income preparation and completed P22 dossiers retire with original and current versions preserved. Current workflow uses independently constructed synthetic calendar, curves, bonds and source-neutral incomplete candidates, retaining every financial, input-admission, no-valuation and Tracker assertion without supplier authorization claims."
+    },
+    {
+      "source": "tests/research/test_grid_parameter_validation.py",
+      "source_commit": "7fc4d819dafa672a1628a6c5c2352f9c12d413b3",
+      "source_blob": "0d763c2d9b026da83d05a004d07f0d92a48fac22",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "90e16bd3e0170581ac9959bc958ce08b87048870",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-validation-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Window freezing requires independent caller snapshot identity, explicit boundaries and provenance; actual bytes remain independently verified by existing loader. Fixed certified-snapshot campaign defaults retire with complete originals. Replay and financial audit contracts remain unchanged."
     }
   ],
   "mixed_registration_closures": {

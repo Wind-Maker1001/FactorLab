@@ -305,3 +305,5 @@ Historical fixed-income preparation and completed P22 dossiers retire with origi
 Fixed empirical study, lifecycle reproduction, funding benchmark campaign and weekend driver slices retire with complete original modules preserved. Generic financial calculations, account lifecycle and current synthetic safety assertions remain in their existing owners.
 
 网格账户与生命周期历史工程结果 12 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
+
+Window freezing requires independent caller snapshot identity, explicit boundaries and provenance; actual bytes remain independently verified by existing loader. Fixed certified-snapshot campaign defaults retire with complete originals. Replay and financial audit contracts remain unchanged.

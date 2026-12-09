@@ -20,18 +20,26 @@ def config():
         capacity=D('1'))
 
 
+DECLARATION = dict(bars_sha256='synthetic-independent-declaration')
+PROVENANCE = 'Independent synthetic chronology fixture; not historically untouched evidence.'
+
+
+def freeze(**kwargs):
+    return validation.freeze_windows('unused', expected_identity=DECLARATION,
+        start='2024-01-01T00:00:00Z', provenance=PROVENANCE, **kwargs)
+
+
 def sample(monkeypatch):
-    times = pd.date_range('2026-07-15', periods=8, freq='h', tz='UTC')
+    times = pd.date_range('2024-01-01', periods=8, freq='h', tz='UTC')
     bars = [dict(time=t.isoformat(), open=200 + i, close=201 + i) for i, t in enumerate(times)]
     bars.insert(0, dict(time=(times[0] - pd.Timedelta(hours=1)).isoformat(), open=199, close=200))
-    monkeypatch.setattr(validation, 'load_hourly', lambda _: (bars, dict(
-        bars_sha256=validation.CERTIFIED_BARS_SHA256)))
+    monkeypatch.setattr(validation, 'load_hourly', lambda _: (bars, dict(DECLARATION)))
     return bars
 
 
 def test_freeze_chronology_anchor_and_no_lookahead(monkeypatch):
     bars = sample(monkeypatch)
-    manifest = validation.freeze_windows('unused', end='2026-07-15T08:00:00Z', steps=3)
+    manifest = freeze(end='2024-01-01T08:00:00Z', steps=3)
     windows = manifest['windows']
     assert [w['steps'] for w in windows] == [3, 3, 2]
     assert windows[0]['prices'] == [200, 201, 202, 203]
@@ -40,7 +48,7 @@ def test_freeze_chronology_anchor_and_no_lookahead(monkeypatch):
     assert windows[0]['end'] == windows[1]['start']
     state = windows[1]['market_state']
     bars[4]['close'] = 999
-    changed = validation.freeze_windows('unused', end='2026-07-15T08:00:00Z', steps=3)
+    changed = freeze(end='2024-01-01T08:00:00Z', steps=3)
     assert changed['windows'][1]['market_state'] == state
     assert changed['windows'][1]['id'] != windows[1]['id']
     assert 'not historically untouched' in manifest['provenance_warning']
@@ -50,12 +58,12 @@ def test_freeze_chronology_anchor_and_no_lookahead(monkeypatch):
 def test_freeze_rejects_missing_coverage(monkeypatch):
     sample(monkeypatch)
     with pytest.raises(ValueError, match='cover'):
-        validation.freeze_windows('unused', end='2026-08-13T00:00:00Z')
+        freeze(end='2024-02-01T00:00:00Z')
 
 
 def test_replay_crossed_stress_aligns_all_costs(monkeypatch, config):
     sample(monkeypatch)
-    manifest = validation.freeze_windows('unused', end='2026-07-15T03:00:00Z', steps=3)
+    manifest = freeze(end='2024-01-01T03:00:00Z', steps=3)
     seen = []
     original = validation.simulate
 
@@ -103,3 +111,25 @@ def test_audit_fails_on_execution_trace_mismatch(tmp_path, monkeypatch, config):
 def test_audit_rejects_unfrozen_quotes(tmp_path, config):
     with pytest.raises(ValueError, match='six-decimal'):
         validation.audit_paths(tmp_path / 'audit', [[100, 89.1234567]], config, backend='cpu')
+
+
+def test_freeze_rejects_independently_declared_identity_mismatch(monkeypatch):
+    sample(monkeypatch)
+    with pytest.raises(ValueError, match='caller declaration'):
+        validation.freeze_windows('unused', expected_identity=dict(bars_sha256='different'),
+            start='2024-01-01T00:00:00Z', end='2024-01-01T03:00:00Z',
+            provenance=PROVENANCE)
+
+
+def test_freeze_rejects_bytes_differing_from_declared_digest(tmp_path):
+    import hashlib
+
+    declared_bytes = b'independently pinned original snapshot'
+    digest = hashlib.sha256(declared_bytes).hexdigest()
+    (tmp_path / 'bars.parquet').write_bytes(b'changed snapshot bytes')
+    (tmp_path / 'manifest.json').write_text(json.dumps(dict(interval='1h',
+        integrity=dict(complete=True), tables=dict(bars=dict(path='bars.parquet', sha256=digest)))))
+    with pytest.raises(ValueError, match='snapshot bars digest mismatch'):
+        validation.freeze_windows(tmp_path, expected_identity=dict(bars_sha256=digest),
+            start='2024-01-01T00:00:00Z', end='2024-01-01T03:00:00Z',
+            provenance=PROVENANCE)

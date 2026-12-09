@@ -22618,10 +22618,10 @@
     {
       "source": "tests/research/test_grid_parameter_validation.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Window freezing requires independent caller snapshot identity, explicit boundaries and provenance; actual bytes remain independently verified by existing loader. Fixed certified-snapshot campaign defaults retire with complete originals. Replay and financial audit contracts remain unchanged.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [
         "config"
@@ -22660,7 +22660,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "90e16bd3e0170581ac9959bc958ce08b87048870"
     },
     {
       "source": "tests/research/test_grid_permutation.py",
