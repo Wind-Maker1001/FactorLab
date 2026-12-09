@@ -199,6 +199,10 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
             output_level=definition['parameters']['research'].get('output_level')))
 
 
+class SummaryBudgetExceeded(ValueError):
+    """Aggregate evidence cannot fit in the compact artifact budget."""
+
+
 def _write_financial_summary(directory, artifacts, entry=None):
     """Persist aggregate evidence without observation-level detail."""
     observation_fields = {'daily', 'observations', 'predictions', 'rolling', 'history',
@@ -208,8 +212,9 @@ def _write_financial_summary(directory, artifacts, entry=None):
     def aggregates(value):
         if isinstance(value, dict):
             return {key: aggregates(item) for key, item in value.items()
-                    if key not in observation_fields and not (
-                        key in {'trades', 'rejections', 'orders'} and isinstance(item, list))}
+                    if not (key in observation_fields and isinstance(item, (list, dict)))
+                    and not (key in {'decisions', 'trades', 'rejections', 'orders'}
+                             and isinstance(item, list))}
         if isinstance(value, list):
             return [aggregates(item) for item in value]
         return value
@@ -221,7 +226,7 @@ def _write_financial_summary(directory, artifacts, entry=None):
               'reason', 'reasons', 'limitations', 'data_limitations',
               'historical_actual_net_return', 'automatic_actions', 'schema',
               'as_of', 'package_id', 'final_nav', 'sessions', 'metrics',
-              'evidence', 'execution_scope'}
+              'evidence', 'execution_scope', 'observations', 'decisions'}
     if entry == 'model_drift':
         fields.update({'study', 'prospective_observation_days_added', 'input_identity'})
     if entry == 'strategy_package_replay':
@@ -238,7 +243,7 @@ def _write_financial_summary(directory, artifacts, entry=None):
     content = json.dumps(payload, sort_keys=True, allow_nan=False).encode('utf-8')
     from .research_catalog import SUMMARY_BYTES
     if len(content) > SUMMARY_BYTES:
-        raise ValueError('Scalar financial summary exceeds byte budget')
+        raise SummaryBudgetExceeded('Scalar financial summary exceeds byte budget')
     path = directory / 'financial-summary.json'
     path.write_bytes(content)
     return path
@@ -333,8 +338,16 @@ def finish_task(record, directory, outcome):
                        if type(value) in (int, float)}
         artifacts['study.json'] = artifact_receipt(directory / 'study.json')
     if status == 'SUCCEEDED' and 'report.json' in artifacts:
-        summary = _write_financial_summary(directory, artifacts, validation['research_entry'])
-        artifacts['financial-summary.json'] = artifact_receipt(summary)
-        validation['financial_summary_reference'] = 'financial-summary.json'
+        try:
+            summary = _write_financial_summary(directory, artifacts, validation['research_entry'])
+        except SummaryBudgetExceeded as error:
+            status = 'FAILED'
+            outcome.update(state=status, error=f'{type(error).__name__}: {error}')
+            validation['outcome'] = dict(outcome)
+            (directory / 'status.json').write_text(json.dumps(outcome), encoding='utf-8')
+            artifacts['status.json'] = artifact_receipt(directory / 'status.json')
+        else:
+            artifacts['financial-summary.json'] = artifact_receipt(summary)
+            validation['financial_summary_reference'] = 'financial-summary.json'
     return record.finish(status=status, environment=environment, validation=validation,
                          prediction_metrics=prediction_metrics, portfolio_metrics=metrics, artifacts=artifacts)

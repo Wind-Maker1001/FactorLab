@@ -8,6 +8,44 @@ from factorlab.experiments.research_contracts import ManifestError
 from factorlab.experiments.research_discovery import capabilities, describe, validate_report
 
 
+def test_decision_histories_and_scalar_inference_projection(tmp_path):
+    from factorlab.experiments.research_records import _write_financial_summary
+    from factorlab.experiments.lifecycle import artifact_receipt
+
+    decisions = [dict(at=f'2025-01-01T{i:04d}', weights={'a@1': .5, 'b@1': .5},
+                      turnover=.02, cost=.001, constraint_checks={'sum': True},
+                      risk_budget_deviation=.01, input_identity='a' * 64)
+                 for i in range(1000)]
+    inference = dict(observations=1000, p_value=.03, interval95=[-.1, .2],
+                     effect_size=.05, diagnostics={'observations': 999},
+                     limitations=['Retrospective only'])
+    value = dict(observations=1000, decisions=1000,
+                 methods={'equal': dict(decisions=decisions),
+                          'replay': dict(decisions=1000)}, inference=inference,
+                 summary={'observations': [{'at': 'detail'}]})
+    originals = {}
+    artifacts = {}
+    for name in ('report.json', 'study.json'):
+        path = tmp_path / name
+        path.write_text(json.dumps(value), encoding='utf-8')
+        originals[name] = path.read_bytes()
+        artifacts[name] = artifact_receipt(path)
+    assert sum(map(len, originals.values())) > 262144
+    receipts = deepcopy(artifacts)
+    compact = _write_financial_summary(tmp_path, artifacts, 'cross_strategy')
+    assert compact.stat().st_size < 262144
+    projections = json.loads(compact.read_text())['projections']
+    for name, projected in projections.items():
+        assert projected['observations'] == projected['decisions'] == 1000
+        assert projected['methods']['equal'] == {}
+        assert projected['methods']['replay']['decisions'] == 1000
+        assert projected['inference'] == inference
+        assert projected['summary'] == {}
+        assert (tmp_path / name).read_bytes() == originals[name]
+        assert artifact_receipt(tmp_path / name) == receipts[name]
+    assert artifacts == receipts
+
+
 def test_large_detail_has_verified_scalar_summary(tmp_path):
     from factorlab.experiments.research_records import _write_financial_summary
     from factorlab.experiments.research_discovery import _financial_summary
