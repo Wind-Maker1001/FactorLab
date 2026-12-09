@@ -61,3 +61,7 @@ P19-R01 的 `traded-grid-funding-events.csv` 经协议输入链确认派生自�
 ## 已交付批次：P14-01
 
 科研提交 `c47f1b2e49e8909b05443dd05edb37c253d9ec34` 已推送并确认远端身份；MIT 源码、性能汇总、非金融 CUDA 可行性实验和依赖脚本已保全，不含历史行情输入。公共侧已移除三个退役 profiling/study/CUDA 控制器及两份测量报告文件。`validate_p14_01.py` 的 unified benchmark 历史消费者尚在，暂留至联合闭包迁出。当前 native 实现及数值回归保持不变；定向消费者检查无当前入口依赖，未重跑无关测试或历史性能实验。
+
+## 已交付批次：Unified Tier-2
+
+科研提交 `e623daf0056b71942dc3fe3454ff5c04943b4f2b` 已成功推送，保全 paired throughput、逐日 exact differential 原始控制器及 P12/P13 依赖。公共侧移除两个已闭合的历史入口；定向 tools/tests 检查仅发现二者之间的内部引用。数值实现及当前软件回归不变，未重跑历史测量。P12/P13 共享脚本仍随其他历史消费者后续迁出。
