@@ -60934,8 +60934,8 @@
       "purpose": "Run pinned independent-account research or record explicit missing-input blockage.",
       "physical_lines": 35,
       "bytes": 1765,
-      "action": "MIGRATE",
-      "category": "HISTORICAL_RESEARCH",
+      "action": "RELOCATE_CURRENT_TOOL_PRESERVE_ORIGINAL",
+      "category": "MIXED_CURRENT_AND_HISTORICAL",
       "family": "research_workflows",
       "destination": "projects/research_workflows/snapshot/tools/research/run_strategy_robustness.py",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
@@ -60943,9 +60943,11 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "2af52960769339f530173e153cbc6ee0cdf6634e",
       "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "RETAINED_PENDING_CONSUMER_CLOSURE",
+      "public_removal": "REMOVED_WORKTREE",
       "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
-      "redistribution_review": "ACTUAL_SOURCE_CONTENT_REVIEW_MIT_SOURCE_ONLY"
+      "redistribution_review": "ACTUAL_SOURCE_CONTENT_REVIEW_MIT_SOURCE_ONLY",
+      "public_destination": "tools/run_strategy_robustness.py",
+      "consumer_closure": "Current explicit-config independent-account CLI remains available outside historical controllers. Synthetic missing-input test binds relocated entry; historical implementation remains at original research commit."
     },
     {
       "source": "tools/research/run_targeted_valuation.py",

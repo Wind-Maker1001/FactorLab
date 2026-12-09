@@ -1,15 +1,15 @@
-"""Run pinned independent-account research or record explicit missing-input blockage."""
+"""Run independent-account research or record explicit missing-input blockage."""
 import argparse
 import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from factorlab.strategies.robustness import blocked_report
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="P6-R01: WAITING_FOR_P6_D01_INPUT; NO LIVE MONEY")
+    parser = argparse.ArgumentParser(description="Independent-account research; missing inputs never produce empirical metrics; NO LIVE MONEY")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--research-root", type=Path)

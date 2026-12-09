@@ -84,7 +84,7 @@ def test_missing_input_cli_never_emits_empirical_metrics(tmp_path):
                   candidates={'synthetic': ['SYNTHETIC.SH']}, years=[2020])
     pending = tmp_path / 'pending.json'
     pending.write_text(json.dumps(config))
-    run = subprocess.run([sys.executable, "-I", str(ROOT / "tools/research/run_strategy_robustness.py"),
+    run = subprocess.run([sys.executable, "-I", str(ROOT / "tools/run_strategy_robustness.py"),
         "--config", str(pending),
         "--output", str(output)], capture_output=True, text=True)
     assert run.returncode == 2, run.stderr

@@ -1947,10 +1947,19 @@
         "configs/research/p7-02-risk-matched-comparison.json"
       ],
       "validation": "All three configurations read; authored parameters/universes/identities only. Current synthetic consumer closure passed 33 module tests and one subsequent targeted missing-input test. No financial algorithm or assertion change."
+    },
+    {
+      "project": "current-robustness-cli-relocation",
+      "historical_research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "public_relocation": {
+        "source": "tools/research/run_strategy_robustness.py",
+        "destination": "tools/run_strategy_robustness.py"
+      },
+      "validation": "Synthetic subprocess CLI regression passed: exit 2, explicit blocked/waiting status, zero real accounts, empty observations, null aggregates and no NAV files. Relative source root adjusted for shallower tool location; financial implementation unchanged."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 613,
+    "removed_paths": 614,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

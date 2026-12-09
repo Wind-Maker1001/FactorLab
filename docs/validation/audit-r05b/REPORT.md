@@ -147,3 +147,5 @@ P19-06 固定结果族 10 项按受限本地归档和原 Git 对象保全后迁�
 Four current comparison/robustness/workflow regression modules no longer load historical P5/P6/P7 fixed configurations. Shared synthetic fixture retains execution parameters, uses an independent source identity, and keeps all assertions. All 33 tests passed; the subsequent synthetic missing-input risk fixture passed its targeted regression. Historical controller closure remains separate.
 
 Three historical P5/P6/P7 fixed comparison configurations preserved and pushed at `13689e4c69dd44f7c8bd09f155cdde11ef2bc34a` before public removal. Current comparison regressions use independent synthetic fixtures; original study reproduction requires original checkout and authorized inputs.
+
+Current independent-account CLI relocated to `tools/run_strategy_robustness.py`; original historical controller remains privately preserved. Synthetic subprocess test retains exit/status/no-empirical-output contracts. No financial implementation change.

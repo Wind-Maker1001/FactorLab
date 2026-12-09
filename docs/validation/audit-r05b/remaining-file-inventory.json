@@ -52305,12 +52305,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 1765,
-      "physical_lines": 35,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1765,
       "baseline_physical_lines": 35,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "destination": "projects/research_workflows/snapshot/tools/research/run_strategy_robustness.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/run_targeted_valuation.py",
@@ -53321,8 +53324,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3663,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 490,
+    "BASELINE_RETAINED": 3662,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 491,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }
