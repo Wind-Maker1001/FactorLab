@@ -66708,7 +66708,7 @@
       "purpose": "Build compact evidence and a Markdown table from a completed funding overlay.",
       "physical_lines": 47,
       "bytes": 2744,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "grid",
       "destination": "projects/grid/snapshot/tools/summarize_grid_funding.py",
@@ -66716,8 +66716,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "e226d493b187e183790ce7804b6c96d9108ad06f",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "7adc73c74a9bf0e10ff1603d6006a5731115f372",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-summary-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Unconsumed historical funding-overlay report shell fixes NVDAUSDT, acquisition timestamps and 100-percent coverage independently of caller payloads. Complete original report source is preserved; current funding algorithms, acquisition and caller-owned reporting contracts remain public."
     },
     {
       "source": "tools/transfer_alpaca_paper_state.py",

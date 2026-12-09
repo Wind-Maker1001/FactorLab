@@ -26023,6 +26023,19 @@
       ],
       "preservation_record_commit": "6c7f8c746d9f0a8fd7101bd8f6bb75285cd7592c",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-historical-docs-final-preservation"
+    },
+    {
+      "project": "grid-summary-report-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/summarize_grid_funding.py",
+          "source_commit": "54ca63d2b67bfcc787e45391331795f03943cc7c",
+          "source_blob": "e226d493b187e183790ce7804b6c96d9108ad06f"
+        }
+      ],
+      "preservation_record_commit": "7adc73c74a9bf0e10ff1603d6006a5731115f372",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-summary-final-preservation"
     }
   ]
 }

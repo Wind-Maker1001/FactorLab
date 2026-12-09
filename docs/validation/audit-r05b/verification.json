@@ -3903,10 +3903,18 @@
         "tests/research/test_p16_retained_evidence.py"
       ],
       "validation": "Bounded current reader review identifies only the exclusive historical P16 retained-evidence regression. Documentation links bind original Git revision 32ec677f6ae02249ab8a3a2ae6121451b9a33d6b; historical account and hypothesis facts remain unchanged in preserved originals. No current production change."
+    },
+    {
+      "project": "grid-summary-report-closure",
+      "preservation_record_commit": "7adc73c74a9bf0e10ff1603d6006a5731115f372",
+      "public_removed": [
+        "tools/summarize_grid_funding.py"
+      ],
+      "validation": "Bounded source/test/tool/CI/document reference search found no executable consumers. No current algorithm or software assertion changed."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1830,
+    "removed_paths": 1831,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

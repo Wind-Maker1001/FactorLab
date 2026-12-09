@@ -56467,12 +56467,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 2744,
-      "physical_lines": 47,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2744,
       "baseline_physical_lines": 47,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/grid/snapshot/tools/summarize_grid_funding.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/transfer_alpaca_paper_state.py",
@@ -56940,7 +56943,7 @@
     "CURRENT_TEST_SUPPORT": 11,
     "UNRESOLVED": 63,
     "MIXED_CURRENT_AND_HISTORICAL": 16,
-    "HISTORICAL_RESEARCH": 33,
+    "HISTORICAL_RESEARCH": 32,
     "CURRENT_TEST_RESOURCE": 9,
     "CURRENT_NUMERICAL_ORACLE": 95,
     "TEST_CHECKOUT_POLICY": 4,
@@ -56951,7 +56954,7 @@
   },
   "counts_by_planned_action": {
     "REVIEW": 703,
-    "MIGRATE": 20,
+    "MIGRATE": 19,
     "KEEP": 1636,
     "ARCHIVE": 35,
     "EXTRACT_PUBLIC_THEN_ARCHIVE": 3,
@@ -56971,8 +56974,8 @@
   },
   "unreviewed_count": 640,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2445,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1280,
+    "BASELINE_RETAINED": 2444,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1281,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "REMOVED_RELOCATED_PUBLIC": 1,
     "NEW": 10
