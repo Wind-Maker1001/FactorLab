@@ -32760,12 +32760,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 22797,
-      "physical_lines": 473,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 22797,
       "baseline_physical_lines": 473,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "ac71e934927bec42e5913a8afcc3feae896b03fd",
+      "destination": "reproduction/independent-strategy-validation/snapshot/src/factorlab/research/external_validation/audit.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/external_validation/config.py",
@@ -32784,24 +32787,30 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 16186,
-      "physical_lines": 350,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 16186,
       "baseline_physical_lines": 350,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "ac71e934927bec42e5913a8afcc3feae896b03fd",
+      "destination": "reproduction/independent-strategy-validation/snapshot/src/factorlab/research/external_validation/evaluation.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/external_validation/financial.py",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 23452,
-      "physical_lines": 493,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 23452,
       "baseline_physical_lines": 493,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "ac71e934927bec42e5913a8afcc3feae896b03fd",
+      "destination": "reproduction/independent-strategy-validation/snapshot/src/factorlab/research/external_validation/financial.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/external_validation/monte_carlo.py",
@@ -32820,12 +32829,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 13082,
-      "physical_lines": 265,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 13082,
       "baseline_physical_lines": 265,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "ac71e934927bec42e5913a8afcc3feae896b03fd",
+      "destination": "reproduction/independent-strategy-validation/snapshot/src/factorlab/research/external_validation/pipeline.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/external_validation/replay.py",
@@ -51828,12 +51840,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 1529,
-      "physical_lines": 45,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1529,
       "baseline_physical_lines": 45,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "ac71e934927bec42e5913a8afcc3feae896b03fd",
+      "destination": "projects/research_workflows/snapshot/tools/research/run_external_strategy_validation.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/run_funding_carry.py",
@@ -53324,8 +53339,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3662,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 491,
+    "BASELINE_RETAINED": 3657,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 496,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

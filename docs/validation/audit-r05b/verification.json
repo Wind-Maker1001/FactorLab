@@ -1956,10 +1956,22 @@
         "destination": "tools/run_strategy_robustness.py"
       },
       "validation": "Synthetic subprocess CLI regression passed: exit 2, explicit blocked/waiting status, zero real accounts, empty observations, null aggregates and no NAV files. Relative source root adjusted for shallower tool location; financial implementation unchanged."
+    },
+    {
+      "project": "external-validation-campaign-closure",
+      "research_commit": "ac71e934927bec42e5913a8afcc3feae896b03fd",
+      "public_removed": [
+        "src/factorlab/research/external_validation/audit.py",
+        "src/factorlab/research/external_validation/evaluation.py",
+        "src/factorlab/research/external_validation/financial.py",
+        "src/factorlab/research/external_validation/pipeline.py",
+        "tools/research/run_external_strategy_validation.py"
+      ],
+      "validation": "Complete five-file source review; fixed campaign orchestration and source audit only, no observation payload. Qualified tracked function/import closure checked. DSR current contract passed before removal; current financial regression module scheduled after removal."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 614,
+    "removed_paths": 619,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
