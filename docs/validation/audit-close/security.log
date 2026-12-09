@@ -1,0 +1,2522 @@
+.......................................................EEEEEEEEEEEEEEEEE [ 59%]
+EEEEEEEEEE.EEEEEEEEEEEEEEEEEEEEEEEEE.EEEEEEEEEEEEE                       [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_provider_flags_and_empty_packages_never_grant_admission[None] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_provider_flags_and_empty_packages_never_grant_admission[True] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_provider_flags_and_empty_packages_never_grant_admission[fake2] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_provider_flags_and_empty_packages_never_grant_admission[fake3] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_provider_flags_and_empty_packages_never_grant_admission[fake4] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+________ ERROR at setup of test_unknown_nonlocal_provider_fails_closed ________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_provider_name_and_old_approval_method_are_not_an_authority _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[pin] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[source] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[stocks] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[benchmark] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[missing] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[empty] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_complete_synthetic_recipe_is_never_a_financial_positive_control[False] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_complete_synthetic_recipe_is_never_a_financial_positive_control[True] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[calendar_gap] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[duplicate_day] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[range] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[pit] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[stock] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[benchmark] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[status] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[listing] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[status_alone] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[symbol] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_resealed_pass_flag_cannot_override_financial_replay __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+__ ERROR at setup of test_unqualified_local_engineering_reads_remain_usable ___
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-price] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-benchmark] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-status] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-listing] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-price] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-benchmark] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-status] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-listing] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-price] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-benchmark] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-status] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-listing] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def package(tmp_path_factory):
+        root = tmp_path_factory.mktemp("unqualified-evidence")
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(root)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+__ ERROR at setup of test_original_3900_row_probe_is_available_for_research ___
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[False] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[True] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_offline_commands_compute_without_formal_qualification[build] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_offline_commands_compute_without_formal_qualification[evaluate] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_offline_commands_compute_without_formal_qualification[factor_score] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_offline_commands_compute_without_formal_qualification[ridge] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_offline_commands_compute_without_formal_qualification[lightgbm] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_offline_commands_compute_without_formal_qualification[xgboost] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_cli_offline_model_run_publishes_uncertified_results __
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_forward_consumers_reject_before_fitting_or_predicting[freeze] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_forward_consumers_reject_before_fitting_or_predicting[signal] _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_forward_realised_price_evaluation_cannot_skip_qualification _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+>               self._akshare = importlib.import_module("akshare")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src\factorlab\data\providers\akshare.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'akshare', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                raise TypeError("the 'package' argument is required to perform a "
+                                f"relative import for {name!r}")
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ModuleNotFoundError: No module named 'akshare'
+
+..\_runtimes\local-runtimes\cpython-3.14.0-windows-x86_64-none\Lib\importlib\__init__.py:88: ModuleNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cached(tmp_path_factory):
+        root = tmp_path_factory.mktemp("original-p0-cache")
+        config = _config(root)
+        _, dataset, bars, benchmark = _inputs()
+        # Prepare the original unqualified cache, not a financial certificate.
+        with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+>           _, membership, _ = _write_verified_inputs(config, dataset, bars=bars, benchmark=benchmark)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\test_cli_phase2.py:322: in _write_verified_inputs
+    source_version=provider.cache_source_version(config.data.benchmark, True),
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\factorlab\data\providers\akshare.py:247: in cache_source_version
+    and hasattr(self.akshare, "stock_zh_index_hist_csindex")
+                ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <factorlab.data.providers.akshare.AKShareProvider object at 0x00000141AB4D0440>
+
+    @property
+    def akshare(self) -> Any:
+        if self._akshare is None:
+            try:
+                self._akshare = importlib.import_module("akshare")
+            except ImportError as exc:
+>               raise ProviderError(
+                    "AKShare is not installed; install dev/requirements-research.txt"
+                ) from exc
+E               factorlab.errors.ProviderError: AKShare is not installed; install dev/requirements-research.txt
+
+src\factorlab\data\providers\akshare.py:230: ProviderError
+_ ERROR at setup of test_mid_calendar_listing_and_pit_change_reach_financial_gate_without_fabricated_rows _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def changing_pit(tmp_path_factory):
+        root = tmp_path_factory.mktemp("changing-pit-software-only")
+>       original, _, dates, stocks, benchmark = qualification_inputs(root)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_p1_review.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[missing_price] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def changing_pit(tmp_path_factory):
+        root = tmp_path_factory.mktemp("changing-pit-software-only")
+>       original, _, dates, stocks, benchmark = qualification_inputs(root)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_p1_review.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[missing_status] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def changing_pit(tmp_path_factory):
+        root = tmp_path_factory.mktemp("changing-pit-software-only")
+>       original, _, dates, stocks, benchmark = qualification_inputs(root)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_p1_review.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[extra_price] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def changing_pit(tmp_path_factory):
+        root = tmp_path_factory.mktemp("changing-pit-software-only")
+>       original, _, dates, stocks, benchmark = qualification_inputs(root)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_p1_review.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[extra_status] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def changing_pit(tmp_path_factory):
+        root = tmp_path_factory.mktemp("changing-pit-software-only")
+>       original, _, dates, stocks, benchmark = qualification_inputs(root)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_p1_review.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[price] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def changing_pit(tmp_path_factory):
+        root = tmp_path_factory.mktemp("changing-pit-software-only")
+>       original, _, dates, stocks, benchmark = qualification_inputs(root)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_p1_review.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[status] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def changing_pit(tmp_path_factory):
+        root = tmp_path_factory.mktemp("changing-pit-software-only")
+>       original, _, dates, stocks, benchmark = qualification_inputs(root)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_p1_review.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[listing] _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _...h('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def changing_pit(tmp_path_factory):
+        root = tmp_path_factory.mktemp("changing-pit-software-only")
+>       original, _, dates, stocks, benchmark = qualification_inputs(root)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_p1_review.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[legacy_identity] _
+
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security/test_self_rehashed_package_can0')
+
+    @pytest.fixture
+    def package(tmp_path):
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(tmp_path)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\research\test_c01_preservation.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[PASS] _
+
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security/test_self_rehashed_package_can1')
+
+    @pytest.fixture
+    def package(tmp_path):
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(tmp_path)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\research\test_c01_preservation.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[execution] _
+
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security/test_self_rehashed_package_can2')
+
+    @pytest.fixture
+    def package(tmp_path):
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(tmp_path)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\research\test_c01_preservation.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[financial] _
+
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security/test_self_rehashed_package_can3')
+
+    @pytest.fixture
+    def package(tmp_path):
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(tmp_path)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\research\test_c01_preservation.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+_ ERROR at setup of test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[version] _
+
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-security/test_self_rehashed_package_can4')
+
+    @pytest.fixture
+    def package(tmp_path):
+>       inputs, keys, dates, stocks, benchmark = qualification_inputs(tmp_path)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\research\test_c01_preservation.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\research\market_data_fixture.py:106: in qualification_inputs
+    result = build(source, snap, artifact)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\research\market_data_fixture.py:67: in build
+    return build_hfq(raw_bars, view, method=method,
+src\factorlab\data\adjustment\engine.py:45: in build_hfq
+    fail("raw dates must be naive datetime64[ns]")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+detail = 'raw dates must be naive datetime64[ns]'
+
+    def fail(detail: str) -> None:
+>       raise DataQualityError("MARKET DATA QUALIFICATION REQUIRED: " + detail)
+E       factorlab.errors.DataQualityError: MARKET DATA QUALIFICATION REQUIRED: raw dates must be naive datetime64[ns]
+
+src\factorlab\data\evidence.py:25: DataQualityError
+=========================== short test summary info ===========================
+ERROR tests/market_admission/test_admission.py::test_provider_flags_and_empty_packages_never_grant_admission[None]
+ERROR tests/market_admission/test_admission.py::test_provider_flags_and_empty_packages_never_grant_admission[True]
+ERROR tests/market_admission/test_admission.py::test_provider_flags_and_empty_packages_never_grant_admission[fake2]
+ERROR tests/market_admission/test_admission.py::test_provider_flags_and_empty_packages_never_grant_admission[fake3]
+ERROR tests/market_admission/test_admission.py::test_provider_flags_and_empty_packages_never_grant_admission[fake4]
+ERROR tests/market_admission/test_admission.py::test_unknown_nonlocal_provider_fails_closed
+ERROR tests/market_admission/test_admission.py::test_provider_name_and_old_approval_method_are_not_an_authority
+ERROR tests/market_admission/test_admission.py::test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[pin]
+ERROR tests/market_admission/test_admission.py::test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[source]
+ERROR tests/market_admission/test_admission.py::test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[stocks]
+ERROR tests/market_admission/test_admission.py::test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[benchmark]
+ERROR tests/market_admission/test_admission.py::test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[missing]
+ERROR tests/market_admission/test_admission.py::test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[empty]
+ERROR tests/market_admission/test_admission.py::test_complete_synthetic_recipe_is_never_a_financial_positive_control[False]
+ERROR tests/market_admission/test_admission.py::test_complete_synthetic_recipe_is_never_a_financial_positive_control[True]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[calendar_gap]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[duplicate_day]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[range]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[pit]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[stock]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[benchmark]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[status]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[listing]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[status_alone]
+ERROR tests/market_admission/test_admission.py::test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[symbol]
+ERROR tests/market_admission/test_admission.py::test_resealed_pass_flag_cannot_override_financial_replay
+ERROR tests/market_admission/test_admission.py::test_unqualified_local_engineering_reads_remain_usable
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-price]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-benchmark]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-status]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-listing]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-price]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-benchmark]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-status]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-listing]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-price]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-benchmark]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-status]
+ERROR tests/market_admission/test_admission.py::test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-listing]
+ERROR tests/market_admission/test_admission.py::test_original_3900_row_probe_is_available_for_research
+ERROR tests/market_admission/test_admission.py::test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[False]
+ERROR tests/market_admission/test_admission.py::test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[True]
+ERROR tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[build]
+ERROR tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[evaluate]
+ERROR tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[factor_score]
+ERROR tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[ridge]
+ERROR tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[lightgbm]
+ERROR tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[xgboost]
+ERROR tests/market_admission/test_admission.py::test_cli_offline_model_run_publishes_uncertified_results
+ERROR tests/market_admission/test_admission.py::test_forward_consumers_reject_before_fitting_or_predicting[freeze]
+ERROR tests/market_admission/test_admission.py::test_forward_consumers_reject_before_fitting_or_predicting[signal]
+ERROR tests/market_admission/test_admission.py::test_forward_realised_price_evaluation_cannot_skip_qualification
+ERROR tests/market_admission/test_p1_review.py::test_mid_calendar_listing_and_pit_change_reach_financial_gate_without_fabricated_rows
+ERROR tests/market_admission/test_p1_review.py::test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[missing_price]
+ERROR tests/market_admission/test_p1_review.py::test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[missing_status]
+ERROR tests/market_admission/test_p1_review.py::test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[extra_price]
+ERROR tests/market_admission/test_p1_review.py::test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[extra_status]
+ERROR tests/market_admission/test_p1_review.py::test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[price]
+ERROR tests/market_admission/test_p1_review.py::test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[status]
+ERROR tests/market_admission/test_p1_review.py::test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[listing]
+ERROR tests/research/test_c01_preservation.py::test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[legacy_identity]
+ERROR tests/research/test_c01_preservation.py::test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[PASS]
+ERROR tests/research/test_c01_preservation.py::test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[execution]
+ERROR tests/research/test_c01_preservation.py::test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[financial]
+ERROR tests/research/test_c01_preservation.py::test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[version]
+57 passed, 65 errors in 395.92s (0:06:35)

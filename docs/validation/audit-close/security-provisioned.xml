@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="126" time="368.453" timestamp="2026-12-09T20:46:32.134212+08:00" hostname="Desktop"><testcase classname="tests.security.test_local_acceptance_selection" name="test_current_domains_and_root_globs_follow_pytest_configuration" time="0.028" /><testcase classname="tests.security.test_local_acceptance_selection" name="test_history_exclusions_and_mixed_synthetic_reinclusions_survive" time="0.026" /><testcase classname="tests.security.test_local_acceptance_selection" name="test_missing_declared_domain_fails_instead_of_silently_shrinking" time="0.003" /><testcase classname="tests.security.test_local_acceptance_selection" name="test_default_collection_matches_software_and_explicit_history_is_not_hidden" time="3.552" /><testcase classname="tests.security.test_archive_replay" name="test_missing_original_commit_is_not_success" time="0.138" /><testcase classname="tests.security.test_archive_replay" name="test_named_archive_nodes_run_original_bodies_without_full_replay[assert 2 + 2 == 4-0-PASS-original]" time="2.454" /><testcase classname="tests.security.test_archive_replay" name="test_named_archive_nodes_run_original_bodies_without_full_replay[assert False, &quot;original refusal remains visible&quot;-1-FAIL-original]" time="2.321" /><testcase classname="tests.security.test_archive_replay" name="test_named_archive_nodes_run_original_bodies_without_full_replay[assert True-None-None-absolute]" time="0.980" /><testcase classname="tests.security.test_archive_replay" name="test_named_archive_nodes_run_original_bodies_without_full_replay[assert True-None-None-parent]" time="0.945" /><testcase classname="tests.security.test_archive_replay" name="test_named_archive_nodes_run_original_bodies_without_full_replay[assert True-None-None-untracked]" time="0.975" /><testcase classname="tests.security.test_archive_replay" name="test_named_archive_nodes_run_original_bodies_without_full_replay[assert True-None-None-option]" time="0.962" /><testcase classname="tests.security.test_independent_controls" name="test_integrity_is_never_an_approval" time="15.538" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[src/factorlab/data/admission.py]" time="8.821" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[src/factorlab/data/market_qualification.py]" time="8.441" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[src/factorlab/cli.py]" time="7.685" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[src/factorlab/_identity.py]" time="8.536" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[src/factorlab/security/__init__.py]" time="8.048" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[src/factorlab/resources/csi500_5y.yaml]" time="9.007" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[tests/research/test_factor_metrics_golden.py]" time="8.699" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[pyproject.toml]" time="7.914" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[MANIFEST.in]" time="8.240" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[.gitattributes]" time="8.747" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[LICENSE]" time="9.049" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[tools/security/fixed_validator.py]" time="7.998" /><testcase classname="tests.security.test_independent_controls" name="test_source_config_test_and_control_tampering_rejected[tools/ci/run_checks.py]" time="8.444" /><testcase classname="tests.security.test_independent_controls" name="test_noncanonical_rule_paths_rejected[../outside]" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_noncanonical_rule_paths_rejected[/tmp/x]" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_noncanonical_rule_paths_rejected[C:/x]" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_noncanonical_rule_paths_rejected[a\\b]" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_noncanonical_rule_paths_rejected[a/./b]" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_noncanonical_rule_paths_rejected[a//b]" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_noncanonical_rule_paths_rejected[a/../b]" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_noncanonical_rule_paths_rejected[a. /b]" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_noncanonical_rule_paths_rejected[NUL/x]" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_changed_checker_rejected_without_candidate_execution[append]" time="7.559" /><testcase classname="tests.security.test_independent_controls" name="test_changed_checker_rejected_without_candidate_execution[execute]" time="8.497" /><testcase classname="tests.security.test_independent_controls" name="test_changed_checker_rejected_without_candidate_execution[delete]" time="8.557" /><testcase classname="tests.security.test_independent_controls" name="test_resealing_independent_controls_never_authorizes[controller]" time="9.063" /><testcase classname="tests.security.test_independent_controls" name="test_resealing_independent_controls_never_authorizes[anchor]" time="7.052" /><testcase classname="tests.security.test_independent_controls" name="test_resealing_independent_controls_never_authorizes[joint_reanchor]" time="7.141" /><testcase classname="tests.security.test_independent_controls" name="test_checker_and_receipt_joint_self_authorization_rejected" time="9.081" /><testcase classname="tests.security.test_independent_controls" name="test_version_origin_and_approval_claims_rejected_even_with_new_local_pin[version-0]" time="7.114" /><testcase classname="tests.security.test_independent_controls" name="test_version_origin_and_approval_claims_rejected_even_with_new_local_pin[version-HEAD]" time="7.246" /><testcase classname="tests.security.test_independent_controls" name="test_version_origin_and_approval_claims_rejected_even_with_new_local_pin[project-Qbot]" time="7.123" /><testcase classname="tests.security.test_independent_controls" name="test_version_origin_and_approval_claims_rejected_even_with_new_local_pin[schema-FACTORLAB_C01_SOLO_CONTROL_ANCHOR_V1]" time="6.733" /><testcase classname="tests.security.test_independent_controls" name="test_version_origin_and_approval_claims_rejected_even_with_new_local_pin[baseline-0000000000000000000000000000000000000000]" time="6.385" /><testcase classname="tests.security.test_independent_controls" name="test_version_origin_and_approval_claims_rejected_even_with_new_local_pin[approval-value5]" time="7.748" /><testcase classname="tests.security.test_independent_controls" name="test_rehashed_source_and_locally_reissued_anchor_still_blocked" time="12.622" /><testcase classname="tests.security.test_independent_controls" name="test_closed_source_scope[addition]" time="9.718" /><testcase classname="tests.security.test_independent_controls" name="test_closed_source_scope[deletion]" time="10.423" /><testcase classname="tests.security.test_independent_controls" name="test_closed_source_scope[rename]" time="8.763" /><testcase classname="tests.security.test_independent_controls" name="test_no_pin_or_forged_pin_rejected[]" time="7.275" /><testcase classname="tests.security.test_independent_controls" name="test_no_pin_or_forged_pin_rejected[PASS]" time="7.006" /><testcase classname="tests.security.test_independent_controls" name="test_no_pin_or_forged_pin_rejected[0000000000000000000000000000000000000000000000000000000000000000]" time="7.428" /><testcase classname="tests.security.test_independent_controls" name="test_hardlink_cannot_alias_qualified_source" time="8.437" /><testcase classname="tests.security.test_independent_controls" name="test_duplicate_json_keys_rejected" time="0.000" /><testcase classname="tests.security.test_independent_controls" name="test_symlink_source_path_is_rejected" time="8.528" /><testcase classname="tests.security.test_independent_controls" name="test_git_environment_and_repackaged_receipts_cannot_change_result" time="10.966" /><testcase classname="tests.security.test_independent_controls" name="test_runtime_has_no_local_approval_path" time="0.002" /><testcase classname="tests.market_admission.test_admission" name="test_provider_flags_and_empty_packages_never_grant_admission[None]" time="1.323" /><testcase classname="tests.market_admission.test_admission" name="test_provider_flags_and_empty_packages_never_grant_admission[True]" time="0.000" /><testcase classname="tests.market_admission.test_admission" name="test_provider_flags_and_empty_packages_never_grant_admission[fake2]" time="0.000" /><testcase classname="tests.market_admission.test_admission" name="test_provider_flags_and_empty_packages_never_grant_admission[fake3]" time="0.000" /><testcase classname="tests.market_admission.test_admission" name="test_provider_flags_and_empty_packages_never_grant_admission[fake4]" time="0.000" /><testcase classname="tests.market_admission.test_admission" name="test_unknown_nonlocal_provider_fails_closed" time="0.000" /><testcase classname="tests.market_admission.test_admission" name="test_provider_name_and_old_approval_method_are_not_an_authority" time="0.000" /><testcase classname="tests.market_admission.test_admission" name="test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[pin]" time="0.010" /><testcase classname="tests.market_admission.test_admission" name="test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[source]" time="0.478" /><testcase classname="tests.market_admission.test_admission" name="test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[stocks]" time="0.484" /><testcase classname="tests.market_admission.test_admission" name="test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[benchmark]" time="0.516" /><testcase classname="tests.market_admission.test_admission" name="test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[missing]" time="0.008" /><testcase classname="tests.market_admission.test_admission" name="test_incomplete_or_identity_mismatched_nonlocal_evidence_is_rejected[empty]" time="0.020" /><testcase classname="tests.market_admission.test_admission" name="test_complete_synthetic_recipe_is_never_a_financial_positive_control[False]" time="0.574" /><testcase classname="tests.market_admission.test_admission" name="test_complete_synthetic_recipe_is_never_a_financial_positive_control[True]" time="0.697" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[calendar_gap]" time="0.576" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[duplicate_day]" time="0.532" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[range]" time="0.574" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[pit]" time="0.600" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[stock]" time="0.542" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[benchmark]" time="0.698" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[status]" time="0.592" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[listing]" time="0.665" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[status_alone]" time="0.534" /><testcase classname="tests.market_admission.test_admission" name="test_actual_gate_binds_requested_scope_before_rejecting_synthetic_qualification[symbol]" time="0.555" /><testcase classname="tests.market_admission.test_admission" name="test_resealed_pass_flag_cannot_override_financial_replay" time="0.526" /><testcase classname="tests.market_admission.test_admission" name="test_unqualified_local_engineering_reads_remain_usable" time="0.087" /><testcase classname="tests.market_admission.test_admission" name="test_explicit_exploratory_contract_remains_nonfinancial" time="0.000" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-price]" time="0.007" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-benchmark]" time="0.007" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-status]" time="0.006" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[value-listing]" time="0.003" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-price]" time="0.005" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-benchmark]" time="0.004" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-status]" time="0.004" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[missing-listing]" time="0.002" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-price]" time="0.004" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-benchmark]" time="0.004" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-status]" time="0.003" /><testcase classname="tests.market_admission.test_admission" name="test_exact_request_binding_rejects_changed_or_missing_rows_without_faking_qualification[duplicate-listing]" time="0.002" /><testcase classname="tests.market_admission.test_admission" name="test_original_3900_row_probe_is_available_for_research" time="2.039" /><testcase classname="tests.market_admission.test_admission" name="test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[False]" time="0.331"><failure message="factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only">cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+pinned = False
+
+    @pytest.mark.parametrize("pinned", [False, True])
+    def test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs(cached, pinned):
+        config, membership = cached
+        benchmark = service_application_market_inputs._load_benchmark_with_warmup(config)
+        calendar = service_data.TradingCalendar.from_benchmark_bars(benchmark).dates
+        supplied = None
+        if pinned:
+            with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+                supplied = service_application_market_inputs._load_bar_inputs(config, membership)
+&gt;       dataset, _, _ = service_application_dataset_workflow._load_verified_dataset(
+            config, service_application_market_inputs._research_calendar(config, calendar),
+            full_calendar=calendar, bar_inputs=supplied)
+
+tests\market_admission\test_admission.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+&gt;       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError</failure></testcase><testcase classname="tests.market_admission.test_admission" name="test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[True]" time="0.308"><failure message="factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only">cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+pinned = True
+
+    @pytest.mark.parametrize("pinned", [False, True])
+    def test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs(cached, pinned):
+        config, membership = cached
+        benchmark = service_application_market_inputs._load_benchmark_with_warmup(config)
+        calendar = service_data.TradingCalendar.from_benchmark_bars(benchmark).dates
+        supplied = None
+        if pinned:
+            with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+                supplied = service_application_market_inputs._load_bar_inputs(config, membership)
+&gt;       dataset, _, _ = service_application_dataset_workflow._load_verified_dataset(
+            config, service_application_market_inputs._research_calendar(config, calendar),
+            full_calendar=calendar, bar_inputs=supplied)
+
+tests\market_admission\test_admission.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+&gt;       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError</failure></testcase><testcase classname="tests.market_admission.test_admission" name="test_offline_commands_compute_without_formal_qualification[build]" time="0.331"><failure message="factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only">cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_0')
+command = 'build'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+&gt;       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+        ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\dataset_workflow.py:82: in command_build_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+&gt;       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError</failure></testcase><testcase classname="tests.market_admission.test_admission" name="test_offline_commands_compute_without_formal_qualification[evaluate]" time="0.383"><failure message="factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only">cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_1')
+command = 'evaluate'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+&gt;       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+        ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\dataset_workflow.py:158: in command_evaluate
+    dataset, dataset_sha256, universe_version = _load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+&gt;       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError</failure></testcase><testcase classname="tests.market_admission.test_admission" name="test_offline_commands_compute_without_formal_qualification[factor_score]" time="0.394"><failure message="factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only">cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_2')
+command = 'factor_score'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+&gt;       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\model_training.py:227: in command_walk_forward
+    dataset, dataset_sha256, universe_version = dataset_workflow._load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+&gt;       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError</failure></testcase><testcase classname="tests.market_admission.test_admission" name="test_offline_commands_compute_without_formal_qualification[ridge]" time="0.386"><failure message="factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only">cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_3')
+command = 'ridge'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+&gt;       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\model_training.py:227: in command_walk_forward
+    dataset, dataset_sha256, universe_version = dataset_workflow._load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+&gt;       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError</failure></testcase><testcase classname="tests.market_admission.test_admission" name="test_offline_commands_compute_without_formal_qualification[lightgbm]" time="0.375"><failure message="factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only">cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_4')
+command = 'lightgbm'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+&gt;       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\model_training.py:227: in command_walk_forward
+    dataset, dataset_sha256, universe_version = dataset_workflow._load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+&gt;       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError</failure></testcase><testcase classname="tests.market_admission.test_admission" name="test_offline_commands_compute_without_formal_qualification[xgboost]" time="0.387"><failure message="factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only">cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_5')
+command = 'xgboost'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+&gt;       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\model_training.py:227: in command_walk_forward
+    dataset, dataset_sha256, universe_version = dataset_workflow._load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+&gt;       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError</failure></testcase><testcase classname="tests.market_admission.test_admission" name="test_cli_offline_model_run_publishes_uncertified_results" time="1.397"><failure message="AssertionError: assert 1 == 0&#10; +  where 1 = &lt;function main at 0x00000270E9AB3ED0&gt;(['walk-forward', '--config', 'synthetic.yaml', '--model', 'ridge'])&#10; +    where &lt;function main at 0x00000270E9AB3ED0&gt; = cli.main">cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_cli_offline_model_run_pub0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000270EABD07D0&gt;
+
+    def test_cli_offline_model_run_publishes_uncertified_results(cached, tmp_path, monkeypatch):
+        config, _ = cached
+        config = replace(config, paths=replace(config.paths, results_root=tmp_path / "results"))
+        monkeypatch.setattr(service_config, 'load_config', lambda path: config)
+&gt;       assert cli.main(["walk-forward", "--config", "synthetic.yaml", "--model", "ridge"]) == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = &lt;function main at 0x00000270E9AB3ED0&gt;(['walk-forward', '--config', 'synthetic.yaml', '--model', 'ridge'])
+E        +    where &lt;function main at 0x00000270E9AB3ED0&gt; = cli.main
+
+tests\market_admission\test_admission.py:249: AssertionError</failure></testcase><testcase classname="tests.market_admission.test_admission" name="test_forward_consumers_reject_before_fitting_or_predicting[freeze]" time="0.330" /><testcase classname="tests.market_admission.test_admission" name="test_forward_consumers_reject_before_fitting_or_predicting[signal]" time="0.300" /><testcase classname="tests.market_admission.test_admission" name="test_forward_realised_price_evaluation_cannot_skip_qualification" time="0.275" /><testcase classname="tests.market_admission.test_admission" name="test_default_five_year_protocol_keeps_pit_blocked" time="0.012" /><testcase classname="tests.market_admission.test_p1_review" name="test_mid_calendar_listing_and_pit_change_reach_financial_gate_without_fabricated_rows" time="2.203" /><testcase classname="tests.market_admission.test_p1_review" name="test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[missing_price]" time="0.673" /><testcase classname="tests.market_admission.test_p1_review" name="test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[missing_status]" time="0.589" /><testcase classname="tests.market_admission.test_p1_review" name="test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[extra_price]" time="0.591" /><testcase classname="tests.market_admission.test_p1_review" name="test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[extra_status]" time="0.627" /><testcase classname="tests.market_admission.test_p1_review" name="test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[price]" time="0.631" /><testcase classname="tests.market_admission.test_p1_review" name="test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[status]" time="0.722" /><testcase classname="tests.market_admission.test_p1_review" name="test_sparse_qualified_keys_still_reject_missing_changed_and_prelisting_rows[listing]" time="0.845" /><testcase classname="tests.research.test_c01_preservation" name="test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[legacy_identity]" time="2.472" /><testcase classname="tests.research.test_c01_preservation" name="test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[PASS]" time="2.228" /><testcase classname="tests.research.test_c01_preservation" name="test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[execution]" time="2.427" /><testcase classname="tests.research.test_c01_preservation" name="test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[financial]" time="1.798" /><testcase classname="tests.research.test_c01_preservation" name="test_self_rehashed_package_cannot_select_version_or_upgrade_evidence[version]" time="1.185" /></testsuite></testsuites>

@@ -1,0 +1,15 @@
+{
+  "schema": "QBOT_READONLY_ARCHIVE_REPLAY_V1",
+  "source_commit": "0ec7af5870c54a0ee202fbceeb97b7d87c293411",
+  "source": "T:\\FactorLab-archives\\FactorLab-historical-replay-local-20261028\\snapshot",
+  "status": "NOT_RUN",
+  "reason": "ORIGINAL_SOURCE_COMMIT_UNAVAILABLE",
+  "exit_code": 2,
+  "prerequisite_stderr": "error: unable to normalize alternate object path: D:/Code/\u95b2\u5fd3\u5bf2TV/.git/objects\nerror: unable to normalize alternate object path: D:/Code/\u95b2\u5fd3\u5bf2TV/.git/objects\nerror: unable to normalize alternate object path: D:/Code/\u95b2\u5fd3\u5bf2TV/.git/objects\nfatal: Not a valid object name 0ec7af5870c54a0ee202fbceeb97b7d87c293411^{commit}\n",
+  "requested_tests": [
+    "tests/research/test_c01_preservation.py",
+    "tests/market_admission/test_revision_contract.py"
+  ],
+  "approval": "BLOCKED",
+  "financial_admission": false
+}

@@ -1,0 +1,219 @@
+{
+  "scope": [
+    "FINAL-TEST-001",
+    "FINAL-TEST-002"
+  ],
+  "baseline": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+  "implementation_commit": "d2420eb9c310b715ab29175ffbdcddf4ff08702f",
+  "delivery_commit_identity": "The commit containing this evidence directory; implementation_commit identifies the complete reviewed implementation",
+  "branch": "fix/audit-close-final-acceptance",
+  "decision": "FREEZE_READY",
+  "environment": "environment.json",
+  "final_observations": {
+    "financial": {
+      "passed": 141,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence": [
+        "financial-final.log",
+        "financial-final.xml"
+      ]
+    },
+    "default_collection": {
+      "exit_code": 0,
+      "selected": 14488,
+      "deselected": 8,
+      "errors": 0,
+      "skipped": 0,
+      "evidence": "default-collection-supported.log"
+    },
+    "software_selector_collection": {
+      "exit_code": 0,
+      "selected": 14488,
+      "deselected": 8,
+      "errors": 0,
+      "skipped": 0,
+      "evidence": "software-collection-supported.log"
+    },
+    "collection_parity": {
+      "identical_selected_nodes": true,
+      "evidence": [
+        "collection-parity.json",
+        "software-selection.args"
+      ]
+    },
+    "historical_prerequisite": {
+      "status": "NOT_RUN",
+      "exit_code": 2,
+      "reason": "ORIGINAL_SOURCE_COMMIT_UNAVAILABLE",
+      "original_c01_setup_errors_disposition": "26 original preservation controls require genuine historical inputs; not counted as passed or skipped",
+      "evidence": [
+        "history-prerequisite.log",
+        "history-prerequisite/receipt.json"
+      ]
+    },
+    "independent_review": {
+      "remaining_confirmed_findings": 0,
+      "evidence": "review.json"
+    },
+    "security_and_admission": {
+      "passed": 117,
+      "failed": 9,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 1,
+      "evidence": [
+        "security-provisioned.log",
+        "security-provisioned.xml"
+      ],
+      "interpretation": "All targeted selector/archive/security refusal cases passed; nine unchanged exploratory/offline acceptance cases fail against existing qualification requirement"
+    }
+  },
+  "earlier_observations": [
+    {
+      "evidence": "selector-initial.log",
+      "passed": 3
+    },
+    {
+      "evidence": "selector.log",
+      "passed": 6,
+      "failed": 1,
+      "cause": "default pytest deselect option is None; fixed before final acceptance"
+    },
+    {
+      "evidence": "default-collection.log",
+      "exit_code": 3,
+      "cause": "same deselect option initialization defect, fixed"
+    },
+    {
+      "evidence": "default-collection-final.log",
+      "exit_code": 0,
+      "selected": 14478,
+      "deselected": 8,
+      "skipped_modules": 2,
+      "cause": "incomplete dependency loading; superseded by supported-environment collection, not counted as complete acceptance"
+    },
+    {
+      "evidence": [
+        "financial.log",
+        "financial.xml"
+      ],
+      "passed": 137,
+      "failed": 6,
+      "cause": "five related stale whole-share qualification fixture expectations corrected; one unrelated baseline HTTP monkeypatch failure retained"
+    },
+    {
+      "evidence": [
+        "security.log",
+        "security.xml"
+      ],
+      "passed": 57,
+      "errors": 65,
+      "cause": "unsupported pandas 3 dependency overlay and missing AKShare; environment corrected, not counted as acceptance"
+    },
+    {
+      "evidence": "software-collection-launch-error.txt",
+      "exit_code": 1,
+      "cause": "Windows WinError 206 on expanded software selector argv; corrected with pytest response file"
+    },
+    {
+      "evidence": [
+        "security-final.log",
+        "security-final.xml"
+      ],
+      "passed": 113,
+      "failed": 0,
+      "errors": 13,
+      "skipped": 0,
+      "cause": "AKShare not present at process start; completed before provisioned final rerun"
+    }
+  ],
+  "unrelated_baseline": [
+    {
+      "node": "tests/integrations/test_alpaca_http_recovery.py::test_non_json_gateway_response_preserves_http_retry_status",
+      "status": "FAILED_UNCHANGED",
+      "reason": "monkeypatch targets absent market_data.client.urlopen",
+      "evidence": "financial.log"
+    },
+    {
+      "node": "tests/market_admission/test_admission.py::test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[False]",
+      "status": "FAILED_UNCHANGED",
+      "reason": "Existing replayable-v2 qualification requirement rejects unqualified exploratory/offline request",
+      "evidence": "security-provisioned.log"
+    },
+    {
+      "node": "tests/market_admission/test_admission.py::test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[True]",
+      "status": "FAILED_UNCHANGED",
+      "reason": "Existing replayable-v2 qualification requirement rejects unqualified exploratory/offline request",
+      "evidence": "security-provisioned.log"
+    },
+    {
+      "node": "tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[build]",
+      "status": "FAILED_UNCHANGED",
+      "reason": "Existing replayable-v2 qualification requirement rejects unqualified exploratory/offline request",
+      "evidence": "security-provisioned.log"
+    },
+    {
+      "node": "tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[evaluate]",
+      "status": "FAILED_UNCHANGED",
+      "reason": "Existing replayable-v2 qualification requirement rejects unqualified exploratory/offline request",
+      "evidence": "security-provisioned.log"
+    },
+    {
+      "node": "tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[factor_score]",
+      "status": "FAILED_UNCHANGED",
+      "reason": "Existing replayable-v2 qualification requirement rejects unqualified exploratory/offline request",
+      "evidence": "security-provisioned.log"
+    },
+    {
+      "node": "tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[ridge]",
+      "status": "FAILED_UNCHANGED",
+      "reason": "Existing replayable-v2 qualification requirement rejects unqualified exploratory/offline request",
+      "evidence": "security-provisioned.log"
+    },
+    {
+      "node": "tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[lightgbm]",
+      "status": "FAILED_UNCHANGED",
+      "reason": "Existing replayable-v2 qualification requirement rejects unqualified exploratory/offline request",
+      "evidence": "security-provisioned.log"
+    },
+    {
+      "node": "tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[xgboost]",
+      "status": "FAILED_UNCHANGED",
+      "reason": "Existing replayable-v2 qualification requirement rejects unqualified exploratory/offline request",
+      "evidence": "security-provisioned.log"
+    },
+    {
+      "node": "tests/market_admission/test_admission.py::test_cli_offline_model_run_publishes_uncertified_results",
+      "status": "FAILED_UNCHANGED",
+      "reason": "Existing replayable-v2 qualification requirement rejects unqualified exploratory/offline request",
+      "evidence": "security-provisioned.log"
+    }
+  ],
+  "installation_contract_changed": false,
+  "installation_validation": "NOT_REQUIRED",
+  "production_dependencies_changed": false,
+  "runtime_trading_code_changed": false,
+  "production_deployment": false,
+  "production_capacity": "PRODUCTION_UNVERIFIED",
+  "production_state": "UNKNOWN",
+  "real_money_readiness": "NOT_READY",
+  "historical_authenticity": "BLOCKED_NOT_RUN",
+  "changed_implementation_files": [
+    "docs/security/CONTROL_MAPPING.md",
+    "tests/conftest.py",
+    "tests/integrations/test_alpaca_signed_execution.py",
+    "tests/integrations/test_alpaca_strategy_assets.py",
+    "tests/integrations/test_portfolio_account_risk_http.py",
+    "tests/security/test_archive_replay.py",
+    "tests/security/test_local_acceptance_selection.py",
+    "tools/ci/run_checks.py",
+    "tools/security/archive_replay.py"
+  ],
+  "decision_scope": "Only FINAL-TEST-001/002 engineering freeze blockers; unrelated baseline failures remain reported",
+  "targeted_blockers": {
+    "FINAL-TEST-001": "RESOLVED_VERIFIED",
+    "FINAL-TEST-002": "RESOLVED_VERIFIED"
+  }
+}
