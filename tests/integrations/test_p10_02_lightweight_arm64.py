@@ -233,25 +233,39 @@ def test_p1_strict_per_request_isolation_globals_class_submodules_errors_and_res
         reloaded.close()
 
 
-def test_p1_lightweight_runtime_profile_and_calendar_timezone_compatibility(tmp_path):
-    """Verify P10-11 lightweight runtime_profile skips heavy preimports while warming calendar tz."""
+@pytest.mark.parametrize('profile,numeric', [(None, False), ('lightweight', False), (None, True), (None, 'calendar')])
+def test_p1_lightweight_runtime_profile_and_calendar_timezone_compatibility(tmp_path, profile, numeric):
+    """Exercise timezone and numerical imports inside the real worker guard."""
     from factorlab.strategies.loader import LoadedStrategy
 
     pkg = tmp_path / 'lw_pkg'
     pkg.mkdir()
     (pkg / 'strategy.py').write_text(
+        ('from factorlab.cross_market.calendar import SessionCalendar\n' if numeric == 'calendar' else
+         'import numpy as np\nimport pandas as pd\n' if numeric else '') +
         'from decimal import Decimal as D\n'
         'import sys\n'
         'from zoneinfo import ZoneInfo\n'
-        'from datetime import datetime\n'
+        'from datetime import datetime, timezone\n'
         'from factorlab.strategies.protocol import Decision, StrategySpec\n'
         'class LightweightCalStrategy:\n'
         '    def describe(self):\n'
         '        return StrategySpec("lw_cal", "1", "target", ["NVDAUSDT"], [60], ["closed_bar"], 1)\n'
         '    def decide(self, event, state):\n'
         '        ny = datetime(2026, 6, 1, 14, 0, tzinfo=ZoneInfo("America/New_York"))\n'
+        '        assert datetime(2026, 1, 1, tzinfo=ZoneInfo("America/New_York")).tzname() == "EST"\n'
+        '        assert datetime(2026, 11, 1, 5, 30, tzinfo=timezone.utc).astimezone(ZoneInfo("America/New_York")).fold == 0\n'
+        '        assert datetime(2026, 11, 1, 6, 30, tzinfo=timezone.utc).astimezone(ZoneInfo("America/New_York")).fold == 1\n'
+        '        if "factorlab.cross_market.calendar" in sys.modules:\n'
+        '            frame = sys.modules["pandas"].DataFrame({"open": ["2026-06-01T13:30Z"], "close": ["2026-06-01T20:00Z"]}, index=["2026-06-01"])\n'
+        '            calendar = SessionCalendar(frame, "US", "America/New_York", "fixture")\n'
+        '            assert calendar.is_session("2026-06-01")\n'
+        '            assert calendar.at("2026-06-01").tz_convert(calendar.timezone).hour == 16\n'
         '        heavy = sorted(m for m in ("numpy", "pandas", "scipy", "pyarrow") if m in sys.modules)\n'
-        '        return Decision(target_weight=D("0.2"), state={"heavy": heavy, "tz": ny.tzname()})\n',
+        '        value = float(sys.modules["numpy"].sum([0.1, 0.1])) if "numpy" in sys.modules else 0.2\n'
+        '        if "pandas" in sys.modules:\n'
+        '            assert sys.modules["pandas"].Timestamp("2026-06-01", tz="America/New_York").tzname() == "EDT"\n'
+        '        return Decision(target_weight=D(str(value)), state={"heavy": heavy, "tz": ny.tzname()})\n',
         encoding='utf-8',
     )
     (pkg / 'strategy.json').write_text(
@@ -260,21 +274,25 @@ def test_p1_lightweight_runtime_profile_and_calendar_timezone_compatibility(tmp_
             'class': 'LightweightCalStrategy',
             'version': '1',
             'parameters': {},
-            'runtime_profile': 'lightweight',
+            'runtime_profile': profile,
             'calendar_timezone': 'America/New_York',
         }),
         encoding='utf-8',
     )
     now = datetime(2026, 6, 1, 14, 0, tzinfo=timezone.utc)
     ev = {'kind': 'closed_bar', 'symbol': 'NVDAUSDT', 'event_id': 'e1', 'now': now}
-    strat = LoadedStrategy(pkg, trusted=True)
-    try:
-        dec = strat.decide(ev, {})
-        assert dec.target_weight == D('0.2')
-        assert dec.state['heavy'] == []
-        assert dec.state['tz'] == 'EDT'
-    finally:
-        strat.close()
+    for _ in range(2):
+        strat = LoadedStrategy(pkg, trusted=True)
+        try:
+            dec = strat.decide(ev, {})
+            assert dec.target_weight == D('0.2')
+            if numeric:
+                assert {'numpy', 'pandas'} <= set(dec.state['heavy'])
+            else:
+                assert dec.state['heavy'] == []
+            assert dec.state['tz'] == 'EDT'
+        finally:
+            strat.close()
 
 
 def _write_timed_strategy(pkg_dir: Path, idx: int = 0) -> Path:

@@ -124,6 +124,40 @@ def test_definite_send_rejection_is_audited_without_permission_expansion(status)
     assert len(calls) == 1
 
 
+@pytest.mark.parametrize('now,next_month', [
+    (datetime(2026, 12, 8, tzinfo=UTC), datetime(2027, 1, 1, tzinfo=UTC)),
+    (datetime(2028, 2, 28, tzinfo=UTC), datetime(2028, 3, 1, tzinfo=UTC)),
+    (datetime(2027, 4, 30, 23, 59, tzinfo=UTC), datetime(2027, 5, 1, tzinfo=UTC)),
+])
+def test_monthly_cap_defers_until_calendar_rollover(now, next_month):
+    blobs = Blobs()
+    blobs.put_versioned(LEDGER_BLOB, dict(month=now.strftime('%Y-%m'), send_count=120, POST=[], GET=[]), None)
+    send, calls = delivery(blobs, [], now=now)
+    assert send(EVENT) == DeliveryResult.PENDING
+    first = blobs.audit()
+    assert first['next_attempt_at'] == next_month.isoformat()
+    resumed, calls = delivery(blobs, [], now=next_month - timedelta(microseconds=1))
+    assert resumed(EVENT) == DeliveryResult.PENDING
+    assert not calls
+    resumed, calls = delivery(blobs, [{}], now=next_month)
+    assert resumed(EVENT) == DeliveryResult.PENDING
+    assert len(calls) == 1
+    assert blobs.audit()['request_id'] == first['request_id']
+    assert blobs.values[LEDGER_BLOB]['send_count'] == 1
+
+
+def test_monthly_post_cap_does_not_block_original_operation_query():
+    blobs = Blobs()
+    send, _ = delivery(blobs, [URLError('uncertain')])
+    assert send(EVENT) == DeliveryResult.PENDING
+    ledger, etag = blobs.get_versioned(LEDGER_BLOB)
+    ledger['send_count'] = 120
+    blobs.put_versioned(LEDGER_BLOB, ledger, etag)
+    resumed, calls = delivery(blobs, [{'status': 'Succeeded'}], now=NOW + timedelta(minutes=1))
+    assert resumed(EVENT) == DeliveryResult.SEND_OPERATION_SUCCEEDED
+    assert [call.method for call in calls] == ['GET']
+
+
 def test_send_budget_preserves_pending_without_external_post():
     blobs = Blobs()
     blobs.put_versioned(LEDGER_BLOB, {'month': '2026-12', 'send_count': 120, 'POST': [], 'GET': []}, None)

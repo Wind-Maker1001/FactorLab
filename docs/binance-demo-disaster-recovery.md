@@ -35,9 +35,11 @@ SQLite 原生 `backup()` API 仅保证**单个 SQLite 数据库文件内部**的
 - `deploy/systemd/factorlab-demo-backup.service`（`Type=oneshot`）
 - `deploy/systemd/factorlab-demo-backup.timer`（每日 `03:15:00 UTC`，避开 Binance 永续 `00:00 / 08:00 / 16:00 UTC` 资金费结算整点及美股交易高峰，`Persistent=true`）
 
-备份服务的 `TimeoutStartSec=20min` 覆盖健康采集、停止、最长 300 秒的快照、启动、GET 对账、校验和保留清理。触及整体上限时，systemd 发送 SIGTERM，15 秒后仍未退出则强制终止整个备份 cgroup。`ExecStopPost` 随后读取本次调用在 root 私有运行目录中登记的恢复意图，并使用现有 Execute unit 启动与 GET 对账路径。原本未运行的 unit 无恢复意图，持久化 `STOPPED` 或 `HALTED` 会阻止恢复启动。
+备份服务的 `TimeoutStartSec=45min` 覆盖健康采集、停止、最长 300 秒的快照、启动、GET 对账、校验和保留清理。触及整体上限时，systemd 发送 SIGTERM，15 秒后仍未退出则强制终止整个备份 cgroup。`ExecStopPost` 随后读取本次调用在 root 私有运行目录中登记的恢复意图，并使用现有 Execute unit 启动与 GET 对账路径。原本未运行的 unit 无恢复意图，持久化 `STOPPED` 或 `HALTED` 会阻止恢复启动。
 
 备份 unit 在退出钩子中写入最终状态，排在同时等待运行的 C06 健康采样和日报之前。异常结束即使恢复成功也会保留 `FAILED` 记录。若记录显示 `SERVICE_RESTART_FAILED` 或对账未完成，应先查看备份与原服务 journal，再确认原服务的控制状态和 GET 对账结果。
+
+维护停机预算与备份总运行超时是不同合同。现有默认 120 秒维护停机预算用于判断恢复是否及时，并不表示整个备份应在 120 秒内完成；即使最终恢复成功，超过停机预算的告警仍可能真实有效。不得仅依据任务最终成功将其归为误报，或自动提高阈值。
 
 关键安全边界：
 
@@ -181,11 +183,10 @@ sudo -u factorlab-demo /opt/factorlab/venv/bin/python \
 | **网络传输（同区域）** | 同区域（`MalaysiaWest`）VM ↔ Blob 标准端点入站/出站均为 **\$0** | 跨可用区约 \$0.01/GB；跨区域复制或下载到公网（超 100 GB/月免费出口后）约 \$0.087/GB 起 |
 | **易产生额外费用的选项** | **不计入免费额度**：GRS/ZRS 冗余、Cool/Cold/Archive 层、Archive 检索解冻费、Private Endpoint 小时费与数据处理费 | 启用即计费，应默认避免 |
 
-**结合 FactorLab 当前体量实测估算**：
-- 当前完整一致性备份（12 个 SQLite 数据库 + `binding.json` + `backup-manifest.json`）原始体积为 **16,770,025 字节（15.99 MiB）**（其中 `controller.sqlite3` 约 15.4 MiB）。
-- 实测流式压缩体积：`tar | zstd -3` 仅 **825,978 字节（0.79 MiB，压缩比约 20.3×）**；`tar | gzip -6` 仅 **918,294 字节（0.88 MiB，压缩比约 18.3×）**。
-- 保留 14–30 份每日异地加密归档总容量仅 **~11–24 MiB**（不到 5 GB 免费额度的 0.5%），每月写入事务 < 100 次（不到 10,000 次免费额度的 1%）。
-- 即使超过 12 个月免费期转入 Pay-As-You-Go，在同区域（`MalaysiaWest`）Hot LRS 标准端点下，月费用预计也低于 **\$0.01/月**。
+**容量估算须采用当前归档的实测大小**：
+- 早期 12 库样本原始体积为 16,770,025 字节，zstd/gzip 分别为 825,978 / 918,294 字节；这些是历史样本，不代表当前生产容量或压缩率。
+- 2026-12-03 的[资源基线](validation/p18-03/resource-baseline.json)记录 Binance 最近每日备份为 2,640,359,424 字节；2026-12-07 的[隔离恢复证据](validation/p23-01/restore-capacity.json)记录恢复期间约 1.30 GB 的磁盘增量。两者测量对象不同，不应混作压缩归档大小。
+- 保留容量按当前加密归档字节数、实际保留份数及变化率估算；原始数据库、压缩包、加密传输副本与恢复工作区分别计量。不得沿用早期样本推导 14–30 份仅需 11–24 MiB 或低于 \$0.01/月的保证。健康监管预算仍为 US$2.50/月、US$30/年。
 
 ### 4.3 原则与接入设计（本次不默认创建收费资源）
 

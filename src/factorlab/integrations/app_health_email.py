@@ -69,14 +69,15 @@ class EmailDelivery:
         times = [value for value in ledger[method] if datetime.fromisoformat(value) > cutoff]
         minute = [value for value in times if datetime.fromisoformat(value) > now - timedelta(minutes=1)]
         hour_limit, minute_limit = (10, 5) if method == 'POST' else (20, 10)
-        if (len(times) >= hour_limit or len(minute) >= minute_limit
-                or (method == 'POST' and ledger['send_count'] >= MONTHLY_SEND_CAP)):
-            return False
+        if method == 'POST' and ledger['send_count'] >= MONTHLY_SEND_CAP:
+            return datetime(now.year + (now.month == 12), now.month % 12 + 1, 1, tzinfo=UTC)
+        if len(times) >= hour_limit or len(minute) >= minute_limit:
+            return now + timedelta(hours=1)
         ledger[method] = times + [now.isoformat()]
         if method == 'POST':
             ledger['send_count'] += 1
         self.blobs.put_versioned(LEDGER_BLOB, ledger, etag)
-        return True
+        return None
 
     def __call__(self, event):
         try:
@@ -123,8 +124,9 @@ class EmailDelivery:
             record['state'] = 'DELIVERY_UNKNOWN'
             persist()
             return self._outcome(record)
-        if not self._reserve(now, method):
-            record['next_attempt_at'] = (now + timedelta(hours=1)).isoformat()
+        retry_at = self._reserve(now, method)
+        if retry_at is not None:
+            record['next_attempt_at'] = retry_at.isoformat()
             persist()
             return self._outcome(record)
         if method == 'POST':
@@ -144,7 +146,7 @@ class EmailDelivery:
                 first = datetime.fromisoformat(record['first_sent_utc'])
                 if now - first >= REPEATABILITY_WINDOW or record['post_attempts'] >= MAX_POSTS:
                     record['state'] = 'DELIVERY_UNKNOWN'
-                elif self._reserve(now, 'POST'):
+                elif self._reserve(now, 'POST') is None:
                     record['post_attempts'] += 1
                     record['state'] = 'SENDING'
                     persist()

@@ -173,8 +173,11 @@ acceptance ID setting when acceptance ends; the route then returns 404.
 - The shared conditional quota ledger caps POST at 5/minute, 10/hour and
   120/month, including retries; status reads at 10/minute and 20/hour.
   Each transition permits at most two POSTs and four status reads. Quota
-  exhaustion defers for one hour, retaining pending events. Monthly exhaustion
-  retains them until the next month; no automatic deletion or unlimited retries.
+  minute/hour exhaustion defers for one hour, retaining pending events. Monthly
+  POST exhaustion schedules the next attempt at 00:00 UTC on the first day of the
+  next month, without hourly retries. It does not block GET reconciliation of an
+  uncertain send. Pending identity and audit are retained; no automatic deletion
+  or unlimited retries.
 
 Dot treats mail as a wake-up signal. It deduplicates repeated `event_id`
 values and records a verified logical transition by

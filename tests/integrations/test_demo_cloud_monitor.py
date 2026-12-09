@@ -1038,3 +1038,39 @@ def test_c07_maintenance_failure_timeout_or_unrecovered_must_alert(tmp_path):
     assert load_c07_backup_records(backup_root)['latest_status']['backup_name'] == 'backup-clean-04'
     events = load_jsonl(monitor_dir / 'alert-events.jsonl')
     assert any(e['event'] == 'ALERT_FIRING' and e['alert_key'] == 'unexpected_restart' for e in events)
+
+
+@pytest.mark.parametrize('current', [False, True])
+def test_report_streaming_preserves_historical_semantics(tmp_path, monkeypatch, current):
+    from factorlab.integrations.binance_futures_trading import demo_cloud_monitor as monitor
+
+    now = 1_800_000_000.0
+    rows = [sanitize_sample(_make_health_payload(now=now - age), observed_at=now - age)
+            for age in (900000, 604800, 259200, 86400, 60, 0)]
+    rows[0]['strategy_release'] = {'events': [{'seq': 1, 'at': now, 'value': 'old-carrier'}]}
+    rows[2]['strategy_release'] = {'events': [{'seq': 1, 'at': now, 'value': 'replacement'}]}
+    rows.append(dict(rows[0], pid=999))
+    samples_path = tmp_path / 'samples.jsonl'
+    samples_path.write_text('\n'.join(json.dumps(row) for row in rows) + '\n{bad\n[]\nnull\n\n', encoding='utf-8')
+    (tmp_path / 'alert-events.jsonl').write_text('\n'.join(json.dumps(event) for event in [
+        {'observed_at': now - 90000, 'event': 'ALERT_FIRING'},
+        {'observed_at': now - 86400, 'event': 'ALERT_ESCALATED'},
+        {'observed_at': now + 100, 'event': 'MAINTENANCE_RESTART'},
+        {'observed_at': now, 'event': 'ALERT_RESOLVED'},
+    ]) + '\nnot-json\n42\n', encoding='utf-8')
+    retained = []
+    summarize = monitor.summarize_all_windows
+    def capture(samples, **kwargs):
+        retained.extend(samples)
+        return summarize(samples, **kwargs)
+    monkeypatch.setattr(monitor, 'summarize_all_windows', capture)
+    health = _make_health_payload(now=now) if current else None
+    report = generate_daily_report(tmp_path, now=now, current_health=health,
+                                   alert_config=AlertDeliveryConfig())
+    assert report['windows'] == summarize(rows, now=now)
+    assert len(retained) == 5
+    assert report['strategy_switch_events'] == [{'seq': 1, 'at': now, 'value': 'old-carrier'}]
+    assert report['service_liveness']['current_pid'] == (health['pid'] if current else 999)
+    assert report['alerts']['fired_24h'] == 1
+    assert report['alerts']['resolved_24h'] == 1
+    assert report['alerts']['maintenance_events_24h'] == 1

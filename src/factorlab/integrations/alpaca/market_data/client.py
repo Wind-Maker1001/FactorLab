@@ -81,7 +81,8 @@ class MarketDataClient:
     feeds = frozenset({'iex', 'sip', 'otc', 'boats', 'overnight'})
 
     def __init__(self, credentials, *, feed, request=transport, timeout=20,
-                 attempts=3, sleep=time.sleep, now=lambda: datetime.now(timezone.utc)):
+                 attempts=3, sleep=time.sleep, now=lambda: datetime.now(timezone.utc),
+                 evidence_limit=256):
         if feed not in self.feeds:
             raise ValueError('unsupported historical stock feed')
         if timeout <= 0 or attempts < 1:
@@ -89,7 +90,20 @@ class MarketDataClient:
         self.credentials, self.feed = credentials, feed
         self.request, self.timeout, self.attempts = request, timeout, attempts
         self.sleep, self.now = sleep, now
+        if evidence_limit is not None and evidence_limit < 1:
+            raise ValueError('positive evidence limit or None for complete capture required')
+        self.evidence_limit = evidence_limit
         self.evidence = []
+        self.evidence_total = 0
+        self.evidence_dropped = 0
+
+    def _record_evidence(self, record):
+        self.evidence_total += 1
+        self.evidence.append(record)
+        if self.evidence_limit is not None and len(self.evidence) > self.evidence_limit:
+            excess = len(self.evidence) - self.evidence_limit
+            del self.evidence[:excess]
+            self.evidence_dropped += excess
 
     def get(self, path, params=None, *, paper=False):
         allowed = {'/v2/calendar', '/v2/clock'} if paper else {
@@ -112,14 +126,14 @@ class MarketDataClient:
             try:
                 response = self.request(url, headers, self.timeout)
             except (URLError, TimeoutError, ConnectionError, OSError) as exc:
-                self.evidence.append({'path': path, 'params': params, 'requested_at': requested_at.isoformat(),
+                self._record_evidence({'path': path, 'params': params.copy(), 'requested_at': requested_at.isoformat(),
                                       'received_at': self.now().isoformat(), 'status': 'NETWORK_ERROR'})
                 if attempt + 1 == self.attempts:
                     raise MarketDataError(None, 'market data transport failed') from exc
                 self.sleep(2 ** attempt)
                 continue
             received_at = self.now()
-            self.evidence.append({'path': path, 'params': params, 'requested_at': requested_at.isoformat(),
+            self._record_evidence({'path': path, 'params': params.copy(), 'requested_at': requested_at.isoformat(),
                                   'received_at': received_at.isoformat(), 'status': response.status,
                                   'request_id': response.headers.get('X-Request-ID')})
             if response.status == 200:

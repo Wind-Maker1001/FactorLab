@@ -1,0 +1,175 @@
+{
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "platform": "linux",
+  "baseline": "0fbbd4e8",
+  "results": [
+    {
+      "mode": "before",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 0.8351599880000151,
+      "cpu_seconds": 0.837083367,
+      "file_bytes": 8272890,
+      "read_bytes": 827289000,
+      "memory": {
+        "peak_rss_bytes": 39190528,
+        "rss_bytes": 39526400,
+        "pss_bytes": 31552512,
+        "uss_bytes": 28618752
+      }
+    },
+    {
+      "mode": "before",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 0.8116322220000143,
+      "cpu_seconds": 0.813288251,
+      "file_bytes": 8272890,
+      "read_bytes": 827289000,
+      "memory": {
+        "peak_rss_bytes": 39452672,
+        "rss_bytes": 39579648,
+        "pss_bytes": 31607808,
+        "uss_bytes": 28676096
+      }
+    },
+    {
+      "mode": "before",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 0.8162276959999986,
+      "cpu_seconds": 0.8177723499999999,
+      "file_bytes": 8272890,
+      "read_bytes": 827289000,
+      "memory": {
+        "peak_rss_bytes": 39321600,
+        "rss_bytes": 39550976,
+        "pss_bytes": 31626240,
+        "uss_bytes": 28643328
+      }
+    },
+    {
+      "mode": "after",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 0.0025026920000073005,
+      "cpu_seconds": 0.002506055000000007,
+      "file_bytes": 8272890,
+      "read_bytes": 6553600,
+      "memory": {
+        "peak_rss_bytes": 30339072,
+        "rss_bytes": 30564352,
+        "pss_bytes": 22642688,
+        "uss_bytes": 19668992
+      }
+    },
+    {
+      "mode": "after",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 0.0026525000000106047,
+      "cpu_seconds": 0.002656035000000001,
+      "file_bytes": 8272890,
+      "read_bytes": 6553600,
+      "memory": {
+        "peak_rss_bytes": 30535680,
+        "rss_bytes": 30646272,
+        "pss_bytes": 22697984,
+        "uss_bytes": 19701760
+      }
+    },
+    {
+      "mode": "after",
+      "kind": "capacity",
+      "repetitions": 100,
+      "seconds": 0.002690232000020387,
+      "cpu_seconds": 0.002695933999999997,
+      "file_bytes": 8272890,
+      "read_bytes": 6553600,
+      "memory": {
+        "peak_rss_bytes": 30371840,
+        "rss_bytes": 30588928,
+        "pss_bytes": 22656000,
+        "uss_bytes": 19656704
+      }
+    },
+    {
+      "mode": "before",
+      "kind": "worker",
+      "seconds": 1.0724568750000003,
+      "cpu_seconds": 0.87430302,
+      "memory": {
+        "peak_rss_bytes": 111190016,
+        "rss_bytes": 111792128,
+        "pss_bytes": 102965248,
+        "uss_bytes": 99217408
+      },
+      "numeric_imported": true
+    },
+    {
+      "mode": "before",
+      "kind": "worker",
+      "seconds": 0.6975444120000134,
+      "cpu_seconds": 0.772868903,
+      "memory": {
+        "peak_rss_bytes": 111579136,
+        "rss_bytes": 111996928,
+        "pss_bytes": 103199744,
+        "uss_bytes": 99450880
+      },
+      "numeric_imported": true
+    },
+    {
+      "mode": "before",
+      "kind": "worker",
+      "seconds": 0.7089898740000251,
+      "cpu_seconds": 0.7609353400000001,
+      "memory": {
+        "peak_rss_bytes": 111841280,
+        "rss_bytes": 112152576,
+        "pss_bytes": 103353344,
+        "uss_bytes": 99614720
+      },
+      "numeric_imported": true
+    },
+    {
+      "mode": "after",
+      "kind": "worker",
+      "seconds": 0.5106835009999884,
+      "cpu_seconds": 0.050274224,
+      "memory": {
+        "peak_rss_bytes": 30404608,
+        "rss_bytes": 30728192,
+        "pss_bytes": 22798336,
+        "uss_bytes": 19824640
+      },
+      "numeric_imported": false
+    },
+    {
+      "mode": "after",
+      "kind": "worker",
+      "seconds": 0.4745565190000036,
+      "cpu_seconds": 0.050647608,
+      "memory": {
+        "peak_rss_bytes": 30400512,
+        "rss_bytes": 30728192,
+        "pss_bytes": 22798336,
+        "uss_bytes": 19824640
+      },
+      "numeric_imported": false
+    },
+    {
+      "mode": "after",
+      "kind": "worker",
+      "seconds": 0.4944654509999964,
+      "cpu_seconds": 0.053033121,
+      "memory": {
+        "peak_rss_bytes": 30093312,
+        "rss_bytes": 30527488,
+        "pss_bytes": 22618112,
+        "uss_bytes": 19644416
+      },
+      "numeric_imported": false
+    }
+  ]
+}
