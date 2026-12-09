@@ -62581,13 +62581,16 @@
       "action": "MIGRATE",
       "category": "HISTORICAL_RESEARCH",
       "family": "model_benchmarks",
-      "destination": "projects/model_benchmarks/snapshot/tools/validation/p20_05_model_lifecycle.py",
+      "destination": "archives/engineering/model-lifecycle/snapshot/tools/validation/p20_05_model_lifecycle.py",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "fe4a23550fcab90eb34d4eb17d44c3a0f56ddbef",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "6783699b772918716ec025cf6a3de431359a008a",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Scoped executable/config search found no caller for historical lifecycle CLI. Current maintenance model providers, handlers, checkpoint packing, forward bundle and recovery tests remain public."
     },
     {
       "source": "tools/validation/p20_r01_standard_study.py",

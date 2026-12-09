@@ -2395,10 +2395,18 @@
         "docs/validation/p23-03/public-summary.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped executable/config search for p18-03,p19-07,p23-01,p23-03 found no reader. Saved lifecycle mapping classifies completed engineering dossiers. Complete production/performance/failed-attempt records retained locally; no contents uploaded. Current implementation/tests unchanged; no redundant tests."
+    },
+    {
+      "project": "model-lifecycle-engineering",
+      "research_commit": "6783699b772918716ec025cf6a3de431359a008a",
+      "public_removed": [
+        "tools/validation/p20_05_model_lifecycle.py"
+      ],
+      "validation": "Complete251-line authored historical checkpoint/controller source reviewed. Scoped executable/config search finds no caller. No implementation or assertion change; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 804,
+    "removed_paths": 805,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

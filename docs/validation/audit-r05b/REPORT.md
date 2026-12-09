@@ -223,3 +223,5 @@ Real-model/OOS fixed campaign controllers preserved locally and retired. Current
 Historical independent-grid, passive-control and temporal/MC campaign controllers preserved locally and retired. Current financial, funding, completed-bar and normalization contracts use existing machinery with explicit synthetic inputs. Complete original tests retained; eight generic bounded-reference cases retained in grid-paper tests.
 
 历史运行时与性能工程验收及生产观测 33 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
+
+Historical two-cycle checkpoint reuse/interruption engineering probe privately preserved before retirement. Current maintenance providers, handlers and model financial/recovery contracts remain public.
