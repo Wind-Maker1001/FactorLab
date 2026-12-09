@@ -6196,7 +6196,7 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "97afa68eaa6acfdc0008d1fe473e11c81dee95f5",
       "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "RETAINED_PENDING_CONSUMER_CLOSURE",
+      "public_removal": "REMOVED_WORKTREE",
       "research_commit": "b78563dff4b9184717a3376b0a017cfafbcc7227",
       "redistribution_review": "DERIVED_REPLAY_RESULTS_SCHEMA_AND_PRODUCER_REVIEW"
     },
@@ -58564,8 +58564,10 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "460172cc5656a2acd9ef92c18bfc75367fadcf29",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e",
+      "redistribution_review": "MIT_CONTROLLER_SOURCE_ONLY"
     },
     {
       "source": "tools/research/benchmark_grid_replay_suite.py",
@@ -58580,8 +58582,10 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "e66c5d300a94c6776f9b65b1be7ca7f3300b235e",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e",
+      "redistribution_review": "MIT_CONTROLLER_SOURCE_ONLY"
     },
     {
       "source": "tools/research/benchmark_grid_scenario_generation.py",

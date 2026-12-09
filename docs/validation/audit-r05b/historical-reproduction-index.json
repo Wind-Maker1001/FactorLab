@@ -16671,6 +16671,26 @@
         "examples/research/seal_tdx_delivery.py"
       ],
       "reproduction": "Original TDX Git checkout and V1/V2 delivery index, not current relocated tool identity."
+    },
+    {
+      "project": "archives/engineering/grid/replay-benchmarks",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AND_AUTHORIZED_INPUT_REQUIRED",
+      "research_commit": "5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e",
+      "assets": [
+        {
+          "source": "tools/research/benchmark_grid_replay.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "460172cc5656a2acd9ef92c18bfc75367fadcf29",
+          "destination": "archives/engineering/grid/snapshot/tools/research/benchmark_grid_replay.py"
+        },
+        {
+          "source": "tools/research/benchmark_grid_replay_suite.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e66c5d300a94c6776f9b65b1be7ca7f3300b235e",
+          "destination": "archives/engineering/grid/snapshot/tools/research/benchmark_grid_replay_suite.py"
+        }
+      ],
+      "reproduction": "Original P19 checkout and authorized market inputs; previous financial and runtime identities unchanged."
     }
   ]
 }

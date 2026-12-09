@@ -1626,10 +1626,20 @@
       "public_test_split": "tests/research/test_tdx_delivery_seal.py",
       "historical_node": "test_all_published_tdx_files_in_clean_checkout",
       "validation": "Targeted collection passed:14 tests collected in 0.67s. Tool bytes and all current assertion bodies unchanged; no numerical tests rerun."
+    },
+    {
+      "project": "grid-replay-benchmarks",
+      "research_commit": "5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e",
+      "public_removed": [
+        "tools/research/benchmark_grid_replay.py",
+        "tools/research/benchmark_grid_replay_suite.py",
+        "docs/validation/p19-06/historical/grid/A-schedule.csv"
+      ],
+      "validation": "Two controller sources reviewed in full; synthetic prices generated locally; no embedded observations. Scoped tools/tests consumer lookup finds only sibling benchmark invocation and its schedule consumer. Historical report now explicitly requires original checkout. No financial implementation changed."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 432,
+    "removed_paths": 435,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

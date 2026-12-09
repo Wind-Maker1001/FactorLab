@@ -41259,7 +41259,7 @@
       "action": "MIGRATE",
       "family": "grid",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Measure complete Paper/Grid accounts without changing execution economics.",
       "fixtures": [],
       "test_functions": [],
@@ -41273,7 +41273,8 @@
       ],
       "fixture_dependencies": [],
       "destination": "archives/engineering/grid/snapshot/tools/research/benchmark_grid_replay.py",
-      "decision_source": "tool-decisions.json"
+      "decision_source": "tool-decisions.json",
+      "research_commit": "5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e"
     },
     {
       "source": "tools/research/benchmark_grid_replay_suite.py",
@@ -41281,7 +41282,7 @@
       "action": "MIGRATE",
       "family": "grid",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Run the P19-07 short/medium, traded-history and independent-account matrix.",
       "fixtures": [],
       "test_functions": [],
@@ -41291,7 +41292,8 @@
       ],
       "fixture_dependencies": [],
       "destination": "archives/engineering/grid/snapshot/tools/research/benchmark_grid_replay_suite.py",
-      "decision_source": "tool-decisions.json"
+      "decision_source": "tool-decisions.json",
+      "research_commit": "5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e"
     },
     {
       "source": "tools/research/benchmark_grid_scenario_generation.py",

@@ -86,7 +86,7 @@ Regime campaign：353 份派生回放、统计及合成诊断结果已保全推�
 
 默认收集（base Python）：14457/14465 项、8 deselected、4 errors。修正保留测量工具对已迁出捕获脚本的地址常量依赖，复用现有 Environment.DEMO.host；另三个错误来自 base 环境缺少 baostock，改用已具备该依赖的现有 factorlab-py313 环境进行定向验证和收集。
 
-Regime 派生结果公共闭包：科研提交 `b78563dff4b9184717a3376b0a017cfafbcc7227` 保全后移除 351 份历史结果；保留仍被历史 benchmark 使用的 A-schedule.csv 及旧审计引用的 protocol.json，继续处理其消费者。112 份许可待确认原件保持不动。
+Regime 派生结果公共闭包：科研提交 `b78563dff4b9184717a3376b0a017cfafbcc7227` 保全后移除 351 份历史结果；A-schedule.csv 随历史 benchmark 消费者闭合后迁出；旧审计引用的 protocol.json 继续处理其消费者。112 份许可待确认原件保持不动。
 
 P20 混合测试已物理拆分：原测试完整保全于科研提交 `552a15e4b2147bff4aa7da7e59fd022f7aa41a2a` 后迁出；共享预处理、状态传递及 reload 断言留在 test_neural_models.py，复用此前两个参数用例通过结果。历史固定矩阵与 P20 dispatcher 断言原样保留。
 
@@ -103,3 +103,5 @@ Binance 物理拆分已完成：完整金融模拟器及预算/funding/halt/exit
 源码身份混合测试已拆分：138 文件旧 qbot/EOL 回执重建节点及一次性 source_hash_audit 控制器保全推送至 `d5324379f115c59c18e6d1645f5fe722f8ea641e` 后迁出；当前 framed identity、编码、额外文件、提交变更及 Git 路由攻击断言原样保留。原 forensic receipt 缺失记录为 NOT_RUN_MISSING_ORIGINAL_FORENSIC_RECEIPT，不伪造历史证据。CI 仅移除该历史节点选择记录。
 
 TDX 交付混合测试已拆分：原 V1/V2 发布 checkout 节点完整保全于科研提交 `05fa9248d92ea789df95ff5e3c9426a7e4bf11b5`；当前字节封存工具原样归入 tools/security/seal_delivery.py，合成篡改、EOL 与路径拒绝断言留在公共测试。旧 wire schema 和路径准入合同不变，历史 receipt 资格不重写。
+
+Grid replay 两个历史测量控制器保全推送至 `5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e` 后迁出，原 A-schedule.csv 已在 regime 保全提交中保存，随最后执行消费者一并移出。P19-07 命令明确使用原始 checkout 与授权输入，历史性能及金融回执身份不变。

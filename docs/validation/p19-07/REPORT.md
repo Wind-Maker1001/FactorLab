@@ -61,7 +61,7 @@ The complete two-worker historical study finished in 66.05 seconds with identica
 
 ## Reproduction
 
-From the repository root with the research environment and `PYTHONPATH=src`:
+These are historical reproduction commands. Run from the original FactorLab checkout `3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82` with its research environment and authorized inputs, not the current public checkout. Controller sources are preserved in FactorLab-Research under `archives/engineering/grid/`; the original schedule is preserved under `projects/regime_optimization/`. Original receipt and performance identities remain unchanged.
 
 ```bash
 python tools/research/benchmark_grid_replay.py --hours 5880 --profile \

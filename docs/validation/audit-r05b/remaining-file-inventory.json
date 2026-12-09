@@ -7709,12 +7709,14 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Fixed research inputs, results or study-specific acceptance evidence; not the current public software test contract.",
-      "bytes": 562860,
-      "physical_lines": 16082,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 562860,
       "baseline_physical_lines": 16082,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "b78563dff4b9184717a3376b0a017cfafbcc7227",
+      "destination": "projects/regime_optimization/snapshot/docs/validation/p19-06/historical/grid/A-schedule.csv"
     },
     {
       "path": "docs/validation/p19-06/historical/grid/B-schedule.csv",
@@ -49951,24 +49953,28 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "bytes": 7323,
-      "physical_lines": 143,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 7323,
       "baseline_physical_lines": 143,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e",
+      "destination": "archives/engineering/grid/snapshot/tools/research/benchmark_grid_replay.py"
     },
     {
       "path": "tools/research/benchmark_grid_replay_suite.py",
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "bytes": 2682,
-      "physical_lines": 54,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2682,
       "baseline_physical_lines": 54,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e",
+      "destination": "archives/engineering/grid/snapshot/tools/research/benchmark_grid_replay_suite.py"
     },
     {
       "path": "tools/research/benchmark_grid_scenario_generation.py",
@@ -52346,8 +52352,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3844,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 432,
+    "BASELINE_RETAINED": 3841,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 435,
     "NEW": 10
   }
 }
