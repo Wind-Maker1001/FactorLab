@@ -2123,10 +2123,57 @@
         "tests/research/test_p16_liquidity_carry.py"
       ],
       "validation": "Complete 241-line source, 41-line CLI and 168-line eight-test module reviewed. Only fixed campaign consumers migrate jointly; no current public API or registered engine removed. Shared-account primitives and their regression suite unchanged. Earlier independent report audit case passed in 31-case extraction batch; no redundant test execution."
+    },
+    {
+      "project": "p4-source-evidence",
+      "public_removed": [
+        "docs/validation/p4-d02/.gitattributes",
+        "docs/validation/p4-d02/AMOUNT_EXPERIMENT.json",
+        "docs/validation/p4-d02/EVIDENCE_UPDATES.csv",
+        "docs/validation/p4-d02/MEMBERSHIP_EVIDENCE.csv",
+        "docs/validation/p4-d02/REPORT.md",
+        "docs/validation/p4-d02/REQUEST_STATUS.csv",
+        "docs/validation/p4-d02/SOURCE_INDEX.json",
+        "docs/validation/p4-d02/VENDOR_REQUESTS.md",
+        "docs/validation/p4-d02/receipt.json",
+        "docs/validation/p4-d02/sources/S01/receipt.json",
+        "docs/validation/p4-d02/sources/S02/receipt.json",
+        "docs/validation/p4-d02/sources/S02/response.bin",
+        "docs/validation/p4-d02/sources/S03/receipt.json",
+        "docs/validation/p4-d02/sources/S03/response.bin",
+        "docs/validation/p4-d02/sources/S04/receipt.json",
+        "docs/validation/p4-d02/sources/S04/response.bin",
+        "docs/validation/p4-d02/sources/S05/receipt.json",
+        "docs/validation/p4-d02/sources/S05/response.bin",
+        "docs/validation/p4-d02/sources/S06/receipt.json",
+        "docs/validation/p4-d02/sources/S06/response.bin",
+        "docs/validation/p4-d02/sources/S07/receipt.json",
+        "docs/validation/p4-d02/sources/S07/response.bin",
+        "docs/validation/p4-d02/sources/S08/receipt.json",
+        "docs/validation/p4-d02/sources/S08/response.bin",
+        "docs/validation/p4-d02/sources/S09/receipt.json",
+        "docs/validation/p4-d02/sources/S09/response.bin",
+        "docs/validation/p4-d02/sources/S10/receipt.json",
+        "docs/validation/p4-d02/sources/S10/response.bin",
+        "docs/validation/p4-d02/sources/S11/receipt.json",
+        "docs/validation/p4-d02/sources/S11/response.bin",
+        "docs/validation/p4-d02/sources/S12/receipt.json",
+        "docs/validation/p4-d02/sources/S12/response.bin",
+        "docs/validation/p4-d02/sources/S13/receipt.json",
+        "docs/validation/p4-d02/sources/S13/response.bin",
+        "docs/validation/p4-d02/sources/S14/receipt.json",
+        "docs/validation/p4-d02/sources/S14/response.bin",
+        "docs/validation/p4-d02/sources/S15/receipt.json",
+        "docs/validation/p4-d02/sources/S15/response.bin",
+        "docs/validation/p4-d02/tests.xml",
+        "tools/evidence/audit_p4_d02.py"
+      ],
+      "preservation_record_commit": "030b741c5ab4bd5703e6150d29721ef4981eae6e",
+      "validation": "Original/current versions written and byte-compared once in exclusive restricted archive; original Git objects readable. No response payload uploaded. Current five precision/invalid-input assertions passed in 0.67 seconds. Complete original seven-case module and fixed controller privately preserved before split. Vendor claims cite original immutable Git paths without runtime dependency."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 643,
+    "removed_paths": 683,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

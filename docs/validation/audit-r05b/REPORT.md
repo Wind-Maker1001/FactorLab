@@ -191,3 +191,5 @@ PM03 固定预测样本族 1 项按受限本地归档和原 Git 对象保全后�
 Evidence-valued position and ledger reconciliation now live in existing shared-portfolio machinery with all 16 regression assertions retained and passed. The historical security/date execution adapter and sidecar policy remain pending joint closure; this extraction does not mark those source paths removed.
 
 Historical P16 liquidity-carry campaign preserved at `718dc2a22ecf1a5f7af3f4036efdb4684aeda92b` before removal. All eight original campaign tests, named hypothesis, fixed family and missing-account qualifications retained privately. Public factor kernels, statistical inference, registered account execution and shared-account safety regressions remain unchanged.
+
+P4 source-evidence bundle preserved through restricted local original/current archives and original Git objects; only metadata uploaded. Fixed controller and complete original seven-case test are privately preserved. Five current binary64/invalid-input assertions pass against independent caller-owned synthetic scope in bounded_evidence. Vendor unit claims retain immutable original evidence citations, without a public runtime file dependency.

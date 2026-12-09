@@ -1222,8 +1222,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Five binary64 safety and invalid-input assertions retained against independent synthetic scope; two fixed published-experiment/receipt tests preserved in original complete module.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Evidence follow-up experiments must not certify supplier contracts.",
       "fixtures": [],
       "test_functions": [
@@ -1238,7 +1238,9 @@
         "tools/evidence/audit_p4_d02.py"
       ],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "research_commit": "1966b48b7cd5914db86e0aefeb375612f0081667",
+      "historical_destination": "reproduction/p4-source-evidence/snapshot/tests/evidence/test_p4_d02_evidence.py"
     },
     {
       "source": "tests/evidence/test_pit_archive_verifiers.py",

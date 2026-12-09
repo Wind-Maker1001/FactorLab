@@ -18026,6 +18026,210 @@
         }
       ],
       "reproduction": "Original source checkout and original P14/P16 configuration with separately authorized inputs. All eight original tests retained, including causal/tie/missing-funding, source freeze, complete missing-account family, independent report audit and rebalance schedule export assertions. Frozen environment uses original cross-sectional remediation audit location."
+    },
+    {
+      "project": "p4-source-evidence-restricted-bundle",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "030b741c5ab4bd5703e6150d29721ef4981eae6e",
+      "code_preservation_commit": "1966b48b7cd5914db86e0aefeb375612f0081667",
+      "assets": [
+        {
+          "source": "docs/validation/p4-d02/.gitattributes",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+        },
+        {
+          "source": "docs/validation/p4-d02/AMOUNT_EXPERIMENT.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ef082b07f3e3f9adadb94082e79cd2710d2d5857"
+        },
+        {
+          "source": "docs/validation/p4-d02/EVIDENCE_UPDATES.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c03875f7bd81708a9c5e6186c5beb50a0e9de3a9"
+        },
+        {
+          "source": "docs/validation/p4-d02/MEMBERSHIP_EVIDENCE.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c20fa246dd286a8cfe2de36d0c062bf1adeb6e86"
+        },
+        {
+          "source": "docs/validation/p4-d02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f6042cb44cde5f3bc3e869178f39e52556131abd"
+        },
+        {
+          "source": "docs/validation/p4-d02/REQUEST_STATUS.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "11ed60274300260daffbb49ea00115eb7b3a77f5"
+        },
+        {
+          "source": "docs/validation/p4-d02/SOURCE_INDEX.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "7a96fd7a504b9bd83f9abcc7e0c8c171f2f0064c"
+        },
+        {
+          "source": "docs/validation/p4-d02/VENDOR_REQUESTS.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "8f2fa73680eac86d5e157d490fe57363e83d1d93"
+        },
+        {
+          "source": "docs/validation/p4-d02/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "823af80517a9a0ec2f8bc29b34ed0180158d8a84"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S01/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "95b15ce3a398f43557eb16512c2202ce8da75df4"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S02/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "40030523d9db69e9849fe8f2629e02df8e8b9bba"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S02/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2de6cc91e737c1c48fbfb5d42efb3725b1a59348"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S03/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "15d9a949603ddea141e517cd7b8caef1925cd271"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S03/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2de6cc91e737c1c48fbfb5d42efb3725b1a59348"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S04/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5c8cb6b71d874c61e58fa7565e2012eeda62e638"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S04/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c50ba075522cf78d81320f8225971feb9f507a1a"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S05/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e283abbe18f766b729c3381d0aa2cd2f29ae8ec6"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S05/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ef444514a08a90db9b93a555630a4bf62abff299"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S06/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "49a146fd12b1c4b4fb3656b03d5dcd8dfc0cf993"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S06/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c50ba075522cf78d81320f8225971feb9f507a1a"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S07/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e846f3e814e3ae0f4d6d02073f881973e0490251"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S07/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "bec6c39bfe0a5b8caca5c53d2f0201ea87fdc777"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S08/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "48b1ca3e54f0acae49da65ba8b865d542d8600ed"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S08/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c07600299563da0c17687b2b0c0771b5570a9101"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S09/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b7742c9c3f6cf97e70d12f7b8c37b0d192cd6459"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S09/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0ef6e0b27d19eff7f5ddfc3d96c4ecb96c3c99cd"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S10/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4bec713fc506d5a70759564d9e9e433ef959fcae"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S10/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9842fe18f5b66a398b23659b7759fe2c72258905"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S11/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "dcf257cbce40e51095054b4f864591e2eeecec33"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S11/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1c4c176612b1fbac3f07c23fd55197a73657928c"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S12/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e873602bb5663a70e1c5374207b4b0b70650e320"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S12/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4c722eca2c976f9fca62ce96d8f5fa86a499a6dd"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S13/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2c022eade38bf0cff5b9c3a8a2416af81a367ac4"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S13/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "fba69aa57d57b8be7e09d8324ff2d7d78134ccb3"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S14/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f5f7a320dc5064269a46a482250516a3ad86c26d"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S14/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c50ba075522cf78d81320f8225971feb9f507a1a"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S15/receipt.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e369ac42360b7466f1c3729a0f4aaf3605530ae8"
+        },
+        {
+          "source": "docs/validation/p4-d02/sources/S15/response.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "33c5fb3ad78aa137bae7076c994d662fda326b1a"
+        },
+        {
+          "source": "docs/validation/p4-d02/tests.xml",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4a0f0ec47c40813e409c169ee5d92ee82d90ed3a"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }

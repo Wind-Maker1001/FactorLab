@@ -14,7 +14,7 @@ from factorlab.data.evidence import SourceArtifact, date, fail, require_text, ti
 def bigquant_field_semantics(kind):
     """Current vendor claims do not establish units of a historical archive.
 
-    Evidence: saved 2026-11-09 responses in validation/p4-d02, S08/S11.
+    Evidence: version-bound vendor response citations are retained below.
     Neither physical types nor sample magnitudes establish economic units.
     """
     if kind not in {'bars', 'benchmark'}:
@@ -32,7 +32,8 @@ def bigquant_field_semantics(kind):
         normalized_unit='UNKNOWN_VENDOR_CONTRACT', multiplier=None,
         evidence_level='VENDOR_DOCUMENTED_CURRENT' if native in claims else 'UNKNOWN',
         historical_applicability='UNKNOWN',
-        evidence=('docs/validation/p4-d02/sources/'
+        evidence=('https://github.com/Wind-Maker1001/FactorLab/blob/'
+                  '3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82/docs/validation/p4-d02/sources/'
                   + ('S11' if table == 'cn_stock_bar1d' else 'S08') + '/response.bin'
                   if kind == 'bars' else None),
         vendor_price_semantics=('UNADJUSTED' if name.startswith('raw_') else
