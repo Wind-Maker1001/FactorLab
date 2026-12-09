@@ -471085,6 +471085,26 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/exh-02/REPORT.md": {
+      "destination": "archives/engineering/exh-02/snapshot/docs/validation/exh-02/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/exh-02/evidence.json": {
+      "destination": "archives/engineering/exh-02/snapshot/docs/validation/exh-02/evidence.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/exh-02/minute-financial-evidence.json": {
+      "destination": "archives/engineering/exh-02/snapshot/docs/validation/exh-02/minute-financial-evidence.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/exh-02/paper-capabilities.json": {
+      "destination": "archives/engineering/exh-02/snapshot/docs/validation/exh-02/paper-capabilities.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p10-04/REPORT.md": {
       "destination": "projects/external_strategy_validation/snapshot/docs/validation/p10-04/REPORT.md",
       "research_commit": "4fcb52912620fedd808baf47e6b843c4cfba9d4d",

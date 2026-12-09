@@ -215,3 +215,5 @@ P9/P10 historical evidence controllers and mixed valuation/recovery adapters ret
 已退役 P9/P20 控制器的固定协议 5 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传来源绑定协议内容。当前注册 worker 及安全测试采用调用方明确声明和独立合成输入，不依赖这些固定协议。
 
 Historical standard prediction summary and two completed one-shot execution/TCA engineering probes preserved before retirement. Current registered diagnostics, TCA and financial execution assertions remain public.
+
+EXH 历史工程验收及账户行情能力观测 4 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。

@@ -5598,48 +5598,60 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 11566,
-      "physical_lines": 53,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11566,
       "baseline_physical_lines": 53,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/exh-02/snapshot/docs/validation/exh-02/REPORT.md",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/exh-02/evidence.json",
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 8829,
-      "physical_lines": 239,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 8829,
       "baseline_physical_lines": 239,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/exh-02/snapshot/docs/validation/exh-02/evidence.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/exh-02/minute-financial-evidence.json",
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 3062,
-      "physical_lines": 111,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 3062,
       "baseline_physical_lines": 111,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/exh-02/snapshot/docs/validation/exh-02/minute-financial-evidence.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/exh-02/paper-capabilities.json",
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 11196,
-      "physical_lines": 377,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11196,
       "baseline_physical_lines": 377,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/exh-02/snapshot/docs/validation/exh-02/paper-capabilities.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/history/DOCS-HISTORY-20261204-INDEX.csv",
@@ -53735,8 +53747,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3525,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 206,
+    "BASELINE_RETAINED": 3521,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 210,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 545,
     "NEW": 10
   }

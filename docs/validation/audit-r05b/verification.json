@@ -2314,10 +2314,21 @@
         "tools/validation/p21_03_nautilus.py"
       ],
       "validation": "Complete sources reviewed:60-line standard summary,48-line synthetic performance probe and161-line Nautilus acceptance probe. Scoped Python search finds no callers. Public implementation and assertions unchanged; no redundant tests."
+    },
+    {
+      "project": "exh-engineering-dossier",
+      "preservation_record_commit": "fac3b0c102a911bab995c203840af6c1ac3eda06",
+      "public_removed": [
+        "docs/validation/exh-02/REPORT.md",
+        "docs/validation/exh-02/evidence.json",
+        "docs/validation/exh-02/minute-financial-evidence.json",
+        "docs/validation/exh-02/paper-capabilities.json"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped executable/config search found no EXH dossier reader. Complete family conservatively restricted because it includes account capability and feed observations. No runtime or assertion changes; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 751,
+    "removed_paths": 755,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

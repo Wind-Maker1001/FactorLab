@@ -18698,6 +18698,34 @@
         }
       ],
       "reproduction": "Original source checkout and separately authorized vendor inputs. Original tests retained intact; current public receipt/recovery assertions are not a historical rerun."
+    },
+    {
+      "project": "exh-engineering-dossier",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "fac3b0c102a911bab995c203840af6c1ac3eda06",
+      "assets": [
+        {
+          "source": "docs/validation/exh-02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ae94771540cae2058d184cccb8c7433e7f284245"
+        },
+        {
+          "source": "docs/validation/exh-02/evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6d986b9d383a8b6e05ef693b11a763e9db7af53a"
+        },
+        {
+          "source": "docs/validation/exh-02/minute-financial-evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4024e7e3a757ea7608e4b997c21adb00569cf560"
+        },
+        {
+          "source": "docs/validation/exh-02/paper-capabilities.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "acaa5f1af82124d1393ae6042ba54f95d0e3e5f8"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }
