@@ -329,3 +329,5 @@ Forward evidence tests construct independent synthetic observations and freshly 
 已闭合来源准入及执行历史工程结果 53 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
 
 Fixed PM01 representative event acquisition, thematic alignment and initial endpoint supplement controllers have no executable public source, test, tool or CI consumer. Historical module digest provenance remains an unchanged historical fact. Current providers, schema, client, store and collector capabilities remain intact; full original controllers are locally preserved.
+
+Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together.

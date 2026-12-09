@@ -1,7 +1,5 @@
 """Candidate contracts and temporal isolation on fixed-seed artificial observations."""
 
-import json
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -9,7 +7,6 @@ import pytest
 
 from examples.research.dataset_registry_v2_demo import synthetic_inputs
 from examples.research.factor_candidates_demo import experiment, prepare, splitter
-from factorlab.dataset.identity import json_hash
 from factorlab.factors.candidates import candidate_catalog, catalog_records
 from factorlab.errors import SchemaError
 from factorlab.validation.candidate_research import variation_diagnostics, summarize_candidates
@@ -28,8 +25,16 @@ def test_catalog_unique_registered_and_pinned():
         assert builder.snapshot.get(definition.factor_id, definition.version) == definition
         assert definition.lookback <= 60
         assert definition.availability == "SESSION_CLOSE"
-    catalog = json.loads((Path(__file__).parents[2] / "docs/validation/p3-11/catalog.json").read_text())
-    assert json_hash(catalog_records()) == json_hash(catalog)
+    families = ('momentum', 'return_mean', 'price_deviation', 'mean_slope',
+        'return_volatility', 'price_dispersion', 'relative_range', 'intraday_return',
+        'volume_surprise', 'amount_surprise', 'turnover_level', 'turnover_dispersion',
+        'volume_dispersion', 'amount_dispersion', 'volume_growth', 'turnover_surprise')
+    expected = {f'C_{family}_{window}' for family in families for window in (5, 10, 20, 60)}
+    catalog = catalog_records()
+    assert {row['factor_id'] for row in catalog} == expected
+    assert {row['version'] for row in catalog} == {'p311-v1'}
+    assert all(row['status'] == 'AVAILABLE' for row in catalog)
+
 
 
 def test_absent_fields_are_not_available():

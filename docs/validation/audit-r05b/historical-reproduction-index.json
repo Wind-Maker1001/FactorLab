@@ -23906,6 +23906,54 @@
       ],
       "preservation_record_commit": "13581e2257dc5b4ed14258d9d8b15b4e08713bf2",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-pm01-final-preservation"
+    },
+    {
+      "project": "packages-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/validate_tradfi_demo.py",
+          "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+          "source_blob": "273e139d7bd709a559d518481155825e366eeadb"
+        },
+        {
+          "source": "tests/validation/test_v69_f01.py",
+          "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+          "source_blob": "f86c5279ad37d58cb9124dba51a41a5e72283dba"
+        },
+        {
+          "source": "docs/validation/p11-01/binance/market-input.json",
+          "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+          "source_blob": "59ea0cc43f3427d16ee6d96bbff83de6e7cd2fd8"
+        },
+        {
+          "source": "docs/validation/p3-11/catalog.json",
+          "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+          "source_blob": "f3673f9cc0e7f4e1f1ffc2584f10394284ada9c0"
+        },
+        {
+          "source": "docs/validation/p3-11/results/catalog.json",
+          "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+          "source_blob": "f3673f9cc0e7f4e1f1ffc2584f10394284ada9c0"
+        },
+        {
+          "source": "docs/validation/v69-f01/evidence_manifest.json",
+          "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+          "source_blob": "c571e47e20db43ad8c31f6dbb958c967e5219b29"
+        },
+        {
+          "source": "tests/integrations/test_p11_binance_research_packages.py",
+          "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+          "source_blob": "b49fbd321814c8955782374e47ef182135ad8179"
+        },
+        {
+          "source": "tests/research/test_factor_candidates.py",
+          "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+          "source_blob": "6cf63351184a971c7dea261365b255c69399ae6c"
+        }
+      ],
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation"
     }
   ]
 }

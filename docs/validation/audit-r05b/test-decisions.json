@@ -9925,10 +9925,10 @@
     {
       "source": "tests/integrations/test_p11_binance_research_packages.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_compute_repair_repackages_without_changing_parameters_or_binding, test_research_packages_keep_ownership_and_execute_causal_grid_events, test_research_replacement_requires_exact_active_packages_and_preserves_bindings. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -9968,7 +9968,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7"
     },
     {
       "source": "tests/integrations/test_p16_01_recovery_admission.py",
@@ -19972,10 +19973,10 @@
     {
       "source": "tests/research/test_factor_candidates.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "All six function contracts exercise current factor registry, causality, missingness, train-only selection, diagnostics and common-sample rejection on synthetic inputs. The pinned catalog is public API definition metadata, not a historical strategy result.",
-      "status": "ASSERTION_OWNERSHIP_CONFIRMED",
+      "reason": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Candidate contracts and temporal isolation on fixed-seed artificial observations.",
       "fixtures": [
         "built"
@@ -19999,7 +20000,8 @@
       "literal_dependencies": [
         "docs/validation/p3-11/catalog.json"
       ],
-      "fixture_dependencies": []
+      "fixture_dependencies": [],
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7"
     },
     {
       "source": "tests/research/test_factor_discovery_delivery.py",
@@ -37936,10 +37938,10 @@
     {
       "source": "tests/validation/test_v69_f01.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "family": "v69-f01-discovery",
-      "reason": "Copies the frozen discovery dossier and asserts exact historical listing counts, instrument classifications and QQQ indicative quantity. This is frozen discovery evidence, not current V69 strategy equivalence.",
-      "status": "INSPECTED_ASSERTIONS",
+      "reason": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Evidence integrity and scope checks for the frozen V69-F01 discovery.",
       "fixtures": [],
       "test_functions": [
@@ -37956,7 +37958,8 @@
       "fixture_dependencies": [],
       "source_decision_evidence": [],
       "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
-      "destination": "projects/v69-f01-discovery/snapshot/tests/validation/test_v69_f01.py"
+      "destination": "projects/v69-f01-discovery/snapshot/tests/validation/test_v69_f01.py",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7"
     },
     {
       "source": "tools/activate_p10_12_alpaca.py",

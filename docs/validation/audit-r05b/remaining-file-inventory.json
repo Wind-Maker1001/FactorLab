@@ -6348,12 +6348,15 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 75286,
-      "physical_lines": 2501,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 75286,
       "baseline_physical_lines": 2501,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/p11-01/snapshot/docs/validation/p11-01/binance/market-input.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/p11-02/REPORT.md",
@@ -21072,24 +21075,30 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 62858,
-      "physical_lines": 1550,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 62858,
       "baseline_physical_lines": 1550,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/p3-11/snapshot/docs/validation/p3-11/catalog.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/p3-11/results/catalog.json",
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 62858,
-      "physical_lines": 1550,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 62858,
       "baseline_physical_lines": 1550,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/p3-11/snapshot/docs/validation/p3-11/results/catalog.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/p3-12/receipt.json",
@@ -24480,12 +24489,15 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 1451,
-      "physical_lines": 28,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1451,
       "baseline_physical_lines": 28,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/v69-f01/snapshot/docs/validation/v69-f01/evidence_manifest.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "examples/__init__.py",
@@ -51222,12 +51234,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Copies the frozen discovery dossier and asserts exact historical listing counts, instrument classifications and QQQ indicative quantity. This is frozen discovery evidence, not current V69 strategy equivalence.",
-      "bytes": 2835,
-      "physical_lines": 57,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2835,
       "baseline_physical_lines": 57,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INSPECTED_ASSERTIONS"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INSPECTED_ASSERTIONS",
+      "research_commit": null,
+      "destination": "projects/v69-f01-discovery/snapshot/tests/validation/test_v69_f01.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/activate_p10_12_alpaca.py",
@@ -55845,12 +55860,15 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "bytes": 6685,
-      "physical_lines": 100,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 6685,
       "baseline_physical_lines": 100,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+      "destination": "archives/engineering/research_workflows/snapshot/tools/validate_tradfi_demo.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/validation/core_dependencies.py",
@@ -56165,8 +56183,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2715,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1011,
+    "BASELINE_RETAINED": 2709,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1017,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

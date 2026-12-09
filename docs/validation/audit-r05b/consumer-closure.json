@@ -373081,7 +373081,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/validation/test_v69_f01.py",
@@ -373091,7 +373091,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/validation/test_v69_f01.py",
@@ -373101,7 +373101,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/benchmark_r10_capacity_worker.py",
@@ -467931,7 +467931,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/validation/p20_01_qlib_oracle.py",
@@ -471394,6 +471394,11 @@
       "destination": "projects/external_strategy_validation/snapshot/docs/validation/p10-04/REPORT.md",
       "research_commit": "4fcb52912620fedd808baf47e6b843c4cfba9d4d",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p11-01/binance/market-input.json": {
+      "destination": "archives/engineering/p11-01/snapshot/docs/validation/p11-01/binance/market-input.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "docs/validation/p13-01/REPORT.md": {
       "destination": "archives/engineering/p13-01/snapshot/docs/validation/p13-01/REPORT.md",
@@ -476255,6 +476260,16 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/p3-11/catalog.json": {
+      "destination": "archives/engineering/p3-11/snapshot/docs/validation/p3-11/catalog.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p3-11/results/catalog.json": {
+      "destination": "archives/engineering/p3-11/snapshot/docs/validation/p3-11/results/catalog.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p3-12/receipt.json": {
       "destination": "archives/engineering/p3-12/snapshot/docs/validation/p3-12/receipt.json",
       "research_commit": null,
@@ -477355,6 +477370,11 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/v69-f01/evidence_manifest.json": {
+      "destination": "archives/engineering/v69-f01/snapshot/docs/validation/v69-f01/evidence_manifest.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "examples/binance_tradfi_research.py": {
       "destination": null,
       "research_commit": null,
@@ -477824,6 +477844,11 @@
       "destination": "reproduction/p20-model-benchmark/snapshot/tests/test_p20_standard_study.py",
       "research_commit": "552a15e4b2147bff4aa7da7e59fd022f7aa41a2a",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tests/validation/test_v69_f01.py": {
+      "destination": "projects/v69-f01-discovery/snapshot/tests/validation/test_v69_f01.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "tools/benchmark_e001_report.py": {
       "destination": "archives/engineering/research_workflows/snapshot/tools/benchmark_e001_report.py",
@@ -478689,6 +478714,11 @@
       "destination": "archives/engineering/research_workflows/snapshot/tools/validate_shadow_portfolio.py",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/validate_tradfi_demo.py": {
+      "destination": "archives/engineering/research_workflows/snapshot/tools/validate_tradfi_demo.py",
+      "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "tools/validation/p17_05_source_audit.py": {
       "destination": "projects/research_workflows/snapshot/tools/validation/p17_05_source_audit.py",

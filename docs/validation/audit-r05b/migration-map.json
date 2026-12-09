@@ -4630,15 +4630,19 @@
       "source": "docs/validation/p11-01/binance/market-input.json",
       "bytes": 75286,
       "physical_lines": 2501,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_ENGINEERING",
       "family": "p11-01",
       "destination": "archives/engineering/p11-01/snapshot/docs/validation/p11-01/binance/market-input.json",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "59ea0cc43f3427d16ee6d96bbff83de6e7cd2fd8",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together."
     },
     {
       "source": "docs/validation/p11-02/REPORT.md",
@@ -21538,29 +21542,37 @@
       "source": "docs/validation/p3-11/catalog.json",
       "bytes": 62858,
       "physical_lines": 1550,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_ENGINEERING",
       "family": "p3-11",
       "destination": "archives/engineering/p3-11/snapshot/docs/validation/p3-11/catalog.json",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "f3673f9cc0e7f4e1f1ffc2584f10394284ada9c0",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together."
     },
     {
       "source": "docs/validation/p3-11/results/catalog.json",
       "bytes": 62858,
       "physical_lines": 1550,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_ENGINEERING",
       "family": "p3-11",
       "destination": "archives/engineering/p3-11/snapshot/docs/validation/p3-11/results/catalog.json",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "f3673f9cc0e7f4e1f1ffc2584f10394284ada9c0",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together."
     },
     {
       "source": "docs/validation/p3-12/receipt.json",
@@ -25658,15 +25670,19 @@
       "source": "docs/validation/v69-f01/evidence_manifest.json",
       "bytes": 1451,
       "physical_lines": 28,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_ENGINEERING",
       "family": "v69-f01",
       "destination": "archives/engineering/v69-f01/snapshot/docs/validation/v69-f01/evidence_manifest.json",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "c571e47e20db43ad8c31f6dbb958c967e5219b29",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together."
     },
     {
       "source": "examples/__init__.py",
@@ -59930,7 +59946,7 @@
     {
       "source": "tests/validation/test_v69_f01.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "family": "v69-f01-discovery",
       "reason": "Copies the frozen discovery dossier and asserts exact historical listing counts, instrument classifications and QQQ indicative quantity. This is frozen discovery evidence, not current V69 strategy equivalence.",
       "status": "INSPECTED_ASSERTIONS",
@@ -59955,9 +59971,12 @@
       "source_blob": "f86c5279ad37d58cb9124dba51a41a5e72283dba",
       "bytes": 2835,
       "physical_lines": 57,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
+      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together."
     },
     {
       "source": "tools/activate_p10_12_alpaca.py",
@@ -65639,7 +65658,7 @@
       "purpose": "Rebuild V69-F01 market-discovery summaries offline from frozen evidence.",
       "physical_lines": 100,
       "bytes": 6685,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_ENGINEERING",
       "family": "research_workflows",
       "destination": "archives/engineering/research_workflows/snapshot/tools/validate_tradfi_demo.py",
@@ -65647,10 +65666,13 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "273e139d7bd709a559d518481155825e366eeadb",
-      "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "RETAINED_PENDING_CONSUMER_CLOSURE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
-      "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA"
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
+      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together."
     },
     {
       "source": "tools/validation/core_dependencies.py",
@@ -67559,6 +67581,30 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-forward-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Forward evidence tests construct independent synthetic observations and freshly frozen protocols through existing APIs. Causal, receipt, timeline, summary-integrity, duplicate-source, quote-gap and nonactivation assertions remain. Historical record equality and complete original forward dossiers retire without altering production immutable safety contracts."
+    },
+    {
+      "source": "tests/integrations/test_p11_binance_research_packages.py",
+      "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+      "source_blob": "b49fbd321814c8955782374e47ef182135ad8179",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together."
+    },
+    {
+      "source": "tests/research/test_factor_candidates.py",
+      "source_commit": "20b75b8a958934afde4bcd8ee0d9f6dcd8d008e6",
+      "source_blob": "6cf63351184a971c7dea261365b255c69399ae6c",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together."
     }
   ],
   "mixed_registration_closures": {

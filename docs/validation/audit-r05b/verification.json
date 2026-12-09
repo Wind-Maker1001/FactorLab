@@ -3471,10 +3471,23 @@
         "src/factorlab/prediction/supplement.py"
       ],
       "validation": "Scoped source/test/tool/CI consumer search found only historical module digest metadata, not executable imports. Deletion-only closure leaves current APIs and assertions unchanged; no redundant tests."
+    },
+    {
+      "project": "packages-consumer-closure",
+      "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
+      "public_removed": [
+        "tools/validate_tradfi_demo.py",
+        "tests/validation/test_v69_f01.py",
+        "docs/validation/p11-01/binance/market-input.json",
+        "docs/validation/p3-11/catalog.json",
+        "docs/validation/p3-11/results/catalog.json",
+        "docs/validation/v69-f01/evidence_manifest.json"
+      ],
+      "validation": "Three package and six factor tests passed; only historical digest equality and exclusive V69 report reproduction retire."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1561,
+    "removed_paths": 1567,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
