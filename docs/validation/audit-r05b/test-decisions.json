@@ -8910,8 +8910,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Event-state and shared-kernel equivalence for the fixed funding control.",
       "fixtures": [
         "config"
@@ -8938,7 +8938,8 @@
         "docs/validation/p16-04/p16-04-official-conflicts.json"
       ],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "preservation_record_commit": "7f519373fade6ece077730542ca38a0e706530bf"
     },
     {
       "source": "tests/integrations/test_grid_historical_observations.py",
@@ -10021,10 +10022,10 @@
     {
       "source": "tests/integrations/test_p16_bar_field_recovery.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_actual_official_conflict_requires_receipt_and_revision_without_mutation, test_completed_field_scan_reuses_only_unchanged_committed_window, test_official_empty_result_is_durable_without_fabricating_fields, test_pending_legacy_attempt_restart_atomic_recovery_and_duplicate. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -10053,7 +10054,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "7f519373fade6ece077730542ca38a0e706530bf"
     },
     {
       "source": "tests/integrations/test_p16_binance_recovery_migration.py",
@@ -10453,10 +10455,10 @@
     {
       "source": "tests/integrations/test_p16_order_acceptance_strategy.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_acceptance_archive_loads_in_actual_v2_worker, test_limit_fill_racing_cancel_is_closed_using_actual_quantity, test_market_open_close_then_real_limit_cancel_state_machine. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "The Demo acceptance package never repeats writes on observation replay.",
       "fixtures": [],
       "test_functions": [
@@ -10495,7 +10497,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "7f519373fade6ece077730542ca38a0e706530bf"
     },
     {
       "source": "tests/integrations/test_p16_order_identity.py",
@@ -21427,10 +21430,10 @@
     {
       "source": "tests/research/test_funding_carry_observation.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_evaluation_excludes_incomplete_utc_days, test_observation_entry_extends_inventory_with_bound_vintages. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -21455,7 +21458,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "7f519373fade6ece077730542ca38a0e706530bf"
     },
     {
       "source": "tests/research/test_gpu_walk_forward.py",

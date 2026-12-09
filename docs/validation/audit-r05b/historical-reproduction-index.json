@@ -21832,6 +21832,54 @@
       ],
       "preservation_record_commit": "19ecad2fb17b6a47d8cba94c0b077de3a736681e",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-native-final-preservation"
+    },
+    {
+      "project": "operational-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/prepare_p16_order_acceptance.py",
+          "source_commit": "c4c825bcd04b7369ca33b9f5424a65bf66f79fa3",
+          "source_blob": "8cd0e691b8c40521c4904a7f9df6c4f0c03aae6b"
+        },
+        {
+          "source": "tests/integrations/test_p16_order_acceptance_strategy.py",
+          "source_commit": "c4c825bcd04b7369ca33b9f5424a65bf66f79fa3",
+          "source_blob": "0a6f10fe78dbb487a2fb56e3cd40be6f54597e0a"
+        },
+        {
+          "source": "tests/integrations/test_p16_bar_field_recovery.py",
+          "source_commit": "c4c825bcd04b7369ca33b9f5424a65bf66f79fa3",
+          "source_blob": "74bee506ee6e883b976979994318b891bef6b8fd"
+        },
+        {
+          "source": "tests/integrations/test_funding_carry_runtime.py",
+          "source_commit": "c4c825bcd04b7369ca33b9f5424a65bf66f79fa3",
+          "source_blob": "f584b46f1a0fde9a5665d58a484cf51424a4faa3"
+        },
+        {
+          "source": "tools/research/run_alpha_discovery.py",
+          "source_commit": "c4c825bcd04b7369ca33b9f5424a65bf66f79fa3",
+          "source_blob": "a45682e7d5ea09399ba851a3a4888dc07d1207b8"
+        },
+        {
+          "source": "tools/research/run_funding_carry.py",
+          "source_commit": "c4c825bcd04b7369ca33b9f5424a65bf66f79fa3",
+          "source_blob": "a5da9fa230b65eb48e7bb9e12833b9c0bc7fc6cb"
+        },
+        {
+          "source": "tools/research/evaluate_funding_carry.py",
+          "source_commit": "c4c825bcd04b7369ca33b9f5424a65bf66f79fa3",
+          "source_blob": "c136cac50cc17654d5c486f531346cab642d7c6c"
+        },
+        {
+          "source": "tests/research/test_funding_carry_observation.py",
+          "source_commit": "c4c825bcd04b7369ca33b9f5424a65bf66f79fa3",
+          "source_blob": "0b0cfc1aea1e31d8166f3dc02de462a7f67107da"
+        }
+      ],
+      "preservation_record_commit": "7f519373fade6ece077730542ca38a0e706530bf",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-operational-consumers-preservation"
     }
   ]
 }

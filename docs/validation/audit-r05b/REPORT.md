@@ -287,3 +287,5 @@ Alpha 及组合历史结果 6 项按受限本地归档和原 Git 对象保全后
 Registered regime optimization, causal frozen-funding stress and current Colab launchers remain public infrastructure. Fixed benchmark report and duplicate owner were retired separately; saved historical extraction labels corrected to current executable ownership.
 
 Native workbook, Parquet, resume, duplicate, settlement and exact numeric contracts retain public domain owners with caller-owned scopes. Historical data controllers and P4 fixtures are retired together. Inventory licensing uses declared facts only; absent authorization remains unknown.
+
+Current operational acceptance and funding observation retain their safety contracts using independently constructed conflict and study fixtures. Package symbol and study identities belong to callers; generic alpha launchers use the existing alpha_discovery owner. Historical original mixed sources remain locally preserved.

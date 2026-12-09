@@ -47,7 +47,7 @@ def evaluate(protocol, observation, output):
     write_json(output, dict(fresh_complete_days=len(calendar), primary_family=public_results,
         accounting_passed=account_ok, financial_status=(
             'STATISTICAL_GATE_PASSED_REQUIRES_RISK_AND_COST_REVIEW' if eligible else
-            'ACCUMULATING_NOT_CONFIRMED' if len(calendar) < 120 else 'PRIMARY_GATE_NOT_PASSED'),
+            'ACCUMULATING_NOT_CONFIRMED' if len(calendar) < config['candidate_gate']['minimum_fresh_complete_days'] else 'PRIMARY_GATE_NOT_PASSED'),
         automatic_deployment=False))
 
 

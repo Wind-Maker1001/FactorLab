@@ -3013,6 +3013,12 @@
         "tests/fixtures/p4_d01/repository/tools/data/audit_p3_d06.py"
       ],
       "validation": "Scoped native agent suites passed: initial78, subsequent33, changed23, exact corrected assertion, unchanged7Z and five P10 numeric cases. Three inventory license/source-isolation cases passed."
+    },
+    {
+      "project": "operational-consumer-closure",
+      "preservation_record_commit": "7f519373fade6ece077730542ca38a0e706530bf",
+      "public_removed": [],
+      "validation": "26 recovery, funding-runtime and order-acceptance tests passed; five funding observation tests passed in2.63s."
     }
   ],
   "incremental_delivered_inventory": {

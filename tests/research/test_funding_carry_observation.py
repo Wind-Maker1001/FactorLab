@@ -3,13 +3,20 @@ import json
 from argparse import Namespace
 from pathlib import Path
 import sys
-import types
 
 import pandas as pd
 import pytest
 
 from factorlab.dataset.identity import file_hash
 from factorlab.research.cross_sectional_data import ResearchPanel
+
+
+def configuration():
+    return dict(strategy='synthetic_strategy', primary_family=dict(
+        metrics=['return', 'equal_weight_excess', 'inverse_volatility_excess'], p_max=.05),
+        inference=dict(hac_lags=2, bootstrap_block_days=3, bootstrap_repetitions=100,
+                       random_seed=17, confidence_level=.95, min_valid_days=6),
+        candidate_gate=dict(minimum_fresh_complete_days=5))
 
 
 def test_observation_entry_extends_inventory_with_bound_vintages(tmp_path, monkeypatch):
@@ -30,13 +37,13 @@ def test_observation_entry_extends_inventory_with_bound_vintages(tmp_path, monke
     monkeypatch.setattr(runner, 'load_public_panel', lambda *a, **k: panel)
     target = pd.DataFrame(dict(A=[.4, .4], B=[-.4, -.4]),
         index=[start-pd.Timedelta(hours=1), start])
-    monkeypatch.setitem(sys.modules, 'run_alpha_discovery', types.SimpleNamespace(
-        make_targets=lambda panel, config: ({}, {name: target for name in (
-            runner.STRATEGY, 'DYNAMIC_EQUAL_WEIGHT', 'DYNAMIC_INVERSE_VOLATILITY')}, None, [])))
+    import factorlab.research.alpha_discovery as alpha
+    monkeypatch.setattr(alpha, 'make_targets', lambda panel, config: (
+        {}, {name: target for name in ('synthetic_strategy',
+            'DYNAMIC_EQUAL_WEIGHT', 'DYNAMIC_INVERSE_VOLATILITY')}, None, []))
     protocol = tmp_path / 'protocol'
     protocol.mkdir()
-    config_path = script.parents[2] / 'configs/research/p15_r01_funding_carry.json'
-    contract = dict(config=json.loads(config_path.read_text()), source_identity={}, original_config=dict(execution=dict(
+    contract = dict(config=configuration(), source_identity={}, original_config=dict(execution=dict(
         fee_rate=.0005, slippage_bps=3, participation=1), portfolio=dict(
         capital_usdt=10000, reserve_trigger=.1, reserve_restore=.2)))
     (protocol / 'prospective-contract.json').write_text(json.dumps(contract))
@@ -65,9 +72,8 @@ def test_evaluation_excludes_incomplete_utc_days(tmp_path, hours, complete_days)
     protocol, observation = tmp_path / 'protocol', tmp_path / 'observation'
     protocol.mkdir()
     observation.mkdir()
-    config_path = script.parents[2] / 'configs/research/p15_r01_funding_carry.json'
     (protocol / 'prospective-contract.json').write_text(json.dumps(
-        dict(config=json.loads(config_path.read_text()))))
+        dict(config=configuration())))
     start = pd.Timestamp('2026-12-01', tz='UTC')
     (observation / 'observation.json').write_text(json.dumps(dict(
         start_utc=start.isoformat(),

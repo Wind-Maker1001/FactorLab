@@ -20,12 +20,12 @@ from factorlab.research.cross_sectional_economic_data import prepare_execution_p
 from factorlab.research.funding_carry import append_observations, price_attribution
 
 
-STRATEGY = 'negative_funding_sum_168'
 
 
 def attribute(args):
     contract = json.loads((args.study / 'contract.json').read_text(encoding='utf-8'))
     config = contract['config']
+    strategy = config['strategy']
     start, end = config['windows']['test']
     panel = load_public_panel(Path(contract['data_root']))
     terminal = Path(contract['terminal_funding_root'])
@@ -42,7 +42,7 @@ def attribute(args):
     summaries = []
     for case, batch in [('base', args.base), ('double_cost', args.double_cost),
                         ('execution_stress', args.execution_stress)]:
-        root = batch / STRATEGY / 'captures' / '0'
+        root = batch / strategy / 'captures' / '0'
         fills = pd.read_csv(root / 'fills.csv')
         result = dict(fills=fills,
             terminal=json.loads((root / 'terminal.json').read_text(encoding='utf-8')),
@@ -64,7 +64,7 @@ def attribute(args):
             raise ValueError(f'{case}: independent price attribution failed')
         prices.to_csv(args.output / f'{case}-side-price-attribution.csv')
         write_json(args.output / f'{case}-independent-audit.json', audit)
-        summaries.append(dict(case=case, strategy=STRATEGY,
+        summaries.append(dict(case=case, strategy=strategy,
             actual_price_pnl_usdt=actual, reference_price_pnl_usdt=reference,
             slippage_usdt=slippage, fees_usdt=fees, funding_usdt=funding_pnl,
             net_pnl_usdt=net, accounting_error_usdt=error,
@@ -115,7 +115,7 @@ def activate(args):
     panel = load_public_panel(args.data, version=args.version)
     now = pd.Timestamp.now(tz='UTC')
     start = now.normalize() + pd.Timedelta(days=1)
-    receipt = dict(study='P15-R01', account_id=contract['config']['shadow_account_id'],
+    receipt = dict(study=contract['config']['study'], account_id=contract['config']['shadow_account_id'],
         protocol_sha256=file_hash(args.protocol / 'prospective-contract.json'),
         activated_utc=now.isoformat(), independent_start_utc=start.isoformat(),
         first_decision_utc=(start-pd.Timedelta(hours=1)).isoformat(),
@@ -132,7 +132,7 @@ def activate(args):
 
 
 def observe(args):
-    from run_alpha_discovery import make_targets
+    from factorlab.research.alpha_discovery import make_targets
     from factorlab.research.cross_sectional_economics import save_replay
     from factorlab.research.multi_mechanism_execution import replay
     root = Path(__file__).resolve().parents[2]
@@ -165,13 +165,14 @@ def observe(args):
     if vintages and end <= pd.Timestamp(vintages[-1]['end_exclusive_utc']):
         raise ValueError('an observation update must extend its previous cutoff')
     vintages = [*vintages, dict(version=args.version, end_exclusive_utc=end.isoformat())]
+    strategy = contract['config']['strategy']
     config = dict(contract['original_config'])
     config['data_range'] = [start.isoformat(), end.isoformat()]
     _, targets, _, qualification = make_targets(panel, config)
     bars, funding, rules, _ = prepare_execution_panel(panel, start, end)
     original = config['execution']
     portfolio = config['portfolio']
-    result = replay(bars, targets[STRATEGY], funding, rules, start,
+    result = replay(bars, targets[strategy], funding, rules, start,
         end-pd.Timedelta(hours=1), capital=portfolio['capital_usdt'],
         fee_rate=original['fee_rate'], slippage_bps=original['slippage_bps'],
         participation=original['participation'], allow_short=True, allow_missing=True,
@@ -179,7 +180,7 @@ def observe(args):
         output_level='full', liquidate_terminal=False)
     save_replay(args.output, result)
     audits = {}
-    audits[STRATEGY] = audit_replay(result, funding, capital=portfolio['capital_usdt'],
+    audits[strategy] = audit_replay(result, funding, capital=portfolio['capital_usdt'],
         start=start, end=end)
     for name in ('DYNAMIC_EQUAL_WEIGHT', 'DYNAMIC_INVERSE_VOLATILITY'):
         comparison = replay(bars, targets[name], funding, rules, start,
