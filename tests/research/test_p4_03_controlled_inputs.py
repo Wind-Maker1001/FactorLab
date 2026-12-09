@@ -16,16 +16,15 @@ from factorlab.data.hub.contracts import QueryResult, SourceMetadata, Unsupporte
 from factorlab.diagnostics.pipeline_preflight import content_identity, pipeline_preflight
 
 ROOT = Path(__file__).parents[2]
-SPEC = importlib.util.spec_from_file_location('p4_03_cli', ROOT / 'tools/data/audit_p4_03_controlled_inputs.py')
-cli = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(cli)
+import importlib
+cli = importlib.import_module("factorlab.diagnostics.pipeline_preflight")
 
 
 @pytest.fixture
 def controlled():
     dates = pd.bdate_range('2021-01-04', periods=12)
     symbols = ['600000.SH', '000001.SZ']
-    selection = dict(symbols=symbols, routes={g: 'joinquant' if g == 'membership' else 'bigquant' for g in cli.GROUPS},
+    selection = dict(benchmark_symbol="000905.SH", source_ids={"bigquant": "BigQuant", "joinquant": "JoinQuant_OBSERVED_MEMBERSHIP"}, symbols=symbols, routes={g: 'joinquant' if g == 'membership' else 'bigquant' for g in cli.GROUPS},
         window=dict(start=str(dates[0].date()), end=str(dates[-1].date()),
             research_start=str(dates[3].date()), research_end=str(dates[5].date()),
             warmup_sessions=3, holding_days=5, execution_tail_sessions=1))
@@ -38,7 +37,7 @@ def controlled():
     data = dict(bars=bars, membership=frame.copy(), status=frame.assign(trade_status=1, is_st=False),
         listings=pd.DataFrame(dict(symbol=symbols, listing_date=pd.to_datetime(['2010-01-01'] * 2), delist_date=[pd.NaT] * 2)),
         calendar=pd.DataFrame({'date': dates}), benchmark=pd.DataFrame(dict(date=dates, symbol='000905.SH', open=100.)))
-    inputs = {g: QueryResult(f, SourceMetadata(cli.SOURCE_IDS[selection['routes'][g]], 'fixture-v1',
+    inputs = {g: QueryResult(f, SourceMetadata(selection['source_ids'][selection['routes'][g]], 'fixture-v1',
         acquired_at='2026-11-09T00:00:00Z', provenance=dict(source_kind='SYNTHETIC',
             research_table_sha256=content_identity(f), input_members=[]))) for g, f in data.items()}
     identities = [dict(archive='fixture.zip', member='fixture', content_sha256='a' * 64)]
@@ -225,18 +224,6 @@ def test_real_candidate_controlled_routes_enter_exploratory_builder(controlled, 
     assert builder.build_chunked.call_args.kwargs == dict(output_dir=config.output / 'dataset', config=config.chunked)
 
 
-def test_receipt_only_cli_never_claims_raw_consumption(controlled, tmp_path, monkeypatch):
-    definition, _, _ = controlled
-    manifest, output = tmp_path / 'definition.json', tmp_path / 'report.json'
-    manifest.write_text(json.dumps(definition), encoding='utf-8')
-    monkeypatch.setattr('sys.argv', ['audit', '--manifest', str(manifest), '--output', str(output)])
-    assert cli.main() == 1
-    report = json.loads(output.read_text(encoding='utf-8'))
-    assert report['actual_raw_consumption'] == report['upstream_d07']['raw_consumption'] == 'NOT_RUN'
-    assert report['engineering'] == 'FAIL'
-    assert report['formal_request'] == 'REJECTED'
-    assert len(report['receipts']) == 10
-    assert all(r['status'] == 'FAIL' for r in report['receipts'])
 
 
 def test_membership_manifest_must_match_consumed_bytes(tmp_path):
@@ -245,4 +232,12 @@ def test_membership_manifest_must_match_consumed_bytes(tmp_path):
         archive.writestr('manifest.json', json.dumps({'output_sha256': {'members_daily.csv': '0' * 64}}))
         archive.writestr('members_daily.csv', 'date,stock_code\n2021-01-04,600000.XSHG\n')
     with pytest.raises(ValueError, match='membership payload differs'):
-        cli.source_identities({}, tmp_path, path)
+        cli.source_identities({}, tmp_path, path, membership_label="synthetic-membership")
+
+
+def test_receipt_only_never_claims_raw_consumption(controlled):
+    definition, _, _ = controlled
+    report = cli.receipt_only(definition)
+    assert report["actual_raw_consumption"] == "NOT_RUN"
+    assert report["engineering"] == "FAIL"
+    assert report["formal_admission"] == "BLOCKED"

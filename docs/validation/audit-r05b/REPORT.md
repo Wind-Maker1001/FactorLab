@@ -259,3 +259,5 @@ R08 历史报告启动器 1 项按受限本地归档和原 Git 对象保全后�
 Current bounded discovery and private-input admission use caller-owned dates, seed, immutable manifest/receipt/label pins and sample count. Actual-value binding, ordering, budgets and receipt integrity retained. Exclusive historical delivery and committed-fixture assertions archived intact. Cross-sectional CLI uses installed sibling source files with identical hash inputs.
 
 Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current. Installed subprocess validation remains pending the committed wheel.
+
+Current bounded archive reading and six-input assembly use caller-owned benchmark and membership identity. Existing preflight owns exact source/security/window routes, pins and receipt-only diagnostics. Fixed D06/D07/P4 controllers retired with complete originals.

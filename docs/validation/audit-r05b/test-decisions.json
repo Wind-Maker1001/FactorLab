@@ -1159,10 +1159,10 @@
     {
       "source": "tests/evidence/test_p3_d06_diagnostic.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_duplicate_observations_are_rejected_not_fused, test_fold_uses_real_exit_boundary_in_addition_to_five_day_purge, test_full_history_warmup_precedes_membership_and_missing_sessions_propagate, test_invalid_warmup_blocks_security_without_changing_source. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current bounded archive reading and six-input assembly use caller-owned benchmark and membership identity. Existing preflight owns exact source/security/window routes, pins and receipt-only diagnostics. Fixed D06/D07/P4 controllers retired with complete originals.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Coverage accounting and calendar-boundary fixtures for aggregate diagnostics.",
       "fixtures": [],
       "test_functions": [
@@ -1179,7 +1179,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "b0457bd346ff92ad282a79ff1a4090621fea9854"
     },
     {
       "source": "tests/evidence/test_p4_d01_evidence.py",
@@ -18500,10 +18501,10 @@
     {
       "source": "tests/research/test_d06_readiness_integration.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_batch_calls_shared_diagnostics_without_cross_source_fusion, test_controlled_archive_adapter_and_receipt_rejection, test_future_outside_consumption_window_cannot_quarantine_history, test_input_identity_rejected. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current bounded archive reading and six-input assembly use caller-owned benchmark and membership identity. Existing preflight owns exact source/security/window routes, pins and receipt-only diagnostics. Fixed D06/D07/P4 controllers retired with complete originals.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Shared D06 computation and explicitly bounded historical evidence fixtures.",
       "fixtures": [],
       "test_functions": [
@@ -18531,15 +18532,16 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "b0457bd346ff92ad282a79ff1a4090621fea9854"
     },
     {
       "source": "tests/research/test_d07_git_receipt.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "ARCHIVE",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_missing_object_in_complete_repository_rejected, test_nonancestor_rejected, test_pinned_evidence_rejected, test_shallow_and_complete_receipts_match. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current bounded archive reading and six-input assembly use caller-owned benchmark and membership identity. Existing preflight owns exact source/security/window routes, pins and receipt-only diagnostics. Fixed D06/D07/P4 controllers retired with complete originals.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Pinned historical receipts in complete and shallow candidate repositories.",
       "fixtures": [
         "audit",
@@ -18560,7 +18562,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "b0457bd346ff92ad282a79ff1a4090621fea9854"
     },
     {
       "source": "tests/research/test_data_cache.py",
@@ -27046,8 +27049,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current bounded archive reading and six-input assembly use caller-owned benchmark and membership identity. Existing preflight owns exact source/security/window routes, pins and receipt-only diagnostics. Fixed D06/D07/P4 controllers retired with complete originals.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Small input-contract fixtures; no financial qualification is manufactured.",
       "fixtures": [],
       "test_functions": [
@@ -27082,7 +27085,8 @@
       "consumers": [
         "tests/research/test_p5_d01_data_quality.py"
       ],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "preservation_record_commit": "b0457bd346ff92ad282a79ff1a4090621fea9854"
     },
     {
       "source": "tests/research/test_p4_02_pipeline_cli.py",
@@ -27135,10 +27139,10 @@
     {
       "source": "tests/research/test_p4_03_controlled_inputs.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_ambiguous_or_false_source_registration_rejected, test_boundaries_missing_status_and_suspension_never_certify_history, test_exact_routes_reject_unregistered_window_symbol_and_pit_cutoff, test_future_outside_scope_does_not_change_historical_pins_or_time. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current bounded archive reading and six-input assembly use caller-owned benchmark and membership identity. Existing preflight owns exact source/security/window routes, pins and receipt-only diagnostics. Fixed D06/D07/P4 controllers retired with complete originals.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Controlled routing fixtures are software evidence, not market qualification.",
       "fixtures": [
         "controlled"
@@ -27167,7 +27171,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "b0457bd346ff92ad282a79ff1a4090621fea9854"
     },
     {
       "source": "tests/research/test_p4_04_allocation.py",

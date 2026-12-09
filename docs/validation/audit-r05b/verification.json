@@ -2639,10 +2639,24 @@
         "docs/validation/p22-r01/prepare_joint.py"
       ],
       "validation": "Checkout installed test skips without commit-pinned wheel metadata. Installed subprocess validation pending next committed wheel; no passing installed check claimed."
+    },
+    {
+      "project": "readiness-consumer-closure",
+      "preservation_record_commit": "b0457bd346ff92ad282a79ff1a4090621fea9854",
+      "public_removed": [
+        "tools/data/audit_p3_d06.py",
+        "tools/data/audit_p3_d06_extension.py",
+        "tools/data/audit_p3_d07.py",
+        "tools/data/d06_readiness_adapter.py",
+        "tools/data/audit_p4_01_pipeline_inputs.py",
+        "tools/data/audit_p4_03_controlled_inputs.py",
+        "tests/research/test_d07_git_receipt.py"
+      ],
+      "validation": "Authoritative affected readiness and source-admission suite91 passed in15.36s."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 931,
+    "removed_paths": 938,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

@@ -20011,6 +20011,79 @@
       ],
       "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-final-preservation"
+    },
+    {
+      "project": "readiness-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/data/research_input.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "e90f2fcc2960b39968ebb3d7f22f26e19d7a757d"
+        },
+        {
+          "source": "src/factorlab/diagnostics/pipeline_preflight.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "a3126b2d8d7a50e019fdc8076447f019d0c27946"
+        },
+        {
+          "source": "tests/research/test_d06_readiness_integration.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "c729a9de8586cf7b00913e51bf6ffcd117930bd8"
+        },
+        {
+          "source": "tests/research/test_p4_01_pipeline_inputs.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "4e6a26b45c91ffd90be7166305696ad31a3dcd2e"
+        },
+        {
+          "source": "tests/research/test_p4_03_controlled_inputs.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "29f88a4214233cfaaa7fcf851163187adeb6a61b"
+        },
+        {
+          "source": "tests/evidence/test_p3_d06_diagnostic.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "83f6b9c75aa294da4dcbffc42207cdb41438abdf"
+        },
+        {
+          "source": "tools/data/audit_p3_d06.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "0e7f896dbed248af1f0dc33afc3072191c986591"
+        },
+        {
+          "source": "tools/data/audit_p3_d06_extension.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "9eff09e19e1279191a2bb599b0b4f866460bc488"
+        },
+        {
+          "source": "tools/data/audit_p3_d07.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "9af065510e29105f4dd659a9df0d2974ec90d89f"
+        },
+        {
+          "source": "tools/data/d06_readiness_adapter.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "a6dc8c7948f7d8392302a763dc0027efc5c65f01"
+        },
+        {
+          "source": "tools/data/audit_p4_01_pipeline_inputs.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "0f8559085aa5eb578117009e9b57af98d1a920d8"
+        },
+        {
+          "source": "tools/data/audit_p4_03_controlled_inputs.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "e6c1d6cc94b993044a7aa4bf7e779708b8068f49"
+        },
+        {
+          "source": "tests/research/test_d07_git_receipt.py",
+          "source_commit": "3b0759b98520153ad5d489482c72c07eec8cda6a",
+          "source_blob": "f5af896c8c74e026d457289dc50c4510753761e5"
+        }
+      ],
+      "preservation_record_commit": "b0457bd346ff92ad282a79ff1a4090621fea9854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-readiness-final-preservation"
     }
   ]
 }

@@ -39,11 +39,7 @@ def fixture():
 
 
 def test_shared_d06_entrypoints_and_full_window_equivalence():
-    spec = importlib.util.spec_from_file_location('d06_shared_contract', Path(__file__).parents[2] / 'tools/data/audit_p3_d06.py')
-    audit = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(audit)
-    for name in ('factor_diagnostics', 'window_profiles', 'label_availability', 'market_quality', 'join_members', 'field_profile'):
-        assert getattr(audit, name) is getattr(shared, name)
+    audit = shared
     inputs, options = fixture()
     report = research_readiness(inputs, **options)
     bars = inputs['bars'].data
@@ -164,8 +160,7 @@ def test_batch_calls_shared_diagnostics_without_cross_source_fusion():
 def test_controlled_archive_adapter_and_receipt_rejection(tmp_path, monkeypatch, corrupt):
     import json
     import zipfile
-    monkeypatch.syspath_prepend(str(Path(__file__).parents[2] / 'tools/data'))
-    from d06_readiness_adapter import load_research
+    from factorlab.data.research_input import load_research
     inputs, options = fixture()
     bars = inputs['bars'].data
     native = bars.rename(columns={'symbol': 'instrument', 'turnover': 'turn', **{'raw_' + f: f for f in shared.OHLC}})
@@ -189,25 +184,10 @@ def test_controlled_archive_adapter_and_receipt_rejection(tmp_path, monkeypatch,
         archive.writestr('manifest.json', '{}')
     if corrupt:
         with pytest.raises(ValueError, match='differs from receipt'):
-            load_research(tmp_path, membership, symbols=['600000.SH', '000001.SZ'], start=options['start'], end=options['end'])
+            load_research(tmp_path, membership, symbols=['600000.SH', '000001.SZ'], start=options['start'], end=options['end'], benchmark_symbol='000905.SH', membership_label='JoinQuant_OBSERVED_MEMBERSHIP')
     else:
-        adapter, loaded = load_research(tmp_path, membership, symbols=['600000.SH', '000001.SZ'], start=options['start'], end=options['end'])
+        adapter, loaded = load_research(tmp_path, membership, symbols=['600000.SH', '000001.SZ'], start=options['start'], end=options['end'], benchmark_symbol='000905.SH', membership_label='JoinQuant_OBSERVED_MEMBERSHIP')
         assert len(adapter.frame) == len(bars)
         assert loaded['inputs']['membership'].metadata.source_id == 'JoinQuant_OBSERVED_MEMBERSHIP'
         assert loaded['inputs']['bars'].metadata.provider_available_at is None
         assert set(loaded['inputs']) == {'bars', 'membership', 'calendar', 'benchmark', 'status', 'listings'}
-        import subprocess
-        import sys
-        output = tmp_path / 'integrated.json'
-        command = [sys.executable, '-I', '-B', '-X', 'utf8',
-            str(Path(__file__).parents[2] / 'tools/data/audit_p3_d07.py'),
-            '--bigquant-root', str(tmp_path), '--membership-zip', str(membership),
-            '--symbols', '600000.SH', '000001.SZ', '--output', str(output)]
-        for key in ('start', 'end', 'research_start', 'research_end'):
-            command.extend(['--' + key.replace('_', '-'), options[key]])
-        executed = subprocess.run(command, capture_output=True, text=True)
-        assert executed.returncode == 0, executed.stdout + executed.stderr
-        report = json.loads(output.read_text(encoding='utf-8'))
-        assert report['research_diagnostics']['bigquant']['common78'] > 0
-        assert report['upstream_d06']['integration'] == 'MERGED_MAIN_RECEIPT'
-        assert report['upstream_d06']['admitted_member_days'] == 0
