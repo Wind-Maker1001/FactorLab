@@ -51411,27 +51411,27 @@
     },
     {
       "path": "tools/activate_p10_12_alpaca.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current tested explicit aggregate-policy activation preserves native strategy and refuses implicit training or promotion; deployed binding and safety identities remain operational contracts.",
       "bytes": 3291,
       "physical_lines": 59,
       "baseline_bytes": 3291,
       "baseline_physical_lines": 59,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/activate_p10_12_binance.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current tested DEMO deployment activation preserves bounded admission, entry/exit/restart and existing deployment identity contracts.",
       "bytes": 2232,
       "physical_lines": 39,
       "baseline_bytes": 2232,
       "baseline_physical_lines": 39,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/benchmark_e001_report.py",
@@ -53100,27 +53100,27 @@
     },
     {
       "path": "tools/p10_12_capital_evidence.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current read-only capital export preserves WAL snapshots, does not create or migrate state and uses typed nested identity redaction.",
       "bytes": 2461,
       "physical_lines": 51,
       "baseline_bytes": 2461,
       "baseline_physical_lines": 51,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/p10_12_online_acceptance.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current tested read-only online acceptance export preserves typed nested redaction and no database creation or state migration.",
       "bytes": 3916,
       "physical_lines": 83,
       "baseline_bytes": 3916,
       "baseline_physical_lines": 83,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/p11_01_capital_inventory.py",
@@ -53214,27 +53214,27 @@
     },
     {
       "path": "tools/p11_01_paper_capabilities.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current GET-only Paper capability probe requires explicit credentials, validates selectable symbols and has no execution adapter; convenience symbol sample is not historical data.",
       "bytes": 2530,
       "physical_lines": 49,
       "baseline_bytes": 2530,
       "baseline_physical_lines": 49,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/p11_01_prepare_instance.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current directly tested signed-admission instance preparation preserves existing registration and budget. Bounded operational capital recipe and identifiers bind actual lifecycle receipts.",
       "bytes": 5585,
       "physical_lines": 98,
       "baseline_bytes": 5585,
       "baseline_physical_lines": 98,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/p11_01_test_market_facts.py",
@@ -53268,15 +53268,15 @@
     },
     {
       "path": "tools/p11_02_natural_evidence.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current tested read-only transactional natural-account export preserves allocation basis, pending-buy reservations and typed receipt identities without invoking schema-migrating PortfolioStore construction.",
       "bytes": 4438,
       "physical_lines": 103,
       "baseline_bytes": 4438,
       "baseline_physical_lines": 103,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/p16_order_acceptance_strategy.py",
@@ -53349,39 +53349,39 @@
     },
     {
       "path": "tools/prepare_p10_12_alpaca.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current tested caller-driven native package preparation retains aggregate capital policy and no implicit model training or promotion.",
       "bytes": 4558,
       "physical_lines": 77,
       "baseline_bytes": 4558,
       "baseline_physical_lines": 77,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/prepare_p10_12_binance.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current tested bounded DEMO package preparation retains existing admission owners, entry/exit/restart behavior and explicit operational binding.",
       "bytes": 4270,
       "physical_lines": 68,
       "baseline_bytes": 4270,
       "baseline_physical_lines": 68,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/prepare_p11_01_binance.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current tested prepare/rebuild and expected-active deployment package flow retains actual parameter provenance and operational recovery identity; no historical input/result dependency.",
       "bytes": 7339,
       "physical_lines": 117,
       "baseline_bytes": 7339,
       "baseline_physical_lines": 117,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/prepare_p16_order_acceptance.py",
@@ -56320,11 +56320,11 @@
   ],
   "counts_by_category": {
     "UNREVIEWED": 643,
-    "HISTORICAL_ENGINEERING": 10,
+    "HISTORICAL_ENGINEERING": 9,
     "CORE": 365,
     "REPRODUCTION_ONLY": 63,
-    "PUBLIC_RESEARCH_INFRASTRUCTURE": 116,
-    "HISTORICAL_RESEARCH": 224,
+    "PUBLIC_RESEARCH_INFRASTRUCTURE": 126,
+    "HISTORICAL_RESEARCH": 215,
     "CURRENT_SOFTWARE_TEST": 936,
     "PUBLIC_FINANCIAL_DOMAIN": 4,
     "TEST_PACKAGE_SUPPORT": 6,
@@ -56341,8 +56341,8 @@
   },
   "counts_by_planned_action": {
     "REVIEW": 706,
-    "MIGRATE": 213,
-    "KEEP": 1619,
+    "MIGRATE": 203,
+    "KEEP": 1629,
     "ARCHIVE": 60,
     "EXTRACT_PUBLIC_THEN_ARCHIVE": 3,
     "FOLLOW_CONSUMERS": 42,

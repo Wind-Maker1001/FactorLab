@@ -377,3 +377,5 @@ Unconsumed fixed Monte Carlo campaign renderer embeds historical capital, costs 
 Current constrained runtime acceptance, recovery soak, read-only replacement preflight and DEMO_ONLY order acceptance remain public operational safety capabilities. Their native protocol labels and order identifiers are not historical research bindings.
 
 Caller-driven runtime admission, installed signal recovery, synthetic TradFi projection and bounded GET-only Preview resource diagnostics remain current public operational tools. Synthetic workload constants are not historical campaign assets.
+
+Current tested deployment preparation, activation, bounded capability probes and read-only account evidence exports remain operational infrastructure. Existing deployed identities, budget recipes and parameter provenance are current safety knowledge rather than historical-only campaign assets.

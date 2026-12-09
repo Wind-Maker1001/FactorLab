@@ -3917,6 +3917,21 @@
         "tools/measure_demo_get_recovery.py"
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    },
+    {
+      "paths": [
+        "tools/activate_p10_12_alpaca.py",
+        "tools/activate_p10_12_binance.py",
+        "tools/prepare_p10_12_alpaca.py",
+        "tools/prepare_p10_12_binance.py",
+        "tools/p10_12_capital_evidence.py",
+        "tools/p10_12_online_acceptance.py",
+        "tools/p11_01_paper_capabilities.py",
+        "tools/p11_01_prepare_instance.py",
+        "tools/prepare_p11_01_binance.py",
+        "tools/p11_02_natural_evidence.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
   ],
   "installed_validation": [
