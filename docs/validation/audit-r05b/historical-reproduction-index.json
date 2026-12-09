@@ -24774,6 +24774,64 @@
       ],
       "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation"
+    },
+    {
+      "project": "exploratory-final-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/exploratory/five_year.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "4c8db9f0a331a78f397e3b99efdc2222087091d3"
+        },
+        {
+          "source": "tests/research/test_five_year_pilot.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "e6cb3f01a788ab6d718db0ac342c143d3b7cf5ca"
+        },
+        {
+          "source": "src/factorlab/exploratory/acquire.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "9fd67b8ac7e81bd26092c8d9a5889f3113668980"
+        },
+        {
+          "source": "tests/research/test_exploratory_acquisition.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "adb93dcb6c25a824f84d5cce59271a1e8efdc1fc"
+        },
+        {
+          "source": "src/factorlab/exploratory/statistical_audit/inputs.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "5dc619325ca026e03a01ee55a04f89022ed6fa7b"
+        },
+        {
+          "source": "src/factorlab/exploratory/statistical_audit/delivery.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "cf086ff6bcc0d68a4829860128e8ca13e46a9f2d"
+        },
+        {
+          "source": "src/factorlab/exploratory/statistical_audit/__main__.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "d94b713714026705d945a68f6eaaf93b3338ddf8"
+        },
+        {
+          "source": "src/factorlab/exploratory/statistical_audit/report.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "c7ebdd8e6473daa3f324919518c8ab16087c5191"
+        },
+        {
+          "source": "tests/research/test_exploratory_statistical_delivery.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "fd9bb40143e0f3dae28f7a8ca8ff863129ef7dc9"
+        },
+        {
+          "source": "tests/research/test_exploratory_statistical_audit.py",
+          "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+          "source_blob": "6e73bddb97fcd7d9185756d4a61477221539fc77"
+        }
+      ],
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation"
     }
   ]
 }

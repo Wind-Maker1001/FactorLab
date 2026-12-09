@@ -221,12 +221,12 @@ def test_unmatured_tail_and_insufficient_A_keep_NA_with_B_members():
 
 def test_missing_private_input_fails_without_fallback(tmp_path):
     with pytest.raises(ExploratoryContractError, match="FileNotFoundError"):
-        load_frozen(tmp_path / "absent.json", tmp_path / "run", tmp_path / "public")
+        load_frozen(tmp_path / "absent.json", tmp_path / "run", tmp_path / "public", expected={})
     status, output = run(
         tmp_path / "absent.json",
         tmp_path / "run",
         tmp_path / "public",
-        tmp_path / "exploratory",
+        tmp_path / "exploratory", expected={},
     )
     assert status == "BLOCKED"
     r = verify_audit(output / "receipt.json")
@@ -366,12 +366,12 @@ def test_code_version_failure_produces_blocked_not_an_unhandled_exception(
     import subprocess
     from factorlab.exploratory.statistical_audit import __main__ as audit_main
 
-    def fail():
+    def fail(*_):
         raise subprocess.CalledProcessError(1, ["git", "merge-base"])
 
     monkeypatch.setattr(audit_main, "code_evidence", fail)
     status, output = run(
-        tmp_path / "absent.json", tmp_path, tmp_path, tmp_path / "exploratory"
+        tmp_path / "absent.json", tmp_path, tmp_path, tmp_path / "exploratory", expected={}
     )
     assert status == "BLOCKED"
     r = verify_audit(output / "receipt.json")
@@ -414,10 +414,12 @@ def test_frozen_lineage_failure_is_rejected_before_replay(
     source = tmp_path / "source.py"
     source.write_text("# SOFTWARE_TEST_ONLY\n", encoding="utf-8")
     code = {"source_sha256": {"source.py": sha256_file(source)}}
-    meta = {"data_version": inputs.DATA_VERSION, "files": {}}
+    (tmp_path / "manifest.json").write_text("SYNTHETIC_MANIFEST", encoding="utf-8")
+    expected = dict(data_version="synthetic-data-version", manifest_sha256=sha256_file(tmp_path / "manifest.json"), source_sha256=deepcopy(code["source_sha256"]))
+    meta = {"data_version": "synthetic-data-version", "files": {}}
     r = {
         "status": "SUCCESS",
-        "data_version": inputs.DATA_VERSION,
+        "data_version": "synthetic-data-version",
         "code_and_environment": deepcopy(code),
         "data_files": {},
     }
@@ -445,16 +447,111 @@ def test_frozen_lineage_failure_is_rejected_before_replay(
     monkeypatch.setattr(inputs, "analyze_frames", forbidden)
     with pytest.raises(ExploratoryContractError):
         inputs.load_frozen(
-            tmp_path / "manifest.json", private, tmp_path / "publication"
+            tmp_path / "manifest.json", private, tmp_path / "publication", expected=expected
         )
     monkeypatch.setattr(
-        audit_main, "code_evidence", lambda: {"software_test_only": True}
+        audit_main, "code_evidence", lambda *_: {"software_test_only": True}
     )
     status, dest = audit_main.run(
         tmp_path / "manifest.json",
         private,
         tmp_path / "publication",
-        tmp_path / "exploratory",
+        tmp_path / "exploratory", expected=expected,
     )
     assert status == "BLOCKED"
     assert verify_audit(dest / "receipt.json")["data_version"] is None
+
+
+def test_success_publication_requires_independent_contract(tmp_path):
+    from copy import deepcopy
+    from factorlab.exploratory.statistical_audit.schemas import CSV_COLUMNS
+
+    root = private_package(tmp_path)
+    for name in PUBLIC_FILES:
+        if name.endswith('.csv'):
+            pd.DataFrame(columns=CSV_COLUMNS[name]).to_csv(root / name, index=False)
+        elif name == 'input_audit.json':
+            (root / name).write_text('{}', encoding='utf-8')
+    digest = 'a' * 64
+    expected = dict(data_version='synthetic', baseline_commit='b' * 40,
+        manifest_sha256=digest, source_sha256={'source.py': digest},
+        symbols=['SYNTHETIC'], research_start='2024-01-01', research_end='2024-01-05',
+        signal_sessions=5, valid_rank_ic_dates=3)
+    code = dict(source_sha256={'audit.py': digest}, baseline_commit=expected['baseline_commit'],
+        git_revision_at_run='c' * 40)
+    evidence = dict(expected_contract=deepcopy(expected), data_version='synthetic',
+        baseline_commit=expected['baseline_commit'], verification_complete=True,
+        source_hashes_verified=True, security_level_replay_exact=True,
+        manifest_sha256=digest, private_run_receipt_sha256=digest, public_v2_receipt_sha256=digest,
+        input_files={'bars': digest}, frozen_derived_sha256={'derived': digest},
+        frozen_code_and_environment={'source_sha256': {'source.py': digest}},
+        symbols=['SYNTHETIC'], research_start='2024-01-01', research_end='2024-01-05',
+        signal_sessions=5, valid_rank_ic_dates=3, securities=1)
+    write_receipt(root, 'SUCCESS', evidence, code, [])
+    assert verify_audit(root / 'receipt.json', expected=expected)['status'] == 'SUCCESS'
+    public = publish_audit(root, tmp_path / 'published', expected=expected)
+    assert verify_audit(public / 'receipt.json', public=True, expected=expected)['status'] == 'SUCCESS'
+    for key, value in [('data_version', 'other'), ('baseline_commit', 'd' * 40),
+            ('manifest_sha256', 'e' * 64), ('source_sha256', {'source.py': 'f' * 64}),
+            ('symbols', ['OTHER']), ('research_start', '2023-01-01'),
+            ('signal_sessions', 6), ('valid_rank_ic_dates', 4)]:
+        changed = {**expected, key: value}
+        with pytest.raises(ExploratoryContractError, match='independent expected contract'):
+            verify_audit(root / 'receipt.json', expected=changed)
+    with pytest.raises(ExploratoryContractError, match='independent expected contract'):
+        publish_audit(root, tmp_path / 'without-declaration')
+
+
+def test_load_frozen_success_keeps_declared_pins_after_csv_replay(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from factorlab.exploratory.statistical_audit import inputs
+    from factorlab.exploratory.runner import FACTOR_NAMES, TARGET
+
+    private = tmp_path / 'private'
+    private.mkdir()
+    manifest_path = tmp_path / 'manifest.json'
+    manifest_path.write_text('SYNTHETIC_MANIFEST', encoding='utf-8')
+    (private / 'receipt.json').write_text('SYNTHETIC_RECEIPT', encoding='utf-8')
+    source = tmp_path / 'source.py'
+    source.write_text('# synthetic source bytes', encoding='utf-8')
+    dates = pd.date_range('2024-01-01', periods=3)
+    frame = pd.DataFrame({'date': dates, 'exit_date': dates, TARGET: [.1, .2, .3],
+        **{factor: [.1, .2, .3] for factor in FACTOR_NAMES}})
+    frame.to_parquet(private / 'derived_factor_labels.parquet', index=False)
+    daily = pd.DataFrame([dict(date=date, factor=factor, scope='ALL', RankIC=.2, IC=.1)
+        for date in dates for factor in FACTOR_NAMES])
+    coverage = pd.DataFrame(dict(date=dates, market_regime=['BULL'] * 3))
+    tables = {'daily_ic.csv': daily, 'daily_coverage.csv': coverage,
+        'regime_counts.csv': pd.DataFrame({'count': [3]}),
+        'security_coverage.csv': pd.DataFrame({'symbol': ['SYNTHETIC']}),
+        'quantile_returns.csv': pd.DataFrame({'future_return': [.1]})}
+    for name, table in tables.items():
+        table.to_csv(private / name, index=False)
+    expected = dict(data_version='synthetic-version', baseline_commit='b' * 40,
+        manifest_sha256=sha256_file(manifest_path), source_sha256={'source.py': sha256_file(source)},
+        symbols=['SYNTHETIC'], research_start='2024-01-01', research_end='2024-01-03',
+        factors=list(FACTOR_NAMES), signal_sessions=3, valid_rank_ic_dates=3)
+    manifest = dict(data_version='synthetic-version', files={}, sources=[],
+        sample={'symbols': ['SYNTHETIC']}, research_start='2024-01-01', research_end='2024-01-03')
+    receipt = dict(status='SUCCESS', data_version='synthetic-version', data_files={},
+        contract={'factors': list(FACTOR_NAMES)}, artifacts={},
+        code_and_environment={'source_sha256': dict(expected['source_sha256'])})
+    public = {**receipt, 'private_run_receipt_sha256': sha256_file(private / 'receipt.json')}
+    analysis = SimpleNamespace(frame=frame, daily_coverage=coverage,
+        evaluation=SimpleNamespace(daily_ic=daily, quantile_returns=tables['quantile_returns.csv']),
+        regime_counts=tables['regime_counts.csv'], security_coverage=tables['security_coverage.csv'])
+    monkeypatch.setattr(inputs, 'ROOT', tmp_path)
+    monkeypatch.setattr(inputs, 'load_dataset', lambda *a, **k: (None, None, None, manifest))
+    monkeypatch.setattr(inputs, 'verify_receipt', lambda *a: receipt)
+    monkeypatch.setattr(inputs, 'verify_publication', lambda *a: public)
+    monkeypatch.setattr(inputs, 'analyze_frames', lambda *a: analysis)
+    (tmp_path / 'publication').mkdir()
+    (tmp_path / 'publication' / 'receipt.json').write_text('SYNTHETIC_PUBLIC_RECEIPT', encoding='utf-8')
+    stored, panel, regimes, audit, evidence, original = inputs.load_frozen(
+        manifest_path, private, tmp_path / 'publication', expected=expected)
+    pd.testing.assert_frame_equal(stored, frame)
+    assert panel.shape == (3, len(FACTOR_NAMES))
+    assert evidence['expected_contract'] == expected
+    assert evidence['signal_sessions'] == evidence['valid_rank_ic_dates'] == 3
+    assert evidence['securities'] == 1
+    assert evidence['security_level_replay_exact'] is True

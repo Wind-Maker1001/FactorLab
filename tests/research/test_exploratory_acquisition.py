@@ -36,7 +36,7 @@ def test_cli_fresh_checkout_selects_live_or_explicit_cache(
     monkeypatch.setattr(
         acquisition, "acquire", lambda *args, **kwargs: calls.append((args, kwargs))
     )
-    acquisition.main(["--output", "private-dataset", "--research-start", "2024-01-02",
+    acquisition.main(["--output", "private-dataset", "--symbols", "600000.SH", "--research-start", "2024-01-02",
         "--research-end", "2024-01-05", "--history-start", "2023-01-01"] + cache_arguments)
     assert len(calls) == 1
     assert calls[0][0][0] == Path("private-dataset")

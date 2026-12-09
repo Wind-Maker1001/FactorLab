@@ -295801,7 +295801,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/research/test_exploratory_statistical_delivery.py",
@@ -295811,7 +295811,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/research/test_exploratory_statistical_delivery.py",
@@ -295821,7 +295821,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/research/test_exploratory_statistical_delivery.py",
@@ -295831,7 +295831,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/research/test_exploratory_statistical_delivery.py",
@@ -295841,7 +295841,7 @@
       "symbols": "FACTOR_NAMES",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/research/test_exploratory_statistical_delivery.py",
@@ -295851,7 +295851,7 @@
       "symbols": "MARKERS,PUBLIC_FILES,verify_audit",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/research/test_exploratory_statistical_delivery.py",
@@ -295861,7 +295861,7 @@
       "symbols": "DATA_VERSION",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tests/research/test_factor_candidates.py",
@@ -478027,6 +478027,11 @@
     },
     "tests/research/test_demo_grid_performance.py": {
       "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tests/research/test_exploratory_statistical_delivery.py": {
+      "destination": "projects/frozen-market-data-publication/snapshot/tests/research/test_exploratory_statistical_delivery.py",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },

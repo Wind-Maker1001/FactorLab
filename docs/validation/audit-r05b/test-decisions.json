@@ -19599,7 +19599,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged.",
+      "reason": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public.",
       "status": "SPLIT_VALIDATED",
       "purpose": "SYNTHETIC_TEST_ONLY: offline acquisition provenance regression tests.",
       "fixtures": [],
@@ -19632,7 +19632,7 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a"
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854"
     },
     {
       "source": "tests/research/test_exploratory_delivery.py",
@@ -19827,10 +19827,10 @@
     {
       "source": "tests/research/test_exploratory_statistical_audit.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "SYNTHETIC_TEST_ONLY statistical contracts, never empirical evidence.",
       "fixtures": [],
       "test_functions": [
@@ -19918,15 +19918,16 @@
           "family": "exploratory-statistical-audit",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854"
     },
     {
       "source": "tests/research/test_exploratory_statistical_delivery.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "family": "frozen-market-data-publication",
-      "reason": "unredistributed real-derived upstream audit",
-      "status": "EXPLICIT_CI_PUBLICATION_SELECTOR",
+      "reason": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Verify the shipped real-data derivative audit, without private market bytes.",
       "fixtures": [],
       "test_functions": [
@@ -19944,7 +19945,8 @@
       "consumers": [
         "tools/ci/run_checks.py"
       ],
-      "destination": "projects/frozen-market-data-publication/snapshot/tests/research/test_exploratory_statistical_delivery.py"
+      "destination": "projects/frozen-market-data-publication/snapshot/tests/research/test_exploratory_statistical_delivery.py",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854"
     },
     {
       "source": "tests/research/test_factor_ablation.py",
@@ -20662,7 +20664,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged.",
+      "reason": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public.",
       "status": "SPLIT_VALIDATED",
       "purpose": "SYNTHETIC_TEST_ONLY: offline five-year ingestion and evidence regressions.",
       "fixtures": [
@@ -20727,7 +20729,7 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a"
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854"
     },
     {
       "source": "tests/research/test_five_year_supplier_probe.py",

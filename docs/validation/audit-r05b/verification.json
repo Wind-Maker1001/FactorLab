@@ -3636,10 +3636,18 @@
         "configs/mc05_grid_tail.json"
       ],
       "validation": "Twenty-two fixture cases and one self-contained F06 definition case passed in extraction. Authoritative native execution and F06 integration selection passed6 cases in2.29s, including all registered grid scan cases."
+    },
+    {
+      "project": "exploratory-final-closure",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "public_removed": [
+        "tests/research/test_exploratory_statistical_delivery.py"
+      ],
+      "validation": "Extraction validation reused:52 pilot cases,2 acquisition CLI cases,35 audit cases, plus actual load_frozen successful-path regression after correcting expected-contract variable shadowing. Authoritative statistical audit suite passed36 cases in2.92s, including the loader shadowing regression and independent publication pin rejections."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1618,
+    "removed_paths": 1619,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

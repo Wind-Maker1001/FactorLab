@@ -46149,12 +46149,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "unredistributed real-derived upstream audit",
-      "bytes": 2639,
-      "physical_lines": 67,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2639,
       "baseline_physical_lines": 67,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "EXPLICIT_CI_PUBLICATION_SELECTOR"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "EXPLICIT_CI_PUBLICATION_SELECTOR",
+      "research_commit": null,
+      "destination": "projects/frozen-market-data-publication/snapshot/tests/research/test_exploratory_statistical_delivery.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tests/research/test_factor_ablation.py",
@@ -56336,8 +56339,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2658,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1068,
+    "BASELINE_RETAINED": 2657,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1069,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

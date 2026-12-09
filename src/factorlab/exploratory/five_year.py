@@ -29,10 +29,6 @@ from factorlab.exploratory.contract import (assert_exploratory_only,
 from factorlab.reproducibility import git_commit, package_versions
 
 
-DEFAULT_SYMBOLS = (
-    "600000.SH", "000001.SZ", "600519.SH", "000002.SZ", "300750.SZ",
-    "688981.SH", "601059.SH", "001289.SZ", "600112.SH", "000961.SZ",
-)
 SELECTION_METHOD = (
     "Fixed engineering strata across Shanghai/Shenzhen, older and later listings, "
     "corporate-action and historical-exit coverage challenges; frozen before any "
@@ -40,18 +36,6 @@ SELECTION_METHOD = (
     "no replacement of unavailable securities. Stratum labels are hypotheses until "
     "independently evidenced; not a historical CSI500 constituent pool."
 )
-STRATA = {
-    "600000.SH": "OLDER_LISTING_AND_CORPORATE_ACTION_CHALLENGE",
-    "000001.SZ": "OLDER_LISTING_CHALLENGE",
-    "600519.SH": "CORPORATE_ACTION_CHALLENGE",
-    "000002.SZ": "HISTORICAL_SECURITY_STATE_CHALLENGE",
-    "300750.SZ": "LATER_LISTING_2018_HYPOTHESIS",
-    "688981.SH": "LATER_LISTING_2020_HYPOTHESIS",
-    "601059.SH": "POST_WINDOW_START_LISTING_2021_HYPOTHESIS",
-    "001289.SZ": "POST_WINDOW_START_LISTING_2022_HYPOTHESIS",
-    "600112.SH": "HISTORICAL_EXIT_COVERAGE_CHALLENGE",
-    "000961.SZ": "HISTORICAL_EXIT_COVERAGE_CHALLENGE",
-}
 
 
 def _json(value):
@@ -59,7 +43,7 @@ def _json(value):
                        allow_nan=False) + "\n").encode("utf-8")
 
 
-def freeze_pilot(root, symbols=DEFAULT_SYMBOLS, synthetic_only=False):
+def freeze_pilot(root, symbols, synthetic_only=False):
     """Freeze once, before HTTP; unavailable names remain in the pilot."""
     if type(synthetic_only) is not bool:
         raise ValueError("explicit synthetic boolean required")
@@ -92,7 +76,7 @@ def freeze_pilot(root, symbols=DEFAULT_SYMBOLS, synthetic_only=False):
         "formal_admission": False,
         "synthetic_only": synthetic_only,
         "securities": [{"symbol": symbol,
-                        "selection_stratum": STRATA.get(symbol, "CUSTOM_FROZEN_ENGINEERING_SAMPLE"),
+                        "selection_stratum": "CALLER_DECLARED_ENGINEERING_SAMPLE",
                         "identity_status": "UNVERIFIED",
                         "listing_status": "UNVERIFIED",
                         "historical_membership": "UNVERIFIED"}
@@ -430,7 +414,7 @@ def acquire_pilot(root, history_start, research_start,
                   research_end, benchmark_cache_root=None,
                   akshare_module=None, progress=print, synthetic_only=False,
                   timeout_seconds=10.0, retry_count=0, lock_timeout_seconds=0.0,
-                  benchmark_evidence_root=None):
+                  benchmark_evidence_root=None, *, symbols):
     """Serialize a whole pilot acquisition before allocating evidence names.
 
     The existing ParquetBarCache OS writer lock protects RecordingAKShare's
@@ -443,7 +427,7 @@ def acquire_pilot(root, history_start, research_start,
     lock_cache = ParquetBarCache(root / "cache", lock_timeout_seconds=lock_timeout_seconds)
     with lock_cache._writer_lock(PILOT_LOCK_SYMBOL):
         return _acquire_pilot_locked(
-            root, history_start=history_start, research_start=research_start,
+            root, history_start=history_start, research_start=research_start, symbols=symbols,
             research_end=research_end, benchmark_cache_root=benchmark_cache_root,
             akshare_module=akshare_module, progress=progress, synthetic_only=synthetic_only,
             timeout_seconds=timeout_seconds, retry_count=retry_count,
@@ -453,7 +437,7 @@ def acquire_pilot(root, history_start, research_start,
 def _acquire_pilot_locked(root, history_start, research_start,
                           research_end, benchmark_cache_root=None,
                           akshare_module=None, progress=print, synthetic_only=False,
-                          timeout_seconds=10.0, retry_count=0, benchmark_evidence_root=None):
+                          timeout_seconds=10.0, retry_count=0, benchmark_evidence_root=None, *, symbols):
     """Bounded single-source RAW/HFQ pilot; failures stay in the frozen sample.
 
     Every invocation publishes a new manifest and independent receipt. Successful
@@ -468,7 +452,7 @@ def _acquire_pilot_locked(root, history_start, research_start,
     if type(retry_count) is not int or retry_count not in {0, 1}:
         raise ValueError("pilot permits zero or one retry")
     root = safe_path(Path(root))
-    sample = freeze_pilot(root, synthetic_only=synthetic_only)
+    sample = freeze_pilot(root, symbols, synthetic_only=synthetic_only)
     run = safe_path(root / "runs" / (pd.Timestamp(utc_now()).strftime("%Y%m%dT%H%M%S%fZ") + "-" + uuid.uuid4().hex[:8]), root)
     run.mkdir(parents=True, exist_ok=False)
     _copy_bound(root / "sample.json", run / "sample.json")
@@ -1078,8 +1062,10 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     freeze = commands.add_parser("freeze", help="freeze the engineering sample before HTTP")
     freeze.add_argument("--root", required=True, type=Path)
+    freeze.add_argument("--symbols", required=True, nargs="+")
     acquire = commands.add_parser("acquire", help="fetch bounded RAW/HFQ pilot and immutable receipts")
     acquire.add_argument("--root", required=True, type=Path)
+    acquire.add_argument("--symbols", required=True, nargs="+")
     acquire.add_argument("--benchmark-cache", type=Path)
     acquire.add_argument("--benchmark-evidence-root", type=Path)
     acquire.add_argument("--history-start", required=True)
@@ -1091,7 +1077,7 @@ def main(argv=None):
     verify.add_argument("--manifest", required=True, type=Path)
     args = parser.parse_args(argv)
     if args.command == "freeze":
-        sample = freeze_pilot(args.root)
+        sample = freeze_pilot(args.root, args.symbols)
         print(json.dumps({"sample": str(args.root / "sample.json"), "symbols": sample["symbols"], "pit": False}))
         return 0
     if args.command == "verify":
@@ -1099,7 +1085,7 @@ def main(argv=None):
         print(json.dumps({"verified": True, "statuses": result["manifest"]["statuses"],
                           "verification": result["verification"], "formal_admission": False}))
         return 0
-    result = acquire_pilot(args.root, history_start=args.history_start, research_start=args.research_start,
+    result = acquire_pilot(args.root, symbols=args.symbols, history_start=args.history_start, research_start=args.research_start,
                            research_end=args.research_end, benchmark_cache_root=args.benchmark_cache,
                            benchmark_evidence_root=args.benchmark_evidence_root,
                            timeout_seconds=args.timeout_seconds, retry_count=args.retry_count)

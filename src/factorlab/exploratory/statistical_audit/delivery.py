@@ -17,7 +17,7 @@ from ..contract import (
 )
 from ..runner import _safe_output_root
 from ...reproducibility import package_versions
-from .inputs import ROOT, BASELINE, DATA_VERSION
+from .inputs import ROOT
 from .statistics import BLOCK, REPEATS, SEED, LAGS, MIN_DAYS
 from .schemas import CSV_COLUMNS
 
@@ -37,10 +37,6 @@ PUBLIC_FILES = frozenset(
         "quintile_daily.csv",
         "quintile_spread.csv",
         "quintile_monthly.csv",
-        "rankic_intervals.png",
-        "regime_intervals.png",
-        "quintile_sensitivity.png",
-        "temporal_coverage.png",
     }
 )
 PARAMETERS = dict(
@@ -80,18 +76,18 @@ def write_json(path, payload):
     )
 
 
-def code_evidence():
+def code_evidence(expected):
     paths = list(Path(__file__).parent.glob("*.py"))
     hashes = {p.relative_to(ROOT).as_posix(): sha256_file(p) for p in sorted(paths)}
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()
     subprocess.run(
-        ["git", "merge-base", "--is-ancestor", BASELINE, revision], cwd=ROOT, check=True
+        ["git", "merge-base", "--is-ancestor", expected["baseline_commit"], revision], cwd=ROOT, check=True
     )
     return dict(
         git_revision_at_run=revision,
-        baseline_commit=BASELINE,
+        baseline_commit=expected["baseline_commit"],
         source_sha256=hashes,
         source_hash_policy="EXACT_SOURCE_BYTES_INCLUDING_LINE_ENDINGS",
         python=platform.python_version(),
@@ -139,16 +135,16 @@ def write_receipt(
     return receipt
 
 
-def verify_audit(path, public=False):
+def verify_audit(path, public=False, *, expected=None):
     path = Path(path)
     r = json.loads(path.read_text(encoding="utf-8"))
     assert_exploratory_only(r)
-    expected = (
+    expected_schema = (
         "EXPLORATORY_STATISTICAL_AUDIT_PUBLIC_V1"
         if public
         else "EXPLORATORY_STATISTICAL_AUDIT_PRIVATE_V1"
     )
-    if r.get("schema") != expected or r.get("receipt_sha256") != identity(r):
+    if r.get("schema") != expected_schema or r.get("receipt_sha256") != identity(r):
         raise ExploratoryContractError("audit schema or semantic hash mismatch")
     if (
         r.get("status") not in {"SUCCESS", "BLOCKED"}
@@ -173,24 +169,31 @@ def verify_audit(path, public=False):
         raise ExploratoryContractError("audit frozen metadata/parameters mismatch")
     if r["status"] == "SUCCESS":
         evidence = r.get("input_audit", {})
+        if expected is None or evidence.get("expected_contract") != expected:
+            raise ExploratoryContractError("complete verified independent expected contract required")
         if (
             set(artifacts) != set(allowed)
-            or r.get("data_version") != DATA_VERSION
-            or evidence.get("data_version") != DATA_VERSION
+            or r.get("data_version") != expected["data_version"]
+            or evidence.get("data_version") != expected["data_version"]
+            or evidence.get("manifest_sha256") != expected["manifest_sha256"]
+            or evidence.get("frozen_code_and_environment", {}).get("source_sha256") != expected["source_sha256"]
+            or evidence.get("symbols") != expected["symbols"]
+            or evidence.get("research_start") != expected["research_start"]
+            or evidence.get("research_end") != expected["research_end"]
             or evidence.get("source_hashes_verified") is not True
             or evidence.get("security_level_replay_exact") is not True
-            or evidence.get("valid_rank_ic_dates") != 236
-            or evidence.get("signal_sessions") != 242
-            or evidence.get("securities") != 50
+            or evidence.get("valid_rank_ic_dates") != expected["valid_rank_ic_dates"]
+            or evidence.get("signal_sessions") != expected["signal_sessions"]
+            or evidence.get("securities") != len(expected["symbols"])
             or not r.get("code_and_environment", {}).get("source_sha256")
-            or r.get("code_and_environment", {}).get("baseline_commit") != BASELINE
+            or r.get("code_and_environment", {}).get("baseline_commit") != expected["baseline_commit"]
         ):
             raise ExploratoryContractError(
                 "complete verified frozen SUCCESS package required"
             )
         if (
             evidence.get("verification_complete") is not True
-            or evidence.get("baseline_commit") != BASELINE
+            or evidence.get("baseline_commit") != expected["baseline_commit"]
             or r["code_and_environment"].get("git_revision_at_run") is None
         ):
             raise ExploratoryContractError("complete input/code verification required")
@@ -249,9 +252,9 @@ def verify_audit(path, public=False):
     return r
 
 
-def publish_audit(private_dir, destination):
+def publish_audit(private_dir, destination, *, expected=None):
     private_dir, destination = Path(private_dir), Path(destination)
-    r = verify_audit(private_dir / "receipt.json")
+    r = verify_audit(private_dir / "receipt.json", expected=expected)
     if destination.exists():
         raise ExploratoryContractError(
             "audit publication is immutable; choose new directory"
@@ -268,16 +271,16 @@ def publish_audit(private_dir, destination):
         public=True,
         private_hash=sha256_file(private_dir / "receipt.json"),
     )
-    verify_audit(destination / "receipt.json", public=True)
+    verify_audit(destination / "receipt.json", public=True, expected=expected)
     return destination
 
 
-def audit_destination(output_root, evidence, code):
+def audit_destination(output_root, evidence, code, *, expected=None):
     root = _safe_output_root(output_root)
     key = identity(dict(input=evidence, code=code, parameters=PARAMETERS))[:16]
     destination = root / "statistical-audit" / key
     if destination.exists():
-        verify_audit(destination / "receipt.json")
+        verify_audit(destination / "receipt.json", expected=expected)
         return destination, True
     destination.mkdir(parents=True)
     return destination, False

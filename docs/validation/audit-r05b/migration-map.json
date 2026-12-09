@@ -39016,10 +39016,10 @@
       "physical_lines": 756,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-acquisition-final-preservation",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged."
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     },
     {
       "source": "src/factorlab/exploratory/contract.py",
@@ -40197,10 +40197,10 @@
       "physical_lines": 1111,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-acquisition-final-preservation",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged."
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     },
     {
       "source": "src/factorlab/exploratory/publication.py",
@@ -40542,7 +40542,7 @@
     {
       "source": "src/factorlab/exploratory/statistical_audit/__main__.py",
       "family": "exploratory-statistical-audit",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -40594,13 +40594,17 @@
       "source_blob": "d94b713714026705d945a68f6eaaf93b3338ddf8",
       "bytes": 7033,
       "physical_lines": 190,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     },
     {
       "source": "src/factorlab/exploratory/statistical_audit/delivery.py",
       "family": "exploratory-statistical-audit",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -40711,13 +40715,17 @@
       "source_blob": "cf086ff6bcc0d68a4829860128e8ca13e46a9f2d",
       "bytes": 10157,
       "physical_lines": 283,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     },
     {
       "source": "src/factorlab/exploratory/statistical_audit/inputs.py",
       "family": "exploratory-statistical-audit",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -40783,8 +40791,12 @@
       "source_blob": "5dc619325ca026e03a01ee55a04f89022ed6fa7b",
       "bytes": 7343,
       "physical_lines": 172,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     },
     {
       "source": "src/factorlab/exploratory/statistical_audit/quintiles.py",
@@ -40820,7 +40832,7 @@
     {
       "source": "src/factorlab/exploratory/statistical_audit/report.py",
       "family": "exploratory-statistical-audit",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -40873,8 +40885,12 @@
       "source_blob": "c7ebdd8e6473daa3f324919518c8ab16087c5191",
       "bytes": 17601,
       "physical_lines": 261,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     },
     {
       "source": "src/factorlab/exploratory/statistical_audit/schemas.py",
@@ -59493,7 +59509,7 @@
     {
       "source": "tests/research/test_exploratory_statistical_delivery.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "family": "frozen-market-data-publication",
       "reason": "unredistributed real-derived upstream audit",
       "status": "EXPLICIT_CI_PUBLICATION_SELECTOR",
@@ -59519,9 +59535,12 @@
       "source_blob": "fd9bb40143e0f3dae28f7a8ca8ff863129ef7dc9",
       "bytes": 2639,
       "physical_lines": 67,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     },
     {
       "source": "tests/research/test_factor_discovery_delivery.py",
@@ -68095,10 +68114,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-acquisition-final-preservation",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged."
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     },
     {
       "source": "tests/research/test_exploratory_acquisition.py",
@@ -68107,10 +68126,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-acquisition-final-preservation",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged."
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     },
     {
       "source": "tests/research/test_adjustment_foundation.py",
@@ -68315,6 +68334,18 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public."
+    },
+    {
+      "source": "tests/research/test_exploratory_statistical_audit.py",
+      "source_commit": "f0404b9afb3fc25b28789e1deda623d6dff5f990",
+      "source_blob": "6e73bddb97fcd7d9185756d4a61477221539fc77",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "7f11cf01a8ebfa91d5e18a51957e6653a083d854",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-exploratory-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Acquisition and five-year preparation require caller-owned symbols. Statistical audit requires independently declared manifest/source identities, baseline, symbols, windows and observation counts through loading, execution and publication; historical narrative and exclusive delivered-campaign assertions retire. Existing statistical algorithms, privacy schemas, source-byte checks and refusal contracts remain public."
     }
   ],
   "mixed_registration_closures": {
