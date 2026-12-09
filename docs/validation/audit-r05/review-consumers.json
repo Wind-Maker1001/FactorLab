@@ -6736,5 +6736,12 @@
     "tools/research/p22_02_study.py",
     "tools/research/p22_04_prepare.py"
   ],
-  "research_copy_consumers": "No tracked source/tests/CLI/config/current-doc consumers of the three removed research helpers; migration inventories and original validation module list are historical evidence."
+  "research_copy_consumers": "No tracked source/tests/CLI/config/current-doc consumers of the three removed research helpers; migration inventories and original validation module list are historical evidence.",
+  "independent_scan_review": {
+    "original_sources": 85,
+    "confirmed_additional_consumer": "docs/validation/p22-r01/prepare_joint.py:20",
+    "further_confirmed_omissions": 0,
+    "supplement": "Independent tracked Python/shell/YAML/TOML basename search; extra regime_workloads symbol matches are unrelated.",
+    "scope": "Conservative candidate scan plus semantic review, not a general path-expression resolver"
+  }
 }

@@ -55,3 +55,5 @@ Azure B2ats v2 / 2 vCPU / 1 GiB / Ubuntu 24.04 x64 / 最短一分钟周期及生
 依赖补齐且不安装科研包的默认 `pytest --collect-only` 收集 14729 项（2 项 deselect），没有迁移引入的模块收集错误；唯一错误为原基线也缺少 `.github/workflows/market-admission.yml` 的历史安全控制前置条件，另有可选 torch skip。没有删除测试、跳过该错误或放宽断言。批量核查和实际验证见 `review-consumers.json`、`review-validation.json` 及本轮 XML。
 
 科研修复分支最终提交 `b75a20cc5fb33ef2da54f2ecc989a16dca9e7420`。含此次证据的规模快照相对迁移基线：Python 文件净减 76、物理行净减 10,245、工具净减 42、测试文件净减 27；文档净增 21，逻辑字节净增 463,245。该值为加入最终说明前的标记快照，不将新增验证材料当作源码减量。公共 wheel 和模块图未改变，无需重复构建或架构测试。
+
+本轮限域独立复审完成：覆盖恢复工具、科研三副本删除、RSS 进程退出采样竞态与真实子进程回归，未发现可操作正确性缺陷；对原 85 来源独立补扫未发现第四处真实消费者遗漏。`check_migration_consumers.py` 是候选引用扫描，配合语义复核，不是完整 sys.path 或路径数据流解析。P1/P2 两条 review threads 已回复并解决，公共修复提交 `aac8ca39`；科研修正见 [Research PR #1](https://github.com/Wind-Maker1001/FactorLab-Research/pull/1)，未自动合并。

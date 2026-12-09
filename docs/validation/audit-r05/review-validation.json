@@ -16,5 +16,10 @@
   ],
   "notice_tests_passed": 9,
   "measure_subprocess_tests_passed": 1,
-  "credit_preparer": "Restored p22_04_prepare CLI generated controlled inputs and manifest successfully; no historical Runner study executed"
+  "credit_preparer": "Restored p22_04_prepare CLI generated controlled inputs and manifest successfully; no historical Runner study executed",
+  "subprocess_initial_observations": [
+    "Valid synthetic replay launched real installed study but strategy worker rejected external IO; no historical research executed.",
+    "Short invalid-window subprocess exposed psutil process-tree enumeration exit race; fixed sampling enumeration and bounded negative-case subprocess passed."
+  ],
+  "research_correction_pr": "https://github.com/Wind-Maker1001/FactorLab-Research/pull/1"
 }
