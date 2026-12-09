@@ -271,7 +271,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p16_r01_alpha_discovery.json",
@@ -110851,7 +110851,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110861,7 +110861,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110871,7 +110871,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110881,7 +110881,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110891,7 +110891,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110901,7 +110901,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110911,7 +110911,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110921,7 +110921,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110931,7 +110931,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110941,7 +110941,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110951,7 +110951,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110961,7 +110961,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110971,7 +110971,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110981,7 +110981,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -110991,7 +110991,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111001,7 +111001,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111011,7 +111011,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111021,7 +111021,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111031,7 +111031,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111041,7 +111041,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111051,7 +111051,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111061,7 +111061,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111071,7 +111071,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111081,7 +111081,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/signed-refresh-runtime-transition.json",
@@ -111091,7 +111091,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111101,7 +111101,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111111,7 +111111,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111121,7 +111121,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111131,7 +111131,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111141,7 +111141,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111151,7 +111151,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111161,7 +111161,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111171,7 +111171,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111181,7 +111181,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111191,7 +111191,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111201,7 +111201,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111211,7 +111211,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111221,7 +111221,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111231,7 +111231,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111241,7 +111241,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111251,7 +111251,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111261,7 +111261,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111271,7 +111271,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111281,7 +111281,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111291,7 +111291,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111301,7 +111301,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111311,7 +111311,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111321,7 +111321,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-02/zero-position-runtime-transition.json",
@@ -111331,7 +111331,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-03/REPORT.md",
@@ -111341,7 +111341,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-03/REPORT.md",
@@ -111351,7 +111351,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-03/REPORT.md",
@@ -111361,7 +111361,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-03/REPORT.md",
@@ -111371,7 +111371,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-04/REPORT.md",
@@ -111381,7 +111381,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-04/REPORT.md",
@@ -111391,7 +111391,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-04/REPORT.md",
@@ -111401,7 +111401,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p16-04/REPORT.md",
@@ -111411,7 +111411,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p17-05/REPORT.md",
@@ -112101,7 +112101,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p21-03/REPORT.md",
@@ -172571,7 +172571,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172581,7 +172581,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172591,7 +172591,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172601,7 +172601,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172611,7 +172611,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172621,7 +172621,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172631,7 +172631,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172641,7 +172641,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172651,7 +172651,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172661,7 +172661,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172671,7 +172671,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172681,7 +172681,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172691,7 +172691,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172701,7 +172701,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172711,7 +172711,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172721,7 +172721,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172731,7 +172731,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172741,7 +172741,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172751,7 +172751,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172761,7 +172761,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172771,7 +172771,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172781,7 +172781,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172791,7 +172791,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172801,7 +172801,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172811,7 +172811,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172821,7 +172821,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172831,7 +172831,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172841,7 +172841,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172851,7 +172851,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172861,7 +172861,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172871,7 +172871,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172881,7 +172881,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172891,7 +172891,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172901,7 +172901,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172911,7 +172911,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172921,7 +172921,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172931,7 +172931,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172941,7 +172941,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172951,7 +172951,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172961,7 +172961,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172971,7 +172971,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172981,7 +172981,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -172991,7 +172991,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173001,7 +173001,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173011,7 +173011,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173021,7 +173021,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173031,7 +173031,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173041,7 +173041,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173051,7 +173051,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173061,7 +173061,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173071,7 +173071,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173081,7 +173081,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173091,7 +173091,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173101,7 +173101,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173111,7 +173111,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173121,7 +173121,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173131,7 +173131,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173141,7 +173141,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173151,7 +173151,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173161,7 +173161,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173171,7 +173171,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173181,7 +173181,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173191,7 +173191,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173201,7 +173201,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173211,7 +173211,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173221,7 +173221,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173231,7 +173231,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173241,7 +173241,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173251,7 +173251,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173261,7 +173261,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173271,7 +173271,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173281,7 +173281,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173291,7 +173291,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173301,7 +173301,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173311,7 +173311,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173321,7 +173321,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173331,7 +173331,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173341,7 +173341,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173351,7 +173351,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173361,7 +173361,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173371,7 +173371,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173381,7 +173381,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173391,7 +173391,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173401,7 +173401,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173411,7 +173411,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173421,7 +173421,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173431,7 +173431,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173441,7 +173441,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173451,7 +173451,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173461,7 +173461,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173471,7 +173471,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173481,7 +173481,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173491,7 +173491,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173501,7 +173501,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173511,7 +173511,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173521,7 +173521,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173531,7 +173531,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173541,7 +173541,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173551,7 +173551,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173561,7 +173561,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173571,7 +173571,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173581,7 +173581,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173591,7 +173591,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173601,7 +173601,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173611,7 +173611,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173621,7 +173621,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173631,7 +173631,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173641,7 +173641,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173651,7 +173651,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173661,7 +173661,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173671,7 +173671,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173681,7 +173681,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173691,7 +173691,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173701,7 +173701,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173711,7 +173711,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173721,7 +173721,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173731,7 +173731,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173741,7 +173741,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173751,7 +173751,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173761,7 +173761,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173771,7 +173771,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173781,7 +173781,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173791,7 +173791,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173801,7 +173801,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173811,7 +173811,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173821,7 +173821,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173831,7 +173831,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173841,7 +173841,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173851,7 +173851,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173861,7 +173861,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173871,7 +173871,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173881,7 +173881,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173891,7 +173891,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173901,7 +173901,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173911,7 +173911,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173921,7 +173921,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173931,7 +173931,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173941,7 +173941,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173951,7 +173951,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173961,7 +173961,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173971,7 +173971,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173981,7 +173981,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -173991,7 +173991,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174001,7 +174001,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174011,7 +174011,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174021,7 +174021,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174031,7 +174031,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174041,7 +174041,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174051,7 +174051,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174061,7 +174061,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "UNRELATED_GENERIC_OUTPUT_BASENAME_NOT_EVIDENCE_CONSUMER"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174071,7 +174071,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "UNRELATED_GENERIC_OUTPUT_BASENAME_NOT_EVIDENCE_CONSUMER"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174081,7 +174081,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174091,7 +174091,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174101,7 +174101,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174111,7 +174111,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174121,7 +174121,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174131,7 +174131,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174141,7 +174141,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174151,7 +174151,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174161,7 +174161,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174171,7 +174171,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174181,7 +174181,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174191,7 +174191,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174201,7 +174201,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174211,7 +174211,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174221,7 +174221,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174231,7 +174231,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174241,7 +174241,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174251,7 +174251,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174261,7 +174261,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174271,7 +174271,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174281,7 +174281,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174291,7 +174291,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174301,7 +174301,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174311,7 +174311,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174321,7 +174321,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174331,7 +174331,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174341,7 +174341,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174351,7 +174351,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174361,7 +174361,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174371,7 +174371,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174381,7 +174381,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174391,7 +174391,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174401,7 +174401,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174411,7 +174411,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174421,7 +174421,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174431,7 +174431,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174441,7 +174441,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174451,7 +174451,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174461,7 +174461,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174471,7 +174471,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174481,7 +174481,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174491,7 +174491,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174501,7 +174501,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174511,7 +174511,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174521,7 +174521,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174531,7 +174531,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174541,7 +174541,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174551,7 +174551,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174561,7 +174561,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174571,7 +174571,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174581,7 +174581,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174591,7 +174591,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174601,7 +174601,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174611,7 +174611,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174621,7 +174621,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174631,7 +174631,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174641,7 +174641,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174651,7 +174651,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174661,7 +174661,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174671,7 +174671,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_report.py",
@@ -174681,7 +174681,7 @@
       "symbols": "ALL_EXECUTION_PROFILES,LIFECYCLE_LABELS",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/experiments/p8_r11_study.py",
@@ -471010,6 +471010,11 @@
       "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "configs/research/p15_r01_funding_carry.json": {
+      "destination": "reproduction/p15_r01_funding_carry/snapshot/configs/research/p15_r01_funding_carry.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/p16_r01_alpha_discovery.json": {
       "destination": "reproduction/p14-alpha-discovery/snapshot/configs/research/p16_r01_alpha_discovery.json",
       "research_commit": "78d94b65b305b65daea84e02fc63158bfe9d6a79",
@@ -471162,6 +471167,201 @@
     },
     "docs/validation/p15-04/REPORT.md": {
       "destination": "archives/engineering/p15-04/snapshot/docs/validation/p15-04/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-01/REPORT.md": {
+      "destination": "archives/engineering/p16-01/snapshot/docs/validation/p16-01/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-02/REPORT.md": {
+      "destination": "archives/engineering/p16-02/snapshot/docs/validation/p16-02/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-02/capacity-evidence.json": {
+      "destination": "archives/engineering/p16-02/snapshot/docs/validation/p16-02/capacity-evidence.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-02/official-roundtrip.json": {
+      "destination": "archives/engineering/p16-02/snapshot/docs/validation/p16-02/official-roundtrip.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-02/signed-refresh-runtime-transition.json": {
+      "destination": "archives/engineering/p16-02/snapshot/docs/validation/p16-02/signed-refresh-runtime-transition.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-02/zero-position-runtime-transition.json": {
+      "destination": "archives/engineering/p16-02/snapshot/docs/validation/p16-02/zero-position-runtime-transition.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-03/REPORT.md": {
+      "destination": "archives/engineering/p16-03/snapshot/docs/validation/p16-03/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/REPORT.md": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/activation-receipt.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/activation-receipt.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/boundary-account-evidence.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/boundary-account-evidence.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/boundary-restart-receipt.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/boundary-restart-receipt.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/boundary-runtime-admission.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/boundary-runtime-admission.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/boundary-runtime-preflight.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/boundary-runtime-preflight.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/capital-allocation.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/capital-allocation.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/completed-window-capital-orders.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/completed-window-capital-orders.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/completed-window-history-audit.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/completed-window-history-audit.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/completed-window-operational.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/completed-window-operational.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/execution-qualification.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/execution-qualification.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/final-capital-orders.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/final-capital-orders.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/final-history-audit.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/final-history-audit.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/final-operational.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/final-operational.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/nullable-capital-order-audit.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/nullable-capital-order-audit.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/nullable-history-audit.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/nullable-history-audit.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/nullable-operational.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/nullable-operational.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/official-market.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/official-market.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/original-worker-recovery.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/original-worker-recovery.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/p16-04-async-admission.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/p16-04-async-admission.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/p16-04-async-field-baseline.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/p16-04-async-field-baseline.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/p16-04-nullable-admission.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/p16-04-nullable-admission.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/p16-04-official-conflicts.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/p16-04-official-conflicts.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/realtime-inputs.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/realtime-inputs.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/required-field-attempt-audit.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/required-field-attempt-audit.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/research-evidence.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/research-evidence.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/runtime-admission.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/runtime-admission.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/runtime-preflight.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/runtime-preflight.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/terminal-fields.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/terminal-fields.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/warmup-progress.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/warmup-progress.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/warmup-runtime-admission.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/warmup-runtime-admission.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p16-04/warmup-state-only-receipt.json": {
+      "destination": "archives/engineering/p16-04/snapshot/docs/validation/p16-04/warmup-state-only-receipt.json",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
@@ -474650,6 +474850,56 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/p21-01/REPORT.md": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-01/acceptance.json": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/acceptance.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-01/acceptance.py": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/acceptance.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-01/exchanges.md": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/exchanges.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-01/local-assets.md": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/local-assets.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-01/local-investigation.json": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/local-investigation.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-01/local-native-samples.json": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/local-native-samples.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-01/oi-capability.json": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/oi-capability.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-01/resources.json": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/resources.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-01/sec.md": {
+      "destination": "archives/engineering/p21-01/snapshot/docs/validation/p21-01/sec.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p21-02/IMPLEMENTATION.md": {
       "destination": "archives/engineering/p21-02/snapshot/docs/validation/p21-02/IMPLEMENTATION.md",
       "research_commit": null,
@@ -475850,6 +476100,11 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "src/factorlab/experiments/p8_r11_report.py": {
+      "destination": "reproduction/p8-r11-unified-grid-lifecycle/snapshot/src/factorlab/experiments/p8_r11_report.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "src/factorlab/experiments/perp_risk.py": {
       "destination": "projects/perpetual-risk/snapshot/src/factorlab/experiments/perp_risk.py",
       "research_commit": "c3f584e80b4c2d15705a0b03aee459372146d6c6",
@@ -476427,6 +476682,21 @@
     },
     "tools/evidence/pm04_worker.py": {
       "destination": "projects/prediction/PM04/snapshot/tools/evidence/pm04_worker.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/measure_p16_demo_market.py": {
+      "destination": "archives/engineering/funding_carry/p16/snapshot/tools/measure_p16_demo_market.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/measure_p16_increment.py": {
+      "destination": "archives/engineering/funding_carry/p16/snapshot/tools/measure_p16_increment.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/measure_p16_worker.py": {
+      "destination": "archives/engineering/funding_carry/p16/snapshot/tools/measure_p16_worker.py",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },

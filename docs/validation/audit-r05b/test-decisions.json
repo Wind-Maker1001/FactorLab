@@ -10294,10 +10294,10 @@
     {
       "source": "tests/integrations/test_p16_increment_measurement.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_full_window_rolls_without_growing_shared_cache, test_increment_requests_only_new_hour_and_restart_needs_no_klines, test_missing_page_does_not_advance_or_prune_symbol, test_oversized_gap_fails_before_http. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Bounded market acquisition remains in the current feed owner with quote-volume and request-boundary assertions. Fixed P16 measurement and P8 report/reconciliation campaigns retire with complete originals. Independent conflict fixtures and declared inventory licensing close P16 and P21 dossier consumers; funding observation no longer reads the historical P15 configuration.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Incremental acquisition must honor persisted cursors and bounded retention.",
       "fixtures": [],
       "test_functions": [
@@ -10313,7 +10313,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "6fe21658d1a5c7ae6e56228c095465fd2372f3ce"
     },
     {
       "source": "tests/integrations/test_p16_instance_market.py",
@@ -10436,10 +10437,10 @@
     {
       "source": "tests/integrations/test_p16_market_measurement.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_measurement_persists_real_quote_volume_and_bounds_requests, test_reader_rejects_writes_and_stops_at_budget. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Bounded market acquisition remains in the current feed owner with quote-volume and request-boundary assertions. Fixed P16 measurement and P8 report/reconciliation campaigns retire with complete originals. Independent conflict fixtures and declared inventory licensing close P16 and P21 dossier consumers; funding observation no longer reads the historical P15 configuration.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -10450,7 +10451,8 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "6fe21658d1a5c7ae6e56228c095465fd2372f3ce"
     },
     {
       "source": "tests/integrations/test_p16_order_acceptance_strategy.py",
@@ -27619,10 +27621,10 @@
     {
       "source": "tests/research/test_p8_r11_unified_lifecycle.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Bounded market acquisition remains in the current feed owner with quote-volume and request-boundary assertions. Fixed P16 measurement and P8 report/reconciliation campaigns retire with complete originals. Independent conflict fixtures and declared inventory licensing close P16 and P21 dossier consumers; funding observation no longer reads the historical P15 configuration.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Unit and integration tests for FactorLab P8-R11 Unified F11/F08 Grid Lifecycle.",
       "fixtures": [],
       "test_functions": [
@@ -27669,7 +27671,8 @@
           "family": "p8-r11-unified-grid-lifecycle",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "6fe21658d1a5c7ae6e56228c095465fd2372f3ce"
     },
     {
       "source": "tests/research/test_p9_02_recovery.py",

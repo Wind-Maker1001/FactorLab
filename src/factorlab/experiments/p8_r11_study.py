@@ -764,8 +764,6 @@ def run_r11_historical_study(
     #    ablations from lifecycle-reoptimized pipeline comparisons, with unrounded Holm-Bonferroni)
     ablation_rows = build_separated_paired_ablations(wf_results)
 
-    # 5. L0 vs R10 Frozen Baseline Reconciliation (read-only lookup of docs/validation/p8-r10/summary.json)
-    r10_reconcile = _reconcile_l0_against_frozen_r10(repo_root, wf_results)
 
     return {
         "windows_count": n_win,
@@ -788,7 +786,6 @@ def run_r11_historical_study(
             for k, v in wf_results.items()
             if v["funding_regime"] == "MAINNET_ACTUAL"
         },
-        "l0_vs_r10_reconciliation": r10_reconcile,
         "wf_results_index": {
             k: {
                 "lifecycle_id": v["lifecycle_id"],
@@ -1023,49 +1020,6 @@ def build_separated_paired_ablations(
     return ablation_rows
 
 
-def _reconcile_l0_against_frozen_r10(
-    repo_root: Path,
-    wf_results: dict[str, dict[str, Any]],
-) -> list[dict[str, Any]]:
-    """Compare R11 unified L0 OOS results against frozen PR #238 R10 summary.json (read-only)."""
-    r10_path = repo_root / "docs" / "validation" / "p8-r10" / "summary.json"
-    if not r10_path.is_file():
-        return []
-    r10 = json.loads(r10_path.read_text(encoding="utf-8"))
-    mapping = [
-        ("MAINNET_ACTUAL", "walk_forward_mainnet"),
-        ("SWITCH_48H", "walk_forward_regime_switch"),
-        ("DEMO_HIGH_FUNDING_22.97BPS", "walk_forward_demo_stress"),
-    ]
-    rows: list[dict[str, Any]] = []
-    for r11_reg, r10_key in mapping:
-        r10_oos = r10.get(r10_key, {}).get("oos_summary", {})
-        r11_oos = wf_results.get(f"L0__IDEAL_LIMIT_FILL__{r11_reg}", {}).get("oos_summary", {})
-        for r11_role, r10_role in (("A_FIXED", "A"), ("B_WF", "B_wf"), ("C_WF", "C_wf")):
-            s10 = r10_oos.get(r10_role)
-            s11 = r11_oos.get(r11_role)
-            if not s10 or not s11:
-                continue
-            r10_ret = float(s10["mean_risk_budget_return_with_funding_pct"])
-            r11_ret = float(s11["mean_net_return_pct"])
-            r10_cvar = float(s10["cvar95_with_funding_pct"])
-            r11_cvar = float(s11["cvar95_pct"])
-            rows.append(
-                {
-                    "funding_regime": r11_reg,
-                    "strategy_role": r11_role,
-                    "r10_frozen_return_pct": round(r10_ret, 4),
-                    "r11_l0_return_pct": round(r11_ret, 4),
-                    "return_diff_pp": round(r11_ret - r10_ret, 4),
-                    "r10_frozen_cvar95_pct": round(r10_cvar, 4),
-                    "r11_l0_cvar95_pct": round(r11_cvar, 4),
-                    "cvar95_diff_pp": round(r11_cvar - r10_cvar, 4),
-                    "r10_frozen_funding_usdt": round(float(s10["total_funding_pnl_usdt"]), 6),
-                    "r11_l0_funding_usdt": round(float(s11["total_funding_pnl_usdt"]), 6),
-                    "r11_l0_halted_windows": int(s11["halted_windows"]),
-                }
-            )
-    return rows
 
 
 def _generate_mc_paths(

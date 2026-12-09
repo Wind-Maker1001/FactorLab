@@ -11,14 +11,8 @@ import pytest
 
 
 def load_tool(monkeypatch):
-    tools = Path(__file__).resolve().parents[2] / 'tools'
-    monkeypatch.syspath_prepend(str(tools))
-    monkeypatch.setitem(sys.modules, 'resource', SimpleNamespace(
-        RUSAGE_SELF=0, getrusage=lambda _: SimpleNamespace(ru_maxrss=123)))
-    spec = importlib.util.spec_from_file_location('p16_measurement', tools / 'measure_p16_demo_market.py')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    from factorlab.integrations.binance_futures_trading import demo_market_feed
+    return demo_market_feed
 
 
 def mock_public_http(module, monkeypatch, get):
@@ -35,33 +29,6 @@ def mock_public_http(module, monkeypatch, get):
     monkeypatch.setattr(module.urllib.request, 'urlopen', urlopen)
 
 
-def test_measurement_persists_real_quote_volume_and_bounds_requests(tmp_path, monkeypatch):
-    module = load_tool(monkeypatch)
-    symbols = module.SYMBOLS
-    boundary = 1440 * 3600000
-    def get(path, **params):
-        if path.endswith('/time'):
-            return {'serverTime': boundary}
-        if path.endswith('/exchangeInfo'):
-            return dict(rateLimits=[dict(rateLimitType='REQUEST_WEIGHT', interval='MINUTE',
-                                         intervalNum=1, limit=6000)],
-                        symbols=[dict(symbol=s, status='TRADING', quoteAsset='USDT') for s in symbols])
-        if path.endswith('/klines'):
-            return [[at, '10', '12', '9', '11', '3', at + 3599999, '31.25']
-                    for at in range(params['startTime'], params['endTime'] + 1, 3600000)]
-        if path.endswith('/fundingRate'):
-            return []
-        return dict(markPrice='11', indexPrice='10.9')
-    mock_public_http(module, monkeypatch, get)
-    result = module.measure(tmp_path / 'capture', symbols)
-    assert result['status'] == 'complete'
-    assert result['bars'] == 43200
-    assert sum(result['requests'].values()) == 152
-    with sqlite3.connect(tmp_path / 'capture' / 'market.sqlite3') as db:
-        assert db.execute('SELECT count(*) FROM responses').fetchone()[0] == 152
-        assert '31.25' in db.execute('SELECT payload FROM bars LIMIT 1').fetchone()[0]
-    with pytest.raises(FileExistsError):
-        module.measure(tmp_path / 'capture', symbols)
 
 
 def test_reader_rejects_writes_and_stops_at_budget(tmp_path, monkeypatch):
@@ -75,3 +42,20 @@ def test_reader_rejects_writes_and_stops_at_budget(tmp_path, monkeypatch):
         reader.request('GET', '/fapi/v1/time')
         with pytest.raises(RuntimeError, match='budget exhausted'):
             reader.request('GET', '/fapi/v1/time')
+
+
+def test_closed_bar_reader_preserves_quote_volume_and_page_bounds():
+    from datetime import datetime, timezone
+    from decimal import Decimal
+    from factorlab.integrations.binance_futures_trading.demo_market_feed import read_closed_bars
+    class Reader:
+        def request(self, method, path, params, *, signed):
+            assert method == 'GET' and not signed
+            assert params['startTime'] == 0 and params['endTime'] == 3599999
+            assert params['limit'] == 1
+            return [[0, '10', '12', '9', '11', '3', 3599999, '31.25']]
+    bars, _, _ = read_closed_bars(Reader(), symbol='SYNTHUSDT', interval='1h',
+        start=0, page_boundary=3600000, server=3600000,
+        receipt_clock=lambda: datetime(2024, 1, 1, tzinfo=timezone.utc))
+    assert len(bars) == 1
+    assert bars[0].quote_volume == Decimal('31.25')

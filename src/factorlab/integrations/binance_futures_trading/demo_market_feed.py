@@ -1,6 +1,13 @@
 """Bounded Demo REST events with consumer-acknowledged durable cursors."""
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from datetime import datetime, timezone
+from dataclasses import asdict
+from collections import Counter
+from time import monotonic
+import urllib.parse
+import urllib.request
+from .market_admission import PublicHistoryAdmission, HISTORY_PATHS
+from factorlab.trading.storage import dumps
 from math import ceil
 from time import perf_counter
 from decimal import Decimal, InvalidOperation
@@ -376,3 +383,70 @@ class DemoMarketFeed:
                 lower_ms=reading.lower_ms, upper_ms=reading.upper_ms,
                 observed_monotonic=reading.observed_monotonic,
                 max_age_ms=self.max_quote_age * 1000))
+
+
+class CaptureReader:
+    def __init__(self, db, *, max_requests=160, max_seconds=600):
+        self.db = db
+        self.counts = Counter()
+        self.started = monotonic()
+        self.max_requests, self.max_seconds = max_requests, max_seconds
+        self.admission = PublicHistoryAdmission()
+
+    def request(self, method, path, params=None, *, signed=False):
+        if method != 'GET' or signed or path not in {
+                '/fapi/v1/time', '/fapi/v1/exchangeInfo', '/fapi/v1/klines',
+                '/fapi/v1/premiumIndex', '/fapi/v1/fundingRate'}:
+            raise ValueError('unsigned public market GET required')
+        if sum(self.counts.values()) >= self.max_requests:
+            raise RuntimeError('request budget exhausted')
+        if monotonic() - self.started >= self.max_seconds:
+            raise RuntimeError('acquisition deadline reached')
+        if path in HISTORY_PATHS:
+            delay = self.admission.reserve(path, params or {})
+            if delay:
+                raise RuntimeError(f'exchange quota unavailable; retry after {delay:.3f} seconds')
+        self.counts[path] += 1
+        started = monotonic()
+        query = urllib.parse.urlencode(params or {})
+        url = Environment.DEMO.host + path + ('?' + query if query else '')
+        with urllib.request.urlopen(url, timeout=15) as response:
+            headers = dict(response.headers.items())
+            payload = json.load(response)
+        if path == '/fapi/v1/exchangeInfo':
+            self.admission.configure(payload)
+        self.admission.observe(path, headers,
+            exchange_now=payload['serverTime'] / 1000 if path == '/fapi/v1/time' else None)
+        self.db.execute('INSERT INTO responses VALUES(?,?,?,?,?,?)',
+            (path, json.dumps(params or {}), datetime.now(timezone.utc).isoformat(),
+             monotonic() - started, json.dumps(payload), json.dumps(headers)))
+        self.db.commit()
+        return payload
+
+
+def advance_captured_bars(db, reader, server, *, max_hours=24):
+    boundary = server // 3600000 * 3600000
+    watermarks = db.execute('SELECT symbol,max(closed_at) FROM bars GROUP BY symbol ORDER BY symbol').fetchall()
+    if len(watermarks) != 30:
+        raise ValueError('30 persisted symbol watermarks required')
+    plans = [(symbol, int(datetime.fromisoformat(closed).timestamp()) * 1000)
+             for symbol, closed in watermarks]
+    if any(start > boundary or boundary-start > max_hours*3600000 for _, start in plans):
+        raise ValueError('incremental window outside declared bound')
+    result = dict(boundary_ms=boundary, new_bars=0, symbols_advanced=0, watermarks={})
+    for symbol, start in plans:
+        bars, _, _ = read_closed_bars(reader, symbol=symbol, interval='1h', start=start,
+            page_boundary=boundary, server=server, receipt_clock=lambda: datetime.now(timezone.utc))
+        if any(bar.quote_volume is None for bar in bars):
+            raise ValueError('exchange quote volume required')
+        with db:
+            db.executemany('INSERT INTO bars VALUES(?,?,?)',
+                ((symbol, bar.closed_at.isoformat(), dumps(asdict(bar))) for bar in bars))
+            # Keep the same bounded shared history after advancing.
+            db.execute('DELETE FROM bars WHERE symbol=? AND closed_at NOT IN '
+                       '(SELECT closed_at FROM bars WHERE symbol=? ORDER BY closed_at DESC LIMIT 1440)',
+                       (symbol, symbol))
+        result['new_bars'] += len(bars)
+        result['symbols_advanced'] += bool(bars)
+        result['watermarks'][symbol] = dict(start_ms=start, end_ms=boundary)
+    return result

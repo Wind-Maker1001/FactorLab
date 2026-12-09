@@ -360,30 +360,4 @@ def test_deterministic_stress_suite_zero_fifo_and_cancel_fill_race():
     assert any(r["cancel_fill_race_injected"] for r in rows)
 
 
-def test_reconcile_l0_against_frozen_r10_matches_pr238_keys():
-    """Verify L0 reconciliation reads frozen PR #238 R10 top-level walk_forward_* keys cleanly."""
-    from factorlab.experiments.p8_r11_study import _reconcile_l0_against_frozen_r10
-
-    repo_root = Path(__file__).resolve().parents[2]
-    r10_summary_path = repo_root / "docs" / "validation" / "p8-r10" / "summary.json"
-    if not r10_summary_path.is_file():
-        pytest.skip("Frozen R10 summary.json not present in workspace")
-
-    stub_metric = {
-        "mean_net_return_pct": -0.6937,
-        "cvar95_pct": 10.2432,
-        "total_funding_pnl_usdt": -0.044796,
-        "halted_windows": 0,
-    }
-    wf_stub = {
-        f"L0__IDEAL_LIMIT_FILL__{reg}": {
-            "oos_summary": {role: dict(stub_metric) for role in ("A_FIXED", "B_WF", "C_WF")}
-        }
-        for reg in ("MAINNET_ACTUAL", "SWITCH_48H", "DEMO_HIGH_FUNDING_22.97BPS")
-    }
-    rows = _reconcile_l0_against_frozen_r10(repo_root, wf_stub)
-    assert len(rows) == 9
-    mainnet_a = next(r for r in rows if r["funding_regime"] == "MAINNET_ACTUAL" and r["strategy_role"] == "A_FIXED")
-    assert mainnet_a["r10_frozen_return_pct"] == pytest.approx(-0.6937, abs=1e-4)
-    assert mainnet_a["return_diff_pp"] == pytest.approx(0.0, abs=1e-4)
 
