@@ -2195,10 +2195,20 @@
         "tests/research/test_model_benchmark_receipt_upgrade.py"
       ],
       "validation": "Full nine-file source/upload review found authored source and synthetic tests only. Scoped consumer closure has no current execution caller. Existing public prediction-receipt and research-recovery modules: 19 cases passed initially; two new receipt cases failed because timestamp serialization was expected normalized instead of preserved. Corrected exact-string assertion; only those two cases rerun and passed. All historical original test assertions preserved. Registered model worker and standard-worker remain public."
+    },
+    {
+      "project": "official-paper-account-evidence",
+      "preservation_record_commit": "40087238b1857acc521fd409a94a5f777eecc275",
+      "public_removed": [
+        "docs/validation/p17-05/evidence.json",
+        "docs/validation/p21-03/empirical/alpaca-paper.json",
+        "tools/validation/p21_03_execution_study.py"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped Python/test searches show complete fixed-input consumer closure through P21 historical controller, retired jointly. Controller contains historical account-derived regulatory-charge literals, so source too stays restricted locally, no source payload uploaded. No runtime or assertion changes."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 694,
+    "removed_paths": 697,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
