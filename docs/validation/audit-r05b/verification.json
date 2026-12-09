@@ -1967,7 +1967,7 @@
         "src/factorlab/research/external_validation/pipeline.py",
         "tools/research/run_external_strategy_validation.py"
       ],
-      "validation": "Complete five-file source review; fixed campaign orchestration and source audit only, no observation payload. Qualified tracked function/import closure checked. DSR current contract passed before removal; current financial regression module scheduled after removal."
+      "validation": "Five-file historical source closure removed after research preservation push. Retained external-validation and shared-account regression modules: 36 passed in 19.04 seconds. Includes accounting, stress/slippage/partial-fill, output-level replay parity, DSR multiple-testing penalty, calendar/missingness and shared-account safety contracts."
     }
   ],
   "incremental_delivered_inventory": {
