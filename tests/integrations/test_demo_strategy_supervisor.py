@@ -154,6 +154,103 @@ def worker_composition(deployment, monkeypatch):
     return module, root, store, campaign, fake, market
 
 
+@pytest.mark.parametrize('expired', [False, True])
+@pytest.mark.parametrize('rejected', [False, True])
+def test_continuous_worker_renews_window_without_rotating_strategy(worker_composition, monkeypatch, expired, rejected):
+    from factorlab.integrations.binance_futures_trading import demo_runtime
+    module, root, store, _, fake, market = worker_composition
+    clock = [demo_runtime.now()]
+    monkeypatch.setattr(demo_runtime, 'now', lambda: clock[0])
+    counts = dict(GET=0, POST=0, DELETE=0)
+    with closing(DemoRuntime(root)) as runtime:
+        runtime.stop()
+        policy = runtime.start_continuous(store.config, opening_equity=D('1000'),
+            stop_epoch=runtime.stop_epoch(), seconds=900, orders=3)
+        with open_session(root, store, runtime, counts, continuous=True) as (session, _):
+            session.recover()
+            initial = session.ensure_campaign()
+        if expired:
+            clock[0] += timedelta(seconds=901)
+        windows, identities = [], []
+
+        class RecoverTwice(module.DemoSupervisor):
+            def run(self, *, seconds=None):
+                self.before_poll()
+                if rejected:
+                    fake.response_next = Response(400, {}, b'{"code":-2019}')
+                self.feed.poll()
+                consumer = self.feed.consumer
+                session = consumer.runner.session
+                identities.append(session.gateway.state.runtime['configuration']['client_id_prefix'])
+                windows.append(runtime.active_campaign()['id'])
+                old_authorization = session.client.transport.authorization
+                self.before_poll()
+                assert runtime.active_campaign()['id'] == windows[0]
+                assert session.client.transport.permitted()
+                if rejected:
+                    assert old_authorization.revoked
+                    assert session.client.transport.authorization is not old_authorization
+                    assert session._recovered_receipt_count == len(session.receipts) == 1
+                assert counts['POST'] == 1
+                clock[0] += timedelta(seconds=901)
+                self.before_poll()
+                windows.append(runtime.active_campaign()['id'])
+                identities.append(session.gateway.state.runtime['configuration']['client_id_prefix'])
+
+        monkeypatch.setattr(module, 'DemoSupervisor', RecoverTwice)
+        args = SimpleNamespace(execute=True, interval='1h', max_backfill=120,
+            poll_seconds=.001, seconds=60)
+        module.run_worker(args, root, store, runtime, counts)
+        assert (windows[0] != initial['id']) == expired
+        assert windows[1] != windows[0]
+        assert identities == [policy['prefix'] + '-'] * 2
+        assert runtime.consumption(policy)['posts'] == counts['POST'] == 1
+    posts = [params for method, _, params in fake.calls if method == 'POST']
+    assert len(posts) == 1
+    assert posts[0]['newClientOrderId'][0].startswith(policy['prefix'] + '-')
+    assert counts['DELETE'] == 0
+
+
+@pytest.mark.parametrize('blocked', ['stop', 'halt', 'posts', 'notional', 'loss'])
+def test_continuous_strategy_renewal_preserves_durable_limits(worker_composition, blocked):
+    from factorlab.integrations.binance_futures_trading.protocol import SafetyBlocked
+    module, root, store, _, fake, market = worker_composition
+    counts = dict(GET=0, POST=0, DELETE=0)
+    with closing(DemoRuntime(root)) as runtime:
+        runtime.stop()
+        policy = runtime.start_continuous(store.config, opening_equity=D('1000'),
+            stop_epoch=runtime.stop_epoch())
+        with open_session(root, store, runtime, counts, continuous=True) as (session, _):
+            session.recover()
+            campaign = session.ensure_campaign()
+            if blocked == 'stop':
+                runtime.stop()
+            elif blocked == 'halt':
+                runtime.halt('test halt')
+            elif blocked == 'loss':
+                policy['opening_equity'] = '1001'
+                with runtime.db:
+                    runtime._set('continuous', json.dumps(policy))
+            else:
+                policy['total_orders' if blocked == 'posts' else 'total_notional'] = 1 if blocked == 'posts' else '4'
+                with runtime.db:
+                    runtime._set('continuous', json.dumps(policy))
+                    runtime.db.execute('INSERT INTO dispatches VALUES (?, ?, ?, ?, ?)',
+                        (campaign['id'], 'POST', policy['prefix'] + '-consumed',
+                         json.dumps(dict(quantity='.04', price='100')), '{}'))
+            session.recover()
+            if blocked in {'posts', 'notional'}:
+                session.ensure_campaign()
+                assert not runtime.global_trading_capacity()
+                assert runtime.consumption(policy)['posts'] == 1
+                assert D(runtime.consumption(policy)['submitted_notional']) == D('4')
+            else:
+                with pytest.raises(SafetyBlocked):
+                    session.ensure_campaign()
+            assert counts['POST'] == counts['DELETE'] == 0
+            assert not [call for call in fake.calls if call[0] != 'GET']
+
+
 @pytest.mark.parametrize('execute', [False, True])
 def test_worker_composition_mode_and_persistent_status(worker_composition, monkeypatch, execute):
     module, root, store, campaign, fake, market = worker_composition

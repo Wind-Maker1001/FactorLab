@@ -326,6 +326,7 @@ class PortfolioRisk:
         self.pending_orders = None
         self.pending_commitments = None
         self.account_observation = None
+        self.equity_maintenance = None
         # Provider returns outstanding ResearchAdjustment assets as of the official observation.
         self.research_adjustments = None
 
@@ -606,7 +607,7 @@ class PortfolioRisk:
                                    maintenance=ZERO, reserve=ZERO, buying_power=ZERO, longs={})
                         for owner in margin_policies}
         def required_maintenance(price, short, official_rate):
-            from factorlab.integrations.alpaca.models import maintenance_rate
+            maintenance_rate = self.equity_maintenance.maintenance_rate
             if official_rate is None:
                 missing.add('maintenance_requirement')
                 return ZERO
@@ -675,7 +676,7 @@ class PortfolioRisk:
                     policy.long_maintenance_rate if intent.side is Side.BUY else policy.short_maintenance_rate,
                     required_maintenance(price, intent.side is Side.SELL, official_rate))
                 initial = ZERO if reducing else nominal * initial_rate
-                from factorlab.integrations.alpaca.models import opening_maintenance_per_share
+                opening_maintenance_per_share = self.equity_maintenance.opening_maintenance_per_share
                 maintenance = ZERO if reducing else quantity * opening_maintenance_per_share(
                     price, short=intent.side is Side.SELL, asset_requirement=maintenance_rate * 100)
                 buying = nominal if intent.side is Side.BUY else initial

@@ -56,10 +56,12 @@ def load_bound_credential(store):
 
 
 @contextmanager
-def open_session(root, store, runtime, requests, *, campaign=None, require_bound_configuration=False):
+def open_session(root, store, runtime, requests, *, campaign=None, require_bound_configuration=False,
+                 continuous=False):
     binding, credential = load_bound_credential(store)
     authorization = runtime.authority(binding, campaign) if campaign is not None else None
     expected = None
+    stop_epoch = runtime.stop_epoch() if continuous else None
 
     def guard(method, params, plan):
         runtime.reserve(campaign, method, params, plan, expected=expected, facts=session.adapter.facts,
@@ -72,15 +74,34 @@ def open_session(root, store, runtime, requests, *, campaign=None, require_bound
     def record(receipt):
         runtime.record_receipt(campaign, receipt)
 
+    def ensure_campaign():
+        nonlocal campaign
+        if not continuous:
+            return campaign
+        status = session.status()
+        recovery_required = bool(runtime._get('continuous_recovery'))
+        selected = runtime.ensure_window(binding, facts=session.adapter.facts,
+            reconciled=status['reconciled'] and not status['unknown'], stop_epoch=stop_epoch)
+        if (campaign is None or selected['id'] != campaign['id']
+                or not session.client.transport.permitted()
+                or session.write_uncertain or session.receipt_error or recovery_required
+                or any(receipt['http_status'] == 400
+                       for receipt in session.receipts[session._recovered_receipt_count:])):
+            session.refresh_authorization(runtime.authority(binding, selected),
+                write_guard=guard, receipt_sink=record)
+        campaign = selected
+        return campaign
+
     journal = root / journal_id(binding['account_id'])
     journal.mkdir(exist_ok=True)
-    with (closing(PaperStore(journal / 'protocol.sqlite3')) as protocol_store,
-          closing(PaperStore(journal / 'controller.sqlite3')) as controller_store):
+    with (closing(PaperStore(journal / 'protocol.sqlite3', continuous_capacity=continuous)) as protocol_store,
+          closing(PaperStore(journal / 'controller.sqlite3', continuous_capacity=continuous)) as controller_store):
         session = DemoSession(credential, protocol_store=protocol_store, controller_store=controller_store,
             account_id=binding['account_id'], configuration=binding['configuration'], authorization=authorization,
             limits=DEMO_LIMITS, write_guard=guard if campaign is not None else None,
             receipt_sink=record if campaign is not None else None, request_counts=requests,
             require_bound_configuration=require_bound_configuration)
+        session.ensure_campaign = ensure_campaign
         yield session, expect
 
 

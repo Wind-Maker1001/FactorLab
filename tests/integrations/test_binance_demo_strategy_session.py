@@ -67,6 +67,99 @@ def deployment(tmp_path, monkeypatch, wired):
     return tmp_path, store, campaign, wired[0]
 
 
+@pytest.mark.parametrize('migrate', [False, True])
+def test_continuous_session_journals_preserve_history_beyond_lifetime_limits(deployment, migrate):
+    from dataclasses import replace
+
+    root, store, campaign, _ = deployment
+    counts = dict(GET=0, POST=0, DELETE=0)
+    with closing(DemoRuntime(root)) as runtime:
+        with open_session(root, store, runtime, counts, campaign=campaign,
+                          continuous=not migrate) as (session, expect):
+            runner = runner_for(session, expect, campaign)
+            bars(runner)
+            runner.quote(Quote('NVDAUSDT', D(100), AT))
+            identity = session.gateway.state.runtime['last_order']['client_order_id']
+            journals = (session.adapter.store, session.controller.store)
+            before = deepcopy(session.controller.store.load().orders)
+            events = [list(journal.db.execute('SELECT id,payload FROM events ORDER BY rowid'))
+                      for journal in journals]
+            assert all(journal.continuous_capacity is (not migrate) for journal in journals)
+        with open_session(root, store, runtime, counts, campaign=campaign,
+                          continuous=True) as (session, expect):
+            journals = (session.adapter.store, session.controller.store)
+            assert all(journal.continuous_capacity for journal in journals)
+            assert session.recover()['reconciled']
+            assert session.controller.store.load().orders == before
+            assert session.adapter.order(identity).intent == before[identity].snapshot.intent
+            for journal, history in zip(journals, events):
+                assert all(journal.event_payload(key) == payload for key, payload in history)
+            record, _ = session.adapter._load(identity)
+            with session.adapter.store.transaction():
+                for i in range(1001):
+                    intent = replace(record.snapshot.intent, client_order_id=f'historical-rejected-{i}')
+                    snapshot = replace(record.snapshot, intent=intent, status=OrderStatus.REJECTED,
+                                       exchange_order_id=None)
+                    session.adapter._save(replace(record, snapshot=snapshot), D(0))
+            assert session.recover()['reconciled']
+            for journal in journals:
+                with journal.transaction():
+                    for i in range(10001):
+                        journal.record_metadata(f'capacity-test:{i}', dict(index=i))
+            assert len(session.controller.store.load().orders) == 1002
+            session.cancel(identity)
+            assert session.recover()['reconciled']
+            next_identity = campaign['prefix'] + '-after-capacity'
+            expect(next_identity, Side.BUY, D('.01'))
+            session.submit_limit(next_identity, Side.BUY, D('.01'))
+            assert session.recover()['reconciled']
+            expected = deepcopy(session.controller.store.load().orders)
+            histories = [list(journal.db.execute('SELECT id,payload FROM events ORDER BY rowid'))
+                         for journal in journals]
+        # The persisted marker must survive an ordinary management-session reopen.
+        with open_session(root, store, runtime, counts, campaign=campaign) as (session, _):
+            journals = (session.adapter.store, session.controller.store)
+            assert all(journal.continuous_capacity for journal in journals)
+            assert session.recover()['reconciled']
+            assert session.controller.store.load().orders == expected
+            assert session.adapter.order(next_identity).intent == expected[next_identity].snapshot.intent
+            for journal, history in zip(journals, histories):
+                assert list(journal.db.execute('SELECT id,payload FROM events ORDER BY rowid')) == history
+                journal.record_metadata('after-restart', True)
+            assert session.recover()['reconciled']
+            assert session.adapter.order(identity).intent.client_order_id == identity
+        assert counts['POST'] == runtime.post_count(campaign['id']) == 2
+
+
+def test_noncontinuous_session_journals_keep_default_limits(deployment):
+    from dataclasses import replace
+
+    root, store, campaign, _ = deployment
+    with closing(DemoRuntime(root)) as runtime:
+        with open_session(root, store, runtime, dict(GET=0, POST=0, DELETE=0),
+                          campaign=campaign) as (session, expect):
+            runner = runner_for(session, expect, campaign)
+            bars(runner)
+            runner.quote(Quote('NVDAUSDT', D(100), AT))
+            for journal in (session.adapter.store, session.controller.store):
+                assert not journal.continuous_capacity
+                assert (journal.max_orders, journal.max_events) == (1000, 10000)
+                state = deepcopy(session.controller.store.load())
+                record = next(iter(state.orders.values()))
+                for i in range(1001):
+                    key = f'bounded-{i}'
+                    intent = replace(record.snapshot.intent, client_order_id=key)
+                    state.orders[key] = replace(record, snapshot=replace(record.snapshot, intent=intent))
+                with pytest.raises(ValueError, match='order storage budget exhausted'):
+                    journal.save(state)
+                with journal.transaction():
+                    count = journal.db.execute('SELECT count(*) FROM events').fetchone()[0]
+                    for i in range(10000 - count):
+                        journal.record_metadata(f'bounded-event:{i}', True)
+                with pytest.raises(ValueError, match='event storage budget exhausted'):
+                    journal.record_metadata('over-limit', True)
+
+
 def runner_for(session, expect, campaign):
     runner = DemoStrategyRuntime(session, DualMAStrategy(max_weight=D('.004')),
         client_id_prefix=campaign['prefix'] + '-', expect=expect)

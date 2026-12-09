@@ -63,7 +63,7 @@ class FundingSensitiveGridCandidate:
         }
 
     def to_funding_policy(self):
-        from factorlab.experiments.grid_funding_adaptive import FundingPolicy
+        from factorlab.strategies.grid_adaptive import FundingPolicy
         return FundingPolicy(
             candidate_id=self.profile_id,
             lookback_hours=self.lookback_hours,

@@ -1,3 +1,4 @@
+from factorlab.integrations.alpaca.models import maintenance_rate, opening_maintenance_per_share
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal as D
@@ -18,6 +19,9 @@ SYMBOLS = ('AAPL', 'SNDK', 'BA', 'C', 'JPM', 'GE', 'TQQQ', 'QQQ')
 
 
 class Broker:
+    maintenance_rate = staticmethod(maintenance_rate)
+    opening_maintenance_per_share = staticmethod(opening_maintenance_per_share)
+
     def __init__(self, cash=D(100), positions=None):
         self.cash = cash
         self.positions = dict(positions or {})

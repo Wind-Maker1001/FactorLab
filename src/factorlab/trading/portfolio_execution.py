@@ -427,6 +427,7 @@ class PortfolioExecutor:
         self.capital_policy = store.capital_policy
         from .capital_management import CapitalManagement
         self.capital = CapitalManagement(self)
+        store.portfolio_risk.equity_maintenance = adapter
         store.portfolio_risk.account_observation = getattr(adapter, 'risk_account', None)
         store.portfolio_risk.pending_commitments = lambda account_id: (
             {} if self.capital.pending_commitments is None else self.capital.pending_commitments(account_id))
@@ -970,7 +971,7 @@ class PortfolioExecutor:
                                  reference_price=price, reservation_price=price,
                                  attempted=False, uncertain=False)
                     if request.get('equity_margin', False):
-                        from factorlab.integrations.alpaca.models import maintenance_rate
+                        maintenance_rate = self.adapter.maintenance_rate
                         asset = (self.adapter.read_asset(intent.instrument_id) if _prepared_events is None
                                  else _observed_assets[intent.instrument_id])
                         requirement = asset.get('maintenance_margin_requirement')
@@ -1898,7 +1899,7 @@ class PortfolioExecutor:
                 short = target < ZERO
                 rate = rules[symbol].maintenance_margin_requirement
                 if rate is not None:
-                    from factorlab.integrations.alpaca.models import maintenance_rate
+                    maintenance_rate = self.adapter.maintenance_rate
                     order['maintenance_margin_rate'] = maintenance_rate(
                         price, short=short, asset_requirement=rate)
                 order['initial_margin_rate'] = D('1.5') if short else (D('.5') if rules[symbol].marginable else D(1))

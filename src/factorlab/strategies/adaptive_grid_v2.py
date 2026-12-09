@@ -4,6 +4,7 @@ from decimal import Decimal
 import json
 
 from factorlab.trading import Market, OrderEvent, OrderStatus
+from factorlab.trading.contracts import OrderExecution
 from factorlab.trading.realtime import identity
 from factorlab.trading.storage import decode, dumps
 from .grid_execution import GridAccount
@@ -85,6 +86,8 @@ class AdaptiveGridV2:
                         **({'cycle': dict(cycle, reason='WAITING_FUNDING_HISTORY')} if self.lifecycle else {})))
         if event['data_type'] == 'order_event':
             payload = dict(event['symbols'][symbol]['observations']['order_event']['payload'])
+            payload['execution_activities'] = tuple(
+                OrderExecution(**activity) for activity in payload.get('execution_activities', ()))
             client_to_native = {client: native for native, client in native_to_client.items()}
             payload['client_order_id'] = client_to_native[payload['client_order_id']]
             if self.lifecycle and not grid._owns(payload['client_order_id']):

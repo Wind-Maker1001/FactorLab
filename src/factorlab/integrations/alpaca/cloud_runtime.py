@@ -59,21 +59,21 @@ def private_root(path):
 
 
 def credential_config(path):
-    from factorlab.integrations.binance_futures_trading.demo_file_credentials import DemoFileCredentialStore
+    from factorlab.security.protected_files import open_directory, private_descriptor, systemd_credential_acl_ok
     path = Path(path)
     credential_directory = os.environ.get('CREDENTIALS_DIRECTORY')
     systemd = credential_directory is not None and path.parent == Path(credential_directory)
-    directory = DemoFileCredentialStore._open_directory(path.parent)
+    directory = open_directory(path.parent)
     try:
-        if systemd and not DemoFileCredentialStore._systemd_credential_acl_ok(directory, directory=True):
+        if systemd and not systemd_credential_acl_ok(directory, directory=True):
             raise ValueError('unsafe systemd credential directory')
         descriptor = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
         with os.fdopen(descriptor, encoding='utf-8-sig') as stream:
             if systemd:
-                if not DemoFileCredentialStore._systemd_credential_acl_ok(stream.fileno()):
+                if not systemd_credential_acl_ok(stream.fileno()):
                     raise ValueError('unsafe systemd credential ACL')
             else:
-                DemoFileCredentialStore._private(stream.fileno())
+                private_descriptor(stream.fileno())
             values = json.load(stream)
             return AlpacaConfig(values['APCA_API_KEY_ID'], values['APCA_API_SECRET_KEY'],
                                 values.get('APCA_API_BASE_URL', 'https://paper-api.alpaca.markets'))

@@ -175,7 +175,7 @@ class TradingController:
                     return result(policy_reason)
             rate = max(policy.equity_initial_rate(intent.side == Side.SELL), ZERO if instrument.marginable else Decimal(1))
             if policy.initial_margin_basis == "broker_equity":
-                from factorlab.integrations.alpaca.models import opening_maintenance_per_share
+                opening_maintenance_per_share = b.equity_maintenance.opening_maintenance_per_share
                 maintenance = max(instrument.maintenance_requirement or ZERO,
                     policy.short_maintenance_rate if intent.side == Side.SELL else policy.long_maintenance_rate)
                 rate = max(rate, opening_maintenance_per_share(price, short=intent.side == Side.SELL, asset_requirement=maintenance * 100) / price)

@@ -108,8 +108,9 @@ class StrategyControl:
 
 
 class StrategyConsumer:
-    def __init__(self, runner, control, authority=lambda: True):
+    def __init__(self, runner, control, authority=lambda: True, *, ensure_campaign=None):
         self.runner, self.control, self.authority = runner, control, authority
+        self.ensure_campaign = ensure_campaign
         self.supervisor = None
         self.reason = None
         self.was_running = False
@@ -135,11 +136,13 @@ class StrategyConsumer:
             return
         try:
             result = self.runner.recover()
+            if not result.reconciled:
+                self.reason = 'RECONCILE_REQUIRED'
+                raise FeedPaused(self.reason)
+            if self.control.desired() == 'RUNNING' and self.ensure_campaign is not None:
+                self.ensure_campaign()
         except SafetyBlocked as error:
             raise FeedPaused(str(error)) from error
-        if not result.reconciled:
-            self.reason = 'RECONCILE_REQUIRED'
-            raise FeedPaused(self.reason)
         if not allowed:
             allowed = self._control()
             if self.control.desired() == 'STOPPED':
@@ -207,13 +210,17 @@ def run_worker(args, root, store, runtime, requests):
             print(json.dumps(payload, default=str), flush=True)
             return
         campaign = runtime.active_campaign() if args.execute else None
-        if args.execute and (campaign is None or campaign['smoke']):
+        continuous = runtime.continuous_authorization() if args.execute else None
+        if args.execute and (continuous is None and campaign is None
+                or campaign is not None and campaign['smoke']):
             raise SafetyBlocked('current persistent Demo authorization required')
         journal_root = root if args.execute else root / 'strategy-preview'
         journal_root.mkdir(exist_ok=True)
-        with open_session(journal_root, store, runtime, requests, campaign=campaign) as (session, expect):
+        with open_session(journal_root, store, runtime, requests, campaign=campaign,
+                continuous=continuous is not None) as (session, expect):
             checkpoint = session.gateway.state.runtime
-            prefix = campaign['prefix'] + '-' if campaign is not None else 'preview-'
+            identity = continuous if continuous is not None else campaign
+            prefix = identity['prefix'] + '-' if identity is not None else 'preview-'
             old_prefix = checkpoint.get('configuration', {}).get('client_id_prefix', prefix)
             saved = checkpoint.get('configuration')
             settings = dict(max_notional=MAX_NOTIONAL, max_quantity=MAX_QUANTITY, preview=not args.execute)
@@ -237,11 +244,17 @@ def run_worker(args, root, store, runtime, requests):
                 active = runtime.active_campaign()
                 return (not args.execute or active is not None and active['id'] == campaign['id']
                     and runtime.post_count(active['id']) < active['orders']
+                    and runtime.global_trading_capacity()
                     and not session.write_uncertain and not session.receipt_error
                     and not any(receipt['http_status'] == 400
                                 for receipt in session.receipts[session._recovered_receipt_count:]))
 
-            consumer = StrategyConsumer(runner, control, authority)
+            def ensure_campaign():
+                nonlocal campaign
+                campaign = session.ensure_campaign()
+
+            consumer = StrategyConsumer(runner, control, authority,
+                ensure_campaign=ensure_campaign if continuous is not None else None)
             client = MarketClient(requests)
             with closing(DemoMarketFeed(client, consumer, state_path=state,
                     consumer_id=('dual-ma-' if selected is None else selected.spec.strategy_id + '-') + mode, interval=args.interval,

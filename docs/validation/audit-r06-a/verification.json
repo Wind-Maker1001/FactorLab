@@ -1,0 +1,29 @@
+{
+  "baseline": "d962206a7133f44d96b25ddf0861e1e3979b2ca7",
+  "supported_interpreter": "CPython 3.14.0 Windows x86-64",
+  "results": [
+    {"selection": "grid extraction initial focused", "passed": 79, "failed": 2, "note": "Both failures reproduced on unchanged baseline; nested OrderExecution decoding corrected."},
+    {"selection": "adaptive V2 lifecycle restore after correction", "passed": 21, "failed": 0},
+    {"selection": "receipt funding ledger breakout limit exit", "passed": 98, "failed": 0},
+    {"selection": "cold import runtime boundary", "passed": 9, "failed": 0},
+    {"selection": "standalone supervisor and original strategy session", "passed": 39, "failed": 0},
+    {"selection": "continuous window recovery instance capability expiry dual market", "passed": 91, "failed": 0},
+    {"selection": "paper maintenance risk research replay", "passed": 62, "failed": 0},
+    {"selection": "all trading plus Alpaca signed portfolio account risk", "passed": 895, "skipped": 6, "failed": 3, "note": "All three reproduce on unchanged baseline. See README TODO."},
+    {"selection": "independent installed wheel execution fixtures", "passed": 104, "failed": 1, "note": "Historical research-journal fixture requires optional yaml absent from execution-only environment; execution cases pass."},
+    {"selection": "Linux protected credentials and Alpaca lifecycle", "passed": 42, "failed": 0, "interpreter": "CPython 3.12 Ubuntu WSL supplementary POSIX coverage"}
+  ],
+  "pr_418_capacity_followup": {
+    "existing_targeted_cases_passed": 76,
+    "new_capacity_cases_passed": 3,
+    "failed_final_cases": 0,
+    "selection": "test_binance_demo_strategy_session.py, test_demo_strategy_supervisor.py, test_demo_continuous_campaign.py, test_incremental_paper_storage.py",
+    "note": "Initial new-test assumptions corrected for metadata-only protocol storage and mandatory restart GET reconciliation; final three capacity cases pass. Existing 76 cases passed unchanged."
+  },
+  "independent_review": {
+    "primitive_receipt_credential_boundaries": "no confirmed new correctness findings",
+    "standalone_window_authorization": "no confirmed new correctness findings",
+    "equity_maintenance_provider_propagation": "no confirmed new correctness findings"
+  },
+  "measurement": {"fresh_processes_per_case": 3, "numerical_threads": 1, "baseline_wheel_and_candidate_wheel": "separate isolated Python 3.14 environments with matching dependency versions"}
+}

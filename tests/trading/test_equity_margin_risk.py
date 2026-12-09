@@ -1,3 +1,4 @@
+from factorlab.integrations.alpaca import models as alpaca_maintenance
 from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal as D
@@ -35,6 +36,7 @@ def test_margin_authorization_is_instance_specific_and_persisted(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         assert store.capital_policy.equity_margin_policy('paper', 'A') is None
         limits = PortfolioRiskLimits(equity_margin={'A': policy()})
         store.portfolio_risk.configure('paper', limits, {})
@@ -47,6 +49,7 @@ def test_pending_short_reserves_margin_without_creating_buying_power(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         limits = PortfolioRiskLimits(equity_margin={'A': policy()})
         store.portfolio_risk.configure('paper', limits, {})
         intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.SELL,
@@ -70,6 +73,7 @@ def test_pending_cover_keeps_gross_and_reserves_buying_power(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
                          ('paper', 'AAPL', 'A', '-2', '-2', '100'))
         limits = PortfolioRiskLimits(equity_margin={'A': policy()})
@@ -96,6 +100,7 @@ def test_pending_covers_share_remaining_close_capacity(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
                          ('paper', 'AAPL', 'A', '-2', '-2', '100'))
         limits = PortfolioRiskLimits(equity_margin={'A': policy()})
@@ -116,6 +121,7 @@ def test_broker_equity_missing_uses_unknown_rejection(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         limits = PortfolioRiskLimits(equity_margin={'A': policy(initial_margin_basis='broker_equity')})
         store.portfolio_risk.configure('paper', limits, {})
         account = observation()
@@ -132,6 +138,7 @@ def test_official_maintenance_and_order_rates_override_configured_rates(tmp_path
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         limits = PortfolioRiskLimits(equity_margin={'A': policy()})
         store.portfolio_risk.configure('paper', limits, {})
         account = observation()
@@ -152,6 +159,7 @@ def test_long_symbol_cap_uses_instance_nav(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         limits = PortfolioRiskLimits(equity_margin={'A': policy(max_long_symbol_weight=D('.4'))})
         store.portfolio_risk.configure('paper', limits, {})
         intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.BUY,
@@ -167,6 +175,7 @@ def test_unsettled_research_cost_reduces_concentration_nav(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         limits = PortfolioRiskLimits(equity_margin={'A': policy(max_long_symbol_weight=D('.5'))})
         store.portfolio_risk.configure('paper', limits, {})
         EconomicCharges(store).record(account_id='paper', charge_id='estimate',
@@ -186,6 +195,7 @@ def test_reflected_short_is_not_double_reserved(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         limits = PortfolioRiskLimits(equity_margin={'A': policy()})
         store.portfolio_risk.configure('paper', limits, {})
         intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.SELL,
@@ -210,6 +220,7 @@ def test_dynamic_gross_uses_current_owner_nav(tmp_path, nav, quantity, reason):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         limits = PortfolioRiskLimits(equity_margin={'A': policy(
             max_gross_exposure=None, max_gross_nav_ratio=D('1.85'))})
         store.portfolio_risk.configure('paper', limits, {})
@@ -236,6 +247,7 @@ def test_dynamic_nav_marks_confirmed_holdings(tmp_path, mark, nav, reason):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
                          ('paper', 'AAPL', 'A', '2', '2', '100'))
         # Owner cash is reduced by the original purchase; marks change only NAV.
@@ -258,6 +270,7 @@ def test_dynamic_effective_cap_and_independent_fixed_ceiling(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         dynamic = policy(max_gross_exposure=None, max_gross_nav_ratio=D('1.85'),
                          max_effective_gross_nav_ratio=D('2.10'))
         limits = PortfolioRiskLimits(equity_margin={'A': dynamic})
@@ -282,6 +295,7 @@ def test_nullable_usd_ceilings_keep_broker_constraints(tmp_path, field, value, r
     path = tmp_path / 'capital.db'
     funded(path)
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         limits = PortfolioRiskLimits(equity_margin={'A': policy(
             max_gross_exposure=None, max_initial_margin=None, max_maintenance_margin=None,
             max_gross_nav_ratio=D('1.85'))})
@@ -303,8 +317,10 @@ def test_dynamic_policy_config_round_trip_and_legacy_defaults(tmp_path):
                      max_effective_gross_nav_ratio=D('2.10'))
     limits = PortfolioRiskLimits.from_config({'equity_margin': {'A': asdict(dynamic)}})
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         store.portfolio_risk.configure('paper', limits, {})
     with closing(PortfolioStore(path)) as store:
+        store.portfolio_risk.equity_maintenance = alpaca_maintenance
         assert store.portfolio_risk.config('paper')[0] == limits
     legacy = asdict(policy())
     del legacy['max_gross_nav_ratio'], legacy['max_effective_gross_nav_ratio']
