@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.errors import ConfigurationError, SchemaError
+from factorlab.data.schema import _normalise_dates
 
 
 def _calendar_from_benchmark(
@@ -15,10 +16,7 @@ def _calendar_from_benchmark(
         values = benchmark["date"]
     else:
         values = list(calendar)
-    result = pd.DatetimeIndex(pd.to_datetime(values, errors="raise"))
-    if result.tz is not None:
-        result = result.tz_localize(None)
-    result = result.normalize()
+    result = pd.DatetimeIndex(_normalise_dates(pd.Series(values)))
     if result.has_duplicates:
         result = result.drop_duplicates()
     result = result.sort_values()
@@ -55,7 +53,7 @@ def build_forward_excess_return_labels(
     dates = _calendar_from_benchmark(benchmark, calendar)
 
     stock = bars[["date", "symbol", "adj_open"]].copy()
-    stock["date"] = pd.to_datetime(stock["date"], errors="raise").dt.tz_localize(None).dt.normalize()
+    stock["date"] = _normalise_dates(stock["date"])
     if stock.duplicated(["date", "symbol"]).any():
         raise SchemaError("Stock bars contain duplicate (date, symbol) rows")
     symbols = pd.Index(stock["symbol"].drop_duplicates().sort_values())
@@ -70,7 +68,7 @@ def build_forward_excess_return_labels(
 
     benchmark_frame = benchmark[["date", "adj_open"]].copy()
     benchmark_frame["date"] = (
-        pd.to_datetime(benchmark_frame["date"], errors="raise").dt.tz_localize(None).dt.normalize()
+        _normalise_dates(benchmark_frame["date"])
     )
     if benchmark_frame["date"].duplicated().any():
         raise SchemaError("Benchmark contains duplicate dates")

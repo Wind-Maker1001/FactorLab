@@ -387,5 +387,5 @@ def _reference(values, config, trace, collect_fills):
                 t['execution_price'], t['fee'], t['slippage'],
                 int(orders[t['order_id']]['purpose'] == 'RISK_EXIT')]
                 for t in artifacts['trades']], dtype=float).reshape(-1, 9))
-    return BatchGridResult(terminal, traces, dict(backend='cpu', evidence='AUTHORITATIVE_PAPER_IN_MEMORY',
+    return BatchGridResult(terminal, traces, dict(backend='paper', evidence='AUTHORITATIVE_PAPER_IN_MEMORY',
         seconds=perf_counter() - started, quote_decimals=6), fill_rows)

@@ -50,12 +50,19 @@ def cumulative_return(returns: Iterable[float]) -> float:
 
 
 def annualized_return(returns: Iterable[float], periods_per_year: int = 252) -> float:
+    """CAGR of a nonnegative-equity simple-return path without external flows.
+
+    A total loss is absorbing. Returns below -100% require an explicit negative-
+    equity accounting convention and are outside this annualization domain.
+    """
     values = _returns(returns)
+    if (values < -1).any():
+        raise ValueError('annualized return requires simple returns >= -1')
     if values.empty or periods_per_year <= 0:
         return float("nan")
+    if (values == -1).any():
+        return -1.0
     growth = float((1.0 + values).prod())
-    if growth < 0:
-        return float("nan")
     if growth == 0:
         return -1.0
     return float(growth ** (periods_per_year / float(len(values))) - 1.0)

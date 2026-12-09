@@ -91,9 +91,14 @@ class ResearchDataAdapter:
                   and pd.Timestamp(part['first']) < hi and pd.Timestamp(part['last']) >= lo]
         columns = (['open_time', 'open', 'high', 'low', 'close', 'volume', 'quote_volume',
                     'taker_buy_volume', 'taker_buy_quote_volume'] if dataset == 'bars_1h'
-                   else ['funding_time', 'funding_rate', 'mark_price'])
+                   else ['funding_time', 'funding_rate', 'mark_price', 'rate_type'])
         frame = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=columns)
         frame[column] = pd.to_datetime(frame[column], utc=True)
+        if dataset == 'funding':
+            from factorlab.integrations.binance_research import _numbers
+            _numbers(frame[['funding_rate']].astype(str), 'funding')
+            if 'rate_type' not in frame:
+                frame['rate_type'] = pd.Series(pd.NA, index=frame.index, dtype='string')
         frame = frame.loc[frame[column].ge(lo) & frame[column].lt(hi)].sort_values(column).reset_index(drop=True)
         frame.insert(0, 'symbol', symbol)
         identity = self.manifest['symbols'].get(symbol, {}).get('source_identity') or self.manifest['source_identity']
@@ -102,6 +107,7 @@ class ResearchDataAdapter:
             source_id=identity['provider'], data_version=self.manifest['version_id'],
             calendar_id=identity['calendar'], calendar_kind='UTC_CONTINUOUS',
             coverage='OBSERVED_ONLY_NO_FILL',
+            identity_keys=('symbol', column, 'rate_type') if dataset == 'funding' else ('symbol', column),
             time_fields={column: 'UTC_BAR_OPEN' if dataset == 'bars_1h' else 'UTC_ACTUAL_SETTLEMENT',
                          'knowledge_time': 'UNKNOWN'},
             provenance={'source_identity': identity, 'parent_version': self.manifest['parent_version'],

@@ -9,6 +9,7 @@ import pytest
 
 from factorlab.research.cross_sectional_data import load_public_panel
 from factorlab.research.data_versions import DataVersionStore
+from factorlab.errors import DataQualityError
 
 
 def source(tmp_path, name, times, closes=None):
@@ -26,6 +27,43 @@ def source(tmp_path, name, times, closes=None):
                   'mark_price': [1.0] if len(index) else []}).to_parquet(directory / 'funding.parquet', index=False)
     (root / 'qualification_manifest.json').write_text(json.dumps({'symbols': {'BTCUSDT': {'errors': []}}}))
     return root
+
+
+def test_same_time_funding_types_survive_update_and_panel(tmp_path):
+    root = source(tmp_path, 'typed', ['2025-01-01T00:00Z'])
+    path = root / 'BTCUSDT' / 'funding.parquet'
+    events = pd.DataFrame({'funding_time': pd.to_datetime(['2025-01-01T00:00Z'] * 2),
+        'funding_rate': ['.001', '-.002'], 'mark_price': ['100', '200'],
+        'rate_type': ['Regular', 'Special']})
+    events.to_parquet(path, index=False)
+    store = DataVersionStore(tmp_path / 'store')
+    first = store.update(root)
+    assert first['partitions']['BTCUSDT/funding/2025-01']['rows'] == 2
+    assert store.update(root)['version_id'] == first['version_id']
+    from factorlab.data.hub.hub import DataHub
+    from factorlab.data.hub.research import ResearchDataAdapter
+    hub = DataHub({'research': ResearchDataAdapter(store.root)})
+    result = hub.read('research', 'funding_rates', symbol='BTCUSDT',
+                      start='2025-01-01', end='2025-01-01')
+    assert result.metadata.identity_keys == ('symbol', 'funding_time', 'rate_type')
+    assert result.data.rate_type.tolist() == ['Regular', 'Special']
+    panel = load_public_panel(store.root)
+    assert list(panel.funding['BTCUSDT'].rate_type) == ['Regular', 'Special']
+    assert list(panel.funding['BTCUSDT'].mark) == [100., 200.]
+    from factorlab.research.cross_sectional_data import settled_funding
+    with pytest.raises(ValueError, match='vendor economic contract'):
+        settled_funding(panel, pd.date_range('2025-01-01', periods=2, freq='h', tz='UTC'))
+
+
+@pytest.mark.parametrize('rate', ['NaN', 'Infinity', '-Infinity', 'bad'])
+def test_import_rejects_invalid_funding_rate(tmp_path, rate):
+    root = source(tmp_path, 'invalid', ['2025-01-01T00:00Z'])
+    path = root / 'BTCUSDT' / 'funding.parquet'
+    events = pd.read_parquet(path)
+    events['funding_rate'] = rate
+    events.to_parquet(path, index=False)
+    with pytest.raises(DataQualityError):
+        DataVersionStore(tmp_path / 'store').update(root)
 
 
 def test_append_revision_and_snapshot_panel(tmp_path):

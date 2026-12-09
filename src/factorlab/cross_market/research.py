@@ -105,7 +105,9 @@ def make_model(name, names, estimators=40):
     raise ContractError('unknown model')
 
 
-def build_dataset(bars, adapter, spec, instrument_batch=256, retrospective=False):
+def build_dataset(bars, adapter, spec, instrument_batch=256, retrospective=False,
+                  as_of='2026-10-27T00:00:00Z'):
+    cutoff = instant(as_of)
     names = list(spec.factor_names or FACTOR_METADATA)
     ids = sorted(bars.instrument_id.unique())
     pieces = []
@@ -116,8 +118,8 @@ def build_dataset(bars, adapter, spec, instrument_batch=256, retrospective=False
     f = pd.concat(pieces, ignore_index=True)
     selected = []
     for day, cross in f.loc[f.observed & f.halted.eq(False)].groupby('date'):
-        as_of = pd.Timestamp('2026-10-27T00:00:00Z') if retrospective else adapter.calendar.at(day, 'close')
-        eligible = adapter.universe.members(day, as_of).instrument_id
+        membership_as_of = cutoff if retrospective else adapter.calendar.at(day, 'close')
+        eligible = adapter.universe.members(day, membership_as_of).instrument_id
         cross = cross.loc[cross.instrument_id.isin(eligible)]
         cross = adapter.rules.filter_research_observations(cross)
         selected.append(cross)
@@ -185,7 +187,9 @@ def run_models(dataset, spec, calendar, output, estimators=40, retain_prediction
     return outputs, receipts
 
 
-def run_research(bars, adapter, spec, output, *, benchmark, synthetic=False, retrospective=False, instrument_batch=256, estimators=40):
+def run_research(bars, adapter, spec, output, *, benchmark, synthetic=False, retrospective=False,
+                 as_of='2026-10-27T00:00:00Z', instrument_batch=256, estimators=40):
+    cutoff = instant(as_of)
     started = time.perf_counter()
     validate_adapter(adapter, spec)
     output = Path(output)
@@ -194,7 +198,7 @@ def run_research(bars, adapter, spec, output, *, benchmark, synthetic=False, ret
     if set(benchmark.benchmark_id) != {spec.benchmark}:
         raise ContractError('benchmark identity differs from research configuration')
     benchmark.to_parquet(output / 'benchmark.parquet', index=False)
-    dataset = build_dataset(bars, adapter, spec, instrument_batch, retrospective)
+    dataset = build_dataset(bars, adapter, spec, instrument_batch, retrospective, cutoff)
     dataset.to_parquet(output / 'dataset.parquet', index=False)
     predictions, folds = run_models(dataset, spec, adapter.calendar, output / 'models', estimators)
     backtests = []
@@ -252,6 +256,8 @@ def run_research(bars, adapter, spec, output, *, benchmark, synthetic=False, ret
     status = ('PASS' if backtests and all(r['status'] == 'PASS' for r in backtests) else
               'PARTIAL' if any(r['status'] == 'PASS' for r in backtests) else 'BLOCKED')
     receipt = dict(status=status,
+        membership_mode='retrospective_snapshot' if retrospective else 'point_in_time',
+        membership_as_of=cutoff.isoformat() if retrospective else None,
         classification='SYNTHETIC / SOFTWARE_ONLY' if synthetic else 'REAL_SOURCE / RETROSPECTIVE_UNVERIFIED / EXPLORATORY_ONLY',
         spec=asdict(spec), implementation_sha256=implementation_sha(), input_rows=len(bars),
         instrument_count=int(bars.instrument_id.nunique()), dataset_rows=len(dataset),

@@ -48,6 +48,20 @@ def simulate(panel, symbols):
     )
 
 
+def test_direct_shared_rejects_first_record_before_provider_creation(monkeypatch):
+    import factorlab.research.external_validation.shared_portfolio as shared
+
+    def unexpected_provider(*args, **kwargs):
+        pytest.fail('provider constructed before prior-session admission')
+
+    monkeypatch.setattr(shared, 'build_signal_provider', unexpected_provider)
+    with pytest.raises(ValueError, match='prior warmup session'):
+        shared.simulate_alpaca_shared_account(
+            strategies=('one',), allocation_weights={'one': 1.}, market=market({}, {}),
+            package_dir=Path('.'), window_name='first', start='2024-01-02', end='2024-01-03')
+    assert simulate(market({}, {}), [DEFAULT_TICKERS[0]])['fills'] == 1
+
+
 def test_invalid_open_does_not_consume_valid_buy_cash():
     a, b = DEFAULT_TICKERS[:2]
     result = simulate(market({a: np.nan, b: 30}, {}), [a, b])
@@ -55,6 +69,50 @@ def test_invalid_open_does_not_consume_valid_buy_cash():
     assert result['fees'] == 0
     assert result['fills'] == 1
     assert result['cash_contention_events'] == 1
+
+
+@pytest.mark.parametrize('bad_rate', [None, 'NaN', 'Infinity', 'bad'])
+def test_grid_proxy_rejects_invalid_funding_summary(tmp_path, bad_rate):
+    import json
+    from factorlab.research.external_validation.config import ExternalValidationConfig
+    from factorlab.research.external_validation.shared_portfolio import _evaluate_binance_isolated_account_and_cross_exchange
+
+    bars = tmp_path / 'bars.parquet'
+    pd.DataFrame({'close': [200., 198., 202.]},
+                 index=pd.date_range('2024-01-02', periods=3, freq='h', tz='UTC')).to_parquet(bars)
+    funding = tmp_path / 'funding.json'
+    funding.write_text(json.dumps([{'rate': bad_rate}]))
+    from dataclasses import replace
+    config = ExternalValidationConfig()
+    config = replace(config, packages=replace(config.packages,
+                     binance_nvda_bars=str(bars), binance_nvda_funding=str(funding)))
+    with pytest.raises((ValueError, TypeError)):
+        _evaluate_binance_isolated_account_and_cross_exchange(
+            config=config, alpaca_target_nav=None, alpaca_v179_nav=pd.Series(dtype=float))
+
+
+def test_proxy_receipt_discloses_model_and_excludes_full_cost_ranking(tmp_path):
+    from factorlab.research.external_validation.config import ExternalValidationConfig
+    from factorlab.research.external_validation.shared_portfolio import _evaluate_binance_isolated_account_and_cross_exchange
+
+    dates = pd.date_range('2024-01-02', '2024-01-05 23:00', freq='h', tz='UTC')
+    bars = tmp_path / 'bars.parquet'
+    pd.DataFrame({'close': np.resize([200., 198., 202.], len(dates))}, index=dates).to_parquet(bars)
+    funding = tmp_path / 'funding.json'
+    funding.write_text('[{"rate": 0.01}]')
+    from dataclasses import replace
+    config = ExternalValidationConfig()
+    config = replace(config, packages=replace(config.packages,
+                     binance_nvda_bars=str(bars), binance_nvda_funding=str(funding)))
+    nav = pd.Series([100., 101., 102., 103.], index=pd.date_range('2024-01-02', periods=4))
+    result = _evaluate_binance_isolated_account_and_cross_exchange(
+        config=config, alpaca_target_nav=None, alpaca_v179_nav=nav)
+    contract = result['binance_grid_standalone_overlap']['model_contract']
+    assert contract['quantity_cap'] == .04
+    assert contract['funding_included'] is False
+    assert result['funding_events'] == 1
+    for row in result['isolated_cross_exchange_aggregation']:
+        assert row['full_cost_strategy_ranking_eligible'] is (row['initial_binance_weight'] == 0.)
 
 
 def test_shared_symbol_capacity_precedes_cash_allocation():

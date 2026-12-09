@@ -11,6 +11,44 @@ from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 
 
+def _cold_grid_library(arguments):
+    import os
+    import tempfile
+    from unittest.mock import patch
+    from factorlab.research.grid_simulation import native
+    root, barrier = arguments
+    tempfile.tempdir = root
+    native._library.cache_clear()
+    run = native.subprocess.run
+    compilations = 0
+
+    def compile_before_publish(*args, **kwargs):
+        nonlocal compilations
+        result = run(*args, **kwargs)
+        compilations += 1
+        # Both complete artifacts exist before either worker can publish.
+        barrier.wait(timeout=120)
+        return result
+
+    with patch.object(native.subprocess, 'run', compile_before_publish):
+        library = native._library()
+    return library._name, os.getpid(), compilations
+
+
+def test_concurrent_cold_grid_publication(tmp_path):
+    pytest.importorskip('ziglang')
+    from concurrent.futures import ProcessPoolExecutor
+    from multiprocessing import get_context
+    context = get_context('spawn')
+    with context.Manager() as manager:
+        barrier = manager.Barrier(2)
+        with ProcessPoolExecutor(2, mp_context=context) as pool:
+            results = list(pool.map(_cold_grid_library, [(str(tmp_path), barrier)] * 2))
+    assert results[0][0] == results[1][0]
+    assert results[0][1] != results[1][1]
+    assert [result[2] for result in results] == [1, 1]
+
+
 @pytest.fixture
 def config():
     return BatchGridConfig(GridConfig(lower=80, upper=120, levels=4, initial_cash=1000,
@@ -43,6 +81,8 @@ def test_paper_stepwise_parity(config, mode, breakout, backend):
     prices = np.array(CASES)
     cpu = simulate(prices, config, backend='paper', trace=True)
     gpu = simulate(prices, config, backend=backend, trace=True, batch_size=3)
+    assert cpu.metadata['backend'] == 'paper'
+    assert gpu.metadata['backend'] == backend
     np.testing.assert_allclose(gpu.trace, cpu.trace, rtol=1e-12, atol=5e-10,
                                err_msg=str(COLUMNS))
     for actual, expected in zip(gpu.fills, cpu.fills):

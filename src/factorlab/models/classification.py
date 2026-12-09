@@ -59,7 +59,7 @@ class BinaryProbabilityModel(ResearchModel):
             self.scaler = StandardScaler().fit(values)
             values = self.scaler.transform(values)
             self.estimator = LogisticRegression(penalty=None if penalty == "none" else penalty,
-                **({"max_iter": 1000} | options))
+                **({"max_iter": 1000, "random_state": 0} | options))
         elif self.model_name in {"lightgbm", "xgboost"}:
             library, name = (("lightgbm", "LGBMClassifier") if self.model_name == "lightgbm"
                              else ("xgboost", "XGBClassifier"))

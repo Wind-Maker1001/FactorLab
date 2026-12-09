@@ -50,9 +50,9 @@ def normalize_bars(rows: Iterable[Mapping], instrument: Instrument, *,
         event = instant(original)
         day = event.tz_convert(calendar.timezone).tz_localize(None).normalize()
         phase = None
-        if timeframe == '1Min' and allowed_phases is not None:
+        if timeframe == '1Min':
             stage = calendar.phase_at(event)
-            if stage.phase not in allowed_phases:
+            if allowed_phases is not None and stage.phase not in allowed_phases:
                 continue
             day, phase = stage.trading_date, stage.phase
         if not calendar.is_session(day):

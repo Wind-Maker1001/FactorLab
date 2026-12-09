@@ -28,9 +28,20 @@ from .replay import (
     MarketPanel,
     build_signal_provider,
     compute_risk_metrics,
+    prior_session,
 )
 
 # Explicit cross-market calendar, valuation clock, and FX conversion constants
+GRID_PROXY_CONTRACT = {
+    "model": "SINGLE_BAND_CLOSE_TRIGGER_CLOSE_FULL_FILL_PROXY",
+    "quantity_cap": 0.04,
+    "quantity_policy": "MIN_FIXED_QUANTITY_AND_AFFORDABLE_QUANTITY",
+    "minimum_buy_notional_usdt": 5.0,
+    "fee_slippage_bps_per_side": 5.0,
+    "funding_included": False,
+    "liquidation_and_margin_costs_included": False,
+    "full_cost_strategy_ranking_eligible": False,
+}
 CROSS_MARKET_CALENDAR = "DAILY_NATURAL_UTC_CALENDAR_235959_UTC"
 CROSS_MARKET_VALUATION_SPEC = {
     "calendar": CROSS_MARKET_CALENDAR,
@@ -532,6 +543,8 @@ def simulate_alpaca_shared_account(
     """Run multiple strategies concurrently inside ONE Alpaca USD shared cash & inventory account."""
     full_index = market.close.index
     sessions = full_index[(full_index >= pd.Timestamp(start)) & (full_index <= pd.Timestamp(end))]
+    if len(sessions):
+        prior_session(full_index, sessions[0])
 
     # Instantiate signal providers for each active sleeve (or reuse cached read-only providers)
     if providers is None:
@@ -566,8 +579,7 @@ def simulate_alpaca_shared_account(
     for day in sessions:
         iso = day.isocalendar()
         week = (int(iso.year), int(iso.week))
-        i_full = int(full_index.get_loc(day))
-        previous = full_index[i_full - 1]
+        previous = prior_session(full_index, day)
 
         if week != last_week:
             prices = market.close.loc[previous, list(DEFAULT_TICKERS)]
@@ -984,9 +996,15 @@ def _evaluate_binance_isolated_account_and_cross_exchange(
     if funding_path.is_file():
         fdata = json.loads(funding_path.read_text(encoding="utf-8"))
         records = fdata if isinstance(fdata, list) else fdata.get("events", fdata.get("records", []))
-        rates = [float(x.get("fundingRate", x.get("rate", 0.0))) for x in records if isinstance(x, dict)]
+        rates = []
+        for record in records:
+            value = record["fundingRate"] if "fundingRate" in record else record["rate"]
+            rate = float(value)
+            if not math.isfinite(rate):
+                raise ValueError('finite funding rate required')
+            rates.append(rate)
         funding_events = len(rates)
-        mean_funding_bps_8h = float(np.mean(rates) * 1e4) if rates else 0.0
+        mean_funding_bps_8h = float(np.mean(rates) * 1e4) if rates else None
 
     # Simulate transparent 1x long-only NVDAUSDT grid proxy on 1h UTC closes -> daily UTC EOD NAV
     initial_usdt = float(config.shared_account.binance_initial_capital_usdt)
@@ -1056,8 +1074,14 @@ def _evaluate_binance_isolated_account_and_cross_exchange(
         usd_per_usdt=1.0,
     )
 
+    for row in agg_results:
+        row["binance_model_contract"] = dict(GRID_PROXY_CONTRACT)
+        row["full_cost_strategy_ranking_eligible"] = row["initial_binance_weight"] == 0.0
+
     return {
         "status": "EVALUATED_ON_AUDITED_LOCAL_BINANCE_DATA",
+        "binance_model_contract": dict(GRID_PROXY_CONTRACT),
+        "full_cost_strategy_ranking_eligible": False,
         "account_isolation_policy": "STRICT_NO_CROSS_EXCHANGE_CASH_OR_MARGIN_SHARING",
         "valuation_and_calendar_spec": align_meta,
         "binance_bars_count": int(len(bars)),
@@ -1079,6 +1103,8 @@ def _evaluate_binance_isolated_account_and_cross_exchange(
             "risk_statistics_calendar": CROSS_MARKET_CALENDAR,
         },
         "binance_grid_standalone_overlap": {
+            "model_contract": dict(GRID_PROXY_CONTRACT),
+            "full_cost_strategy_ranking_eligible": False,
             "natural_calendar_days": int(len(g_ret)),
             "net_return": float(g_nav[-1] / g_nav[0] - 1.0),
             "max_dd": g_mdd,
@@ -1089,7 +1115,7 @@ def _evaluate_binance_isolated_account_and_cross_exchange(
             "omitted_trading_days": 0,
             "pnl_reconciliation_error": align_meta["binance_pnl_reconciliation_error"],
             "risk_statistics_calendar": CROSS_MARKET_CALENDAR,
-            "r11_reference_note": "Consistent with P8-R11/P8-S02-F01 finding: NVDAUSDT 1x grid suffers negative net return under realistic breakout exit friction and fee drag.",
+            "r11_reference_note": "Diagnostic proxy only; not a replication of full-cost P8-R11/P8-S02-F01 strategy results.",
         },
         "cross_exchange_correlations": {
             "natural_calendar_alpaca_vs_binance_grid_daily_corr": corr_nat_grid,

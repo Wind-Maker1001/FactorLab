@@ -792,7 +792,11 @@ def _simulate_paired_path_strategies(
                         trace=trace)
 
     def _compute_targets(version: str, prev: int, prices: np.ndarray, valid: np.ndarray, held: np.ndarray) -> np.ndarray:
-        # Tier-2 excludes infinite policy features; native pandas retains comparisons.
+        # V69 target parity with NativeV69 is limited to finite policy features,
+        # identical holdings, asset order and exclusion policy. Warmup NaNs do not
+        # establish parity. Account paths additionally need matching schedules,
+        # execution/cost rules and valid held-asset quotes: unlike V69Planner,
+        # Tier-2 skips unavailable execution and zero-values nonfinite closes.
         finite = math_targets.finite_features
         b = finite(breadth[prev])
         qqq_fast = finite(qqq_ma63[prev])

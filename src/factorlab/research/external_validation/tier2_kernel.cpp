@@ -14,6 +14,10 @@ static double clip(double x,double lo,double hi) {return std::min(std::max(x,lo)
 static void cap(double *w,double limit) {
     double total=sum(w); if(total>limit) {double scale=limit/sum(w);for(int i=0;i<8;++i) w[i]*=scale;}
 }
+// NativeV69 target parity is restricted to finite policy features and identical
+// ordered holdings/exclusion inputs. Account parity also requires matching
+// rebalance/execution rules and valid held-asset quotes; missing-close zero
+// valuation here is not V69Planner's missing-held-quote rejection policy.
 static void targets(int version,int day,const double *close,const double *a,const double *m,
                     const double *held,bool omit,double *w) {
     // Asset planes: ma28, vol21, high, confirmed, score42, dd42, rel10,

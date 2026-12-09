@@ -33,15 +33,16 @@ def _rank_finite(
 
 
 def _quantile_codes(values: np.ndarray, quantiles: int, cache: dict) -> np.ndarray:
-    """Exact qcut of ordinal ranks, including its floating boundary policy."""
+    """Quantile positions of average ranks; equal values never split."""
+    ranks = rankdata(values, method="average")
+    if np.all(values == values[0]):
+        return np.full(len(values), (quantiles - 1) // 2, dtype=np.int64)
     key = len(values), quantiles
     if key not in cache:
-        cache[key] = np.asarray(pd.qcut(np.arange(1, len(values) + 1, dtype=float),
-                                        q=quantiles, labels=False), dtype=np.int64)
-    order = np.argsort(values, kind="mergesort")
-    codes = np.empty(len(values), dtype=np.int64)
-    codes[order] = cache[key]
-    return codes
+        _, edges = pd.qcut(np.arange(1, len(values) + 1, dtype=float),
+                           q=quantiles, retbins=True)
+        cache[key] = edges
+    return np.searchsorted(cache[key][1:-1], ranks, side="left")
 
 
 def _top_positions(values: np.ndarray, quantiles: int) -> np.ndarray:

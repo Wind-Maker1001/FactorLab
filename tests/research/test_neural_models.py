@@ -108,6 +108,32 @@ def test_early_stopping_restores_best_state_and_fit_is_atomic(monkeypatch):
         other.predict(X)
 
 
+@pytest.mark.parametrize("infinity", [np.inf, -np.inf])
+def test_mlp_rejects_infinity_without_changing_fitted_state(infinity):
+    X, y = _data()
+    model = MLPResearchModel(["a", "b"], max_epochs=2).fit(X, y, validation=(X, y))
+    before = model.predict(X)
+    stats, epoch, history = model._stats, model.best_epoch, model.evals_result
+    invalid = X.copy()
+    invalid.loc[0, "a"] = infinity
+    for training, validation in ((invalid, (X, y)), (X, (invalid, y))):
+        with pytest.raises(ModelInputError):
+            model.fit(training, y, validation=validation)
+        assert model._stats is stats
+        assert model.best_epoch == epoch
+        assert model.evals_result == history
+        pd.testing.assert_series_equal(model.predict(X), before)
+    with pytest.raises(ModelInputError):
+        model.predict(invalid)
+    fresh = MLPResearchModel(["a", "b"], max_epochs=1)
+    with pytest.raises(ModelInputError):
+        fresh.fit(invalid, y)
+    assert not fresh.is_fitted
+    assert epoch == np.argmin(history["validation"]) + 1
+    assert len(history["validation"]) == 2
+    assert np.isfinite(before).all()
+
+
 def test_failed_training_preserves_old_fitted_state(monkeypatch):
     X, y = _data()
     model = MLPResearchModel(["a", "b"], max_epochs=1).fit(X, y)

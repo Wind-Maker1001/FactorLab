@@ -132,7 +132,13 @@ class DataVersionStore:
                 elif dataset == 'onchain':
                     from .onchain import validate_observations
                     incoming = validate_observations(incoming, symbol)
-                if dataset == 'financial_facts':
+                if dataset == 'funding':
+                    from factorlab.integrations.binance_research import _numbers
+                    _numbers(incoming[['funding_rate']].astype(str), 'funding')
+                    if 'rate_type' not in incoming:
+                        incoming['rate_type'] = pd.Series(pd.NA, index=incoming.index, dtype='string')
+                    keys = [time_column, 'rate_type']
+                elif dataset == 'financial_facts':
                     from factorlab.data.sec import IDENTITY_KEYS
                     keys = [time_column, *[key for key in IDENTITY_KEYS if key != time_column]]
                     incoming[keys[1:]] = incoming[keys[1:]].fillna('')
@@ -152,7 +158,10 @@ class DataVersionStore:
                     old = partitions.get(key)
                     frame = frame.set_index(keys).sort_index()
                     if old:
-                        prior = read_partition(self.root, old).set_index(keys)
+                        prior = read_partition(self.root, old)
+                        if dataset == 'funding' and 'rate_type' not in prior:
+                            prior['rate_type'] = pd.Series(pd.NA, index=prior.index, dtype='string')
+                        prior = prior.set_index(keys)
                         overlap = frame.index.intersection(prior.index)
                         if dataset in {'open_interest', 'onchain'}:
                             columns = frame.columns.difference(['available_at'])

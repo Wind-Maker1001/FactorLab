@@ -7,6 +7,47 @@ from factorlab.errors import ConfigurationError
 from factorlab.models.factory import FeatureRequirement, InvalidModelSpec
 
 
+@pytest.mark.parametrize('role', ['train', 'validation', 'test'])
+@pytest.mark.parametrize('partitioned', [False, True])
+def test_walk_forward_sequence_directions_follow_actual_axis(monkeypatch, role, partitioned):
+    from types import SimpleNamespace
+    from copy import copy
+    from factorlab.validation.walk_forward import WalkForwardRunner
+    import factorlab.validation.walk_forward as module
+    calendar = pd.bdate_range('2024-01-01', periods=4)
+    source = pd.DataFrame({'date': calendar, 'symbol': 'A',
+                           'x': [1., np.nan, 3., 999.], 'y': [4., 5., 6., -999.]})
+    original = source.copy(deep=True)
+    req = FeatureRequirement(('y', 'x'), 'mask', 'reject', False,
+                             representation='sequence', sequence_length=3)
+    monkeypatch.setattr(module, 'DEFAULT_CATALOG', SimpleNamespace(resolve=lambda *args:
+        SimpleNamespace(requirements=lambda spec: req)))
+    runner = object.__new__(WalkForwardRunner)
+    runner.model_specs = (object(),)
+    runner.date_col, runner.symbol_col = 'date', 'symbol'
+    runner._history_calendar = calendar
+    class Source:
+        def read_dates(self, dates):
+            return source.loc[source.date.isin(dates)]
+    runner._history_source = Source() if partitioned else source
+    runner._sequence_directions = {'x': -1, 'y': 1}
+    model = SimpleNamespace(_wfo_spec=SimpleNamespace(model_id='sequence', implementation_version='v1'))
+    keys = source.iloc[[2]][['date', 'symbol']]
+    batch = runner._model_input(model, keys, role)
+    expected = HistorySampler(runner._history_source, calendar=calendar, requirement=req).sample(
+        [(calendar[2], 'A')], role=role)
+    np.testing.assert_equal(batch.values, expected.values * [1, -1])
+    np.testing.assert_equal(batch.mask, expected.mask)
+    np.testing.assert_equal(batch.history_dates, expected.history_dates)
+    assert batch.keys.equals(expected.keys) and batch.role == role
+    other_fold = copy(runner)
+    other_fold._sequence_directions = {'x': 1, 'y': -1}
+    opposite = other_fold._model_input(model, keys, role)
+    np.testing.assert_equal(opposite.values, -batch.values)
+    np.testing.assert_equal(runner._model_input(model, keys, role).values, batch.values)
+    pd.testing.assert_frame_equal(source, original)
+
+
 def requirement(**kwargs):
     return FeatureRequirement(("x",), "mask", "reject", False, **kwargs)
 

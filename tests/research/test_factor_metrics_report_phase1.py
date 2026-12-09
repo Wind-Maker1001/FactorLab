@@ -8,6 +8,26 @@ from factorlab.metrics.factor import evaluate_factors
 from factorlab.reports.generator import write_factor_report
 
 
+@pytest.mark.parametrize('values', [[1.] * 10, [0.] * 9 + [1.], [0.] * 5 + [1.] * 5])
+def test_tied_quantiles_are_order_invariant_and_array_table_equal(values):
+    frame = pd.DataFrame({'date': pd.Timestamp('2024-01-02'),
+        'symbol': [str(i) for i in range(10)], 'F': values,
+        'EXCESS_RET5': [float(i) for i in range(10)]})
+    frame.loc[2, 'EXCESS_RET5'] = float('nan')
+    expected = evaluate_factors(frame, ['F'], minimum_cross_section=5).quantile_returns
+    shuffled = evaluate_factors(frame.iloc[::-1], ['F'], minimum_cross_section=5).quantile_returns
+    pd.testing.assert_frame_equal(expected, shuffled)
+    table = frame.copy()
+    table['F'] = table['F'].astype('Float64')
+    actual = evaluate_factors(table, ['F'], minimum_cross_section=5).quantile_returns
+    pd.testing.assert_frame_equal(expected, actual)
+    spread = expected.loc[expected['quantile'] == 'Q5-Q1', 'future_return'].iloc[0]
+    if len(set(values)) == 1 or values.count(0.) == 9:
+        assert pd.isna(spread)
+    assert expected.loc[expected['quantile'] != 'Q5-Q1', 'observations'].sum() == 10
+    assert expected.loc[expected['quantile'] != 'Q5-Q1', 'labeled_observations'].sum() == 9
+
+
 def _evaluation_frame():
     dates = pd.to_datetime(["2024-01-02", "2024-01-03"])
     rows = []

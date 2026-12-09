@@ -59,6 +59,20 @@ def test_single_session_lookup_preserves_coverage_without_copying_schedule(monke
     assert result.iloc[0].complete
 
 
+def test_default_minute_uses_phase_trading_date_across_weekend():
+    cal = calendar()
+    rows = [bar('2025-03-10T00:30Z')]
+    default = normalize_bars(rows, instrument(), calendar=cal, timeframe='1Min',
+                             received_at='2025-03-10T00:31Z', feed='boats')
+    stage = cal.phase_at(pd.Timestamp(rows[0]['t']))
+    assert default.session.iloc[0] == stage.trading_date == pd.Timestamp('2025-03-10')
+    filtered = normalize_bars(rows, instrument(), calendar=cal, timeframe='1Min',
+        received_at='2025-03-10T00:31Z', feed='boats', allowed_phases=[stage.phase])
+    assert filtered.session.equals(default.session)
+    assert normalize_bars(rows, instrument(), calendar=cal, timeframe='1Min',
+        received_at='2025-03-10T00:31Z', feed='boats', allowed_phases=[]).empty
+
+
 def test_clock_uses_injected_now():
     diagnostic = diagnose_clock({'timestamp': '2025-03-10T13:35Z', 'is_open': False},
                                 calendar(), now=pd.Timestamp('2025-03-10T13:31Z'))

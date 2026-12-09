@@ -56,14 +56,14 @@ def calculate_portfolio_metrics(
     strategy_cumulative = cumulative_return(strategy)
     benchmark_cumulative = cumulative_return(benchmark)
     total_cost = (
-        float(pd.to_numeric(frame["transaction_cost"], errors="coerce").fillna(0.0).sum())
+        float(pd.to_numeric(frame["transaction_cost"], errors="raise").sum(skipna=False))
         if "transaction_cost" in frame
-        else 0.0
+        else np.nan
     )
     total_turnover = (
-        float(pd.to_numeric(frame["turnover"], errors="coerce").fillna(0.0).sum())
+        float(pd.to_numeric(frame["turnover"], errors="raise").sum(skipna=False))
         if "turnover" in frame
-        else 0.0
+        else np.nan
     )
     if trades is None:
         number_of_trades = 0

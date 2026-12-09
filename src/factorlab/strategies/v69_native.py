@@ -1,5 +1,13 @@
 """Native fixed-band V69; provenance in tests/fixtures/v69_original.
 No Qlib or XGBoost runtime dependency. Preserve original float arithmetic.
+
+Tier-2 V69 target equivalence requires identical ordered inputs, omit_sndk,
+holdings and finite policy features at the signal session. Warmup NaNs and
+excluded assets are permitted outside that comparison domain; pandas comparison
+semantics are retained here. Account-path comparison additionally requires the
+same rebalance sessions, execution/cost/capacity rules and valid held-asset
+quotes. V69Planner rejects missing held-asset quotes; Tier-2 skips unavailable
+execution and values nonfinite closes at zero, so those paths are not equivalent.
 """
 import numpy as np
 import pandas as pd

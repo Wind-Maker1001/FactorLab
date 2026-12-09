@@ -366,8 +366,13 @@ def run_regime_decomposition(
     }
 
 
-def deflated_sharpe_ratio(returns: np.ndarray, *, n_trials: int) -> dict[str, float]:
-    """Bailey & Lopez de Prado (2014) Deflated Sharpe Ratio accounting for skewness, kurtosis & multiple testing."""
+def deflated_sharpe_ratio(returns: np.ndarray, *, n_trials: int) -> dict[str, Any]:
+    """Approximate DSR using daily Sharpe null variance 1/(n-1).
+
+    This is not the empirical cross-trial Sharpe-dispersion estimator in
+    metrics.overfitting. Trial count and the null approximation must accompany
+    comparisons; annualized Sharpe uses 252 observations/year.
+    """
     r = np.asarray(returns, dtype=np.float64)
     n = len(r)
     sr_daily = float(r.mean() / r.std(ddof=1))
@@ -395,6 +400,8 @@ def deflated_sharpe_ratio(returns: np.ndarray, *, n_trials: int) -> dict[str, fl
         "kurtosis": kurt,
         "expected_max_null_sr_ann": sr_star_daily * math.sqrt(252.0),
         "dsr_probability": dsr_prob,
+        "dsr_convention": "DAILY_SHARPE_NULL_VARIANCE_1_OVER_N_MINUS_1_APPROXIMATION",
+        "periods_per_year": 252,
     }
 
 

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.errors import PointInTimeUniverseError, SchemaError
+from factorlab.data.schema import _normalise_dates
 
 from .csi500 import PIT_REQUIRED, validate_daily_membership
 
@@ -22,9 +23,7 @@ class UniverseFilterConfig:
 
 
 def _normalise_calendar(calendar: Iterable[object]) -> pd.DatetimeIndex:
-    result = pd.DatetimeIndex(pd.to_datetime(list(calendar), errors="raise"))
-    if result.tz is not None:
-        result = result.tz_localize(None)
+    result = pd.DatetimeIndex(_normalise_dates(pd.Series(list(calendar))))
     if result.has_duplicates or not result.is_monotonic_increasing:
         raise SchemaError("Trade calendar must be unique and monotonically increasing")
     return result.normalize()
@@ -47,7 +46,7 @@ def build_filter_flags(
     symbols = pd.Index(bars["symbol"].drop_duplicates().sort_values())
     grid = pd.MultiIndex.from_product([dates, symbols], names=["date", "symbol"])
     ordered = bars.copy()
-    ordered["date"] = pd.to_datetime(ordered["date"]).dt.normalize()
+    ordered["date"] = _normalise_dates(ordered["date"])
     ordered = ordered.sort_values(["symbol", "date"])
     if ordered.duplicated(["date", "symbol"]).any():
         raise SchemaError("Bars contain duplicate (date, symbol) rows")
@@ -72,7 +71,7 @@ def build_filter_flags(
     listing_map = listings.copy()
     if not {"symbol", "listing_date"}.issubset(listing_map.columns):
         raise SchemaError("Listings require symbol and listing_date")
-    listing_map["listing_date"] = pd.to_datetime(listing_map["listing_date"]).dt.normalize()
+    listing_map["listing_date"] = _normalise_dates(listing_map["listing_date"])
     if listing_map["symbol"].duplicated().any():
         raise SchemaError("Listings contain duplicate symbols")
     listing_series = listing_map.set_index("symbol")["listing_date"]
@@ -91,7 +90,7 @@ def build_filter_flags(
         required_status = {"date", "symbol", "trade_status", "is_st"}
         if not required_status.issubset(normal_status.columns):
             raise SchemaError("Status requires date, symbol, trade_status, is_st")
-        normal_status["date"] = pd.to_datetime(normal_status["date"]).dt.normalize()
+        normal_status["date"] = _normalise_dates(normal_status["date"])
         if normal_status.duplicated(["date", "symbol"]).any():
             raise SchemaError("Status contains duplicate (date, symbol) rows")
         normal_status = normal_status.set_index(["date", "symbol"]).reindex(grid)

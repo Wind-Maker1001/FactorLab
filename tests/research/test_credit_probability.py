@@ -87,6 +87,22 @@ def test_logistic_matches_mature_library_and_calibration_ignores_test_labels():
     assert calibrated["registration"]["capabilities"]["supported_losses"] == ("binary_log_loss",)
 
 
+@pytest.mark.parametrize("solver", ["sag", "saga"])
+@pytest.mark.parametrize("seed_options,expected", [({}, 0), ({"random_state": 17}, 17),
+                                                   ({"random_state": None}, None)])
+def test_logistic_random_solver_seed_override_and_reproducibility(solver, seed_options, expected):
+    rng = np.random.default_rng(82)
+    X = pd.DataFrame(rng.normal(size=(128, 3)), columns=list("abc"))
+    y = pd.Series((X.a + rng.normal(size=len(X)) > 0).astype(int))
+    options = {"solver": solver, "penalty": "l2", **seed_options}
+    first = BinaryProbabilityModel(list("abc"), options=options).fit(X, y)
+    assert first.estimator.random_state == first.random_seed == expected
+    if expected is not None:
+        second = BinaryProbabilityModel(list("abc"), options=options).fit(X, y)
+        np.testing.assert_array_equal(first.predict(X), second.predict(X))
+        np.testing.assert_array_equal(first.estimator.coef_, second.estimator.coef_)
+
+
 def test_regression_loss_not_accepted_by_probability_model():
     rows = partition(2020)
     with pytest.raises(ModelInputError, match="does not support mse"):

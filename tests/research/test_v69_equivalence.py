@@ -118,7 +118,7 @@ def test_fixture_is_reference_output_only():
     assert not (ROOT/'fixture/market').exists()
 
 
-@pytest.mark.parametrize('case', ['outside','invalid_held','zero_exit','deadband','cap_sell','cap_buy'])
+@pytest.mark.parametrize('case', ['outside','invalid_held','missing_held_close','zero_exit','deadband','cap_sell','cap_buy'])
 def test_intent_edges(oracle,case):
     close,volume=history();day=close.index[-1];previous=close.index[-2]
     holdings={s:0. for s in TICKERS};cash=100000.
@@ -126,6 +126,8 @@ def test_intent_edges(oracle,case):
     if case=='outside': holdings['MSFT']=1.
     if case=='invalid_held':
         holdings['AAPL']=1.; volume.loc[previous,'AAPL']=np.nan
+    if case=='missing_held_close':
+        holdings['AAPL']=1.; close.loc[previous,'AAPL']=np.nan
     if case=='zero_exit': holdings['AAPL']=.1
     if case=='deadband': desired['AAPL']=.0049
     if case=='cap_buy': desired['AAPL']=.04;volume.loc[previous,'AAPL']=1.
@@ -135,7 +137,7 @@ def test_intent_edges(oracle,case):
         obj.targets=lambda *args:desired.copy()
         obj.trade_calendar=SimpleNamespace(get_step_time=lambda:(day,day))
         obj.trade_position=SimpleNamespace(get_stock_amount_dict=lambda:holdings,get_cash=lambda:cash)
-    if case in {'outside','invalid_held'}:
+    if case in {'outside','invalid_held','missing_held_close'}:
         for obj in (old,new):
             with pytest.raises(ValueError): obj.generate_trade_decision()
     else:

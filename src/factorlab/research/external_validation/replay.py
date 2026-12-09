@@ -25,6 +25,14 @@ from factorlab.strategies.v69_native import NativeV69
 from .config import DEFAULT_TICKERS, StressScenarioSpec, WindowSpec
 
 
+def prior_session(index: pd.DatetimeIndex, day: pd.Timestamp) -> pd.Timestamp:
+    """Return the observed session preceding a replay decision date."""
+    position = int(index.get_loc(day))
+    if position == 0:
+        raise ValueError("At least one prior warmup session is required before backtest start")
+    return index[position - 1]
+
+
 @dataclass(frozen=True)
 class MarketPanel:
     """Aligned OHLCV market data and S&P 500 Total Return index for one fixture."""
@@ -519,9 +527,7 @@ class FactorLabIndependentBacktester:
             iso = day.isocalendar()
             week = (int(iso.year), int(iso.week))
             i_full = int(full_index.get_loc(day))
-            if i_full == 0:
-                raise ValueError("At least one prior warmup session is required before backtest start")
-            previous = full_index[i_full - 1]
+            previous = prior_session(full_index, day)
             day_trade_pnl = np.zeros(len(self.tickers), dtype=np.float64)
 
             # 1. Generate weekly decision at first session of each ISO week (strictly using previous close)

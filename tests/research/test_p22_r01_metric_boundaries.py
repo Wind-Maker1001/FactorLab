@@ -17,6 +17,19 @@ def test_total_loss_preserves_drawdown():
     assert drawdown_series([1., -.1]).isna().all()
 
 
+def test_cagr_rejects_negative_equity_but_retains_absorbing_total_loss():
+    from factorlab.metrics.risk import annualized_return
+
+    for returns in ([-3., -3.], [.1, -1.01], [-1., -2.]):
+        with pytest.raises(ValueError, match='simple returns >= -1'):
+            annualized_return(returns)
+    assert annualized_return([-.2, -1., .5]) == -1.
+    with np.errstate(over='raise', invalid='raise'):
+        assert annualized_return([2.] * 650 + [-1.]) == -1.
+    assert annualized_return([.1, -.05], periods_per_year=2) == pytest.approx(.045)
+    np.testing.assert_allclose(compound_nav(np.array([-3., -3.])), [1., -2., 4.])
+
+
 def test_information_ratio_pairs_matching_dates():
     strategy = pd.Series([.02, .04, .08], index=pd.date_range('2024-01-02', periods=3))
     benchmark = pd.Series([.01, .02, .03], index=pd.date_range('2024-01-01', periods=3))

@@ -2,6 +2,7 @@ import pandas as pd
 import pytest
 
 from factorlab.research.multi_mechanism_execution import replay
+from factorlab.errors import DataQualityError
 
 
 def inputs():
@@ -48,6 +49,33 @@ def test_known_volume_partial_fill_precision_and_residual():
     assert result["residuals"] == {"A": .61}
     assert not result["metrics"]["fully_liquidated"]
     assert any(isinstance(e, dict) and e["reason"] == "final_liquidation" for e in result["audit"])
+
+
+def test_distinct_funding_types_keep_event_marks_and_identity():
+    index, bars, rules = inputs()
+    weights = pd.DataFrame({'A': [.5], 'B': [0]}, index=index[:1])
+    funding = {'A': pd.DataFrame({'timestamp': [index[2], index[2]],
+        'rate': [.01, -.02], 'mark': [100, 200], 'rate_type': ['Regular', 'Special']})}
+    result = replay(bars, weights, funding, rules, index[0], index[-1],
+                    fee_rate=0, slippage_bps=0, participation=1, observer=lambda _: None,
+                    funding_economics='linear_scenario')
+    assert result['metrics']['funding'] == 150
+    snapshots = [s for s in result['snapshots'] if s['phase'] == 'funding']
+    assert {s['rate_type'] for s in snapshots} == {'Regular', 'Special'}
+    assert {s['mark'] for s in snapshots} == {100, 200}
+    assert len({s['event_identity'] for s in snapshots}) == 2
+    assert result['metrics']['funding_economics'] == 'linear_scenario'
+    with pytest.raises(ValueError, match='explicit linear_scenario'):
+        replay(bars, weights, funding, rules, index[0], index[-1])
+
+
+@pytest.mark.parametrize('rate', [float('nan'), float('inf'), '-Infinity', 'bad'])
+def test_invalid_funding_rate_rejected(rate):
+    index, bars, rules = inputs()
+    funding = {'A': pd.DataFrame({'timestamp': [index[2]], 'rate': [rate], 'mark': [100]})}
+    with pytest.raises(DataQualityError):
+        replay(bars, pd.DataFrame({'A': [.5], 'B': [0]}, index=index[:1]),
+               funding, rules, index[0], index[-1])
 
 
 def test_reject_leverage():

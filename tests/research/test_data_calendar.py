@@ -30,6 +30,40 @@ def _bars(dates):
     )
 
 
+@pytest.mark.parametrize('zone', ['Asia/Shanghai', 'America/New_York'])
+def test_legacy_session_consumers_preserve_wall_clock_dates(zone):
+    from factorlab.dataset.builder import _calendar
+    from factorlab.labels.forward_return import _calendar_from_benchmark
+    from factorlab.validation.splitter import _normalise_dates
+    from factorlab.universe.filters import _normalise_calendar
+    dates = pd.date_range('2024-01-02', periods=2, tz=zone)
+    expected = dates.tz_localize(None)
+    assert TradingCalendar(dates).dates.equals(expected.rename('date'))
+    assert _calendar(dates).equals(expected)
+    assert _calendar_from_benchmark(pd.DataFrame({'date': dates}), None).equals(expected)
+    assert _normalise_dates(dates, 'session').equals(expected)
+    assert _normalise_calendar(dates).equals(expected)
+    assert pd.DatetimeIndex(_bars(dates).date).equals(expected)
+
+
+@pytest.mark.parametrize('dates', [
+    ['2024-01-02', '2024-01-03T00:00:00+08:00'],
+    ['2024-01-02T00:00:00+08:00', '2024-01-03T00:00:00-05:00'],
+])
+def test_legacy_session_consumers_reject_mixed_timezones(dates):
+    from factorlab.dataset.builder import _calendar
+    from factorlab.labels.forward_return import _calendar_from_benchmark
+    from factorlab.validation.splitter import _normalise_dates, WalkForwardError
+    from factorlab.universe.filters import _normalise_calendar
+    for operation in [lambda: _bars(dates), lambda: _calendar(dates),
+                      lambda: _calendar_from_benchmark(pd.DataFrame({'date': dates}), None),
+                      lambda: _normalise_calendar(dates)]:
+        with pytest.raises(SchemaError):
+            operation()
+    with pytest.raises(WalkForwardError):
+        _normalise_dates(dates, 'session')
+
+
 def test_calendar_is_ordered_and_shift_uses_sessions_not_calendar_days():
     calendar = TradingCalendar(
         pd.DatetimeIndex(["2024-01-05", "2024-01-08", "2024-01-09"])

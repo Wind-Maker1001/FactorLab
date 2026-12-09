@@ -118,8 +118,16 @@ def empty_bars(extra_columns: Optional[Iterable[str]] = None) -> pd.DataFrame:
 
 
 def _normalise_dates(values: pd.Series) -> pd.Series:
+    """Normalize legacy session wall-clock labels, never UTC instants.
+
+    A column must be naive or use one timezone. Instant-to-session mapping is
+    the caller's market-calendar responsibility.
+    """
     try:
         parsed = pd.to_datetime(values, errors="raise")
+        if not (pd.api.types.is_datetime64_dtype(parsed.dtype)
+                or isinstance(parsed.dtype, pd.DatetimeTZDtype)):
+            raise ValueError("mixed session timezones")
     except (TypeError, ValueError) as exc:
         raise SchemaError("date contains an invalid value") from exc
     if isinstance(parsed.dtype, pd.DatetimeTZDtype):

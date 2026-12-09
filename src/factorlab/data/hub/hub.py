@@ -84,7 +84,7 @@ class DataHub:
             elif kind == 'hourly_bars':
                 identity = ('symbol', 'open_time')
             elif kind == 'funding_rates':
-                identity = ('symbol', 'funding_time')
+                identity = ('symbol', 'funding_time', 'rate_type')
             elif kind in {'open_interest', 'onchain_metrics'}:
                 identity = ('symbol', 'observation_time')
             elif kind == "strategy_closed_bar":

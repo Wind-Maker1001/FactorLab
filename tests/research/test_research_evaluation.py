@@ -90,6 +90,8 @@ def test_portfolio_equivalence_missing_receipts(context):
     nav = nav_sample(context)
     result = ResearchEvaluation(context).portfolio("strategy", nav)
     expected = calculate_portfolio_metrics(nav)
+    assert result.metadata['metric_conventions']['maximum_drawdown'] == 'SIGNED_NAV_OVER_RUNNING_PEAK_MINUS_ONE'
+    assert result.metrics['maximum_drawdown'].value < 0
     for key in ("annualized_return", "sharpe_ratio", "sortino_ratio", "maximum_drawdown",
                 "tracking_error", "information_ratio", "excess_return"):
         assert result.metrics[key].value == pytest.approx(expected[key])
@@ -99,6 +101,26 @@ def test_portfolio_equivalence_missing_receipts(context):
     nav.loc[0, "strategy_nav"] += .01
     with pytest.raises(ValueError, match="reconcile"):
         ResearchEvaluation(context).portfolio("bad", nav)
+
+
+def test_missing_turnover_is_not_zero_and_conventions_block_comparison(context):
+    nav = nav_sample(context)
+    raw = calculate_portfolio_metrics(nav)
+    assert np.isnan(raw['portfolio_turnover'])
+    nav['turnover'] = .1
+    nav.loc[0, 'turnover'] = np.nan
+    assert np.isnan(calculate_portfolio_metrics(nav)['portfolio_turnover'])
+    nav['turnover'] = .1
+    service = ResearchEvaluation(context)
+    unspecified = service.portfolio('unspecified', nav)
+    assert unspecified.metrics['portfolio_turnover'].value is None
+    gross = service.portfolio('gross', nav, turnover_convention='SUM_BUY_PLUS_SELL_OVER_PRIOR_NAV')
+    one_side = service.portfolio('one_side', nav, turnover_convention='MAX_BUY_SELL_OVER_PRETRADE_NAV')
+    assert gross.metrics['portfolio_turnover'].value == pytest.approx(1.2)
+    with pytest.raises(ValueError, match='settings differ'):
+        compare_results([gross, one_side])
+    matching = service.portfolio('matching', nav, turnover_convention='SUM_BUY_PLUS_SELL_OVER_PRIOR_NAV')
+    assert not compare_results([gross, matching]).empty
 
 
 def test_pairing_and_inference_recompute(context):
@@ -157,7 +179,8 @@ def test_actual_fill_cost_scenarios(context):
     nav = nav_sample(context)
     nav["transaction_cost"] = [recorded] + [0.] * 11
     nav["turnover"] = [.01] + [0.] * 11
-    result = ResearchEvaluation(context).portfolio("costed", nav, trades=ledger)
+    result = ResearchEvaluation(context).portfolio("costed", nav, trades=ledger,
+        turnover_convention='MAX_BUY_SELL_OVER_PRETRADE_NAV')
     assert result.metrics["total_transaction_cost"].value == recorded
     assert result.metrics["portfolio_turnover"].value == .01
     nav.loc[0, "transaction_cost"] += 1
