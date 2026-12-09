@@ -16,7 +16,6 @@ from factorlab.experiments.provenance import capture_provenance
 from factorlab.research.regime_jump import PathPlan
 
 
-FROZEN_RUN = Path('docs/validation/mc-05-f02/run')
 KEYS = ['model', 'seed', 'path_id']
 CORRELATIONS = ['return_autocorrelation_1', 'squared_return_autocorrelation_1']
 
@@ -46,7 +45,7 @@ def _generator_batch(model, inputs, generators, seed, begin, end, settings, defi
         block_size=definition['bootstrap']['block_size'])
 
 
-def _audit_paths(frame, path_evidence, *, inputs, receipt, config, rules, definition, completed):
+def _audit_paths(frame, path_evidence, *, inputs, receipt, config, rules, definition, completed, baseline_run):
     settings = definition['experiment']
     generators, _ = scenario_models(inputs, receipt, threshold_as_of=definition['threshold_as_of'])
     index = frame.set_index(KEYS, verify_integrity=True)
@@ -93,7 +92,7 @@ def _audit_paths(frame, path_evidence, *, inputs, receipt, config, rules, defini
 
     first_tier = settings['sizes'][0]
     prefix = index[index.index.get_level_values('path_id') < first_tier]
-    frozen = pd.read_csv(FROZEN_RUN/'paths.csv', float_precision='round_trip').set_index(KEYS)
+    frozen = pd.read_csv(Path(baseline_run)/'paths.csv', float_precision='round_trip').set_index(KEYS)
     common = prefix.index.intersection(frozen.index)
     left, right = prefix.reindex(index=common, columns=frozen.columns), frozen.reindex(common)
     fields = [key for key in right if key not in ['temporary_account_bytes', *CORRELATIONS]]
@@ -102,11 +101,11 @@ def _audit_paths(frame, path_evidence, *, inputs, receipt, config, rules, defini
     correlations = {key: dict(changed=int((left[key] != right[key]).sum()),
                          maximum_absolute_delta=float((left[key] - right[key]).abs().max()))
                     for key in CORRELATIONS if len(common)}
-    frozen_tails = _read(FROZEN_RUN/'tails.json')
+    frozen_tails = _read(Path(baseline_run)/'tails.json')
     frozen_prices = {tuple(item['identity'][key] for key in KEYS): price_digest(item['prices'])
                      for item in frozen_tails.values()}
     frozen_prices = {key: digest == digests[key] for key, digest in frozen_prices.items() if key in digests}
-    frozen_latent = _read(FROZEN_RUN/'path-evidence.json')
+    frozen_latent = _read(Path(baseline_run)/'path-evidence.json')
     frozen_latent_checks = []
     for row in frozen_latent:
         pair = tuple(row[key] for key in KEYS)
@@ -196,7 +195,7 @@ def _execution_report(definition, actual, calibration, audit, completed, coverag
     return '\n'.join(lines) + '\n'
 
 
-def report(output, *, calibration, inputs, receipt, config, rules, definition):
+def report(output, *, calibration, inputs, receipt, config, rules, definition, baseline_run):
     output = Path(output)
     settings = definition['experiment']
     models = definition['models']
@@ -208,7 +207,7 @@ def report(output, *, calibration, inputs, receipt, config, rules, definition):
     path_file = output/'path-evidence.json'
     events = [row for row in _read(path_file) if row['path_id'] < completed[row['model']]] if path_file.exists() else []
     audit = _audit_paths(frame, events, inputs=inputs, receipt=receipt, config=config, rules=rules,
-                         definition=definition, completed=completed)
+                         definition=definition, completed=completed, baseline_run=baseline_run)
     rows = frame.to_dict('records')
     result = analyze(rows, completed_by_model=completed, models=models, seeds=settings['seeds'],
                      sizes=settings['sizes'], resamples=settings['resamples'])

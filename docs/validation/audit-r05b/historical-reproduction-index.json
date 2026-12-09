@@ -23100,6 +23100,24 @@
       ],
       "preservation_record_commit": "0e530f2e08ec7d2d5825bf25b6aa9f95fd9c20ac",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-examples-final-preservation"
+    },
+    {
+      "project": "f03-baseline-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/mc_grid_tail_f03_report.py",
+          "source_commit": "e270a0e236dba18f7e3d4d887023a64a72b3c64d",
+          "source_blob": "15ac79f331ad10eedb61578c0d34dfb3ac83a598"
+        },
+        {
+          "source": "tools/research/run_mc05_f03.py",
+          "source_commit": "e270a0e236dba18f7e3d4d887023a64a72b3c64d",
+          "source_blob": "3570d126dc0d990cf1f2b8a50a8c3be1eef10078"
+        }
+      ],
+      "preservation_record_commit": "ee69b2be3fc1a349350e0a92136bfd316037b6cd",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-f03-baseline-preservation"
     }
   ]
 }

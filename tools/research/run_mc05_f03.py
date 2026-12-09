@@ -43,7 +43,10 @@ def main():
     parser.add_argument('--definition', default='configs/mc05_f03_grid_tail.json')
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--calibration', type=Path)
+    parser.add_argument('--baseline-run', type=Path)
     args = parser.parse_args()
+    if args.phase == 'report' and args.baseline_run is None:
+        parser.error('--baseline-run is required for report')
 
     study = read_json(args.definition)
     parent = read_json(study['frozen_definition'])
@@ -98,7 +101,7 @@ def main():
         for field in run_keys:
             if executed[field] != definition[field]:
                 raise ValueError(f'report definition differs from completed run: {field}')
-        report(args.output, calibration=calibration, **context)
+        report(args.output, calibration=calibration, baseline_run=args.baseline_run, **context)
 
 
 if __name__ == '__main__':

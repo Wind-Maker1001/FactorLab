@@ -33760,7 +33760,7 @@
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f03_report.py",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -33813,8 +33813,12 @@
       "source_blob": "15ac79f331ad10eedb61578c0d34dfb3ac83a598",
       "bytes": 16322,
       "physical_lines": 236,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "ee69b2be3fc1a349350e0a92136bfd316037b6cd",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-f03-baseline-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "F03 reporting requires an explicit caller baseline run instead of a historical repository result directory. Existing full price digest, baseline CSV, latent event comparisons and source/calibration identity checks remain unchanged."
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f03_resources.py",
@@ -63607,7 +63611,7 @@
       "purpose": "Run the frozen MC-05-F03 offline experiment. NO LIVE MONEY.",
       "physical_lines": 105,
       "bytes": 4935,
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "category": "HISTORICAL_RESEARCH",
       "family": "monte_carlo/MC05",
       "destination": "projects/monte_carlo/MC05/snapshot/tools/research/run_mc05_f03.py",
@@ -63615,8 +63619,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "3570d126dc0d990cf1f2b8a50a8c3be1eef10078",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "ee69b2be3fc1a349350e0a92136bfd316037b6cd",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-f03-baseline-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "F03 reporting requires an explicit caller baseline run instead of a historical repository result directory. Existing full price digest, baseline CSV, latent event comparisons and source/calibration identity checks remain unchanged."
     },
     {
       "source": "tools/research/run_mc05_f04a.py",

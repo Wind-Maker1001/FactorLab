@@ -3282,6 +3282,12 @@
         "docs/research/p21-r01/b/phase2/results.json"
       ],
       "validation": "Changed batch170 passed; six fixture/CLI corrections covered by59 HFQ and corrected cases; final44 smoke and explicit-default cases passed. Cross-drive relative-root case passed with same-drive temporary fixture."
+    },
+    {
+      "project": "f03-baseline-closure",
+      "preservation_record_commit": "ee69b2be3fc1a349350e0a92136bfd316037b6cd",
+      "public_removed": [],
+      "validation": "All three targeted F03 tests passed; report-stage CLI requires explicit baseline before reading inputs."
     }
   ],
   "incremental_delivered_inventory": {
