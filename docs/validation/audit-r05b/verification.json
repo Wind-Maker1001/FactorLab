@@ -1976,10 +1976,18 @@
         "configs/research/p10_04_external_validation.json"
       ],
       "validation": "Complete fixed configuration read: authored parameters, source locations, dates and no embedded external source or observations. Historical pipeline consumer removed; retained public financial/shared-account regression passed 36 tests. No executable change and no redundant rerun."
+    },
+    {
+      "project": "external-validation-historical-report",
+      "research_commit": "4fcb52912620fedd808baf47e6b843c4cfba9d4d",
+      "public_removed": [
+        "docs/validation/p10-04/REPORT.md"
+      ],
+      "validation": "Full 225-line report reviewed: authored conclusions and aggregate metrics only, no raw vendor observations or credential payload. Qualified graph references are historical audit metadata. No executable or assertion change; no test rerun."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 620,
+    "removed_paths": 621,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

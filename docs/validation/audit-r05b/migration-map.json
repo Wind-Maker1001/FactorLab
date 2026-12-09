@@ -4283,8 +4283,11 @@
       "reason": "Fixed research inputs, results or study-specific acceptance evidence; not the current public software test contract.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "7d1a499c885a9a89a8d8d6801ffcf2f55e1adbfd",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "4fcb52912620fedd808baf47e6b843c4cfba9d4d",
+      "redistribution_review": "REVIEWED_AUTHORED_RESEARCH_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "Qualified saved graph references are historical audit records only; generic REPORT.md literals are not fixed-path readers. Historical campaign and CLI already separated. Current financial capabilities unchanged."
     },
     {
       "source": "docs/validation/p10-d01/verification.json",

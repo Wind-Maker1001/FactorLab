@@ -155,3 +155,5 @@ Five historical external-validation campaign controllers preserved at `ac71e9349
 After external-validation historical campaign removal, the retained financial and shared-account regression modules passed all 36 cases in 19.04 seconds.
 
 Historical P10-04 external-validation fixed configuration preserved and pushed at `c39264c910cdfa77969fb4ed817b19b9a65b2040` before public removal. Current configuration API and financial regressions use caller-owned synthetic fixtures; original study reproduction requires original checkout and authorized inputs.
+
+Historical P10-04 report preserved verbatim at `4fcb52912620fedd808baf47e6b843c4cfba9d4d` before public removal, including negative returns, unstable-tail qualifications and no-promotion verdict. Original checkout and authorized external inputs remain required.

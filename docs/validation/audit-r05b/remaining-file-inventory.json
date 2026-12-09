@@ -6072,12 +6072,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Fixed research inputs, results or study-specific acceptance evidence; not the current public software test contract.",
-      "bytes": 34343,
-      "physical_lines": 225,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 34343,
       "baseline_physical_lines": 225,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "4fcb52912620fedd808baf47e6b843c4cfba9d4d",
+      "destination": "projects/external_strategy_validation/snapshot/docs/validation/p10-04/REPORT.md",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "docs/validation/p10-d01/verification.json",
@@ -53342,8 +53345,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3656,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 497,
+    "BASELINE_RETAINED": 3655,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 498,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

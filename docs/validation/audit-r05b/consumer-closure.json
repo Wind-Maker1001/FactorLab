@@ -110661,7 +110661,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p10-04/REPORT.md",
@@ -110671,7 +110671,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p10-04/REPORT.md",
@@ -110681,7 +110681,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p11-02/REPORT.md",
@@ -470993,6 +470993,11 @@
     "configs/research/p8-03/fixed.json": {
       "destination": "reproduction/p8-03/snapshot/configs/research/p8-03/fixed.json",
       "research_commit": "5738777e056c1a9542bf36abbe8ea84fa9c6d1f8",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p10-04/REPORT.md": {
+      "destination": "projects/external_strategy_validation/snapshot/docs/validation/p10-04/REPORT.md",
+      "research_commit": "4fcb52912620fedd808baf47e6b843c4cfba9d4d",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "docs/validation/p13-01/REPORT.md": {
