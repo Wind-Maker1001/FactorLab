@@ -17,6 +17,19 @@ from factorlab.backtest import (
 from factorlab.errors import ConfigurationError, SchemaError
 
 
+def test_half_cent_limit_rounding_and_unsupported_beijing():
+    schedule = PriceLimitSchedule.a_share_default()
+    bounds = schedule.bounds('600000.SH', '2024-01-02', 1.65)
+    assert bounds.lower == 1.49
+    assert bounds.upper == 1.82
+    assert schedule.blocks('600000.SH', '2024-01-02', 'sell', 1.49, 1.65,
+                           tolerance_bps=0)[0]
+    assert not schedule.blocks('600000.SH', '2024-01-02', 'sell', 1.50, 1.65,
+                               tolerance_bps=0)[0]
+    with pytest.raises(SchemaError):
+        schedule.bounds('430001.BJ', '2024-01-02', 1.65)
+
+
 def _bars(dates, symbols, *, overrides=None):
     overrides = overrides or {}
     rows = []

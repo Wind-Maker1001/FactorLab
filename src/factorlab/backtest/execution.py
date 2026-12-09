@@ -10,6 +10,7 @@ rejections. It never claims to reconstruct order-book queues.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 import math
 from typing import Dict, List, Optional, Tuple
 
@@ -587,6 +588,13 @@ class AShareExecutionBacktester:
             event_ids = [event.event_id for action in actions.values() for event in action.events]
             if len(event_ids) != len(set(event_ids)):
                 raise SchemaError('duplicate dividend event identity across securities')
+            prepared_bars = prepared_bars.copy()
+            for symbol, action in actions.items():
+                for event in action.events:
+                    ex_date = pd.Timestamp(event.effective_date).normalize()
+                    rows = (prepared_bars.symbol == symbol) & (prepared_bars.date == ex_date)
+                    prepared_bars.loc[rows, '_previous_close'] = prepared_bars.loc[
+                        rows, '_previous_close'].map(lambda close: float(Decimal(str(close)) - event.cash))
 
         def action_balances():
             return {name: sum(action.balances()[name] for action in actions.values())

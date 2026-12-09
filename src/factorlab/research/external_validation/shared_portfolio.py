@@ -662,9 +662,13 @@ def simulate_alpaca_shared_account(
             # Phase B: Execute buys under shared account cash pool
             if all_buys:
                 buy_notionals = []
+                allocated_volume = dict(remaining_vol_cap)
                 for s, sym, req_qty in all_buys:
                     px = float(market.opening.at[day, sym])
-                    cap_qty = min(req_qty, remaining_vol_cap[sym])
+                    if not np.isfinite(px) or px <= 0.0:
+                        continue
+                    cap_qty = min(req_qty, allocated_volume[sym])
+                    allocated_volume[sym] -= cap_qty
                     buy_notionals.append((s, sym, cap_qty, px, cap_qty * px * (1.0 + fee_rate)))
                 total_buy_cash_needed = sum(x[4] for x in buy_notionals)
                 if total_buy_cash_needed > account_cash + 1e-6:
@@ -787,7 +791,7 @@ def run_shared_account_study(
     wmap = config.window_map()
     sa = config.shared_account
 
-    # 1. Calibrate causal inverse-volatility risk budget weights strictly on dev_b (2019-2022)
+    # Fixed dev_b calibration is causal only for applications after its final observation.
     dev_vols = {}
     for s in ("v69", "v179", "v182"):
         r_dev = base_results[(s, "dev_b", "normal")].daily["net_daily"].to_numpy(dtype=np.float64)
@@ -876,6 +880,13 @@ def run_shared_account_study(
             naive_r = sum(alloc[s] * base_results[(s, win_name, "normal")].daily["net_daily"] for s in strats)
             naive_m = compute_risk_metrics(naive_r, sp_daily.reindex(naive_r.index))
             res["scheme"] = sname
+            calibration_end = max(
+                base_results[(s, "dev_b", "normal")].daily.index.max() for s in strats
+            ) if sname == "risk_budget_inv_vol_3" else None
+            causal = calibration_end is None or calibration_end < nav_shared.index.min()
+            res["calibration_end"] = calibration_end.isoformat() if calibration_end is not None else None
+            res["causal_ranking_eligible"] = bool(causal)
+            res["result_role"] = "causal_strategy" if causal else "noncausal_calibration_control"
             res["naive_independent_weighted_cagr"] = naive_m["cagr"]
             res["naive_independent_weighted_max_dd"] = naive_m["max_dd"]
             res["naive_independent_weighted_sharpe"] = naive_m["sharpe"]
@@ -923,6 +934,10 @@ def run_shared_account_study(
         "dev_b_strategy_annualized_vol": dev_vols,
         "strategy_tail_dependence": tail_dependence,
         "alpaca_shared_account_schemes": alpaca_rows,
+        "alpaca_causal_ranking_candidates": [
+            {"window": row["window"], "scheme": row["scheme"]}
+            for row in alpaca_rows if row["causal_ranking_eligible"]
+        ],
         "alpaca_execution_order_sensitivity": order_sensitivity,
         "binance_isolated_and_cross_exchange": binance_summary,
     }

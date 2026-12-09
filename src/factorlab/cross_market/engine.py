@@ -434,6 +434,7 @@ def fast_backtest(bars, targets, calendar, fees, start, end, initial_cash=1_000_
                     price, qty = p.loc[iid, 'adj_open'], abs(delta)
                     fee = fees.charge(day, side, qty, price)
                     if side == 'buy':
+                        # TODO: Size fast-mode buys against candidate fees, not requested-order fees.
                         qty = max(0, min(qty, (cash - fee) / price))
                         fee = fees.charge(day, side, qty, price)
                         if qty <= 1e-10 or qty * price + fee > cash + 1e-8:

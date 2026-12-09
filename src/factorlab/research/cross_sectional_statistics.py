@@ -57,13 +57,13 @@ def daily_diagnostics(scores, labels, *, min_assets, groups):
     return pd.DataFrame(rows).set_index('timestamp')
 
 
-def summarize(daily, *, horizon_days, identity, inference):
+def summarize(daily, *, horizon_days, identity, inference, signal_dates=None):
     """HAC and MBB retain unobserved daily calendar slots."""
     options = RobustnessOptions(holding_days=horizon_days, **inference)
     rows = []
     for metric in ('ic', 'rank_ic', 'top_bottom'):
         values = daily[metric]
-        evidence = mean_uncertainty(values.to_numpy(), signal_dates=len(values),
+        evidence = mean_uncertainty(values.to_numpy(), signal_dates=len(values) if signal_dates is None else signal_dates,
                                     options=options, identity=f'{identity}/{metric}')
         valid = values.dropna()
         rows.append(dict(metric=metric, **evidence,

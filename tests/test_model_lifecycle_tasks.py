@@ -14,7 +14,7 @@ def definition(tmp_path):
     dates = pd.date_range('2024-01-01', periods=8)
     data = pd.DataFrame({'date': dates, 'symbol': ['A'] * 8,
                          'x': np.arange(8.), 'label': np.arange(8.) * 2,
-                         'exit': dates})
+                         'exit': dates, 'available_at': dates.tz_localize('UTC') + pd.Timedelta(hours=16)})
     path = tmp_path / 'data.parquet'
     data.to_parquet(path)
     spec = dict(model_id='ridge', implementation_version='training-v1', parameters={},
@@ -43,6 +43,7 @@ def test_train_reload_infer_preserves_checkpoint_and_clocks(tmp_path):
     assert model.training_context_['selection_used'] is False
     value.update(input_sha256={'data': file_hash(data), 'checkpoint': file_hash(checkpoint)},
                  checkpoint_sha256=report['checkpoint_sha256'], trusted_checkpoint=True,
+                 availability_column='available_at',
                  target_keys=[['2024-01-08', 'A']], decision_times=['2024-01-08T21:00:00Z'],
                  replay_available_at='2024-01-08T22:00:00Z',
                  provenance=dict(model_id='ridge', implementation_id='training-v1',

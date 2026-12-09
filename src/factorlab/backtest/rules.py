@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import math
 from typing import Iterable, Optional, Tuple
 
@@ -38,14 +38,14 @@ def _as_date(value: object, field: str) -> date:
     return timestamp.date()
 
 
-def _finite_positive(value: object, field: str) -> float:
+def _finite_positive(value: object, field: str) -> Decimal:
     if isinstance(value, bool):
         raise ConfigurationError("%s must be finite and positive" % field)
     try:
-        result = float(value)
-    except (TypeError, ValueError) as exc:
+        result = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
         raise ConfigurationError("%s must be finite and positive" % field) from exc
-    if not math.isfinite(result) or result <= 0:
+    if not result.is_finite() or result <= 0:
         raise ConfigurationError("%s must be finite and positive" % field)
     return result
 
@@ -74,9 +74,9 @@ class PriceLimitRule:
     board: str
     effective_from: date
     effective_to: Optional[date] = None
-    normal_limit_pct: float = 0.10
-    st_limit_pct: float = 0.05
-    tick_size: float = 0.01
+    normal_limit_pct: Decimal = Decimal("0.10")
+    st_limit_pct: Decimal = Decimal("0.05")
+    tick_size: Decimal = Decimal("0.01")
 
     def __post_init__(self) -> None:
         board = str(self.board).strip().lower()
@@ -110,7 +110,7 @@ class PriceLimitRule:
             self.effective_to is None or day <= self.effective_to
         )
 
-    def percentage(self, is_st: bool) -> float:
+    def percentage(self, is_st: bool) -> Decimal:
         return self.st_limit_pct if bool(is_st) else self.normal_limit_pct
 
 
@@ -252,10 +252,10 @@ class PriceLimitSchedule:
         percentage = rule.percentage(is_st)
         return PriceLimitBounds(
             board=rule.board,
-            percentage=percentage,
-            previous_close=close,
-            lower=_round_to_tick(close * (1.0 - percentage), rule.tick_size),
-            upper=_round_to_tick(close * (1.0 + percentage), rule.tick_size),
+            percentage=float(percentage),
+            previous_close=float(close),
+            lower=_round_to_tick(close * (Decimal(1) - percentage), rule.tick_size),
+            upper=_round_to_tick(close * (Decimal(1) + percentage), rule.tick_size),
         )
 
     def blocks(
@@ -287,10 +287,10 @@ class PriceLimitSchedule:
                 "tolerance_bps must be finite, non-negative and below 10000"
             )
         bounds = self.bounds(symbol, trade_date, previous_close, is_st=is_st)
-        fraction = tolerance / 10_000.0
+        fraction = Decimal(str(tolerance_bps)) / Decimal(10000)
         if direction == "buy":
-            return price >= bounds.upper * (1.0 - fraction), bounds
-        return price <= bounds.lower * (1.0 + fraction), bounds
+            return price >= Decimal(str(bounds.upper)) * (Decimal(1) - fraction), bounds
+        return price <= Decimal(str(bounds.lower)) * (Decimal(1) + fraction), bounds
 
 
 __all__ = [

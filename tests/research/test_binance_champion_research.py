@@ -765,6 +765,40 @@ def _hourly_bars_from_closes(closes: list[float], *, start: datetime | None = No
     return out
 
 
+@pytest.mark.parametrize('reduced', [False, True])
+def test_partial_entry_requote_refreshes_budget_and_reduced_target(tmp_path, monkeypatch, reduced):
+    from factorlab.strategies.binance_usdm.dual_ma_usdm import DualMAUsdmStrategy
+    from factorlab.strategies.protocol import Decision
+    import factorlab.research.binance_perpetual as engine
+
+    def decide(self, event, state):
+        count = state.get('count', 0)
+        weight = D('0.3') if reduced and count >= 1 else D('0.9')
+        return Decision(target_weight=weight, state={'count': count + 1})
+
+    monkeypatch.setattr(DualMAUsdmStrategy, 'decide', decide)
+    monkeypatch.setattr(engine, '_load_class', lambda *args: DualMAUsdmStrategy)
+    bars_path, funding_path, _ = _make_synthetic_dataset(tmp_path, days=4)
+    common = _base_binance_config(tmp_path, bars_path, funding_path)['common']
+    common['rules'].update(min_notional='0.1', max_quantity='0.2', quantity_unit='0.1')
+    bars = _hourly_bars_from_closes([100., 99.] + [99.] * 46,
+                                    volumes=[5000., 2.] + [5000.] * 46)
+    source = STRAT_DIR / 'dual_ma_usdm.py'
+    candidate = dict(candidate_id='refresh', strategy_id='DUAL_MA',
+                     class_name='DualMAUsdmStrategy', code_version=file_hash(source),
+                     parameters=dict(symbol='NVDAUSDT', interval_seconds=3600,
+                                     fast_window=2, slow_window=4, max_weight=.9))
+    result = simulate_binance_candidate(candidate, source_path=source, stage_bars=bars,
+        warmup_bars=[], train_bars=bars, funding_events=[], common=common,
+        policy=SelectionPolicy(periods_per_year=365, min_oos_days=2, block_days=1,
+                               min_tail_observations=1, resamples=100), account_id='refresh')
+    assert result['telemetry']['partial_fill_events'] >= 1
+    assert result['telemetry']['canceled_orders'] >= 1
+    bought = result['trades'].loc[result['trades'].side == 'BUY', 'executed_shares'].sum()
+    assert float(bought) == pytest.approx(.03 if reduced else .09)
+    assert float(result['hourly']['inventory'].max()) <= (.03 if reduced else .09) + 1e-9
+
+
 def test_f3_halt_cancels_partially_filled_open_buy_even_on_hold_signal(tmp_path):
     """F3 P1: Partially filled BUY (0.03 filled, 0.01 open) must be canceled upon risk halt
     even when DualMA returns target_weight=None (HOLD), so bar t+1 cannot fill remaining 0.01."""

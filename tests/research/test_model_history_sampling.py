@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from factorlab.dataset.sampling import HistorySampler
+from factorlab.errors import ConfigurationError
 from factorlab.models.factory import FeatureRequirement, InvalidModelSpec
 
 
@@ -59,6 +60,33 @@ def test_future_perturbation_preserves_historical_batch():
     actual = HistorySampler(revised, calendar=calendar, requirement=req).sample(keys, role="test")
     np.testing.assert_equal(actual.values, expected.values)
     np.testing.assert_equal(actual.mask, expected.mask)
+
+
+def test_explicit_clock_requires_availability():
+    calendar = pd.bdate_range("2024-01-01", periods=1)
+    frame = pd.DataFrame({"date": calendar, "symbol": "A", "x": 1.})
+    sampler = HistorySampler(frame, calendar=calendar, requirement=requirement())
+    with pytest.raises(ConfigurationError, match="availability"):
+        sampler.sample([(calendar[0], "A")], role="inference",
+                       decision_times=["2024-01-01T01:00:00Z"])
+
+
+@pytest.mark.parametrize("available_at, expected", [
+    ("2024-01-01T00:00:00Z", 7.),
+    ("2024-01-01T07:00:00Z", np.nan),
+])
+def test_premarket_clock_masks_close_only_observations(available_at, expected):
+    calendar = pd.bdate_range("2024-01-01", periods=1)
+    frame = pd.DataFrame({"date": calendar, "symbol": "A", "x": 7.,
+                          "available_at": available_at})
+    sampler = HistorySampler(frame, calendar=calendar,
+                             requirement=requirement(availability_column="available_at"))
+    batch = sampler.sample([(calendar[0], "A")], role="inference",
+                           decision_times=["2024-01-01T01:00:00Z"])
+    np.testing.assert_equal(batch.values[0, 0], expected)
+    close = sampler.sample([(calendar[0], "A")], role="inference",
+                           decision_times=["2024-01-01T07:00:00Z"])
+    assert close.values[0, 0] == 7.
 
 
 def test_tabular_and_sequence_are_distinct_contracts():

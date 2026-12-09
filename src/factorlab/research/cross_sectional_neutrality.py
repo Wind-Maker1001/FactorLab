@@ -7,6 +7,7 @@ import pandas as pd
 
 from factorlab.metrics.risk import compound_nav, downside_rms, nav_drawdowns, sample_beta
 from factorlab.metrics.robustness import holm_adjust, mean_uncertainty
+from factorlab.research.monte_carlo import _loss_tail
 
 
 CASES = ('base', 'double_cost', 'execution_stress', 'adverse_funding')
@@ -42,13 +43,14 @@ def performance(returns, market=None):
     std = r.std(ddof=1) if len(r) > 1 else np.nan
     downside = downside_rms(r)
     annual = nav[-1]**(365/len(r))-1 if nav[-1] > 0 else -1.
-    var = float(np.quantile(r, .05))
+    loss_var, loss_es = _loss_tail(-r, .95)
+    var = -loss_var
     result = dict(status='OK', days=len(r), net_return=float(nav[-1]-1),
         annual_return=float(annual), max_drawdown=float(-drawdown.min()),
         sharpe=float(r.mean()/std*np.sqrt(365)) if std else None,
         sortino=float(r.mean()/downside*np.sqrt(365)) if downside else None,
         calmar=float(annual/-drawdown.min()) if drawdown.min() else None,
-        var_95=var, cvar_95=float(r[r <= var].mean()))
+        var_95=var, cvar_95=-loss_es)
     if market is not None:
         m = np.asarray(market, dtype=float)
         joint = np.isfinite(m)

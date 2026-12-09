@@ -88,8 +88,9 @@ def scalar_targets(close, rates, candidate, specification):
     for i, symbol in enumerate(close.columns):
         for j in range(i, len(close.columns)):
             other = close.columns[j]
-            variance += ((1 if i == j else 2) * base[symbol] * base[other]
-                         * returns[symbol].rolling(long).cov(returns[other]))
+            weight = (1 if i == j else 2) * base[symbol] * base[other]
+            contribution = weight * returns[symbol].rolling(long).cov(returns[other])
+            variance += contribution.where(weight.ne(0), 0.)
     vol = np.sqrt(variance.clip(lower=0) * HOURS_PER_YEAR)
     b = (specification['additional_volatility_ceiling'] / vol).clip(upper=1).fillna(0.)
     b = b.mask(vol == 0, 1.)
@@ -163,8 +164,10 @@ def _comparisons(series, specification):
                 rows.append(dict(base=base, contrast=contrast, status='INCOMPLETE_CELLS',
                     family_size=specification['primary_family_size']))
                 continue
-            frames = [pd.concat(p).sort_index() for p in parts]
-            navs = [pd.DataFrame(dict(date=f.index, strategy_return=f['return'].to_numpy())) for f in frames]
+            frames = [pd.concat([frame.assign(fold=i) for i, frame in enumerate(p)]).sort_index()
+                      for p in parts]
+            navs = [pd.DataFrame(dict(date=f.index, strategy_return=f['return'].to_numpy(),
+                                     fold=f.fold.to_numpy())) for f in frames]
             evidence = paired_evidence(navs[0], navs[1], policy, specification['primary_family_size'])
             rows.append(dict(base=base, contrast=contrast, case=specification['primary_case'],
                 independent_oos=False, promotion_allowed=False, **evidence))
