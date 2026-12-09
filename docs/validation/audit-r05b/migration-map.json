@@ -236,7 +236,7 @@
     {
       "source": "configs/mc05_grid_tail.json",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -245,8 +245,12 @@
       "source_blob": "89fb0c05b26485c230859765cb3e41a0ed909b7b",
       "bytes": 2406,
       "physical_lines": 89,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public."
     },
     {
       "source": "configs/research/csi500_5y.yaml",
@@ -320,7 +324,7 @@
     {
       "source": "configs/research/mc05_f06.json",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -329,8 +333,12 @@
       "source_blob": "2857ce8937325e7a72e326ddddae4292ae324936",
       "bytes": 1208,
       "physical_lines": 32,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public."
     },
     {
       "source": "configs/research/mc_colab_02.json",
@@ -447,7 +455,7 @@
     {
       "source": "configs/research/mc_grid_opt_01.json",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -456,8 +464,12 @@
       "source_blob": "24b4569ebe1b02f549baf393adef27dc2d3c4cc9",
       "bytes": 1118,
       "physical_lines": 28,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public."
     },
     {
       "source": "configs/research/p10_04_external_validation.json",
@@ -33874,7 +33886,7 @@
     {
       "source": "src/factorlab/experiments/mc05_f06.py",
       "family": "mc-05-grid-tail",
-      "action": "KEEP",
+      "action": "SPLIT",
       "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "reason": "caller-definition bounded chunk generation, versioned injective RNG allocation, unsupported-path retention and audit-before-completion.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc05_f06.py",
@@ -33938,10 +33950,10 @@
       "physical_lines": 274,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "caller-definition bounded chunk generation, versioned injective RNG allocation, unsupported-path retention and audit-before-completion.",
+      "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public.",
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
@@ -64558,10 +64570,10 @@
       "source_blob": "47f95e33ecd23ced48eff6cd9b2d11489b222515",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
-      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public."
     },
     {
       "source": "tools/research/run_mc_colab_benchmark.py",
@@ -66606,10 +66618,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
+      "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public."
     },
     {
       "source": "tests/research/test_grid_temporal_stability.py",
@@ -67087,10 +67099,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved."
+      "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public."
     },
     {
       "source": "tests/research/test_cross_strategy_comparison_records.py",
@@ -67831,10 +67843,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-fixtures-preservation",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "F06 and convergence current tests use independent synthetic grid and study declarations instead of historical repository configuration. Versioned RNG seed and slot semantics, conditioned-tail inventory and participation assertions remain intact."
+      "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public."
     },
     {
       "source": "src/factorlab/application/signal_propagation.py",
@@ -68291,6 +68303,18 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-config-consumers-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close."
+    },
+    {
+      "source": "tests/research/test_grid_permutation.py",
+      "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+      "source_blob": "b892b985135134ea01ba7cf8c08285900f22c224",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public."
     }
   ],
   "mixed_registration_closures": {

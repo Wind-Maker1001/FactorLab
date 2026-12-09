@@ -3626,10 +3626,20 @@
         "configs/research/p8_s02_f01_binance_nvda_frozen.json"
       ],
       "validation": "Scoped source, test, tool, example and CI searches found no remaining executable readers; configuration references are internal to the five retired files. Deletion-only closure does not change current financial algorithms or safety tests."
+    },
+    {
+      "project": "mc-remaining-config-closure",
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "public_removed": [
+        "configs/research/mc05_f06.json",
+        "configs/research/mc_grid_opt_01.json",
+        "configs/mc05_grid_tail.json"
+      ],
+      "validation": "Twenty-two fixture cases and one self-contained F06 definition case passed in extraction. Authoritative native execution and F06 integration selection passed6 cases in2.29s, including all registered grid scan cases."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1615,
+    "removed_paths": 1618,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

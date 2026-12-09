@@ -18,7 +18,7 @@ def main():
     parser.add_argument('--no-audits', action='store_true')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    definition = load_definition(args.definition, root)
+    definition = load_definition(args.definition)
     run_study(args.output, definition=definition, snapshot=args.snapshot, root=root,
         steps=args.steps, sizes=args.sizes, models=args.models, seeds=args.seeds,
         backend=args.backend, audits=not args.no_audits)

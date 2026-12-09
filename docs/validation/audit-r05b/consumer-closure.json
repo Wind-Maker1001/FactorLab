@@ -241,7 +241,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/mc_grid_opt_01.json",
@@ -251,7 +251,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p11_03_f01_overlay_frozen.json",
@@ -470975,6 +470975,16 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "configs/mc05_grid_tail.json": {
+      "destination": "reproduction/mc-05-grid-tail/snapshot/configs/mc05_grid_tail.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/mc05_f06.json": {
+      "destination": "reproduction/mc-05-grid-tail/snapshot/configs/research/mc05_f06.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/mc_colab_02.json": {
       "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02.json",
       "research_commit": "3b9f3f8a4ca9cdeb60e061001daac458dfed059c",
@@ -471004,6 +471014,11 @@
       "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_03.json",
       "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/mc_grid_opt_01.json": {
+      "destination": "reproduction/grid-paper-scenarios/snapshot/configs/research/mc_grid_opt_01.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "configs/research/p10_04_external_validation.json": {
       "destination": "reproduction/independent-strategy-validation/snapshot/configs/research/p10_04_external_validation.json",

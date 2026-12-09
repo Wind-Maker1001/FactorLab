@@ -361,3 +361,5 @@ Unconsumed P16 report controllers bind historical candidate/control capture layo
 Current registered model workers, Monte Carlo execution/statistics/resource contracts and synthetic risk comparison remain public after concrete campaign boundaries close. Independently declared source identities and pre-execution admission remain safety contracts.
 
 Historical P8 strategy comparison, unified lifecycle campaign and frozen Binance source declarations have no remaining executable consumers after lifecycle handoff extraction. Their internal configuration edges close together. Current Binance release strategies, market restrictions, lifecycle algorithms and independently declared safety tests remain public.
+
+Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public.

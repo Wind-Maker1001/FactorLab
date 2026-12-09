@@ -134,3 +134,20 @@ def test_cell_evidence_is_complete_only_after_audit(tmp_path, monkeypatch, audit
     manifest = json.loads((output / 'manifest.json').read_text())
     assert manifest['status'] == ('FAILED' if audit_fails else 'COMPLETE')
     assert ('audit' in manifest) == (not audit_fails)
+
+
+def test_self_contained_caller_definition_preserves_execution_and_rng(tmp_path):
+    import json
+    path = tmp_path / 'study.json'
+    supplied = definition()
+    supplied['capital'] = 2000
+    path.write_text(json.dumps(supplied))
+    loaded = study.load_definition(path)
+    assert study.batch_configuration(loaded).capital == 2000
+    for model in supplied['models']:
+        assert study.stream_seed(loaded, model, supplied['seeds'][0], 168, 3) == study.stream_seed(
+            supplied, model, supplied['seeds'][0], 168, 3)
+    supplied['rng']['version'] = 'unsupported'
+    path.write_text(json.dumps(supplied))
+    with pytest.raises(ValueError, match='RNG allocation'):
+        study.load_definition(path)

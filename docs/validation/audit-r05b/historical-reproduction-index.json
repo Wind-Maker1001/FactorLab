@@ -24721,6 +24721,59 @@
       ],
       "preservation_record_commit": "7e71f0132d21be6f23a63e27d9743c55de30040f",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8-configs-final-preservation"
+    },
+    {
+      "project": "mc-remaining-config-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tests/research/test_grid_parameter_study.py",
+          "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+          "source_blob": "c5960348cf880c4f87a18656530df245bc3dbbed"
+        },
+        {
+          "source": "tests/research/test_grid_permutation.py",
+          "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+          "source_blob": "b892b985135134ea01ba7cf8c08285900f22c224"
+        },
+        {
+          "source": "tests/research/test_registered_grid_scan.py",
+          "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+          "source_blob": "b16ee9bbc9f52092994f9f9ca077a5b87b0ca9b0"
+        },
+        {
+          "source": "src/factorlab/experiments/mc05_f06.py",
+          "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+          "source_blob": "3c4c41285ba94e419083cb97bd4bd730d6f677e4"
+        },
+        {
+          "source": "tools/research/run_mc05_f06.py",
+          "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+          "source_blob": "2cc1cc97b555fbebbb1da0d6c32f883566f8a157"
+        },
+        {
+          "source": "tests/research/test_mc05_f06.py",
+          "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+          "source_blob": "deac043fbeddbbc33f48843fbbc1f7cc5b14bfe0"
+        },
+        {
+          "source": "configs/research/mc05_f06.json",
+          "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+          "source_blob": "2857ce8937325e7a72e326ddddae4292ae324936"
+        },
+        {
+          "source": "configs/research/mc_grid_opt_01.json",
+          "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+          "source_blob": "24b4569ebe1b02f549baf393adef27dc2d3c4cc9"
+        },
+        {
+          "source": "configs/mc05_grid_tail.json",
+          "source_commit": "2a1c75a2cd89c9c439dcd5ee5634f3bba651ddfc",
+          "source_blob": "89fb0c05b26485c230859765cb3e41a0ed909b7b"
+        }
+      ],
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-remaining-final-preservation"
     }
   ]
 }

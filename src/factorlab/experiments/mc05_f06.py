@@ -26,10 +26,8 @@ AUXILIARY = ('ever_inventory', 'terminal_exposure', 'efficiency_ratio',
              'price_return', 'largest_down_return')
 
 
-def load_definition(path, root):
-    study = json.loads(Path(path).read_text(encoding='utf-8'))
-    definition = json.loads((Path(root) / study['frozen_definition']).read_text(encoding='utf-8'))
-    definition.update(study)
+def load_definition(path):
+    definition = json.loads(Path(path).read_text(encoding='utf-8'))
     if definition['protocol'] != PROTOCOL:
         raise ValueError('unsupported research protocol')
     seeds, sizes = definition['seeds'], definition['sizes']

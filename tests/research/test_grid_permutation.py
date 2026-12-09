@@ -12,7 +12,11 @@ from factorlab.research.external_validation.replay import MarketPanel
 
 @pytest.fixture
 def frozen():
-    return gp.read_frozen(Path(__file__).resolve().parents[2] / 'configs/mc05_grid_tail.json')
+    from tests.research.test_mc_grid_tail_convergence import settings
+    definition, _, _ = settings()
+    definition['dataset'].update(source='SYNTHETIC_TEST', data_version='synthetic-v1',
+        bars_sha256='synthetic-bars-identity', acquired_at='2051-07-01T00:00:00Z')
+    return definition
 
 
 @pytest.fixture

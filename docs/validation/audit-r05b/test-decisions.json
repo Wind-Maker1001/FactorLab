@@ -22587,7 +22587,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved.",
+      "reason": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public.",
       "status": "SPLIT_VALIDATED",
       "purpose": "Behavioral checks for parameter-study reductions and selection.",
       "fixtures": [],
@@ -22634,7 +22634,7 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8"
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe"
     },
     {
       "source": "tests/research/test_grid_parameter_validation.py",
@@ -22687,10 +22687,10 @@
     {
       "source": "tests/research/test_grid_permutation.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Directed OHLCV adapter and authoritative close-quote execution checks.",
       "fixtures": [
         "frozen",
@@ -22724,7 +22724,8 @@
           "family": "independent-strategy-validation",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe"
     },
     {
       "source": "tests/research/test_grid_r10_review_regressions.py",
@@ -24299,7 +24300,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "F06 and convergence current tests use independent synthetic grid and study declarations instead of historical repository configuration. Versioned RNG seed and slot semantics, conditioned-tail inventory and participation assertions remain intact.",
+      "reason": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public.",
       "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
@@ -24333,7 +24334,7 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764"
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe"
     },
     {
       "source": "tests/research/test_mc05_f06_audit.py",
@@ -30343,7 +30344,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved.",
+      "reason": "Remaining Monte Carlo test consumers declare independent synthetic inputs while preserving RNG domains, allocation strides, financial equivalence and registered execution assertions. F06 consumes a complete caller definition without hidden historical configuration composition. Historical F06, optimization and original tail definitions retire together; current execution and statistical algorithms remain public.",
       "status": "SPLIT_VALIDATED",
       "purpose": "Frozen historical/MC paths and candidate economics through the registered entry.",
       "fixtures": [],
@@ -30409,7 +30410,7 @@
           "lifecycle": "CORE"
         }
       ],
-      "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8"
+      "preservation_record_commit": "e53447f4c84a9759717fa9fa1363b8c4869955fe"
     },
     {
       "source": "tests/research/test_registered_research.py",
