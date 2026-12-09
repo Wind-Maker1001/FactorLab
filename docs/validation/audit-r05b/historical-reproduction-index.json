@@ -22377,6 +22377,199 @@
       ],
       "preservation_record_commit": "3bcbfb2421cec748a94da78699c4dafb91722975",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-distribution-final-preservation"
+    },
+    {
+      "project": "fixed-income-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tests/research/test_fixed_income_workflow.py",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "8a5a87a8a976bb95703e3584b0b6d466b6f0b61d"
+        },
+        {
+          "source": "tools/research/prepare_fixed_income.py",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "39a9d5920d3064588bfba83b681b01008ace7ac3"
+        },
+        {
+          "source": "docs/validation/p22-01/COMPATIBILITY.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "85531cf232bd1a1067878f9420835afbff7d51ad"
+        },
+        {
+          "source": "docs/validation/p22-01/CONTRACT.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "7c535e8daea52ec202d9b14f7899bca9ad81e247"
+        },
+        {
+          "source": "docs/validation/p22-02/CONTRACT.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "c7aa6ce2439ef4520d999947d762a74cf855bcca"
+        },
+        {
+          "source": "docs/validation/p22-03/CONTRACT.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "972b97c3d8064e9692dbf3c793d25468cff49d3a"
+        },
+        {
+          "source": "docs/validation/p22-04/CREDIT_CONTRACT.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "54d36784354fc1ec275203e3d5ab55498249b6e6"
+        },
+        {
+          "source": "docs/validation/p22-04/DATA.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "abf71b390d547449bc2fc20213c756b1c924b28a"
+        },
+        {
+          "source": "docs/validation/p22-04/INSTALLED_ACCEPTANCE.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "b835ade936b86f4cd2e1f5ac35376f887f32b982"
+        },
+        {
+          "source": "docs/validation/p22-04/MODELS_AND_EVALUATION.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "e4c216c343e754472ff3c56f97b4e9743a4a9719"
+        },
+        {
+          "source": "docs/validation/p22-04/REPORT.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "3803b2f0817daafc1849c610fff7af0ecb111943"
+        },
+        {
+          "source": "docs/validation/p22-04/REPRODUCE.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "98f9f78860baffec0944fbe03512dc1d6d2a5a90"
+        },
+        {
+          "source": "docs/validation/p22-04/REVIEW.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "3433884be19b395bb169be0a12b899dd455c8a22"
+        },
+        {
+          "source": "docs/validation/p22-04/data-audit.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "b5bcd615019b8bd0bdacb60c6d2e53b9cb794eca"
+        },
+        {
+          "source": "docs/validation/p22-04/failures.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "03316868293b04f0862ceb9a3b2c8088a9a7e6c2"
+        },
+        {
+          "source": "docs/validation/p22-04/installed-summary.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "dbebafeca8a80b5e537536c9139cbc9d5e158ec8"
+        },
+        {
+          "source": "docs/validation/p22-04/merge-installed.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "e51d29471b777b68434b7a9b143151eb2a161163"
+        },
+        {
+          "source": "docs/validation/p22-04/review-r1-installed.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "d086a000fd24d4a8975839c1e560cb03f795cca7"
+        },
+        {
+          "source": "docs/validation/p22-04/review-r2-installed.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "f11215f25664fb40f2bee42f849aba60e8c39969"
+        },
+        {
+          "source": "docs/validation/p22-05/DATA_QUALIFICATION.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "c420deb4e030c7fdee009a6b9592bd6995c664d4"
+        },
+        {
+          "source": "docs/validation/p22-05/DEPENDENCIES.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "7d245cb61075b1b627d5f7db35f0cf8b676cb488"
+        },
+        {
+          "source": "docs/validation/p22-05/INSTALLED_ACCEPTANCE.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "bfd040d9a28fea5ba6fedc7be0100099197cb4cd"
+        },
+        {
+          "source": "docs/validation/p22-05/NUMERICAL_CONTRACT.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "5019d68c528ad80cb8de49ef90bf573f704d269c"
+        },
+        {
+          "source": "docs/validation/p22-05/NUMERICAL_VALIDATION.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "a8d031574bb9ddf16d380412c803444e90781885"
+        },
+        {
+          "source": "docs/validation/p22-05/REPORT.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "8bbf873a9434b3cc9106428c721bc2ec9015f283"
+        },
+        {
+          "source": "docs/validation/p22-05/REPRODUCE.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "ac899077c21c9c3db2f4c4e518f879185deaed93"
+        },
+        {
+          "source": "docs/validation/p22-05/REVIEW.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "d9c87058a26c5ed4109f95d799d0678a83960772"
+        },
+        {
+          "source": "docs/validation/p22-05/dependencies-py313.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "b643f11e664781a1d35513bb59562e0dcec1757e"
+        },
+        {
+          "source": "docs/validation/p22-05/dependencies-py314.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "14e317d787543dc45e1e72f6b53766e204d0c4a7"
+        },
+        {
+          "source": "docs/validation/p22-05/fixed-income-py313.xml",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "d514808c7f2d60b92c301e1e679e606e5da31044"
+        },
+        {
+          "source": "docs/validation/p22-05/fixed-income-py314.xml",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "e9e0372d3ad3ffce03dafdba4a07ddbb33894919"
+        },
+        {
+          "source": "docs/validation/p22-05/installed-py313.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "c9f2142d8f835e375caf2c410921265058c5698b"
+        },
+        {
+          "source": "docs/validation/p22-05/installed-py314.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "6f6e47397d04dfaa173e4e29f71ff873780c5868"
+        },
+        {
+          "source": "docs/validation/p22-05/numerical-py313.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "f0ea956c3f16260dbebccd4e8d35ae7cecc14a4a"
+        },
+        {
+          "source": "docs/validation/p22-05/numerical-py314.json",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "4e4a98d3e83b0d875874939f6a5b3e1e4d3541d9"
+        },
+        {
+          "source": "docs/validation/p22-05/regression-py313.xml",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "e2a1a9bd9bb395be340d329af7faed36bc4f101b"
+        },
+        {
+          "source": "docs/validation/p22-07/MCP_CONTRACT.md",
+          "source_commit": "5c14609d6023033626ac9a1eb2abdcbf75aea579",
+          "source_blob": "d305c41183f8f3748b025cecb42f501361beed3f"
+        }
+      ],
+      "preservation_record_commit": "c2ea7818d2138eb1ed10dab0a91c3016e6f51025",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-fixed-income-final-preservation"
     }
   ]
 }

@@ -20801,10 +20801,10 @@
     {
       "source": "tests/research/test_fixed_income_workflow.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_admission_does_not_value, test_data_limited_never_invents_risk, test_extra_inputs_and_incomplete_calendar_rejected, test_manifest_and_study. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Historical fixed-income preparation and completed P22 dossiers retire with original and current versions preserved. Current workflow uses independently constructed synthetic calendar, curves, bonds and source-neutral incomplete candidates, retaining every financial, input-admission, no-valuation and Tracker assertion without supplier authorization claims.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [
         "prepared"
@@ -20860,7 +20860,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "c2ea7818d2138eb1ed10dab0a91c3016e6f51025"
     },
     {
       "source": "tests/research/test_forward_activation_phase4.py",

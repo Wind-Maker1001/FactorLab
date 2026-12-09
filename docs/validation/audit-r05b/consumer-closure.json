@@ -112291,7 +112291,7 @@
       "symbols": "",
       "consumer_action": "RELOCATE_PUBLIC",
       "consumer_category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-02/REPRODUCE.md",
@@ -112371,7 +112371,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-04/REPRODUCE.md",
@@ -112381,7 +112381,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-05/DATA_QUALIFICATION.md",
@@ -112391,7 +112391,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-05/DATA_QUALIFICATION.md",
@@ -112401,7 +112401,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-05/DATA_QUALIFICATION.md",
@@ -112411,7 +112411,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-06/acceptance.py",
@@ -434861,7 +434861,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "ACTIVE_OPERATION_TOOL",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/prepare_fixed_income.py",
@@ -434871,7 +434871,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "ACTIVE_OPERATION_TOOL",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/prepare_fixed_income.py",
@@ -434881,7 +434881,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "ACTIVE_OPERATION_TOOL",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/prepare_fixed_income.py",
@@ -434891,7 +434891,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "ACTIVE_OPERATION_TOOL",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/prepare_fixed_income.py",
@@ -434901,7 +434901,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "ACTIVE_OPERATION_TOOL",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/prepare_fixed_income.py",
@@ -434911,7 +434911,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "ACTIVE_OPERATION_TOOL",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/prepare_fixed_income.py",
@@ -434921,7 +434921,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "ACTIVE_OPERATION_TOOL",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/prepare_fixed_income.py",
@@ -434931,7 +434931,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "ACTIVE_OPERATION_TOOL",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/prepare_fixed_income.py",
@@ -434941,7 +434941,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "ACTIVE_OPERATION_TOOL",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/prepare_p16_basis_inputs.py",
@@ -475220,6 +475220,16 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/p22-01/COMPATIBILITY.md": {
+      "destination": "docs/contracts/p22-01/COMPATIBILITY.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-01/CONTRACT.md": {
+      "destination": "docs/contracts/p22-01/CONTRACT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p22-01/DOWNSTREAM_INTEGRATION.json": {
       "destination": "archives/engineering/p22-01/snapshot/docs/validation/p22-01/DOWNSTREAM_INTEGRATION.json",
       "research_commit": null,
@@ -475265,6 +475275,11 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/p22-02/CONTRACT.md": {
+      "destination": "docs/contracts/p22-02/CONTRACT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p22-02/HISTORICAL_INPUT.md": {
       "destination": "archives/engineering/p22-02/snapshot/docs/validation/p22-02/HISTORICAL_INPUT.md",
       "research_commit": null,
@@ -475292,6 +475307,11 @@
     },
     "docs/validation/p22-02/checks.json": {
       "destination": "archives/engineering/p22-02/snapshot/docs/validation/p22-02/checks.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-03/CONTRACT.md": {
+      "destination": "docs/contracts/p22-03/CONTRACT.md",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
@@ -475390,6 +475410,156 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/p22-04/CREDIT_CONTRACT.md": {
+      "destination": "docs/contracts/p22-04/CREDIT_CONTRACT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/DATA.md": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/DATA.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/INSTALLED_ACCEPTANCE.md": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/INSTALLED_ACCEPTANCE.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/MODELS_AND_EVALUATION.md": {
+      "destination": "docs/contracts/p22-04/MODELS_AND_EVALUATION.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/REPORT.md": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/REPRODUCE.md": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/REPRODUCE.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/REVIEW.md": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/REVIEW.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/data-audit.json": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/data-audit.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/failures.json": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/failures.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/installed-summary.json": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/installed-summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/merge-installed.json": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/merge-installed.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/review-r1-installed.json": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/review-r1-installed.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-04/review-r2-installed.json": {
+      "destination": "archives/engineering/p22-04/snapshot/docs/validation/p22-04/review-r2-installed.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/DATA_QUALIFICATION.md": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/DATA_QUALIFICATION.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/DEPENDENCIES.md": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/DEPENDENCIES.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/INSTALLED_ACCEPTANCE.md": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/INSTALLED_ACCEPTANCE.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/NUMERICAL_CONTRACT.md": {
+      "destination": "docs/contracts/p22-05/NUMERICAL_CONTRACT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/NUMERICAL_VALIDATION.md": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/NUMERICAL_VALIDATION.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/REPORT.md": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/REPRODUCE.md": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/REPRODUCE.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/REVIEW.md": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/REVIEW.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/dependencies-py313.json": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/dependencies-py313.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/dependencies-py314.json": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/dependencies-py314.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/fixed-income-py313.xml": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/fixed-income-py313.xml",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/fixed-income-py314.xml": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/fixed-income-py314.xml",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/installed-py313.json": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/installed-py313.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/installed-py314.json": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/installed-py314.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/numerical-py313.json": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/numerical-py313.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/numerical-py314.json": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/numerical-py314.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-05/regression-py313.xml": {
+      "destination": "archives/engineering/p22-05/snapshot/docs/validation/p22-05/regression-py313.xml",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p22-06/AGENT_GUIDE.md": {
       "destination": "archives/engineering/p22-06/snapshot/docs/validation/p22-06/AGENT_GUIDE.md",
       "research_commit": null,
@@ -475467,6 +475637,11 @@
     },
     "docs/validation/p22-07/AGENT_MEASUREMENT.md": {
       "destination": "archives/engineering/p22-07/snapshot/docs/validation/p22-07/AGENT_MEASUREMENT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p22-07/MCP_CONTRACT.md": {
+      "destination": "docs/contracts/p22-07/MCP_CONTRACT.md",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
@@ -477099,6 +477274,11 @@
       "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/plot_multi_mechanism_study.py",
       "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/research/prepare_fixed_income.py": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "tools/research/prepare_multisecurity_input.py": {
       "destination": "projects/research_workflows/snapshot/tools/research/prepare_multisecurity_input.py",

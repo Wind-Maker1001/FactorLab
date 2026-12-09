@@ -3132,10 +3132,53 @@
         "docs/validation/p4-d01/bundle/receipt.json"
       ],
       "validation": "Final wheel and sdist scanning pending with final package build. Scoped current consumers have no remaining P4 dossier readers."
+    },
+    {
+      "project": "fixed-income-consumer-closure",
+      "preservation_record_commit": "c2ea7818d2138eb1ed10dab0a91c3016e6f51025",
+      "public_removed": [
+        "tools/research/prepare_fixed_income.py",
+        "docs/validation/p22-01/COMPATIBILITY.md",
+        "docs/validation/p22-01/CONTRACT.md",
+        "docs/validation/p22-02/CONTRACT.md",
+        "docs/validation/p22-03/CONTRACT.md",
+        "docs/validation/p22-04/CREDIT_CONTRACT.md",
+        "docs/validation/p22-04/DATA.md",
+        "docs/validation/p22-04/INSTALLED_ACCEPTANCE.md",
+        "docs/validation/p22-04/MODELS_AND_EVALUATION.md",
+        "docs/validation/p22-04/REPORT.md",
+        "docs/validation/p22-04/REPRODUCE.md",
+        "docs/validation/p22-04/REVIEW.md",
+        "docs/validation/p22-04/data-audit.json",
+        "docs/validation/p22-04/failures.json",
+        "docs/validation/p22-04/installed-summary.json",
+        "docs/validation/p22-04/merge-installed.json",
+        "docs/validation/p22-04/review-r1-installed.json",
+        "docs/validation/p22-04/review-r2-installed.json",
+        "docs/validation/p22-05/DATA_QUALIFICATION.md",
+        "docs/validation/p22-05/DEPENDENCIES.md",
+        "docs/validation/p22-05/INSTALLED_ACCEPTANCE.md",
+        "docs/validation/p22-05/NUMERICAL_CONTRACT.md",
+        "docs/validation/p22-05/NUMERICAL_VALIDATION.md",
+        "docs/validation/p22-05/REPORT.md",
+        "docs/validation/p22-05/REPRODUCE.md",
+        "docs/validation/p22-05/REVIEW.md",
+        "docs/validation/p22-05/dependencies-py313.json",
+        "docs/validation/p22-05/dependencies-py314.json",
+        "docs/validation/p22-05/fixed-income-py313.xml",
+        "docs/validation/p22-05/fixed-income-py314.xml",
+        "docs/validation/p22-05/installed-py313.json",
+        "docs/validation/p22-05/installed-py314.json",
+        "docs/validation/p22-05/numerical-py313.json",
+        "docs/validation/p22-05/numerical-py314.json",
+        "docs/validation/p22-05/regression-py313.xml",
+        "docs/validation/p22-07/MCP_CONTRACT.md"
+      ],
+      "validation": "All six fixed-income workflow tests passed in3.13s. Scoped current source, test and launcher consumers closed; no redundant dossier-only tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1308,
+    "removed_paths": 1344,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

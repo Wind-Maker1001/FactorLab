@@ -299,3 +299,5 @@ Fixed funding analysis and publication controllers are preserved and retired. Ge
 Distribution scanning no longer permits the retired P4 historical input exception or reads its evidence dossier. Archive path, link, credential, native source and exact retained synthetic Parquet checks remain unchanged. All data directories outside installed factorlab data code are rejected; historical P4 records are preserved locally.
 
 Caller-owned FIFO attribution, causal quote scheduling and registered model admission remain current public infrastructure. Saved campaign classifications corrected to actual executable ownership without financial behavior changes.
+
+Historical fixed-income preparation and completed P22 dossiers retire with original and current versions preserved. Current workflow uses independently constructed synthetic calendar, curves, bonds and source-neutral incomplete candidates, retaining every financial, input-admission, no-valuation and Tracker assertion without supplier authorization claims.
