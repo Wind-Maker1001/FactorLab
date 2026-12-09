@@ -8,10 +8,6 @@ from factorlab.dataset.identity import frame_hash, json_hash
 from factorlab.exploratory.factor_discovery.contracts import FIELDS, Node
 from factorlab.exploratory.factor_discovery.engine import compile_expression
 from factorlab.factors.registry_v2 import FactorDefinition, FactorRegistrySnapshot, FactorDataContext
-from factorlab.validation.factor_selection import FactorSelectionConfig, TrainFactorSelector
-from factorlab.validation.splitter import ExpandingWalkForwardSplitter
-from factorlab.compute import ComputeConfig
-from factorlab.validation.walk_forward import WalkForwardRunner
 
 KEYS = ['date', 'symbol']
 PRICES = ['raw_open', 'raw_high', 'raw_low', 'raw_close']
@@ -125,6 +121,10 @@ def build_panel(bars, members, calendar, config):
 
 
 def make_runner(config, model, names, selector=None):
+    from factorlab.validation.splitter import ExpandingWalkForwardSplitter
+    from factorlab.compute import ComputeConfig
+    from factorlab.validation.walk_forward import WalkForwardRunner
+
     options = dict(model_name=model, feature_names=names, target_col=TARGET,
         random_seed=config['seed'], minimum_cross_section=config['minimum_cross_section'],
         top_k=config['top_k'], factor_selector=selector)

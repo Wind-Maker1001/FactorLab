@@ -64,8 +64,56 @@ def test_registered_cpu_empty_parameters_and_named_closure(inputs):
         validate_manifest(manifest(value))
     value['device'] = 'cpu'
     value['inputs']['extra'] = 'data.json'
-    with pytest.raises(ValueError, match='exactly'):
+    with pytest.raises(ValueError, match='registered input'):
         validate_manifest(manifest(value))
+
+
+@pytest.mark.parametrize('methods, skfolio', [
+    (['equal'], False), (['equal', 'minimum_variance'], False),
+    (['equal', 'risk_budgeting'], True), (['equal', 'risk_parity'], True),
+    (['equal', 'hrp'], True), (['equal', 'cvar'], True), (None, True),
+])
+def test_extras_follow_validated_methods(inputs, methods, skfolio):
+    from factorlab.experiments.cross_strategy_workloads import required_extras
+    change(inputs, 'definition', lambda d: d['protocol'].pop('methods') if methods is None
+           else d['protocol'].update(methods=methods))
+    assert required_extras(inputs) == ('research-portfolio',) + (('research-skfolio',) if skfolio else ())
+
+
+def test_skfolio_dependencies_use_distribution_metadata(monkeypatch):
+    import importlib.metadata as metadata
+    from factorlab.experiments.research_batch import environment
+    original_version = metadata.version
+    monkeypatch.setattr(metadata, 'requires', lambda name:
+        ['cvxpy-base>=1.5.0', 'clarabel>=0.10.0'] if name == 'skfolio'
+        else [])
+    monkeypatch.setattr(metadata, 'version', lambda name:
+        '1.4.0' if name == 'cvxpy-base' else original_version(name))
+    with pytest.raises(RuntimeError, match='skfolio requirement: cvxpy-base'):
+        environment('cpu', extras=('research-portfolio', 'research-skfolio'))
+
+
+def test_worker_resolves_cross_strategy_inputs(inputs, tmp_path, monkeypatch):
+    from factorlab.experiments import research_batch
+    import factorlab.compute.parallel as parallel
+
+    output = tmp_path / 'worker'
+    output.mkdir()
+    value = task(inputs)
+    value['outputs'] = []
+    spec = dict(task=value, output=str(output), input_root=str(tmp_path),
+                commit='a' * 40, compute_device='cpu')
+    path = tmp_path / 'worker.json'
+    path.write_text(json.dumps(spec), encoding='utf-8')
+    observed = []
+    monkeypatch.setattr(research_batch, 'installed_commit', lambda _: None)
+    monkeypatch.setattr(research_batch, 'environment',
+                        lambda device, *, extras: observed.append(extras) or {})
+    monkeypatch.setattr(research_batch, 'execute_task', lambda *args: None)
+    monkeypatch.setattr(parallel, 'apply_single_thread_blas_limits', lambda: {})
+    monkeypatch.setattr(parallel, 'inspect_threadpools', lambda: [])
+    research_batch.worker(path)
+    assert observed == [('research-portfolio',)]
 
 
 def test_null_is_preserved_and_memory_scales_with_bootstrap(inputs):
@@ -120,6 +168,7 @@ def test_runner_preserves_missing_outcomes_with_lazy_study_stub(inputs, tmp_path
         assert pd.isna(returns.iloc[0, 1])
         assert protocol.methods == ('equal', 'minimum_variance')
         assert protocol.qualification == 'CONDITIONAL_SYNTHETIC'
+        assert protocol.return_period == 'daily'
         return dict(estimand='FIXED_RETURN_REPLAY', qualification=protocol.qualification,
                     protocol_identity='frozen', methods={'equal': {'status': 'DATA_LIMITED'}},
                     inference={'status': 'DATA_LIMITED'})

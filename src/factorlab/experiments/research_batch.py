@@ -49,6 +49,12 @@ def environment(device, *, extras=None):
             actual = loaded.get(requirement.name, metadata.version(requirement.name))
             if actual not in requirement.specifier:
                 raise RuntimeError('Unsatisfied installed requirement: ' + text)
+    if 'research-skfolio' in extras:
+        for text in metadata.requires('skfolio'):
+            requirement = Requirement(text)
+            if requirement.marker is None or requirement.marker.evaluate({'extra': ''}):
+                if metadata.version(requirement.name) not in requirement.specifier:
+                    raise RuntimeError('Unsatisfied installed skfolio requirement: ' + text)
     for name, actual in loaded.items():
         if metadata.version(name) != actual:
             raise RuntimeError('Loaded dependency differs from installed distribution: ' + name)
@@ -290,11 +296,13 @@ def worker(spec_path):
     if spec['task']['entry'] == 'market_economics':
         extras = ('research',)
     if spec['task']['entry'] == 'cross_strategy':
-        extras = ('research-portfolio',)
+        from factorlab.experiments.cross_strategy_workloads import required_extras
+        inputs = {name: input_path(Path(spec['input_root']), value)
+                  for name, value in spec['task']['inputs'].items()}
+        extras = required_extras(inputs)
     if spec['task']['entry'] == 'model_drift':
         extras = ('research-portfolio',)
     if spec['task']['entry'] == 'model_lifecycle':
-        from factorlab.experiments.research_tasks import input_path
         definition = json.loads(input_path(Path(spec['input_root']),
             spec['task']['inputs']['definition']).read_text(encoding='utf-8'))
         model_id = definition.get('model_spec', {}).get('model_id')

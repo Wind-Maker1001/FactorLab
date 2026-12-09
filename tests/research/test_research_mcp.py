@@ -93,6 +93,41 @@ def test_stdio_tracker_pages_comparison_and_artifact_reference(tmp_path, definit
     session_test(check)
 
 
+def test_model_output_redacts_reproduction_without_changing_receipts(tmp_path, definition):
+    from mcp import types
+    from factorlab.experiments.research_mcp import create_server
+
+    tracker = ExperimentTracker(tmp_path / 'tracker')
+    tracker.create_experiment('e1', definition)
+    command = [sys.executable, '-m', 'research', '--seed', '42', '--api-token', 'split-secret',
+               '--password=inline-secret', 'API_KEY=assignment-secret', '--output', str(tmp_path)]
+    environment = {'python': '3.14', 'threads': 2, 'nested': {'API_TOKEN': 'env-secret'}}
+    receipt = add(tracker, command=command, environment=environment)
+
+    async def check():
+        server = create_server()
+        for name in ('result', 'reproduce'):
+            response = await server.request_handlers[types.CallToolRequest](types.CallToolRequest(
+                method='tools/call', params=types.CallToolRequestParams(
+                    name=name, arguments={'tracker': str(tracker.root), 'run_id': 'r1'})))
+            result = response.root
+            assert not result.isError
+            assert json.loads(result.content[0].text) == result.structuredContent
+            text = result.content[0].text
+            assert all(secret not in text for secret in
+                       ('split-secret', 'inline-secret', 'assignment-secret', 'env-secret'))
+            assert json.dumps(sys.executable) in text
+            assert json.dumps(str(tmp_path)) in text
+            assert '42' in text
+            if name == 'reproduce':
+                assert result.structuredContent['run']['environment'] == {
+                    'python': '3.14', 'threads': 2, 'nested': {'API_TOKEN': '[REDACTED]'}}
+        assert tracker.get_run('r1') == receipt
+        assert research_service.reproduce(tracker.root, 'r1')['run']['command'] == command
+
+    anyio.run(check)
+
+
 def test_stdio_data_page_and_manifest_diagnostics(tmp_path):
     inventory = tmp_path / 'inventory.csv'
     inventory.write_text('asset,source,table\na.csv,test,returns\nb.csv,test,returns\nc.csv,test,returns\n')

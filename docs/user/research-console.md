@@ -11,6 +11,8 @@ python -m factorlab.console --config configs/console/public-research.json
 界面和图表资源均本地提供，无 CDN、Node 构建、账户、数据库服务或额外 Python 运行依赖。
 安装 wheel 的用户仍需单独配置本地公开报告目录；研究报告不嵌入软件 wheel。
 
+此控制台的默认公开证据范围仅为 P6-R01、P6-D01、P6-E01；它不是通用研究任务调度界面，也不展示 cross_strategy 或 model_benchmark 的新运行。后两者通过研究 CLI 及其保存的研究产物使用。
+
 ## 数据配置
 
 配置中的路径相对于**配置文件所在目录**解析，与启动时工作目录无关。默认配置只开放三组已有公开派生证据。

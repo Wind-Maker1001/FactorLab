@@ -148,6 +148,7 @@ def test_tracker_binds_credit_endpoint_split_and_calibration(tmp_path, monkeypat
         inputs_at(tmp_path, pd_definition(options={'penalty': 'l2', 'C': strength}), data, events)
         task = dict(id=identifier, entry='credit_risk', parameters={}, device='cpu',
                     memory_budget_mb=1024, gpu_memory_limit_mb=None, timeout_seconds=30,
+        outputs=['definition.json', 'study.json'],
                     inputs={'definition': 'definition.json', 'data': 'data.csv', 'events': 'events.csv'})
         record = start_task(task, manifest, tmp_path / 'manifest.json', output, {})
         directory = output / identifier
@@ -214,6 +215,7 @@ def test_empty_credit_runner_tracker_query(tmp_path, method):
     inputs_at(tmp_path, spec, pd.DataFrame(columns=['issuer_id', 'observation_at']))
     task = dict(id='empty', entry='credit_risk', parameters={}, device='cpu',
         memory_budget_mb=1024, gpu_memory_limit_mb=None, timeout_seconds=30,
+        outputs=['definition.json', 'study.json'],
         inputs={'definition': 'definition.json', 'data': 'data.csv'})
     output = tmp_path / 'batch'
     record = start_task(task, {'commit': 'a' * 40}, tmp_path / 'manifest.json', output, {})

@@ -5,7 +5,7 @@ import csv
 import hashlib
 import io
 import json
-from pathlib import Path, PureWindowsPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import sqlite3
 
@@ -19,17 +19,31 @@ STATES.update({
     "P6_D01_RESEARCH_INPUT_READY": "PARTIAL",
     "P6_E01_BLOCKED_EVIDENCE": "BLOCKED",
 })
-SECRET = re.compile(r"password|passwd|secret|token|credential|api[_-]?key|private[_-]?key", re.I)
+SECRET = re.compile(r"password|passwd|secret|token|credential|api[_-]?key|private[_-]?key|authorization|cookie", re.I)
 
 
-def public(value):
-    """Remove credential fields and machine-local absolute paths from JSON views."""
+def public(value, *, redact_paths=True):
+    """Redact credential fields and arguments; optionally hide local paths.
+
+    Client-owned reproduction views retain paths so nonsecret argument arrays
+    remain usable. Public Console views hide machine-local absolute paths.
+    """
     if isinstance(value, dict):
-        return {k: "[REDACTED]" if SECRET.search(k) else public(v) for k, v in value.items()}
+        return {k: "[REDACTED]" if SECRET.search(k) else public(v, redact_paths=redact_paths)
+                for k, v in value.items()}
     if isinstance(value, list):
-        return [public(v) for v in value]
-    if isinstance(value, str) and (Path(value).is_absolute() or PureWindowsPath(value).is_absolute()):
-        return "[LOCAL_PATH]"
+        result, secret_argument = [], False
+        for item in value:
+            result.append("[REDACTED]" if secret_argument else public(item, redact_paths=redact_paths))
+            secret_argument = (isinstance(item, str) and item.startswith('--')
+                               and '=' not in item and bool(SECRET.search(item)))
+        return result
+    if isinstance(value, str):
+        name, separator, _ = value.partition('=')
+        if separator and SECRET.search(name) and not any(char.isspace() for char in name):
+            return name + '=[REDACTED]'
+        if redact_paths and (PurePosixPath(value).is_absolute() or PureWindowsPath(value).is_absolute()):
+            return "[LOCAL_PATH]"
     return value
 
 
@@ -198,7 +212,7 @@ class Catalog:
                       "code", "environment", "strategy_parameters", "observations")
             return {k: public(data.get(k)) for k in fields} if data else {"status": "UNKNOWN"}
         if project == "p6-d01":
-            quality = self.optional_json(project, "quality.json")
+            quality = public(self.optional_json(project, "quality.json"))
             manifest = self.optional_json(project, "manifest.json")
             if not manifest:
                 return {"status": "UNKNOWN", "quality": quality}

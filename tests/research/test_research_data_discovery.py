@@ -32,6 +32,19 @@ def test_match_categories(asset, requirement, change, state):
     assert match_asset(asset | change, requirement)['state'] == state
 
 
+def test_catalog_aggregate_does_not_impersonate_partition(asset):
+    from factorlab.experiments.research_data_discovery import match_catalog
+    first = asset | dict(dataset_id='funding', location={'path': 'first'})
+    second = first | dict(asset_id='ETH/funding/2026-01', symbols=['ETH'],
+                          location={'path': 'second'})
+    candidate = match_catalog([first, second], {})['candidates'][0]
+    assert candidate['asset_id'] is None
+    assert candidate['asset']['asset_id'] is None
+    assert candidate['asset']['location'] is None
+    assert candidate['asset_ids'] == [first['asset_id'], second['asset_id']]
+    assert [b['location'] for b in candidate['bindings']] == [{'path': 'first'}, {'path': 'second'}]
+
+
 def test_all_obstructions_survive(asset):
     result = match_asset(asset | {'qualification': {}},
                          {'historical_pit': True, 'fields': ['price'], 'version': 'v2'})

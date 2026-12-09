@@ -8,6 +8,117 @@ from factorlab.experiments.research_contracts import ManifestError
 from factorlab.experiments.research_discovery import capabilities, describe, validate_report
 
 
+def test_decision_histories_and_scalar_inference_projection(tmp_path):
+    from factorlab.experiments.research_records import _write_financial_summary
+    from factorlab.experiments.lifecycle import artifact_receipt
+
+    decisions = [dict(at=f'2025-01-01T{i:04d}', weights={'a@1': .5, 'b@1': .5},
+                      turnover=.02, cost=.001, constraint_checks={'sum': True},
+                      risk_budget_deviation=.01, input_identity='a' * 64)
+                 for i in range(1000)]
+    inference = dict(observations=1000, p_value=.03, interval95=[-.1, .2],
+                     effect_size=.05, diagnostics={'observations': 999},
+                     limitations=['Retrospective only'])
+    value = dict(observations=1000, decisions=1000,
+                 methods={'equal': dict(decisions=decisions),
+                          'replay': dict(decisions=1000)}, inference=inference,
+                 summary={'observations': [{'at': 'detail'}]})
+    originals = {}
+    artifacts = {}
+    for name in ('report.json', 'study.json'):
+        path = tmp_path / name
+        path.write_text(json.dumps(value), encoding='utf-8')
+        originals[name] = path.read_bytes()
+        artifacts[name] = artifact_receipt(path)
+    assert sum(map(len, originals.values())) > 262144
+    receipts = deepcopy(artifacts)
+    compact = _write_financial_summary(tmp_path, artifacts, 'cross_strategy')
+    assert compact.stat().st_size < 262144
+    projections = json.loads(compact.read_text())['projections']
+    for name, projected in projections.items():
+        assert projected['observations'] == projected['decisions'] == 1000
+        assert projected['methods']['equal'] == {}
+        assert projected['methods']['replay']['decisions'] == 1000
+        assert projected['inference'] == inference
+        assert projected['summary'] == {}
+        assert (tmp_path / name).read_bytes() == originals[name]
+        assert artifact_receipt(tmp_path / name) == receipts[name]
+    assert artifacts == receipts
+
+
+def test_large_detail_has_verified_scalar_summary(tmp_path):
+    from factorlab.experiments.research_records import _write_financial_summary
+    from factorlab.experiments.research_discovery import _financial_summary
+    from factorlab.experiments.lifecycle import artifact_receipt
+
+    report = tmp_path / 'report.json'
+    report.write_text(json.dumps(dict(status='COMPLETED', metrics={'net_return': .1},
+                                     observations=['x' * 300000])), encoding='utf-8')
+    study = tmp_path / 'study.json'
+    study.write_text(json.dumps(dict(qualification='CONTROLLED', methods={
+        'equal': dict(status='COMPLETED', metrics={'sharpe': 1.}, daily=['x' * 300000])})),
+        encoding='utf-8')
+    artifacts = {path.name: artifact_receipt(path) for path in (report, study)}
+    compact = _write_financial_summary(tmp_path, artifacts)
+    artifacts[compact.name] = artifact_receipt(compact)
+    run = dict(artifacts=artifacts, validation=dict(results_directory=str(tmp_path),
+        financial_result_reference='report.json', financial_summary_reference=compact.name))
+    result = _financial_summary(run)
+    assert result['status'] == 'VERIFIED_SUMMARY'
+    assert result['detail_verification'] == 'NOT_VERIFIED'
+    assert result['summary']['metrics'] == {'net_return': .1}
+    assert result['study']['summary']['methods']['equal'] == dict(
+        status='COMPLETED', metrics={'sharpe': 1.})
+    assert _financial_summary(run, max_bytes=10)['status'] == 'EXCEEDS_SUMMARY_BYTE_LIMIT'
+    artifacts['report.json'] = dict(artifacts['report.json'], sha256='a' * 64)
+    with pytest.raises(ValueError, match='detail receipt identity'):
+        _financial_summary(run)
+    artifacts['report.json'] = artifact_receipt(report)
+    compact.write_bytes(compact.read_bytes() + b' ')
+    with pytest.raises(ValueError, match='checksum'):
+        _financial_summary(run)
+
+
+@pytest.mark.parametrize('entry,study,expected', [
+    ('model_drift', dict(qualification='DATA_LIMITED', automatic_actions=False,
+        study=dict(state={'status': 'WARNING'}, drift=dict(overall={'feature': {
+            'psi': .2, 'quantiles': [0., .5, 1.]}}, universe={'daily_coverage': [{'date': '2026-01-01'}]}),
+            prediction_quality={'model': {'metrics': {'rank_ic': .1}, 'daily': [1, 2]}},
+            limitations=['Not prospective evidence'])),
+        {'study', 'qualification', 'automatic_actions'}),
+    ('strategy_package_replay', dict(qualification='SYNTHETIC', final_nav=1.2,
+        sessions=100, trades=12, evidence=['NO LIVE MONEY', 'FORMAL_ADMISSION_BLOCKED'],
+        execution_scope={'market': 'us_equity'}, limitations=['Research only']),
+        {'final_nav', 'sessions', 'trades', 'evidence', 'execution_scope', 'limitations'}),
+    ('cross_strategy', dict(qualification='CONTROLLED', inference={'comparisons': {
+        'equal': {'confidence_interval': [-.1, .3], 'p_value': .2}}},
+        methods={'equal': {'daily': ['detail'], 'metrics': {'return': .1}}}),
+        {'inference', 'methods', 'qualification'}),
+])
+
+def test_entry_aggregate_projection_retains_evidence(tmp_path, entry, study, expected):
+    from factorlab.experiments.research_records import _write_financial_summary
+    from factorlab.experiments.lifecycle import artifact_receipt
+
+    report = tmp_path / 'report.json'
+    report.write_text(json.dumps({'entry': entry}), encoding='utf-8')
+    path = tmp_path / 'study.json'
+    path.write_text(json.dumps(study), encoding='utf-8')
+    artifacts = {p.name: artifact_receipt(p) for p in (report, path)}
+    compact = _write_financial_summary(tmp_path, artifacts, entry)
+    projection = json.loads(compact.read_bytes())['projections']['study.json']
+    assert expected <= projection.keys()
+    if entry == 'model_drift':
+        assert projection['study']['drift']['overall']['feature']['quantiles'] == [0., .5, 1.]
+        assert 'daily_coverage' not in projection['study']['drift']['universe']
+        assert projection['study']['prediction_quality']['model'] == {'metrics': {'rank_ic': .1}}
+    elif entry == 'cross_strategy':
+        assert projection['inference'] == study['inference']
+        assert 'daily' not in projection['methods']['equal']
+    else:
+        assert projection == study
+
+
 def manifest(entry='gbm'):
     return dict(schema_version=1, commit='a' * 40, timeout_seconds=600, budget_cu=0,
                 tasks=[deepcopy(describe(entry)['minimal_configuration']['task'])])

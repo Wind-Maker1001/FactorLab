@@ -325,7 +325,7 @@ def test_batch_continues_after_failure_and_timeout_in_fresh_isolated_workers(loc
         if len(calls) == 2:
             raise subprocess.TimeoutExpired(argv, timeout)
         for name in spec['task']['outputs']:
-            (directory / name).write_bytes(b'produced')
+            (directory / name).write_bytes(b'{}' if name.endswith('.json') else b'produced')
         return 0
     monkeypatch.setattr(batch, 'run_process', run)
     report = batch.run_batch(manifest_path, output)
@@ -339,6 +339,53 @@ def test_batch_continues_after_failure_and_timeout_in_fresh_isolated_workers(loc
     batch.unpack_results(output, unpacked)
     assert (unpacked / 'first/worker.log').read_text() == 'retained worker log\n'
     assert json.loads((unpacked / 'second/status.json').read_text())['state'] == 'TIMED_OUT'
+
+
+def test_summary_budget_failure_preserves_artifacts_and_continues(local_batch, monkeypatch):
+    from factorlab.experiments.lifecycle import artifact_receipt
+    from factorlab.experiments.tracker import ExperimentTracker
+
+    manifest_path, output = local_batch
+    manifest = json.loads(manifest_path.read_text())
+    manifest['tasks'] = manifest['tasks'][:2]
+    manifest_path.write_text(json.dumps(manifest))
+    originals = {}
+    receipts = {}
+
+    def run(argv, **kwargs):
+        if argv[4] == 'bundle':
+            batch.bundle_results(output, json.loads((output / 'state.json').read_text()))
+            return 0
+        spec = json.loads(Path(argv[6]).read_text())
+        directory = Path(spec['output'])
+        payload = {'metrics': {'aggregate': 'x' * 262144}} if spec['task']['id'] == 'first' else {'metrics': {'value': 1}}
+        (directory / 'report.json').write_text(json.dumps(payload), encoding='utf-8')
+        (directory / 'samples.npz').write_bytes(b'original samples')
+        for name in spec['task']['outputs']:
+            originals[directory.name, name] = (directory / name).read_bytes()
+            receipts[directory.name, name] = artifact_receipt(directory / name)
+        return 0
+
+    monkeypatch.setattr(batch, 'run_process', run)
+    report = batch.run_batch(manifest_path, output)
+    assert report['state'] == 'PARTIAL'
+    assert [row['state'] for row in report['outcomes']] == ['FAILED', 'SUCCEEDED']
+    first = report['outcomes'][0]
+    assert 'SummaryBudgetExceeded' in first['error']
+    assert json.loads((output / 'first/status.json').read_text())['error'] == first['error']
+    tracker = ExperimentTracker(output / 'tracker')
+    recorded = tracker.get_run(first['tracker']['run_id'])['payload']['run']
+    assert recorded['status'] == 'FAILED'
+    assert recorded['validation']['outcome']['error'] == first['error']
+    assert 'financial_summary_reference' not in recorded['validation']
+    assert not (output / 'first/financial-summary.json').exists()
+    for (task, name), content in originals.items():
+        path = output / task / name
+        assert path.read_bytes() == content
+        assert artifact_receipt(path) == receipts[task, name]
+        if task == 'first':
+            assert recorded['artifacts'][name] == receipts[task, name]
+    assert (output / 'second/financial-summary.json').is_file()
 
 
 def test_deadline_preserves_completed_outcome_and_starts_no_new_work(local_batch, monkeypatch):

@@ -96,6 +96,64 @@ def test_incomplete_proofs_are_unprovable(pair, tmp_path, change):
     assert catalog.reuse(refs)['outcome'] == 'UNPROVABLE'
 
 
+def test_verified_compact_summary_does_not_upgrade_large_detail(pair):
+    import json
+    from pathlib import Path
+    from factorlab.experiments.lifecycle import artifact_receipt
+    from factorlab.experiments.research_records import _write_financial_summary
+    from factorlab.experiments.research_discovery import _financial_summary
+
+    catalog, refs, records = pair
+    for _, record, _ in records:
+        run = record['payload']['run']
+        directory = Path(run['artifacts']['result']['path']).with_suffix('.results')
+        directory.mkdir()
+        report = directory / 'report.json'
+        report.write_text(json.dumps(dict(status='COMPLETED', metrics={'return': .1},
+                                         observations=['x' * SUMMARY_BYTES])), encoding='utf-8')
+        run['artifacts'] = {'report.json': artifact_receipt(report)}
+        summary = _write_financial_summary(directory, run['artifacts'])
+        run['artifacts'][summary.name] = artifact_receipt(summary)
+        run['validation'].update(results_directory=str(directory),
+            financial_result_reference='report.json', financial_summary_reference=summary.name,
+            strict_reuse=dict(supported=False))
+        assert _financial_summary(run)['status'] == 'VERIFIED_SUMMARY'
+    result = catalog.reuse(refs)
+    assert result['outcome'] == 'UNPROVABLE'
+    assert result['verification_bytes'] <= SUMMARY_BYTES
+    for ref in refs:
+        codes = {gap['code'] for gap in result['evidence_gaps'] if gap['reference'] == ref}
+        assert 'OUTPUT_EXCEEDS_VERIFICATION_BUDGET' in codes
+        assert 'RUNNER_STRICT_REUSE_UNSUPPORTED' in codes
+
+
+def test_detail_tamper_is_not_hidden_by_verified_summary(pair):
+    import json
+    from pathlib import Path
+    from factorlab.experiments.lifecycle import artifact_receipt
+    from factorlab.experiments.research_records import _write_financial_summary
+    from factorlab.experiments.research_discovery import _financial_summary
+
+    catalog, refs, records = pair
+    for _, record, _ in records:
+        run = record['payload']['run']
+        directory = Path(run['artifacts']['result']['path']).with_suffix('.results')
+        directory.mkdir()
+        report = directory / 'report.json'
+        report.write_text(json.dumps(dict(status='COMPLETED', net_return=.1)), encoding='utf-8')
+        run['artifacts'] = {'report.json': artifact_receipt(report)}
+        summary = _write_financial_summary(directory, run['artifacts'])
+        run['artifacts'][summary.name] = artifact_receipt(summary)
+        run['validation'].update(results_directory=str(directory),
+            financial_summary_reference=summary.name)
+        report.write_bytes(report.read_bytes().replace(b'0.1', b'0.9'))
+        assert _financial_summary(run)['detail_verification'] == 'NOT_VERIFIED'
+    result = catalog.reuse(refs)
+    assert result['outcome'] == 'UNPROVABLE'
+    assert sum(gap['code'] == 'OUTPUT_INTEGRITY_MISMATCH'
+               for gap in result['evidence_gaps']) == 2
+
+
 def test_output_budget_is_total_across_both_references(pair):
     from pathlib import Path
     catalog, refs, records = pair

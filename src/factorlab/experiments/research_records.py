@@ -199,6 +199,56 @@ def start_task(task, manifest, manifest_path, output, identities, *, remote=Fals
             output_level=definition['parameters']['research'].get('output_level')))
 
 
+class SummaryBudgetExceeded(ValueError):
+    """Aggregate evidence cannot fit in the compact artifact budget."""
+
+
+def _write_financial_summary(directory, artifacts, entry=None):
+    """Persist aggregate evidence without observation-level detail."""
+    observation_fields = {'daily', 'observations', 'predictions', 'rolling', 'history',
+                          'daily_coverage', 'contrasts', 'runs', 'account', 'ledger',
+                          'fills', 'nav', 'returns', 'positions', 'cashflows'}
+
+    def aggregates(value):
+        if isinstance(value, dict):
+            return {key: aggregates(item) for key, item in value.items()
+                    if not (key in observation_fields and isinstance(item, (list, dict)))
+                    and not (key in {'decisions', 'trades', 'rejections', 'orders'}
+                             and isinstance(item, list))}
+        if isinstance(value, list):
+            return [aggregates(item) for item in value]
+        return value
+
+    fields = {'status', 'state', 'qualification', 'financial_status', 'entry', 'mode',
+              'metrics', 'summary', 'statistics', 'inference', 'paired_statistics',
+              'comparisons', 'financial_result', 'net_return', 'total_return', 'sharpe',
+              'maximum_drawdown', 'estimand', 'protocol_identity', 'methods',
+              'reason', 'reasons', 'limitations', 'data_limitations',
+              'historical_actual_net_return', 'automatic_actions', 'schema',
+              'as_of', 'package_id', 'final_nav', 'sessions', 'metrics',
+              'evidence', 'execution_scope', 'observations', 'decisions'}
+    if entry == 'model_drift':
+        fields.update({'study', 'prospective_observation_days_added', 'input_identity'})
+    if entry == 'strategy_package_replay':
+        fields.update({'trades', 'rejections', 'orders', 'decisions', 'warmup_decisions',
+                       'final_cash', 'final_available_cash', 'return_definition'})
+    details = {name: {key: artifacts[name][key] for key in ('sha256', 'size')
+                      if key in artifacts[name]}
+               for name in ('report.json', 'study.json') if name in artifacts}
+    projections = {}
+    for name in details:
+        value = json.loads((directory / name).read_text(encoding='utf-8'))
+        projections[name] = aggregates({key: item for key, item in value.items() if key in fields})
+    payload = dict(schema_version=1, details=details, projections=projections)
+    content = json.dumps(payload, sort_keys=True, allow_nan=False).encode('utf-8')
+    from .research_catalog import SUMMARY_BYTES
+    if len(content) > SUMMARY_BYTES:
+        raise SummaryBudgetExceeded('Scalar financial summary exceeds byte budget')
+    path = directory / 'financial-summary.json'
+    path.write_bytes(content)
+    return path
+
+
 def finish_task(record, directory, outcome):
     status = {'SUCCEEDED': 'SUCCEEDED', 'NOT_STARTED': 'NOT_RUN'}.get(outcome['state'], 'FAILED')
     artifacts = {'results': dict(path=str(directory.resolve()), external_directory=True)}
@@ -287,5 +337,17 @@ def finish_task(record, directory, outcome):
                        for name, value in comparison.items()
                        if type(value) in (int, float)}
         artifacts['study.json'] = artifact_receipt(directory / 'study.json')
+    if status == 'SUCCEEDED' and 'report.json' in artifacts:
+        try:
+            summary = _write_financial_summary(directory, artifacts, validation['research_entry'])
+        except SummaryBudgetExceeded as error:
+            status = 'FAILED'
+            outcome.update(state=status, error=f'{type(error).__name__}: {error}')
+            validation['outcome'] = dict(outcome)
+            (directory / 'status.json').write_text(json.dumps(outcome), encoding='utf-8')
+            artifacts['status.json'] = artifact_receipt(directory / 'status.json')
+        else:
+            artifacts['financial-summary.json'] = artifact_receipt(summary)
+            validation['financial_summary_reference'] = 'financial-summary.json'
     return record.finish(status=status, environment=environment, validation=validation,
                          prediction_metrics=prediction_metrics, portfolio_metrics=metrics, artifacts=artifacts)
