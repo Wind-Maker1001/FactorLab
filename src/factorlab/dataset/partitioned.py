@@ -23,8 +23,8 @@ from factorlab.dataset.identity import (
     IDENTITY_ATTR, check_identity, file_hash, frame_hash, seal,
 )
 from factorlab.errors import ConfigurationError, SchemaError
-from factorlab.exploratory.factor_discovery.contracts import DiscoveryConfig
-from factorlab.exploratory.factor_discovery.engine import ExpressionEngine
+from factorlab.factors.expression_contracts import ExpressionConfig
+from factorlab.factors.expression_engine import ExpressionEngine
 from factorlab.factors.registry_v2 import (
     FactorDataContext, _BUILTINS, _decode_expression, _prepare_panel,
 )
@@ -210,7 +210,7 @@ def _factor_batches(snapshot, refs, bars, dates, cfg, guard, context):
                     value = standard_values[preset][name]
                 else:
                     compiled = _decode_expression(definition.expression_json)
-                    budget = DiscoveryConfig()
+                    budget = ExpressionConfig()
                     # Conservative sub-batches retain all original interpreter limits.
                     # Release the bounded engine when a new expression could exhaust it.
                     if engine is not None:

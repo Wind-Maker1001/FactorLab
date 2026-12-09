@@ -7,7 +7,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 import pandas as pd
 from factorlab.compute.operators import returns
-from factorlab.data.hub.research import ResearchDataAdapter
+from factorlab.research.data_versions import ResearchDataAdapter
 from factorlab.research.cross_sectional_data import ResearchPanel
 from factorlab.research.cross_sectional_factors import factors, definitions, forward_labels
 from factorlab.research.cross_sectional_statistics import daily_diagnostics, summarize

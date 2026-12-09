@@ -6,15 +6,15 @@ from pathlib import Path
 from uuid import uuid4
 from urllib.parse import quote, urlencode
 import re
-from factorlab.integrations.binance.client import PublicClient, _write_json
+from factorlab._http import PublicGetClient, _write_json
 import pandas as pd
-from factorlab.integrations.binance.market import BAR_COLUMNS, FUNDING_COLUMNS, deduplicate
+from factorlab.data.market_records import BAR_COLUMNS, FUNDING_COLUMNS, deduplicate
 
 HOUR = 3600000
 HOSTS = dict(okx='https://www.okx.com', gate='https://api.gateio.ws', bitget='https://api.bitget.com')
 
 
-class ExchangePublicClient(PublicClient):
+class ExchangePublicClient(PublicGetClient):
     """Use the existing bounded receipt transport for allowlisted venue GETs."""
 
     source = 'MULTI_EXCHANGE_PUBLIC'

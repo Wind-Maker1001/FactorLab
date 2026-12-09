@@ -8,12 +8,12 @@ from urllib.request import Request, build_opener
 from urllib.error import HTTPError
 
 from factorlab.data.publication import publication_lock
-from factorlab.integrations.binance.client import PublicClient, Response, _NoRedirect
+from factorlab._http import PublicGetClient, Response, _NoRedirect
 
 
-class SECPublicClient(PublicClient):
+class SECPublicClient(PublicGetClient):
     source = 'SEC_EDGAR'
-    retry_statuses = PublicClient.retry_statuses | {403}
+    retry_statuses = PublicGetClient.retry_statuses | {403}
 
     def __init__(self, *, budget_root, **kwargs):
         identity = os.environ['SEC_USER_AGENT'].strip()

@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from factorlab._identity import file_hash
 from factorlab.errors import SchemaError
 
 
@@ -38,14 +39,6 @@ def frame_hash(frame):
     rows = pd.util.hash_pandas_object(canonical, index=False).to_numpy(dtype="<u8")
     rows.sort()
     return hashlib.sha256(bytes.fromhex(json_hash(schema)) + rows.tobytes()).hexdigest()
-
-
-def file_hash(path):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def calendar_identity(calendar, calendar_id):

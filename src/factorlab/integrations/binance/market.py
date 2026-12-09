@@ -3,15 +3,13 @@ from decimal import Decimal, InvalidOperation
 import re
 
 from factorlab.errors import DataQualityError
+from factorlab.data.market_records import BAR_COLUMNS, FUNDING_COLUMNS, deduplicate
 
 BOUNDARIES = ('NO LIVE MONEY', 'PIT_UNVERIFIED', 'HFQ_UNVERIFIED', 'FORMAL_ADMISSION_BLOCKED')
 INTERVALS = {'1m': 60_000, '3m': 180_000, '5m': 300_000, '15m': 900_000,
              '30m': 1_800_000, '1h': 3_600_000, '2h': 7_200_000,
              '4h': 14_400_000, '6h': 21_600_000, '8h': 28_800_000,
              '12h': 43_200_000, '1d': 86_400_000}
-BAR_COLUMNS = ['open_time', 'close_time', 'open', 'high', 'low', 'close', 'volume',
-               'quote_volume', 'trade_count', 'taker_buy_volume', 'taker_buy_quote_volume']
-FUNDING_COLUMNS = ['funding_time', 'funding_rate', 'mark_price', 'rate_type']
 MARK_COLUMNS = ['event_time', 'mark_price', 'index_price', 'estimated_settle_price',
                 'last_funding_rate', 'next_funding_time', 'interest_rate']
 
@@ -89,15 +87,6 @@ def identity(contract, mapping=None):
         result['underlying'] = dict(mapping)
         result['underlying_status'] = 'EXPLICIT_MAPPING; NOT_PIT_VERIFIED'
     return result
-
-
-def deduplicate(frame, keys):
-    if frame.empty:
-        return frame.reset_index(drop=True)
-    unique = frame.drop_duplicates()
-    if unique.duplicated(keys).any():
-        raise DataQualityError('conflicting duplicate market records')
-    return unique.sort_values(keys, kind='stable').reset_index(drop=True)
 
 
 def _decimal(value, *, nonnegative=False):

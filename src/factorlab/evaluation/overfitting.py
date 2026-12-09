@@ -83,7 +83,7 @@ def evaluate_overfitting(evaluator, name, returns, *, search, partitions=8, batc
     dates. Missing observations remain missing. A failed or absent selectable
     candidate blocks full-family CSCV and empirical trial-dispersion DSR.
     """
-    from factorlab.evaluation.research import EvaluationResult, MetricValue
+    from factorlab.evaluation.contracts import EvaluationResult, MetricValue
 
     if not isinstance(search, SearchEvidence):
         raise TypeError("search must be SearchEvidence")

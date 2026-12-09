@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.dataset.identity import frame_hash
-from factorlab.evaluation.research import EvaluationResult, _dates, _finite, _metric
+from factorlab.evaluation.contracts import EvaluationResult, _dates, _finite, _metric
 from factorlab.metrics.prediction import _correlation
 
 

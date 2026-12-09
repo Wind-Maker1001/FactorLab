@@ -8,8 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from factorlab.data.exchange_history import Contract
-from factorlab.data.hub.research import ResearchDataAdapter
-from factorlab.research.data_versions import DataVersionStore
+from factorlab.research.data_versions import DataVersionStore, ResearchDataAdapter
 
 
 @dataclass(frozen=True)

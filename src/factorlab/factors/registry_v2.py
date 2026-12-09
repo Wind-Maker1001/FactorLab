@@ -14,10 +14,10 @@ import numpy as np
 import pandas as pd
 
 from factorlab.errors import ConfigurationError, SchemaError
-from factorlab.exploratory.factor_discovery.contracts import (
-    FIELDS, CompiledExpression, DiscoveryConfig, Node,
+from .expression_contracts import (
+    FIELDS, CompiledExpression, ExpressionConfig, Node,
 )
-from factorlab.exploratory.factor_discovery.engine import (
+from .expression_engine import (
     ExpressionEngine, compile_expression,
 )
 
@@ -384,7 +384,7 @@ class FactorRegistrySnapshot:
         return _resolve({(d.factor_id, d.version): d for d in self.definitions}, refs)
 
     def compute(self, bars, refs, *, calendar, context=FactorDataContext(),
-                expression_config=DiscoveryConfig()):
+                expression_config=ExpressionConfig()):
         """Return original keys, sorted date/symbol, then requested factor columns.
 
         Prepare inputs once; built-ins share the ordered panel. Expressions
@@ -443,7 +443,7 @@ class FactorRegistrySnapshot:
 
     def compute_market(self, inputs, refs, *, cache=None):
         """Compute a complete aligned hourly universe, never security shards."""
-        from factorlab.research.feature_cache import FeatureSession
+        from factorlab.compute.feature_cache import FeatureSession
         from .market import _calculate_factors
         refs = tuple(refs)
         definitions = self.resolve(refs)

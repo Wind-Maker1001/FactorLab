@@ -40,6 +40,33 @@ def test_incremental_restore_preserves_shared_portfolio_controls(method):
     assert state == expected_state
 
 
+@pytest.mark.parametrize('method', ['equal', 'risk_adjusted', 'inverse_volatility', 'rank_buffer'])
+@pytest.mark.parametrize('controls', [
+    {},
+    dict(rebalance_days=3, exit_buffer=2, minimum_holding_days=4,
+         weight_change_threshold=.03, max_adjustment=.09),
+])
+def test_long_only_extraction_preserves_frozen_weights_and_causal_cash(method, controls):
+    index = pd.date_range('2025-01-01', periods=18, tz='UTC')
+    rng = np.random.default_rng(617)
+    scores = pd.DataFrame(rng.integers(-2, 4, (18, 6)).astype(float),
+                          index=index, columns=list('FEDCBA'))
+    scores.iloc[3, :4] = np.nan
+    scores.iloc[7] = np.nan
+    vol = pd.DataFrame(rng.uniform(.1, .5, (18, 6)), index=index, columns=scores.columns)
+    vol.iloc[5, :4] = 0.
+    beta = scores*0+1.
+    settings = dict(method=method, k=3, gross=.7, **controls)
+    actual = construct_targets(scores, vol, beta, **settings)
+    pd.testing.assert_frame_equal(actual, frozen_targets(scores, vol, beta, **settings),
+                                  check_exact=True)
+    pd.testing.assert_frame_equal(
+        actual.iloc[:9], construct_targets(scores.iloc[:9], vol.iloc[:9], beta.iloc[:9], **settings),
+        check_exact=True)
+    assert actual.iloc[7].eq(0).all()
+    assert (actual.sum(axis=1) <= .7+1e-12).all()
+
+
 def test_frozen_method_does_not_silently_discard_continuation():
     scores, vol, beta = sample()
     with pytest.raises(ValueError, match='neutral method'):

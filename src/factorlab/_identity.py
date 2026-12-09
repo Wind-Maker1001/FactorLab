@@ -58,3 +58,11 @@ def software_identity():
 def assert_migration_admitted():
     from factorlab.security import assert_independent_admission
     assert_independent_admission()
+
+
+def file_hash(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()

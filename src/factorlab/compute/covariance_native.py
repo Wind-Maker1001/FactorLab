@@ -12,6 +12,8 @@ import warnings
 
 import numpy as np
 
+from factorlab.compute.native_publication import publish_native
+
 
 @lru_cache(maxsize=1)
 def library():
@@ -26,22 +28,16 @@ def library():
     source = Path(__file__).with_name('covariance_kernel.cpp')
     key = sha256(source.read_bytes() + (platform.system() + platform.machine() + compiler).encode()).hexdigest()[:24]
     root = Path(tempfile.gettempdir()) / 'factorlab-covariance-native' / key
-    root.mkdir(parents=True, exist_ok=True)
     target = root / ('covariance.dll' if sys.platform == 'win32' else 'covariance.so')
-    if not target.exists():
-        with tempfile.TemporaryDirectory(dir=root) as temporary:
-            output = Path(temporary) / target.name
-            subprocess.run([sys.executable, '-m', 'ziglang', 'c++', str(source),
-                            '-std=c++17', '-O3', '-ffp-contract=off', '-fno-fast-math',
-                            '-shared', '-o', str(output),
-                            *(['-mlong-double-80'] if sys.platform == 'win32' and
-                              platform.machine().lower() in ('amd64', 'x86_64') else []),
-                            *([] if sys.platform == 'win32' else ['-fPIC'])], check=True)
-            try:
-                target.hardlink_to(output)
-            except FileExistsError:
-                # Concurrent workers publish the same immutable cache entry.
-                pass
+    def build(output):
+        subprocess.run([sys.executable, '-m', 'ziglang', 'c++', str(source),
+                        '-std=c++17', '-O3', '-ffp-contract=off', '-fno-fast-math',
+                        '-shared', '-o', str(output),
+                        *(['-mlong-double-80'] if sys.platform == 'win32' and
+                          platform.machine().lower() in ('amd64', 'x86_64') else []),
+                        *([] if sys.platform == 'win32' else ['-fPIC'])], check=True)
+
+    publish_native(target, build)
     loaded = ctypes.CDLL(str(target))
     doubles = np.ctypeslib.ndpointer(dtype=np.float64, flags='C_CONTIGUOUS')
     loaded.rolling_covariance.argtypes = [doubles, doubles, ctypes.c_int64,

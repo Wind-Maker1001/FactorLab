@@ -5,14 +5,13 @@ import json
 from pathlib import Path
 import time
 
-from factorlab._identity import software_identity
+from factorlab._identity import file_hash, software_identity
 
 import numpy as np
 import pandas as pd
 
 from factorlab.data.evidence import sha256, utc_now
 from factorlab.data.hub.contracts import QueryResult, SourceMetadata, UnsupportedQueryError
-from factorlab.dataset.identity import file_hash
 from factorlab.errors import SchemaError
 
 SAFETY = ['NO LIVE MONEY', 'PIT_UNVERIFIED', 'HFQ_UNVERIFIED', 'FORMAL_ADMISSION_BLOCKED']

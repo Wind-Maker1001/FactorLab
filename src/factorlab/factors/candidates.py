@@ -2,8 +2,8 @@
 
 from dataclasses import asdict
 
-from factorlab.exploratory.factor_discovery.contracts import Node
-from factorlab.exploratory.factor_discovery.engine import compile_expression
+from .expression_contracts import Node
+from .expression_engine import compile_expression
 from factorlab.factors.registry_v2 import FactorDefinition
 
 CATALOG_VERSION = "p311-v1"
