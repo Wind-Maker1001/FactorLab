@@ -2566,10 +2566,21 @@
       "preservation_record_commit": "c2ba24fb4da5fa8e66140d592026d6280d290b04",
       "public_removed": [],
       "validation": "All7 affected frozen-path/seed/calibration-error/zero-count assertions passed in3.11s. Scoped patch applied cleanly against authoritative files; no fixture payload changes and no redundant rerun."
+    },
+    {
+      "project": "prediction-fixed-campaign-closure",
+      "preservation_record_commit": "a0702794de881c495f8c41f85385177bf72e9e5e",
+      "public_removed": [
+        "src/factorlab/prediction/logic/real_study.py",
+        "src/factorlab/prediction/logic/samples.py",
+        "src/factorlab/prediction/research/real_study.py",
+        "tests/prediction/fixtures/pm02-real-candidates.json"
+      ],
+      "validation": "Agent affected logic/economic/replay/interpretation tests22 passed across initial run and corrected synthetic scenario rerun. Scoped test patch applied without divergence; no redundant tests. Sole fixture importer is jointly replaced test_real_logic."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 913,
+    "removed_paths": 917,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

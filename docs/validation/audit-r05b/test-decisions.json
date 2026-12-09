@@ -13934,10 +13934,10 @@
     {
       "source": "tests/prediction/test_real_logic.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Generic prediction logic/economics/capacity/fees/replay APIs retained. Historical controllers and contract-rule observations preserved locally only. Current integer-domain, conditional partition and semantic uncertainty assertions use synthetic inputs.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [
         "bundle"
@@ -13966,7 +13966,8 @@
           "family": "prediction-market",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "a0702794de881c495f8c41f85385177bf72e9e5e"
     },
     {
       "source": "tests/prediction/test_stress.py",

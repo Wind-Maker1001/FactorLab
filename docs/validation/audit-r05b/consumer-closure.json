@@ -195211,7 +195211,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/prediction/research/real_study.py",
@@ -195221,7 +195221,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/prediction/research/study.py",
@@ -474685,6 +474685,21 @@
       "research_commit": "c3f584e80b4c2d15705a0b03aee459372146d6c6",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "src/factorlab/prediction/logic/real_study.py": {
+      "destination": "reproduction/prediction-market/snapshot/src/factorlab/prediction/logic/real_study.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "src/factorlab/prediction/logic/samples.py": {
+      "destination": "reproduction/prediction-market-pm01-pm02-survey/snapshot/src/factorlab/prediction/logic/samples.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "src/factorlab/prediction/research/real_study.py": {
+      "destination": "reproduction/prediction-market/snapshot/src/factorlab/prediction/research/real_study.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "src/factorlab/research/binance_model_evidence.py": {
       "destination": "reproduction/binance_model_evidence/snapshot/src/factorlab/research/binance_model_evidence.py",
       "research_commit": "9b4e0b59db293cdc73c358be5226989a15767a32",
@@ -474819,6 +474834,11 @@
       "destination": "archives/engineering/source-identity-forensics/snapshot/tests/model_readiness/source_hash_audit.py",
       "research_commit": "d5324379f115c59c18e6d1645f5fe722f8ea641e",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tests/prediction/fixtures/pm02-real-candidates.json": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "tests/research/test_grid_independent.py": {
       "destination": null,

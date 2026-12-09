@@ -38915,7 +38915,7 @@
     {
       "source": "src/factorlab/prediction/logic/real_study.py",
       "family": "prediction-market",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -38944,13 +38944,17 @@
       "source_blob": "dd00bdc5d72249f52b673b1ec18467fd48164bf7",
       "bytes": 8289,
       "physical_lines": 125,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "a0702794de881c495f8c41f85385177bf72e9e5e",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-prediction-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Generic prediction logic/economics/capacity/fees/replay APIs retained. Historical controllers and contract-rule observations preserved locally only. Current integer-domain, conditional partition and semantic uncertainty assertions use synthetic inputs."
     },
     {
       "source": "src/factorlab/prediction/logic/samples.py",
       "family": "prediction-market-pm01-pm02-survey",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Fixed PM02 hypothesis sampling includes event 51456 Fed count at lines 48-49. Archive original candidate sampling; generic parsing/proof/payoff engines stay public. Extract general freeze_archive only if a retained explicit caller requires it.",
       "suggested_minimal_adaptations": "Archive fixed study and historical callers jointly; retain credential-free generic public collection, schemas, store, logic, economic analysis, replay and stress capabilities.",
@@ -38979,8 +38983,12 @@
       "source_blob": "8a813c328b8b149351035602421989893e13b34e",
       "bytes": 7857,
       "physical_lines": 150,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "a0702794de881c495f8c41f85385177bf72e9e5e",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-prediction-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Generic prediction logic/economics/capacity/fees/replay APIs retained. Historical controllers and contract-rule observations preserved locally only. Current integer-domain, conditional partition and semantic uncertainty assertions use synthetic inputs."
     },
     {
       "source": "src/factorlab/prediction/logic/study.py",
@@ -39622,7 +39630,7 @@
     {
       "source": "src/factorlab/prediction/research/real_study.py",
       "family": "prediction-market",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -39646,8 +39654,12 @@
       "source_blob": "2d02edf10cc02fdb0a87f7461ecabe17f87f0940",
       "bytes": 7016,
       "physical_lines": 117,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "a0702794de881c495f8c41f85385177bf72e9e5e",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-prediction-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Generic prediction logic/economics/capacity/fees/replay APIs retained. Historical controllers and contract-rule observations preserved locally only. Current integer-domain, conditional partition and semantic uncertainty assertions use synthetic inputs."
     },
     {
       "source": "src/factorlab/prediction/research/study.py",
@@ -63660,6 +63672,30 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-standard-path-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Current feature input-subset, whole-symbol partition equivalence, future isolation and uninterrupted source qualification retained in existing factors.standard/data.research_input machinery. Complete original campaigns/tests retained locally."
+    },
+    {
+      "source": "tests/prediction/fixtures/pm02-real-candidates.json",
+      "source_commit": "46fb9bbedf3e35ce5ad13e6f219c7a79d0a069fd",
+      "source_blob": "7ab2e38a66429ed216a13164827024c613da1a9f",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "a0702794de881c495f8c41f85385177bf72e9e5e",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-prediction-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Generic prediction logic/economics/capacity/fees/replay APIs retained. Historical controllers and contract-rule observations preserved locally only. Current integer-domain, conditional partition and semantic uncertainty assertions use synthetic inputs."
+    },
+    {
+      "source": "tests/prediction/test_real_logic.py",
+      "source_commit": "46fb9bbedf3e35ce5ad13e6f219c7a79d0a069fd",
+      "source_blob": "b37e4e8f884997ec6fda425efab3b2990c4d2a78",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "a0702794de881c495f8c41f85385177bf72e9e5e",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-prediction-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Generic prediction logic/economics/capacity/fees/replay APIs retained. Historical controllers and contract-rule observations preserved locally only. Current integer-domain, conditional partition and semantic uncertainty assertions use synthetic inputs."
     }
   ],
   "mixed_registration_closures": {

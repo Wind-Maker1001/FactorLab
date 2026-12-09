@@ -1,56 +1,5 @@
-import json
-from pathlib import Path
-
-import pytest
-
 from factorlab.prediction.logic import LogicContext, Predicate
-from factorlab.prediction.logic.real_study import fed_count_study
 from factorlab.prediction.logic.expressions import Observation
-
-
-FIXTURE = Path(__file__).parent/'fixtures/pm02-real-candidates.json'
-
-
-@pytest.fixture(scope='module')
-def bundle():
-    return json.loads(FIXTURE.read_text(encoding='utf-8'))
-
-
-def test_real_candidates_have_original_rules_not_synthetic_padding(bundle):
-    candidates = bundle['candidates']
-    assert len(candidates) >= 100
-    identities = [tuple(sorted(tuple(k) for k in c['contract_keys'])) for c in candidates]
-    assert len(identities) == len(set(identities))
-    for sample in bundle['samples']:
-        assert sample['rule']['text'] and sample['rule']['version']
-        assert sample['rule']['source']['endpoint'].startswith('https://')
-        assert sample['contract']['contract_id'] == sample['rule']['contract_id']
-        assert '�' not in sample['rule']['text']
-    assert all(c['status'] == 'UNKNOWN' for c in candidates)
-    samples = {(s['contract']['source']['platform'], s['contract']['contract_id']): s for s in bundle['samples']}
-    dates = [c for c in candidates if c['category'] == 'different_deadlines']
-    assert dates
-    for candidate in dates:
-        assert len({samples[tuple(k)]['contract']['closes_at'] for k in candidate['contract_keys']}) == 2
-
-
-def test_real_fed_partition_is_conditional_not_financial_admission(bundle):
-    study = fed_count_study(bundle)
-    assert all(p['status'] == 'PROVED' for p in study['proofs'])
-    assert all(p['semantic_status'] == 'UNCONFIRMED' for p in study['proofs'])
-    assert study['matrix']['complete'] is False
-    normal = study['conditional_normal_matrix']
-    assert normal['complete'] and len(normal['states']) == 13
-    assert len(normal['legs']) == 13
-    assert all(sum(int(x) for x in row) == 1 for row in normal['payoffs'])
-    assert any('CONDITIONAL' in assumption for assumption in normal['assumptions'])
-    assert study['automatic_matching_precision'] is None
-    assert study['cross_platform_counterexample']['proof']['status'] == 'DISPROVED'
-    assert study['cross_platform_counterexample']['proof']['counterexample']
-    reviews = study['cross_platform_rule_reviews']
-    assert len(reviews) == 3
-    assert all(r['status'] == 'UNKNOWN' for r in reviews)
-    assert sum('ACCELERATED_RESOLUTION_FULL_RULES_MISSING' in r['conflicts'] for r in reviews) == 2
 
 
 def test_integer_domain_and_omitted_result_counterexample():
@@ -62,3 +11,30 @@ def test_integer_domain_and_omitted_result_counterexample():
     assert result.status == 'DISPROVED'
     assert int(result.counterexample[x.key]) >= 12
     assert LogicContext(events + [Predicate(x, '>=', '12')], premises=[Predicate(x, '>=', '0')]).prove('Partition').status == 'PROVED'
+
+
+def test_synthetic_partition_remains_conditional_and_semantically_unconfirmed():
+    from factorlab.prediction.logic.payoffs import build_matrix
+
+    observation = Observation(subject="synthetic count", action="count", source="synthetic",
+        criterion="nonnegative integer", mode="count",
+        start="2024-01-01T00:00:00+00:00", end="2024-12-31T23:59:00+00:00")
+    expressions = [Predicate(observation, "==", str(i)) for i in range(3)]
+    expressions.append(Predicate(observation, ">=", "3"))
+    context = LogicContext(expressions, premises=[Predicate(observation, ">=", "0")])
+    for relation in ("MutuallyExclusive", "Exhaustive", "Partition"):
+        proof = context.prove(relation)
+        assert proof.status == "PROVED"
+        assert proof.semantic_status == "UNCONFIRMED"
+    legs = [dict(leg_id=str(i), market_id=str(i), platform="synthetic",
+        outcome="YES", expression_index=i) for i in range(4)]
+    normal = dict(scenario_id="normal", settlements={leg["leg_id"]: dict(status="normal") for leg in legs})
+    invalid = dict(scenario_id="unknown", settlements={leg["leg_id"]: dict(status="invalid") for leg in legs})
+    full = build_matrix(context, legs, dict(complete=False, scenarios=[normal, invalid], assumptions=[]))
+    assert full["complete"] is False
+    conditional = build_matrix(context, legs, dict(complete=True, scenarios=[normal],
+        assumptions=["CONDITIONAL: normal settlement only"]))
+    assert conditional["complete"]
+    assert len(conditional["states"]) == len(conditional["legs"]) == 4
+    assert all(sum(int(value) for value in row) == 1 for row in conditional["payoffs"])
+    assert any("CONDITIONAL" in assumption for assumption in conditional["assumptions"])
