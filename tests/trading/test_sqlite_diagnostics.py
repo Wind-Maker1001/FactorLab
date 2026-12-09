@@ -7,12 +7,66 @@ import pytest
 from factorlab.trading.storage import PaperStore
 
 
+def test_alpaca_commit_busy_rolls_back_and_recovers(tmp_path):
+    from factorlab.integrations.alpaca.storage import AlpacaStore
+
+    path = tmp_path / 'orders.db'
+    store = AlpacaStore(path)
+    reader = sqlite3.connect(path, isolation_level=None)
+    store.db.execute('PRAGMA busy_timeout=0')
+    try:
+        reader.execute('BEGIN')
+        reader.execute('SELECT * FROM alpaca_meta').fetchall()
+        with pytest.raises(sqlite3.OperationalError) as caught:
+            with store.transaction():
+                store.put('attempt', {'posted': False})
+        assert caught.value.sqlite_errorcode & 0xff == sqlite3.SQLITE_BUSY
+        assert not store.db.in_transaction
+        reader.execute('ROLLBACK')
+        assert store.get('attempt') is None
+        with store.transaction():
+            store.put('attempt', {'posted': False})
+    finally:
+        reader.close()
+        store.close()
+    restored = AlpacaStore(path)
+    try:
+        assert restored.get('attempt') == {'posted': False}
+    finally:
+        restored.close()
+
+
+def test_alpaca_begin_busy_does_not_enter_submission_body(tmp_path):
+    from factorlab.integrations.alpaca.storage import AlpacaStore
+
+    path = tmp_path / 'begin.db'
+    store = AlpacaStore(path)
+    blocker = sqlite3.connect(path, isolation_level=None)
+    store.db.execute('PRAGMA busy_timeout=0')
+    posted = []
+    try:
+        blocker.execute('BEGIN IMMEDIATE')
+        with pytest.raises(sqlite3.OperationalError) as caught:
+            with store.transaction():
+                posted.append(True)
+        assert caught.value.sqlite_errorcode & 0xff == sqlite3.SQLITE_BUSY
+        assert not store.db.in_transaction
+        assert posted == []
+        blocker.execute('ROLLBACK')
+        with store.transaction():
+            store.put('recovered', True)
+    finally:
+        blocker.close()
+        store.close()
+
+
 class TransactionDB:
     def __init__(self, phase, primary, cleanup):
         self.phase = phase
         self.primary = primary
         self.cleanup = cleanup
         self.operations = []
+        self.in_transaction = phase != 'BEGIN IMMEDIATE'
 
     def execute(self, statement):
         self.operations.append(statement)
@@ -45,7 +99,7 @@ def test_transaction_diagnostic_preserves_failure_and_incremental_cache(phase, r
         store._cached_payload = store._cached_state = 'cached'
         store._record_cache = {'order': 'cached'}
         store._records_loaded = True
-        expected = cleanup if rollback_fails and phase != 'BEGIN IMMEDIATE' else primary
+        expected = primary
         with pytest.raises(sqlite3.OperationalError) as caught:
             with store.transaction():
                 store.db.operations.append('BODY')
@@ -62,7 +116,7 @@ def test_transaction_diagnostic_preserves_failure_and_incremental_cache(phase, r
             assert event['cleanup'][0]['code'] == sqlite3.SQLITE_IOERR
         else:
             assert event['cleanup'] == []
-        if phase != 'BEGIN IMMEDIATE' and not rollback_fails:
+        if phase != 'BEGIN IMMEDIATE':
             assert store._cached_payload is None and store._cached_state is None
             assert store._record_cache == {} and not store._records_loaded
         else:

@@ -123,7 +123,7 @@ class CorporateReceiptJournal:
             'WHERE p.account=?', (self.account_id,))]
         for receipt in receipts:
             symbol = receipt.get('symbol')
-            if symbol not in claims:
+            if not claims.get(symbol):
                 continue
             identity = 'alpaca-nta:' + receipt['id']
             if self.store.db.execute(
@@ -147,13 +147,17 @@ class CorporateReceiptJournal:
             evidence = {'receipt': receipt}
             if kind == 'SSP':
                 matches = [row for row in announcements if row['ca_type'].lower() == 'split'
-                           and row['initiating_symbol'] == symbol
-                           and row['ex_date'] == effective_date.isoformat()]
+                           and row.get('initiating_symbol') == symbol
+                           and row.get('ex_date') == effective_date.isoformat()]
                 if len(matches) != 1:
                     blocked[symbol] = 'AMBIGUOUS_OFFICIAL_SPLIT_TERMS'
                     continue
                 announcement = matches[0]
-                old, new = D(str(announcement['old_rate'])), D(str(announcement['new_rate']))
+                try:
+                    old, new = D(str(announcement['old_rate'])), D(str(announcement['new_rate']))
+                except (KeyError, InvalidOperation):
+                    blocked[symbol] = 'INVALID_OFFICIAL_SPLIT_TERMS'
+                    continue
                 if not old.is_finite() or not new.is_finite() or old <= 0 or new <= 0:
                     blocked[symbol] = 'INVALID_OFFICIAL_SPLIT_TERMS'
                     continue
@@ -225,7 +229,7 @@ class CorporateReceiptJournal:
         grouped, blocked = {}, {}
         for receipt in receipts:
             symbol = receipt.get('symbol')
-            if receipt['activity_type'] in {'DIV', 'DIVNRA', 'DIVFEE'} and symbol not in total:
+            if receipt['activity_type'] in {'DIV', 'DIVNRA', 'DIVFEE'} and not total.get(symbol):
                 blocked[symbol] = 'DIVIDEND_ENTITLEMENT_OWNERSHIP_REQUIRED'
         for owner in owners:
             pending, reasons = self._pending(owner, announcements, receipts, total)

@@ -143,6 +143,79 @@ def test_confirmed_fee_visible_before_rest_refresh():
     assert g.recover(c).assets[0] == balance
 
 
+def test_recovery_uses_exact_cumulative_notional_and_zero_accept():
+    a, g, c, fake = setup()
+    try:
+        c.submit(intent(quantity='2'))
+        fake.trade_update('one', '0.3', '100.1')
+        fake.trade_update('one', '0.4', '100.2')
+        # Recover missing fills, then a terminal update with no quantity delta.
+        g.recover(c)
+        booked = a._load('one')[1]
+        a.cancel_order('one')
+        total = c.account().assets[0].total
+        before = g.recover(c).assets
+        assert before[0].total == total
+        assert g.recover(c).assets == before
+        events = [json.loads(raw) for raw, in c.store.db.execute('SELECT payload FROM events')]
+        from factorlab.trading.storage import decode
+        recovered = [decode(raw) for raw in events]
+        recovered = [event for event in recovered if getattr(event, 'source', None) == 'binance-rest-recovery']
+        assert recovered[-1].cumulative_filled_notional == booked
+    finally:
+        c.store.close()
+        a.store.close()
+
+
+def test_imported_fill_recovery_acceptance_has_zero_notional():
+    a, g, c, fake = setup()
+    try:
+        c.submit(intent())
+        del g.state.orders['one']
+        del g.state.confirmations['one']
+        fake.trade_update('one', '.7', '100.2')
+        g.recover(c)
+        from factorlab.trading.storage import decode
+        events = [decode(json.loads(raw)) for raw, in c.store.db.execute('SELECT payload FROM events')]
+        accepts = [event for event in events if getattr(event, 'source', None) == 'binance-rest-recovery'
+                   and event.event_id.endswith(':accept')]
+        assert len(accepts) == 1
+        assert accepts[0].cumulative_filled_notional == 0
+        assert accepts[0].cumulative_filled_quantity == 0
+        assert accepts[0].execution_activities == ()
+        before = c.account().assets[0].total
+        a.cancel_order('one')
+        assert g.recover(c).assets[0].total == before
+    finally:
+        c.store.close()
+        a.store.close()
+
+
+@pytest.mark.parametrize('field', ['quantity', 'notional'])
+def test_recovery_rejects_decreased_cumulative_execution(field, monkeypatch):
+    a, g, c, fake = setup()
+    try:
+        c.submit(intent())
+        fake.trade_update('one', '.7', '100.2')
+        g.recover(c)
+        a.cancel_order('one')
+        load = a._load
+        def decreased(key):
+            record, quote = load(key)
+            if field == 'quantity':
+                record = replace(record, snapshot=replace(record.snapshot,
+                    cumulative_filled_quantity=D('.6')))
+            else:
+                quote -= D('.01')
+            return record, quote
+        monkeypatch.setattr(a, '_load', decreased)
+        with pytest.raises((ValueError, DataQualityError)):
+            g.recover(c)
+    finally:
+        c.store.close()
+        a.store.close()
+
+
 def test_realized_loss_reconciliation_does_not_rebook():
     a, g, c, fake = setup()
     c.submit(intent(quantity='1'))

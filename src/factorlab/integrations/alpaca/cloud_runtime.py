@@ -9,7 +9,9 @@ from pathlib import Path
 import signal
 import sqlite3
 import stat
+import sys
 import threading
+from time import monotonic
 from zoneinfo import ZoneInfo
 
 from .adapter import AlpacaAdapter
@@ -167,6 +169,7 @@ class MarketWorker:
         self.lock = threading.Lock()
         self.state = {'state': 'STARTING', 'last_event_at': None, 'last_rest_at': None,
                       'recoveries': 0, 'error': None}
+        self.failure = None
         self.thread = threading.Thread(target=self.run, name='alpaca-market', daemon=True)
 
     @staticmethod
@@ -214,7 +217,15 @@ class MarketWorker:
         try:
             asyncio.run(self.consume())
         except Exception as error:
-            self.update(state='FAILED', error=type(error).__name__)
+            with self.lock:
+                self.failure = error
+                self.state.update(state='FAILED', error=type(error).__name__)
+
+    def raise_if_failed(self):
+        with self.lock:
+            failure = self.failure
+        if failure is not None:
+            raise failure
 
     async def consume(self):
         from websockets.exceptions import ConnectionClosed, InvalidHandshake
@@ -278,6 +289,7 @@ class MarketWorker:
             client = MarketDataClient(Credentials(self.config.key_id, self.config.secret_key),
                                       feed=history_feed, attempts=1)
             delay = 1
+            next_cursor_commit = monotonic() + 1
             while not self.stop.is_set():
                 try:
                     await recover_gap(start=last, end=now())
@@ -286,13 +298,16 @@ class MarketWorker:
                         recover_gap=recover_gap, max_reconnects=3)
                     async for event in stream.events():
                         last = event.received_at
-                        with db:
-                            self.record_cursor(db, demand, last)
-                            if event.channel != 'quotes':
-                                db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
-                                           (event.received_at.isoformat(), event.channel, event.symbol,
-                                            json.dumps(dict(event.payload, _feed=feed))))
-                            retention.prune(now())
+                        elapsed = monotonic()
+                        if event.channel != 'quotes' or elapsed >= next_cursor_commit:
+                            with db:
+                                self.record_cursor(db, demand, last)
+                                if event.channel != 'quotes':
+                                    db.execute('INSERT INTO events(received_at,channel,symbol,payload) VALUES (?,?,?,?)',
+                                               (event.received_at.isoformat(), event.channel, event.symbol,
+                                                json.dumps(dict(event.payload, _feed=feed))))
+                                retention.prune(now())
+                            next_cursor_commit = elapsed + 1
                         self.update(state='CONNECTED', last_event_at=event.received_at.isoformat(), error=None)
                         delay = 1
                 except (StreamDisconnected, StreamRecoveryError, MarketDataError,
@@ -388,6 +403,7 @@ class Supervisor:
         return value
 
     def poll(self):
+        self.market.raise_if_failed()
         at = now()
         if self.last_poll is not None and (at - self.last_poll).total_seconds() < self.interval:
             return
@@ -538,15 +554,24 @@ class Supervisor:
                     self.stop.wait(delay)
                     delay = min(60, delay * 2)
         finally:
+            primary = sys.exception()
             self.stop.set()
             self.market.thread.join(timeout=65)
             self.health.update(trade_stream='STOPPED', account_recovered=False)
-            self.publish()
-            self.store.event('STOP', {'pid': os.getpid()})
+            cleanup = [self.publish, lambda: self.store.event('STOP', {'pid': os.getpid()})]
             if self.execution:
-                self.execution.close()
-            self.adapter.store.db.close()
-            self.store.db.close()
+                cleanup.append(self.execution.close)
+            cleanup.extend((self.adapter.store.db.close, self.store.db.close))
+            for close in cleanup:
+                try:
+                    close()
+                except Exception as error:
+                    if primary is None:
+                        primary = error
+                    else:
+                        primary.add_note('Alpaca shutdown failed: ' + type(error).__name__)
+            if primary is not None and sys.exception() is None:
+                raise primary
 
 
 def health(root, *, at=None, max_age=90):
@@ -602,10 +627,20 @@ def main(argv=None):
                 signal.signal(signum, lambda *_: runtime.stop.set())
             runtime.run()
     except (ValueError, PermissionError, AuthenticationError, PermissionDenied, sqlite3.DatabaseError) as error:
-        diagnostic = {'state': 'REFUSED', 'error': type(error).__name__}
+        exit_code = 78
+        if isinstance(error, sqlite3.DatabaseError):
+            code = getattr(error, 'sqlite_errorcode', None)
+            if code is not None and code & 0xff == sqlite3.SQLITE_BUSY:
+                exit_code = 75
+        diagnostic = {'state': 'RESTART_REQUIRED' if exit_code == 75 else 'REFUSED',
+                      'error': type(error).__name__}
         if isinstance(error, sqlite3.DatabaseError):
             diagnostic['sqlite_errorcode'] = getattr(error, 'sqlite_errorcode', None)
             diagnostic['sqlite_errorname'] = getattr(error, 'sqlite_errorname', None)
+            diagnostic['cleanup'] = [note for note in getattr(error, '__notes__', ())
+                                     if note.startswith(('Alpaca rollback failed: ',
+                                                         'Alpaca shutdown failed: ',
+                                                         'PaperStore rollback failed: '))]
             frames = []
             trace = error.__traceback__
             while trace is not None:
@@ -615,7 +650,7 @@ def main(argv=None):
                 trace = trace.tb_next
             diagnostic['frames'] = frames
         print(json.dumps(diagnostic), flush=True)
-        return 78
+        return exit_code
     return 0
 
 

@@ -17,6 +17,25 @@ from factorlab.integrations.binance_futures_trading.protocol import SafetyBlocke
 from factorlab.integrations.binance_futures_trading.fake import NOW
 
 
+def test_rollback_records_independent_sanitized_recovery_obligations(monkeypatch):
+    from unittest.mock import Mock
+    import factorlab.integrations.binance_futures_trading.demo_strategy_release as release
+    class Runner:
+        def pause(self):
+            raise RuntimeError('secret pause details')
+        def clear_pending(self, **kwargs):
+            raise ValueError('secret clear details')
+    monkeypatch.setattr(release, 'DemoStrategyRuntime', Runner)
+    store = Mock()
+    base = SimpleNamespace(live_bar=True)
+    router = SimpleNamespace(store=store, base=base,
+        bridge=SimpleNamespace(controller=SimpleNamespace(clock=lambda: NOW)))
+    ReleaseConsumer._rollback_on_strategy_error(router, KeyError('primary secret'), Runner())
+    store.rollback.assert_called_once_with('STRATEGY_EXCEPTION:KeyError', recovery_obligations=[
+        dict(step='pause', error='RuntimeError'), dict(step='clear_pending', error='ValueError')])
+    assert not base.live_bar
+
+
 def test_activation_failure_blocks_events_and_legacy_callback_recovers_after_restart(network_grid, package, monkeypatch):
     root, credentials, factory, enable, fake, requests = network_grid
     with closing(DemoRuntime(root)) as runtime:

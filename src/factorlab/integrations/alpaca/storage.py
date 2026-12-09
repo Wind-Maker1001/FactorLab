@@ -37,8 +37,12 @@ class AlpacaStore:
         try:
             yield
             self.db.execute("COMMIT")
-        except BaseException:
-            self.db.execute("ROLLBACK")
+        except BaseException as primary:
+            try:
+                if self.db.in_transaction:
+                    self.db.execute("ROLLBACK")
+            except sqlite3.DatabaseError as cleanup:
+                primary.add_note('Alpaca rollback failed: ' + type(cleanup).__name__)
             raise
 
     def get(self, key):

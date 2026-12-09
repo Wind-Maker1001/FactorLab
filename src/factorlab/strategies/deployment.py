@@ -329,7 +329,7 @@ class DeploymentStore:
         for row in self._rows('switch_events', tail='ORDER BY seq DESC LIMIT 30'):
             payload = json.loads(row['payload'])
             events.append(dict(seq=row['seq'], switch_id=row['switch_id'], at=row['at'], event=row['event'],
-                **{k: payload[k] for k in ('old', 'new', 'watermark', 'reason') if k in payload}))
+                **{k: payload[k] for k in ('old', 'new', 'watermark', 'reason', 'recovery_obligations') if k in payload}))
         state['events'] = list(reversed(events))
         return state
 
@@ -389,7 +389,7 @@ class DeploymentStore:
                        watermark=state['watermark'], mode=mode)
             return cursor.lastrowid
 
-    def rollback(self, reason, *, expected=None, expected_active=None):
+    def rollback(self, reason, *, expected=None, expected_active=None, recovery_obligations=()):
         with self.atomic():
             if expected is not None and not self.is_current(expected):
                 return
@@ -423,7 +423,8 @@ class DeploymentStore:
                     policy=rb_policy, watermark=state['watermark'], boot='', reason=reason, created=now, updated=now))
                 switch_id = cursor.lastrowid
             self.event(switch_id, 'ROLLBACK_REQUESTED', old=state['active'], new=target, reason=reason,
-                       failed_new=current['new'] if current else state['active'])
+                       failed_new=current['new'] if current else state['active'],
+                       recovery_obligations=list(recovery_obligations))
 
     def deployment_id_for(self, package_id, prefix):
         row = self._rows('deployment_bindings', 'package_id=?', (package_id,)).fetchone()

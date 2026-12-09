@@ -38,6 +38,10 @@ class SubmissionNotAttempted(OrderAbsent):
     """
 
 
+class OrderRetryEligible(OrderAbsent):
+    """Durable definite nonacceptance and a fresh lookup permit same-ID retry."""
+
+
 class DirectOrderCapitalRejected(ValueError):
     """A direct plan could not reserve the capital needed before dispatch."""
 
@@ -1408,6 +1412,8 @@ class PortfolioExecutor:
                 return prepared()
             return None
         record = order['record']
+        if record.confirmed_status == OrderStatus.NEW and event.status != OrderStatus.UNKNOWN:
+            record = replace(record, observed_at=event.event_time)
         # Adapters may return an immediate fill on the first POST/query.
         if record.confirmed_status == OrderStatus.NEW and event.status not in (
                 OrderStatus.SUBMITTED, OrderStatus.REJECTED, OrderStatus.UNKNOWN):
@@ -1440,7 +1446,7 @@ class PortfolioExecutor:
     def _lookup_order(plan, order, query_order):
         try:
             return query_order(order['record'].snapshot.intent.client_order_id)
-        except SubmissionNotAttempted:
+        except (SubmissionNotAttempted, OrderRetryEligible):
             order['attempted'], order['uncertain'] = False, False
         except OrderAbsent:
             order['uncertain'] = bool(order['attempted'])
@@ -2230,6 +2236,9 @@ class PortfolioExecutor:
                             if emergency and not self._emergency_allowed(account, config, equity):
                                 raise PortfolioRiskRejected('EMERGENCY_BREACH_CLEARED')
                             event = self.adapter.submit_order(intent)
+                    except (SubmissionNotAttempted, OrderRetryEligible):
+                        order['attempted'], order['uncertain'] = False, False
+                        self.store.save_order(order)
                     except PortfolioRiskRejected as error:
                         self._reject_portfolio_risk(plan, order, error)
                     except (TimeoutError, ConnectionError):
@@ -2313,7 +2322,7 @@ class PortfolioExecutor:
                          if o['record'].snapshot.intent.client_order_id == client_order_id)
             try:
                 event = self.adapter.query_order(client_order_id)
-            except SubmissionNotAttempted:
+            except (SubmissionNotAttempted, OrderRetryEligible):
                 event = OrderEvent(client_order_id, None, OrderStatus.CANCELED, ZERO, None,
                     self.clock(), 'local-unsubmitted-cancellation',
                     'local-unsubmitted-cancellation:' + client_order_id)

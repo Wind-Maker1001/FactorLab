@@ -561,16 +561,55 @@ class DemoExecutionGateway(FuturesPaperGateway):
                               state.quotes[o.intent.instrument_id].price) for o in pending if not o.intent.reduce_only), Decimal('0'))
         collateral = sum((abs(p.quantity) * max(p.entry_price, p.mark_price)
                           for p in state.positions.values()), Decimal('0'))
-        additional_margin = notional
-        if (transport.write_guard is not None and intent.reduce_only
-                and intent.side.value == 'SELL' and intent.order_type.value == 'LIMIT'):
-            if facts.hedge_mode is not False or not any(
-                    position.instrument_id == plan.symbol and position.quantity >= intent.quantity
-                    for position in facts.shared().positions):
-                raise SafetyBlocked('confirmed Demo long must cover reduce-only SELL LIMIT')
-            additional_margin = Decimal('0')
-        margin_limit = plan.max_margin
-        if self._controller.store.event_payload('demo:static-shared-account:v1') is not None:
-            margin_limit = max(margin_limit, Decimal(27))
-        if additional_margin and max(funds['initialMargin'], collateral) + reserved + additional_margin > margin_limit:
-            raise SafetyBlocked('plan margin limit')
+        from factorlab.trading.control import inventory_effect
+        held = next((position.quantity for position in facts.shared().positions
+                     if position.instrument_id == intent.instrument_id), Decimal('0'))
+        from .demo_allocations import DemoAllocations
+        owners = DemoAllocations(self._controller)
+        owner = owners.owner(intent.client_order_id)
+        pending_owners = {o.intent.client_order_id: owners.owner(o.intent.client_order_id) for o in pending}
+        own = owners.inventory(owner[0], intent.instrument_id) if owner is not None else None
+        for order in symbol_pending:
+            remaining = order.intent.quantity - order.cumulative_filled_quantity
+            if ((held > 0 and order.intent.side.value == 'SELL')
+                    or (held < 0 and order.intent.side.value == 'BUY')):
+                held = max(Decimal('0'), held - remaining) if held > 0 else min(Decimal('0'), held + remaining)
+            other_owner = pending_owners[order.intent.client_order_id]
+            if own is not None and other_owner is not None and other_owner[:2] == owner[:2]:
+                if ((own > 0 and order.intent.side.value == 'SELL')
+                        or (own < 0 and order.intent.side.value == 'BUY')):
+                    own = max(Decimal('0'), own - remaining) if own > 0 else min(Decimal('0'), own + remaining)
+        if own is not None:
+            held = min(held, own) if held > 0 and own > 0 else max(held, own) if held < 0 and own < 0 else Decimal('0')
+        reducing = facts.hedge_mode is False and inventory_effect(
+            intent.side, intent.quantity, held) in ('REDUCE', 'CLOSE')
+        if intent.reduce_only and not reducing:
+            raise SafetyBlocked('confirmed Demo remaining inventory must cover reduce-only order')
+        additional_margin = Decimal('0') if reducing else notional
+        if additional_margin:
+            account_usage = max(funds['initialMargin'], collateral) + reserved + additional_margin
+            if account_usage > self._controller.limits.account_budget:
+                raise SafetyBlocked('account margin limit')
+            shared = self._controller.store.event_payload('demo:static-shared-account:v1')
+            if owner is not None:
+                scoped_collateral = sum((abs(owners.inventory(owner[0], symbol)) * max(p.entry_price, p.mark_price)
+                    for symbol, p in state.positions.items()), Decimal('0'))
+                scoped_pending = [o for o in pending
+                    if pending_owners[o.intent.client_order_id] is not None
+                    and pending_owners[o.intent.client_order_id][:2] == owner[:2]]
+            elif shared is not None:
+                import json
+                from factorlab.trading.storage import decode
+                declaration = decode(json.loads(shared))
+                symbols = declaration['grid'] if plan.symbol in declaration['grid'] else declaration['portfolio']
+                scoped_collateral = sum((abs(p.quantity) * max(p.entry_price, p.mark_price)
+                    for symbol, p in state.positions.items() if symbol in symbols), Decimal('0'))
+                scoped_pending = [o for o in pending if o.intent.instrument_id in symbols]
+            else:
+                scoped_collateral, scoped_pending = max(funds['initialMargin'], collateral), pending
+            scoped_reserved = sum(((o.intent.quantity - o.cumulative_filled_quantity)
+                * max(o.intent.limit_price or state.quotes[o.intent.instrument_id].price,
+                      state.quotes[o.intent.instrument_id].price)
+                for o in scoped_pending if not o.intent.reduce_only), Decimal('0'))
+            if scoped_collateral + scoped_reserved + additional_margin > plan.max_margin:
+                raise SafetyBlocked('plan margin limit')

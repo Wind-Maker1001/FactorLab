@@ -46,6 +46,69 @@ def test_sqlite_refusal_preserves_code_and_frames_without_sql_payload(monkeypatc
     assert 'private_account_value' not in json.dumps(result)
 
 
+@pytest.mark.parametrize('code,exit_code', [(5, 75), (517, 75), (11, 78)])
+def test_sqlite_exit_policy_uses_primary_error_code(monkeypatch, capsys, code, exit_code):
+    import sqlite3
+    from factorlab.integrations.alpaca import cloud_runtime
+
+    error = sqlite3.OperationalError('private SQL')
+    error.sqlite_errorcode = code
+    error.sqlite_errorname = 'SQLITE_TEST'
+    error.add_note('Alpaca rollback failed: OperationalError')
+
+    def fail(_):
+        raise error
+
+    monkeypatch.setattr(cloud_runtime, 'private_root', fail)
+    assert cloud_runtime.main(['run']) == exit_code
+    result = json.loads(capsys.readouterr().out)
+    assert result['sqlite_errorcode'] == code
+    assert result['cleanup'] == ['Alpaca rollback failed: OperationalError']
+    assert 'private SQL' not in json.dumps(result)
+
+
+def test_market_worker_failure_reaches_supervisor_before_poll_interval(tmp_path):
+    import sqlite3
+
+    runtime = Supervisor(tmp_path, AlpacaConfig('key', 'secret'))
+    error = sqlite3.OperationalError('locked')
+    runtime.market.failure = error
+    try:
+        with pytest.raises(sqlite3.OperationalError) as caught:
+            runtime.poll()
+        assert caught.value is error
+    finally:
+        runtime.adapter.store.close()
+        runtime.store.db.close()
+
+
+def test_shutdown_preserves_primary_sqlite_failure_and_closes_all_resources(tmp_path, monkeypatch):
+    import sqlite3
+
+    runtime = Supervisor(tmp_path, AlpacaConfig('key', 'secret'))
+    primary = sqlite3.OperationalError('primary lock')
+    closed = []
+
+    def poll():
+        raise primary
+
+    def publish():
+        raise sqlite3.DatabaseError('cleanup private payload')
+
+    monkeypatch.setattr(runtime, 'poll', poll)
+    monkeypatch.setattr(runtime, 'publish', publish)
+    monkeypatch.setattr(runtime.market.thread, 'start', lambda: None)
+    monkeypatch.setattr(runtime.market.thread, 'join', lambda **_: closed.append('worker'))
+    with pytest.raises(sqlite3.OperationalError) as caught:
+        runtime.run()
+    assert caught.value is primary
+    assert closed == ['worker']
+    assert primary.__notes__ == ['Alpaca shutdown failed: DatabaseError']
+    for db in (runtime.adapter.store.db, runtime.store.db):
+        with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+            db.execute('SELECT 1')
+
+
 def calendar():
     return AlpacaSessionCalendar([
         {'date': '2026-11-20', 'open': '09:30', 'close': '16:00'},
@@ -213,6 +276,16 @@ def test_market_quotes_update_health_without_persistent_history(tmp_path, monkey
     recovered = []
     bar = {'symbol': 'SPY', 'received_at': start.isoformat(), 'close': 100}
     latest = start + timedelta(seconds=quote_count)
+    monkeypatch.setattr(module, 'monotonic', lambda: 0)
+    statements = []
+    connect = sqlite3.connect
+
+    def traced_connect(*args, **kwargs):
+        db = connect(*args, **kwargs)
+        db.set_trace_callback(statements.append)
+        return db
+
+    monkeypatch.setattr(module.sqlite3, 'connect', traced_connect)
 
     class Client:
         def __init__(self, *args, **kwargs):
@@ -249,9 +322,29 @@ def test_market_quotes_update_health_without_persistent_history(tmp_path, monkey
         assert db.execute('SELECT start, end, rows FROM gaps').fetchall() == [
             (recovered[0][1], recovered[0][2], 1),
         ]
+        demand = worker.demand_identity('iex', 'iex', ['SPY'])
+        assert worker.recovery_start(db, demand, at=latest) == start
     assert len(recovered) == 1
+    assert sum(statement == 'COMMIT' for statement in statements) < 10
     assert worker.snapshot()['last_rest_at'] == start.isoformat()
     assert worker.snapshot()['error'] is None
+
+    restart_stop = threading.Event()
+    restarted = module.MarketWorker(AlpacaConfig('key', 'secret'), tmp_path, ['SPY'], restart_stop)
+    monkeypatch.setattr(module, 'now', lambda: latest)
+
+    class RestartStream:
+        def __init__(self, **kwargs):
+            pass
+
+        async def events(self):
+            restart_stop.set()
+            if False:
+                yield
+
+    monkeypatch.setattr(module, 'AlpacaStream', RestartStream)
+    asyncio.run(restarted.consume())
+    assert recovered[1][1:] == (start.isoformat(), latest.isoformat())
 
 
 def test_idle_trade_receive_checks_stop_without_waiting_for_poll_interval(tmp_path, monkeypatch):

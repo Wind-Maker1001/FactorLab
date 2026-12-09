@@ -77,7 +77,7 @@ class AlpacaInstance:
                 'SELECT payload FROM portfolio_corporate_actions WHERE account=? AND strategy=?',
                 (self.binding['account_id'], self.binding['instance_id'])))
             event['context']['execution_quantity_ratios'] = execution_quantity_ratios(
-                self.runner.executor.adapter.http, service.calendar, self.spec.symbols,
+                self.runner.adapter.http, service.calendar, self.spec.symbols,
                 signal_cutoff=window.signal_cutoff, execution_at=account.observed_at,
                 recorded_actions=recorded_actions)
             event['context']['signal_allocation'] = signal_allocation(

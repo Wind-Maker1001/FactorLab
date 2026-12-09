@@ -136,6 +136,25 @@ class DemoPortfolioAdapter:
         return lambda client_id: self.query_order(client_id, read=lambda: responses[client_id].result())
 
     def query_order(self, client_order_id, *, read=None):
+        from factorlab.errors import DataQualityError
+        from factorlab.trading.portfolio_execution import OrderAbsent
+        from .protocol import ExchangeError
+
+        try:
+            return self._query_order(client_order_id, read=read)
+        except ExchangeError as error:
+            if error.code == -2013 and error.category == 'ORDER_NOT_FOUND':
+                raise OrderAbsent(client_order_id) from error
+            raise
+        except DataQualityError as error:
+            category = getattr(error, 'category', None)
+            if category == 'TRANSPORT_TIMEOUT':
+                raise TimeoutError('Demo order read timed out') from error
+            if category == 'TRANSPORT_ERROR':
+                raise ConnectionError('Demo order read failed') from error
+            raise
+
+    def _query_order(self, client_order_id, *, read=None):
         from factorlab.trading.storage import decode
         import json
         owner = self._owner(client_order_id)

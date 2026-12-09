@@ -2,6 +2,7 @@
 from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal as D
+from datetime import timedelta
 import sqlite3
 
 import pytest
@@ -13,6 +14,37 @@ from factorlab.trading.ledger_reducers import reduce_portfolio_event
 from factorlab.trading.portfolio_execution import OrderAbsent, PortfolioStore
 from test_dynamic_capital import funded, open_executor
 from test_portfolio_execution import NOW
+
+
+@pytest.mark.parametrize('status,quantity', [(OrderStatus.SUBMITTED, D(0)), (OrderStatus.FILLED, D(2))])
+def test_first_exchange_confirmation_establishes_clock_without_relaxing_later_ordering(tmp_path, status, quantity):
+    path = tmp_path / 'clock.db'
+    funded(path)
+    with closing(PortfolioStore(path)) as store:
+        executor = open_executor(store)
+        intent = OrderIntent(Market.BINANCE_EQUITY, 'AAPL', Side.BUY, OrderType.LIMIT,
+                             D(2), D(10), 'clock-buy')
+        identity = executor.create(account_id='paper', strategy_id='A', strategy_version='1',
+            trading_session='day', weights={}, owned_symbols=['AAPL'], now=NOW,
+            direct_orders=[(intent, D(10))])
+        exchange_at = NOW - timedelta(microseconds=1)
+        event = OrderEvent('clock-buy', 'exchange-clock', status, quantity,
+                           D(10) if quantity else None, exchange_at, 'venue', 'clock-first',
+                           cumulative_filled_notional=quantity * D(10))
+        def confirm(observation):
+            with store.transaction():
+                executor._accept(store.plan(identity), store.portfolio_order('clock-buy', plan_id=identity), observation)
+
+        confirm(replace(event, status=OrderStatus.UNKNOWN, cumulative_filled_quantity=D(0),
+                        fill_price=None, cumulative_filled_notional=D(0), event_id='clock-unknown'))
+        confirm(event)
+        confirm(event)
+        assert store.orders(identity)[0]['record'].observed_at == exchange_at
+        with pytest.raises(ValueError, match='out-of-order'):
+            confirm(replace(event,
+                event_time=exchange_at - timedelta(microseconds=1), event_id='clock-old'))
+        assert store.holdings('paper', 'A').get('AAPL', D(0)) == quantity
+        assert executor.adapter.posts == []
 
 
 def test_original_partial_fill_is_admitted_before_ownership_changes(tmp_path):

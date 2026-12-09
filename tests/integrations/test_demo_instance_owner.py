@@ -131,8 +131,27 @@ def test_open_rechecks_deployment_at_dispatch_but_allows_owned_cleanup(tmp_path)
             reduction_guard('POST', {}, authorization)
         controller.store.record_metadata('demo:deployment-reduction:switch-exit',
             dict(binding=binding, switch_id=1))
-        reduction_guard('POST', {}, authorization)
+        with pytest.raises(SafetyBlocked, match='not active'):
+            reduction_guard('POST', {}, authorization)
+        from factorlab.trading.portfolio_execution import plan_identity
+        from factorlab.trading.storage import dumps
+        decision_id = 'switch-decision'
+        receipt = dict(binding=binding, package_id='package', event_id='deployment:1:0',
+                       event=dict(deployment_switch=1))
+        plan_id = plan_identity(adapter.account_id, 'one', receipt['event_id'], decision_id)
+        controller.store.db.execute('INSERT INTO demo_instance_outbox VALUES(?,?,?)',
+            (decision_id, dumps(dict(receipt=receipt)), 0))
+        capital.db.execute('INSERT INTO portfolio_orders VALUES(?,?,?,?)',
+            (reduction.client_order_id, plan_id, '{}', 0))
+        controller.store.record_metadata('demo:deployment-reduction-plan:' + plan_id,
+            dict(binding=binding, switch_id=1, decision_id=decision_id))
+        from unittest.mock import patch
+        with patch.object(owner.execution.owners, 'inventory', return_value=reduction.quantity):
+            reduction_guard('POST', {}, authorization)
         assert calls == ['DELETE', 'POST', 'POST']
+        with patch.object(owner.execution.owners, 'inventory', return_value=reduction.quantity / 2):
+            with pytest.raises(SafetyBlocked, match='not active'):
+                reduction_guard('POST', {}, authorization)
         view.pending = lambda: dict(id=2)
         with pytest.raises(SafetyBlocked, match='not active'):
             reduction_guard('POST', {}, authorization)

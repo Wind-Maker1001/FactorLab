@@ -636,6 +636,8 @@ class PortfolioRisk:
         cancel_by_owner = defaultdict(lambda: ZERO)
         reserved_cash = local_cash = local_margin = pending = pending_cancel = notional = ZERO
 
+        close_capacity = {owner: dict(inventory) for owner, inventory in holdings.items()}
+
         def add(snapshot, owner, price, order=None, remote=None):
             nonlocal reserved_cash, local_cash, local_margin, pending, pending_cancel, notional
             nonlocal margin_local_initial, margin_local_maintenance, margin_local_buying, pending_net
@@ -654,8 +656,12 @@ class PortfolioRisk:
             quantity = intent.quantity - filled
             if quantity <= ZERO:
                 return
-            held = holdings.get(owner, {}).get(symbol, ZERO)
+            held = close_capacity.get(owner, {}).get(symbol, ZERO)
             effect = 'UNKNOWN' if owner is None else inventory_effect(intent.side, quantity, held)
+            if owner is not None and ((held > ZERO and intent.side is Side.SELL)
+                                      or (held < ZERO and intent.side is Side.BUY)):
+                close_capacity[owner][symbol] = (max(ZERO, held - quantity) if held > ZERO
+                                                  else min(ZERO, held + quantity))
             policy = margin_policies.get(owner)
             if policy is not None and price is not None:
                 usage = margin_usage[owner]
@@ -867,6 +873,8 @@ class PortfolioRisk:
         if policy is not None:
             usage = snapshot.equity_margin_usage[opening.owner]
             if policy.initial_margin_basis == 'broker_equity':
+                if snapshot.official_equity is None:
+                    return 'PORTFOLIO_UNKNOWN_INITIAL_MARGIN'
                 if snapshot.official_equity < Decimal(2000) and (opening.side is Side.SELL or usage['gross'] > usage['nav']):
                     return 'PORTFOLIO_MINIMUM_MARGIN_EQUITY'
                 if max(usage['initial'], usage['maintenance']) + usage['reserve'] > usage['nav']:

@@ -200,6 +200,43 @@ def test_bridge_does_not_downgrade_global_or_uncertain_failure(kind):
         adapter.store.close()
 
 
+@pytest.mark.parametrize('batch', [False, True])
+@pytest.mark.parametrize('submitted', [False, True])
+@pytest.mark.parametrize('kind', ['absent', 'timeout', 'network', 'conflict'])
+def test_recovery_errors_translate_only_absence_and_transport(batch, submitted, kind):
+    from factorlab.errors import DataQualityError
+    from factorlab.integrations.binance_futures_trading.protocol import ExchangeError
+    from factorlab.integrations.binance_futures_trading.demo_session import DemoSession
+    from factorlab.trading.portfolio_execution import OrderAbsent
+    adapter, gateway, controller, _ = setup()
+    error = (ExchangeError(-2013, 400, 'ORDER_NOT_FOUND') if kind == 'absent'
+             else DataQualityError('read failure'))
+    if kind != 'absent':
+        error.category = {'timeout': 'TRANSPORT_TIMEOUT', 'network': 'TRANSPORT_ERROR',
+                          'conflict': 'IDENTITY_CONFLICT'}[kind]
+    def failed(*args, **kwargs):
+        raise error
+    def query(client_id, *, read=None):
+        return failed() if read is None else read()
+    session = SimpleNamespace(controller=controller, gateway=gateway,
+        adapter=SimpleNamespace(query_order=query, _validate_network_identity=lambda: None),
+        client=SimpleNamespace(request=failed), symbol='ETHUSDT',
+        _protocol_ids=lambda: ('original',) if submitted else ())
+    session._require_absent = lambda key, **options: DemoSession._require_absent(session, key, **options)
+    bridge = DemoPortfolioAdapter(session, capability=lambda *args: pytest.fail('no write'))
+    controller.store.db.execute('INSERT INTO demo_order_owners VALUES (?,?,?,?)',
+        ('original', 'one', 'funded', 'ETHUSDT'))
+    expected = {'absent': OrderAbsent if submitted else SubmissionNotAttempted,
+                'timeout': TimeoutError, 'network': ConnectionError, 'conflict': DataQualityError}[kind]
+    try:
+        query = bridge.query_orders(['original']) if batch else bridge.query_order
+        with pytest.raises(expected):
+            query('original')
+    finally:
+        controller.store.close()
+        adapter.store.close()
+
+
 def test_bridge_preserves_cumulative_execution_notional():
     from datetime import datetime, timezone
     from factorlab.trading import OrderEvent, OrderStatus

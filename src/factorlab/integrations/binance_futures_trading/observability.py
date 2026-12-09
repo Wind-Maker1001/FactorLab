@@ -1,6 +1,8 @@
 """Bounded, aggregate Demo telemetry; never retain signed queries or payloads."""
 from collections import deque
 from contextlib import contextmanager
+from contextvars import ContextVar
+from types import SimpleNamespace
 from math import ceil
 from datetime import datetime, timezone
 from time import perf_counter
@@ -173,14 +175,14 @@ class ObservedClient(FuturesClient):
         super().__init__(*args, **kwargs)
         self.request_counts = request_counts
         self.request_source = request_source
-        self._observed_weights = {}
-        self._observed_status = None
-        self._transport_seconds = None
+        self._observation = ContextVar("request_observation", default=None)
 
     def build(self, *args, **kwargs):
         request = super().build(*args, **kwargs)
-        self._observed_signing = request.signing
-        self._transport_started = perf_counter()
+        observation = self._observation.get()
+        if observation is not None:
+            observation.signing = request.signing
+            observation.transport_started = perf_counter()
         return request
 
     def _clock_event(self, kind, **details):
@@ -189,11 +191,12 @@ class ObservedClient(FuturesClient):
                 self.request_counts.clock_event(self.request_source, kind, details)
 
     def _parse_response(self, request, response, **kwargs):
-        if self._transport_started is not None:
-            self._transport_seconds = perf_counter() - self._transport_started
-        if isinstance(response, Response):
-            self._observed_status = response.status
-            self._observed_weights = {key.lower(): value for key, value in response.headers.items()
+        observation = self._observation.get()
+        if observation is not None and observation.transport_started is not None:
+            observation.transport_seconds = perf_counter() - observation.transport_started
+        if observation is not None and isinstance(response, Response):
+            observation.status = response.status
+            observation.weights = {key.lower(): value for key, value in response.headers.items()
                 if key.lower().startswith('x-mbx-used-weight')}
         if isinstance(self.request_counts, RequestCounts) and isinstance(response, Response):
             self.request_counts.market_admission.observe(request.path, response.headers,
@@ -212,11 +215,9 @@ class ObservedClient(FuturesClient):
                 self.request_counts.before_request(self.request_source, method, path)
         started = perf_counter()
         error = None
-        self._observed_weights = {}
-        self._observed_status = None
-        self._observed_signing = None
-        self._transport_started = None
-        self._transport_seconds = None
+        observation = SimpleNamespace(weights={}, status=None, signing=None,
+            transport_started=None, transport_seconds=None)
+        token = self._observation.set(observation)
         clock_rejection = None
         try:
             if isinstance(self.request_counts, RequestCounts):
@@ -228,18 +229,21 @@ class ObservedClient(FuturesClient):
                 clock_rejection = dict(code=exc.code, message=exc.message)
             raise
         finally:
-            if isinstance(self.request_counts, RequestCounts):
-                self.request_counts.market_admission.release(path)
-                if self._observed_signing is not None:
-                    self._clock_event('signed_request_timing', method=method, endpoint=path,
-                        http_status=self._observed_status, error=error, rejection=clock_rejection,
-                        timing_boundary='LOCAL_OPENER_AND_BODY_NOT_WIRE_OR_SERVER_RECEIPT',
-                        **self._observed_signing)
-                with self.request_counts.admission_lock:
-                    self.request_counts.record(self.request_source, method, path,
-                        self._transport_seconds if self._transport_seconds is not None else
-                        perf_counter() - (self._transport_started if self._transport_started is not None else started),
-                        error, self._observed_weights, status=self._observed_status)
+            try:
+                if isinstance(self.request_counts, RequestCounts):
+                    self.request_counts.market_admission.release(path)
+                    if observation.signing is not None:
+                        self._clock_event('signed_request_timing', method=method, endpoint=path,
+                            http_status=observation.status, error=error, rejection=clock_rejection,
+                            timing_boundary='LOCAL_OPENER_AND_BODY_NOT_WIRE_OR_SERVER_RECEIPT',
+                            **observation.signing)
+                    with self.request_counts.admission_lock:
+                        self.request_counts.record(self.request_source, method, path,
+                            observation.transport_seconds if observation.transport_seconds is not None else
+                            perf_counter() - (observation.transport_started if observation.transport_started is not None else started),
+                            error, observation.weights, status=observation.status)
+            finally:
+                self._observation.reset(token)
 
 
 def worker_metrics(session, feed, runtime, requests):

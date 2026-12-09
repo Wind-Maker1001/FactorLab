@@ -920,7 +920,9 @@ class CapitalPolicy:
                     occupied = initial
                     if equity_policy.initial_margin_basis == 'broker_equity':
                         from factorlab.integrations.alpaca.models import maintenance_rate
-                        maintenance = sum((abs(quantity) * marks[symbol] * max(
+                        requirements = account.maintenance_requirements or {}
+                        complete = all(symbol in requirements for symbol, quantity in inventory.items() if quantity)
+                        maintenance = None if not complete else sum((abs(quantity) * marks[symbol] * max(
                             equity_policy.short_maintenance_rate if quantity < ZERO else equity_policy.long_maintenance_rate,
                             maintenance_rate(marks[symbol], short=quantity < ZERO,
                                 asset_requirement=(account.maintenance_requirements or {})[symbol] * 100))
@@ -928,7 +930,7 @@ class CapitalPolicy:
                         reserve = sum((abs(quantity) * marks[symbol] * (
                             equity_policy.short_reserve_rate if quantity < ZERO else equity_policy.long_reserve_rate)
                             for symbol, quantity in inventory.items() if quantity), ZERO)
-                        occupied = max(initial, maintenance) + reserve
+                        occupied = None if maintenance is None else max(initial, maintenance) + reserve
                     gross = sum((abs(quantity) * marks[symbol]
                                  for symbol, quantity in inventory.items() if quantity), ZERO)
                     nav = self.store.portfolio_risk.owner_economic_nav(account, owner, currency)
@@ -944,8 +946,9 @@ class CapitalPolicy:
                     if equity_policy.max_initial_margin is not None:
                         rooms.append(equity_policy.max_initial_margin - initial - capital.reserved)
                     if equity_policy.initial_margin_basis == 'broker_equity' or not rooms:
-                        rooms.append(nav - occupied - capital.reserved)
-                    remaining = min(rooms)
+                        if occupied is not None:
+                            rooms.append(nav - occupied - capital.reserved)
+                    remaining = min(rooms) if complete else None
                 strategies.append(StrategyRiskSnapshot(capital, occupied, basis,
                     report.realized_pnl, report.unrealized_pnl, report.execution_fees,
                     payment, nav, remaining, tuple(report.positions), complete, wallet, report.corporate_cash_flow))

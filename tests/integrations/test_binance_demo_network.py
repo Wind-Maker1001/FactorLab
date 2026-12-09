@@ -66,6 +66,59 @@ def plan(account_id, **changes):
     return DemoExecutionPlan(**values)
 
 
+def test_parallel_owner_closes_use_separate_owner_and_account_capacity(wired):
+    from factorlab.integrations.binance_futures_trading.demo_allocations import DemoAllocations
+
+    adapter, gateway, controller = make_demo(wired)
+    reauthorize(adapter, max_orders=10, max_open_orders=3)
+    owners = DemoAllocations(controller)
+    try:
+        for owner in ('a', 'b'):
+            opening = intent('d03-open-' + owner, quantity='1')
+            owners.claim(opening, instance_id=owner, allocation_id=owner)
+            controller.submit(opening)
+            controller.replay(UserDataEvents(adapter).parse(wired[0].trade_update(opening.client_order_id, '1')))
+        gateway.recover(controller)
+        for owner in ('b', 'a'):
+            closing = replace(intent('d03-close-' + owner, Side.SELL, quantity='1'), reduce_only=True)
+            owners.claim(closing, instance_id=owner, allocation_id=owner)
+            controller.submit(closing)
+        assert adapter.order('d03-close-a').status is S.SUBMITTED
+        assert adapter.order('d03-close-b').status is S.SUBMITTED
+    finally:
+        controller.store.close()
+        adapter.store.close()
+
+
+@pytest.mark.parametrize('grid_quantity,peer_quantity,blocked', [('0.01', '0.1', None),
+    ('0.08', '0.1', 'plan margin limit'), ('0.01', '0.3', 'account margin limit')])
+def test_shared_legacy_plan_and_account_margin_scopes_are_independent(wired, grid_quantity, peer_quantity, blocked):
+    from factorlab.trading.contracts import Position
+
+    adapter, gateway, controller = make_demo(wired)
+    reauthorize(adapter, max_margin=D(7))
+    controller.limits = replace(controller.limits, account_budget=D(27))
+    controller.store.record_metadata('demo:static-shared-account:v1',
+        dict(grid=['NVDAUSDT'], portfolio=['QQQUSDT'], grid_budget=D(7), portfolio_budget=D(20)))
+    gateway.state.positions['QQQUSDT'] = Position('QQQUSDT', D(peer_quantity), D(100), D(100), 'USDT')
+    gateway.state.instruments['QQQUSDT'] = Instrument('QQQUSDT', 'USDT')
+    gateway.state.quotes['QQQUSDT'] = Quote('QQQUSDT', D(100), NOW)
+    try:
+        # Exercise the final capability admission without an unrelated controller
+        # exposure rejection hiding the account-margin boundary.
+        opening = intent('d03-grid', quantity=grid_quantity)
+        controller._admitted_intent = opening
+        if blocked:
+            with pytest.raises(SafetyBlocked, match=blocked):
+                gateway._network_admission(opening)
+        else:
+            gateway._network_admission(opening)
+    finally:
+        controller._admitted_intent = None
+        controller.store.close()
+        adapter.store.close()
+
+
 @pytest.fixture
 def wired(monkeypatch):
     fake, requests = NetworkFixture(), []

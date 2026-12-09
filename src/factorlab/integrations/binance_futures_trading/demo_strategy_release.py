@@ -67,24 +67,12 @@ class DemoReleaseAdapter:
         runtime = getattr(r.bridge, 'runtime', None)
         if runtime is None:
             return True
-        previous = runtime.db.execute(
-            "SELECT receipt FROM dispatches WHERE method='DELETE' AND client_id=?",
-            (client_id,),
-        ).fetchone()
-        if previous is None:
-            return True
-        receipt = json.loads(previous[0]) if previous[0] is not None else None
-        if receipt is not None and (not receipt.get('outcome_unknown') or receipt.get('http_status') == 400):
-            return False
-        recovered_at = r.bridge.session.last_reconciled_at
-        if recovered_at is None:
-            return False
-        attempted_at = runtime._get('cancel-attempt:' + client_id)
-        if attempted_at is None and receipt is not None:
-            attempted_at = receipt.get('observed_at')
-        if attempted_at is not None and recovered_at <= datetime.fromisoformat(attempted_at):
-            return False
-        return True
+        from types import SimpleNamespace
+        session = r.bridge.session
+        intent = session.adapter.order(client_id).intent
+        return runtime.cancel_retry_eligible(client_id,
+            SimpleNamespace(symbol=intent.instrument_id), session.adapter.facts,
+            session.last_reconciled_at)
 
     def cancel(self, client_id):
         r = self.router
@@ -335,21 +323,25 @@ class ReleaseConsumer:
         self.bridge.controller._atomic(quiesce_target)
 
     def _rollback_on_strategy_error(self, error, runner=None):
+        obligations = []
         if runner is not None:
             try:
                 runner.pause()
-                if isinstance(runner, DemoStrategyRuntime):
+            except Exception as failure:
+                obligations.append(dict(step='pause', error=type(failure).__name__))
+            if isinstance(runner, DemoStrategyRuntime):
+                try:
                     runner.clear_pending(freshness_boundary=self.bridge.controller.clock())
-            except Exception:
-                pass
-        self.store.rollback('STRATEGY_EXCEPTION:' + type(error).__name__)
+                except Exception as failure:
+                    obligations.append(dict(step='clear_pending', error=type(failure).__name__))
+        self.store.rollback('STRATEGY_EXCEPTION:' + type(error).__name__,
+                            recovery_obligations=obligations)
         self.base.live_bar = False
 
     def _recover_account(self):
         """GET-reconcile shared account for non-legacy strategies without injecting askPrice quote conflicts."""
         session = self.bridge.session
         session.recover()
-        self.bridge.runtime.release_unfilled_exit_reservations(self.bridge.gateway.state.orders)
         collection = self.base.supervisor.collection if self.base.supervisor else None
         if collection is None:
             book = session._fresh_book()
