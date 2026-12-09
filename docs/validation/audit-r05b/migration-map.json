@@ -42498,7 +42498,7 @@
     {
       "source": "src/factorlab/research/evidence_consumption_study.py",
       "family": "evidence_consumption_study",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -42527,8 +42527,12 @@
       "source_blob": "0d2ec8cff85c327513e36b2e0fa4a1f3c014655d",
       "bytes": 5566,
       "physical_lines": 101,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "src/factorlab/research/execution_rejections.py",
@@ -47770,7 +47774,7 @@
     {
       "source": "src/factorlab/research/oos_execution_recovery.py",
       "family": "oos_execution_recovery",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -47804,8 +47808,12 @@
       "source_blob": "961c2f046a2f6c1bf20feb216ca0ccc23188e7d8",
       "bytes": 6109,
       "physical_lines": 104,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "src/factorlab/research/oos_execution_study.py",
@@ -60113,7 +60121,7 @@
       "purpose": "Read-only, ex-post execution input diagnostics; never a selection interface.",
       "physical_lines": 490,
       "bytes": 32083,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "evidence_qualified_replay/P9",
       "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/p9_execution_preflight.py",
@@ -60121,8 +60129,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "70214bd5f5d97b9fa20069232efe709c152c9b13",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/p9_fee_sensitivity.py",
@@ -60664,7 +60676,7 @@
       "purpose": "Consume bound P9 evidence using saved predictions only; never train or permit UNKNOWN orders.",
       "physical_lines": 316,
       "bytes": 19968,
-      "action": "EXTERNAL_PRESERVATION_REQUIRED",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "research_workflows",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
@@ -60672,9 +60684,12 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "55210bb9022f633e0ec28e372b736add3942a509",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "public_removal": "NOT_STARTED",
+      "public_removal": "REMOVED_WORKTREE",
       "redistribution_review": "EXCLUDED",
-      "restriction": "EMBEDDED_VENDOR_OBSERVATION_LITERAL"
+      "restriction": "EMBEDDED_VENDOR_OBSERVATION_LITERAL",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/run_exploratory_real.py",
@@ -61013,7 +61028,7 @@
       "purpose": "Offline P9-02: reuse saved inference, qualify marks, stage bounded execution.",
       "physical_lines": 261,
       "bytes": 17313,
-      "action": "EXTERNAL_PRESERVATION_REQUIRED",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "research_workflows",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
@@ -61021,16 +61036,19 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "0f45f937f6a5c2564ec9948eb0724df35db04ceb",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "public_removal": "NOT_STARTED",
+      "public_removal": "REMOVED_WORKTREE",
       "redistribution_review": "EXCLUDED",
-      "restriction": "EMBEDDED_VENDOR_OBSERVATION_LITERAL"
+      "restriction": "EMBEDDED_VENDOR_OBSERVATION_LITERAL",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/run_p10_g04.py",
       "purpose": "Audit frozen fold-zero price demand without manufacturing source qualification.",
       "physical_lines": 211,
       "bytes": 12683,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "price_qualification/P10",
       "destination": "projects/price_qualification/P10/snapshot/tools/research/run_p10_g04.py",
@@ -61038,8 +61056,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "ee04bacd009f514997d35dd563e9239500235f96",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/run_p16_basis_registered.py",
@@ -61153,7 +61175,7 @@
       "purpose": "P9-D04 exact-window valuation qualification and frozen fold replay.",
       "physical_lines": 264,
       "bytes": 17656,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "evidence_qualified_replay/P9",
       "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/run_p9_d04.py",
@@ -61161,15 +61183,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "4c7125d7a2166bdadf28fa96b47b27f7c1ad0a9b",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/run_p9_d05.py",
       "purpose": "Continue the frozen D04 LightGBM fold using scoped historical ST evidence.",
       "physical_lines": 303,
       "bytes": 19005,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "evidence_qualified_replay/P9",
       "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/run_p9_d05.py",
@@ -61177,15 +61203,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "ddf0554745f4c9d983988591ca403f0f0954275c",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/run_p9_d06.py",
       "purpose": "Recheck the frozen fold against the accepted D05 ledger without new marks.",
       "physical_lines": 15,
       "bytes": 544,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "evidence_qualified_replay/P9",
       "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/run_p9_d06.py",
@@ -61193,15 +61223,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "832984f209c4fc5d07348f188e734ab68f18fea9",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/run_p9_s01.py",
       "purpose": "Replay bounded conditional accounts from the pinned D06 accepted history.",
       "physical_lines": 252,
       "bytes": 16808,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "evidence_qualified_replay/P9",
       "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/run_p9_s01.py",
@@ -61209,8 +61243,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "3dcb03ded0b322be8ce79835eec2f0c452a8d9da",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/run_pipeline.py",
@@ -61355,7 +61393,7 @@
       "purpose": "P9-D03: one evidence grant, existing Stage A, one frozen Stage B prefix.",
       "physical_lines": 193,
       "bytes": 12121,
-      "action": "EXTERNAL_PRESERVATION_REQUIRED",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "research_workflows",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
@@ -61363,9 +61401,12 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "182f3c9eec8063646f4cd3e47b1da13a7f6458d7",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "public_removal": "NOT_STARTED",
+      "public_removal": "REMOVED_WORKTREE",
       "redistribution_review": "EXCLUDED",
-      "restriction": "EMBEDDED_VENDOR_OBSERVATION_LITERAL"
+      "restriction": "EMBEDDED_VENDOR_OBSERVATION_LITERAL",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/schedule_champion.ps1",
@@ -61803,7 +61844,7 @@
       "purpose": "Read only the two P9-D01 securities; never fit models or execute orders.",
       "physical_lines": 183,
       "bytes": 11325,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "evidence_qualified_replay/P9",
       "destination": "projects/evidence_qualified_replay/P9/snapshot/tools/research/verify_p9_market_evidence.py",
@@ -61811,8 +61852,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "09960eae1399bb1b94f808ee06fb686b6cefc997",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly."
     },
     {
       "source": "tools/research/verify_real_pairs.py",
@@ -62671,6 +62716,30 @@
       "historical_destination": "reproduction/standard-natural-observation/snapshot/tests/research/test_prospective_natural_model.py",
       "redistribution_review": "AUTHORED_CODE_AND_SYNTHETIC_TESTS_NO_INPUT_PAYLOAD",
       "consumer_closure": "Fixed standard prepare/audit, Yahoo oracle audit and natural observation controllers retire jointly. Current registered worker is independent; acquired-label/source-binding/close-clock tests exercise forward.prospective with caller-declared factors/history/source identity. Numerical differential and sequence-mask assertions retained in current standard-feature tests.",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED"
+    },
+    {
+      "source": "tests/research/test_p10_consumer_admission.py",
+      "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+      "source_blob": "7979a3aebe821ad474ede13a18e76e9928f4e0b2",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly.",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED"
+    },
+    {
+      "source": "tests/research/test_p10_g04.py",
+      "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+      "source_blob": "75ed57d43041c300e52c19cb90a8fd8986b4a4ca",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical scope/controller closure complete. Current sidecar grants mandatory caller-owned; financial valuation, fee audit, execution state, rollback and native price admission predicates use existing generic modules. Complete original fixtures/tests local only; independent synthetic identities/prices/documents used publicly.",
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED"
     }

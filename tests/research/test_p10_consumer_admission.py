@@ -9,9 +9,18 @@ import pytest
 from factorlab.data.hub.price_consumption import PriceConsumptionError
 from tests.research.test_price_consumption import envelope, IDENTITY
 
-spec = importlib.util.spec_from_file_location('p10_replay', Path(__file__).resolve().parents[2] / 'tools/research/run_evidence_consumption.py')
-replay = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(replay)
+from factorlab.data.hub import price_consumption as replay
+SOURCE_ID = 'synthetic/native-price'
+INVALID_WINDOWS = [('300114.SZ', '2025-02-17', None),
+                   ('302132.SZ', None, '2025-02-17'),
+                   ('600068.SH', '2021-09-13', None),
+                   ('601868.SH', None, '2021-09-28')]
+
+
+def qualified_replay_prices(result, *, identity, cutoff=None):
+    return replay.qualified_replay_prices(result, identity=identity, source_id=SOURCE_ID,
+        invalid_identity_windows=INVALID_WINDOWS, cutoff=cutoff)
+
 
 
 def qualified():
@@ -25,14 +34,14 @@ def qualified():
 
 def test_same_qualified_prices_are_exactly_unchanged():
     result = qualified()
-    actual = replay.qualified_replay_prices(result, identity=IDENTITY)
+    actual = qualified_replay_prices(result, identity=IDENTITY)
     pd.testing.assert_frame_equal(actual, result.data, check_exact=True)
 
 
 def test_actual_source_manifest_does_not_grant_price_qualification():
-    result = replay.replay_source_result(qualified().data, b'{}')
+    result = replay.replay_source_result(qualified().data, b'{}', source_id=SOURCE_ID, contract={})
     with pytest.raises(PriceConsumptionError, match='CONTRACT_MISSING'):
-        replay.qualified_replay_prices(result, identity=(replay.SOURCE_ID, result.metadata.data_version))
+        qualified_replay_prices(result, identity=(SOURCE_ID, result.metadata.data_version))
 
 
 @pytest.mark.parametrize('basis', ['ADJUSTED_CANDIDATE', 'MODEL_VALUATION_ASSUMPTION', 'SUPPLIER_FILLED'])
@@ -41,15 +50,15 @@ def test_nonraw_prices_rejected(basis):
     for semantic in result.metadata.field_semantics.values():
         semantic['consumption']['basis'] = basis
     with pytest.raises(PriceConsumptionError, match='BASIS_NOT_ALLOWED'):
-        replay.qualified_replay_prices(result, identity=IDENTITY)
+        qualified_replay_prices(result, identity=IDENTITY)
 
 
 def test_version_and_unknown_historical_availability_rejected():
     result = qualified()
     with pytest.raises(PriceConsumptionError, match='SOURCE_VERSION'):
-        replay.qualified_replay_prices(result, identity=('fixture', 'wrong'))
+        qualified_replay_prices(result, identity=('fixture', 'wrong'))
     with pytest.raises(PriceConsumptionError, match='INFORMATION_AVAILABILITY_UNKNOWN'):
-        replay.qualified_replay_prices(result, identity=IDENTITY, cutoff='2020-01-03T15:00:00+08:00')
+        qualified_replay_prices(result, identity=IDENTITY, cutoff='2020-01-03T15:00:00+08:00')
 
 
 @pytest.mark.parametrize('symbol,day', [('300114.SZ','2025-02-17'), ('302132.SZ','2025-02-14'),
@@ -58,11 +67,11 @@ def test_invalid_dated_identity_never_becomes_alias(symbol, day):
     result = qualified()
     result.data['symbol'], result.data['date'] = symbol, pd.Timestamp(day)
     with pytest.raises(PriceConsumptionError, match='DATED_SECURITY_IDENTITY'):
-        replay.qualified_replay_prices(result, identity=IDENTITY)
+        qualified_replay_prices(result, identity=IDENTITY)
 
 
 @pytest.fixture
-def reviewed_source(tmp_path, monkeypatch):
+def reviewed_source(tmp_path):
     fixture = qualified()
     bars = fixture.data.assign(volume=100)
     manifest = b'{"fixture": "frozen manifest bytes"}'
@@ -71,37 +80,36 @@ def reviewed_source(tmp_path, monkeypatch):
     shard = dict(member=member, sha256=replay.sha256(b'fixture Parquet member'))
     fields = fixture.metadata.field_semantics
     for semantic in fields.values():
-        semantic['consumption'].update(source_id=replay.SOURCE_ID, data_version=version,
+        semantic['consumption'].update(source_id=SOURCE_ID, data_version=version,
                                        purposes=['EXECUTION'])
     key = '600000.SH/2020-01-02'
     observation = replay.price_observation_sha256('2020-01-02', '600000.SH',
                                                   [10., 11., 9., 10.], 100)
-    evidence = dict(source_id=replay.SOURCE_ID, data_version=version, field_semantics=fields,
+    evidence = dict(source_id=SOURCE_ID, data_version=version, field_semantics=fields,
                     price_members={member: shard['sha256']},
                     observations={key: dict(member=member, row_sha256=observation)})
     path = tmp_path / 'source-price-contract.json'
     path.write_text(json.dumps(evidence), encoding='utf-8')
-    monkeypatch.setattr(replay, 'SOURCE_PRICE_CONTRACT', path)
-    return bars, manifest, shard, (replay.SOURCE_ID, version)
+    return bars, manifest, shard, (SOURCE_ID, version), evidence
 
 
 def test_reviewed_observation_is_admitted_without_changing_its_values(reviewed_source):
-    bars, manifest, shard, identity = reviewed_source
-    result = replay.replay_source_result(bars, manifest, source_identities=[shard])
-    actual = replay.qualified_replay_prices(result, identity=identity)
+    bars, manifest, shard, identity, contract = reviewed_source
+    result = replay.replay_source_result(bars, manifest, source_id=SOURCE_ID, contract=contract, source_identities=[shard])
+    actual = qualified_replay_prices(result, identity=identity)
     pd.testing.assert_frame_equal(actual, bars, check_exact=True)
 
 
 @pytest.mark.parametrize('drift', ['manifest', 'member'])
 def test_evidence_does_not_follow_a_different_source_version(reviewed_source, drift):
-    bars, manifest, shard, identity = reviewed_source
+    bars, manifest, shard, identity, contract = reviewed_source
     if drift == 'manifest':
         manifest += b' '
     else:
         shard['sha256'] = replay.sha256(b'replacement member')
-    result = replay.replay_source_result(bars, manifest, source_identities=[shard])
+    result = replay.replay_source_result(bars, manifest, source_id=SOURCE_ID, contract=contract, source_identities=[shard])
     with pytest.raises(PriceConsumptionError, match='CONTRACT_MISSING_OR_UNKNOWN'):
-        replay.qualified_replay_prices(result, identity=identity)
+        qualified_replay_prices(result, identity=identity)
 
 
 @pytest.mark.parametrize('changes', [
@@ -110,10 +118,10 @@ def test_evidence_does_not_follow_a_different_source_version(reviewed_source, dr
     {'raw_close': 9.5, 'valuation_mark': 9.5},
 ])
 def test_original_column_names_cannot_authorize_replacement_prices(reviewed_source, changes):
-    bars, manifest, shard, identity = reviewed_source
-    result = replay.replay_source_result(bars.assign(**changes), manifest, source_identities=[shard])
+    bars, manifest, shard, identity, contract = reviewed_source
+    result = replay.replay_source_result(bars.assign(**changes), manifest, source_id=SOURCE_ID, contract=contract, source_identities=[shard])
     with pytest.raises(PriceConsumptionError, match='SOURCE_PRICE_PROJECTION_DRIFT'):
-        replay.qualified_replay_prices(result, identity=identity)
+        qualified_replay_prices(result, identity=identity)
 
 
 @pytest.mark.parametrize('change, reason', [
@@ -124,8 +132,8 @@ def test_original_column_names_cannot_authorize_replacement_prices(reviewed_sour
     ('date', 'OBSERVATION_SCOPE_MISSING_OR_AMBIGUOUS'),
 ])
 def test_scoped_evidence_does_not_extend_to_other_inputs(reviewed_source, change, reason):
-    bars, manifest, shard, identity = reviewed_source
-    result = replay.replay_source_result(bars, manifest, source_identities=[shard])
+    bars, manifest, shard, identity, contract = reviewed_source
+    result = replay.replay_source_result(bars, manifest, source_id=SOURCE_ID, contract=contract, source_identities=[shard])
     semantic = result.metadata.field_semantics['raw_open']
     cutoff = None
     if change == 'field':
@@ -139,4 +147,4 @@ def test_scoped_evidence_does_not_extend_to_other_inputs(reviewed_source, change
     else:
         bars['date'] = pd.Timestamp('2020-01-03')
     with pytest.raises(PriceConsumptionError, match=reason):
-        replay.qualified_replay_prices(result, identity=identity, cutoff=cutoff)
+        qualified_replay_prices(result, identity=identity, cutoff=cutoff)

@@ -18560,6 +18560,85 @@
         }
       ],
       "qualification": "Original source/checkpoint/preprocessor and actual acquisition evidence required; extracted current primitives do not reproduce original studies."
+    },
+    {
+      "project": "oos-evidence-controller-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "assets": [
+        {
+          "source": "tools/research/verify_p9_market_evidence.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "09960eae1399bb1b94f808ee06fb686b6cefc997"
+        },
+        {
+          "source": "tools/research/run_evidence_consumption.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "55210bb9022f633e0ec28e372b736add3942a509"
+        },
+        {
+          "source": "tools/research/run_oos_recovery.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "0f45f937f6a5c2564ec9948eb0724df35db04ceb"
+        },
+        {
+          "source": "tools/research/p9_execution_preflight.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "70214bd5f5d97b9fa20069232efe709c152c9b13"
+        },
+        {
+          "source": "tools/research/run_p9_d04.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "4c7125d7a2166bdadf28fa96b47b27f7c1ad0a9b"
+        },
+        {
+          "source": "tools/research/run_p9_d05.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "ddf0554745f4c9d983988591ca403f0f0954275c"
+        },
+        {
+          "source": "tools/research/run_targeted_valuation.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "182f3c9eec8063646f4cd3e47b1da13a7f6458d7"
+        },
+        {
+          "source": "tools/research/run_p9_s01.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "3dcb03ded0b322be8ce79835eec2f0c452a8d9da"
+        },
+        {
+          "source": "tools/research/run_p9_d06.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "832984f209c4fc5d07348f188e734ab68f18fea9"
+        },
+        {
+          "source": "tools/research/run_p10_g04.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "ee04bacd009f514997d35dd563e9239500235f96"
+        },
+        {
+          "source": "src/factorlab/research/evidence_consumption_study.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "9c8021d963618d3fbc3500201c082cb04fa6b639"
+        },
+        {
+          "source": "src/factorlab/research/oos_execution_recovery.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "961c2f046a2f6c1bf20feb216ca0ccc23188e7d8"
+        },
+        {
+          "source": "tests/research/test_p10_consumer_admission.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "7979a3aebe821ad474ede13a18e76e9928f4e0b2"
+        },
+        {
+          "source": "tests/research/test_p10_g04.py",
+          "source_commit": "da78f776f6ba763a20d817ac56d83b1b33766a97",
+          "source_blob": "75ed57d43041c300e52c19cb90a8fd8986b4a4ca"
+        }
+      ],
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation",
+      "original_scope_and_mixed_test_preservation": "602df95fb8cb8e0d55a23b7015147ea8ed51c166"
     }
   ]
 }

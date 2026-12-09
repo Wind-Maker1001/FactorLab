@@ -2273,10 +2273,29 @@
         "tests/research/test_model_benchmark_standard.py"
       ],
       "validation": "11 prospective source-binding/maturity/post-close tests passed in 3.74 seconds after caller-declared factor/history extraction. Prior differential/calendar-mask two cases passed. Current registered worker independently tested; historical source has no remaining current executable consumer. Complete original tests retained."
+    },
+    {
+      "project": "oos-evidence-controller-closure",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "public_removed": [
+        "tools/research/verify_p9_market_evidence.py",
+        "tools/research/run_evidence_consumption.py",
+        "tools/research/run_oos_recovery.py",
+        "tools/research/p9_execution_preflight.py",
+        "tools/research/run_p9_d04.py",
+        "tools/research/run_p9_d05.py",
+        "tools/research/run_targeted_valuation.py",
+        "tools/research/run_p9_s01.py",
+        "tools/research/run_p9_d06.py",
+        "tools/research/run_p10_g04.py",
+        "src/factorlab/research/evidence_consumption_study.py",
+        "src/factorlab/research/oos_execution_recovery.py"
+      ],
+      "validation": "Affected synthetic evidence suite:188 passed initially; five expected Decimal amounts corrected for changed prices, exact five rerun passed. Generic preflight30 passed before final synthetic substitution. Joint P10 consumer/G04 admission25 passed. Patches integrated with newline-tolerant application; no predicate or arithmetic changes beyond explicit caller scopes/fixture expected values. Original/current controllers and mixed originals preserved locally and accessible Git; no original fixture payload uploaded."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 731,
+    "removed_paths": 743,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

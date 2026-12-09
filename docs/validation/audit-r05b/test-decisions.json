@@ -19115,10 +19115,10 @@
     {
       "source": "tests/research/test_evidence_consumption_study.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Policy marks are not raw observations or execution authorization.",
       "fixtures": [
         "evidence_case"
@@ -19154,7 +19154,9 @@
           "family": "oos_execution_study",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-sidecar-parent-originals"
     },
     {
       "source": "tests/research/test_exchange_history.py",
@@ -26484,10 +26486,10 @@
     {
       "source": "tests/research/test_p10_consumer_admission.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_actual_source_manifest_does_not_grant_price_qualification, test_evidence_does_not_follow_a_different_source_version, test_invalid_dated_identity_never_becomes_alias, test_nonraw_prices_rejected. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Frozen replay prices retain source and dated identity boundaries.",
       "fixtures": [
         "reviewed_source"
@@ -26517,15 +26519,17 @@
         "tests/research/test_p10_g04.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation"
     },
     {
       "source": "tests/research/test_p10_g04.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_demand_preserves_suspended_missing_and_zero_volume_rows, test_g03_field_identity_and_other_supplier_rejected, test_g03_scope_does_not_drop_suspended_observation, test_no_economic_contract_even_for_finite_prices. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Demand classification is not source qualification or a row-deletion policy.",
       "fixtures": [],
       "test_functions": [
@@ -26545,7 +26549,9 @@
         "tests/research/test_p10_consumer_admission.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-oos-controller-final-preservation"
     },
     {
       "source": "tests/research/test_p11_03_benchmark_comparison.py",
@@ -27593,10 +27599,10 @@
     {
       "source": "tests/research/test_p9_02_recovery.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "P9-02 uses the existing executor, audit and field-scoped sidecar.",
       "fixtures": [],
       "test_functions": [
@@ -27636,15 +27642,17 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-sidecar-parent-originals"
     },
     {
       "source": "tests/research/test_p9_d04.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_exact_days_and_unchanged_raw, test_no_boundary_or_nonpositive_holding_carry, test_scope_and_document_drift_refused. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Exact-window grants must not propagate into raw prices or trading state.",
       "fixtures": [
         "scoped"
@@ -27662,15 +27670,17 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-sidecar-parent-originals"
     },
     {
       "source": "tests/research/test_p9_d05.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Issuer ST evidence and acceptance at the next unqualified close.",
       "fixtures": [
         "issuer_state"
@@ -27704,15 +27714,17 @@
           "family": "oos_execution_study",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-sidecar-parent-originals"
     },
     {
       "source": "tests/research/test_p9_d06.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Delisting evidence cannot grant a mark, an A-share alias, or settlement cash.",
       "fixtures": [],
       "test_functions": [
@@ -27747,15 +27759,17 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-sidecar-parent-originals"
     },
     {
       "source": "tests/research/test_p9_execution_preflight.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_duplicate_keys_are_not_resolved_to_a_price, test_frozen_contract_and_gate, test_frozen_input_pin_drift, test_future_anomalies_cannot_mutate_signal_inputs. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic diagnostic boundaries; no financial result fixtures.",
       "fixtures": [
         "market"
@@ -27791,7 +27805,9 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-sidecar-parent-originals"
     },
     {
       "source": "tests/research/test_p9_fee_sensitivity.py",
@@ -27832,10 +27848,10 @@
     {
       "source": "tests/research/test_p9_market_evidence.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_000540_exact_separated_carry, test_000540_independent_suspension_binding, test_000540_no_adjacent_carry, test_000540_no_new_holding_or_observed_close_carry. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Exact candidate scope, historical knowledge and separated valuation contracts.",
       "fixtures": [
         "case",
@@ -27879,15 +27895,17 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-sidecar-parent-originals"
     },
     {
       "source": "tests/research/test_p9_s01.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Conditional valuation uses the shared account, never executable prices.",
       "fixtures": [],
       "test_functions": [
@@ -27932,15 +27950,17 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-sidecar-parent-originals"
     },
     {
       "source": "tests/research/test_p9_s01b.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Original complete mixed test and observation-like fixtures preserved locally only. Current financial, evidence, rollback, price admission and source-state predicates exercise generic APIs using independent synthetic fixtures. Only three exclusive old recovery-controller tests leave public collection.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Bounded issuer status without execution or valuation permission.",
       "fixtures": [
         "bounded"
@@ -27974,7 +27994,9 @@
           "family": "oos_execution_study",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "3cb3d2cb99bcf2017d6aeebccd65eff05f8529fb",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-sidecar-parent-originals"
     },
     {
       "source": "tests/research/test_pairs_account.py",

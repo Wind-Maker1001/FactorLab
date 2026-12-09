@@ -1,3 +1,5 @@
+from tests.research.evidence_scope import SCOPE, ST_EXECUTION_DATES
+from dataclasses import replace
 """Conditional valuation uses the shared account, never executable prices."""
 from dataclasses import replace
 
@@ -7,21 +9,25 @@ import pytest
 from factorlab.backtest.execution import AShareExecutionBacktester
 from factorlab.backtest.scenario import ScenarioExecutionSession, ScenarioValuation
 from factorlab.errors import SchemaError
-from factorlab.research.oos_execution_study import execution_bars
+from factorlab.strategies.real_shared_portfolio import execution_state_bars as execution_bars
 from factorlab.data.market_evidence_sidecar import MarketEvidence
-from factorlab.research.oos_execution_recovery import qualify_valuations
-from tools.research.run_p9_s01 import definitions, consume
+from factorlab.strategies.real_shared_portfolio import qualify_valuations
+from factorlab.backtest.scenario import consume_scenario
+from tests.research.scenario_fixture import definitions
+
+def consume(state, valuation):
+    return consume_scenario(state, valuation, expected_shares=133700)
 from factorlab.strategies.real_shared_portfolio import audit_ledger
 
-SYMBOL = '000540.SZ'
+SYMBOL = '009991.SZ'
 
 
-def account(spec=None, *, initial_other_weight=0., boundary='2023-06-15'):
-    dates = pd.to_datetime(['2023-05-17', '2023-05-18', '2023-05-19', '2023-05-22', boundary])
+def account(spec=None, *, initial_other_weight=0., boundary='2051-06-15'):
+    dates = pd.to_datetime(['2051-05-17', '2051-05-18', '2051-05-19', '2051-05-22', boundary])
     bars = pd.DataFrame(dict(date=dates.repeat(2), symbol=[SYMBOL, '000541.SZ']*len(dates),
         raw_open=1., raw_high=1., raw_low=1., raw_close=1., volume=1000000,
         suspended=0, st_status=0))
-    halted = bars.symbol.eq(SYMBOL) & bars.date.ge('2023-05-19')
+    halted = bars.symbol.eq(SYMBOL) & bars.date.ge('2051-05-19')
     bars.loc[halted, ['raw_open', 'raw_high', 'raw_low', 'raw_close']] = float('nan')
     bars.loc[halted, ['volume', 'suspended']] = [0, 1]
     bars = execution_bars(bars)
@@ -53,7 +59,7 @@ def test_marks_preserve_shares_and_cannot_trade_or_qualify(mark):
     assert result.rejections.reason.tolist() == ['suspended']
     assert result.trades.loc[result.trades.symbol.eq(SYMBOL)].execution_date.tolist() == [dates[1]]
     with pytest.raises(SchemaError, match='UNQUALIFIED_HELD_CLOSE'):
-        qualify_valuations(result, bars, MarketEvidence((), 'manifest'), None, session_date=dates[2])
+        qualify_valuations(result, bars, MarketEvidence((), 'manifest', SCOPE), None, session_date=dates[2])
     session.submit_targets({SYMBOL: 0.})
     session.advance()
     assert session.result.positions.loc[lambda x: x.symbol.eq(SYMBOL)].shares.iloc[-1] == shares
@@ -64,15 +70,15 @@ def test_marks_preserve_shares_and_cannot_trade_or_qualify(mark):
 def test_publication_variant_is_distinct_from_hindsight():
     hindsight, bounded = definitions()[1:3]
     row = pd.Series(dict(suspended=1, raw_close=float('nan')))
-    assert hindsight.hindsight and hindsight.close_mark(pd.Timestamp('2023-05-19'), SYMBOL, row) == .11
+    assert hindsight.hindsight and hindsight.close_mark(pd.Timestamp('2051-05-19'), SYMBOL, row) == .11
     assert not bounded.hindsight
-    assert bounded.close_mark(pd.Timestamp('2023-05-19'), SYMBOL, row) == .4
-    assert bounded.close_mark(pd.Timestamp('2023-05-20'), SYMBOL, row) == .4
-    assert bounded.close_mark(pd.Timestamp('2023-05-22'), SYMBOL, row) == .11
+    assert bounded.close_mark(pd.Timestamp('2051-05-19'), SYMBOL, row) == .4
+    assert bounded.close_mark(pd.Timestamp('2051-05-20'), SYMBOL, row) == .4
+    assert bounded.close_mark(pd.Timestamp('2051-05-22'), SYMBOL, row) == .11
     assert bounded.identity != hindsight.identity
 
 
-@pytest.mark.parametrize('boundary', ['2023-06-15', '2023-06-30', '2023-08-30'])
+@pytest.mark.parametrize('boundary', ['2051-06-15', '2051-06-30', '2051-08-30'])
 def test_expiry_stops_before_partial_session(boundary):
     session, _, _ = account(definitions()[0], boundary=boundary)
     session.advance(); session.advance()
@@ -80,7 +86,7 @@ def test_expiry_stops_before_partial_session(boundary):
     with pytest.raises(SchemaError, match='REASSESSMENT_REQUIRED'):
         session.advance()
     pd.testing.assert_frame_equal(session.result.nav, before.nav)
-    assert session.snapshot.as_of.normalize() == pd.Timestamp('2023-05-22')
+    assert session.snapshot.as_of.normalize() == pd.Timestamp('2051-05-22')
 
 
 def test_ordinary_session_unchanged_and_independent():
@@ -90,7 +96,7 @@ def test_ordinary_session_unchanged_and_independent():
     assert ordinary.result.positions.mark_price.iloc[-1] == 1.
     assert zero.result.positions.mark_price.iloc[-1] == 0.
     with pytest.raises(SchemaError, match='UNQUALIFIED_HELD_CLOSE'):
-        qualify_valuations(ordinary.result, bars, MarketEvidence((), 'manifest'), None, session_date=dates[2])
+        qualify_valuations(ordinary.result, bars, MarketEvidence((), 'manifest', SCOPE), None, session_date=dates[2])
     ordinary.advance()
     assert zero.snapshot.as_of.normalize() == dates[2]
 
@@ -109,7 +115,7 @@ def test_reproducible_fifo_cash_and_fees():
 def test_changed_source_requires_reassessment():
     spec = definitions()[0]
     with pytest.raises(SchemaError, match='REASSESS_SOURCE_STATE'):
-        spec.close_mark(pd.Timestamp('2023-05-19'), SYMBOL, pd.Series(dict(suspended=0, raw_close=.4)))
+        spec.close_mark(pd.Timestamp('2051-05-19'), SYMBOL, pd.Series(dict(suspended=0, raw_close=.4)))
 
 
 def test_failed_scenario_day_discards_other_security_fill_and_cash():
@@ -120,13 +126,13 @@ def test_failed_scenario_day_discards_other_security_fill_and_cash():
     bars.loc[bad, 'raw_close'] = float('nan')
     session._bars.loc[bad, 'raw_close'] = float('nan')
     prior = session.result
-    evidence = MarketEvidence((), 'manifest')
+    evidence = MarketEvidence((), 'manifest', SCOPE)
     prior_marks = qualify_valuations(prior, bars, evidence, None)
     state = dict(session=session, prior=prior, prior_marks=prior_marks, bars=bars,
         dates=dates, baseline_day=dates[1], plan={dates[1]: {SYMBOL: 0., '000541.SZ': .1}},
         evidence=evidence, observations={})
     accepted, marks, blocker = consume(state, spec)
-    assert blocker['date'] == '2023-05-19'
+    assert blocker['date'] == '2051-05-19'
     assert 'UNQUALIFIED_HELD_CLOSE' in blocker['reason']
     assert session.result.trades.execution_date.eq(dates[2]).any()
     for field in ('nav', 'trades', 'positions', 'rejections', 'target_comparison'):
@@ -138,14 +144,14 @@ def test_failed_scenario_day_discards_other_security_fill_and_cash():
 def test_conditional_account_reconciles_with_shared_audit(mark):
     spec = replace(definitions()[0], mark=mark)
     session, bars, dates = account(spec)
-    evidence = MarketEvidence((), 'manifest')
+    evidence = MarketEvidence((), 'manifest', SCOPE)
     prior = session.result
     state = dict(session=session, prior=prior,
         prior_marks=qualify_valuations(prior, bars, evidence, None), bars=bars,
         dates=dates, baseline_day=dates[1], plan={dates[1]: {SYMBOL: 0., '000541.SZ': .1}},
         evidence=evidence, observations={})
     accepted, marks, blocker = consume(state, spec)
-    assert blocker['date'] == '2023-06-15'
+    assert blocker['date'] == '2051-06-15'
     assert accepted.positions.loc[accepted.positions.symbol.eq(SYMBOL)].shares.eq(133700).all()
     audit = audit_ledger(accepted, bars, session.engine.config.initial_cash, valuation_prices=marks)
     assert all(audit[k] for k in ('cash', 'shares', 'equity', 'fees'))
