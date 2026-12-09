@@ -26159,6 +26159,24 @@
       ],
       "preservation_record_commit": "bef90f103733da691ed8e38902a25cd1b9376e85",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-non-src-final-preservation"
+    },
+    {
+      "project": "reconciliation-final-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tests/integrations/measure_demo_reconciliation_m14.py",
+          "source_commit": "524b153d02cdf6d875afb815b4c80f4927205fa1",
+          "source_blob": "949fd2fa3c8d1f11e3bb6b73ef33f7e906a262b1"
+        },
+        {
+          "source": "tests/integrations/test_demo_reconciliation_m14.py",
+          "source_commit": "524b153d02cdf6d875afb815b4c80f4927205fa1",
+          "source_blob": "cbbe62c84de496e552c8bfd304844171ae954a4c"
+        }
+      ],
+      "preservation_record_commit": "ee9fab22cec0143322eb7d193f2fcb78a1dd2d07",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-reconciliation-final-preservation"
     }
   ]
 }

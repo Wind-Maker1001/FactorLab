@@ -3938,10 +3938,18 @@
         "docs/strategies/DUAL_MA_VALIDATION.md"
       ],
       "validation": "Bounded current-reader review found no actual readers of the 20 retiring originals; the distribution rejection case reads a separate frozen fixture copy. Five incoming links in three current documents resolve to original revision 32ec677f6ae02249ab8a3a2ae6121451b9a33d6b. Documentation-only closure; no tests required."
+    },
+    {
+      "project": "reconciliation-final-consumer-closure",
+      "preservation_record_commit": "ee9fab22cec0143322eb7d193f2fcb78a1dd2d07",
+      "public_removed": [
+        "tests/integrations/measure_demo_reconciliation_m14.py"
+      ],
+      "validation": "Targeted extracted gateway recovery cases cover ordinary, repeated and late-fill reconciliation with exact fee and durable-state assertions."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1851,
+    "removed_paths": 1852,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

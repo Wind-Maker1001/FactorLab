@@ -41161,12 +41161,15 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Fixed full-reconciliation cost measurement; retain runtime reconciliation fault regressions independently.",
-      "bytes": 3497,
-      "physical_lines": 67,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 3497,
       "baseline_physical_lines": 67,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "SEMANTIC_CONTRACT_INVENTORY"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "SEMANTIC_CONTRACT_INVENTORY",
+      "research_commit": null,
+      "destination": "archives/engineering/reconciliation-measurement/snapshot/tests/integrations/measure_demo_reconciliation_m14.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tests/integrations/test_alpaca_acceptance_cash.py",
@@ -42648,13 +42651,13 @@
       "path": "tests/integrations/test_demo_reconciliation_m14.py",
       "category": "CURRENT_SOFTWARE_TEST",
       "planned_action": "KEEP",
-      "reason": "Observed contract cases include test_canceled_late_fill_and_restart_preserve_fee, test_full_trade_page_is_not_evidence_of_completeness, test_history_conflict_closes_gate_without_overwriting_confirmation, test_partial_disconnect_and_trade_order_do_not_invent_missing_fills. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
+      "reason": "Offline fixed-scale reconciliation timing and GET-count measurement controller retires. Current reconciliation tests retain independently declared canceled-order history, late-fill fee accounting, unchanged durable state without new fills, repeated gateway recovery idempotence and GET-only exchange access. Financial gateway implementation remains unchanged.",
       "bytes": 5595,
       "physical_lines": 137,
       "baseline_bytes": 5595,
       "baseline_physical_lines": 137,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "CONTRACT_INVENTORY_REVIEW"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tests/integrations/test_demo_recovery_pagination_f12.py",
@@ -56994,7 +56997,7 @@
   "counts_by_category": {
     "CURRENT_RELEASE_LEGAL_BUILD": 18,
     "CURRENT_CI_CONTROLS": 5,
-    "HISTORICAL_ENGINEERING": 9,
+    "HISTORICAL_ENGINEERING": 8,
     "CORE": 500,
     "PUBLIC_RESEARCH_INFRASTRUCTURE": 209,
     "CURRENT_DEPLOYMENT": 75,
@@ -57019,7 +57022,7 @@
   },
   "counts_by_planned_action": {
     "KEEP": 2301,
-    "MIGRATE": 12,
+    "MIGRATE": 11,
     "FOLLOW_CONSUMERS": 42,
     "REVIEW": 63,
     "SPLIT": 16
@@ -57037,8 +57040,8 @@
   },
   "unreviewed_count": 0,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2424,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1301,
+    "BASELINE_RETAINED": 2423,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1302,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "REMOVED_RELOCATED_PUBLIC": 1,
     "NEW": 10

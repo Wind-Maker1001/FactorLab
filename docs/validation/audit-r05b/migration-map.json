@@ -60117,7 +60117,7 @@
     {
       "source": "tests/integrations/measure_demo_reconciliation_m14.py",
       "category": "HISTORICAL_ENGINEERING",
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "family": "reconciliation-measurement",
       "reason": "Fixed full-reconciliation cost measurement; retain runtime reconciliation fault regressions independently.",
       "status": "SEMANTIC_CONTRACT_INVENTORY",
@@ -60137,9 +60137,12 @@
       "source_blob": "949fd2fa3c8d1f11e3bb6b73ef33f7e906a262b1",
       "bytes": 3497,
       "physical_lines": 67,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "ee9fab22cec0143322eb7d193f2fcb78a1dd2d07",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-reconciliation-final-preservation",
+      "consumer_closure": "Offline fixed-scale reconciliation timing and GET-count measurement controller retires. Current reconciliation tests retain independently declared canceled-order history, late-fill fee accounting, unchanged durable state without new fills, repeated gateway recovery idempotence and GET-only exchange access. Financial gateway implementation remains unchanged."
     },
     {
       "source": "tests/market_admission/test_revision_contract.py",
@@ -69722,6 +69725,18 @@
       "category": "CURRENT_PUBLIC_DOCUMENTATION",
       "reason": "Current public data/provider, architecture, execution, strategy, installation or user interface contract. Keep reusable behavior and admission boundaries; historical references do not make the whole guide historical-only.",
       "lifecycle": "CURRENT_PUBLIC_DOCUMENTATION"
+    },
+    {
+      "source": "tests/integrations/test_demo_reconciliation_m14.py",
+      "source_commit": "524b153d02cdf6d875afb815b4c80f4927205fa1",
+      "source_blob": "cbbe62c84de496e552c8bfd304844171ae954a4c",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "ee9fab22cec0143322eb7d193f2fcb78a1dd2d07",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-reconciliation-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Offline fixed-scale reconciliation timing and GET-count measurement controller retires. Current reconciliation tests retain independently declared canceled-order history, late-fill fee accounting, unchanged durable state without new fills, repeated gateway recovery idempotence and GET-only exchange access. Financial gateway implementation remains unchanged."
     }
   ],
   "mixed_registration_closures": {
