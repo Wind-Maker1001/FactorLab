@@ -26,8 +26,6 @@ def build_wheel(repository, commit, output):
         (resources/'research-build.json').write_text(json.dumps({'commit': commit}), encoding='utf-8')
         for name in ('colab_job.py', 'colab_resources.py'):
             (resources/name).write_bytes((source/'tools/research'/name).read_bytes())
-        for name in ('mc_colab_02_reliability', 'mc_colab_02_scale'):
-            (resources/(name+'.json')).write_bytes((source/'configs/research'/(name+'.json')).read_bytes())
         subprocess.run([sys.executable, '-m', 'build', '--wheel', '--outdir', str(output), str(source)], check=True)
     return list(output.glob('*.whl'))
 

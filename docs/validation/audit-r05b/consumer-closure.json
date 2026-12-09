@@ -470985,6 +470985,16 @@
       "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "configs/research/mc_colab_02_reliability.json": {
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02_reliability.json",
+      "research_commit": "86ea42b4b01bd71404c5bb2f792aeb54a9dc21d0",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/mc_colab_02_scale.json": {
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02_scale.json",
+      "research_commit": "86ea42b4b01bd71404c5bb2f792aeb54a9dc21d0",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "configs/research/mc_colab_03.json": {
       "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_03.json",
       "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",

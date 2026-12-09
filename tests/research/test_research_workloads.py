@@ -57,10 +57,10 @@ def test_bootstrap_admission_reads_archive_shape_without_materializing_history(t
 
 
 def test_benchmark_cells_are_sequential_and_seed_workers_bounded(tmp_path, monkeypatch):
-    from pathlib import Path
     from factorlab.experiments import research_workloads
     from factorlab.experiments.research_selection import select_task
-    config = json.loads((Path(__file__).parents[2]/'configs/research/mc_colab_02_scale.json').read_text())
+    from factorlab.experiments.research_workloads import benchmark_config
+    config = benchmark_config('mc_colab_02_scale')
     monkeypatch.setattr(research_workloads, 'benchmark_config', lambda _: config)
     value = task('benchmark')
     value.update(memory_budget_mb=8192)
@@ -161,9 +161,9 @@ def test_benchmark_disk_admission_matches_execution_budget(tmp_path, monkeypatch
 
 def test_benchmark_execution_uses_actual_seed_concurrency(tmp_path, monkeypatch):
     import pytest
-    from pathlib import Path
     from factorlab.experiments import monte_carlo_benchmark as benchmark
-    config = json.loads((Path(__file__).parents[2]/'configs/research/mc_colab_02_scale.json').read_text())
+    from factorlab.experiments.research_workloads import benchmark_config
+    config = benchmark_config('mc_colab_02_scale')
     class Planned(Exception):
         pass
     seen = []

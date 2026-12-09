@@ -385,7 +385,7 @@
     {
       "source": "configs/research/mc_colab_02_reliability.json",
       "family": "heterogeneous-mc-benchmark",
-      "action": "ARCHIVE",
+      "action": "RELOCATE_CURRENT_RESOURCE_PRESERVE_ORIGINAL",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -394,13 +394,18 @@
       "source_blob": "b18edfb3f8c9f4d8247fb6b79c152b1bf2fab976",
       "bytes": 889,
       "physical_lines": 16,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "86ea42b4b01bd71404c5bb2f792aeb54a9dc21d0",
+      "redistribution_review": "REVIEWED_AUTHORED_FIXED_CONFIGURATION_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Registered profiles remain current public capability at src/factorlab/resources with unchanged numerical parameters. Existing benchmark_config loader, Colab launcher, ordinary wheel and resource-admission tests share this home. Commit-pinned wheel builder no longer injects duplicate configs. Launcher imports current monte_carlo_benchmark implementation.",
+      "category": "MIXED_CURRENT_AND_HISTORICAL",
+      "public_destination": "src/factorlab/resources/mc_colab_02_reliability.json"
     },
     {
       "source": "configs/research/mc_colab_02_scale.json",
       "family": "heterogeneous-mc-benchmark",
-      "action": "ARCHIVE",
+      "action": "RELOCATE_CURRENT_RESOURCE_PRESERVE_ORIGINAL",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -409,8 +414,13 @@
       "source_blob": "ccc16c3f914e9988bd88c0eb2c653d7a5653941e",
       "bytes": 1302,
       "physical_lines": 19,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "86ea42b4b01bd71404c5bb2f792aeb54a9dc21d0",
+      "redistribution_review": "REVIEWED_AUTHORED_FIXED_CONFIGURATION_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Registered profiles remain current public capability at src/factorlab/resources with unchanged numerical parameters. Existing benchmark_config loader, Colab launcher, ordinary wheel and resource-admission tests share this home. Commit-pinned wheel builder no longer injects duplicate configs. Launcher imports current monte_carlo_benchmark implementation.",
+      "category": "MIXED_CURRENT_AND_HISTORICAL",
+      "public_destination": "src/factorlab/resources/mc_colab_02_scale.json"
     },
     {
       "source": "configs/research/mc_colab_03.json",

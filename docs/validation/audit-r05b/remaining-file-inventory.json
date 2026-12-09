@@ -594,24 +594,30 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 889,
-      "physical_lines": 16,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 889,
       "baseline_physical_lines": 16,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "86ea42b4b01bd71404c5bb2f792aeb54a9dc21d0",
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02_reliability.json",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "configs/research/mc_colab_02_scale.json",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 1302,
-      "physical_lines": 19,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1302,
       "baseline_physical_lines": 19,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "86ea42b4b01bd71404c5bb2f792aeb54a9dc21d0",
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02_scale.json",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "configs/research/mc_colab_03.json",
@@ -53366,8 +53372,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3648,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 505,
+    "BASELINE_RETAINED": 3646,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 507,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

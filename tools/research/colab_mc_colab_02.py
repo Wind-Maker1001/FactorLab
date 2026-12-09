@@ -67,7 +67,8 @@ def execute(output, source, commit):
     import psutil
     import scipy
     import pynvml
-    from factorlab.experiments.mc_colab_benchmark import run_study, write_json
+    from factorlab.experiments.monte_carlo_benchmark import run_study, write_json
+    from factorlab.experiments.research_workloads import benchmark_config
     loaded = {'numpy':np.__version__, 'cupy-cuda13x':cp.__version__,
         'scipy':scipy.__version__, 'psutil':psutil.__version__}
     for name, actual in loaded.items():
@@ -96,7 +97,7 @@ def execute(output, source, commit):
         if remaining<60:
             outcomes.append(dict(stage=name,status='NOT_STARTED_TIME_RESERVE'))
             continue
-        config=json.loads((source/'configs/research'/filename).read_text())
+        config=benchmark_config(Path(filename).stem)
         config['budget_seconds']=remaining-30
         try:
             result=run_study(config,output/name,device=device,
