@@ -1596,10 +1596,19 @@
       ],
       "retained_current_node": "tests/research/test_neural_models.py::test_training_forwards_shared_preprocessor_and_reloads",
       "validation": "Reuse prior two passed extracted preprocessing cases. All original historical assertions preserved unchanged."
+    },
+    {
+      "project": "frozen-incumbent-replay",
+      "research_commit": "b712a9a307ed115cdc077a8e106caa7212c2519a",
+      "public_removed": [
+        "tools/research/replay_p11_03_incumbent.py"
+      ],
+      "remaining_campaign_consumer": "src/factorlab/research/multi_mechanism.py",
+      "closure": "Consumption ledger original bodies moved into their actual remaining historical consumer; no reverse research dependency, no simulator campaign registry, historical family migration still required."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 430,
+    "removed_paths": 431,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
@@ -1679,5 +1688,15 @@
       "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION": 116
     },
     "classification": "Existing asset ledger; no new repository scan; not a zero-residue claim."
+  },
+  "binance_physical_split": {
+    "status": "PASS",
+    "research_originals_commit": "bda2eed66a1c170e22d652d7d567ece4d4361b85",
+    "financial_and_release": "17 passed in 8.75s",
+    "generic_automatic": "15 passed in 180.80s",
+    "remaining_campaign_consumer": "4 passed in 5.34s",
+    "current_release_location": "src/factorlab/integrations/binance_futures_trading/champion_release_adapter.py",
+    "stress_regimes": "Explicit authored caller inputs; no imported historical observed-rate default",
+    "remaining_family_migration": "multi_mechanism campaign and registered consumers remain classified historical, with original OOS logic campaign-local."
   }
 }

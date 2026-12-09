@@ -15466,11 +15466,11 @@
     },
     {
       "source": "tests/research/test_binance_champion_research.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
-      "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP_AFTER_SPLIT",
+      "family": "usd-m-financial-execution",
+      "reason": "Financial simulator/funding/partial-fill/budget/halt/exit/stress assertions remain public. Native release integration uses authored selection fixtures. Fixed NVDA selection, OOS history and exporter assertions retained in original archived test.",
+      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
       "purpose": "Unit tests & Section 9A synthetic protocol acceptance for P8-S02-F01 Binance Champion Selector.",
       "fixtures": [],
       "test_functions": [
@@ -15540,7 +15540,10 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "research_commit": "bda2eed66a1c170e22d652d7d567ece4d4361b85",
+      "historical_destination": "reproduction/binance_perpetual/snapshot/tests/research/test_binance_champion_research.py",
+      "validation": "17 passed in 8.75s"
     },
     {
       "source": "tests/research/test_binance_client.py",
@@ -20143,11 +20146,11 @@
     },
     {
       "source": "tests/research/test_factor_metrics_golden.py",
-      "category": "MIXED_CURRENT_AND_HISTORICAL",
-      "action": "SPLIT",
-      "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
+      "family": "factor-metrics-differential-contract",
+      "reason": "All eight functions verify current evaluator mathematics on seeded synthetic inputs, failure contracts, mutation isolation, quantile membership and tie behavior. Immutable predecessor source and generated golden tables are active mathematical test oracles; their checksum binds the regression oracle, not a historical strategy result or publication authority.",
+      "status": "ASSERTION_OWNERSHIP_CONFIRMED",
       "purpose": "Differential contract tests against an immutable pre-optimization evaluator.",
       "fixtures": [],
       "test_functions": [
@@ -20176,8 +20179,7 @@
       "consumers": [
         "tests/research/test_factor_performance_diagnostic.py",
         "tests/security/test_independent_controls.py"
-      ],
-      "node_decision_reference": "mixed_node_details"
+      ]
     },
     {
       "source": "tests/research/test_factor_metrics_report_phase1.py",

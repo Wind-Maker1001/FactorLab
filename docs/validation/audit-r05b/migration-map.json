@@ -39034,7 +39034,7 @@
       "family": "automatic",
       "action": "KEEP",
       "lifecycle": "CORE",
-      "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
+      "reason": "Generic custom-strategy workflow retained; fixed Binance campaign dispatch and orchestration removed.",
       "suggested_minimal_adaptations": "Preserve public API and algorithm; update imports to extracted public callables where listed.",
       "module_header": "Bounded custom-strategy research over existing execution and tracker APIs.",
       "callables": [
@@ -39146,7 +39146,9 @@
         ],
         "current_capability": "Generic custom-strategy selection and replay",
         "status": "PRESERVED_NOT_YET_COMMITTED"
-      }
+      },
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "public_split": "COMPLETED"
     },
     {
       "source": "src/factorlab/research/binance_model_evidence.py",
@@ -39252,9 +39254,9 @@
     {
       "source": "src/factorlab/research/binance_perpetual.py",
       "family": "binance_perpetual",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
+      "action": "KEEP",
       "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "reason": "Complete public simulator, loader, execution validation and explicit stress classification retained. Original campaign source preserved separately; fixed registration and consumed-history machinery removed.",
       "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
       "destination": "reproduction/binance_perpetual/snapshot/src/factorlab/research/binance_perpetual.py",
       "module_header": "Binance USD-M NVDAUSDT 1x LIMIT long-only automatic research engine.",
@@ -39463,15 +39465,17 @@
       "source_blob": "14b3886ba82845f976b50e887789fcdcba6f1859",
       "bytes": 120483,
       "physical_lines": 2502,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "RETAINED_PUBLIC_FINANCIAL_ENGINE_AFTER_SPLIT",
       "closure_blocker": {
         "consumer": "src/factorlab/research/automatic.py",
         "reason": "Published Binance execution contract is NVDA-specific and inseparable from campaign lifecycle without semantic change.",
         "attempted": "Reviewed dependency closure and existing Paper/grid/funding/limit-exit machinery; narrow extraction would promote almost the entire historical engine.",
         "resolution_required": "Split historical execution mode and its consumers from generic custom-strategy capability; migrate historical closure jointly. Do not promote whole campaign engine as generic extraction.",
         "status": "UNRESOLVED_NO_BEHAVIOR_CHANGE"
-      }
+      },
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "research_commit": "bda2eed66a1c170e22d652d7d567ece4d4361b85"
     },
     {
       "source": "src/factorlab/research/capital_execution.py",
@@ -59462,8 +59466,10 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "3706fef6378893115e286e9ee6b01e51324f8d0c",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "b712a9a307ed115cdc077a8e106caa7212c2519a",
+      "redistribution_review": "MIT_AUTHORED_SOURCE_ONLY"
     },
     {
       "source": "tools/research/replay_p17_capital.py",
@@ -61768,7 +61774,7 @@
         "validate_config:generic validation",
         "_run:generic execution"
       ],
-      "status": "ORIGINAL_COMMITTED_PUSHED_PUBLIC_SPLIT_PENDING",
+      "status": "PUBLIC_ENGINE_AND_AUTOMATIC_PHYSICAL_SPLIT_COMPLETED",
       "financial_engine_and_tests_original_preservation": {
         "research_commit": "bda2eed66a1c170e22d652d7d567ece4d4361b85",
         "assets": [
@@ -61813,7 +61819,18 @@
         ],
         "semantics": "Original function/class bodies retained. Decimal alias for execution helpers unchanged; synthetic funding uses explicit str conversions unchanged. Historical studies import extracted public implementations.",
         "validation": "18 passed in 17.16s"
-      }
+      },
+      "remaining_historical_consumption_ledger": {
+        "source": "src/factorlab/research/multi_mechanism.py",
+        "status": "CAMPAIGN_LOCAL_PENDING_COMPLETE_FAMILY_MIGRATION",
+        "reason": "Existing consumer retains its original OOS registry function bodies and historical floor; public simulator no longer owns or imports campaign provenance."
+      },
+      "validation": {
+        "financial_and_release": "17 passed in 8.75s",
+        "generic_automatic": "15 passed in 180.80s",
+        "remaining_historical_campaign": "4 passed in 5.34s"
+      },
+      "remaining_scope": "Multi-mechanism family still awaits complete project migration; its ledger is now campaign-local, not simulator-owned."
     }
   }
 }

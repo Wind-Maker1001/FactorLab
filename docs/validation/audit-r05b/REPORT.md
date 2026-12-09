@@ -42,11 +42,11 @@ P19-R01 的 `traded-grid-funding-events.csv` 经协议输入链确认派生自�
 
 `tests/fixtures/p12_02_stochastic/paths.npz` 的全部冻结 study/scenario 路径已由固定 seed 的合成校准精确重现；7 项回归通过（5.60s，18 条既有 NumPy timezone warnings），该 fixture 不按历史行情输入排除。
 
-混合 `automatic.py` 的基线原件已补充保全到 Binance 历史项目快照，公共通用能力保留，历史模式节点及验证/dispatch 分支已记录拆分边界；尚未删除公共分支。迁移映射中 608 条无保全状态记录经批量核对为 598 条 KEEP 与 10 条公共内部迁移，不是待复制历史资产。
+混合 `automatic.py` 的基线原件已补充保全到 Binance 历史项目快照，公共通用能力保留，历史模式节点及验证/dispatch 分支已记录拆分边界；公共历史分支现已迁出，通用流程保留。迁移映射中 608 条无保全状态记录经批量核对为 598 条 KEEP 与 10 条公共内部迁移，不是待复制历史资产。
 
 ## 未闭合的公共消费者
 
-`research/automatic.py` 的 Binance 模式仍依赖 `research/binance_perpetual.py`。该合同显式限定 NVDAUSDT，并包含历史消费截止时间及既有研究身份；模拟器同时依赖 `experiments/grid_f11_f08_offline.py` 的 campaign 生命周期。POST 配额、限价带、合成订单簿及退出尝试语义已从原实验提取至 `research/paper_execution.py`，因果输入及配置构造扩展既有 `strategies/grid_adaptive.py`，18 项定向回归通过。金融模拟器必须完整保留，不能仅保留资金费算术或 target_quantity。固定 NVDA 选拔、历史消费注册与导出仍需迁出；`automatic.py` 的历史执行模式、通用自定义策略能力及混合测试正在按此边界拆分。
+`research/automatic.py` 的 Binance 模式仍依赖 `research/binance_perpetual.py`。该合同显式限定 NVDAUSDT，并包含历史消费截止时间及既有研究身份；模拟器同时依赖 `experiments/grid_f11_f08_offline.py` 的 campaign 生命周期。POST 配额、限价带、合成订单簿及退出尝试语义已从原实验提取至 `research/paper_execution.py`，因果输入及配置构造扩展既有 `strategies/grid_adaptive.py`，18 项定向回归通过。金融模拟器必须完整保留，不能仅保留资金费算术或 target_quantity。固定 NVDA 选拔、历史消费注册与导出仍需迁出；`automatic.py` 历史分支及混合测试已按此边界拆分；multi-mechanism 的历史 OOS 注册逻辑已归回其自身，项目族仍需整体迁移。
 
 ## 验证
 
@@ -95,3 +95,7 @@ P20 混合测试已物理拆分：原测试完整保全于科研提交 `552a15e4
 Binance 金融依赖闭包：预算持久化 broker、执行假设、限价退出规划提取到 research.paper_execution；因果小时输入、合成 funding 和 Grid 配置构造扩展既有 strategies.grid_adaptive。函数体不变，旧研究入口改为使用同一公共实现，18 项定向回归通过。原始文件在仓库外本地保全，未据此授权上传含历史观察的源码。
 
 执行原语提取定向回归：18 passed in 17.16s，覆盖离线生命周期、限价退出及因果 funding。
+
+Factor metrics golden 测试按断言职责确认为当前软件回归，不再列为混合迁移：八个函数针对固定 seed 合成输入验证当前数学、异常、输入隔离及分位成员。冻结参考源码和合成 golden tables 是仍在使用的数学 oracle，不是历史策略结果；原断言及 fixture 保持不动。
+
+Binance 物理拆分已完成：完整金融模拟器及预算/funding/halt/exit 断言留在公共侧，固定 NVDA 选拔、历史 OOS 和导出断言由原测试快照保全。发布 envelope 归入既有 release adapter，测试改用合成 selection fixture；压力情景显式传入，不带入观察 funding 默认值。金融/发布测试 17 passed（8.75s）、通用 automatic 15 passed（180.80s）、历史 multi-mechanism 消费者 4 passed（5.34s）。原 engine/test 保全提交 `bda2eed66a1c170e22d652d7d567ece4d4361b85`。
