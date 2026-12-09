@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.compute import chunksize_for_tasks, create_process_pool
-from factorlab.experiments.grid_f11_f08_offline import DEFAULT_DEMO_WALLET, DEFAULT_PAPER_FEE_RATE, DEFAULT_PAPER_SLIPPAGE, DEFAULT_STRATEGY_CAP, MODEL_BASELINE, MODEL_F11_F08, MODEL_F11_ONLY, DemoGuardrails, FundingSchedule, default_demo_rules, execution_profile, replay_official_demo_lifecycle, run_offline_lifecycle
+from factorlab.experiments.grid_f11_f08_offline import DEFAULT_DEMO_WALLET, DEFAULT_PAPER_FEE_RATE, DEFAULT_PAPER_SLIPPAGE, DEFAULT_STRATEGY_CAP, MODEL_BASELINE, MODEL_F11_F08, MODEL_F11_ONLY, DemoGuardrails, FundingSchedule, default_demo_rules, execution_profile, run_offline_lifecycle
 from factorlab.experiments.grid_synthetic import generate_stochastic_grid_paths
 from factorlab.experiments.grid_monte_carlo import close_bars, stress_paths
 from factorlab.research.monte_carlo.reliability import summarize_paths

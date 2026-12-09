@@ -24637,6 +24637,39 @@
       ],
       "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-config-consumers-final-preservation"
+    },
+    {
+      "project": "p8-lifecycle-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/p8_r11_unified_lifecycle.py",
+          "source_commit": "a17006d1fa36f5c929ec4fc080554d38d7df019d",
+          "source_blob": "9eabe289de06712a6472ef430d3e1a7f99760a37"
+        },
+        {
+          "source": "src/factorlab/experiments/p8_r11_study.py",
+          "source_commit": "a17006d1fa36f5c929ec4fc080554d38d7df019d",
+          "source_blob": "d36b7ccc128c7da0c158a2d10f7699f5457ec93e"
+        },
+        {
+          "source": "tests/research/test_p8_r11_unified_lifecycle.py",
+          "source_commit": "a17006d1fa36f5c929ec4fc080554d38d7df019d",
+          "source_blob": "0ebc960d859bcc98e3b7fd98dc852c1f1e25dd29"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_f11_f08_offline.py",
+          "source_commit": "a17006d1fa36f5c929ec4fc080554d38d7df019d",
+          "source_blob": "ad275dd126a1fad857d51d8ff8d66ea112cf9659"
+        },
+        {
+          "source": "src/factorlab/experiments/p8_r09_study.py",
+          "source_commit": "a17006d1fa36f5c929ec4fc080554d38d7df019d",
+          "source_blob": "7a2bfecd47ca058143c6f3556f7231969b903821"
+        }
+      ],
+      "preservation_record_commit": "7f854027c0f10dd4ea3bec56f9326678cee896e2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8-final-preservation"
     }
   ]
 }

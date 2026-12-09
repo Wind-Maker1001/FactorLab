@@ -3599,6 +3599,12 @@
       "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652",
       "public_removed": [],
       "validation": "Existing passing batches reused: 186 initial,16 local/forward and189 remaining YAML cases. Authoritative-tree paired-worker case passed. Eleven stale admission expectations were corrected to the baseline strict rejection contract; all11 targeted cases passed in26.97s. Production admission unchanged; no fitting or successful outputs permitted for unqualified inputs."
+    },
+    {
+      "project": "p8-lifecycle-consumer-closure",
+      "preservation_record_commit": "7f854027c0f10dd4ea3bec56f9326678cee896e2",
+      "public_removed": [],
+      "validation": "Eight retained unified lifecycle tests passed after historical handoff extraction. Additional actual engine/FIFO test passed with caller wallet1234.50 and SYNTHUSDT instrument, including CASH wallet assertions. Financial execution engines and generic algorithms remain intact."
     }
   ],
   "incremental_delivered_inventory": {

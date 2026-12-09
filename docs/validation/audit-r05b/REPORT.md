@@ -353,3 +353,5 @@ Current exploratory acquisition APIs and CLI require caller-declared history and
 Original MC05 report and run evidence, exact original-byte manifest verifier and its exclusive test suite retire together. The mixed F01 suite loses only its original historical evidence identity assertion; current simulation, nested RNG streams, financial replay and calibration rejection tests remain unchanged. Historical grid configuration remains until separate current fixture consumers close.
 
 Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.
+
+Current lifecycle engine retains financial, FIFO, funding and cancel/fill contracts. Unified execution forwards caller instrument and opening wallet including CASH accounting. Unconsumed historical S02 handoff publisher and official Gen1/Gen2 reconstruction retire with only their exclusive assertions; unused imports are removed.

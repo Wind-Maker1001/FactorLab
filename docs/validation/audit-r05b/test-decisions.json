@@ -27659,7 +27659,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Bounded market acquisition remains in the current feed owner with quote-volume and request-boundary assertions. Fixed P16 measurement and P8 report/reconciliation campaigns retire with complete originals. Independent conflict fixtures and declared inventory licensing close P16 and P21 dossier consumers; funding observation no longer reads the historical P15 configuration.",
+      "reason": "Current lifecycle engine retains financial, FIFO, funding and cancel/fill contracts. Unified execution forwards caller instrument and opening wallet including CASH accounting. Unconsumed historical S02 handoff publisher and official Gen1/Gen2 reconstruction retire with only their exclusive assertions; unused imports are removed.",
       "status": "SPLIT_VALIDATED",
       "purpose": "Unit and integration tests for FactorLab P8-R11 Unified F11/F08 Grid Lifecycle.",
       "fixtures": [],
@@ -27708,7 +27708,7 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "preservation_record_commit": "6fe21658d1a5c7ae6e56228c095465fd2372f3ce"
+      "preservation_record_commit": "7f854027c0f10dd4ea3bec56f9326678cee896e2"
     },
     {
       "source": "tests/research/test_p9_02_recovery.py",

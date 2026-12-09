@@ -38,7 +38,6 @@ from factorlab.experiments.p8_r11_unified_lifecycle import (
     ALL_FUNDING_REGIMES,
     LIFECYCLE_LABELS,
     UNIFIED_EXECUTION_MODEL_VERSION,
-    build_s02_handoff_contract,
     holm_bonferroni_adjust,
     paired_statistical_test_unrounded,
     run_unified_lifecycle,
