@@ -241,6 +241,9 @@ class Catalog:
             outcome_reason = outcome.get('reason',outcome.get('error')) if isinstance(outcome,dict) else outcome
             summary['failure_reason'] = run['validation'].get('reason',outcome_reason)
             observed = [tracker._path('runs',identifier),tracker._path('experiments',record['experiment_id'])]
+            compact = run['validation'].get('financial_summary_reference')
+            if compact:
+                observed.append(Path(run['validation']['results_directory']) / compact)
             reference = run['validation'].get('financial_result_reference')
             directory = run['validation'].get('results_directory')
             if directory and reference in {'report.json','study.json'}:

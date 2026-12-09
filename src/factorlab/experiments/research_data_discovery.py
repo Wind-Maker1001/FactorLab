@@ -338,6 +338,8 @@ def match_catalog(assets, requirement, *, limit=50, offset=0):
         for rows in groups.values():
             first = rows[0]
             combined = dict(first)
+            combined.update(asset_id=None, location=None, start=None, end=None,
+                            accessibility='NOT_CHECKED')
             combined['symbols'] = (sorted({symbol for row in rows for symbol in row['symbols']})
                                    if all(row.get('symbols') is not None for row in rows) else None)
             base = {key: value for key, value in requirement.items()

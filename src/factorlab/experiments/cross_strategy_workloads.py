@@ -120,6 +120,13 @@ def validate_inputs(inputs):
     return definition, data, returns, available_at
 
 
+def required_extras(inputs):
+    definition, _, _, _ = validate_inputs(inputs)
+    methods = definition['protocol'].get('methods', METHODS)
+    return ('research-portfolio',) + (('research-skfolio',) if
+        set(methods) & {'risk_budgeting', 'risk_parity', 'hrp', 'cvar'} else ())
+
+
 def admission_bytes(inputs):
     definition, _, returns, _ = validate_inputs(inputs)
     protocol = definition['protocol']
@@ -136,7 +143,8 @@ def run_cross_strategy(inputs, output):
     from factorlab.experiments.research_batch import save
     definition, data, returns, available_at = validate_inputs(inputs)
     from factorlab.research.cross_strategy.study import AllocationProtocol, replay_allocations
-    controls = dict(definition['protocol'], qualification=definition['qualification'])
+    controls = dict(definition['protocol'], qualification=definition['qualification'],
+                    return_period=data['strategies'][0]['return_period'])
     for name in ('methods', 'risk_budget'):
         if name in controls:
             controls[name] = tuple(controls[name])

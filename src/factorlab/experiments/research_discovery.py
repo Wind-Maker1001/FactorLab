@@ -258,6 +258,34 @@ def validate_report(path):
 
 
 def _financial_summary(run, max_bytes=262144):
+    compact = run['validation'].get('financial_summary_reference')
+    if compact:
+        from hashlib import sha256
+        receipt = run['artifacts'].get(compact)
+        if compact != 'financial-summary.json' or not receipt:
+            raise ValueError('Invalid financial summary reference')
+        path = Path(run['validation']['results_directory']) / compact
+        if Path(receipt['path']) != path:
+            raise ValueError('Financial summary path identity mismatch')
+        with path.open('rb') as stream:
+            content = stream.read(max_bytes + 1)
+        if len(content) > max_bytes:
+            return dict(reference=str(path), status='EXCEEDS_SUMMARY_BYTE_LIMIT', max_bytes=max_bytes)
+        if sha256(content).hexdigest() != receipt['sha256']:
+            raise ValueError('Financial summary checksum mismatch')
+        value = json.loads(content)
+        if value['schema_version'] != 1 or value['details'] != {
+                name: {key: run['artifacts'][name][key] for key in ('sha256', 'size')
+                       if key in run['artifacts'][name]}
+                for name in ('report.json', 'study.json') if name in run['artifacts']}:
+            raise ValueError('Financial detail receipt identity mismatch')
+        result = dict(reference=str(path), status='VERIFIED_SUMMARY',
+                      summary=value['projections']['report.json'],
+                      detail_verification='NOT_VERIFIED', details=value['details'])
+        if 'study.json' in value['projections']:
+            result['study'] = dict(status='VERIFIED_SUMMARY',
+                                   summary=value['projections']['study.json'])
+        return result
     reference = run['validation'].get('financial_result_reference')
     directory = run['validation'].get('results_directory')
     if not reference or not directory:

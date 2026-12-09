@@ -104,6 +104,36 @@ def test_quality_sha_and_no_admission(catalog):
     assert d["historical_pit"] is False and d["formal_admission"] is False
 
 
+@pytest.mark.parametrize('has_manifest', [False, True])
+def test_quality_public_projection_preserves_source_hash(tmp_path, has_manifest):
+    quality = {'ready_rows': 12, 'nested': {'API_TOKEN': 'synthetic-secret', 'zero': 0,
+               'path': 'C:\\private\\input.csv'}, 'source': '/private/input.csv'}
+    (tmp_path / 'quality.json').write_text(json.dumps(quality), encoding='utf-8')
+    manifest = b'{"status":"PARTIAL","formal_admission":false}'
+    if has_manifest:
+        (tmp_path / 'manifest.json').write_bytes(manifest)
+    config = tmp_path / 'console.json'
+    config.write_text(json.dumps({'projects': [{'id': 'p6-d01', 'title': 'Synthetic quality', 'root': '.',
+        'files': ['quality.json', 'manifest.json']}], 'trackers': []}), encoding='utf-8')
+    view = Catalog(config).evidence('p6-d01')
+    assert view['quality'] == {'ready_rows': 12, 'nested': {'API_TOKEN': '[REDACTED]',
+                              'zero': 0, 'path': '[LOCAL_PATH]'}, 'source': '[LOCAL_PATH]'}
+    assert json.loads((tmp_path / 'quality.json').read_text(encoding='utf-8')) == quality
+    if has_manifest:
+        assert view['manifest_sha256'] == hashlib.sha256(manifest).hexdigest()
+        assert view['formal_admission'] is False
+    else:
+        assert view['status'] == 'UNKNOWN'
+
+
+def test_public_redacts_secret_arguments_but_retains_reproduction_values():
+    command = ['python', '--seed', '42', '--token', 'secret', '--password=other', 'API_KEY=third']
+    assert public(command, redact_paths=False) == [
+        'python', '--seed', '42', '--token', '[REDACTED]', '--password=[REDACTED]', 'API_KEY=[REDACTED]']
+    assert public({'command': command, 'environment': {'OMP_NUM_THREADS': '2'}},
+                  redact_paths=False)['environment'] == {'OMP_NUM_THREADS': '2'}
+
+
 def test_null_is_not_zero(catalog):
     d = catalog.evidence("p6-e01")
     assert d["total_return"] is None and d["total_return_status"] == "TOTAL_RETURN_UNAVAILABLE"

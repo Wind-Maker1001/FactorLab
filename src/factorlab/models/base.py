@@ -248,7 +248,11 @@ class ResearchModel(ABC):
         """Return one continuous cross-sectional ranking score per row."""
 
     def save(self, path: Path) -> None:
-        """Atomically persist a fitted model to ``path``."""
+        """Atomically persist a fitted model to a single-writer-owned ``path``.
+
+        Concurrent jobs must use distinct destinations (and model directories).
+        Atomic replacement protects readers, not competing publishers.
+        """
 
         if not self.is_fitted:
             raise ModelNotFittedError("Cannot save a model before fit")

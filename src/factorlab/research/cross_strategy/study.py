@@ -11,7 +11,6 @@ from factorlab.portfolio.optimizer import OptimizationInput, OptimizerConfig, Po
 from factorlab.portfolio._contracts import OptimizationError
 from factorlab.metrics.robustness import holm_adjust
 from factorlab.research.monte_carlo.resampling import stationary_indices
-# TODO: move HAC inference to shared statistics so allocation does not import model-training dependencies.
 from factorlab.research.real_model_study import hac_mean_se
 
 
@@ -25,6 +24,7 @@ class AllocationProtocol:
     max_weight: float = 1.
     transfer_cost_bps: float = 5.
     periods_per_year: int = 252
+    return_period: str = 'daily'
     bootstrap_paths: int = 999
     mean_block_length: float = 20.
     seed: int = 2102
@@ -60,6 +60,9 @@ def limited_result(protocol, reason):
                          'daily': [], 'decisions': []} for method in protocol.methods}
     return {'estimand': 'FIXED_RETURN_REPLAY', 'qualification': protocol.qualification,
             'protocol': asdict(protocol), 'protocol_identity': protocol_identity(protocol),
+            'return_period': protocol.return_period,
+            'legacy_aliases': {'daily': 'observation-period records',
+                               'mean_daily_net_difference': 'mean_observation_net_difference'},
             'methods': outcomes, 'inference': compare_allocations(outcomes, protocol)}
 
 
@@ -104,7 +107,7 @@ def replay_allocations(returns, available_at, protocol=AllocationProtocol()):
                 history = returns.iloc[eligible[-protocol.lookback:]].copy()
                 history.index = index[eligible[-protocol.lookback:]]
                 config = OptimizerConfig(objective=method, investment=protocol.investment,
-                    max_weight=protocol.max_weight, return_period='daily',
+                    max_weight=protocol.max_weight, return_period=protocol.return_period,
                     **({'risk_budget': dict(zip(names, protocol.risk_budget))} if method == 'risk_budgeting' else {}),
                     **({'cvar_beta': protocol.cvar_beta} if method == 'cvar' else {}))
                 try:
@@ -144,6 +147,9 @@ def replay_allocations(returns, available_at, protocol=AllocationProtocol()):
                             'failure': failure, 'daily': records, 'decisions': decisions}
     return {'estimand': 'FIXED_RETURN_REPLAY', 'qualification': protocol.qualification,
             'protocol': asdict(protocol), 'protocol_identity': protocol_identity(protocol),
+            'return_period': protocol.return_period,
+            'legacy_aliases': {'daily': 'observation-period records',
+                               'mean_daily_net_difference': 'mean_observation_net_difference'},
             'methods': outcomes, 'inference': compare_allocations(outcomes, protocol)}
 
 
@@ -185,6 +191,7 @@ def compare_allocations(outcomes, protocol):
             'observations': len(values), 'annualized_volatility_difference': delta,
             'volatility_difference_interval95': np.quantile(differences, [.025, .975]).tolist(),
             'risk_reduction_p': None if degenerate else p,
+            'mean_observation_net_difference': float(net.mean()),
             'mean_daily_net_difference': float(net.mean()), 'hac_se': hac_mean_se(net),
             'mean_net_difference_interval95': np.quantile(net_bootstrap, [.025, .975]).tolist()}
         pvalues.append(p)

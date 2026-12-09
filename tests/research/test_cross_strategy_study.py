@@ -30,6 +30,25 @@ def test_causal_capital_and_cost_conservation():
     assert all(all(d['constraint_checks'].values()) for d in equal['decisions'])
 
 
+def test_hourly_period_reaches_optimizer_and_labels_legacy_records(monkeypatch):
+    import factorlab.research.cross_strategy.study as study
+    frame, releases = history()
+    frame.index = pd.date_range('2020-01-01', periods=len(frame), freq='h', tz='UTC')
+    releases = pd.Series(frame.index + pd.Timedelta(minutes=59), index=frame.index)
+    optimizer = study.PortfolioOptimizer
+    periods = []
+    def capture(config):
+        periods.append(config.return_period)
+        return optimizer(config)
+    monkeypatch.setattr(study, 'PortfolioOptimizer', capture)
+    result = replay_allocations(frame, releases, AllocationProtocol(
+        methods=('equal',), lookback=20, return_period='hourly', periods_per_year=8760))
+    assert periods and set(periods) == {'hourly'}
+    assert result['return_period'] == 'hourly'
+    assert result['legacy_aliases']['daily'] == 'observation-period records'
+    assert result['methods']['equal']['daily']
+
+
 def test_missing_and_unavailable_history_preserve_methods():
     frame, releases = history()
     frame.iloc[3, 1] = np.nan

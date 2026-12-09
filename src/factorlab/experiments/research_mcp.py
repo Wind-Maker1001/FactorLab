@@ -168,6 +168,8 @@ def create_server():
                 except ResearchInputError as error:
                     value = dict(interface_version=1, ok=False, errors=[dict(
                         code='RESEARCH_INPUT_ERROR', path=error.path, message=str(error))])
+        from factorlab.console.data import public
+        value = public(value, redact_paths=False)
         failed = value.get('ok') is False or value.get('valid') is False
         return types.CallToolResult(content=[types.TextContent(type='text', text=json.dumps(
             value, separators=(',', ':'), allow_nan=False))], structuredContent=value, isError=failed)
