@@ -2577,6 +2577,12 @@
         "tests/prediction/fixtures/pm02-real-candidates.json"
       ],
       "validation": "Agent affected logic/economic/replay/interpretation tests22 passed across initial run and corrected synthetic scenario rerun. Scoped test patch applied without divergence; no redundant tests. Sole fixture importer is jointly replaced test_real_logic."
+    },
+    {
+      "project": "f04c-fixed-window-closure",
+      "preservation_record_commit": "375fa4fe611b98cf507bb622aa4dc6ab15c6b05f",
+      "public_removed": [],
+      "validation": "All4 retained TTL/native rounding/breakout/terminal-touch wallet cases passed in3.38s. Scoped patch applied cleanly; no redundant rerun. Only fixed calendar assertion archived with complete original test."
     }
   ],
   "incremental_delivered_inventory": {

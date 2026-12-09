@@ -32518,7 +32518,7 @@
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f04c_cases.py",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -32582,8 +32582,12 @@
       "source_blob": "1143e007b3c6f55f4e8b5b4d786a719f65c1e83c",
       "bytes": 14468,
       "physical_lines": 262,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "375fa4fe611b98cf507bb622aa4dc6ab15c6b05f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-f04c-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed eleven-window declarations/exclusive calendar assertion retired. Generic order screening and native Paper wallet reconstruction retain explicit caller-owned symbol/capital/fee inputs and independent synthetic identities. Complete originals locally retained."
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f04c_data.py",
@@ -32679,7 +32683,7 @@
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f04c_windows.py",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -32714,8 +32718,12 @@
       "source_blob": "242b27e24de3d229aa955ee1d3c8c9ca0c89a19b",
       "bytes": 2567,
       "physical_lines": 52,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "375fa4fe611b98cf507bb622aa4dc6ab15c6b05f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-f04c-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed eleven-window declarations/exclusive calendar assertion retired. Generic order screening and native Paper wallet reconstruction retain explicit caller-owned symbol/capital/fee inputs and independent synthetic identities. Complete originals locally retained."
     },
     {
       "source": "src/factorlab/experiments/mc_regime_jump.py",
@@ -63583,10 +63591,10 @@
       "action": "SPLIT",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
-      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-final-preservation",
+      "preservation_record_commit": "375fa4fe611b98cf507bb622aa4dc6ab15c6b05f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-f04c-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally."
+      "consumer_closure": "Fixed eleven-window declarations/exclusive calendar assertion retired. Generic order screening and native Paper wallet reconstruction retain explicit caller-owned symbol/capital/fee inputs and independent synthetic identities. Complete originals locally retained."
     },
     {
       "source": "tests/research/test_grid_paper_experiment.py",

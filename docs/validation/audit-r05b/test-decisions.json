@@ -23993,7 +23993,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Current passive controls, FIFO, completed-bar normalization, funding and execution safety use existing public machinery and synthetic explicit inputs. Fixed campaigns and original complete tests remain restricted locally.",
+      "reason": "Fixed eleven-window declarations/exclusive calendar assertion retired. Generic order screening and native Paper wallet reconstruction retain explicit caller-owned symbol/capital/fee inputs and independent synthetic identities. Complete originals locally retained.",
       "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
@@ -24070,7 +24070,7 @@
           "lifecycle": "CORE"
         }
       ],
-      "preservation_record_commit": "069b4532d0a29f8396f465da90539085b95ff1a9"
+      "preservation_record_commit": "375fa4fe611b98cf507bb622aa4dc6ab15c6b05f"
     },
     {
       "source": "tests/research/test_mc05_f04c_02_offline.py",

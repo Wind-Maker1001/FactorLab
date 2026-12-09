@@ -243,3 +243,5 @@ Fixed standard real-data study, training-integration and proxy controllers prese
 Fixed R09 campaign runner/report/artifact slices and redundant synthetic adapter retired after local preservation. Current stochastic baselines call the existing generator directly, preserving seven path/seed/calibration/error/zero-count assertions; current evaluation workers unchanged.
 
 Fixed prediction-market controllers and original rule-observation fixture retained locally and retired from public source. Current caller-configured logic/economic/replay APIs remain public; direct synthetic proof and settlement tests retain uncertainty boundaries.
+
+Fixed MC eleven-window declarations and exclusive calendar assertion retired after local preservation. Current execution screening, terminal-touch and native wallet safety retained with caller-owned economics; four affected cases passed.

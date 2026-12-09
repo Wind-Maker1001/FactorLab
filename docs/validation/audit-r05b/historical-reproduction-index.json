@@ -19760,6 +19760,29 @@
       ],
       "preservation_record_commit": "a0702794de881c495f8c41f85385177bf72e9e5e",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-prediction-final-preservation"
+    },
+    {
+      "project": "f04c-fixed-window-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/mc_grid_tail_f04c_windows.py",
+          "source_commit": "46fb9bbedf3e35ce5ad13e6f219c7a79d0a069fd",
+          "source_blob": "242b27e24de3d229aa955ee1d3c8c9ca0c89a19b"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_grid_tail_f04c_cases.py",
+          "source_commit": "46fb9bbedf3e35ce5ad13e6f219c7a79d0a069fd",
+          "source_blob": "1143e007b3c6f55f4e8b5b4d786a719f65c1e83c"
+        },
+        {
+          "source": "tests/research/test_mc05_f04c_02.py",
+          "source_commit": "46fb9bbedf3e35ce5ad13e6f219c7a79d0a069fd",
+          "source_blob": "fab8fd4b75356710d07853289ddb886d4e281edd"
+        }
+      ],
+      "preservation_record_commit": "375fa4fe611b98cf507bb622aa4dc6ab15c6b05f",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-f04c-final-preservation"
     }
   ]
 }

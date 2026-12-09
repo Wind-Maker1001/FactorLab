@@ -1,4 +1,4 @@
-"""Eligible real-price evidence for the bounded F04C execution case study."""
+"""Order eligibility and journal balance reconstruction for paired execution evidence."""
 from collections import Counter
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
@@ -12,9 +12,6 @@ from factorlab.trading.state import OrderRecord
 
 
 ZERO = Decimal(0)
-CAPITAL = Decimal(1000)
-FEE_RATE = Decimal('.0004')
-SYMBOL = 'NVDAUSDT'
 MINUTE = timedelta(minutes=1)
 HOUR = timedelta(hours=1)
 MICROSECOND = timedelta(microseconds=1)
@@ -108,18 +105,18 @@ def _enrich_orders(account, arm, minutes, end, slippage):
     return orders, touches, dict(counts)
 
 
-def _intent(order_id, order):
+def _intent(order_id, order, symbol):
     limit = order['limit_price']
-    return OrderIntent(Market.BINANCE_USDM, SYMBOL, Side(order['side']),
+    return OrderIntent(Market.BINANCE_USDM, symbol, Side(order['side']),
         OrderType(order['order_type']), _decimal(order['quantity']),
         _decimal(limit) if limit is not None else None, order_id,
         reduce_only=order['reduce_only'])
 
 
-def _balances(broker, at, mark, fees):
+def _balances(broker, at, mark, fees, symbol, capital):
     broker.clock = lambda: at
     asset = broker.read_account().assets[0]
-    position = broker.state.positions.get(SYMBOL)
+    position = broker.state.positions.get(symbol)
     inventory = position.quantity if position else ZERO
     entry = position.entry_price if position else ZERO
     position_collateral = abs(inventory) * entry
@@ -139,15 +136,15 @@ def _balances(broker, at, mark, fees):
         available_wallet_cash=asset.available, position_collateral=position_collateral,
         pending_reservations=asset.reserved - position_collateral, committed=asset.reserved,
         inventory=inventory, entry_price=entry,
-        mark_price=mark, unrealized=unrealized, equity=equity, nav=equity / CAPITAL,
+        mark_price=mark, unrealized=unrealized, equity=equity, nav=equity / capital,
         cumulative_fees=fees, working_orders=working)
 
 
-def _replay_receipts(account, minute_index, hourly_index, start, end, target):
+def _replay_receipts(account, minute_index, hourly_index, start, end, target, *, symbol, capital, fee_rate):
     """Reconstruct journal balances with the existing USD-M posting and reservations."""
     broker = PaperBroker(Market.BINANCE_USDM, 'execution-case-evidence',
-        (Instrument(SYMBOL, 'USDT'),), {'USDT': CAPITAL}, fee_rate=FEE_RATE)
-    intents = {order_id: _intent(order_id, order) for order_id, order in account['orders'].items()}
+        (Instrument(symbol, 'USDT'),), {'USDT': capital}, fee_rate=fee_rate)
+    intents = {order_id: _intent(order_id, order, symbol) for order_id, order in account['orders'].items()}
     reservations = {}
     for order_id, order in account['orders'].items():
         price = order.get('reservation_price')
@@ -176,11 +173,11 @@ def _replay_receipts(account, minute_index, hourly_index, start, end, target):
         at = datetime.fromisoformat(event['event_time'])
         if target is not None:
             if before_target is None and at >= target:
-                before_target = _balances(broker, target, target_mark, fees)
+                before_target = _balances(broker, target, target_mark, fees, symbol, capital)
             if after_target is None and at > target:
-                after_target = _balances(broker, target, target_mark, fees)
+                after_target = _balances(broker, target, target_mark, fees, symbol, capital)
         mark = reference(at)
-        broker.state.quotes[SYMBOL] = Quote(SYMBOL, mark, at)
+        broker.state.quotes[symbol] = Quote(symbol, mark, at)
         order_id = event['order_id']
         intent = intents[order_id]
         previous = broker.state.orders.get(order_id)
@@ -189,7 +186,7 @@ def _replay_receipts(account, minute_index, hourly_index, start, end, target):
         quantity = _decimal(event['filled_quantity'])
         fee = _decimal(event['fee'])
         if event['fill_price'] is not None:
-            before = _balances(broker, at, mark, fees)
+            before = _balances(broker, at, mark, fees, symbol, capital)
             # Native posting keeps the evidence aligned with Paper's USD-M wallet semantics.
             broker._account_fill(intent, quantity, _decimal(event['fill_price']), fee)
         fees += fee
@@ -201,14 +198,14 @@ def _replay_receipts(account, minute_index, hourly_index, start, end, target):
             path.append(event | dict(side=intent.side.value,
                 cumulative_filled_quantity=snapshot.cumulative_filled_quantity,
                 cumulative_fee=snapshot.cumulative_fee,
-                before=before, after=_balances(broker, at, mark, fees)))
+                before=before, after=_balances(broker, at, mark, fees, symbol, capital)))
     if target is not None:
         if before_target is None:
-            before_target = _balances(broker, target, target_mark, fees)
+            before_target = _balances(broker, target, target_mark, fees, symbol, capital)
         if after_target is None:
-            after_target = _balances(broker, target, target_mark, fees)
+            after_target = _balances(broker, target, target_mark, fees, symbol, capital)
     terminal_time = end - MICROSECOND
-    terminal = _balances(broker, terminal_time, reference(terminal_time), fees)
+    terminal = _balances(broker, terminal_time, reference(terminal_time), fees, symbol, capital)
     terminal_account = dict(cash=terminal['wallet_cash'], inventory=terminal['inventory'],
         equity=terminal['equity'], nav=terminal['nav'], entry_price=terminal['entry_price'],
         mark=terminal['mark_price'], pending_reservations=terminal['pending_reservations'],
@@ -218,13 +215,14 @@ def _replay_receipts(account, minute_index, hourly_index, start, end, target):
     return path, dict(before=before_target, after=after_target), terminal_account
 
 
-def extract_execution_cases(accounts, market_data, slippage):
+def extract_execution_cases(accounts, market_data, slippage, *, symbol, capital, fee_rate):
     """Separate eligible real touches, model price observations and Paper confirmations.
 
     Minute extrema remain unordered diagnostics. Terminal confirmation timestamps
     bound each order's diagnostic lifespan, including its final executable quote.
     The account path reuses native Paper posting and collateral projection.
     """
+    capital, fee_rate = _decimal(capital), _decimal(fee_rate)
     slippage = _decimal(slippage)
     start = datetime.fromisoformat(market_data.evidence['start'])
     end = datetime.fromisoformat(market_data.evidence['end_exclusive'])
@@ -240,7 +238,7 @@ def extract_execution_cases(accounts, market_data, slippage):
     divergence_accounts = {}
     for arm, account in accounts.items():
         orders, touches, summary = _enrich_orders(account, arm, minutes, end, slippage)
-        path, states, terminal = _replay_receipts(account, minute_index, hourly_index, start, end, target)
+        path, states, terminal = _replay_receipts(account, minute_index, hourly_index, start, end, target, symbol=symbol, capital=capital, fee_rate=fee_rate)
         arms[arm] = dict(orders=orders, touches=touches, first_fill_path=path,
                          summary=summary, terminal_account=terminal)
         divergence_accounts[arm] = states
