@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="0.126" timestamp="2026-12-09T17:24:23.431160+08:00" hostname="Desktop"><testcase classname="tests.test_core_dependency_analysis" name="test_delayed_relative_imports_and_type_guard_else" time="0.014" /></testsuite></testsuites>
