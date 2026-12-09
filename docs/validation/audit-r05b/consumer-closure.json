@@ -113011,7 +113011,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113021,7 +113021,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113031,7 +113031,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113041,7 +113041,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113051,7 +113051,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113061,7 +113061,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113071,7 +113071,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113081,7 +113081,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113091,7 +113091,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113101,7 +113101,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113111,7 +113111,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/prepare_joint.py",
@@ -113121,7 +113121,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p22-r01/turnover_correction.py",
@@ -433091,7 +433091,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/p22_02_measure.py",
@@ -433101,7 +433101,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/p22_04_prepare.py",
@@ -433111,7 +433111,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/p22_04_prepare.py",
@@ -433121,7 +433121,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/p22_04_prepare.py",
@@ -433131,7 +433131,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/p22_04_prepare.py",
@@ -433141,7 +433141,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/p22_04_prepare.py",
@@ -433151,7 +433151,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/p22_04_prepare.py",
@@ -433161,7 +433161,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/p22_04_prepare.py",
@@ -433171,7 +433171,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/p8_data_evidence.py",
@@ -474230,6 +474230,11 @@
       "research_commit": "e1e8fbe1c22972bf650c862f9809532097056efd",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "docs/validation/p22-r01/prepare_joint.py": {
+      "destination": "projects/integrated_research/P22/snapshot/docs/validation/p22-r01/prepare_joint.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p23-01/P23-01-Dot-Production-Read-Receipt-20261208.json": {
       "destination": "archives/engineering/p23-01/snapshot/docs/validation/p23-01/P23-01-Dot-Production-Read-Receipt-20261208.json",
       "research_commit": null,
@@ -475169,6 +475174,21 @@
       "destination": "archives/engineering/research_workflows/snapshot/tools/research/measure_strategy_package.py",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/research/p22_02_measure.py": {
+      "destination": "projects/strategy_components/P22-02/snapshot/tools/research/p22_02_measure.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/research/p22_02_study.py": {
+      "destination": "projects/strategy_components/P22-02/snapshot/tools/research/p22_02_study.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/research/p22_04_prepare.py": {
+      "destination": "projects/credit_risk/P22-04/snapshot/tools/research/p22_04_prepare.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "tools/research/p8_data_evidence.py": {
       "destination": "projects/research_workflows/snapshot/tools/research/p8_data_evidence.py",

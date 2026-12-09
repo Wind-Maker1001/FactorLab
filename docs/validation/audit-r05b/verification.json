@@ -2628,10 +2628,21 @@
         "tests/research/test_factor_discovery_delivery.py"
       ],
       "validation": "Authoritative four-module suite134 passed in61.01s, including LightGBM/XGBoost feature selection and private-input rejection/binding contracts."
+    },
+    {
+      "project": "p22-installed-consumer-closure",
+      "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac",
+      "public_removed": [
+        "tools/research/p22_02_measure.py",
+        "tools/research/p22_02_study.py",
+        "tools/research/p22_04_prepare.py",
+        "docs/validation/p22-r01/prepare_joint.py"
+      ],
+      "validation": "Checkout installed test skips without commit-pinned wheel metadata. Installed subprocess validation pending next committed wheel; no passing installed check claimed."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 927,
+    "removed_paths": 931,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

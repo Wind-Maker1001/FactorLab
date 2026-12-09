@@ -198,3 +198,48 @@ def search_evidence(results, *, search_id, scope, return_definition, cost_defini
 def save_search_evidence(path, evidence):
     """Persist an existing SearchEvidence without dropping unavailable attempts."""
     save(path, asdict(evidence))
+
+
+def measure_study(plan, output, workers):
+    """Run an installed study subprocess and measure simultaneous tree RSS."""
+    import subprocess
+    import sys
+    from factorlab.experiments.research_resources import supervise_process_tree
+
+    plan, output = Path(plan).resolve(), Path(output)
+    output.mkdir(parents=True, exist_ok=False)
+    frozen = json.loads(plan.read_text(encoding='utf-8'))
+    command = [sys.executable, '-u', '-I', '-m', __name__,
+               '--plan', str(plan), '--output', str((output / 'run').resolve()),
+               '--workers', str(workers)]
+    with (output / 'run.log').open('w', encoding='utf-8') as log:
+        child = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+        exit_code, resources = supervise_process_tree(
+            child.pid, child.wait, interval_seconds=.25)
+    measured = resources.measured
+    result = dict(schema_version=1, scope='CALLER_DECLARED_STUDY',
+                  candidates=[r['candidate_id'] for r in frozen['candidates']],
+                  commit=frozen['commit'], runtime=frozen['component_runtime_sha256'],
+                  workers=workers, wall_seconds=measured['wall_seconds'],
+                  simultaneous_process_tree_peak_rss_bytes=measured['rss_peak_bytes'],
+                  sample_interval_seconds=.25, samples=measured['rss_samples'],
+                  exit_code=exit_code)
+    save(output / 'measurement.json', result)
+    if exit_code:
+        raise SystemExit(exit_code)
+    return result
+
+
+def main():
+    """Execute a prepared caller-declared study in the installed runtime."""
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plan', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--workers', type=int, required=True)
+    args = parser.parse_args()
+    print(json.dumps(run_study(args.plan, args.output, workers=args.workers), indent=2))
+
+
+if __name__ == '__main__':
+    main()

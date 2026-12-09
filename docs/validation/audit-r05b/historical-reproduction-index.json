@@ -19973,6 +19973,44 @@
       ],
       "preservation_record_commit": "ef07151b33754333fb6b9b4989c0b43a70b042b3",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-discovery-final-preservation"
+    },
+    {
+      "project": "p22-installed-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/p22_02_measure.py",
+          "source_commit": "363666ace1ddb14eada240b99cca1ba227e0a2b4",
+          "source_blob": "d88096112bd014d7fd9d530f1409b532908785b9"
+        },
+        {
+          "source": "tools/research/p22_02_study.py",
+          "source_commit": "363666ace1ddb14eada240b99cca1ba227e0a2b4",
+          "source_blob": "b91f04a262c6aa04296569f11f6a31c5bab53d4e"
+        },
+        {
+          "source": "tools/research/p22_04_prepare.py",
+          "source_commit": "363666ace1ddb14eada240b99cca1ba227e0a2b4",
+          "source_blob": "c337a702e6c6ef4002f1e58cd13a7a52b1cfbf2b"
+        },
+        {
+          "source": "docs/validation/p22-r01/prepare_joint.py",
+          "source_commit": "363666ace1ddb14eada240b99cca1ba227e0a2b4",
+          "source_blob": "940bdcc8a263f5cfda2f227e8e2ebd7f735ba0ef"
+        },
+        {
+          "source": "src/factorlab/research/strategy_component_study.py",
+          "source_commit": "363666ace1ddb14eada240b99cca1ba227e0a2b4",
+          "source_blob": "a15707e600d8beca73833f3c74250db6a8949810"
+        },
+        {
+          "source": "tests/research/test_p22_02_measure.py",
+          "source_commit": "363666ace1ddb14eada240b99cca1ba227e0a2b4",
+          "source_blob": "19dad528645edab7067a2eed9594bcba81d531f4"
+        }
+      ],
+      "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-final-preservation"
     }
   ]
 }

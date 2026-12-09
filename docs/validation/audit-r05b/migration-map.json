@@ -19409,15 +19409,19 @@
       "source": "docs/validation/p22-r01/prepare_joint.py",
       "bytes": 2719,
       "physical_lines": 52,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "integrated_research/P22",
       "destination": "projects/integrated_research/P22/snapshot/docs/validation/p22-r01/prepare_joint.py",
       "reason": "Fixed research inputs, results or study-specific acceptance evidence; not the current public software test contract.",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "940bdcc8a263f5cfda2f227e8e2ebd7f735ba0ef",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current."
     },
     {
       "source": "docs/validation/p22-r01/replay-correction-tests.xml",
@@ -49771,7 +49775,7 @@
     {
       "source": "src/factorlab/research/strategy_component_study.py",
       "family": "strategy_component_study",
-      "action": "KEEP",
+      "action": "SPLIT",
       "lifecycle": "CORE",
       "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
       "suggested_minimal_adaptations": "Preserve public API and algorithm; update imports to extracted public callables where listed.",
@@ -49808,7 +49812,13 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "a15707e600d8beca73833f3c74250db6a8949810",
       "bytes": 10503,
-      "physical_lines": 200
+      "physical_lines": 200,
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current."
     },
     {
       "source": "src/factorlab/research/strategy_package_funding.py",
@@ -57421,7 +57431,7 @@
     {
       "source": "tests/research/test_p22_02_measure.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "family": "strategy_components/P22-02",
       "reason": "Single installed subprocess integration node executes the historical P22 measurement controller and sibling study. Preserve all measurement and NOT_COMPUTABLE assertions with that controller; generic strategy component/package/runtime and continuation contracts remain public.",
       "status": "ASSERTIONS_INSPECTED",
@@ -57460,9 +57470,12 @@
       "source_blob": "19dad528645edab7067a2eed9594bcba81d531f4",
       "bytes": 2036,
       "physical_lines": 41,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "redistribution_review": "EXCLUDED",
+      "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-final-preservation",
+      "consumer_closure": "Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current."
     },
     {
       "source": "tests/research/test_perp_risk.py",
@@ -60740,7 +60753,7 @@
       "purpose": "Bounded process-tree RSS measurement for a frozen representative study.",
       "physical_lines": 57,
       "bytes": 2453,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "strategy_components/P22-02",
       "destination": "projects/strategy_components/P22-02/snapshot/tools/research/p22_02_measure.py",
@@ -60748,15 +60761,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "d88096112bd014d7fd9d530f1409b532908785b9",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current."
     },
     {
       "source": "tools/research/p22_02_study.py",
       "purpose": "Build unchanged-source component variants and execute independent Runner tasks.",
       "physical_lines": 80,
       "bytes": 4323,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "strategy_components/P22-02",
       "destination": "projects/strategy_components/P22-02/snapshot/tools/research/p22_02_study.py",
@@ -60764,15 +60781,19 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "b91f04a262c6aa04296569f11f6a31c5bab53d4e",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current."
     },
     {
       "source": "tools/research/p22_04_prepare.py",
       "purpose": "Prepare explicit controlled probability experiments and an evidence-limited audit.",
       "physical_lines": 128,
       "bytes": 8517,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "credit_risk/P22-04",
       "destination": "projects/credit_risk/P22-04/snapshot/tools/research/p22_04_prepare.py",
@@ -60780,8 +60801,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "c337a702e6c6ef4002f1e58cd13a7a52b1cfbf2b",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current."
     },
     {
       "source": "tools/research/p8_data_evidence.py",

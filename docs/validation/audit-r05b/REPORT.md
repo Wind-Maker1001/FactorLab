@@ -257,3 +257,5 @@ Exclusive R08 snapshot/report campaign assertions archived with full original. C
 R08 历史报告启动器 1 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
 
 Current bounded discovery and private-input admission use caller-owned dates, seed, immutable manifest/receipt/label pins and sample count. Actual-value binding, ordering, budgets and receipt integrity retained. Exclusive historical delivery and committed-fixture assertions archived intact. Cross-sectional CLI uses installed sibling source files with identical hash inputs.
+
+Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current. Installed subprocess validation remains pending the committed wheel.

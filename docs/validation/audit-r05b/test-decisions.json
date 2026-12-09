@@ -26978,10 +26978,10 @@
     {
       "source": "tests/research/test_p22_02_measure.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "SPLIT",
       "family": "strategy_components/P22-02",
-      "reason": "Single installed subprocess integration node executes the historical P22 measurement controller and sibling study. Preserve all measurement and NOT_COMPUTABLE assertions with that controller; generic strategy component/package/runtime and continuation contracts remain public.",
-      "status": "ASSERTIONS_INSPECTED",
+      "reason": "Current isolated subprocess measurement uses existing strategy_component_study and resource supervision. Fixed P22 candidate and joint preparation controllers locally preserved and retired; installed RSS and rejection assertions remain current.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Exercise the RSS launcher against a real installed study subprocess.",
       "fixtures": [],
       "test_functions": [
@@ -27012,7 +27012,8 @@
         "examples/strategy_package_research/composed.py",
         "examples/strategy_package_research/prepare.py"
       ],
-      "public_support_policy": "Current parameterized V2 compatibility examples and component contract tests remain public; snapshot copies preserve frozen historical imports without transferring public ownership."
+      "public_support_policy": "Current parameterized V2 compatibility examples and component contract tests remain public; snapshot copies preserve frozen historical imports without transferring public ownership.",
+      "preservation_record_commit": "f9ee97c0ec42ed0931d3e89ccc3124925687f0ac"
     },
     {
       "source": "tests/research/test_p22_r01_metric_boundaries.py",
