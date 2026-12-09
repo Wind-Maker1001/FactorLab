@@ -45598,8 +45598,11 @@
       "source_blob": "95c25383ffa28d95e8a76d82920d1dbc834623cb",
       "bytes": 6309,
       "physical_lines": 100,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Five legacy controller modules are consumed only by two retired CLI entrypoints and two original test modules, migrated together. Registered worker/standard-worker, exchange, diagnostics and current resource contracts remain public. General session/receipt clock/provenance/overwrite/retry-preservation assertions retained against existing public APIs."
     },
     {
       "source": "src/factorlab/research/model_benchmark/receipt_upgrade.py",
@@ -45633,8 +45636,11 @@
       "source_blob": "1f72ed7061f2852be58445f98b9e43b50edc31f3",
       "bytes": 5882,
       "physical_lines": 102,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Five legacy controller modules are consumed only by two retired CLI entrypoints and two original test modules, migrated together. Registered worker/standard-worker, exchange, diagnostics and current resource contracts remain public. General session/receipt clock/provenance/overwrite/retry-preservation assertions retained against existing public APIs."
     },
     {
       "source": "src/factorlab/research/model_benchmark/standard.py",
@@ -45936,8 +45942,11 @@
       "source_blob": "65e0d1db958196bf3345b33475b7b6d1dceca3d7",
       "bytes": 5836,
       "physical_lines": 92,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Five legacy controller modules are consumed only by two retired CLI entrypoints and two original test modules, migrated together. Registered worker/standard-worker, exchange, diagnostics and current resource contracts remain public. General session/receipt clock/provenance/overwrite/retry-preservation assertions retained against existing public APIs."
     },
     {
       "source": "src/factorlab/research/model_benchmark/summarize.py",
@@ -45966,8 +45975,11 @@
       "source_blob": "43eac7875b2a623838dffbe0c7243ff55c24f051",
       "bytes": 4138,
       "physical_lines": 74,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Five legacy controller modules are consumed only by two retired CLI entrypoints and two original test modules, migrated together. Registered worker/standard-worker, exchange, diagnostics and current resource contracts remain public. General session/receipt clock/provenance/overwrite/retry-preservation assertions retained against existing public APIs."
     },
     {
       "source": "src/factorlab/research/model_benchmark/tracking.py",
@@ -45991,8 +46003,11 @@
       "source_blob": "1b68dc4dfbb36e24777a5a1a66fa8c2e2e451a13",
       "bytes": 3976,
       "physical_lines": 61,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Five legacy controller modules are consumed only by two retired CLI entrypoints and two original test modules, migrated together. Registered worker/standard-worker, exchange, diagnostics and current resource contracts remain public. General session/receipt clock/provenance/overwrite/retry-preservation assertions retained against existing public APIs."
     },
     {
       "source": "src/factorlab/research/model_benchmark/worker.py",
@@ -56182,9 +56197,11 @@
       "source_blob": "fd53cd295c2b4b51c17cb730b3a3043af0f5fa87",
       "bytes": 4599,
       "physical_lines": 79,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "consumer_closure": "Five legacy controller modules are consumed only by two retired CLI entrypoints and two original test modules, migrated together. Registered worker/standard-worker, exchange, diagnostics and current resource contracts remain public. General session/receipt clock/provenance/overwrite/retry-preservation assertions retained against existing public APIs."
     },
     {
       "source": "tests/research/test_model_benchmark_standard.py",
@@ -56253,9 +56270,11 @@
       "source_blob": "a0b0c11625cf60608f30913ef1c0d0afac75e2d4",
       "bytes": 1715,
       "physical_lines": 34,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
-      "redistribution_review": "PENDING"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "consumer_closure": "Five legacy controller modules are consumed only by two retired CLI entrypoints and two original test modules, migrated together. Registered worker/standard-worker, exchange, diagnostics and current resource contracts remain public. General session/receipt clock/provenance/overwrite/retry-preservation assertions retained against existing public APIs."
     },
     {
       "source": "tests/research/test_model_benchmark_worker.py",
@@ -60822,8 +60841,11 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "a10b7eaac0fb121e99173199502bd634dc4b6a33",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Five legacy controller modules are consumed only by two retired CLI entrypoints and two original test modules, migrated together. Registered worker/standard-worker, exchange, diagnostics and current resource contracts remain public. General session/receipt clock/provenance/overwrite/retry-preservation assertions retained against existing public APIs."
     },
     {
       "source": "tools/research/run_multi_mechanism_study.py",
@@ -61381,8 +61403,11 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "86ca0ab14c602aad23a502e8c5cd4c9d8152add6",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "redistribution_review": "AUTHORED_SOURCE_SYNTHETIC_TEST_FIXTURES_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Five legacy controller modules are consumed only by two retired CLI entrypoints and two original test modules, migrated together. Registered worker/standard-worker, exchange, diagnostics and current resource contracts remain public. General session/receipt clock/provenance/overwrite/retry-preservation assertions retained against existing public APIs."
     },
     {
       "source": "tools/research/validate_fixed_income.py",

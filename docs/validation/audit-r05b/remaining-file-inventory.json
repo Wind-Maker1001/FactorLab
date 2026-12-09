@@ -33435,24 +33435,30 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 6309,
-      "physical_lines": 100,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 6309,
       "baseline_physical_lines": 100,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/prepare.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/model_benchmark/receipt_upgrade.py",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 5882,
-      "physical_lines": 102,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 5882,
       "baseline_physical_lines": 102,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/receipt_upgrade.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/model_benchmark/standard.py",
@@ -33531,36 +33537,45 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 5836,
-      "physical_lines": 92,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 5836,
       "baseline_physical_lines": 92,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/suite.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/model_benchmark/summarize.py",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 4138,
-      "physical_lines": 74,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 4138,
       "baseline_physical_lines": 74,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/summarize.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/model_benchmark/tracking.py",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 3976,
-      "physical_lines": 61,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 3976,
       "baseline_physical_lines": 61,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/tracking.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/model_benchmark/worker.py",
@@ -45030,12 +45045,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
-      "bytes": 4599,
-      "physical_lines": 79,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 4599,
       "baseline_physical_lines": 79,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "CONSUMER_CLOSURE_INSPECTED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "CONSUMER_CLOSURE_INSPECTED",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_receipt_upgrade.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tests/research/test_model_benchmark_standard.py",
@@ -45054,12 +45072,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
-      "bytes": 1715,
-      "physical_lines": 34,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1715,
       "baseline_physical_lines": 34,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "CONSUMER_CLOSURE_INSPECTED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "CONSUMER_CLOSURE_INSPECTED",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_suite.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tests/research/test_model_benchmark_worker.py",
@@ -52230,12 +52251,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 2569,
-      "physical_lines": 50,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2569,
       "baseline_physical_lines": 50,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "destination": "projects/model_benchmarks/snapshot/tools/research/run_model_benchmark.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/run_multi_mechanism_study.py",
@@ -52677,12 +52701,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 1518,
-      "physical_lines": 31,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1518,
       "baseline_physical_lines": 31,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "destination": "projects/model_benchmarks/snapshot/tools/research/upgrade_model_benchmark_receipts.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/validate_fixed_income.py",
@@ -53537,8 +53564,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3591,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 522,
+    "BASELINE_RETAINED": 3582,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 531,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 163,
     "NEW": 10
   }

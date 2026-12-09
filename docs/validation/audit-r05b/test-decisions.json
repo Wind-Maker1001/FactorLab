@@ -24793,11 +24793,11 @@
     },
     {
       "source": "tests/research/test_model_benchmark_receipt_upgrade.py",
-      "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "category": "HISTORICAL_RESEARCH_TEST",
+      "action": "ARCHIVE",
       "family": "p20-model-benchmark",
-      "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
-      "status": "CONSUMER_CLOSURE_INSPECTED",
+      "reason": "Historical adapter assertions preserved intact. General session-calendar, receipt role/provenance/unknown clocks/overwrite and attempt-preservation boundaries retained in existing public receipt and recovery test modules.",
+      "status": "ARCHIVED_WITH_PUBLIC_CONTRACT_COVERAGE",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24826,7 +24826,9 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_receipt_upgrade.py"
+      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_receipt_upgrade.py",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "historical_destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_receipt_upgrade.py"
     },
     {
       "source": "tests/research/test_model_benchmark_standard.py",
@@ -24860,11 +24862,11 @@
     },
     {
       "source": "tests/research/test_model_benchmark_suite.py",
-      "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "category": "HISTORICAL_RESEARCH_TEST",
+      "action": "ARCHIVE",
       "family": "p20-model-benchmark",
-      "reason": "Assertions consume frozen P20 benchmark worker/protocol, checkpoint exchange or receipt upgrade; current generic model training is tested separately.",
-      "status": "CONSUMER_CLOSURE_INSPECTED",
+      "reason": "Historical adapter assertions preserved intact. General session-calendar, receipt role/provenance/unknown clocks/overwrite and attempt-preservation boundaries retained in existing public receipt and recovery test modules.",
+      "status": "ARCHIVED_WITH_PUBLIC_CONTRACT_COVERAGE",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24883,7 +24885,9 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_suite.py"
+      "destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_suite.py",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "historical_destination": "reproduction/p20-model-benchmark/snapshot/tests/research/test_model_benchmark_suite.py"
     },
     {
       "source": "tests/research/test_model_benchmark_worker.py",

@@ -78,6 +78,47 @@ def test_upgrade_preserves_legacy_clocks_and_ids():
     assert frame.prediction_at.iloc[0] == "2023-01-03"
 
 
+@pytest.mark.parametrize("selection_used", [False, True])
+def test_upgrade_preserves_session_maturity_and_unknown_clocks(tmp_path, selection_used):
+    from factorlab.labels.forward_return import build_forward_excess_return_labels
+
+    calendar = pd.to_datetime(["2023-06-28", "2023-06-29", "2023-06-30", "2023-07-03", "2023-07-05"])
+    bars = pd.DataFrame({"date": calendar, "symbol": "A", "adj_open": [10., 11., 12., 13., 14.]})
+    labels = build_forward_excess_return_labels(
+        bars, bars[["date", "adj_open"]], holding_days=1, calendar=calendar)
+    assert labels.exit_date.iloc[0] == pd.Timestamp("2023-06-30")
+    assert labels.exit_date.iloc[2] == pd.Timestamp("2023-07-05")
+    cutoff = "2023-06-28"
+    assert labels.exit_date.iloc[0] > pd.Timestamp(cutoff)
+    completed = "2026-12-04T10:00:00Z"
+    available = "2026-12-04T10:00:01Z"
+    frame = pd.DataFrame({"date": ["2023-06-30"], "symbol": ["A"], "score": [1.],
+        "status": ["AVAILABLE"], "model_id": ["model"], "artifact_id": ["artifact"],
+        "data_id": ["data"], "feature_id": ["features"], "training_cutoff": [cutoff],
+        "training_completed_at": [completed], "prediction_available_at": [available],
+        "prediction_at": ["2023-06-30"], "role": ["valid"],
+        "score_semantics": ["higher_fitting_label"], "qualification": [REUSE]})
+    selection_exit = labels.exit_date.iloc[2].strftime("%Y-%m-%d") if selection_used else None
+    upgraded = upgrade_exchange(frame, implementation_id="implementation", training_data_id="train",
+        experiment_id="experiment", window_id="window", source_ids=("source",),
+        max_label_exit=None, selection_used=selection_used, selection_label_exit=selection_exit)
+    path = tmp_path / "receipt.json"
+    upgraded.save(path)
+    loaded = PredictionReceipt.load(path, expected_id=upgraded.receipt_id)
+    assert loaded.provenance.selection_used == selection_used
+    assert loaded.provenance.selection_label_exit == selection_exit
+    assert loaded.provenance.max_label_exit is None
+    assert loaded.provenance.training_cutoff == cutoff
+    assert loaded.provenance.training_completed_at == completed
+    assert loaded.provenance.artifact_available_at is None
+    assert loaded.provenance.role == "validation"
+    assert loaded.predictions.generated_at.isna().all()
+    assert loaded.predictions.available_at.eq(pd.Timestamp(available)).all()
+    assert loaded.predictions.replay_available_at.isna().all()
+    with pytest.raises(FileExistsError):
+        upgraded.save(path)
+
+
 def test_unknown_times_not_inferred_from_artifact_publication():
     p = replace(provenance(), training_completed_at=None, artifact_available_at=None)
     rows = receipt().predictions

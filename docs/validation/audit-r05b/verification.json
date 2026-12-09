@@ -2179,10 +2179,26 @@
         "configs/research/p16_r01_basis_execution.json"
       ],
       "validation": "Both configs reviewed completely (104 and 20 lines). No observation payload or secrets. Scoped Python consumer search finds no remaining reader after P16 family closure; current financial implementation and assertions unchanged, no redundant tests."
+    },
+    {
+      "project": "legacy-model-benchmark",
+      "research_commit": "ce9995678f64e0ac8ff9137e431dc50a250281bf",
+      "public_removed": [
+        "src/factorlab/research/model_benchmark/prepare.py",
+        "src/factorlab/research/model_benchmark/receipt_upgrade.py",
+        "src/factorlab/research/model_benchmark/suite.py",
+        "src/factorlab/research/model_benchmark/summarize.py",
+        "src/factorlab/research/model_benchmark/tracking.py",
+        "tools/research/run_model_benchmark.py",
+        "tools/research/upgrade_model_benchmark_receipts.py",
+        "tests/research/test_model_benchmark_suite.py",
+        "tests/research/test_model_benchmark_receipt_upgrade.py"
+      ],
+      "validation": "Full nine-file source/upload review found authored source and synthetic tests only. Scoped consumer closure has no current execution caller. Existing public prediction-receipt and research-recovery modules: 19 cases passed initially; two new receipt cases failed because timestamp serialization was expected normalized instead of preserved. Corrected exact-string assertion; only those two cases rerun and passed. All historical original test assertions preserved. Registered model worker and standard-worker remain public."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 685,
+    "removed_paths": 694,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
