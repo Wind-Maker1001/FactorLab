@@ -3993,5 +3993,16 @@
       "evidence": "audit-r05b-post-native-collection.txt",
       "scope": "Current default selectors; earlier P4 historical import collection error resolved. Later source batches require final-state collection."
     }
+  ],
+  "integration_corrections": [
+    {
+      "scope": "Retired grid owner imports",
+      "paths": [
+        "src/factorlab/experiments/mc_regime_risk_budget.py",
+        "tests/research/test_mc_regime_risk_budget.py",
+        "tests/research/test_mc05_f04c_execution.py"
+      ],
+      "validation": "Default collection found one missing retired grid_regime_budget owner. Source/test imports rebound to existing strategies.grid_budget;11 risk-budget cases passed. F04C paper owner import was previously validated and is included in this commit. Initial default collection14339 selected items,5 deselected,1 collection error; corrected collection pending."
+    }
   ]
 }
