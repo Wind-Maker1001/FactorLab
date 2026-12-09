@@ -627,17 +627,18 @@
     {
       "source": "configs/research/p14_04_alpha_discovery.json",
       "family": "p14-alpha-discovery",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current immutable runtime admission contract: funding_carry_runtime CONFIG_SHA256 binds the exact configuration; funding runtime, handoff, research-to-execution and strategy-package compatibility consumers require it. Preserve the whole-document identity without repinning or generalizing admission.",
       "destination": "reproduction/p14-alpha-discovery/snapshot/configs/research/p14_04_alpha_discovery.json",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "4d8d2a5520bb56a8f7034da12c7a60e94e8f55a5",
       "bytes": 5783,
       "physical_lines": 115,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current immutable runtime admission contract: funding_carry_runtime CONFIG_SHA256 binds the exact configuration; funding runtime, handoff, research-to-execution and strategy-package compatibility consumers require it. Preserve the whole-document identity without repinning or generalizing admission."
     },
     {
       "source": "configs/research/p15_r01_funding_carry.json",
@@ -1384,47 +1385,50 @@
     {
       "source": "configs/research/pm04_matrix.json",
       "family": "pm04_matrix",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current synthetic payoff/refund matrix consumed by prediction monitor safety tests; explicit unconfirmed semantics do not confer market or execution admission.",
       "destination": "reproduction/pm04_matrix/snapshot/configs/research/pm04_matrix.json",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "846c99660ef4c4ec8e9a16b4221a6de805e649f9",
       "bytes": 688,
       "physical_lines": 13,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current synthetic payoff/refund matrix consumed by prediction monitor safety tests; explicit unconfirmed semantics do not confer market or execution admission."
     },
     {
       "source": "configs/research/pm04_scenario.json",
       "family": "pm04_scenario",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current independent synthetic stress scenario preserves deterministic financial and noncertification tests; scenario probabilities are not empirical market calibration.",
       "destination": "reproduction/pm04_scenario/snapshot/configs/research/pm04_scenario.json",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "e6b76987eed58b7a33561d68bbfc54f970cfccb5",
       "bytes": 936,
       "physical_lines": 15,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current independent synthetic stress scenario preserves deterministic financial and noncertification tests; scenario probabilities are not empirical market calibration."
     },
     {
       "source": "configs/research/prediction/pm-02.json",
       "family": "prediction-market",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current synthetic interpretation-study input preserves complete-state payoff, complement and refund assertions without real-market admission.",
       "destination": "reproduction/prediction-market/snapshot/configs/research/prediction/pm-02.json",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "5e69af66f6dff4e0309f5f494849f29e06051cf9",
       "bytes": 1872,
       "physical_lines": 28,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current synthetic interpretation-study input preserves complete-state payoff, complement and refund assertions without real-market admission."
     },
     {
       "source": "configs/rsi.json",
@@ -1441,62 +1445,66 @@
     {
       "source": "configs/strategies/frozen_sleeves/d12086.json",
       "family": "strategy-protocol-execution-research",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current documented private-signal build-plan template, not a deployed whole-document identity. Caller supplies private source/destination and actual release commit; frozen parameter identity/source closure remain explicit. Offline validation does not authorize broker deployment.",
       "destination": "reproduction/strategy-protocol-execution-research/snapshot/configs/strategies/frozen_sleeves/d12086.json",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "0e3acb0e4ed86b203958a24744162be7849e7482",
       "bytes": 7008,
       "physical_lines": 269,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current documented private-signal build-plan template, not a deployed whole-document identity. Caller supplies private source/destination and actual release commit; frozen parameter identity/source closure remain explicit. Offline validation does not authorize broker deployment."
     },
     {
       "source": "configs/strategies/frozen_sleeves/k11709.json",
       "family": "strategy-protocol-execution-research",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current documented private-signal build-plan template, not a deployed whole-document identity. Caller supplies private source/destination and actual release commit; frozen parameter identity/source closure remain explicit. Offline validation does not authorize broker deployment.",
       "destination": "reproduction/strategy-protocol-execution-research/snapshot/configs/strategies/frozen_sleeves/k11709.json",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "0eaeb2ec058220046ad26d4b116b22ccb699e5ff",
       "bytes": 7008,
       "physical_lines": 269,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current documented private-signal build-plan template, not a deployed whole-document identity. Caller supplies private source/destination and actual release commit; frozen parameter identity/source closure remain explicit. Offline validation does not authorize broker deployment."
     },
     {
       "source": "configs/strategies/frozen_sleeves/v11900.json",
       "family": "strategy-protocol-execution-research",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current documented private-signal build-plan template, not a deployed whole-document identity. Caller supplies private source/destination and actual release commit; frozen parameter identity/source closure remain explicit. Offline validation does not authorize broker deployment.",
       "destination": "reproduction/strategy-protocol-execution-research/snapshot/configs/strategies/frozen_sleeves/v11900.json",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "8018b2cf3e47f7d3637e21cb8f24fb2097f74496",
       "bytes": 7008,
       "physical_lines": 269,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current documented private-signal build-plan template, not a deployed whole-document identity. Caller supplies private source/destination and actual release commit; frozen parameter identity/source closure remain explicit. Offline validation does not authorize broker deployment."
     },
     {
       "source": "configs/strategies/frozen_sleeves/z7780.json",
       "family": "strategy-protocol-execution-research",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current documented private-signal build-plan template, not a deployed whole-document identity. Caller supplies private source/destination and actual release commit; frozen parameter identity/source closure remain explicit. Offline validation does not authorize broker deployment.",
       "destination": "reproduction/strategy-protocol-execution-research/snapshot/configs/strategies/frozen_sleeves/z7780.json",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "132252f29038d6bfb287bb61d0f4efd77040adfb",
       "bytes": 7004,
       "physical_lines": 269,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current documented private-signal build-plan template, not a deployed whole-document identity. Caller supplies private source/destination and actual release commit; frozen parameter identity/source closure remain explicit. Offline validation does not authorize broker deployment."
     },
     {
       "source": "docs/research/colab.md",
@@ -44217,9 +44225,8 @@
       "source": "src/factorlab/research/binance_perpetual.py",
       "family": "binance_perpetual",
       "action": "KEEP",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Complete public simulator, loader, execution validation and explicit stress classification retained. Original campaign source preserved separately; fixed registration and consumed-history machinery removed.",
-      "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current directly tested USD-M financial simulator retains hash-bound strategy loading, funding coverage and settlement ordering, train-only reference volatility, volume/capacity, collateral halts and stress contracts; not exclusive campaign orchestration.",
       "destination": "reproduction/binance_perpetual/snapshot/src/factorlab/research/binance_perpetual.py",
       "module_header": "Binance USD-M NVDAUSDT 1x LIMIT long-only automatic research engine.",
       "callables": [
@@ -44428,7 +44435,7 @@
       "bytes": 120483,
       "physical_lines": 2502,
       "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "RETAINED_PUBLIC_FINANCIAL_ENGINE_AFTER_SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "closure_blocker": {
         "consumer": "src/factorlab/research/automatic.py",
         "reason": "Published Binance execution contract is NVDA-specific and inseparable from campaign lifecycle without semantic change.",
@@ -44437,7 +44444,8 @@
         "status": "UNRESOLVED_NO_BEHAVIOR_CHANGE"
       },
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "research_commit": "bda2eed66a1c170e22d652d7d567ece4d4361b85"
+      "research_commit": "bda2eed66a1c170e22d652d7d567ece4d4361b85",
+      "consumer_closure": "Current directly tested USD-M financial simulator retains hash-bound strategy loading, funding coverage and settlement ordering, train-only reference volatility, volume/capacity, collateral halts and stress contracts; not exclusive campaign orchestration."
     },
     {
       "source": "src/factorlab/research/capital_execution.py",
@@ -51479,10 +51487,9 @@
     {
       "source": "src/factorlab/research/multi_mechanism_bh.py",
       "family": "p11-multi-mechanism",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Registered multi_mechanism BH stage calls run_study. Extract supplied-input generic BH lifecycle callable; archive original frozen campaign diagnostics/report shell.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current registered research_batch workload accepts explicit definitions and data; preserves full-calendar termination/investability distinctions and independent daily FIFO/NAV/cash/funding reconciliation.",
       "destination": "reproduction/p11-multi-mechanism/snapshot/src/factorlab/research/multi_mechanism_bh.py",
       "module_header": "Frozen BH lifecycle supplement and deterministic original BH diagnostics.",
       "callables": [
@@ -51510,7 +51517,9 @@
       "bytes": 10499,
       "physical_lines": 152,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current registered research_batch workload accepts explicit definitions and data; preserves full-calendar termination/investability distinctions and independent daily FIFO/NAV/cash/funding reconciliation."
     },
     {
       "source": "src/factorlab/research/multi_mechanism_execution.py",
@@ -51599,10 +51608,9 @@
     {
       "source": "src/factorlab/research/multi_mechanism_overlay.py",
       "family": "p11-multi-mechanism",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Registered overlay_ablation calls run. Extract supplied-target scalar-ablation replay; archive concrete F01 campaign binding/report shell. Preserve original code_commit validation in snapshot.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current registered research_batch workload accepts complete caller definitions, data identity and source commit; independent synthetic consumers preserve causal scalar ceilings, train-only calibration, immutable freezing, complete runner outputs and execution timing.",
       "destination": "reproduction/p11-multi-mechanism/snapshot/src/factorlab/research/multi_mechanism_overlay.py",
       "module_header": "Frozen F01 scalar ablation using the original public targets and replay engine.",
       "callables": [
@@ -51675,7 +51683,9 @@
       "bytes": 18353,
       "physical_lines": 326,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current registered research_batch workload accepts complete caller definitions, data identity and source commit; independent synthetic consumers preserve causal scalar ceilings, train-only calibration, immutable freezing, complete runner outputs and execution timing."
     },
     {
       "source": "src/factorlab/research/multi_mechanism_risk.py",
@@ -54098,10 +54108,9 @@
     {
       "source": "src/factorlab/strategies/binance_usdm/__init__.py",
       "family": "strategy-protocol-execution-research",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only.",
       "destination": "reproduction/strategy-protocol-execution-research/snapshot/src/factorlab/strategies/binance_usdm/__init__.py",
       "module_header": "Pinned Binance USD-M NVDAUSDT candidate strategies for P8-S02-F01.",
       "callables": [],
@@ -54112,15 +54121,16 @@
       "bytes": 73,
       "physical_lines": 1,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only."
     },
     {
       "source": "src/factorlab/strategies/binance_usdm/cash_benchmark.py",
       "family": "strategy-protocol-execution-research",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only.",
       "destination": "reproduction/strategy-protocol-execution-research/snapshot/src/factorlab/strategies/binance_usdm/cash_benchmark.py",
       "module_header": "Cash / zero-position benchmark for Binance USD-M NVDAUSDT 1x long-only research.",
       "callables": [
@@ -54137,15 +54147,16 @@
       "bytes": 1569,
       "physical_lines": 39,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only."
     },
     {
       "source": "src/factorlab/strategies/binance_usdm/close_momentum_usdm.py",
       "family": "strategy-protocol-execution-research",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only.",
       "destination": "reproduction/strategy-protocol-execution-research/snapshot/src/factorlab/strategies/binance_usdm/close_momentum_usdm.py",
       "module_header": "S01 CloseMomentum custom trend target strategy for Binance USD-M NVDAUSDT 1x long-only.",
       "callables": [
@@ -54162,15 +54173,16 @@
       "bytes": 2852,
       "physical_lines": 69,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only."
     },
     {
       "source": "src/factorlab/strategies/binance_usdm/dual_ma_usdm.py",
       "family": "strategy-protocol-execution-research",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only.",
       "destination": "reproduction/strategy-protocol-execution-research/snapshot/src/factorlab/strategies/binance_usdm/dual_ma_usdm.py",
       "module_header": "S01 Dual Moving Average target strategy for Binance USD-M NVDAUSDT 1x long-only.",
       "callables": [
@@ -54197,15 +54209,16 @@
       "bytes": 3405,
       "physical_lines": 85,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only."
     },
     {
       "source": "src/factorlab/strategies/binance_usdm/fixed_grid.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/strategies/binance_usdm/fixed_grid.py",
       "module_header": "Fixed arithmetic Grid control group (R08/R09/R10 incumbent) for Binance USD-M NVDAUSDT.",
       "callables": [
@@ -54222,15 +54235,16 @@
       "bytes": 1906,
       "physical_lines": 50,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only."
     },
     {
       "source": "src/factorlab/strategies/binance_usdm/funding_sensitive_grid.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/strategies/binance_usdm/funding_sensitive_grid.py",
       "module_header": "R10 Causal Funding-Sensitive Grid candidate for Binance USD-M NVDAUSDT.",
       "callables": [
@@ -54247,15 +54261,16 @@
       "bytes": 3883,
       "physical_lines": 89,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only."
     },
     {
       "source": "src/factorlab/strategies/binance_usdm/vol_adaptive_grid.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/strategies/binance_usdm/vol_adaptive_grid.py",
       "module_header": "R10 Causal Volatility-Adaptive Grid candidate for Binance USD-M NVDAUSDT.",
       "callables": [
@@ -54272,7 +54287,9 @@
       "bytes": 3979,
       "physical_lines": 93,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current native Binance USD-M strategy package consumed by champion research, integration and runtime-import safety consumers. Preserve normalized parameters, source identities and supported NVDAUSDT/interval restrictions; historical labels do not make the public strategy contract reproduction-only."
     },
     {
       "source": "src/factorlab/strategies/components/__init__.py",
@@ -57208,7 +57225,7 @@
       "lifecycle": "CORE",
       "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
       "suggested_minimal_adaptations": "Preserve public API and algorithm; update imports to extracted public callables where listed.",
-      "module_header": "Train-only Engle–Granger selection and causal spread statistics.",
+      "module_header": "Train-only Engle鈥揋ranger selection and causal spread statistics.",
       "callables": [
         {
           "name": "_StatisticalRejection",
