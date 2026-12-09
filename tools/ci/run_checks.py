@@ -29,7 +29,6 @@ UPSTREAM_BOUND = {
     'tests/research/test_c01_preservation.py':'mixed: self-rehashed qualification refusals selected below; preservation needs original upstream controls/preimages',
     'tests/research/test_c01_source_reachability.py':'upstream independent trust/source objects unavailable',
     'tests/evidence/test_pit_archive_verifiers.py':'mixed:33 immutable-verifier synthetic unit cases selected below;75 historical publication controls require original independent root',
-    'tests/market_admission/test_revision_contract.py':'module-level upstream independent checker unavailable',
     'tests/market_structure/test_c01_publication_safety.py':'upstream pinned literal inventory unavailable',
     'tests/market_structure/test_publication_scope_audit.py':'upstream frozen publication controls unavailable',
     'tests/market_admission/test_p1_review.py':'mixed: runtime financial refusals selected below; upstream checker attacks in full job',
