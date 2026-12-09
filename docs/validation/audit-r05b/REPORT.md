@@ -12,7 +12,7 @@
 
 - 两仓库 main 基线已获取，独立 R05B 分支/worktree 已创建。
 - 项目族及测试生命周期分类进行中，已开始按保全成功的批次删除公共历史资产。测试及可执行验收清单现有 1,440 条逐文件记录，包含全部 1,063 个 `tests/` 跟踪路径；仍有未决生命周期与 fixture 闭包，不能据此宣告语义分类完成。
-- `test_perp_risk.py` 已确认需按节点拆分：固定七场景交付归历史实验，其余金融合同保留。只读 Paper 导出解析闭包已原样提取至 `research/perp_risk_inputs.py`，相关测试改用公共入口；合成规则、价格与 Monte Carlo fixture 已提取到 `tests/research/perp_risk_fixtures.py`，两文件回归通过 48 项（5.68s）；固定交付节点仍保留原入口，待科研保全推送后移出。
+- `test_perp_risk.py` 已确认需按节点拆分：固定七场景交付归历史实验，其余金融合同保留。只读 Paper 导出解析闭包已原样提取至 `research/perp_risk_inputs.py`，相关测试改用公共入口；合成规则、价格与 Monte Carlo fixture 已提取到 `tests/research/perp_risk_fixtures.py`，两文件回归通过 48 项（5.68s）；固定七场景交付节点及完整原测试已保全到科研提交 `49b8e3ecf0976d1c2743e85fc9cb64063393d38a`；公共测试已移出该历史节点，其余十一项函数的金融断言原样保留。
 - 已从基线 Git blob 向科研档案补充保全 17 个历史测试/fixture，公共来源尚未移除，许可与复现闭包检查仍待完成。
 - P16 basis 测试已识别六个直接验证公共 replay 钱包准备金与资金费合同的节点，并提取到 `test_replay_wallet_reserves.py`，六项全部通过（4.86s）；原文件保留至历史保全推送。Liquidity-carry 测试已逐断言确认属于具体冻结项目协议，随该项目保全。
 - 公共绩效统计已提取至 `metrics/risk.py`，当前 alpha 与多机制执行消费者已改用该入口；原历史实现不改。公共目标选择所需 Pareto `nondominated` 已归入 `research/objectives.py`，不再通过历史 grid study 导入。

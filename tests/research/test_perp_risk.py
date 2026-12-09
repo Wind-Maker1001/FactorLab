@@ -1,11 +1,11 @@
 from dataclasses import replace
 from datetime import timedelta
 import csv
-import socket
 
 import pytest
 
-from factorlab.experiments.perp_risk import START, synthetic_rule, price_frames, paper_frames, run, monte_carlo_frames
+from tests.research.perp_risk_fixtures import START, synthetic_rule, price_frames, monte_carlo_frames
+from factorlab.research.perp_risk_inputs import paper_frames
 from factorlab.research.perp_risk import D, Funding, Tier, evaluate
 
 
@@ -117,17 +117,6 @@ def test_paper_bridge_does_not_double_count_costs(tmp_path):
     assert result['rows'][0]['equity'] == 918
     assert result['rows'][0]['valuation_adjustment'] == -100
     assert daily.read_bytes() == content
-
-
-def test_repeatable_offline_delivery(tmp_path, monkeypatch):
-    def forbidden(*args, **kwargs):
-        raise AssertionError('network forbidden')
-    monkeypatch.setattr(socket.socket, 'connect', forbidden)
-    monkeypatch.setattr(socket, 'create_connection', forbidden)
-    first = run(tmp_path/'first')
-    assert first == run(tmp_path/'second')
-    assert (tmp_path/'first/results.json').read_bytes() == (tmp_path/'second/results.json').read_bytes()
-    assert len(first) == 7
 
 
 def test_contract_units_and_settlement_mark_are_independent():
