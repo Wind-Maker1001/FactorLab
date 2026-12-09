@@ -35660,8 +35660,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Forward evidence tests construct independent synthetic observations and freshly frozen protocols through existing APIs. Causal, receipt, timeline, summary-integrity, duplicate-source, quote-gap and nonactivation assertions remain. Historical record equality and complete original forward dossiers retire without altering production immutable safety contracts.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic admission checks, not financial or exchange evidence.",
       "fixtures": [
         "record"
@@ -35697,15 +35697,16 @@
         "docs/validation/p7-r11/protocol.json"
       ],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "preservation_record_commit": "c7303a09fcdd8a010bb0dd33ee8d4029bed72392"
     },
     {
       "source": "tests/test_grid_forward_observation.py",
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Forward evidence tests construct independent synthetic observations and freshly frozen protocols through existing APIs. Causal, receipt, timeline, summary-integrity, duplicate-source, quote-gap and nonactivation assertions remain. Historical record equality and complete original forward dossiers retire without altering production immutable safety contracts.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -35740,7 +35741,8 @@
         "docs/validation/p7-r12/synthetic-shadow.json"
       ],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "preservation_record_commit": "c7303a09fcdd8a010bb0dd33ee8d4029bed72392"
     },
     {
       "source": "tests/test_independent_candidate_tool.py",

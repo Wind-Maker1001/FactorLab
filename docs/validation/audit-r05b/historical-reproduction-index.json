@@ -23532,6 +23532,84 @@
       ],
       "preservation_record_commit": "3c6caadab4fdf72d0ff650180ae9539b71354995",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-allocation-final-preservation"
+    },
+    {
+      "project": "forward-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "docs/validation/p7-m13/real/events.csv",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "2a0d7ce717d55d0cbc59e52a463e554b2ecfd801"
+        },
+        {
+          "source": "docs/validation/p7-m13/real/summary.json",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "9b94b9438fdf01ce0e6b51294ba64ece5a5c9e27"
+        },
+        {
+          "source": "docs/validation/p7-r11/protocol.json",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "8de994e55fbcf64be7ecf9a79d57e8aed73dacfa"
+        },
+        {
+          "source": "docs/validation/p7-r12/evidence/inputs.json",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "130cadeea1749733b669589b322786fda3c0f10b"
+        },
+        {
+          "source": "docs/validation/p7-r12/synthetic-shadow.json",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "d6646b9c330ca66f8aff18b1f77431e5d5d36792"
+        },
+        {
+          "source": "docs/validation/p7-r13/normalized/summary.json",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "24e0bc3679ea4511a280554f7264e49733c3b408"
+        },
+        {
+          "source": "docs/validation/p7-r13/normalized/window-1.json",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "2dd63b0991bac7bbf2c0246edbfc4d6e3e2c2960"
+        },
+        {
+          "source": "docs/validation/p7-r13/normalized/window-2.json",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "5effeeb0c09452bb99c11f08d99beaa7664b2f86"
+        },
+        {
+          "source": "docs/validation/p7-r13/window-a/events.csv",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "ebe6b780f7c749464e3ae28192d6a2d7ab6b58b3"
+        },
+        {
+          "source": "docs/validation/p7-r13/window-a/summary.json",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "9132a8bcbff500ab8d9fd0d6082eee75161f29e2"
+        },
+        {
+          "source": "docs/validation/p7-r13/window-b/events.csv",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "065c44c821ba04ec6e72fb9c37a5b45a2ce025e2"
+        },
+        {
+          "source": "docs/validation/p7-r13/window-b/summary.json",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "c24a155823c2a326ae127031ba1407790e8a46d3"
+        },
+        {
+          "source": "tests/test_grid_forward_evidence.py",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "817281ec91d11518875bc8e5219a0353b90f632d"
+        },
+        {
+          "source": "tests/test_grid_forward_observation.py",
+          "source_commit": "0926c4326c769c52079c08271248ad4de325e7bb",
+          "source_blob": "42f51ffacc223e8159e5eb6ce0f5d4357a395769"
+        }
+      ],
+      "preservation_record_commit": "c7303a09fcdd8a010bb0dd33ee8d4029bed72392",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-forward-final-preservation"
     }
   ]
 }

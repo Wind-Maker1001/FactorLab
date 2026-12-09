@@ -323,3 +323,5 @@ F06 and convergence current tests use independent synthetic grid and study decla
 Configured repair, raw smoke, TDX staging, supervised source diagnostics and generic paper/synthetic examples remain current capabilities after historical defaults are removed. Active committed-byte publication admission scanner retains its exact security policy.
 
 Current ranking, rank distance, weight distance and feedback comparison extend existing signal propagation. Four synthetic tests retain tie, support union, allocator and execution mismatch assertions. Fixed allocation and CSMAR query controllers and closed tri-source dossiers retire with complete originals.
+
+Forward evidence tests construct independent synthetic observations and freshly frozen protocols through existing APIs. Causal, receipt, timeline, summary-integrity, duplicate-source, quote-gap and nonactivation assertions remain. Historical record equality and complete original forward dossiers retire without altering production immutable safety contracts.

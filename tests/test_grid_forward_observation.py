@@ -1,22 +1,45 @@
 from copy import deepcopy
-from pathlib import Path
+from tempfile import TemporaryDirectory
+from factorlab.experiments.grid_forward import engineering_protocol, freeze
 import json
 
 import pytest
 
 from factorlab.dataset.identity import json_hash
-from factorlab.experiments.grid_forward_evidence import evaluate
+from factorlab.experiments.grid_forward_evidence import SCHEMA, evaluate
 from factorlab.experiments.grid_forward_observation import normalize, describe, summarize
 
 
-ROOT = Path(__file__).resolve().parents[1]
+FROZEN = '2026-11-15T00:00:00Z'
+
+def synthetic_shadow():
+    data = dict(
+        binding=dict(account='SYNTHETIC_ACCOUNT', instrument='NVDAUSDT',
+                     strategy='synthetic-grid-v1', version='synthetic-code-v1',
+                     interval_seconds=60, session_started_at=FROZEN, prior_bar_ids=[]),
+        bars=[dict(id='bar-1', opened_at=FROZEN, closed_at='2026-11-15T00:01:00Z',
+                   received_at='2026-11-15T00:01:01Z', known_at='2026-11-15T00:01:01Z',
+                   decision_at='2026-11-15T00:01:02Z', completed_bar=True, live=True)],
+        proposals=[dict(id='p-1', bar_id='bar-1', market_at='2026-11-15T00:01:00Z',
+                        decision_at='2026-11-15T00:01:02Z', captured_at='2026-11-15T00:01:03Z',
+                        deadline='2026-11-15T00:02:00Z', side='BUY', price='100', quantity='1',
+                        account='SYNTHETIC_ACCOUNT', strategy='synthetic-grid-v1',
+                        version='synthetic-code-v1', replay=False)],
+        books=[dict(market_at=f'2026-11-15T00:01:{s:02d}Z',
+                    received_at=f'2026-11-15T00:01:{s+1:02d}Z',
+                    bid='101', ask='102', bid_quantity='3', ask_quantity='4')
+               for s in (10, 30, 50)], fills=[], gaps=[], ends=[])
+    return dict(schema=SCHEMA, kind='FORWARD_SHADOW',
+                window=[FROZEN, '2026-11-15T00:02:00Z'], max_quote_gap_seconds=25,
+                source=dict(format='NORMALIZED_V1', name='SYNTHETIC_ENGINEERING_ONLY',
+                            sha256=json_hash(data), payload=data))
 
 
 def events(identity='window-a', *, offset_minutes=0):
     from datetime import timedelta
     from factorlab.experiments.grid_forward import utc
 
-    fixture = json.loads((ROOT / 'docs/validation/p7-r12/synthetic-shadow.json').read_text())
+    fixture = synthetic_shadow()
     if offset_minutes:
         def shift(value):
             if isinstance(value, dict):
@@ -63,7 +86,8 @@ def events(identity='window-a', *, offset_minutes=0):
 
 def evaluated(rows):
     evidence = normalize(rows)
-    record = json.loads((ROOT / 'docs/validation/p7-r11/protocol.json').read_text())
+    with TemporaryDirectory() as root:
+        record = freeze(root, engineering_protocol('synthetic-v1', FROZEN))
     return dict(evidence=evidence, description=describe(evidence),
                 evaluation=evaluate(record, evidence, evaluated_at='2026-11-16T14:00:00Z'))
 
@@ -161,24 +185,16 @@ def test_identical_evidence_rejected():
         summarize([a, deepcopy(a)])
 
 
-def test_frozen_r13_sources_and_rejections_unchanged():
-    from factorlab.experiments.grid_forward_observation import read_events
-
-    root = ROOT / 'docs/validation/p7-r13'
+def test_independent_interrupted_windows_remain_unqualified():
     windows = []
-    for index, name in enumerate(('window-a', 'window-b'), 1):
-        frozen = json.loads((root / f'normalized/window-{index}.json').read_text())
-        evidence = normalize(read_events(root / name / 'events.csv'))
-        assert evidence == frozen['evidence']
-        current = evaluated(read_events(root / name / 'events.csv'))
-        assert current['description'] == frozen['description']
-        assert current['evaluation']['issues'] == frozen['evaluation']['issues']
+    for index in range(2):
+        rows = events(f'interrupted-{index}', offset_minutes=index * 10)
+        rows.append(dict(kind='interruption', at=rows[-1]['at'], reason='SYNTHETIC_GAP'))
+        current = evaluated(rows)
         assert current['evaluation']['sample_status'] == 'INSUFFICIENT_SAMPLE'
         assert current['description']['confirmed_exchange_fills'] == 0
         windows.append(current)
-    summary = summarize(windows)
-    assert summary['counts'] == json.loads((root / 'normalized/summary.json').read_text())['counts']
-    assert summary['counts']['qualified_forward_quote_pairs'] == 0
+    assert summarize(windows)['counts']['qualified_forward_quote_pairs'] == 0
 
 
 @pytest.mark.parametrize('kind', ['resume', 'interruption', 'rejected_book'])
@@ -213,7 +229,7 @@ def test_missing_bar_knowledge_is_not_inferred_from_close():
 def test_time_and_internal_quote_gate_remain_r12_owned():
     rows = events()
     begin = next(e for e in rows if e['kind'] == 'begin')
-    begin['at'] = '2026-11-15T12:27:00Z'
+    begin['at'] = '2026-11-15T00:00:30Z'
     window = evaluated(rows)
     assert window['evaluation']['engineering_status'] == 'INVALID_TIMELINE'
     rows = events()
@@ -275,15 +291,18 @@ def test_offline_cli_roundtrip_and_missing_quantity_rejection(tmp_path, missing_
         writer = csv.writer(stream)
         writer.writerow(['event'])
         writer.writerows([[json.dumps(e)] for e in rows])
+    protocol = tmp_path / 'protocol.json'
+    protocol.write_text(json.dumps(freeze(tmp_path / 'tracker',
+        engineering_protocol('synthetic-v1', FROZEN))))
     output = tmp_path / 'normalized'
-    main(['--events', str(path), '--protocol', str(ROOT / 'docs/validation/p7-r11/protocol.json'),
+    main(['--events', str(path), '--protocol', str(protocol),
           '--evaluated-at', '2026-11-15T12:31:00Z', '--output', str(output)])
     window = json.loads((output / 'window-1.json').read_text())
     assert window['evaluation']['engineering_status'] == (
         'INVALID_EVIDENCE' if missing_quantity else 'VALID_ENGINEERING_OBSERVATION')
     assert window['evaluation']['metrics'] is None
     with pytest.raises(FileExistsError):
-        main(['--events', str(path), '--protocol', str(ROOT / 'docs/validation/p7-r11/protocol.json'),
+        main(['--events', str(path), '--protocol', str(protocol),
               '--evaluated-at', '2026-11-15T12:31:00Z', '--output', str(output)])
 
 

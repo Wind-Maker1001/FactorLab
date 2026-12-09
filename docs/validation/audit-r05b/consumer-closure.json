@@ -114121,7 +114121,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p7-r13/normalized/window-2.json",
@@ -114131,7 +114131,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p8-03/REPORT.md",
@@ -476610,6 +476610,16 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/p7-m13/real/events.csv": {
+      "destination": "archives/engineering/p7-m13/snapshot/docs/validation/p7-m13/real/events.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-m13/real/summary.json": {
+      "destination": "archives/engineering/p7-m13/snapshot/docs/validation/p7-m13/real/summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p7-r02/data-identity.json": {
       "destination": "projects/grid/snapshot/docs/validation/p7-r02/data-identity.json",
       "research_commit": null,
@@ -476907,6 +476917,56 @@
     },
     "docs/validation/p7-r09/R07-base-baseline-hourly.csv": {
       "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r11/protocol.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r11/protocol.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r12/evidence/inputs.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r12/evidence/inputs.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r12/synthetic-shadow.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r12/synthetic-shadow.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r13/normalized/summary.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r13/normalized/summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r13/normalized/window-1.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r13/normalized/window-1.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r13/normalized/window-2.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r13/normalized/window-2.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r13/window-a/events.csv": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r13/window-a/events.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r13/window-a/summary.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r13/window-a/summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r13/window-b/events.csv": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r13/window-b/events.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p7-r13/window-b/summary.json": {
+      "destination": "projects/grid/snapshot/docs/validation/p7-r13/window-b/summary.json",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },

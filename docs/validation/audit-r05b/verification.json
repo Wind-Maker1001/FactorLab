@@ -3382,10 +3382,29 @@
         "docs/validation/tri-source/market/pilot-final/REPORT.md"
       ],
       "validation": "All four synthetic allocation comparison tests passed; scoped tri-source source/test/tool consumer closure complete after fixed-income retirement."
+    },
+    {
+      "project": "forward-consumer-closure",
+      "preservation_record_commit": "c7303a09fcdd8a010bb0dd33ee8d4029bed72392",
+      "public_removed": [
+        "docs/validation/p7-m13/real/events.csv",
+        "docs/validation/p7-m13/real/summary.json",
+        "docs/validation/p7-r11/protocol.json",
+        "docs/validation/p7-r12/evidence/inputs.json",
+        "docs/validation/p7-r12/synthetic-shadow.json",
+        "docs/validation/p7-r13/normalized/summary.json",
+        "docs/validation/p7-r13/normalized/window-1.json",
+        "docs/validation/p7-r13/normalized/window-2.json",
+        "docs/validation/p7-r13/window-a/events.csv",
+        "docs/validation/p7-r13/window-a/summary.json",
+        "docs/validation/p7-r13/window-b/events.csv",
+        "docs/validation/p7-r13/window-b/summary.json"
+      ],
+      "validation": "76 forward evidence and observation tests passed, including47 evidence and29 observation cases."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1493,
+    "removed_paths": 1505,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
