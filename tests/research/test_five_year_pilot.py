@@ -84,7 +84,7 @@ def synthetic_transport(monkeypatch):
 
 def acquire(root):
     return pilot.acquire_pilot(root, research_end="2021-09-20", akshare_module=SyntheticSDK(),
-                               synthetic_only=True, progress=lambda value: None)
+                               synthetic_only=True, progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13')
 
 
 def test_frozen_sample_cannot_replace_unavailable_names(tmp_path):
@@ -221,9 +221,9 @@ def test_cli_freeze_and_invalid_range_do_not_access_network(tmp_path, monkeypatc
     assert pilot.main(["freeze", "--root", str(tmp_path)]) == 0
     assert json.loads(capsys.readouterr().out)["pit"] is False
     with pytest.raises(ValueError, match="date range"):
-        pilot.acquire_pilot(tmp_path, research_start="2021-09-20", research_end="2021-09-13")
+        pilot.acquire_pilot(tmp_path, research_start="2021-09-20", research_end="2021-09-13", history_start='2021-03-08')
     with pytest.raises(ValueError, match="zero or one retry"):
-        pilot.acquire_pilot(tmp_path, retry_count=5)
+        pilot.acquire_pilot(tmp_path, retry_count=5, history_start='2021-03-08', research_start='2021-09-13', research_end='2021-09-20')
 
 
 def rebind_local_hashes(result, mutate_manifest=None):
@@ -409,7 +409,7 @@ def test_explicit_supplier_denial_stops_http_even_with_provider_retry_one(tmp_pa
     calls, mode = synthetic_transport
     mode.update(deny_code="600000", deny_status=http_status)
     result = pilot.acquire_pilot(tmp_path, research_end="2021-09-20", akshare_module=SyntheticSDK(),
-                                  synthetic_only=True, retry_count=1, progress=lambda value: None)
+                                  synthetic_only=True, retry_count=1, progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13')
     assert len(calls) == 1  # No immediate retry, other security URL, benchmark URL or proxy.
     manifest = pilot.verify_pilot(result["manifest_path"], allow_synthetic=True)
     assert manifest["supplier_access_limit"]["status_code"] == http_status
@@ -442,7 +442,7 @@ def test_later_supplier_denial_keeps_prior_data_and_reads_local_benchmark_cache(
     result = pilot.acquire_pilot(tmp_path / "pilot", research_end="2021-09-20", akshare_module=SyntheticSDK(),
                                   synthetic_only=True, retry_count=1, benchmark_cache_root=benchmark_cache,
                                   benchmark_evidence_root=benchmark_evidence,
-                                  progress=lambda value: None)
+                                  progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13')
     assert len(calls) == 9  # Four paired successes, then one preserved denial.
     assert result["statuses"]["data"] == "EXPLORATORY_DATA_AVAILABLE"
     assert result["metrics"]["successful_research_securities"] == 4
@@ -474,7 +474,7 @@ def hold(*args, **kwargs):
     sys.stdin.readline()
     return {}
 pilot._acquire_pilot_locked = hold
-pilot.acquire_pilot(Path(sys.argv[1]))
+pilot.acquire_pilot(Path(sys.argv[1]), history_start='2021-03-08', research_start='2021-09-13', research_end='2021-09-20')
 """
     process = subprocess.Popen([sys.executable, "-c", script, str(root), str(ready)],
                                cwd=str(Path(__file__).resolve().parents[2]), stdin=subprocess.PIPE,
@@ -576,7 +576,7 @@ def native_null_snapshot(tmp_path, native_transport):
     """Exercise the real data:null parser; all network/body bytes are mocked."""
     native_transport[1]["stock_null"] = True
     result = pilot.acquire_pilot(tmp_path / "native-null-pilot", research_end="2021-09-20",
-                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None)
+                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13')
     assert len(native_transport[0]) == 21
     return result
 
@@ -625,7 +625,7 @@ def test_native_data_null_cannot_prove_a_nonempty_cache_after_local_hash_rebindi
 @pytest.fixture
 def native_csi_snapshot(tmp_path, native_transport):
     return pilot.acquire_pilot(tmp_path / "native-csi-layout", research_end="2021-09-20",
-                               akshare_module=NativeLayoutSDK(), progress=lambda value: None)
+                               akshare_module=NativeLayoutSDK(), progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13')
 
 
 def test_native_csi_layout_binds_dates_prices_units_and_calendar(native_csi_snapshot):
@@ -736,7 +736,7 @@ def test_benchmark_cache_without_native_evidence_cannot_supply_calendar(tmp_path
     provider = AKShareProvider(akshare_module=NativeLayoutSDK(), request_interval=0, retry_count=0)
     pilot.ParquetBarCache(cache).update_from_provider(provider, "000905.SH", "2021-03-08", "2021-09-20", is_index=True)
     result = pilot.acquire_pilot(tmp_path / "pilot", research_end="2021-09-20", benchmark_cache_root=cache,
-                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None)
+                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13')
     report = pilot.verify_pilot(result["manifest_path"], with_verification=True)
     assert result["statuses"]["software"] == "SOFTWARE_SUCCESS"
     assert result["statuses"]["data"] == "EXPLORATORY_DATA_UNAVAILABLE"
@@ -781,7 +781,7 @@ def test_warmup_only_native_benchmark_failure_clears_calendar_after_assignment(t
     """Valid CSI bytes can reconstruct a calendar that has no research sessions."""
     native_transport[1]["index_dates"] = DATES[:2]
     result = pilot.acquire_pilot(tmp_path / "warmup-only", research_end="2021-09-20",
-                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None)
+                                  akshare_module=NativeLayoutSDK(), progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13')
     root = Path(result["manifest_path"]).parent
     report = pilot.verify_pilot(result["manifest_path"], with_verification=True)
     manifest = report["manifest"]
@@ -811,7 +811,7 @@ def test_later_explicit_run_can_recover_after_stock_access_denial(tmp_path, synt
     calls, mode = synthetic_transport
     mode.update(value="all-valid", deny_code="600000", deny_status=http_status)
     first = pilot.acquire_pilot(tmp_path, research_end="2021-09-20", akshare_module=SyntheticSDK(),
-                                 synthetic_only=True, retry_count=1, progress=lambda value: None)
+                                 synthetic_only=True, retry_count=1, progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13')
     assert len(calls) == 1
     old_sources = {path.relative_to(tmp_path).as_posix(): path.read_bytes()
                    for path in (tmp_path / "sources").rglob("*") if path.is_file()}
@@ -842,7 +842,7 @@ def test_later_explicit_run_rebuilds_csi_from_latest_success_after_429(tmp_path,
     calls, mode = synthetic_transport
     mode.update(value="all-valid", deny_code="000905", deny_status=429)
     first = pilot.acquire_pilot(tmp_path, research_end="2021-09-20", akshare_module=SyntheticSDK(),
-                                 synthetic_only=True, retry_count=1, progress=lambda value: None)
+                                 synthetic_only=True, retry_count=1, progress=lambda value: None, history_start='2021-03-08', research_start='2021-09-13')
     assert len(calls) == 21  # Twenty stocks, then one CSI denial with no immediate retry.
     first_root = Path(first["manifest_path"]).parent
     old_sources = {path.relative_to(tmp_path).as_posix(): path.read_bytes()

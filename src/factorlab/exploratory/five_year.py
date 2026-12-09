@@ -426,8 +426,8 @@ def _read_archived_benchmark_records(root, manifest):
     return records
 
 
-def acquire_pilot(root, history_start="2021-03-08", research_start="2021-09-13",
-                  research_end="2026-09-11", benchmark_cache_root=None,
+def acquire_pilot(root, history_start, research_start,
+                  research_end, benchmark_cache_root=None,
                   akshare_module=None, progress=print, synthetic_only=False,
                   timeout_seconds=10.0, retry_count=0, lock_timeout_seconds=0.0,
                   benchmark_evidence_root=None):
@@ -450,8 +450,8 @@ def acquire_pilot(root, history_start="2021-03-08", research_start="2021-09-13",
             benchmark_evidence_root=benchmark_evidence_root)
 
 
-def _acquire_pilot_locked(root, history_start="2021-03-08", research_start="2021-09-13",
-                          research_end="2026-09-11", benchmark_cache_root=None,
+def _acquire_pilot_locked(root, history_start, research_start,
+                          research_end, benchmark_cache_root=None,
                           akshare_module=None, progress=print, synthetic_only=False,
                           timeout_seconds=10.0, retry_count=0, benchmark_evidence_root=None):
     """Bounded single-source RAW/HFQ pilot; failures stay in the frozen sample.
@@ -1082,9 +1082,9 @@ def main(argv=None):
     acquire.add_argument("--root", required=True, type=Path)
     acquire.add_argument("--benchmark-cache", type=Path)
     acquire.add_argument("--benchmark-evidence-root", type=Path)
-    acquire.add_argument("--history-start", default="2021-03-08")
-    acquire.add_argument("--research-start", default="2021-09-13")
-    acquire.add_argument("--research-end", default="2026-09-11")
+    acquire.add_argument("--history-start", required=True)
+    acquire.add_argument("--research-start", required=True)
+    acquire.add_argument("--research-end", required=True)
     acquire.add_argument("--timeout-seconds", default=10.0, type=float)
     acquire.add_argument("--retry-count", default=0, type=int)
     verify = commands.add_parser("verify", help="verify bytes and receipts without financial certification")

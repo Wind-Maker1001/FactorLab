@@ -19590,10 +19590,10 @@
     {
       "source": "tests/research/test_exploratory_acquisition.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "SYNTHETIC_TEST_ONLY: offline acquisition provenance regression tests.",
       "fixtures": [],
       "test_functions": [
@@ -19624,7 +19624,8 @@
           "family": "exploratory-vendor-hfq",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a"
     },
     {
       "source": "tests/research/test_exploratory_delivery.py",
@@ -20651,10 +20652,10 @@
     {
       "source": "tests/research/test_five_year_pilot.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "SYNTHETIC_TEST_ONLY: offline five-year ingestion and evidence regressions.",
       "fixtures": [
         "native_csi_snapshot",
@@ -20717,7 +20718,8 @@
           "family": "exploratory-vendor-hfq",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a"
     },
     {
       "source": "tests/research/test_five_year_supplier_probe.py",

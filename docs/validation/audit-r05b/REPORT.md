@@ -347,3 +347,5 @@ Existing research.paper receives the missing current inventory-risk and passive-
 Historical stationary-bootstrap controller binds the v179/v182 account package and QQQ/AAPL/JPM input layout. Its sole external capability consumer now reuses existing research_resources peak RSS measurement. Unconsumed parameter surface renderer contains exclusive campaign selection-lock and pseudo-OOS reporting conventions; generic parameter surface contracts remain public.
 
 Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact.
+
+Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged.

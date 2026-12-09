@@ -24453,6 +24453,34 @@
       ],
       "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation"
+    },
+    {
+      "project": "acquisition-chronology-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/exploratory/acquire.py",
+          "source_commit": "cf6ef6a769290765f5adabb262a29a5ef7a2b840",
+          "source_blob": "042b5bc18024c6a22c798a4d5a4fc395b946742f"
+        },
+        {
+          "source": "src/factorlab/exploratory/five_year.py",
+          "source_commit": "cf6ef6a769290765f5adabb262a29a5ef7a2b840",
+          "source_blob": "1dcb82b2fd09a917cdbeb320339c2963fcc72668"
+        },
+        {
+          "source": "tests/research/test_five_year_pilot.py",
+          "source_commit": "cf6ef6a769290765f5adabb262a29a5ef7a2b840",
+          "source_blob": "abef45a1e1d01f32f4d5bc52af1eb9932435c1bb"
+        },
+        {
+          "source": "tests/research/test_exploratory_acquisition.py",
+          "source_commit": "cf6ef6a769290765f5adabb262a29a5ef7a2b840",
+          "source_blob": "c9cc1575a8a0cf6fccfc746001290dea97f35019"
+        }
+      ],
+      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-acquisition-final-preservation"
     }
   ]
 }

@@ -3569,6 +3569,12 @@
         "configs/research/p11_03_multi_mechanism_frozen.json"
       ],
       "validation": "25 P11 comparison, overlay and inference-boundary tests passed in 4.15 seconds. Drawdown origin, complete calendars, noninvestment refusal, causal scalar reductions, train-only calibration, exclusive freezing and runner execution timing remain covered."
+    },
+    {
+      "project": "acquisition-chronology-closure",
+      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
+      "public_removed": [],
+      "validation": "58 acquisition/pilot tests passed. Two CLI callers initially omitted newly required dates; after explicit synthetic declarations both targeted cases passed, without rerunning the58 passing cases. Historical statistical input pins and report changes excluded."
     }
   ],
   "incremental_delivered_inventory": {

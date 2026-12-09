@@ -38877,7 +38877,7 @@
     {
       "source": "src/factorlab/exploratory/acquire.py",
       "family": "exploratory-vendor-hfq",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -38937,8 +38937,12 @@
       "source_blob": "042b5bc18024c6a22c798a4d5a4fc395b946742f",
       "bytes": 31372,
       "physical_lines": 756,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-acquisition-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged."
     },
     {
       "source": "src/factorlab/exploratory/contract.py",
@@ -39980,7 +39984,7 @@
     {
       "source": "src/factorlab/exploratory/five_year.py",
       "family": "exploratory-vendor-hfq",
-      "action": "ARCHIVE",
+      "action": "SPLIT",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -40114,8 +40118,12 @@
       "source_blob": "1dcb82b2fd09a917cdbeb320339c2963fcc72668",
       "bytes": 72997,
       "physical_lines": 1111,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-acquisition-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged."
     },
     {
       "source": "src/factorlab/exploratory/publication.py",
@@ -67984,6 +67992,30 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
+    },
+    {
+      "source": "tests/research/test_five_year_pilot.py",
+      "source_commit": "cf6ef6a769290765f5adabb262a29a5ef7a2b840",
+      "source_blob": "abef45a1e1d01f32f4d5bc52af1eb9932435c1bb",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-acquisition-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged."
+    },
+    {
+      "source": "tests/research/test_exploratory_acquisition.py",
+      "source_commit": "cf6ef6a769290765f5adabb262a29a5ef7a2b840",
+      "source_blob": "c9cc1575a8a0cf6fccfc746001290dea97f35019",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-acquisition-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Current exploratory acquisition APIs and CLI require caller-declared history and research dates instead of historical campaign defaults. Synthetic callers declare their own chronology; source admission, acquisition arithmetic, evidence and refusal contracts remain unchanged."
     }
   ],
   "mixed_registration_closures": {
