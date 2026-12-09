@@ -181,7 +181,7 @@ def test_weight_sum_is_rejected_by_existing_engine():
 @pytest.mark.parametrize('artifact', ['nav', 'trades', 'rejections', 'decisions', 'target_comparison'])
 def test_saved_execution_artifact_drift_is_rejected(tmp_path, artifact):
     from factorlab.dataset.identity import file_hash
-    from factorlab.research.cross_sectional_remediation import verify_binding
+    from factorlab.dataset.identity import verify_binding
 
     config, dates, history, reference = fixture()
     result, _, decisions, _ = execute(history, dates, SYMBOLS, reference, 'equal_weight', config)

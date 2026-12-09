@@ -114,7 +114,7 @@ def test_missing_accounts_retain_all_primary_cells(tmp_path):
 
 
 def test_report_uses_independent_audit_and_completed_day_labels(tmp_path, monkeypatch):
-    from factorlab.research import cross_sectional_remediation, multi_mechanism
+    from factorlab.research import cross_sectional_audit, multi_mechanism
     output, results = tmp_path/'study', tmp_path/'results'
     (output/'registered').mkdir(parents=True)
     config = dict(inference=dict(hac_lags=20, bootstrap_block_days=20,
@@ -126,7 +126,7 @@ def test_report_uses_independent_audit_and_completed_day_labels(tmp_path, monkey
     def audit(capture, *_):
         audits.append(capture)
         return dict(passed=True)
-    monkeypatch.setattr(cross_sectional_remediation, 'audit_capture', audit)
+    monkeypatch.setattr(cross_sectional_audit, 'audit_capture', audit)
     index = pd.date_range('2023-01-01 23:00', periods=90, freq='D', tz='UTC')
     for window in study.WINDOWS:
         for name in study.NAMES:

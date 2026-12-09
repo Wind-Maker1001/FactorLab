@@ -41553,8 +41553,11 @@
       "source_blob": "5f145581956573cfc0bd14348d781ba87f61942f",
       "bytes": 22318,
       "physical_lines": 381,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "68a50587f61c59321e6cb856d3705a7861ea9063",
+      "redistribution_review": "REVIEWED_AUTHORED_HISTORICAL_SOURCE_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Current target comparison and candidate ranking moved unchanged to portfolio.construction; input binding to dataset.identity; journal commit to cross_sectional_checkpoint; saved-account audit to cross_sectional_audit. P16 reporting and shared-account consumers rebound. Five generic test cases retained; historical supplemental-freeze case preserved with original complete test in private research snapshot."
     },
     {
       "source": "src/factorlab/research/cross_sectional_statistics.py",

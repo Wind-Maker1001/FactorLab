@@ -161,3 +161,37 @@ def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
                             entered=dict(zip(columns, entered.tolist())),
                             last_rebalance=int(last_rebalance) if last_rebalance is not None else None)
     return result
+
+
+def rank_valid(records, limit):
+    return sorted((r for r in records if r['fully_liquidated'] and not r['default']),
+                  key=lambda r: (-r['net_return'], r['id']))[:limit]
+
+
+
+def compare_targets(old, new, beta, *, k, signed, windows):
+    """Compare complete inherited paths, with decision-time exposure diagnostics."""
+    if not old.index.equals(new.index) or not old.columns.equals(new.columns):
+        raise ValueError('target axes differ')
+    a, b = old.to_numpy(), new.to_numpy()
+    changed = (a != b).any(axis=1)
+    rows = []
+    for name, frame in [('old', old), ('new', new)]:
+        values = frame.to_numpy()
+        long = (values > 0).sum(axis=1)
+        short = (values < 0).sum(axis=1)
+        active = (values != 0).any(axis=1)
+        shortage = active & ((long < k) | (short < k)) if signed else active & (long < k)
+        exposure = frame.mul(beta.reindex_like(frame)).sum(axis=1, min_count=1)
+        for period, window in dict(full=None, **windows).items():
+            mask = np.ones(len(frame), dtype=bool) if window is None else (
+                (frame.index >= pd.Timestamp(window[0])-pd.Timedelta(hours=1)) & (frame.index < pd.Timestamp(window[1])))
+            rows.append(dict(version=name, period=period, dates=int(mask.sum()),
+                changed_dates=int(changed[mask].sum()), shortage_dates=[t.isoformat() for t in frame.index[mask & shortage]],
+                min_long=int(long[mask].min()) if mask.any() else 0,
+                min_short=int(short[mask].min()) if mask.any() else 0,
+                max_gross=float(np.abs(values[mask]).sum(axis=1).max()) if mask.any() else 0.,
+                max_abs_net=float(np.abs(values[mask].sum(axis=1)).max()) if mask.any() else 0.,
+                max_abs_beta=float(exposure.iloc[np.flatnonzero(mask)].abs().max()) if mask.any() else None))
+    return changed, rows
+

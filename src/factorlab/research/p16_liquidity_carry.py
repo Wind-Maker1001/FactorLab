@@ -205,7 +205,7 @@ def report(output, results):
                 accounts.append(dict(id=row['id'], status='MISSING_ACCOUNT' if outcome is None else 'RETURNED', outcome=outcome))
                 if outcome is not None:
                     capture = paths[0].parent/'captures'/str(ordinal)
-                    from factorlab.research.cross_sectional_remediation import audit_capture
+                    from factorlab.research.cross_sectional_audit import audit_capture
                     from factorlab.research.multi_mechanism import load_panel
                     _, funding = load_panel(output/'registered'/(task_id+'.npz'), definition)
                     audit = audit_capture(capture, row, funding, definition)

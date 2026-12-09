@@ -106,3 +106,32 @@ def audit_replay(result, funding, *, capital, start, end, tolerance=1e-6,
                     'realized_net': float(values['realized']-values['fees']+values['funding'])}
                     for name, values in sides.items()},
                 residuals=residuals, tolerance_usdt=tolerance)
+
+
+def audit_capture(capture, task, funding, definition):
+    """Independently reconstruct a saved replay, separate from worker execution."""
+    import json
+    from pathlib import Path
+    from factorlab.research.automatic import write_json
+    capture = Path(capture)
+    terminal = json.loads((capture/'terminal.json').read_text(encoding='utf-8'))
+    summary = json.loads((capture/'summary.json').read_text(encoding='utf-8'))
+    from decimal import Decimal
+    fills = pd.read_csv(capture/'fills.csv')
+    quantities = {}
+    for row in fills.to_dict('records'):
+        quantities[row['symbol']] = quantities.get(row['symbol'], Decimal(0)) + (
+            Decimal(str(row['quantity'])) * (1 if row['side'] == 'BUY' else -1))
+    result = dict(fills=fills, terminal=terminal, metrics=summary,
+        residuals={s: float(q) for s, q in quantities.items() if q})
+    audit = audit_replay(result, funding,
+        capital=definition['contract']['portfolio']['initial_capital_usdt'],
+        start=pd.Timestamp(task['window'][0]), end=pd.Timestamp(task['window'][1]),
+        tolerance=1e-6, adverse_hourly_rate_shift=task['case'].get('adverse_hourly_rate_shift', 0.),
+        spot_symbols=definition['contract']['portfolio'].get('spot_symbols', ()),
+        spot_capital=definition['contract']['portfolio'].get('spot_initial_capital_usdt'))
+    write_json(capture/'independent-audit.json', audit)
+    if not audit['passed']:
+        raise ValueError(f'independent replay audit failed: {capture}')
+    return audit
+

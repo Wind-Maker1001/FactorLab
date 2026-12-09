@@ -2060,10 +2060,18 @@
         "tools/research/complete_cross_sectional_remediation.py"
       ],
       "validation": "Both entrypoints reviewed completely, 43 and 218 lines. Scoped tracked Python consumer search finds only optional source-binding references in mixed historical implementation. No current executable consumer; existing financial, binding and checkpoint regression implementation untouched. No redundant tests."
+    },
+    {
+      "project": "cross-sectional-remediation-controller",
+      "research_commit": "68a50587f61c59321e6cb856d3705a7861ea9063",
+      "public_removed": [
+        "src/factorlab/research/cross_sectional_remediation.py"
+      ],
+      "validation": "Complete 382-line original controller reviewed. Exact generic function bodies extracted into existing responsibility modules; five current tests retained without assertion changes, historical freeze test privately preserved. Current target/ranking/binding/journal module, P16 independent-report audit case and complete shared-account module: 31 passed in 6.25 seconds."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 634,
+    "removed_paths": 635,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

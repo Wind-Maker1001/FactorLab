@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from factorlab.metrics.robustness import RobustnessOptions, mean_uncertainty, holm_adjust
 from factorlab.research.automatic import write_json
-from factorlab.research.cross_sectional_remediation import audit_capture
+from factorlab.research.cross_sectional_audit import audit_capture
 from factorlab.research.multi_mechanism import load_panel
 
 
