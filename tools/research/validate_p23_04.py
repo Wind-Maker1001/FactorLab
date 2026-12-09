@@ -134,7 +134,7 @@ def bind_research(args, output, metrics, catalog):
 
 def sec_cutoffs(path):
     from factorlab.data.hub.hub import DataHub
-    from factorlab.data.hub.research import ResearchDataAdapter
+    from factorlab.research.data_versions import ResearchDataAdapter
     request = read_json(path)
     hub = DataHub({'sec': ResearchDataAdapter(request['root'], request['version'])})
     options = {key: request[key] for key in ('security_id', 'start', 'end')}

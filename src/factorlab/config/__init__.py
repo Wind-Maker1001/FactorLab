@@ -1,6 +1,5 @@
 """Public configuration API for Qbot FactorLab."""
 
-from factorlab.config.loader import discover_repository_root, load_config
 from factorlab.config.models import (
     BacktestConfig,
     CacheConfig,
@@ -60,3 +59,15 @@ __all__ = [
     "discover_repository_root",
     "load_config",
 ]
+
+
+def __getattr__(name: str):
+    if name in {"load_config", "discover_repository_root"}:
+        from factorlab.config import loader
+
+        return getattr(loader, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__():
+    return sorted(set(globals()) | set(__all__))

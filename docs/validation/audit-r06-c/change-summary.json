@@ -1,0 +1,638 @@
+{
+  "baseline": "d962206a",
+  "measurement": "explicit imports; no synthesized package initialization; delayed imports included; TYPE_CHECKING excluded",
+  "module_count": {
+    "before": 847,
+    "after": 857
+  },
+  "runtime_edges": {
+    "before": 3191,
+    "after": 3198
+  },
+  "module_scc": {
+    "before": [
+      77,
+      8,
+      8,
+      7,
+      5,
+      5,
+      4,
+      3,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "after": [
+      77,
+      8,
+      8,
+      7,
+      5,
+      5,
+      4,
+      3,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "package_edges": {
+    "before": 213,
+    "after": 213
+  },
+  "package_scc": {
+    "before": [
+      26
+    ],
+    "after": [
+      28
+    ]
+  },
+  "reverse_edges": [
+    {
+      "source": "data",
+      "target": "integrations",
+      "before": 4,
+      "after": 0
+    },
+    {
+      "source": "portfolio",
+      "target": "research",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "source": "factors",
+      "target": "exploratory",
+      "before": 4,
+      "after": 0
+    },
+    {
+      "source": "factors",
+      "target": "research",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "source": "data",
+      "target": "research",
+      "before": 3,
+      "after": 1
+    },
+    {
+      "source": "data",
+      "target": "dataset",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "source": "metrics",
+      "target": "research",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "source": "config",
+      "target": "metrics",
+      "before": 1,
+      "after": 0
+    },
+    {
+      "source": "config",
+      "target": "factors",
+      "before": 1,
+      "after": 1
+    }
+  ],
+  "removed_edges": [
+    [
+      "factorlab.config.models",
+      "factorlab.metrics.robustness"
+    ],
+    [
+      "factorlab.data.exchange_history",
+      "factorlab.integrations.binance.client"
+    ],
+    [
+      "factorlab.data.exchange_history",
+      "factorlab.integrations.binance.market"
+    ],
+    [
+      "factorlab.data.hub.research",
+      "factorlab.data.hub.contracts"
+    ],
+    [
+      "factorlab.data.hub.research",
+      "factorlab.data.sec"
+    ],
+    [
+      "factorlab.data.hub.research",
+      "factorlab.integrations.binance_research"
+    ],
+    [
+      "factorlab.data.hub.research",
+      "factorlab.research.onchain"
+    ],
+    [
+      "factorlab.data.hub.research",
+      "factorlab.research.open_interest"
+    ],
+    [
+      "factorlab.data.research_input",
+      "factorlab.dataset.identity"
+    ],
+    [
+      "factorlab.data.sec_client",
+      "factorlab.integrations.binance.client"
+    ],
+    [
+      "factorlab.dataset.partitioned",
+      "factorlab.exploratory.factor_discovery.contracts"
+    ],
+    [
+      "factorlab.dataset.partitioned",
+      "factorlab.exploratory.factor_discovery.engine"
+    ],
+    [
+      "factorlab.diagnostics.candidate_preflight",
+      "factorlab.exploratory.factor_discovery.contracts"
+    ],
+    [
+      "factorlab.diagnostics.candidate_preflight",
+      "factorlab.exploratory.factor_discovery.engine"
+    ],
+    [
+      "factorlab.evaluation.ensemble",
+      "factorlab.evaluation.research"
+    ],
+    [
+      "factorlab.evaluation.overfitting",
+      "factorlab.evaluation.research"
+    ],
+    [
+      "factorlab.exploratory.factor_discovery.engine",
+      "factorlab.data.calendar"
+    ],
+    [
+      "factorlab.exploratory.factor_discovery.engine",
+      "factorlab.data.schema"
+    ],
+    [
+      "factorlab.exploratory.factor_discovery.engine",
+      "factorlab.errors"
+    ],
+    [
+      "factorlab.exploratory.factor_discovery.engine",
+      "factorlab.exploratory.factor_discovery.contracts"
+    ],
+    [
+      "factorlab.factors.candidates",
+      "factorlab.exploratory.factor_discovery.contracts"
+    ],
+    [
+      "factorlab.factors.candidates",
+      "factorlab.exploratory.factor_discovery.engine"
+    ],
+    [
+      "factorlab.factors.registry_v2",
+      "factorlab.exploratory.factor_discovery.contracts"
+    ],
+    [
+      "factorlab.factors.registry_v2",
+      "factorlab.exploratory.factor_discovery.engine"
+    ],
+    [
+      "factorlab.factors.registry_v2",
+      "factorlab.research.feature_cache"
+    ],
+    [
+      "factorlab.integrations.binance.client",
+      "factorlab.data.evidence"
+    ],
+    [
+      "factorlab.integrations.binance.client",
+      "factorlab.errors"
+    ],
+    [
+      "factorlab.metrics.robustness",
+      "factorlab.research.monte_carlo.resampling"
+    ],
+    [
+      "factorlab.portfolio.construction",
+      "factorlab.research.cross_sectional_portfolios_frozen"
+    ],
+    [
+      "factorlab.research.feature_cache",
+      "factorlab.data.publication"
+    ],
+    [
+      "factorlab.research.feature_cache",
+      "factorlab.dataset.identity"
+    ],
+    [
+      "factorlab.research.market_economics.data",
+      "factorlab.data.hub.research"
+    ]
+  ],
+  "added_edges": [
+    [
+      "factorlab._http",
+      "factorlab.data.evidence"
+    ],
+    [
+      "factorlab._http",
+      "factorlab.errors"
+    ],
+    [
+      "factorlab.compute.covariance_native",
+      "factorlab.compute.native_publication"
+    ],
+    [
+      "factorlab.compute.feature_cache",
+      "factorlab.data.publication"
+    ],
+    [
+      "factorlab.compute.feature_cache",
+      "factorlab.dataset.identity"
+    ],
+    [
+      "factorlab.config.models",
+      "factorlab.config.inference"
+    ],
+    [
+      "factorlab.data.exchange_history",
+      "factorlab._http"
+    ],
+    [
+      "factorlab.data.exchange_history",
+      "factorlab.data.market_records"
+    ],
+    [
+      "factorlab.data.market_records",
+      "factorlab.errors"
+    ],
+    [
+      "factorlab.data.sec_client",
+      "factorlab._http"
+    ],
+    [
+      "factorlab.dataset.identity",
+      "factorlab._identity"
+    ],
+    [
+      "factorlab.dataset.partitioned",
+      "factorlab.factors.expression_contracts"
+    ],
+    [
+      "factorlab.dataset.partitioned",
+      "factorlab.factors.expression_engine"
+    ],
+    [
+      "factorlab.diagnostics.candidate_preflight",
+      "factorlab.factors.expression_contracts"
+    ],
+    [
+      "factorlab.diagnostics.candidate_preflight",
+      "factorlab.factors.expression_engine"
+    ],
+    [
+      "factorlab.evaluation.ensemble",
+      "factorlab.evaluation.contracts"
+    ],
+    [
+      "factorlab.evaluation.overfitting",
+      "factorlab.evaluation.contracts"
+    ],
+    [
+      "factorlab.evaluation.research",
+      "factorlab.evaluation.contracts"
+    ],
+    [
+      "factorlab.exploratory.factor_discovery.contracts",
+      "factorlab.factors.expression_contracts"
+    ],
+    [
+      "factorlab.exploratory.factor_discovery.engine",
+      "factorlab.factors.expression_engine"
+    ],
+    [
+      "factorlab.factors.candidates",
+      "factorlab.factors.expression_contracts"
+    ],
+    [
+      "factorlab.factors.candidates",
+      "factorlab.factors.expression_engine"
+    ],
+    [
+      "factorlab.factors.expression_engine",
+      "factorlab.data.calendar"
+    ],
+    [
+      "factorlab.factors.expression_engine",
+      "factorlab.data.schema"
+    ],
+    [
+      "factorlab.factors.expression_engine",
+      "factorlab.errors"
+    ],
+    [
+      "factorlab.factors.expression_engine",
+      "factorlab.factors.expression_contracts"
+    ],
+    [
+      "factorlab.factors.registry_v2",
+      "factorlab.compute.feature_cache"
+    ],
+    [
+      "factorlab.factors.registry_v2",
+      "factorlab.factors.expression_contracts"
+    ],
+    [
+      "factorlab.factors.registry_v2",
+      "factorlab.factors.expression_engine"
+    ],
+    [
+      "factorlab.integrations.binance.client",
+      "factorlab._http"
+    ],
+    [
+      "factorlab.integrations.binance.market",
+      "factorlab.data.market_records"
+    ],
+    [
+      "factorlab.metrics.robustness",
+      "factorlab.config.inference"
+    ],
+    [
+      "factorlab.metrics.robustness",
+      "factorlab.metrics.resampling"
+    ],
+    [
+      "factorlab.portfolio.construction",
+      "factorlab.portfolio._targets"
+    ],
+    [
+      "factorlab.research.data_versions",
+      "factorlab.data.hub.contracts"
+    ],
+    [
+      "factorlab.research.external_validation.tier2_native",
+      "factorlab.compute.native_publication"
+    ],
+    [
+      "factorlab.research.feature_cache",
+      "factorlab.compute.feature_cache"
+    ],
+    [
+      "factorlab.research.grid_simulation.native",
+      "factorlab.compute.native_publication"
+    ],
+    [
+      "factorlab.research.monte_carlo.resampling",
+      "factorlab.metrics.resampling"
+    ]
+  ],
+  "source_line_counts": [
+    {
+      "path": "src/factorlab/_http.py",
+      "before": 0,
+      "after": 173,
+      "delta": 173
+    },
+    {
+      "path": "src/factorlab/_identity.py",
+      "before": 60,
+      "after": 68,
+      "delta": 8
+    },
+    {
+      "path": "src/factorlab/compute/covariance_native.py",
+      "before": 50,
+      "after": 46,
+      "delta": -4
+    },
+    {
+      "path": "src/factorlab/compute/feature_cache.py",
+      "before": 0,
+      "after": 263,
+      "delta": 263
+    },
+    {
+      "path": "src/factorlab/compute/native_publication.py",
+      "before": 0,
+      "after": 22,
+      "delta": 22
+    },
+    {
+      "path": "src/factorlab/config/__init__.py",
+      "before": 62,
+      "after": 73,
+      "delta": 11
+    },
+    {
+      "path": "src/factorlab/config/inference.py",
+      "before": 0,
+      "after": 53,
+      "delta": 53
+    },
+    {
+      "path": "src/factorlab/config/models.py",
+      "before": 999,
+      "after": 999,
+      "delta": 0
+    },
+    {
+      "path": "src/factorlab/data/exchange_history.py",
+      "before": 274,
+      "after": 274,
+      "delta": 0
+    },
+    {
+      "path": "src/factorlab/data/hub/research.py",
+      "before": 122,
+      "after": 5,
+      "delta": -117
+    },
+    {
+      "path": "src/factorlab/data/market_records.py",
+      "before": 0,
+      "after": 17,
+      "delta": 17
+    },
+    {
+      "path": "src/factorlab/data/research_input.py",
+      "before": 182,
+      "after": 181,
+      "delta": -1
+    },
+    {
+      "path": "src/factorlab/data/sec_client.py",
+      "before": 55,
+      "after": 55,
+      "delta": 0
+    },
+    {
+      "path": "src/factorlab/dataset/identity.py",
+      "before": 145,
+      "after": 138,
+      "delta": -7
+    },
+    {
+      "path": "src/factorlab/dataset/partitioned.py",
+      "before": 586,
+      "after": 586,
+      "delta": 0
+    },
+    {
+      "path": "src/factorlab/diagnostics/candidate_preflight.py",
+      "before": 234,
+      "after": 234,
+      "delta": 0
+    },
+    {
+      "path": "src/factorlab/evaluation/contracts.py",
+      "before": 0,
+      "after": 118,
+      "delta": 118
+    },
+    {
+      "path": "src/factorlab/evaluation/ensemble.py",
+      "before": 139,
+      "after": 139,
+      "delta": 0
+    },
+    {
+      "path": "src/factorlab/evaluation/overfitting.py",
+      "before": 216,
+      "after": 216,
+      "delta": 0
+    },
+    {
+      "path": "src/factorlab/evaluation/research.py",
+      "before": 413,
+      "after": 312,
+      "delta": -101
+    },
+    {
+      "path": "src/factorlab/exploratory/factor_discovery/contracts.py",
+      "before": 218,
+      "after": 119,
+      "delta": -99
+    },
+    {
+      "path": "src/factorlab/exploratory/factor_discovery/engine.py",
+      "before": 741,
+      "after": 27,
+      "delta": -714
+    },
+    {
+      "path": "src/factorlab/factors/candidates.py",
+      "before": 67,
+      "after": 67,
+      "delta": 0
+    },
+    {
+      "path": "src/factorlab/factors/expression_contracts.py",
+      "before": 0,
+      "after": 115,
+      "delta": 115
+    },
+    {
+      "path": "src/factorlab/factors/expression_engine.py",
+      "before": 0,
+      "after": 742,
+      "delta": 742
+    },
+    {
+      "path": "src/factorlab/factors/registry_v2.py",
+      "before": 591,
+      "after": 591,
+      "delta": 0
+    },
+    {
+      "path": "src/factorlab/integrations/binance/client.py",
+      "before": 216,
+      "after": 57,
+      "delta": -159
+    },
+    {
+      "path": "src/factorlab/integrations/binance/market.py",
+      "before": 257,
+      "after": 246,
+      "delta": -11
+    },
+    {
+      "path": "src/factorlab/metrics/resampling.py",
+      "before": 0,
+      "after": 40,
+      "delta": 40
+    },
+    {
+      "path": "src/factorlab/metrics/robustness.py",
+      "before": 526,
+      "after": 484,
+      "delta": -42
+    },
+    {
+      "path": "src/factorlab/portfolio/_targets.py",
+      "before": 0,
+      "after": 65,
+      "delta": 65
+    },
+    {
+      "path": "src/factorlab/portfolio/construction.py",
+      "before": 164,
+      "after": 163,
+      "delta": -1
+    },
+    {
+      "path": "src/factorlab/research/data_versions.py",
+      "before": 320,
+      "after": 439,
+      "delta": 119
+    },
+    {
+      "path": "src/factorlab/research/external_validation/tier2_native.py",
+      "before": 82,
+      "after": 78,
+      "delta": -4
+    },
+    {
+      "path": "src/factorlab/research/feature_cache.py",
+      "before": 263,
+      "after": 5,
+      "delta": -258
+    },
+    {
+      "path": "src/factorlab/research/grid_simulation/native.py",
+      "before": 63,
+      "after": 59,
+      "delta": -4
+    },
+    {
+      "path": "src/factorlab/research/market_economics/data.py",
+      "before": 122,
+      "after": 121,
+      "delta": -1
+    },
+    {
+      "path": "src/factorlab/research/monte_carlo/resampling.py",
+      "before": 40,
+      "after": 5,
+      "delta": -35
+    }
+  ],
+  "source_net_lines": 188,
+  "new_source_files": 10,
+  "new_source_lines": 1608
+}

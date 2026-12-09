@@ -1,0 +1,20 @@
+{
+  "review_baseline": "af883ac4",
+  "file": "src/factorlab/config/__init__.py",
+  "before": [
+    {
+      "module": "factorlab.config.loader",
+      "line": 3,
+      "phase": "package initialization"
+    }
+  ],
+  "after": [
+    {
+      "module": "factorlab.config.loader",
+      "line": 66,
+      "phase": "on attribute access"
+    }
+  ],
+  "source_line_delta": 11,
+  "note": "All-import edge and SCC graph intentionally unchanged: loader import is delayed, not deleted. Runtime wheel evidence verifies import initialization without PyYAML."
+}

@@ -11,8 +11,8 @@ from factorlab.data.hub import DataHub
 from factorlab.data.evidence import table_sha256
 from factorlab.errors import DataQualityError
 from factorlab.factors.registry_v2 import FactorDataContext, FactorDefinition, FactorRegistryV2
-from factorlab.exploratory.factor_discovery.contracts import FIELDS, Node
-from factorlab.exploratory.factor_discovery.engine import compile_expression
+from factorlab.factors.expression_contracts import FIELDS, Node
+from factorlab.factors.expression_engine import compile_expression
 
 BOUNDARY = 'NO LIVE MONEY / PIT_UNVERIFIED / HFQ_UNVERIFIED / FORMAL_ADMISSION_BLOCKED'
 RAW_FIELDS = tuple('raw_' + name for name in ('open', 'high', 'low', 'close'))

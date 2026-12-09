@@ -538,7 +538,7 @@ class ResearchConfig:
             )
         if type(self.inference.enabled) is not bool:
             raise ConfigurationError("inference.enabled must be a boolean")
-        from factorlab.metrics.robustness import RobustnessError, RobustnessOptions
+        from factorlab.config.inference import RobustnessError, RobustnessOptions
 
         try:
             RobustnessOptions(

@@ -12,6 +12,8 @@ from time import perf_counter
 
 import numpy as np
 
+from factorlab.compute.native_publication import publish_native
+
 
 @lru_cache(maxsize=1)
 def _library():
@@ -20,19 +22,13 @@ def _library():
     key = sha256(source.read_bytes() + (platform.system() + platform.machine()
                                        + compiler_version).encode()).hexdigest()[:24]
     root = Path(tempfile.gettempdir()) / 'factorlab-grid-native' / key
-    root.mkdir(parents=True, exist_ok=True)
     library = root / ('grid.dll' if sys.platform == 'win32' else 'grid.so')
-    if not library.exists():
-        with tempfile.TemporaryDirectory(dir=root) as temporary:
-            target = Path(temporary) / library.name
-            subprocess.run([sys.executable, '-m', 'ziglang', 'c++', '-x', 'c++', str(source),
-                '-DGRID_CPU', '-std=c++17', '-O3', '-ffp-contract=off', '-fno-fast-math',
-                '-shared', '-o', str(target), *([] if sys.platform == 'win32' else ['-fPIC'])], check=True)
-            try:
-                library.hardlink_to(target)
-            except FileExistsError:
-                # Another spawned worker published the same immutable build.
-                pass
+    def build(output):
+        subprocess.run([sys.executable, '-m', 'ziglang', 'c++', '-x', 'c++', str(source),
+            '-DGRID_CPU', '-std=c++17', '-O3', '-ffp-contract=off', '-fno-fast-math',
+            '-shared', '-o', str(output), *([] if sys.platform == 'win32' else ['-fPIC'])], check=True)
+
+    publish_native(library, build)
     loaded = ctypes.CDLL(str(library))
     function = loaded.grid_cpu
     doubles = np.ctypeslib.ndpointer(dtype=np.float64, flags='C_CONTIGUOUS')

@@ -2,8 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from factorlab.research.cross_sectional_portfolios_frozen import METHODS
-from factorlab.research.cross_sectional_portfolios_frozen import construct_targets as _frozen_targets
+from ._targets import METHODS, construct_long_only_targets
 
 
 def _allocate(rankings, previous, entered, now, day, count, buffer, holding):
@@ -89,8 +88,8 @@ def construct_targets(scores, volatility, beta, *, method, k, gross=.8,
     if method not in ('notional_neutral', 'beta_neutral', 'risk_budget'):
         if initial_state is not None or return_state:
             raise ValueError('portfolio continuation requires a neutral method')
-        return _frozen_targets(
-            scores, volatility, beta, method=method, k=k, gross=gross,
+        return construct_long_only_targets(
+            scores, volatility, method=method, k=k, gross=gross,
             rebalance_days=rebalance_days, exit_buffer=exit_buffer,
             minimum_holding_days=minimum_holding_days,
             weight_change_threshold=weight_change_threshold, max_adjustment=max_adjustment)
