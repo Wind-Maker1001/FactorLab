@@ -77,13 +77,133 @@ def adapter(tmp_path, official=None):
     return instance, official
 
 
-def test_cash_sell_enforces_order_notional_limit(tmp_path):
+def test_explicit_rate_limit_cooldown_allows_only_reconciled_same_identity_retry(tmp_path):
+    from datetime import datetime, timedelta, timezone
+
+    class Limited(Official):
+        def __call__(self, method, path, params, body):
+            if method == 'POST' and self.posts == 0:
+                self.posts += 1
+                return 429, {'message': 'rate limited'}
+            return super().__call__(method, path, params, body)
+
+    instance, official = adapter(tmp_path, Limited())
+    now = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
+    instance.clock = lambda: now
+    with pytest.raises(RateLimited):
+        instance.submit_order(intent())
+    assert instance.store.get('rejection:alp-test') is None
+    with pytest.raises(OutcomeUnknown, match='cooldown'):
+        instance.submit_order(intent())
+    assert official.posts == 1
+    now += timedelta(seconds=60)
+    assert instance.submit_order(intent()).status == S.SUBMITTED
+    assert official.posts == 2
+    instance.submit_order(intent())
+    assert official.posts == 2
+    assert instance.store.get('rate-limited:alp-test') is None
+
+
+def test_repeated_rate_limit_retries_are_finite_across_restart(tmp_path):
+    from datetime import datetime, timedelta, timezone
+
+    class Limited(Official):
+        def __call__(self, method, path, params, body):
+            if method == 'POST':
+                self.posts += 1
+                return 429, {}
+            return super().__call__(method, path, params, body)
+
+    instance, official = adapter(tmp_path, Limited())
+    now = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
+    for _ in range(3):
+        instance.clock = lambda: now
+        with pytest.raises(RateLimited):
+            instance.submit_order(intent())
+        instance.store.close()
+        instance, _ = adapter(tmp_path, official)
+        now += timedelta(seconds=60)
+    assert instance.submit_order(intent()).status is S.REJECTED
+    assert official.posts == 3
+    instance.store.close()
+
+
+def test_market_rate_limit_retry_persists_fresh_reservation_before_post(tmp_path):
+    from dataclasses import replace
+    from datetime import datetime, timedelta, timezone
+
+    class Limited(Official):
+        def __call__(self, method, path, params, body):
+            if method == 'POST' and self.posts == 0:
+                self.posts += 1
+                return 429, {}
+            if method == 'POST':
+                assert instance.store.order(body['client_order_id'])[3] == '150'
+            return super().__call__(method, path, params, body)
+
+    instance, official = adapter(tmp_path, Limited())
+    official.cash = '100'
+    now = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
+    instance.clock = lambda: now
+    market = replace(intent(quantity='0.4'), order_type=OrderType.MARKET, limit_price=None)
+    with pytest.raises(RateLimited):
+        instance.submit_order(market, reservation_price=D(100))
+    now += timedelta(seconds=60)
+    instance.submit_order(market, reservation_price=D(150))
+    assert instance.store.order(market.client_order_id)[3] == '150'
+    with pytest.raises(RiskRejected):
+        instance.submit_order(intent('next', quantity='0.5'))
+    assert official.posts == 2
+
+
+@pytest.mark.parametrize('status,error', [(401, AuthenticationError), (403, PermissionDenied)])
+def test_authentication_rejection_is_not_automatically_resent(tmp_path, status, error):
+    class Blocked(Official):
+        def __call__(self, method, path, params, body):
+            if method == 'POST':
+                self.posts += 1
+                return status, {'message': 'credentials blocked'}
+            return super().__call__(method, path, params, body)
+
+    instance, official = adapter(tmp_path, Blocked())
+    with pytest.raises(error):
+        instance.submit_order(intent())
+    assert instance.submit_order(intent()).status == S.REJECTED
+    assert official.posts == 1
+
+
+def test_rate_limited_retry_unknown_outcome_cannot_retry_again(tmp_path):
+    from datetime import datetime, timedelta, timezone
+
+    class LimitedThenUnknown(Official):
+        def __call__(self, method, path, params, body):
+            if method == 'POST':
+                self.posts += 1
+                if self.posts == 1:
+                    return 429, {}
+                raise TimeoutError()
+            return super().__call__(method, path, params, body)
+
+    instance, official = adapter(tmp_path, LimitedThenUnknown())
+    now = datetime(2026, 11, 24, 15, tzinfo=timezone.utc)
+    instance.clock = lambda: now
+    with pytest.raises(RateLimited):
+        instance.submit_order(intent())
+    now += timedelta(seconds=60)
+    with pytest.raises(OutcomeUnknown):
+        instance.submit_order(intent())
+    assert instance.store.get('rate-limited:alp-test') is None
+    with pytest.raises(OrderNotFound):
+        instance.submit_order(intent())
+    assert official.posts == 2
+
+
+def test_cash_strict_reduction_bypasses_opening_notional_limit(tmp_path):
     instance, official = adapter(tmp_path)
     official.positions = [{'symbol': 'AAPL', 'qty': '10', 'qty_available': '10',
                            'avg_entry_price': '50', 'current_price': '100'}]
-    with pytest.raises(RiskRejected, match='ORDER_NOTIONAL_LIMIT'):
-        instance.submit_order(intent(side=Side.SELL, quantity='2'))
-    assert official.posts == 0
+    instance.submit_order(intent(side=Side.SELL, quantity='2'))
+    assert official.posts == 1
 
 
 @pytest.mark.parametrize('side', [Side.SELL, Side.BUY])
@@ -120,12 +240,12 @@ def test_margin_reduction_respects_same_side_reservations(tmp_path, side, pendin
 
 
 @pytest.mark.parametrize('side', [Side.BUY, Side.SELL])
-def test_margin_notional_limit_applies_before_reducing_early_return(tmp_path, side):
+def test_notional_limit_blocks_excess_beyond_strict_reduction(tmp_path, side):
     instance, official = adapter(tmp_path)
     official.positions = [{'symbol': 'AAPL', 'qty': '-10' if side == Side.BUY else '10',
                            'qty_available': '10', 'avg_entry_price': '50', 'current_price': '100'}]
     with pytest.raises(RiskRejected, match='ORDER_NOTIONAL_LIMIT'):
-        instance.submit_order(intent(side=side, quantity='2'))
+        instance.submit_order(intent(side=side, quantity='11'))
     assert official.posts == 0
 
 

@@ -373,6 +373,7 @@ class DemoInstanceHost:
         """Deliver original confirmations only to their persisted instance owner."""
         from dataclasses import asdict
         from factorlab.trading.contracts import OrderEvent
+        from factorlab.trading.storage import dumps
         from factorlab.strategies.protocol import V2
         from factorlab.trading.realtime import identity
         if self.control.desired() != 'RUNNING' or durable_control_state(self.runtime) is not None:
@@ -406,7 +407,7 @@ class DemoInstanceHost:
                         if frozen is None:
                             at = self.session._now()
                             observation = dict(observed_at=at, effective_at=report.event_time,
-                                source=report.source, payload=asdict(report))
+                                source=report.source, payload=decode(json.loads(dumps(asdict(report)))))
                             event = dict(protocol=V2, binding=binding, event_id=event_id,
                                 event_time=at, data_type='order_event',
                                 symbols={symbol: dict(watermark=report.event_id,
@@ -968,9 +969,9 @@ class DemoInstanceDeployment:
         for decision_id, accepted in pending:
             if accepted['receipt']['event'].get('deployment_switch') != switch_id:
                 raise SafetyBlocked('previous strategy decision must finish cleanup before deployment reduction')
-            for intent in accepted['intents']:
-                owner.execution.store.record_metadata('demo:deployment-reduction:' + intent.client_order_id,
-                    dict(binding=self.view.binding(), switch_id=switch_id))
+            plan_id = owner.execution.prepare_plan(decision_id, now=self.host.session._now())
+            owner.execution.store.record_metadata('demo:deployment-reduction-plan:' + plan_id,
+                dict(binding=self.view.binding(), switch_id=switch_id, decision_id=decision_id))
             self._advance(decision_id, accepted)
 
     def _advance(self, decision_id, accepted):
@@ -980,7 +981,7 @@ class DemoInstanceDeployment:
         from .protocol import ExchangeError
         session, owner = self.host.session, self.host.owner
         quotes, rules = {}, {}
-        symbols = {intent.instrument_id for intent in accepted['intents']}
+        symbols = owner._decision_symbols(accepted)
         if owner.market_sources is not None:
             owner.market_sources.require(symbols)
         for symbol in symbols:

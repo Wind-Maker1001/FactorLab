@@ -682,7 +682,6 @@ class GridSupervisorRuntime:
             if (self.execute and self._effective_desired() == 'PAUSED'
                     and self.bridge.session.instance_owner is not None):
                 self.bridge.session.instance_owner.reconcile()
-                self.runtime.release_unfilled_exit_reservations(self.bridge.gateway.state.orders)
         except ExchangeError as error:
             if _is_auth_exchange_error(error):
                 self.last_exception = error.category

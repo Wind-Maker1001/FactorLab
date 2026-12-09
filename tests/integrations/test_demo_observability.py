@@ -62,6 +62,33 @@ def test_idle_recovery_measurement(network_grid):
     print('OFFLINE_MEASUREMENT=' + json.dumps(report, sort_keys=True))
 
 
+@pytest.mark.parametrize('filled,unknown,release', [('0', False, True), ('.01', False, False), ('0', True, False)])
+def test_successful_session_recovery_releases_only_confirmed_unfilled_reservations(
+        network_grid, filled, unknown, release, monkeypatch):
+    from dataclasses import replace
+    from decimal import Decimal
+    from test_binance_demo_execution import intent
+    from factorlab.trading import OrderSnapshot, OrderStatus
+    from factorlab.trading.state import OrderRecord
+    from factorlab.integrations.binance_futures_trading.fake import NOW
+    root, credentials, factory, enable, fake, requests = network_grid
+    enable()
+    with open_grid_session(root, credentials, factory, continuous=True) as bridge:
+        runtime = bridge.runtime
+        runtime.db.execute('INSERT INTO exit_budget_reservations VALUES (?,?,?,?)',
+            ('authorization', 'entry', 'exit', '7'))
+        runtime.db.commit()
+        snapshot = replace(OrderSnapshot(intent('entry')), status=OrderStatus.CANCELED,
+            cumulative_filled_quantity=Decimal(filled), reconcile_required=unknown)
+        bridge.gateway.state.orders['entry'] = OrderRecord(snapshot, NOW, Decimal(100))
+        monkeypatch.setattr(bridge.gateway, 'recover', lambda *args: None)
+        monkeypatch.setattr(bridge.session, 'status', lambda: dict(reconciled=True, unknown=[], orders={}))
+        bridge.session.recover()
+        assert bool(runtime.db.execute('SELECT 1 FROM exit_budget_reservations').fetchone()) is not release
+        bridge.session.recover()
+        assert bool(runtime.db.execute('SELECT 1 FROM exit_budget_reservations').fetchone()) is not release
+
+
 def test_status_metrics_survive_control_snapshot(network_grid, tmp_path):
     from types import SimpleNamespace
     from contextlib import closing
@@ -108,6 +135,60 @@ def test_metrics_classify_errors_weights_and_sources(monkeypatch):
     assert row['errors'] == {'RATE_LIMIT': 1}
     assert counts['GET'] == 1
     assert counts.snapshot()['observed_weight_headers'] == {'feed:x-mbx-used-weight-1m': '123'}
+
+
+def test_concurrent_observations_are_request_local(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from factorlab.integrations.binance.client import Response
+    from factorlab.integrations.binance_futures_trading.observability import ObservedClient
+    from factorlab.integrations.binance_futures_trading.protocol import ExchangeError
+    entered, second_done = Event(), Event()
+    class Counts(RequestCounts):
+        def __init__(self):
+            super().__init__()
+            self.samples = {}
+        def record(self, source, method, path, seconds, error, weights, *, status=None):
+            self.samples[path] = (seconds, error, dict(weights), status)
+            super().record(source, method, path, seconds, error, weights, status=status)
+    counts = Counts()
+    counts.enable_rounds()
+    counts.begin_round()
+    def transport(request, timeout):
+        if request.path.endswith('exchangeInfo'):
+            return Response(200, {'X-MBX-USED-WEIGHT-1M': '11'}, b'{}')
+        assert entered.wait(5)
+        return Response(400, {'X-MBX-USED-WEIGHT-1M': '22'}, b'{"code":-2013}')
+    from factorlab.integrations.binance_futures_trading.protocol import OfflineTransport
+    class Transport(OfflineTransport):
+        def __call__(self, request, timeout):
+            return transport(request, timeout)
+    client = ObservedClient(transport=Transport(), request_counts=counts)
+    from factorlab.integrations.binance_futures_trading.protocol import FuturesClient
+    original = FuturesClient._parse_response
+    def parse(self, request, response, **kwargs):
+        if request.path.endswith('exchangeInfo'):
+            entered.set()
+            assert second_done.wait(5)
+        return original(self, request, response, **kwargs)
+    monkeypatch.setattr(FuturesClient, '_parse_response', parse)
+    def second():
+        try:
+            with pytest.raises(ExchangeError):
+                client.request('GET', '/fapi/v1/time', signed=False)
+        finally:
+            second_done.set()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(client.request, 'GET', '/fapi/v1/exchangeInfo', signed=False)
+        other = pool.submit(second)
+        assert first.result() == {}
+        other.result()
+    assert counts.samples['/fapi/v1/exchangeInfo'][1:] == (None, {'x-mbx-used-weight-1m': '11'}, 200)
+    assert counts.samples['/fapi/v1/time'][1:] == ('ORDER_NOT_FOUND', {'x-mbx-used-weight-1m': '22'}, 400)
+    assert all(row[0] >= 0 for row in counts.samples.values())
+    summary = counts.end_round()
+    assert summary['request_count'] == 2
+    assert {row['endpoint']: row['http_status'] for row in summary['requests']} == {'/fapi/v1/exchangeInfo': 200, '/fapi/v1/time': 400}
 
 
 def test_supervisor_separates_reconnect_from_normal_polls():

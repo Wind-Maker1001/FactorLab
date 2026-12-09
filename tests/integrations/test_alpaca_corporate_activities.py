@@ -13,6 +13,24 @@ from factorlab.integrations.alpaca.corporate_actions import CorporateReceiptJour
 from factorlab.trading.portfolio_execution import PortfolioStore
 
 
+@pytest.mark.parametrize('missing', ['old_rate', 'new_rate', 'ex_date'])
+def test_missing_split_terms_block_without_posting(tmp_path, missing):
+    store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+    store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
+                     ('paper', 'AAPL', 'alpha', '10', '10', '100'))
+    terms = dict(id='split', ca_type='split', initiating_symbol='AAPL',
+                 ex_date='2026-11-24', old_rate='1', new_rate='2')
+    del terms[missing]
+    receipt = dict(id='split', activity_type='SSP', symbol='AAPL',
+                   date='2026-11-24', net_amount='0', qty='10')
+    blocked = CorporateReceiptJournal(store, 'paper').reconcile_account(
+        PortfolioExecutor(None, store), announcements=[terms], receipts=[receipt])
+    assert blocked == {'AAPL': ('AMBIGUOUS_OFFICIAL_SPLIT_TERMS' if missing == 'ex_date'
+                               else 'INVALID_OFFICIAL_SPLIT_TERMS')}
+    assert store.db.execute('SELECT COUNT(*) FROM portfolio_corporate_actions').fetchone()[0] == 0
+    store.close()
+
+
 def test_nontrade_activity_pagination_preserves_filters_and_dividend_eligibility():
     calls = []
     first = [dict(id=str(i), activity_type='SSP', symbol='AAPL') for i in range(100)]
@@ -79,7 +97,7 @@ def test_official_split_batch_and_dividend_post_without_changing_dividend_shares
 def test_account_receipt_is_apportioned_once_across_shared_owners(tmp_path):
     path = tmp_path / 'portfolio.sqlite3'
     store = PortfolioStore(path)
-    for owner, quantity in [('alpha', '3'), ('beta', '7')]:
+    for owner, quantity in [('alpha', '3'), ('beta', '7'), ('flat', '0')]:
         store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
                          ('paper', 'AAPL', owner, quantity, quantity, '100'))
     account = AccountSnapshot(Market.ALPACA_US_EQUITY, 'paper',

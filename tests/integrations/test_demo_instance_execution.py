@@ -19,7 +19,7 @@ def test_cancel_accepted_unsubmitted_child_retires_original_public_order(tmp_pat
     from factorlab.trading import OrderStatus
     from factorlab.trading.storage import dumps
     adapter, gateway, controller, fake = setup()
-    session = SimpleNamespace(adapter=adapter, gateway=gateway, controller=controller,
+    session = SimpleNamespace(adapter=adapter, gateway=gateway, controller=controller, client=adapter.client,
         _protocol_ids=lambda: set(), _require_absent=lambda *args, **kwargs: None,
         symbol_context=lambda symbol: SimpleNamespace(rules=gateway.rules))
     try:
@@ -74,7 +74,7 @@ def test_price_band_rejection_completes_decision_and_releases_capital(tmp_path):
         offered.append(child.client_order_id)
         gateway.check_price_band(child.instrument_id, child.limit_price, D(90))
         pytest.fail('outside-band order cannot submit')
-    session = SimpleNamespace(adapter=adapter, gateway=gateway, controller=controller,
+    session = SimpleNamespace(adapter=adapter, gateway=gateway, controller=controller, client=adapter.client,
         _protocol_ids=lambda: set(), _require_absent=lambda *args, **kwargs: None,
         _now=lambda: NOW, submit_instance_intent=submit,
         _fresh_book=lambda **kwargs: dict(bidPrice=D(99), askPrice=D(100), time_utc=NOW))

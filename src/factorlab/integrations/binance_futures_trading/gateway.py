@@ -85,7 +85,8 @@ class FuturesPaperGateway(PaperBroker):
         record = self.state.orders[event.client_order_id]
         if record.confirmed_status == S.NEW and event.status not in {S.SUBMITTED, S.REJECTED}:
             self.apply(replace(event, event_id=event.event_id + ':accept', status=S.SUBMITTED,
-                               cumulative_filled_quantity=ZERO, cumulative_fee=ZERO, fill_price=None))
+                               cumulative_filled_quantity=ZERO, cumulative_fee=ZERO,
+                               cumulative_filled_notional=ZERO, execution_activities=(), fill_price=None))
         self.apply(event)
 
     def cancel_order(self, client_order_id):
@@ -160,9 +161,12 @@ class FuturesPaperGateway(PaperBroker):
                     continue
                 qty, quote = booked.get(event.client_order_id, (ZERO, ZERO))
                 delta = event.cumulative_filled_quantity - qty
-                if delta > 0:
+                if event.cumulative_filled_notional is not None:
+                    quote = event.cumulative_filled_notional
+                elif delta > 0:
+                    # TODO: retire legacy journal price reconstruction after migration.
                     quote += delta * event.fill_price
-                    qty = event.cumulative_filled_quantity
+                qty = event.cumulative_filled_quantity
                 booked[event.client_order_id] = qty, quote
 
             def replay_confirmed():
@@ -177,14 +181,15 @@ class FuturesPaperGateway(PaperBroker):
                     event = OrderEvent(key, remote.snapshot.exchange_order_id, remote.snapshot.status,
                         remote.snapshot.cumulative_filled_quantity, (remote_quote - quote) / delta if delta else None,
                         remote.observed_at, 'binance-rest-recovery', 'recovery:' + fingerprint,
-                        remote.snapshot.cumulative_fee)
+                        remote.snapshot.cumulative_fee, cumulative_filled_notional=remote_quote)
                     if local.confirmed_status == S.NEW:
                         # The timeout placeholder has a local timestamp, not a confirmed
                         # exchange time; server clock offset must not reject recovery.
                         self.state.orders[key] = replace(local, observed_at=event.event_time)
                     if local.confirmed_status == S.NEW and event.status not in {S.SUBMITTED, S.REJECTED}:
                         self.apply(replace(event, event_id=event.event_id + ':accept', status=S.SUBMITTED,
-                                               cumulative_filled_quantity=ZERO, cumulative_fee=ZERO, fill_price=None))
+                                               cumulative_filled_quantity=ZERO, cumulative_fee=ZERO,
+                                               cumulative_filled_notional=ZERO, execution_activities=(), fill_price=None))
                     existing = controller.store.db.execute('SELECT payload FROM events WHERE id=?', (event.event_id,)).fetchone()
                     self.apply(decode(json.loads(existing[0])) if existing is not None else event)
 

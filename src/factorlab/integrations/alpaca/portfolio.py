@@ -68,6 +68,10 @@ class AlpacaPortfolioAdapter:
             return OrderEvent(client_order_id, None, OrderStatus.REJECTED, D(0), None,
                 order['record'].observed_at, 'alpaca-paper-http-rejection:' + str(rejection['status']),
                 'alpaca-paper-http-rejection:' + client_order_id)
+        retry = self.adapter.store.get('rate-limited:' + client_order_id)
+        if retry is not None and self.adapter.clock().timestamp() >= retry['retry_at']:
+            from factorlab.trading.portfolio_execution import OrderRetryEligible
+            raise OrderRetryEligible(client_order_id) from None
         # An existing admission record plus REST 404 remains uncertain.
         if self.adapter.store.order(client_order_id) is None:
             raise SubmissionNotAttempted(client_order_id) from None
@@ -131,9 +135,7 @@ class AlpacaPortfolioAdapter:
             else:
                 self.adapter.submit_order(intent, reservation_price=price, risk_admission=risk_admission)
         except RiskRejected as error:
-            return OrderEvent(intent.client_order_id, None, OrderStatus.REJECTED, D(0), None,
-                self.clock(), 'alpaca-local-admission:' + error.decision.reason,
-                'alpaca-local-rejection:' + intent.client_order_id)
+            raise SubmissionNotAttempted(intent.client_order_id) from error
         except self.rejection_error:
             if self.adapter.store.get('rejection:' + intent.client_order_id) is None:
                 raise

@@ -89,10 +89,36 @@ class DemoInstanceOwner:
             return
         pending = view.pending()
         if pending is not None and view.activation_callback() is None and intent.reduce_only:
-            raw = self.execution.store.event_payload('demo:deployment-reduction:' + intent.client_order_id)
+            from factorlab.trading.control import inventory_effect
+            from factorlab.trading.portfolio_execution import plan_identity
+            capital = self.execution.executor.store
+            row = capital.db.execute('SELECT plan FROM portfolio_orders WHERE id=?',
+                                     (intent.client_order_id,)).fetchone()
+            raw = None if row is None else self.execution.store.event_payload(
+                'demo:deployment-reduction-plan:' + row[0])
             if raw is not None:
                 maintenance = decode(json.loads(raw))
-                if maintenance == dict(binding=binding, switch_id=pending['id']):
+                decision_id = maintenance['decision_id']
+                saved = self.execution.store.db.execute(
+                    'SELECT payload FROM demo_instance_outbox WHERE id=?', (decision_id,)).fetchone()
+                accepted = decode(json.loads(saved[0]))
+                receipt = accepted['receipt']
+                held = self.execution.owners.inventory(binding['instance_id'], intent.instrument_id)
+                for owner, order in capital.active_orders(binding['account_id']):
+                    snapshot = order['record'].snapshot
+                    other = snapshot.intent
+                    if (owner == binding['instance_id'] and other.instrument_id == intent.instrument_id
+                            and other.client_order_id != intent.client_order_id):
+                        remaining = other.quantity - snapshot.cumulative_filled_quantity
+                        if inventory_effect(other.side, remaining, held) in ('REDUCE', 'CLOSE', 'REVERSE'):
+                            held = max(0, held - remaining) if held > 0 else min(0, held + remaining)
+                if (maintenance['binding'] == binding and maintenance['switch_id'] == pending['id']
+                        and receipt['binding'] == binding
+                        and receipt['event'].get('deployment_switch') == pending['id']
+                        and receipt['package_id'] == view.snapshot()['active']
+                        and row[0] == plan_identity(binding['account_id'], binding['instance_id'],
+                                                   receipt['event_id'], decision_id)
+                        and inventory_effect(intent.side, intent.quantity, held) in ('REDUCE', 'CLOSE')):
                     return
         if (pending is not None or view.activation_callback() is not None
                 or view.snapshot()['active'] != runtime.package_id):

@@ -381,16 +381,18 @@ class PaperStore:
                 self.commit_seconds += time.perf_counter() - commit_started
                 self.commit_count += 1
         except BaseException as primary:
+            rollback_error = None
             try:
-                self.db.execute("ROLLBACK")
+                if self.db.in_transaction:
+                    self.db.execute("ROLLBACK")
             except BaseException as cleanup:
-                self._sqlite_failure(primary, phase, started, cleanup)
-                raise
+                rollback_error = cleanup
+                primary.add_note('PaperStore rollback failed: ' + type(cleanup).__name__)
             self._cached_payload = None
             self._cached_state = None
             self._record_cache.clear()
             self._records_loaded = False
-            self._sqlite_failure(primary, phase, started)
+            self._sqlite_failure(primary, phase, started, rollback_error)
             raise
         finally:
             self.transaction_count += 1

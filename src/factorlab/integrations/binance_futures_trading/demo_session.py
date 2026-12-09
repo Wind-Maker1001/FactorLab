@@ -107,11 +107,13 @@ class DemoSession:
 
     def __init__(self, credential, *, protocol_store, controller_store, account_id, configuration,
                  authorization=None, limits=RiskLimits(), write_guard=None, receipt_sink=None, request_counts=None,
-                 get_confirmed_writes=False, reconcile_on_open=False, require_bound_configuration=False):
+                 get_confirmed_writes=False, reconcile_on_open=False, require_bound_configuration=False,
+                 recovery_sink=None):
         if (authorization is None) != (write_guard is None):
             raise SafetyBlocked('Demo writes require authorization and a persistent guard')
         self.requests = _new_request_counts() if request_counts is None else request_counts
         self._count_lock = Lock()
+        self._recovery_sink = recovery_sink
         self.last_reconciled_at = None
         self.last_recovery_seconds = None
         self.last_audit_seconds = None
@@ -346,6 +348,8 @@ class DemoSession:
                     self.gateway.recover(self.controller, initial_facts=initial_facts)
                 result = self.status()
             if result['reconciled']:
+                if self._recovery_sink is not None:
+                    self._recovery_sink(self.gateway.state.orders)
                 self.last_reconciled_at = self._now()
                 window = self.receipts[self._recovered_receipt_count:]
                 unresolved = [receipt for receipt in window if not receipt_confirmed(receipt)]

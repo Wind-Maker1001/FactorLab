@@ -269,7 +269,8 @@ class AlpacaAdapter:
         if recovered_orders is None:
             recovered_orders = self.store.orders()
         for _, (intent, row, uncertain, price) in recovered_orders:
-            if self.store.get("rejection:" + intent.client_order_id) is not None and row is None:
+            if row is None and (self.store.get("rejection:" + intent.client_order_id) is not None
+                                or self.store.get('rate-limited:' + intent.client_order_id) is not None):
                 continue
             if row is not None and order_status(row) in TERMINAL and not uncertain:
                 continue
@@ -305,6 +306,7 @@ class AlpacaAdapter:
                 or facts.trade_suspended_by_user):
             self._reject("ACCOUNT_BLOCKED")
         unresolved = any(uncertain and self.store.get("rejection:" + key) is None
+                         and self.store.get('rate-limited:' + key) is None
                          for key, (_, _, uncertain, _) in self.store.orders())
         if not self.reconciled or unresolved or any(o.reconcile_required for o in account.open_orders):
             cause = ('UNCERTAIN_ORDER' if unresolved else
@@ -326,7 +328,7 @@ class AlpacaAdapter:
         projected = current + (reserved if intent.side == Side.BUY else -reserved)
         if current * delta < 0:
             projected = min(projected, remaining) if current > Z else max(projected, -remaining)
-        if intent.quantity * price > self.limits.max_order_notional:
+        if not reducing and intent.quantity * price > self.limits.max_order_notional:
             self._reject('ORDER_NOTIONAL_LIMIT')
         if intent.extended_hours:
             if self.calendar is None:
@@ -377,7 +379,8 @@ class AlpacaAdapter:
         amount = intent.quantity * price
         reserved_cash = Z
         for key, (other, row, uncertain, reservation) in self.store.orders():
-            if row is None and self.store.get("rejection:" + key) is not None:
+            if row is None and (self.store.get("rejection:" + key) is not None
+                                or self.store.get('rate-limited:' + key) is not None):
                 continue
             if uncertain or row is None or order_status(row) not in TERMINAL:
                 if other.side == Side.BUY:
@@ -388,7 +391,8 @@ class AlpacaAdapter:
             self._reject("INSUFFICIENT_BALANCE")
         exposures = {p.instrument_id: abs(p.quantity) * p.mark_price for p in account.positions}
         for key, (other, row, _, reservation) in self.store.orders():
-            if row is None and self.store.get("rejection:" + key) is not None:
+            if row is None and (self.store.get("rejection:" + key) is not None
+                                or self.store.get('rate-limited:' + key) is not None):
                 continue
             if other.side == Side.BUY and (row is None or order_status(row) not in TERMINAL):
                 pending = other.quantity - (D(row["filled_qty"]) if row else Z)
@@ -431,7 +435,14 @@ class AlpacaAdapter:
         if old:
             if old[0] != intent:
                 raise ValueError("client_order_id reused with different intent")
-            return self.query_order(intent.client_order_id)
+            retry = self.store.get('rate-limited:' + intent.client_order_id)
+            if retry is None:
+                return self.query_order(intent.client_order_id)
+            try:
+                return self._apply(self._lookup(intent.client_order_id))
+            except OrderNotFound:
+                if self.clock().timestamp() < retry['retry_at']:
+                    raise OutcomeUnknown('Alpaca submission cooldown') from None
         if self.store.db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='dr_replay_identity'").fetchone():
             raise PermissionError('replicated Alpaca execution remains disabled')
@@ -452,7 +463,12 @@ class AlpacaAdapter:
                 self._reject("ORDER_RATE_LIMIT")
             recent.append(now)
             self.store.put("submissions", recent)
-            self.store.admit(intent, price)
+            if old:
+                self.store.put('rate-limited:' + intent.client_order_id, None)
+                self.store.db.execute('UPDATE alpaca_orders SET reservation=?,uncertain=1 WHERE client_id=?',
+                                      (str(price), intent.client_order_id))
+            else:
+                self.store.admit(intent, price)
         self.reconciled = False
         try:
             row = self.http.request("POST", "/v2/orders", body=params)
@@ -460,6 +476,18 @@ class AlpacaAdapter:
             self.reconciled = False
             raise
         except AlpacaError as error:
+            if error.status == 429:
+                attempts = retry['attempts'] + 1 if old else 1
+                with self.store.transaction():
+                    if attempts < 3:
+                        self.store.put('rate-limited:' + intent.client_order_id,
+                                       {'retry_at': self.clock().timestamp() + 60, 'attempts': attempts})
+                    else:
+                        self.store.put('rate-limited:' + intent.client_order_id, None)
+                        self.store.put('rejection:' + intent.client_order_id,
+                                       {'status': 429, 'time': self.clock().isoformat()})
+                self.reconciled = False
+                raise
             message = (error.message or "").lower()
             duplicate_identity = "client_order_id" in message and any(
                 marker in message for marker in ("unique", "duplicate", "already"))
@@ -561,7 +589,8 @@ class AlpacaAdapter:
             self._apply(row, activities=(), emit=False)
         absent = set()
         for key, (_, row, uncertain, _) in self.store.orders():
-            if row is None and self.store.get("rejection:" + key) is not None:
+            if row is None and (self.store.get("rejection:" + key) is not None
+                                or self.store.get('rate-limited:' + key) is not None):
                 continue
             if row is None or uncertain or order_status(row) not in TERMINAL:
                 try:
@@ -593,7 +622,8 @@ class AlpacaAdapter:
         complete = True
         orders = self.store.orders()
         for key, (_, row, uncertain, _) in orders:
-            if row is None and self.store.get("rejection:" + key) is not None:
+            if row is None and (self.store.get("rejection:" + key) is not None
+                                or self.store.get('rate-limited:' + key) is not None):
                 continue
             if uncertain or row is None:
                 complete = False

@@ -92,6 +92,42 @@ def test_pending_cover_keeps_gross_and_reserves_buying_power(tmp_path):
         assert snapshot.projected_buying_power == D(1900)
 
 
+def test_pending_covers_share_remaining_close_capacity(tmp_path):
+    path = tmp_path / 'capital.db'
+    funded(path)
+    with closing(PortfolioStore(path)) as store:
+        store.db.execute('INSERT INTO portfolio_claims VALUES (?,?,?,?,?,?)',
+                         ('paper', 'AAPL', 'A', '-2', '-2', '100'))
+        limits = PortfolioRiskLimits(equity_margin={'A': policy()})
+        store.portfolio_risk.configure('paper', limits, {})
+        account = observation()
+        account.positions = (Position('AAPL', D(-2), D(100), D(100), 'USD'),)
+        first = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.BUY,
+                            OrderType.LIMIT, D(2), D(100), 'first-cover')
+        second = replace(first, client_order_id='second-cover')
+        store.portfolio_risk.pending_orders = lambda _: [('A', first, D(100)), ('A', second, D(100))]
+        snapshot, openings = store.portfolio_risk.observe(account, 'USD', NOW, (limits, {}))
+        assert snapshot.orders['first-cover'].effect == 'CLOSE'
+        assert snapshot.orders['second-cover'].effect == 'OPEN'
+        assert set(openings) == {'second-cover'}
+
+
+def test_broker_equity_missing_uses_unknown_rejection(tmp_path):
+    path = tmp_path / 'capital.db'
+    funded(path)
+    with closing(PortfolioStore(path)) as store:
+        limits = PortfolioRiskLimits(equity_margin={'A': policy(initial_margin_basis='broker_equity')})
+        store.portfolio_risk.configure('paper', limits, {})
+        account = observation()
+        account.official_equity = None
+        intent = OrderIntent(Market.ALPACA_US_EQUITY, 'AAPL', Side.BUY,
+                             OrderType.LIMIT, D(1), D(100), 'opening')
+        store.portfolio_risk.pending_orders = lambda _: [('A', intent, D(100))]
+        snapshot, openings = store.portfolio_risk.observe(account, 'USD', NOW, (limits, {}))
+        snapshot = replace(snapshot, official_equity=None)
+        assert store.portfolio_risk.reason(limits, snapshot, openings['opening']) == 'PORTFOLIO_UNKNOWN_INITIAL_MARGIN'
+
+
 def test_official_maintenance_and_order_rates_override_configured_rates(tmp_path):
     path = tmp_path / 'capital.db'
     funded(path)

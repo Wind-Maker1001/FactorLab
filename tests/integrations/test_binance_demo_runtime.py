@@ -19,6 +19,42 @@ from factorlab.integrations.binance_futures_trading.protocol import Credentials,
 from factorlab.trading import Side
 
 
+def test_cancel_retry_predicate_is_get_gated_and_durably_finite(tmp_path):
+    from datetime import timedelta
+    from types import SimpleNamespace
+    from factorlab.integrations.binance_futures_trading.fake import NOW
+    from factorlab.integrations.binance_futures_trading.demo_grid_bridge import DemoGridBridge
+    plan = SimpleNamespace(symbol='NVDAUSDT', quote_policy='CONFORMANCE')
+    facts = SimpleNamespace(observed_at=NOW, open_orders=[dict(
+        symbol='NVDAUSDT', clientOrderId='entry', status='NEW')])
+    with closing(DemoRuntime(tmp_path)) as runtime:
+        runtime.db.execute('INSERT INTO dispatches VALUES (?,?,?,?,?)',
+            ('campaign', 'DELETE', 'entry', '{}', json.dumps(dict(outcome_unknown=True))))
+        runtime._set('cancel-attempt:entry', NOW.isoformat())
+        bridge = SimpleNamespace(runtime=runtime, grid=SimpleNamespace(instrument_id='NVDAUSDT'),
+            gateway=SimpleNamespace(adapter=SimpleNamespace(facts=facts)),
+            session=SimpleNamespace(last_reconciled_at=NOW))
+        assert DemoGridBridge._delete_already_consumed(bridge, 'entry')
+        for attempt in range(2):
+            recovered = NOW + timedelta(seconds=attempt + 1)
+            facts.observed_at = recovered
+            bridge.session.last_reconciled_at = recovered
+            assert runtime.cancel_retry_eligible('entry', plan, facts, recovered)
+            assert not DemoGridBridge._delete_already_consumed(bridge, 'entry')
+            runtime._prepare_cancel_retry('entry', plan, facts, recovered)
+            runtime.db.execute('INSERT INTO dispatches VALUES (?,?,?,?,?)',
+                ('campaign', 'DELETE', 'entry', '{}', json.dumps(dict(outcome_unknown=True))))
+        runtime.db.commit()
+    with closing(DemoRuntime(tmp_path)) as restarted:
+        assert not restarted.cancel_retry_eligible('entry', plan, facts, NOW + timedelta(seconds=10))
+        restarted.db.execute('DELETE FROM dispatch_retry_history')
+        facts.open_orders = []
+        assert not restarted.cancel_retry_eligible('entry', plan, facts, NOW + timedelta(seconds=10))
+        facts.open_orders = [dict(symbol='NVDAUSDT', clientOrderId='entry', status='PARTIALLY_FILLED')]
+        restarted.db.execute('UPDATE dispatches SET receipt=?', (json.dumps(dict(outcome_unknown=False)),))
+        assert not restarted.cancel_retry_eligible('entry', plan, facts, NOW + timedelta(seconds=10))
+
+
 def test_current_user_credential_available_in_independent_process():
     if os.name != 'nt':
         pytest.skip('Windows Credential Manager')

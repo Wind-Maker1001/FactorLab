@@ -347,22 +347,34 @@ class DemoRuntime:
             raise ValueError('atomic order admission requires a POST dispatch')
         return self.reserve_instance(binding, method, params, plan, **kwargs, _prepare_only=True)
 
+    def cancel_retry_eligible(self, client_id, plan, facts, cancel_recovered_at):
+        """Allow at most three DELETE attempts, each retry gated by a newer active GET."""
+        previous = self.db.execute(
+            "SELECT receipt FROM dispatches WHERE method='DELETE' AND client_id=?",
+            (client_id,)).fetchone()
+        if previous is None:
+            return True
+        retries = self.db.execute(
+            "SELECT count(*) FROM dispatch_retry_history WHERE method='DELETE' AND client_id=?",
+            (client_id,)).fetchone()[0]
+        receipt = json.loads(previous[0]) if previous[0] is not None else None
+        attempted_at = self._get('cancel-attempt:' + client_id)
+        if attempted_at is None and receipt is not None:
+            attempted_at = receipt.get('observed_at')
+        active_order = facts is not None and any(
+            row['symbol'] == plan.symbol and row['clientOrderId'] == client_id
+            and row.get('status') in {'NEW', 'PARTIALLY_FILLED'} for row in facts.open_orders)
+        return (retries < 2 and cancel_recovered_at is not None
+            and (attempted_at is None or cancel_recovered_at > datetime.fromisoformat(attempted_at))
+            and active_order and (receipt is None or receipt.get('outcome_unknown')
+                                     and receipt.get('http_status') != 400))
+
     def _prepare_cancel_retry(self, client_id, plan, facts, cancel_recovered_at):
         previous = self.db.execute(
             "SELECT campaign, parameters, receipt FROM dispatches WHERE method='DELETE' AND client_id=?",
             (client_id,)).fetchone()
         if previous is not None:
-            receipt = json.loads(previous[2]) if previous[2] is not None else None
-            attempted_at = self._get('cancel-attempt:' + client_id)
-            if attempted_at is None and receipt is not None:
-                attempted_at = receipt.get('observed_at')
-            active_order = any(row['symbol'] == plan.symbol and row['clientOrderId'] == client_id
-                and row.get('status') in {'NEW', 'PARTIALLY_FILLED'} for row in facts.open_orders)
-            if (plan.quote_policy is not None or cancel_recovered_at is None
-                    or attempted_at is not None and cancel_recovered_at <= datetime.fromisoformat(attempted_at)
-                    or not active_order
-                    or receipt is not None and (not receipt.get('outcome_unknown')
-                                                or receipt.get('http_status') == 400)):
+            if not self.cancel_retry_eligible(client_id, plan, facts, cancel_recovered_at):
                 raise SafetyBlocked('persistent Demo dispatch already consumed; use recover')
             self.db.execute('INSERT INTO dispatch_retry_history VALUES (?, ?, ?, ?, ?)',
                 (previous[0], 'DELETE', client_id, previous[1], previous[2]))
@@ -968,7 +980,8 @@ def open_grid_session(root, store, grid_factory=None, *, read_only=False, new_de
             write_guard=guard if writes and not automatic else None,
             receipt_sink=record if writes and not automatic else None,
             request_counts=request_counts, get_confirmed_writes=continuous, reconcile_on_open=reconcile_on_open,
-            require_bound_configuration=automatic)
+            require_bound_configuration=automatic,
+            recovery_sink=runtime.release_unfilled_exit_reservations)
 
         def ensure_campaign():
             nonlocal campaign

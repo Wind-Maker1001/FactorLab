@@ -126,7 +126,8 @@ def test_avgo_event_wiring_reaches_signal_orders_and_persisted_replay(
                          ('test', 'instance', 'avgo-split', dumps(action)))
         store.db.execute('UPDATE portfolio_claims SET quantity=?', (str(D(position) * ratio),))
     lifecycle._record_snapshot(lifecycle._capture(historical_account, event['event_time']))
-    runner = SimpleNamespace(store=store, executor=SimpleNamespace(adapter=SimpleNamespace(http=http)))
+    runner = SimpleNamespace(store=store, adapter=SimpleNamespace(http=http),
+                             executor=SimpleNamespace(adapter=SimpleNamespace()))
     data = SimpleNamespace(event=lambda *args, **kwargs: event)
     instance = AlpacaInstance(tmp_path, dict(account_id='test', instance_id='instance'),
         'package', runtime.describe(), SimpleNamespace(strategy=SimpleNamespace(binding={})),
@@ -169,7 +170,8 @@ def test_unavailable_signal_basis_stops_before_decision(tmp_path, monkeypatch, m
     row.pop('old_rate')
     http = Announcements([row] if missing == 'split_terms' else [])
     store = PortfolioStore(tmp_path / 'missing.sqlite3')
-    runner = SimpleNamespace(store=store, executor=SimpleNamespace(adapter=SimpleNamespace(http=http)))
+    runner = SimpleNamespace(store=store, adapter=SimpleNamespace(http=http),
+                             executor=SimpleNamespace(adapter=SimpleNamespace()))
     decision_runtime = SimpleNamespace(decide=lambda *args: pytest.fail('unqualified decision'))
     instance = AlpacaInstance(tmp_path, dict(account_id='test', instance_id='instance'),
         'package', runtime.describe(), decision_runtime, runner,

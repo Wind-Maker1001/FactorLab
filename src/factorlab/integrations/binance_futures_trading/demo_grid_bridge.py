@@ -252,10 +252,10 @@ class DemoGridBridge:
         runtime = getattr(self, 'runtime', None)
         if runtime is None:
             return False
-        return runtime.db.execute(
-            "SELECT 1 FROM dispatches WHERE method='DELETE' AND client_id=?",
-            (client_order_id,),
-        ).fetchone() is not None
+        from types import SimpleNamespace
+        return not runtime.cancel_retry_eligible(client_order_id,
+            SimpleNamespace(symbol=self.grid.instrument_id), self.gateway.adapter.facts,
+            self.session.last_reconciled_at if self.session is not None else None)
 
     def _has_unconfirmed_dispatch(self):
         runtime = getattr(self, 'runtime', None)
