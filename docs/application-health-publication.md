@@ -165,6 +165,11 @@ acceptance ID setting when acceptance ends; the route then returns 404.
   before POST. After uncertainty query the original operation first; a 404
   permits at most one identical replay within five minutes. An unresolved
   operation is retained as DELIVERY_UNKNOWN, never resent with fresh IDs.
+  FAILED and DELIVERY_UNKNOWN terminate that queue item without setting
+  `reported=true`; the independent audit remains queryable under its original
+  transition identity. Later faults, escalations and confirmed recoveries can
+  proceed. Recovery is sent even when the preceding fault operation failed or
+  remained unknown; it does not assert that the preceding mail was delivered.
 - The shared conditional quota ledger caps POST at 5/minute, 10/hour and
   120/month, including retries; status reads at 10/minute and 20/hour.
   Each transition permits at most two POSTs and four status reads. Quota
@@ -182,9 +187,11 @@ its existing coverage. The watcher persists transitions before delivery
 and sends them in order within each incident. Outbox writes use the read
 ETag with `If-Match`, or `If-None-Match: *` for initial creation. A conflicting
 write fails the invocation before its next send; the next timer invocation
-reads current durable state. The ACS path retains original pending events,
-even after their ten-minute wake-up validity expires. A crash after operation
-success but before watcher acknowledgement reuses the retained send audit,
+reads current durable state. The ACS path retains nonterminal pending events,
+even after their ten-minute wake-up validity expires. Watcher outcomes expose
+queue `disposition` separately from `delivered`, which denotes send-operation
+success, not recipient delivery. A crash after a terminal operation audit but
+before watcher acknowledgement reuses that audit to advance the queue,
 not a new POST. The generic webhook path retains its existing expiry renewal
 and at-least-once acceptance semantics for other callers.
 
@@ -211,6 +218,20 @@ Install the source under `/opt/factorlab-app-health/src` and use Python
 Install `deploy/systemd/factorlab-app-health-publish.service` and provision
 a root-owned `/etc/factorlab-app-health/publisher.env` from the example.
 Set the appropriate node, role, Python interpreter and approved account.
+
+The publisher excludes trading and disaster-recovery credentials, including
+`/etc/factorlab-alpaca-paper` and `/etc/factorlab-dr`, from its mount namespace.
+Health projections remain read-only binds; do not expose credential directories
+through source-path drop-ins. Exercise the sandbox with synthetic fixtures on a
+Linux host with a system systemd manager:
+
+```sh
+sudo env FACTORLAB_TEST_SYSTEMD_NAMESPACE=1 python3 tests/integrations/test_app_health_publish_systemd.py
+```
+
+This opt-in test uses transient units and an isolated synthetic root, compares
+secret readability before and after the exclusions, and verifies readable but
+unwritable health projections without running the publisher.
 
 - On the primary node, install `app-health-source-paths.example.conf` as
   a drop-in for the publisher, substituting the three paths from the

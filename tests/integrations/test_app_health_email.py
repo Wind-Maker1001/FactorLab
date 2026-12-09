@@ -8,7 +8,9 @@ import pytest
 
 from factorlab.integrations.app_health import UNITS, VALID_FOR_SECONDS
 from factorlab.integrations.app_health_email import EmailDelivery, LEDGER_BLOB
-from factorlab.integrations.app_health_watch import DEFAULT_EXPECTED_ROLES, STATE_BLOB, watch_once
+from factorlab.integrations.app_health_watch import (
+    DEFAULT_EXPECTED_ROLES, STATE_BLOB, DeliveryResult, enqueue, watch_once,
+)
 
 
 NOW = datetime(2026, 12, 8, tzinfo=UTC)
@@ -224,6 +226,231 @@ def test_retained_recovery_then_recurrent_fault_stays_ordered_and_queryable():
     tick(False)
     assert seen[-1] == ('RECOVERY', 3)
     assert blobs.values[STATE_BLOB]['demo-01/APPLICATION']['incident_id'] is None
+
+
+class HealthyStatus:
+    def get(self, name):
+        node = name.removesuffix('.json')
+        return dict(schema_version=1, node=node, role=DEFAULT_EXPECTED_ROLES[node],
+                    sampled_at_utc=NOW.isoformat(), valid_for_seconds=VALID_FOR_SECONDS,
+                    applications={unit: {'major_fault_codes': []} for unit in UNITS})
+
+
+def queued_state(kinds=('FAULT', 'ESCALATION'), *, reported=False, blobs=None):
+    blobs = blobs or Blobs()
+    incident = dict(reported=reported, incident_id='queued-incident', pending=[],
+                    healthy_samples=2, last_sampled_at=NOW.isoformat(), seen_codes=[], revision=0)
+    for revision, kind in enumerate(kinds):
+        incident['revision'] = revision
+        enqueue(incident, 'demo-01', 'APPLICATION', kind, [], NOW, NOW)
+    state = {}
+    for node in DEFAULT_EXPECTED_ROLES:
+        for channel in ('PUBLICATION', 'APPLICATION'):
+            state[f'{node}/{channel}'] = dict(
+                reported=False, incident_id=None, pending=[], healthy_samples=0,
+                last_sampled_at=NOW.isoformat(), seen_codes=[], revision=0)
+    state['demo-01/APPLICATION'] = incident
+    blobs.put_versioned(STATE_BLOB, state, None)
+    return blobs
+
+
+def run_queue(state, send):
+    return watch_once(HealthyStatus(), state, send, now=NOW, retain_pending=True)
+
+
+@pytest.mark.parametrize('failure', ['400', 'Failed', 'Canceled', 'exhausted', 'expired'])
+def test_terminal_head_retains_audit_and_advances_without_reporting(failure):
+    state, emails = queued_state(), Blobs()
+    event = state.values[STATE_BLOB]['demo-01/APPLICATION']['pending'][0]
+    if failure == '400':
+        send, calls = delivery(emails, [HTTPError('', 400, 'rejected', {}, None), {}])
+    else:
+        initial, _ = delivery(emails, [{}])
+        assert not initial(event)
+        if failure == 'exhausted':
+            audit_name = next(name for name in emails.values if name != LEDGER_BLOB)
+            emails.values[audit_name]['status_reads'] = 4
+            responses = [{}]
+        elif failure == 'expired':
+            responses = [HTTPError('', 404, 'absent', {}, None), {}]
+        else:
+            responses = [{'status': failure}, {}]
+        send, calls = delivery(emails, responses, now=NOW + timedelta(minutes=6))
+    outcomes = run_queue(state, send)
+    expected = 'DELIVERY_UNKNOWN' if failure in ('exhausted', 'expired') else 'FAILED'
+    assert outcomes[0]['disposition'] == expected
+    assert outcomes[0]['delivered'] is False
+    incident = state.values[STATE_BLOB]['demo-01/APPLICATION']
+    assert not incident['reported']
+    assert [event['kind'] for event in incident['pending']] == ['ESCALATION']
+    audit = emails.audit()
+    assert audit['state'] == expected
+    assert not audit['operation_succeeded'] and not audit['delivery_confirmed']
+    assert calls[-1].method == 'POST'
+    identity = deepcopy(audit)
+    again, no_calls = delivery(emails, [], now=NOW + timedelta(hours=2))
+    assert again(dict(event, event_id='renewed')) is DeliveryResult(expected)
+    assert not no_calls
+    assert emails.audit() == identity
+
+
+def test_429_keeps_original_head_until_original_operation_succeeds():
+    state, emails = queued_state(), Blobs()
+    send, calls = delivery(emails, [HTTPError('', 429, 'quota', {}, None)])
+    outcomes = run_queue(state, send)
+    assert [item['disposition'] for item in outcomes] == ['PENDING']
+    original = deepcopy(emails.audit())
+    assert len(state.values[STATE_BLOB]['demo-01/APPLICATION']['pending']) == 2
+    early, early_calls = delivery(emails, [], now=NOW + timedelta(minutes=30))
+    run_queue(state, early)
+    assert not early_calls
+    resumed, requests = delivery(emails, [{'status': 'Succeeded'}, {}], now=NOW + timedelta(hours=1))
+    outcomes = run_queue(state, resumed)
+    assert outcomes[0]['delivered'] is True
+    assert requests[0].method == 'GET'
+    assert original['operation_id'] in requests[0].full_url
+    assert calls[0].get_header('Operation-id') == original['operation_id']
+    assert state.values[STATE_BLOB]['demo-01/APPLICATION']['reported']
+
+
+def test_budget_denial_is_not_a_terminal_queue_disposition():
+    state, emails = queued_state(), Blobs()
+    emails.put_versioned(LEDGER_BLOB, dict(month='2026-12', send_count=120, POST=[], GET=[]), None)
+    send, calls = delivery(emails, [])
+    outcomes = run_queue(state, send)
+    assert [item['disposition'] for item in outcomes] == ['PENDING']
+    assert len(state.values[STATE_BLOB]['demo-01/APPLICATION']['pending']) == 2
+    assert not calls
+
+
+@pytest.mark.parametrize('interrupt', ['crash', 'etag'])
+def test_terminal_audit_survives_interrupted_outbox_acknowledgement(interrupt):
+    class InterruptedState(Blobs):
+        armed = False
+
+        def put_versioned(self, name, value, etag):
+            if self.armed:
+                self.armed = False
+                if interrupt == 'crash':
+                    raise KeyboardInterrupt
+                # A concurrent write owns a newer version of the unchanged queue.
+                self.etags[name] += 1
+                raise HTTPError(name, 412, 'competing worker', {}, None)
+            return super().put_versioned(name, value, etag)
+
+    state = queued_state(blobs=InterruptedState())
+    emails = Blobs()
+    send, original = delivery(emails, [HTTPError('', 400, 'rejected', {}, None)])
+    state.armed = True
+    with pytest.raises(KeyboardInterrupt if interrupt == 'crash' else HTTPError):
+        run_queue(state, send)
+    audit = deepcopy(emails.audit())
+    assert audit['state'] == 'FAILED'
+    assert len(state.values[STATE_BLOB]['demo-01/APPLICATION']['pending']) == 2
+    resumed, calls = delivery(emails, [{}], now=NOW + timedelta(minutes=1))
+    outcomes = run_queue(state, resumed)
+    assert outcomes[0]['disposition'] == 'FAILED'
+    assert len(calls) == 1 and calls[0].method == 'POST'
+    assert calls[0].get_header('Operation-id') != original[0].get_header('Operation-id')
+    assert emails.audit() == audit
+    assert not state.values[STATE_BLOB]['demo-01/APPLICATION']['reported']
+
+
+@pytest.mark.parametrize('boundary', ['claim', 'budget', 'terminal'])
+def test_email_etag_conflict_never_acknowledges_terminal_or_resends(boundary):
+    class Conflict(Blobs):
+        armed = True
+
+        def put_versioned(self, name, value, etag):
+            conflict = (boundary == 'claim' and name != LEDGER_BLOB and etag is None
+                        or boundary == 'budget' and name == LEDGER_BLOB
+                        or boundary == 'terminal' and value.get('state') == 'FAILED')
+            if self.armed and conflict:
+                self.armed = False
+                raise HTTPError(name, 412, 'competing worker', {}, None)
+            return super().put_versioned(name, value, etag)
+
+    state, emails = queued_state(), Conflict()
+    send, calls = delivery(emails, [HTTPError('', 400, 'rejected', {}, None)])
+    outcomes = run_queue(state, send)
+    assert outcomes[0]['disposition'] == 'PENDING'
+    assert len(state.values[STATE_BLOB]['demo-01/APPLICATION']['pending']) == 2
+    assert not state.values[STATE_BLOB]['demo-01/APPLICATION']['reported']
+    assert len(calls) == (1 if boundary == 'terminal' else 0)
+    if boundary == 'terminal':
+        original = deepcopy(emails.audit())
+        resumed, queries = delivery(emails, [{'status': 'Failed'}, {}], now=NOW + timedelta(minutes=1))
+        run_queue(state, resumed)
+        assert queries[0].method == 'GET'
+        assert original['operation_id'] in queries[0].full_url
+        assert len(state.values[STATE_BLOB]['demo-01/APPLICATION']['pending']) == 1
+
+
+@pytest.mark.parametrize('reported', [False, True])
+def test_terminal_recovery_does_not_discard_recurrent_fault(reported):
+    state, emails = queued_state(('RECOVERY', 'FAULT'), reported=reported), Blobs()
+    send, calls = delivery(emails, [HTTPError('', 400, 'rejected', {}, None), {}])
+    outcomes = run_queue(state, send)
+    assert [item['kind'] for item in outcomes] == ['RECOVERY', 'FAULT']
+    assert [item['disposition'] for item in outcomes] == ['FAILED', 'PENDING']
+    incident = state.values[STATE_BLOB]['demo-01/APPLICATION']
+    assert incident['incident_id'] == 'queued-incident'
+    assert not incident['reported']
+    assert [event['kind'] for event in incident['pending']] == ['FAULT']
+    resumed, _ = delivery(emails, [{'status': 'Succeeded'}], now=NOW + timedelta(minutes=1))
+    run_queue(state, resumed)
+    assert state.values[STATE_BLOB]['demo-01/APPLICATION']['reported']
+    assert len(calls) == 2
+
+
+def test_failed_fault_then_healthy_recovery_and_new_incident_progress():
+    class Status(HealthyStatus):
+        now = NOW
+        fault = True
+
+        def get(self, name):
+            receipt = super().get(name)
+            receipt['sampled_at_utc'] = self.now.isoformat()
+            if self.fault and name == 'demo-01.json':
+                receipt['applications']['binance']['major_fault_codes'] = ['READINESS_BLOCKED']
+            return receipt
+
+    status, state, emails = Status(), Blobs(), Blobs()
+    responses = [HTTPError('', 400, 'rejected', {}, None), {}, {'status': 'Succeeded'},
+                 {}, {'status': 'Succeeded'}]
+    send, calls = delivery(emails, responses)
+    send.clock = lambda: status.now
+
+    def tick(minutes, fault):
+        status.now = NOW + timedelta(minutes=minutes)
+        status.fault = fault
+        return watch_once(status, state, send, now=status.now, retain_pending=True)
+
+    assert tick(0, True)[0]['disposition'] == 'FAILED'
+    first_incident = state.values[STATE_BLOB]['demo-01/APPLICATION']['incident_id']
+    assert not state.values[STATE_BLOB]['demo-01/APPLICATION']['reported']
+    assert not tick(1, False)
+    assert tick(2, False)[0]['kind'] == 'RECOVERY'
+    assert tick(3, False)[0]['delivered']
+    assert state.values[STATE_BLOB]['demo-01/APPLICATION']['incident_id'] is None
+    tick(4, True)
+    assert state.values[STATE_BLOB]['demo-01/APPLICATION']['incident_id'] != first_incident
+    assert tick(5, True)[0]['delivered']
+    assert [request.method for request in calls] == ['POST', 'POST', 'GET', 'POST', 'GET']
+    assert len({request.get_header('Operation-id') for request in calls if request.method == 'POST'}) == 3
+
+
+def test_terminal_escalation_preserves_prior_report_and_terminal_recovery_closes():
+    state, emails = queued_state(('ESCALATION', 'RECOVERY'), reported=True), Blobs()
+    send, _ = delivery(emails, [HTTPError('', 400, 'rejected', {}, None), {}])
+    run_queue(state, send)
+    assert state.values[STATE_BLOB]['demo-01/APPLICATION']['reported']
+    resumed, _ = delivery(emails, [{'status': 'Canceled'}], now=NOW + timedelta(minutes=1))
+    outcomes = run_queue(state, resumed)
+    assert outcomes[0]['disposition'] == 'FAILED'
+    incident = state.values[STATE_BLOB]['demo-01/APPLICATION']
+    assert incident['incident_id'] is None and not incident['pending']
+    assert not incident['reported']
 
 
 def test_conditional_claim_conflict_does_not_send():

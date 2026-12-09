@@ -1,5 +1,6 @@
 """Check the backup recovery unit and exercise it under an opt-in systemd manager."""
 
+import argparse
 from configparser import ConfigParser
 import json
 import os
@@ -40,6 +41,52 @@ def test_backup_unit_preserves_recovery_after_cgroup_termination():
     assert service['TimeoutAbortSec'] == '15s'
     assert service['KillMode'] == 'control-group'
     assert service['TimeoutStopSec'] == '6min'
+
+
+@pytest.mark.parametrize('mailbox', [False, True])
+@pytest.mark.parametrize('directive', ['ExecStart', 'ExecStopPost'])
+def test_effective_backup_commands_parse_before_execution(monkeypatch, mailbox, directive):
+    systemd = Path(__file__).resolve().parents[2] / 'deploy' / 'systemd'
+    unit = ConfigParser(interpolation=None, strict=False)
+    unit.read(systemd / 'factorlab-demo-backup.service', encoding='utf-8')
+    if mailbox:
+        unit.read(systemd / 'factorlab-demo-backup-task-mailbox.conf', encoding='utf-8')
+    command = shlex.split(unit['Service'][directive])
+    values = {
+        'FACTORLAB_DEMO_STATE_ROOT': '/synthetic/state',
+        'FACTORLAB_DEMO_BACKUP_ROOT': '/synthetic/backups',
+        'FACTORLAB_DEMO_BACKUP_RETENTION_DAYS': '14',
+        'FACTORLAB_DEMO_BACKUP_MIN_VALID_COPIES': '1',
+        'RUNTIME_DIRECTORY': '/synthetic/runtime',
+    }
+    arguments = [values.get(token[2:-1], token) if token.startswith('${') else token
+                 for token in command[3:]]
+    parsed = []
+    real_parse_args = argparse.ArgumentParser.parse_args
+
+    class ParsedBeforeExecution(Exception):
+        pass
+
+    def capture(parser, args=None, namespace=None):
+        parsed.append(real_parse_args(parser, args, namespace))
+        raise ParsedBeforeExecution
+
+    monkeypatch.setattr(argparse.ArgumentParser, 'parse_args', capture)
+    with pytest.raises(ParsedBeforeExecution):
+        backup.main(arguments)
+    args, = parsed
+    assert args.action == ('run-scheduled' if directive == 'ExecStart' else 'recover-scheduled')
+    assert args.state_root == Path('/synthetic/state')
+    assert args.backup_root == Path('/synthetic/backups')
+    assert args.recovery_directory == Path('/synthetic/runtime')
+    if directive == 'ExecStart':
+        assert args.retention_days == 14
+        assert args.min_valid_copies == 1
+        assert args.drill_restore is mailbox
+        assert args.task_mailbox == (
+            Path('/var/lib/factorlab-tradfi-observer/task-mailbox/tasks.sqlite3') if mailbox else None
+        )
+        assert args.observer_root == (Path('/var/lib/factorlab-tradfi-observer') if mailbox else None)
 
 
 def _systemctl(*arguments):
