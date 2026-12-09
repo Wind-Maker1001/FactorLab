@@ -1,8 +1,0 @@
-{
-  "tasks": 43,
-  "worker_cpu_seconds": 37.6875,
-  "worker_wall_seconds": 39.55224009990343,
-  "worker_peak_working_set_bytes": 192008192,
-  "batch_storage_bytes": 28851134,
-  "input_storage_bytes": 3820162
-}
