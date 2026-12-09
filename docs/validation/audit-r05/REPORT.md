@@ -1,29 +1,47 @@
 # AUDIT-R05：科研资产迁移与仓库收敛
 
-## 基线与边界
+## 交付与身份
 
-公共仓库基线：`92ce9300d1c600bede6da6bf8d9f8e0cb05ef48a`，包含 R01–R04、R07–R10、R06-A/B/C/D。科研仓库为私有 `Wind-Maker1001/FactorLab-Research`，依赖方向仅为科研仓库 → FactorLab。
+公共基线 `92ce9300d1c600bede6da6bf8d9f8e0cb05ef48a` 包含 R01–R04、R07–R10、R06-A/B/C/D。公共实现及安装验证提交为 `15521280e0eb097dee9d26c134ce409682e6c37a`；后续证据提交仅补齐材料和测试 selector，不改变公共运行实现。
 
-219 个原始候选均存在。`migration-map.json` 记录候选及附随项目测试；`retained-assets.json` 记录保留与暂缓闭包。已将 85 个文件迁入科研仓库（含项目测试及元数据），完成安装验证并推送后移除公共侧原文件。保留或暂缓的候选逐项见映射；85 文件包含原始候选之外的附随测试，不能与 219 候选直接相加比较。
+私有 [FactorLab-Research](https://github.com/Wind-Maker1001/FactorLab-Research) 已推送 `432aead180cd793cc98b024607f11f7f7640cda1`，GitHub 提交接口确认可访问。科研包明确绑定基线 FactorLab 完整提交，命名空间 `factorlab_research`，依赖方向仅为科研仓库 → FactorLab；无 submodule、共享可变源码或源码路径注入。
 
-## 处置依据
+219 个原始候选均存在于基线。逐项处置见 `migration-map.json` 和 `retained-assets.json`。本轮迁移 85 个文件，包括市场结构项目、45 个工具和附随测试/元数据：先复制、安装验证、提交推送，再移除公共原文件。85 包含原始候选之外的附随测试，不能与 219 直接相加比较。跨项目保全测试拆留公共仓库；一个仍有公共消费者的配置仅复制为科研测试 fixture，原件保留。
 
-- 公共注册入口、Data Hub/PIT/HFQ、金融统计、模型、执行与恢复、Runner/Tracker/Catalog、Colab 构建及资源链保持 FactorLab 所有权。
-- 市场结构合成项目具有独立闭包，可迁为 `factorlab_research.market_structure`；通用 regime 与冗余计算仍通过 FactorLab 安装包调用。
-- 冻结 MC/P8 外壳中的 checkout 资源定位、旧报告读取和来源身份尚与其原始调用链绑定；保留未闭包模块和调用方，不用 re-export 伪造冻结身份。
-- P16 basis 的公共侧消费者仍包括源码/原配置绑定的导出器；liquidity 自身含冻结路径与字节合同。两者暂留，不修改旧 hash。
-- statistical_audit 外壳仍使用相邻的通用探索合同、发布与报告机制；本轮不为迁移追加公共抽取专项。prediction 的正式采集与 PM04 入口仍保留，不整体搬走或提前移除 Z3 可选依赖。
-- 当前文档命令及保全检查引用的工具保持原位；仅显式输入、可通过公共安装包执行的项目工具迁入科研命名空间。源码注入与 checkout-only 依赖未完成适配的工具暂缓。
-- 历史大文件、唯一结果、负结果与失败记录不删除。Catalog report 和 maintenance 原绝对定位符保持原位；没有执行 Tracker 来源迁址。
+## 保留与暂缓依据
+
+- 公共注册入口、Data Hub/PIT/HFQ、金融统计、模型、执行与恢复、Runner/Tracker/Catalog、Colab 构建及资源链保持 FactorLab 所有权；不复制公共算法。
+- 市场结构合成项目迁为 `factorlab_research.market_structure`，只调用安装的公共能力。
+- 冻结 MC/P8 外壳的 checkout 资源定位、旧报告读取和来源身份仍绑定原调用链，S02 的 14 个冻结外壳本轮原位保留。TODO：完成各 HOLD 项的资源、消费者与历史身份闭包后再迁移，不以 re-export 伪造旧身份。
+- P16 basis 仍有源码/原配置绑定导出器；liquidity 含冻结路径与字节合同，两者保留，不修改旧 hash。
+- statistical_audit 仍依赖相邻探索合同、发布与报告机制；prediction 正式采集与 PM04 入口保留，不整体搬走或提前移除 Z3 可选依赖。
+- 当前正式消费者引用的工具保持原位；显式输入且可通过公共安装包执行的项目工具迁入科研命名空间。源码注入和 checkout-only 闭包未解决项逐项保留。
+- C-008 大文件、唯一结果、负结果和失败记录不删除。Catalog report/maintenance 原绝对定位符保持原位，没有执行 Tracker 来源迁址。
 
 ## 历史身份与许可
 
-旧提交、回执、资格和 Forward framing 均不重写。迁移后的市场结构源码路径和字节建立新身份；历史验证控制器作为原 checkout 专用快照保留，不当作新安装入口。跨项目保全断言留在 FactorLab，项目计算测试随代码迁移。
+旧提交、回执、资格和 Forward framing 不重写。新市场结构源码路径和字节建立新身份；回执分别记录科研 distribution/version 和 FactorLab identity，`tested_commit=None`。两个历史验证控制器按原字节保存为原 checkout 专用快照，不当作当前安装入口。
 
-本次迁入文件限定为自有源码、项目测试及包元数据，保留 LICENSE 与 NOTICE；不迁供应商原始数据、市场响应、凭据、生产账户或安装环境。私有可见性不代表数据授权。生产容量与依赖约束不变。
+迁入内容为自有源码、项目测试及包元数据，保留 LICENSE 和 NOTICE；不迁供应商原始数据、市场响应、凭据或生产账户。私有可见性不代表数据授权；输入必须由调用者提供有权使用的位置。
 
-## 验证与量化
+## 验证与审查
 
-架构基线使用 R06-A `measure_architecture.py` 的显式模块边、TYPE_CHECKING 排除及 top/all 两图口径；动态引用另列。源码外安装、定向测试、最终规模和冷导入对照待实际完成后填写，不计规划上限为收益。
+科研环境：CPython 3.14、源码外非 editable 安装，291 项测试通过；54 个当前模块从 site-packages 导入，模块检查禁止供应商网络；pip check 通过。环境清单及材料随科研提交保留。exchange_calendars 通过既有 FactorLab cross-market extra 声明，不增加公共生产依赖。
 
-科研提交：`432aead180cd793cc98b024607f11f7f7640cda1`，已推送并通过 GitHub API 确认可访问。科研安装态测试 291 项通过，54 个模块在禁用供应商网络的源码外环境导入成功，pip check 通过。原 Runner → Tracker → Catalog 联合验证完成：预期 FAILED/SUCCEEDED/SUCCEEDED，2 条成功 Tracker 记录、6 条 Catalog 记录，CONTROLLED/DATA_LIMITED，严格复用仍拒绝。独立静态迁移审查未发现确认缺陷。公共侧候选安装验证与最终量化进行中。
+公共环境：既有 commit-pinned wheel 构建器构建并非 editable 安装，未安装科研包。清空 pytest 默认 checkout pythonpath 后，279 项定向测试通过，覆盖科研 CLI 输入、Batch、Catalog 集成及严格复用拒绝、Colab controller、分钟门和交易执行。`public-installation.json` 记录原五个 console scripts、安装位置及科研包缺席。
+
+两环境均执行原 R06-B fixed-income manifest 的 Runner → Tracker → Catalog：预期 FAILED/SUCCEEDED/SUCCEEDED，2 条成功 Tracker 记录、6 条 Catalog 记录，CONTROLLED/DATA_LIMITED，严格复用仍不支持。公共 wheel 保留 Colab controller/resources。对应证据为 `research-runner-tracker-catalog.json` 和 `public-runner-tracker-catalog.json`。
+
+首轮公共收集因无关模型测试缺 sklearn 中断，并发现项目默认 pytest 配置注入源码；最终定向安装态测试显式清空该配置后通过，没有放宽断言。原历史保全测试保持原基线与断言，由既有历史分层执行，不混入安装态运行合同验证。
+
+独立限域审查覆盖两仓库实际迁移 diff、路径/导入消费者、公共接口、文档与历史身份。科研侧无确认缺陷；公共侧发现保全测试拆分后的两个旧 selector，已更新 `tools/ci/run_checks.py` 和 `tests/research/test_c01_source_reachability.py`，冻结历史 inventory 不变。见 `independent-review.json`。
+
+## 同口径量化
+
+`architecture-comparison.json` 采用同一 R06-A 显式边口径、排除 TYPE_CHECKING，保留 top/all 模块和包 SCC、动态引用及部署入口。模块 861 → 851，内部边 3544 → 3519；未追求 SCC 归零。五个公共生产/科研 fresh-process 导入闭包均不加载科研包；各测一次且环境依赖集合不同，不作性能结论。
+
+跨仓库转移原文件 492,534 字节、10,727 物理行；纯删除 0、内部移动 0、共享 fixture 复制 1。第一实现提交快照的 Python 文件净减 83、物理行净减 10,686，工具净减 45、测试 Python 文件净减 28，文档净增 2；该快照排除忽略的验证材料，不能当作后续证据加入后的最终净值。新增公共内容为文档、验证材料和保全测试拆分，无新增运行兼容层。
+
+同构建链 wheel 为 3,082,674 → 3,051,943 字节。当前文件逻辑字节和 Windows FileStandardInfo 分配空间单独记录；无历史分配空间基线，不宣称磁盘节约量。Git 历史不变，跨仓库迁移不代表两仓库合计内容减少。
+
+Azure B2ats v2 / 2 vCPU / 1 GiB / Ubuntu 24.04 x64 / 最短一分钟周期及生产依赖不变。不部署生产、不发布 PyPI/sdist、不重跑全部历史研究。交付独立 PR，等待合并与最终复审。

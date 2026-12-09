@@ -166,7 +166,7 @@ print(json.dumps({'status':'C01_SOURCE_UNREACHABLE_REPLAY_PASS','source_object_r
     assert b"C01_SOURCE_UNREACHABLE_REPLAY_PASS" in replay.stdout
     selectors = [
         "tests/research/test_five_year_frozen_baseline.py::test_original_research_evidence_and_factor_parameters_are_frozen",
-        "tests/market_structure/test_delivery.py::test_protected_tracked_content_is_unchanged",
+        "tests/migration/test_market_structure_preservation.py::test_protected_tracked_content_is_unchanged",
         "tests/evidence/test_pit_archive_verifiers.py::test_urls_relative_paths_and_dates_pass",
     ]
     history = command(
