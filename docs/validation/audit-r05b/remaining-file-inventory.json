@@ -23979,12 +23979,15 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 107936,
-      "physical_lines": 2921,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 107936,
       "baseline_physical_lines": 2921,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/p8-s04/snapshot/docs/validation/p8-s04/official-demo-acceptance.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/p9-01/daily-nav.csv",
@@ -56249,8 +56252,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2687,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1039,
+    "BASELINE_RETAINED": 2686,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1040,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

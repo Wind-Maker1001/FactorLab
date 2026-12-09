@@ -2,7 +2,6 @@
 from copy import deepcopy
 from decimal import Decimal as D
 import ast
-import json
 
 import pytest
 
@@ -11,10 +10,12 @@ from test_s04_validation_budget import ROOT, RULES, validation
 
 @pytest.fixture
 def official_health():
-    evidence = json.loads((ROOT / 'docs/validation/p8-s04/official-demo-acceptance.json').read_text(encoding='utf-8'))
-    health = deepcopy(evidence['before']['health'])
-    health['global_budget']['remaining_posts'] = 2
-    return health
+    return dict(
+        global_budget=dict(state='RUNNING', remaining_posts=2, remaining_notional='80',
+                           opening_equity='230', max_loss='2'),
+        campaign=dict(remaining_posts=4), account_recovered=True, unknown_count=0,
+        open_orders=[], positions=[], nav_usdt='230',
+        equity=dict(walletBalance='230', unrealizedProfit='0', availableBalance='230'))
 
 
 def test_real_health_schema_admits_fully_reserved_pair(official_health):
@@ -34,8 +35,8 @@ def test_real_schema_never_spends_last_post(official_health, posts):
 
 
 def test_real_nav_loss_blocks_entry(official_health):
-    official_health['equity'].update(walletBalance='4998', unrealizedProfit='0', availableBalance='4998')
-    official_health['nav_usdt'] = '4998'
+    official_health['equity'].update(walletBalance='228', unrealizedProfit='0', availableBalance='228')
+    official_health['nav_usdt'] = '228'
     assert validation.acceptance_plan(official_health, RULES, dict(askPrice='150'))['mode'] == 'ZERO_POST_SWITCH_ONLY'
 
 

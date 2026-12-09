@@ -24098,6 +24098,24 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "s04-fixture-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "docs/validation/p8-s04/official-demo-acceptance.json",
+          "source_commit": "3f21356b68ffd4f7c60814b01c2447c88c314b6a",
+          "source_blob": "4f606f126029284905b133ae06600443d9b5fe11"
+        },
+        {
+          "source": "tests/integrations/test_s04_validation_health_schema.py",
+          "source_commit": "3f21356b68ffd4f7c60814b01c2447c88c314b6a",
+          "source_blob": "4fc906a777d1990df77bfff855389a763872941f"
+        }
+      ],
+      "preservation_record_commit": "b260d0aab2b82145f39ad013627f9915db2578ff",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-fixture-final-preservation"
     }
   ]
 }

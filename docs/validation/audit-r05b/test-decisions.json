@@ -12056,10 +12056,10 @@
     {
       "source": "tests/integrations/test_s04_validation_health_schema.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_hold_phases_have_accurate_evidence_and_no_order_claims, test_invalid_funds_safely_disable_entry, test_missing_funds_safely_disable_entry, test_missing_invalid_or_inconsistent_nav_disables_entry. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Account-health schema tests use an independently declared synthetic account instead of historical official observations. Reserved exit budget, last-post rejection, NAV loss, available margin and invalid-funds assertions remain unchanged. Operational validation capability remains public.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Acceptance planning consumes the account health's real funds schema.",
       "fixtures": [
         "official_health"
@@ -12083,7 +12083,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "b260d0aab2b82145f39ad013627f9915db2578ff"
     },
     {
       "source": "tests/integrations/test_shadow_portfolio_budget.py",

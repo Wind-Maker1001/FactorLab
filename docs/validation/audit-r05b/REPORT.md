@@ -337,3 +337,5 @@ Exact source-candidate and heldout-window rejection extends existing parameter s
 Fixed P14-04 account publication controller with campaign-specific inference family, artifact layout and manifest identity has no executable public consumers. Current alpha discovery preparation and execution remain in their existing public owners. Complete historical report source is preserved locally with research metadata.
 
 已闭合数据及执行历史工程结果 19 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
+
+Account-health schema tests use an independently declared synthetic account instead of historical official observations. Reserved exit budget, last-post rejection, NAV loss, available margin and invalid-funds assertions remain unchanged. Operational validation capability remains public.

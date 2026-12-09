@@ -477280,6 +477280,11 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/p8-s04/official-demo-acceptance.json": {
+      "destination": "archives/engineering/p8-s04/snapshot/docs/validation/p8-s04/official-demo-acceptance.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p9-01/daily-nav.csv": {
       "destination": "projects/evidence_qualified_replay/P9/snapshot/docs/validation/p9-01/daily-nav.csv",
       "research_commit": null,

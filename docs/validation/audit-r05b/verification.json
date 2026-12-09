@@ -3527,10 +3527,18 @@
         "docs/validation/p8-03/summary.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
+    },
+    {
+      "project": "s04-fixture-consumer-closure",
+      "preservation_record_commit": "b260d0aab2b82145f39ad013627f9915db2578ff",
+      "public_removed": [
+        "docs/validation/p8-s04/official-demo-acceptance.json"
+      ],
+      "validation": "Synthetic account schema targeted validation is recorded separately after patch application; all existing safety assertions are retained."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1589,
+    "removed_paths": 1590,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
