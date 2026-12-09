@@ -77,7 +77,7 @@ On Windows with Python 3.13, XGBoost 2.1.4 and LightGBM 4.6.0:
 ## Measured CPU/GPU comparison
 
 The reproducible benchmark entry point is `tools/research/gpu_model_benchmark.py`.
-[Machine-readable evidence](../research/gpu_model_benchmark.json) contains the
+[Machine-readable evidence](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research/gpu_model_benchmark.json) contains the
 three trial durations, median-trial stage receipts, data hashes, versions,
 preprocessing and resolution times, native diagnostics and sampled memory.
 

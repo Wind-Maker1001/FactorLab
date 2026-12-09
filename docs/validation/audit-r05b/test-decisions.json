@@ -26939,10 +26939,10 @@
     {
       "source": "tests/research/test_p16_retained_evidence.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "ARCHIVE",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_all_accounts_audits_and_full_holm_family_are_retained, test_compact_evidence_has_no_private_path_bindings. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Historical research originals and prediction history-anchor input retire with the exclusive retained-evidence regression for the historical 54-account, 18-hypothesis family. Current documentation links resolve to exact original Git blobs without repinning experiments or changing historical facts. Current algorithms and financial safety remain public; historical reproduction requires original source and identity-bound authorized inputs.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Retained evidence must preserve failed accounts and the full declared family.",
       "fixtures": [],
       "test_functions": [
@@ -26955,7 +26955,8 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "6c7f8c746d9f0a8fd7101bd8f6bb75285cd7592c"
     },
     {
       "source": "tests/research/test_p17_capital_precision.py",

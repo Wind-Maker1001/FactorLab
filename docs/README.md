@@ -17,7 +17,7 @@
 - [科研仓库职责与安装边界](research/repository-boundary.md) 区分公共编排、具体项目及原提交复现，提供迁移路径索引。
 - [离线研究工作流](RESEARCH_WORKFLOW.md) 说明实验配置、完整性检查、本地重放及策略包交接。
 - [数据治理](data/DATA_GOVERNANCE.md)、[资产清单](data/DATA_ASSET_INVENTORY.md) 与 [真实数据资格](research/empirical-data-qualification.md) 说明来源覆盖及用途边界。
-- [网格资金费与执行实证](research/grid-funding-execution-evidence.md)、[Monte Carlo 金融证据](research/monte-carlo-financial-evidence.md) 与 [预测市场研究](research/prediction/pm-03/REPORT.md) 提供已发表的结果和复现身份。
+- [网格资金费与执行实证](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research/grid-funding-execution-evidence.md)、[Monte Carlo 金融证据](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research/monte-carlo-financial-evidence.md) 与 [预测市场研究](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/research/prediction/pm-03/REPORT.md) 提供已发表的结果和复现身份。
 
 ## 策略
 

@@ -3867,10 +3867,46 @@
         "docs/validation/mc-colab-02/REPORT.md"
       ],
       "validation": "Three parameter-space fixture tests passed; mocked pilot and formal CLI calls verified caller definition propagation. Timing evidence extraction preserves all existing numerical values and placement predicates."
+    },
+    {
+      "project": "historical-docs-final-consumer-closure",
+      "preservation_record_commit": "6c7f8c746d9f0a8fd7101bd8f6bb75285cd7592c",
+      "public_removed": [
+        "docs/research/frozen-path-parameter-scans.md",
+        "docs/research/gpu_model_benchmark.json",
+        "docs/research/grid-funding-execution-evidence.md",
+        "docs/research/monte-carlo-financial-evidence.md",
+        "docs/research/p14-04-alpha-discovery.md",
+        "docs/research/p15-r01-funding-carry.md",
+        "docs/research/p16-r01/REPORT.md",
+        "docs/research/p16-r01/REPRODUCE.md",
+        "docs/research/p16-r01/borrow-and-qlib-feasibility.md",
+        "docs/research/p16-r01/equity-perpetual-coverage.md",
+        "docs/research/p16-r01/evidence/account-family.json",
+        "docs/research/p16-r01/evidence/basis-attribution.json",
+        "docs/research/p16-r01/evidence/conclusion.json",
+        "docs/research/p16-r01/evidence/liquidity-carry.json",
+        "docs/research/p16-r01/evidence/provenance.json",
+        "docs/research/p16-r01/evidence/risk-attribution.json",
+        "docs/research/p7-r02-grid-empirical.md",
+        "docs/research/p7-r09-inventory-risk.md",
+        "docs/research/p7-r11-forward-validation.md",
+        "docs/research/p8-s02-champion-selector.md",
+        "docs/research/prediction/pm-01/REPORT.md",
+        "docs/research/prediction/pm-01/SCHEMA.md",
+        "docs/research/prediction/pm-02/REPORT.md",
+        "docs/research/prediction/pm-03/REPORT.md",
+        "docs/research/prediction/pm-03/protocol.json",
+        "docs/research/prediction/pm-03/summary.json",
+        "docs/research/prediction/pm-04/REPORT.md",
+        "configs/research/pm04_history_anchor.json",
+        "tests/research/test_p16_retained_evidence.py"
+      ],
+      "validation": "Bounded current reader review identifies only the exclusive historical P16 retained-evidence regression. Documentation links bind original Git revision 32ec677f6ae02249ab8a3a2ae6121451b9a33d6b; historical account and hypothesis facts remain unchanged in preserved originals. No current production change."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1801,
+    "removed_paths": 1830,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

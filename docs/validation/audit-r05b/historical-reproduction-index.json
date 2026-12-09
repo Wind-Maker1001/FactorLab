@@ -25835,6 +25835,194 @@
       ],
       "preservation_record_commit": "88eae92d89b98df0ea48cd65b46e405693f01bf2",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-top-level-final-preservation"
+    },
+    {
+      "project": "historical-docs-final-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "docs/research/frozen-path-parameter-scans.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "b1b6d98cd07c02127a2d44b3e1197a84cf80ba3a"
+        },
+        {
+          "source": "docs/research/gpu_model_benchmark.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "1c3604a19a2eb88d2b42a919da9740f6f8ca388f"
+        },
+        {
+          "source": "docs/research/grid-funding-execution-evidence.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "70499b03c3708b5fea6c226e281318bc360cdfeb"
+        },
+        {
+          "source": "docs/research/monte-carlo-financial-evidence.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "f80fb7cbb83e6e0a9eadc27a029640d213152fef"
+        },
+        {
+          "source": "docs/research/p14-04-alpha-discovery.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "10588f842e21c86e0913de83cedc031d6f8948ed"
+        },
+        {
+          "source": "docs/research/p15-r01-funding-carry.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "02199f75bc95b0264eb472800cbb95392509fe74"
+        },
+        {
+          "source": "docs/research/p16-r01/REPORT.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "f5ea05e19f88b202c97c1b1d60c305298254243b"
+        },
+        {
+          "source": "docs/research/p16-r01/REPRODUCE.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "9b21949d147f916f75d13b72d79ea397c4eb3f27"
+        },
+        {
+          "source": "docs/research/p16-r01/borrow-and-qlib-feasibility.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "fe21b4cffee3a4cafc2f082efee49dcc89c43a0f"
+        },
+        {
+          "source": "docs/research/p16-r01/equity-perpetual-coverage.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "ef58414a340a195b3673f719f0f1fc059ca2bf6b"
+        },
+        {
+          "source": "docs/research/p16-r01/evidence/account-family.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "116cdfd36d627bb6e993f5bfd819550ce40f3980"
+        },
+        {
+          "source": "docs/research/p16-r01/evidence/basis-attribution.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "2e8fdc028d2af58da74eefaf5aec7dc1d0514a1a"
+        },
+        {
+          "source": "docs/research/p16-r01/evidence/conclusion.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "00e8a02a08d3c85e91b02e1b7618d037d0fee6e9"
+        },
+        {
+          "source": "docs/research/p16-r01/evidence/liquidity-carry.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "1afa8341e4157ead9429d4a27760363587c46529"
+        },
+        {
+          "source": "docs/research/p16-r01/evidence/provenance.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "8710f525740afa19d199967d4778844e754fbf42"
+        },
+        {
+          "source": "docs/research/p16-r01/evidence/risk-attribution.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "8b43a628962c3c1bedcda8c16ef0615f6b221fe1"
+        },
+        {
+          "source": "docs/research/p7-r02-grid-empirical.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "77f158336f3a3a5bd6326ace4af15dd05884738a"
+        },
+        {
+          "source": "docs/research/p7-r09-inventory-risk.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "6f95e66b85201c883cc8512cfddbde7e361dd3f7"
+        },
+        {
+          "source": "docs/research/p7-r11-forward-validation.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "682a8a141ae6e12ab8b2ad33fe2ce2044dcb4577"
+        },
+        {
+          "source": "docs/research/p8-s02-champion-selector.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "07bfbc46ba674f20c6a1a5afe5e82c7116f87b14"
+        },
+        {
+          "source": "docs/research/prediction/pm-01/REPORT.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "d889e5fae279afbfd4b911fd3f817e673155adb3"
+        },
+        {
+          "source": "docs/research/prediction/pm-01/SCHEMA.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "1bc277ede71e1ad0d02d2460a6a0091b05518994"
+        },
+        {
+          "source": "docs/research/prediction/pm-02/REPORT.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "7a8d7112f92cf743e83b09b3bf3c2c56ec81d324"
+        },
+        {
+          "source": "docs/research/prediction/pm-03/REPORT.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "9676d77df4781de608b924d73af8ceeae7dbf524"
+        },
+        {
+          "source": "docs/research/prediction/pm-03/protocol.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "e5a8e4c79d8f0e3cbaaddecece09da1d9c90de5b"
+        },
+        {
+          "source": "docs/research/prediction/pm-03/summary.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "00c1733f968a2d71935fa38d71df6b24da9f2340"
+        },
+        {
+          "source": "docs/research/prediction/pm-04/REPORT.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "038d8e2f86f4b5a38495624157471004512e9394"
+        },
+        {
+          "source": "configs/research/pm04_history_anchor.json",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "23d927b01bedac58ded71d4739003eaefd90d787"
+        },
+        {
+          "source": "tests/research/test_p16_retained_evidence.py",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "b7aa876b9a5db39e1e0071b88159ae58c42e1e06"
+        },
+        {
+          "source": "docs/README.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "16b5aa6827a410139b06ceb6eea2987263cbc060"
+        },
+        {
+          "source": "docs/RESEARCH_WORKFLOW.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "e842af7a6af552d01d14c8cb330c735b81d76b73"
+        },
+        {
+          "source": "docs/architecture/gpu_model_acceleration.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "7cae4b8d8ce259d68476d783a72b8ff38c2cba91"
+        },
+        {
+          "source": "docs/research/grid_execution_seam.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "f58b0beadb1d85e72de9e2eff470b1c6c7a033c5"
+        },
+        {
+          "source": "docs/research/grid_synthetic.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "fbc0baec844e528e2ef9906da1ddc2b6de1bef61"
+        },
+        {
+          "source": "docs/research/monte_carlo.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "f8335f982a5b0ef742b1e9306ac42de1adfb68ee"
+        },
+        {
+          "source": "docs/validation/history/README.md",
+          "source_commit": "32ec677f6ae02249ab8a3a2ae6121451b9a33d6b",
+          "source_blob": "606798d1a360dfa1ad0651e59805b83931ea0eaf"
+        }
+      ],
+      "preservation_record_commit": "6c7f8c746d9f0a8fd7101bd8f6bb75285cd7592c",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-historical-docs-final-preservation"
     }
   ]
 }
