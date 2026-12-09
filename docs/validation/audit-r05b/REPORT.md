@@ -327,3 +327,5 @@ Current ranking, rank distance, weight distance and feedback comparison extend e
 Forward evidence tests construct independent synthetic observations and freshly frozen protocols through existing APIs. Causal, receipt, timeline, summary-integrity, duplicate-source, quote-gap and nonactivation assertions remain. Historical record equality and complete original forward dossiers retire without altering production immutable safety contracts.
 
 已闭合来源准入及执行历史工程结果 53 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
+
+Fixed PM01 representative event acquisition, thematic alignment and initial endpoint supplement controllers have no executable public source, test, tool or CI consumer. Historical module digest provenance remains an unchanged historical fact. Current providers, schema, client, store and collector capabilities remain intact; full original controllers are locally preserved.

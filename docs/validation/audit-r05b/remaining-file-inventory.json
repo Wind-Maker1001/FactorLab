@@ -33933,12 +33933,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete PM01 thematic counterpart study hardcodes Fed/presidential series and event 51456 plus prior capabilities files. Archive with study/supplement, not public CLI clients.",
-      "bytes": 3496,
-      "physical_lines": 56,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 3496,
       "baseline_physical_lines": 56,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/prediction-market-pm01-pm02-survey/snapshot/src/factorlab/prediction/alignment.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/prediction/client.py",
@@ -34374,24 +34377,30 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete PM-01 representative acquisition hardcodes event IDs 51456/30829/33228, Kalshi series and sample bounds. Public prediction CLI uses generic collectors, not this fixed study. Archive unchanged with PM01.",
-      "bytes": 6164,
-      "physical_lines": 104,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 6164,
       "baseline_physical_lines": 104,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/prediction-market-pm01-pm02-survey/snapshot/src/factorlab/prediction/study.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/prediction/supplement.py",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete initial survey supplement consumes PM01 capabilities and writes original survey evidence; archive jointly with study/alignment.",
-      "bytes": 2441,
-      "physical_lines": 50,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2441,
       "baseline_physical_lines": 50,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/prediction-market-pm01-pm02-survey/snapshot/src/factorlab/prediction/supplement.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/reports/__init__.py",
@@ -56156,8 +56165,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2718,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1008,
+    "BASELINE_RETAINED": 2715,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1011,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

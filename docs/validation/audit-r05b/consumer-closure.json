@@ -477490,6 +477490,11 @@
       "research_commit": "c3f584e80b4c2d15705a0b03aee459372146d6c6",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "src/factorlab/prediction/alignment.py": {
+      "destination": "reproduction/prediction-market-pm01-pm02-survey/snapshot/src/factorlab/prediction/alignment.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "src/factorlab/prediction/logic/real_study.py": {
       "destination": "reproduction/prediction-market/snapshot/src/factorlab/prediction/logic/real_study.py",
       "research_commit": null,
@@ -477502,6 +477507,16 @@
     },
     "src/factorlab/prediction/research/real_study.py": {
       "destination": "reproduction/prediction-market/snapshot/src/factorlab/prediction/research/real_study.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "src/factorlab/prediction/study.py": {
+      "destination": "reproduction/prediction-market-pm01-pm02-survey/snapshot/src/factorlab/prediction/study.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "src/factorlab/prediction/supplement.py": {
+      "destination": "reproduction/prediction-market-pm01-pm02-survey/snapshot/src/factorlab/prediction/supplement.py",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },

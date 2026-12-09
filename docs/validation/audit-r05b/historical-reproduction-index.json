@@ -23883,6 +23883,29 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "pm01-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/prediction/alignment.py",
+          "source_commit": "cc8fd0767cb07e4368bc0d63e497aca4c691a78a",
+          "source_blob": "b8ebae406a45d26b69ae7ab6b66e20567c9ad8d4"
+        },
+        {
+          "source": "src/factorlab/prediction/study.py",
+          "source_commit": "cc8fd0767cb07e4368bc0d63e497aca4c691a78a",
+          "source_blob": "83225ead415c676171170c5c9781f7bfa5b050ee"
+        },
+        {
+          "source": "src/factorlab/prediction/supplement.py",
+          "source_commit": "cc8fd0767cb07e4368bc0d63e497aca4c691a78a",
+          "source_blob": "2f32f9c2fe608af93d922dba61b00b8140f0a58b"
+        }
+      ],
+      "preservation_record_commit": "13581e2257dc5b4ed14258d9d8b15b4e08713bf2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-pm01-final-preservation"
     }
   ]
 }

@@ -3461,10 +3461,20 @@
         "docs/validation/tradfi-joint-production/REPORT.md"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
+    },
+    {
+      "project": "pm01-consumer-closure",
+      "preservation_record_commit": "13581e2257dc5b4ed14258d9d8b15b4e08713bf2",
+      "public_removed": [
+        "src/factorlab/prediction/alignment.py",
+        "src/factorlab/prediction/study.py",
+        "src/factorlab/prediction/supplement.py"
+      ],
+      "validation": "Scoped source/test/tool/CI consumer search found only historical module digest metadata, not executable imports. Deletion-only closure leaves current APIs and assertions unchanged; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1558,
+    "removed_paths": 1561,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

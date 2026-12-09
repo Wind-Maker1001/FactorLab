@@ -40814,7 +40814,7 @@
     {
       "source": "src/factorlab/prediction/alignment.py",
       "family": "prediction-market-pm01-pm02-survey",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete PM01 thematic counterpart study hardcodes Fed/presidential series and event 51456 plus prior capabilities files. Archive with study/supplement, not public CLI clients.",
       "suggested_minimal_adaptations": "Archive fixed study and historical callers jointly; retain credential-free generic public collection, schemas, store, logic, economic analysis, replay and stress capabilities.",
@@ -40833,8 +40833,12 @@
       "source_blob": "b8ebae406a45d26b69ae7ab6b66e20567c9ad8d4",
       "bytes": 3496,
       "physical_lines": 56,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "13581e2257dc5b4ed14258d9d8b15b4e08713bf2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-pm01-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed PM01 representative event acquisition, thematic alignment and initial endpoint supplement controllers have no executable public source, test, tool or CI consumer. Historical module digest provenance remains an unchanged historical fact. Current providers, schema, client, store and collector capabilities remain intact; full original controllers are locally preserved."
     },
     {
       "source": "src/factorlab/prediction/client.py",
@@ -42587,7 +42591,7 @@
     {
       "source": "src/factorlab/prediction/study.py",
       "family": "prediction-market-pm01-pm02-survey",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete PM-01 representative acquisition hardcodes event IDs 51456/30829/33228, Kalshi series and sample bounds. Public prediction CLI uses generic collectors, not this fixed study. Archive unchanged with PM01.",
       "suggested_minimal_adaptations": "Archive fixed study and historical callers jointly; retain credential-free generic public collection, schemas, store, logic, economic analysis, replay and stress capabilities.",
@@ -42606,13 +42610,17 @@
       "source_blob": "83225ead415c676171170c5c9781f7bfa5b050ee",
       "bytes": 6164,
       "physical_lines": 104,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "13581e2257dc5b4ed14258d9d8b15b4e08713bf2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-pm01-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed PM01 representative event acquisition, thematic alignment and initial endpoint supplement controllers have no executable public source, test, tool or CI consumer. Historical module digest provenance remains an unchanged historical fact. Current providers, schema, client, store and collector capabilities remain intact; full original controllers are locally preserved."
     },
     {
       "source": "src/factorlab/prediction/supplement.py",
       "family": "prediction-market-pm01-pm02-survey",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete initial survey supplement consumes PM01 capabilities and writes original survey evidence; archive jointly with study/alignment.",
       "suggested_minimal_adaptations": "Archive fixed study and historical callers jointly; retain credential-free generic public collection, schemas, store, logic, economic analysis, replay and stress capabilities.",
@@ -42631,8 +42639,12 @@
       "source_blob": "2f32f9c2fe608af93d922dba61b00b8140f0a58b",
       "bytes": 2441,
       "physical_lines": 50,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "13581e2257dc5b4ed14258d9d8b15b4e08713bf2",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-pm01-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Fixed PM01 representative event acquisition, thematic alignment and initial endpoint supplement controllers have no executable public source, test, tool or CI consumer. Historical module digest provenance remains an unchanged historical fact. Current providers, schema, client, store and collector capabilities remain intact; full original controllers are locally preserved."
     },
     {
       "source": "src/factorlab/research/__init__.py",
