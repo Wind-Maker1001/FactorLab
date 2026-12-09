@@ -53583,15 +53583,15 @@
     },
     {
       "path": "tools/research/analyze_cross_sectional_neighborhoods.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current dynamically tested validation-only parameter-sensitivity report consumes caller configuration and results, preserving nonliquidation and no test-outcome selection.",
       "bytes": 3381,
       "physical_lines": 59,
       "baseline_bytes": 3381,
       "baseline_physical_lines": 59,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/analyze_funding_carry.py",
@@ -53682,15 +53682,15 @@
     },
     {
       "path": "tools/research/benchmark_cross_sectional_parallel.py",
-      "category": "HISTORICAL_ENGINEERING",
-      "planned_action": "MIGRATE",
-      "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit-input worker benchmark verifies complete target, fill, daily, terminal, FIFO and audit equivalence before measuring process-tree resources and scaling.",
       "bytes": 7243,
       "physical_lines": 124,
       "baseline_bytes": 7243,
       "baseline_physical_lines": 124,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/benchmark_cross_strategy.py",
@@ -54102,15 +54102,15 @@
     },
     {
       "path": "tools/research/gpu_model_benchmark.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current independent synthetic-data benchmark executes actual CPU/GPU walk-forward computation, reports GPU availability and measures resources and prediction agreement.",
       "bytes": 6685,
       "physical_lines": 133,
       "baseline_bytes": 6685,
       "baseline_physical_lines": 133,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/import_onchain_snapshot.py",
@@ -54387,27 +54387,27 @@
     },
     {
       "path": "tools/research/prepare_p16_basis_inputs.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit-input CLI binds caller protocol and original_config, verifies acquisition protocol identity, computes observed-history and liquidity eligibility, preserves causal qualification and hashes native inputs. No fixed campaign path default.",
       "bytes": 5933,
       "physical_lines": 101,
       "baseline_bytes": 5933,
       "baseline_physical_lines": 101,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/prepare_real_pairs.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-configured symbols and dates drive private native CSMAR catalog replay under existing partition memory budget. Duplicate-key rejection and non-executable comparable-price disclosure remain current preparation contracts.",
       "bytes": 4400,
       "physical_lines": 79,
       "baseline_bytes": 4400,
       "baseline_physical_lines": 79,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/prepare_regime_entry_smoke.py",
@@ -54630,27 +54630,27 @@
     },
     {
       "path": "tools/research/run_cross_sectional_ablations.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit-input mechanistic ablations replay caller locked portfolios with capital and independent accounting audit, preserving gross controls and no reselection.",
       "bytes": 5864,
       "physical_lines": 95,
       "baseline_bytes": 5864,
       "baseline_physical_lines": 95,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/run_cross_sectional_adverse.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-defined adverse funding replay preserves locked selections and fails closed on accounting audit without reselection.",
       "bytes": 3376,
       "physical_lines": 60,
       "baseline_bytes": 3376,
       "baseline_physical_lines": 60,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/run_cross_sectional_benchmarks.py",
@@ -55695,15 +55695,15 @@
     },
     {
       "path": "tools/research/verify_real_pairs.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current caller-owned saved-config replay verifies tables and models exactly, then perturbs only future closes to verify past signals and training decisions. Statistics-only execution preserves admission boundaries.",
       "bytes": 4167,
       "physical_lines": 73,
       "baseline_bytes": 4167,
       "baseline_physical_lines": 73,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/workflow.py",
@@ -56317,11 +56317,11 @@
   ],
   "counts_by_category": {
     "UNREVIEWED": 643,
-    "HISTORICAL_ENGINEERING": 16,
+    "HISTORICAL_ENGINEERING": 15,
     "CORE": 365,
     "REPRODUCTION_ONLY": 63,
-    "PUBLIC_RESEARCH_INFRASTRUCTURE": 100,
-    "HISTORICAL_RESEARCH": 235,
+    "PUBLIC_RESEARCH_INFRASTRUCTURE": 108,
+    "HISTORICAL_RESEARCH": 228,
     "CURRENT_SOFTWARE_TEST": 936,
     "PUBLIC_FINANCIAL_DOMAIN": 4,
     "TEST_PACKAGE_SUPPORT": 6,
@@ -56338,8 +56338,8 @@
   },
   "counts_by_planned_action": {
     "REVIEW": 706,
-    "MIGRATE": 230,
-    "KEEP": 1603,
+    "MIGRATE": 222,
+    "KEEP": 1611,
     "ARCHIVE": 60,
     "EXTRACT_PUBLIC_THEN_ARCHIVE": 3,
     "FOLLOW_CONSUMERS": 42,

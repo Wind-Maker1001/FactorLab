@@ -369,3 +369,5 @@ Acquisition and five-year preparation require caller-owned symbols. Statistical 
 Shared portfolio keeps current calendar, NAV alignment, isolated-account aggregation and shared cash/inventory algorithms. Exclusive fixed historical campaign orchestration retires; causal calibration classification remains independently tested. Proxy paths and account capital are explicit caller inputs without historical report fallback.
 
 Closed historical lifecycle, cross-sectional, model benchmark and economics campaign configurations retire. Current model worker tests independently declare synthetic features, model parameters, seed set and existing pre-execution implementation admission, retaining checkpoint, prediction availability, identity rejection and nonuniform-weight safety assertions.
+
+Explicit-input native pairs preparation, replay invariance verification and paired basis input binding remain public CLI capabilities. Historical example invocations do not define implementation ownership. Delivered inventory now resolves retained split owners and excludes preserved removals from current-category counts.

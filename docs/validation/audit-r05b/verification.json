@@ -3878,6 +3878,19 @@
         "src/factorlab/experiments/structured_risk_study.py"
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    },
+    {
+      "paths": [
+        "tools/research/prepare_p16_basis_inputs.py",
+        "tools/research/prepare_real_pairs.py",
+        "tools/research/verify_real_pairs.py",
+        "tools/research/analyze_cross_sectional_neighborhoods.py",
+        "tools/research/benchmark_cross_sectional_parallel.py",
+        "tools/research/gpu_model_benchmark.py",
+        "tools/research/run_cross_sectional_ablations.py",
+        "tools/research/run_cross_sectional_adverse.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
   ],
   "installed_validation": [
