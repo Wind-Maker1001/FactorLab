@@ -27174,10 +27174,10 @@
     {
       "source": "tests/research/test_p8_data_evidence.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "KEEP_AFTER_SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_archive_identity_unknown_known_at_and_privacy, test_archive_missing_field_reported, test_capabilities_are_conjunctions_not_formal_admission, test_duplicate_keys_rejected. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Original saved-receipt bindings preserved; current exact arithmetic and rejection paths use independently authored synthetic receipts. Identity, semantics, missingness, privacy and admission assertions retained.",
+      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
       "purpose": "Bounded inspection cannot promote snapshots into financial qualification.",
       "fixtures": [],
       "test_functions": [
@@ -27210,7 +27210,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "research_commit": "516ebfb1d8c8cdd45768ac2dcfef30ec77b5be05"
     },
     {
       "source": "tests/research/test_p8_perf01_optimizations.py",

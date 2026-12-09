@@ -117,3 +117,5 @@ P17 冻结资本矩阵 runner 复用科研保全提交 `f74597832404f73843f45dd6
 P17 parallel/precision 两个历史控制器完成联合迁出；固定 24 账户矩阵节点及完整原测试保全推送至 `692926267cb301223149a22d96f9bc53af34c988`。当前 feature-only 复用、账户隔离及异常恢复断言原样留在公共侧，不重跑未改变的数学测试。
 
 测试归属修正：adjustment foundation 的 15 个函数及 factor candidates 的六个函数均为当前软件合同，独立合成 rational golden 与公共 catalog 定义快照保留，不做历史节点拆分。ordered-allocation 的 actual-input 历史节点含来源未确认的观察价格及持仓/account-like 数值，完整原件已按原 Git blob 本地受限保全，禁止科研上传；当前分配、部分成交和 opening-budget 断言在等价合成拆分完成前保留。
+
+P8 固定报表控制器迁出；原测试保全于 `516ebfb1d8c8cdd45768ac2dcfef30ec77b5be05`。当前身份绑定、单位语义、缺失值、归档隐私与 admission 合同保留；分红 entitlement 对账改用独立合成回执，仍拒绝来源错配、重复/多版本事件与金额漂移。

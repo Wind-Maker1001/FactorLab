@@ -1691,10 +1691,19 @@
       "public_test_split": "tests/research/test_p17_parallel_features.py",
       "historical_node": "test_task_selection_excludes_completed_and_active",
       "validation": "Reused existing controller preservation and consumer graph. Original mixed test source reviewed and preserved before removing fixed matrix node. Remaining feature-isolation/restoration test body unchanged; no redundant financial rerun."
+    },
+    {
+      "project": "p8-bounded-evidence",
+      "research_commit": "516ebfb1d8c8cdd45768ac2dcfef30ec77b5be05",
+      "public_removed": [
+        "tools/research/p8_data_evidence.py"
+      ],
+      "public_primitives": "src/factorlab/data/bounded_evidence.py",
+      "validation": "Targeted complete bounded-evidence test module passed before controller removal; synthetic exact entitlement, source mismatch, duplicates/revisions and drift retain financial rejection contracts."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 443,
+    "removed_paths": 444,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

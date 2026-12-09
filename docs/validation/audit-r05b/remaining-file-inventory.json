@@ -50429,12 +50429,14 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 31022,
-      "physical_lines": 468,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 31022,
       "baseline_physical_lines": 468,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "destination": "projects/research_workflows/snapshot/tools/research/p8_data_evidence.py"
     },
     {
       "path": "tools/research/p9_c03_evidence.py",
@@ -52368,8 +52370,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3833,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 443,
+    "BASELINE_RETAINED": 3832,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 444,
     "NEW": 10
   }
 }

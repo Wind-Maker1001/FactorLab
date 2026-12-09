@@ -1,8 +1,6 @@
 """Bounded inspection cannot promote snapshots into financial qualification."""
-import importlib.util
 from io import BytesIO
 import json
-from pathlib import Path
 import zipfile
 
 import pandas as pd
@@ -11,10 +9,8 @@ import pytest
 from factorlab.data.admission import assert_formal_market_admission
 from factorlab.errors import ProviderError, SchemaError
 
-ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('p8_data_evidence', ROOT / 'tools/research/p8_data_evidence.py')
-p8 = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(p8)
+from factorlab.data import bounded_evidence as p8
+
 SEM = dict(unit='CNY/share', basis='RAW', meaning='raw_close')
 
 
@@ -88,21 +84,28 @@ def test_duplicate_keys_rejected():
 
 
 def receipt_and_evidence():
-    evidence = json.loads((ROOT / 'configs/research/p6-e01-601857-2018.json').read_bytes())
-    receipt = json.loads((ROOT / 'docs/validation/p6-e01/receipt.json').read_bytes())
-    return receipt, evidence
-
+    event = dict(event_id='synthetic-distribution', record_date='2020-01-02',
+                 ex_date='2020-01-03', scheduled_pay_date='2020-01-06', cash_per_share='0.25')
+    evidence = dict(comparison_manifest_sha256='a' * 64, events=[event],
+                    coverage_status='UNKNOWN', blockers=['synthetic bounded coverage'])
+    strategies = {}
+    for name, shares in [('flat', 0), ('held', 12)]:
+        strategies[name] = dict(events=[dict(event, eligible_shares=shares,
+            gross_entitlement=str(shares * 0.25))], bounded_gross_entitlement=str(shares * 0.25),
+            raw_price_return_net_costs=0.01, trading_costs=2,
+            raw_price_pnl_before_explicit_costs=12, trading_cost_return_effect=-0.002)
+    return dict(comparison_manifest_sha256='a' * 64, strategies=strategies), evidence
 
 def test_saved_return_definitions_unknown_tax_and_null():
     receipt, evidence = receipt_and_evidence()
     out = p8.return_status(receipt, evidence)
     assert out['coverage_status'] == out['known_at_evidence'] == out['revision_evidence'] == 'UNKNOWN'
-    rsi = out['strategies']['rsi']
+    rsi = out['strategies']['flat']
     assert float(rsi['bounded_gross_dividend_entitlement']) == 0
     assert rsi['actual_received_cash'] is None and rsi['tax_amount'] is None
     assert rsi['annual_pretax_total_return'] is None and rsi['annual_aftertax_total_return'] is None
-    assert out['strategies']['buy_hold']['bounded_gross_dividend_entitlement'] == '1839.34200'
-    assert out['strategies']['dual_ma']['record_close_holdings'][1]['eligible_shares'] == 13100
+    assert out['strategies']['held']['bounded_gross_dividend_entitlement'] == '3.00'
+    assert out['strategies']['held']['record_close_holdings'][0]['eligible_shares'] == 12
     assert rsi['same_execution_path_explicit_costs'] > 0
 
 
@@ -126,7 +129,7 @@ def test_event_duplicates_or_revisions_not_collapsed(revision):
 
 def test_saved_entitlement_drift_rejected():
     receipt, evidence = receipt_and_evidence()
-    receipt['strategies']['buy_hold']['events'][0]['eligible_shares'] += 1
+    receipt['strategies']['held']['events'][0]['eligible_shares'] += 1
     with pytest.raises(SchemaError, match='entitlement mismatch'):
         p8.return_status(receipt, evidence)
 
