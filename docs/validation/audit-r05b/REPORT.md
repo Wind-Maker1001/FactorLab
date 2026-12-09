@@ -381,3 +381,5 @@ Caller-driven runtime admission, installed signal recovery, synthetic TradFi pro
 Current tested deployment preparation, activation, bounded capability probes and read-only account evidence exports remain operational infrastructure. Existing deployed identities, budget recipes and parameter provenance are current safety knowledge rather than historical-only campaign assets.
 
 Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public.
+
+Current independent-candidate source qualification, comparison, transactional backup recovery and bounded caller-defined spot acquisition remain public capabilities with direct safety consumers. Factual security identities and survey schema labels remain intact.

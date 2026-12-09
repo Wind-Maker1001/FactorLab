@@ -3952,6 +3952,15 @@
         "tools/p11_02_natural_evidence.py"
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    },
+    {
+      "paths": [
+        "tools/compare_independent_candidate.py",
+        "tools/qualify_independent_candidate.py",
+        "tools/evidence/alpaca_backup.py",
+        "tools/research/collect_p16_spot.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
   ],
   "installed_validation": [

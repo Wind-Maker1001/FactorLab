@@ -51810,15 +51810,15 @@
     },
     {
       "path": "tools/compare_independent_candidate.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current directly tested explicit-input independent candidate comparison preserves factual security UUID/alias admission, signed quantity deltas, costs, signal cutoffs and non-equivalence/nonadmission boundaries.",
       "bytes": 10479,
       "physical_lines": 173,
       "baseline_bytes": 10479,
       "baseline_physical_lines": 173,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/compare_portfolio_states.py",
@@ -52446,15 +52446,15 @@
     },
     {
       "path": "tools/evidence/alpaca_backup.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current directly tested scheduled-backup coordinator verifies stopped-source versus snapshot economic table digests, read-only transactional ledger export and atomic recovery health using new process identity/recent heartbeat. Caller roots and release/recovery paths are explicit.",
       "bytes": 9312,
       "physical_lines": 207,
       "baseline_bytes": 9312,
       "baseline_physical_lines": 207,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/evidence/audit_p4_d01.py",
@@ -53481,15 +53481,15 @@
     },
     {
       "path": "tools/qualify_independent_candidate.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current directly tested caller-manifest source qualification binds actual source and security identity, uses bounded GET-only acquisition and retains partial-history and signal-cutoff safety. Factual security identities are source admission knowledge.",
       "bytes": 10229,
       "physical_lines": 190,
       "baseline_bytes": 10229,
       "baseline_physical_lines": 190,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/query_demo_order_evidence.py",
@@ -54042,15 +54042,15 @@
     },
     {
       "path": "tools/research/collect_p16_spot.py",
-      "category": "HISTORICAL_RESEARCH",
-      "planned_action": "MIGRATE",
-      "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current explicit-network opt-in bounded collector derives symbols/window from caller original_config, records archived responses, enforces resumable protocol hash/window binding and hourly completeness without claiming historical listing inventory. Paired basis preparer consumes its survey hash.",
       "bytes": 4225,
       "physical_lines": 77,
       "baseline_bytes": 4225,
       "baseline_physical_lines": 77,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "decision_status": "DELIVERED_CONSUMER_CLOSURE_RESOLVED"
     },
     {
       "path": "tools/research/compare_p11_03_benchmarks.py",
@@ -56362,8 +56362,8 @@
     "HISTORICAL_ENGINEERING": 9,
     "CORE": 365,
     "REPRODUCTION_ONLY": 50,
-    "PUBLIC_RESEARCH_INFRASTRUCTURE": 126,
-    "HISTORICAL_RESEARCH": 215,
+    "PUBLIC_RESEARCH_INFRASTRUCTURE": 130,
+    "HISTORICAL_RESEARCH": 211,
     "CURRENT_SOFTWARE_TEST": 936,
     "PUBLIC_FINANCIAL_DOMAIN": 4,
     "TEST_PACKAGE_SUPPORT": 6,
@@ -56380,8 +56380,8 @@
   },
   "counts_by_planned_action": {
     "REVIEW": 706,
-    "MIGRATE": 203,
-    "KEEP": 1629,
+    "MIGRATE": 199,
+    "KEEP": 1633,
     "ARCHIVE": 47,
     "EXTRACT_PUBLIC_THEN_ARCHIVE": 3,
     "FOLLOW_CONSUMERS": 42,
