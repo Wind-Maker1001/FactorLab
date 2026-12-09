@@ -2086,5 +2086,13 @@
       "change": "Existing workflow_fixtures now supplies independently identified synthetic comparison configuration; P5 fixed manifest identity is not reused. Missing-input robustness CLI and risk comparison use temporary synthetic configs; all assertions retained.",
       "validation": "Four affected modules: 33 passed in 121.27 seconds. Additional risk missing-input synthetic frozen sample: one targeted test passed."
     }
+  ],
+  "primitive_extractions": [
+    {
+      "source": "src/factorlab/research/external_validation/financial.py:deflated_sharpe_ratio",
+      "destination": "src/factorlab/metrics/overfitting.py:daily_null_deflated_sharpe_ratio",
+      "status": "TARGETED_PUBLIC_CONTRACT_PASSED",
+      "contract": "Original function body unchanged; daily null variance approximation and sample-standardized moments retained, not replaced by empirical cross-trial DSR. Historical caller imports current primitive; synthetic public test imports metrics directly."
+    }
   ]
 }

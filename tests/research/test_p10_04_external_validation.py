@@ -18,7 +18,7 @@ from factorlab.research.external_validation.config import (
     load_validation_config,
     save_validation_config,
 )
-from factorlab.research.external_validation.financial import deflated_sharpe_ratio
+from factorlab.metrics.overfitting import daily_null_deflated_sharpe_ratio as deflated_sharpe_ratio
 from factorlab.research.external_validation.monte_carlo import (
     _fast_ridge_residual_forecast,
     _fit_joint_model_params,

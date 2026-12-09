@@ -1,13 +1,12 @@
 """Phase 3: Real financial validation, execution robustness, concentration, regimes, and overfitting diagnostics."""
 from __future__ import annotations
 
-import math
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
+from factorlab.metrics.overfitting import daily_null_deflated_sharpe_ratio as deflated_sharpe_ratio
 
 from .config import DEFAULT_TICKERS, ExternalValidationConfig, StressScenarioSpec
 from .replay import (
@@ -363,45 +362,6 @@ def run_regime_decomposition(
         "calendar_regimes": calendar_rows,
         "quantitative_regimes_twenty_year": quant_rows,
         "volatility_thresholds_ann": {"p25": vol_lo_cut, "p75": vol_hi_cut},
-    }
-
-
-def deflated_sharpe_ratio(returns: np.ndarray, *, n_trials: int) -> dict[str, Any]:
-    """Approximate DSR using daily Sharpe null variance 1/(n-1).
-
-    This is not the empirical cross-trial Sharpe-dispersion estimator in
-    metrics.overfitting. Trial count and the null approximation must accompany
-    comparisons; annualized Sharpe uses 252 observations/year.
-    """
-    r = np.asarray(returns, dtype=np.float64)
-    n = len(r)
-    sr_daily = float(r.mean() / r.std(ddof=1))
-    sr_ann = sr_daily * math.sqrt(252.0)
-    z = (r - r.mean()) / r.std(ddof=1)
-    skew = float(np.mean(z**3))
-    kurt = float(np.mean(z**4))
-    euler_gamma = 0.5772156649015329
-    if n_trials <= 1:
-        sr_star_daily = 0.0
-    else:
-        # Expected max Sharpe under null (in daily units, assuming cross-trial SR variance ~ 1/n)
-        sr_std_trials = math.sqrt(1.0 / max(1, n - 1))
-        z1 = float(norm.ppf(1.0 - 1.0 / n_trials))
-        z2 = float(norm.ppf(1.0 - 1.0 / (n_trials * math.e)))
-        sr_star_daily = sr_std_trials * ((1.0 - euler_gamma) * z1 + euler_gamma * z2)
-    denom_sq = max(1e-12, 1.0 - skew * sr_daily + 0.25 * (kurt - 1.0) * (sr_daily**2))
-    t_stat = (sr_daily - sr_star_daily) * math.sqrt(max(1, n - 1)) / math.sqrt(denom_sq)
-    dsr_prob = float(norm.cdf(t_stat))
-    return {
-        "n_days": n,
-        "n_trials": n_trials,
-        "sharpe_ann": sr_ann,
-        "skewness": skew,
-        "kurtosis": kurt,
-        "expected_max_null_sr_ann": sr_star_daily * math.sqrt(252.0),
-        "dsr_probability": dsr_prob,
-        "dsr_convention": "DAILY_SHARPE_NULL_VARIANCE_1_OVER_N_MINUS_1_APPROXIMATION",
-        "periods_per_year": 252,
     }
 
 
