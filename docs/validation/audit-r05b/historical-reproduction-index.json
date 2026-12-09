@@ -19783,6 +19783,44 @@
       ],
       "preservation_record_commit": "375fa4fe611b98cf507bb622aa4dc6ab15c6b05f",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-f04c-final-preservation"
+    },
+    {
+      "project": "pm-engineering-controller-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "c6221111264dc5feccca503f9611114dded17663",
+      "assets": [
+        {
+          "source": "tools/evidence/pm04_benchmark.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "83cb85789e114ea4bdd036a22873ac229a22facd"
+        },
+        {
+          "source": "tools/evidence/pm04_crosscheck.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e0cbc310606c567e605eb92e6d43b4c79799bcb0"
+        },
+        {
+          "source": "tools/evidence/pm04_digest.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c774c2dff2154c4f1a639244c75a24054901343e"
+        },
+        {
+          "source": "tools/evidence/pm04_history_anchor.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a96cdcf95b7352d8306d9f3bbb8700952545d6e1"
+        },
+        {
+          "source": "tools/evidence/pm04_suite.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "545e30db9d82bb1f6e527ad9336e9f99ba179a19"
+        },
+        {
+          "source": "tools/evidence/pm04_worker.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1393417cff505fb5dc742bc2eedebe9f89675f5b"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }

@@ -2583,10 +2583,23 @@
       "preservation_record_commit": "375fa4fe611b98cf507bb622aa4dc6ab15c6b05f",
       "public_removed": [],
       "validation": "All4 retained TTL/native rounding/breakout/terminal-touch wallet cases passed in3.38s. Scoped patch applied cleanly; no redundant rerun. Only fixed calendar assertion archived with complete original test."
+    },
+    {
+      "project": "pm-engineering-controller-closure",
+      "preservation_record_commit": "c6221111264dc5feccca503f9611114dded17663",
+      "public_removed": [
+        "tools/evidence/pm04_benchmark.py",
+        "tools/evidence/pm04_crosscheck.py",
+        "tools/evidence/pm04_digest.py",
+        "tools/evidence/pm04_history_anchor.py",
+        "tools/evidence/pm04_suite.py",
+        "tools/evidence/pm04_worker.py"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped tracked Python reference search finds only suite-to-benchmark and benchmark-to-worker edges, jointly retired. Saved lifecycle mapping and parsed source responsibilities identify fixed engineering measurement/digest/crosscheck/history scripts. No current implementation or assertion changes; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 917,
+    "removed_paths": 923,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

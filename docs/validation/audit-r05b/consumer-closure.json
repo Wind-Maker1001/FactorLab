@@ -409471,7 +409471,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/evidence/pm04_benchmark.py",
@@ -409481,7 +409481,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/evidence/pm04_crosscheck.py",
@@ -409491,7 +409491,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/evidence/pm04_suite.py",
@@ -409501,7 +409501,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/migrate_p16_04_runtime.py",
@@ -474922,6 +474922,36 @@
     },
     "tools/evidence/p20_03_training_integration.py": {
       "destination": "projects/model_benchmarks/snapshot/tools/evidence/p20_03_training_integration.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/evidence/pm04_benchmark.py": {
+      "destination": "projects/prediction/PM04/snapshot/tools/evidence/pm04_benchmark.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/evidence/pm04_crosscheck.py": {
+      "destination": "projects/prediction/PM04/snapshot/tools/evidence/pm04_crosscheck.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/evidence/pm04_digest.py": {
+      "destination": "projects/prediction/PM04/snapshot/tools/evidence/pm04_digest.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/evidence/pm04_history_anchor.py": {
+      "destination": "projects/prediction/PM04/snapshot/tools/evidence/pm04_history_anchor.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/evidence/pm04_suite.py": {
+      "destination": "projects/prediction/PM04/snapshot/tools/evidence/pm04_suite.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tools/evidence/pm04_worker.py": {
+      "destination": "projects/prediction/PM04/snapshot/tools/evidence/pm04_worker.py",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
