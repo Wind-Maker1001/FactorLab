@@ -201,3 +201,5 @@ Legacy model benchmark orchestration, two CLIs and complete historical tests pri
 P17/P21 历史账户证据及其唯一控制器 3 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前 TCA、只读账户解析、金融核算和执行能力保持不变。
 
 P6 历史行情快照、固定配置及示例 23 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传行情观测。当前 bridge 20 项断言与 Windows 深路径回归使用独立合成快照；完整原测试保全。
+
+Standard registered worker now accepts caller-owned study identity/seeds without historical admission defaults. Frozen original worker/audit and original complete test module privately preserved first. Differential and sequence calendar-mask assertions retained against existing public APIs; historical standard controller family remains pending, not marked removed.

@@ -2235,6 +2235,12 @@
         "examples/binance_tradfi_research.py"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped executable/config searches close the only archive readers. Bridge suite 20 passed. Windows synthetic checkout passed after shortening its synthetic archive path to fit the tested Windows path budget; initial longer synthetic path correctly failed checkout. Original historical test modules preserved intact. No market observation payload uploaded."
+    },
+    {
+      "project": "standard-model-current-primitives",
+      "status": "CURRENT_PRIMITIVES_EXTRACTED_HISTORICAL_CONTROLLER_CLOSURE_PENDING",
+      "research_commit": "a113418bcb1904b83618dc7d26a8042390c1ad13",
+      "validation": "Two differential/calendar-mask cases passed. Registered workload cases including caller-owned seed/study identity and explicit panel declaration passed in isolated patch validation; 10 passed overall. Three additional worktree-only frozen standard-study tests rejected stale source hashes; that module is absent from authoritative checkout. Source hash guard retained. No historical source removed in this batch."
     }
   ],
   "incremental_delivered_inventory": {

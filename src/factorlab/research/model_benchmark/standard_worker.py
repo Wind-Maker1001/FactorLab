@@ -13,14 +13,23 @@ from factorlab.dataset.sampling import HistorySampler
 from factorlab.models.base import TrainingRequest
 from factorlab.models.factory import ModelSpec, FeatureRef, create_model, validate_spec, DEFAULT_CATALOG
 from .exchange import prediction_receipt
-from .standard import load_protocol, PRIMARY_SEED, STOCHASTIC_SEEDS
+
+
+def load_protocol(path):
+    """Load caller-owned training choices without admitting a historical study."""
+    protocol = json.loads(Path(path).read_text(encoding='utf-8'))
+    if protocol['preprocessing']['method'] != 'train_mean_population_std':
+        raise ValueError('Standard training requires train_mean_population_std preprocessing')
+    return protocol
 
 
 def model_spec(protocol, model, features, seed):
     if model not in ('factor_score', 'ridge', 'lightgbm', 'xgboost', 'mlp', 'gru'):
         raise ValueError('Unknown standard model')
-    if seed not in ((PRIMARY_SEED,) if model in ('ridge', 'factor_score') else STOCHASTIC_SEEDS):
-        raise ValueError('Seed outside frozen matrix')
+    allowed_seeds = ((protocol['seeds']['primary'],) if model in ('ridge', 'factor_score')
+                     else protocol['seeds']['stochastic'])
+    if seed not in allowed_seeds:
+        raise ValueError('Seed outside caller protocol')
     if model == 'factor_score':
         version, params = 'legacy-v1', {'weights': {'MOM20': 1.0}}
     else:
@@ -38,7 +47,7 @@ def model_spec(protocol, model, features, seed):
             params['preprocessing'] = 'external'
         else:
             params['device'] = protocol['training']['device']
-    refs = tuple(FeatureRef(name, name, 'p20-r01-standard-v1', json_hash({'name': name, 'protocol': json_hash(protocol)})) for name in features)
+    refs = tuple(FeatureRef(name, name, protocol['study_id'], json_hash({'name': name, 'protocol': json_hash(protocol)})) for name in features)
     return ModelSpec(model, version, params, refs, None if model == 'factor_score' else seed,
                      1 if model in ('factor_score', 'ridge') else protocol['training']['threads'], 'research_v2')
 

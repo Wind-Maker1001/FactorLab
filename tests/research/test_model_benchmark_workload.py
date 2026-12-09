@@ -13,6 +13,56 @@ from factorlab.experiments.research_workloads import admission_task
 from factorlab.research.model_benchmark.exchange import write_bundle
 
 
+def test_standard_arm_uses_caller_protocol_and_declared_panel(tmp_path):
+    from factorlab.dataset.identity import seal, file_hash
+    from factorlab.experiments.model_benchmark_workloads import (
+        admission_bytes, run_model_benchmark, validate_inputs,
+    )
+    from factorlab.research.model_benchmark.standard_worker import model_spec, load_protocol
+
+    protocol = dict(study_id='synthetic-current-study', qualification='SYNTHETIC',
+        preprocessing={'method': 'train_mean_population_std'},
+        seeds={'primary': 17, 'stochastic': [19, 23]},
+        training={'threads': 1, 'device': 'cpu'}, public_model_sources={},
+        models={'ridge': {'implementation_version': 'training-v1', 'alpha': 1., 'fit_intercept': True}})
+    definition = tmp_path / 'protocol.json'
+    definition.write_text(json.dumps(protocol), encoding='utf-8')
+    assert load_protocol(definition) == protocol
+    spec = model_spec(protocol, 'ridge', ['x'], 17)
+    assert spec.features[0].version == protocol['study_id']
+    with pytest.raises(ValueError, match='Seed outside caller protocol'):
+        model_spec(protocol, 'ridge', ['x'], 19)
+    family = tmp_path / 'family'
+    fold = family / 'fold'
+    fold.mkdir(parents=True)
+    dates = pd.date_range('2020-01-01', periods=12)
+    panel = pd.DataFrame(dict(date=np.repeat(dates, 2), symbol=['A', 'B'] * 12,
+        exit_date=np.repeat(dates + pd.Timedelta(days=1), 2),
+        label=[-1., 1.] * 12, economic_label=[-.01, .01] * 12, x=np.arange(24, dtype=float)))
+    panel_path = family / 'panel.parquet'
+    panel.to_parquet(panel_path, index=False)
+    partitions = {role: dict(start=str(dates[a].date()), end=str(dates[b].date()), rows=(b-a+1)*2)
+        for role, a, b in [('train', 0, 4), ('valid', 5, 7), ('test', 8, 11)]}
+    manifest = dict(schema='P20_STANDARD_PANEL_V1', family='synthetic', year=2020,
+        features=['x'], protocol_id=json_hash(protocol), dataset_identity=seal({'synthetic': True}),
+        panel_sha256=file_hash(panel_path), partitions=partitions,
+        calendar=[str(d.date()) for d in dates], decision_cutoff=str(dates[8].date()),
+        mature_label_boundary=str(dates[8].date()))
+    marker = fold / 'manifest.json'
+    marker.write_text(json.dumps(manifest), encoding='utf-8')
+    inputs = dict(definition=definition, data=marker, data_panel=panel_path)
+    validate_inputs(inputs)
+    assert admission_bytes(inputs) > 512 * 1024**2
+    with pytest.raises(ValueError, match='explicitly declared panel'):
+        validate_inputs(dict(definition=definition, data=marker))
+    output = tmp_path / 'out'
+    result = run_model_benchmark(inputs, output, framework='standard', model='ridge', seed=17)
+    assert result['training_result']['status'] == 'succeeded'
+    assert result['qualification'] == 'SYNTHETIC'
+    assert all((output / name).is_file() for name in output_files({'framework': 'standard'}))
+    assert np.isfinite(pd.read_csv(output / 'model/test_predictions.csv').score).all()
+
+
 @pytest.fixture
 def submission(tmp_path):
     protocol = {'seeds': [1729], 'features': ['f'], 'factor_score_weights': {'f': 1.0},

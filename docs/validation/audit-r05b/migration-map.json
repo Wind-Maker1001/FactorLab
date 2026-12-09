@@ -45889,8 +45889,10 @@
       "source_blob": "219cfa64c907490bfba51b3d702620e5de319938",
       "bytes": 4519,
       "physical_lines": 81,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "NOT_STARTED",
+      "research_commit": "a113418bcb1904b83618dc7d26a8042390c1ad13",
+      "consumer_closure": "Registered standard worker no longer depends on frozen standard controller; caller declares study identity and seeds. Numerical differential extracted unchanged to existing diagnostics. Historical standard controller consumer closure still pending."
     },
     {
       "source": "src/factorlab/research/model_benchmark/standard_fusion.py",
@@ -46015,8 +46017,10 @@
       "source_blob": "f63679e30e8b05b34b76886a10011312541dcf49",
       "bytes": 9326,
       "physical_lines": 139,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "NOT_STARTED",
+      "research_commit": "a113418bcb1904b83618dc7d26a8042390c1ad13",
+      "consumer_closure": "Registered standard worker no longer depends on frozen standard controller; caller declares study identity and seeds. Numerical differential extracted unchanged to existing diagnostics. Historical standard controller consumer closure still pending."
     },
     {
       "source": "src/factorlab/research/model_benchmark/suite.py",

@@ -7,6 +7,39 @@ from pandas.testing import assert_frame_equal
 from factorlab.factors.standard import WINDOWS, catalog, compute
 
 
+def test_differential_separates_missing_and_finite_calculation():
+    from factorlab.research.model_benchmark.diagnostics import differential
+
+    rows = differential(np.array([[1.], [np.nan], [np.inf], [-np.inf], [4.]]),
+                        np.array([[1.], [2.], [np.nan], [np.inf], [5.]]), ["x"])
+    assert rows[0]["joint_finite"] == 2
+    assert rows[0]["finite_mask_mismatch"] == 1
+    assert rows[0]["nan_mask_mismatch"] == 2
+    assert rows[0]["positive_inf_mismatch"] == 2
+    assert rows[0]["negative_inf_mismatch"] == 1
+    assert rows[0]["outside_tolerance"] == 1
+    assert rows[0]["max_absolute"] == 1.
+
+
+def test_sequence_calendar_masks_without_imputation():
+    from factorlab.dataset.sampling import HistorySampler
+    from factorlab.models.factory import FeatureRequirement
+
+    names = tuple(d.name for d in catalog("Alpha360") if "vwap" not in d.input_fields)
+    requirement = FeatureRequirement(names, "train_mean", "reject", True,
+        representation="sequence", sequence_length=3)
+    dates = pd.bdate_range("2020-01-01", periods=3)
+    frame = pd.DataFrame({name: [1., np.inf] for name in names})
+    frame["date"] = dates[[0, 2]]
+    frame["symbol"] = "A"
+    batch = HistorySampler(frame, calendar=dates, requirement=requirement).sample(
+        [(dates[2], "A")], role="train")
+    assert batch.values.shape == (1, 3, len(names))
+    assert batch.mask[0, 0].all()
+    assert not batch.mask[0, 1:].any()
+    assert np.isnan(batch.values[0, 1:]).all()
+
+
 @pytest.fixture
 def bars():
     rng = np.random.default_rng(2601)
