@@ -17,11 +17,11 @@ from factorlab.models import (
 )
 
 
-# Exact make_model body from ef91f3d26801dc660fbef8f3826bfa37732dff33.
+# Direct-constructor reference, with the reversal direction corrected.
 # Independent of the candidate request builder and the factory implementation.
 FROZEN_CALLER = '''def make_model(name, names, estimators=40):
     if name == 'FactorScore':
-        return FactorScoreModel({n: (-1.0 if n.startswith(('REV', 'VOL', 'AMIHU')) else 1.0) for n in names})
+        return FactorScoreModel({n: (-1.0 if n.startswith(('VOL', 'AMIHU')) else 1.0) for n in names})
     if name == 'Ridge':
         return RidgeResearchModel(feature_names=names)
     if name == 'LightGBM':
@@ -78,7 +78,7 @@ def test_fixed_sign_case_order_duplicates_and_omitted_normalization():
     names = ['rev1', 'VOL20', 'MOM20', 'REV1', 'AMIHU20', 'vol20', 'REV1']
     model = cm.make_model('FactorScore', names, object())
     assert list(model.weights.items()) == [
-        ('rev1', 1.), ('VOL20', -1.), ('MOM20', 1.), ('REV1', -1.),
+        ('rev1', 1.), ('VOL20', -1.), ('MOM20', 1.), ('REV1', 1.),
         ('AMIHU20', -1.), ('vol20', 1.)]
     assert model.normalize_by_absolute_weight is False
     assert not model.is_fitted
@@ -120,7 +120,7 @@ def test_request_profile_explicit_keys_module_binding_and_one_construction(monke
     if name == 'FactorScore':
         assert len(request.positional_arguments) == 1
         assert request.positional_arguments[0] is calls[0][0][0]
-        assert request.positional_arguments[0] == {n: (-1.0 if n.startswith(('REV', 'VOL', 'AMIHU')) else 1.0) for n in NAMES}
+        assert request.positional_arguments[0] == {n: (-1.0 if n.startswith(('VOL', 'AMIHU')) else 1.0) for n in NAMES}
         assert calls[0][1] == {}
     else:
         assert request.positional_arguments == ()

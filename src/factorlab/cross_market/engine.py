@@ -8,6 +8,23 @@ from factorlab.portfolio.topk import select_top_k
 from .contracts import ContractError, ValuationError, instant, session_date
 
 
+def _affordable_buy(quantity, price, cash, fees, day, legal_quantity):
+    """Maximize a buy on the market's legal lattice under monotone fees."""
+    lower, upper, best = 0., quantity, 0.
+    while lower < upper:
+        midpoint = lower + (upper - lower) / 2
+        if midpoint == lower or midpoint == upper:
+            break
+        candidate = legal_quantity(midpoint)
+        fee = fees.charge(day, 'buy', candidate, price)
+        if candidate * price + fee <= cash:
+            best = max(best, candidate)
+            lower = midpoint
+        else:
+            upper = midpoint
+    return best
+
+
 def target_weights(scores, calendar, top_k=20, rebalance=5):
     f = scores.rename(columns={'instrument_id': 'symbol'})
     result = select_top_k(f, top_k=top_k, rebalance_every=rebalance,
@@ -142,12 +159,9 @@ class ExecutionEngine:
             return 0.0
         fee = self.adapter.fees.charge(day, side, quantity, price)
         if side == 'buy' and quantity * price + fee > self.available_cash() + 1e-8:
-            affordable = max(0, (self.available_cash() - fee) / price)
-            quantity = rule.quantity(min(quantity, affordable), side, security)
+            quantity = _affordable_buy(quantity, price, self.available_cash(), self.adapter.fees, day,
+                                       lambda value: rule.quantity(value, side, security))
             fee = self.adapter.fees.charge(day, side, quantity, price)
-            # A minimum commission can change at the rounded quantity boundary.
-            if quantity * price + fee > self.available_cash() + 1e-8:
-                quantity = 0
             self.rejections.append(dict(date=day, instrument_id=iid, side=side, reason='CASH_OR_SETTLEMENT_CONSTRAINT'))
         if quantity <= 1e-10:
             return 0.0
@@ -275,8 +289,10 @@ class ExecutionEngine:
                 raise ContractError('invalid long-only target weights')
             next_day = self.adapter.calendar.shift(day, 1)
             signal_at = self.adapter.calendar.at(day, 'close')
-            if 'signal_at' in group and (pd.to_datetime(group.signal_at, utc=True) > signal_at).any():
-                raise ContractError('signal was unavailable at declared signal close')
+            if 'signal_at' in group:
+                declared = pd.to_datetime(group.signal_at, utc=True)
+                if (declared.isna() | (declared > signal_at)).any():
+                    raise ContractError('signal was unavailable at declared signal close')
             if signal_at >= self.adapter.calendar.at(next_day, 'open'):
                 raise ContractError('noncausal target execution')
             orders[next_day] = group.set_index('instrument_id').target_weight.to_dict()
@@ -373,8 +389,10 @@ def fast_backtest(bars, targets, calendar, fees, start, end, initial_cash=1_000_
     for day, group in targets.groupby('date'):
         if group.instrument_id.duplicated().any() or not np.isfinite(group.target_weight).all() or (group.target_weight < 0).any() or group.target_weight.sum() > 1 + 1e-8:
             raise ContractError('invalid long-only target weights')
-        if 'signal_at' in group and (pd.to_datetime(group.signal_at, utc=True) > calendar.at(day, 'close')).any():
-            raise ContractError('signal was unavailable at declared signal close')
+        if 'signal_at' in group:
+            declared = pd.to_datetime(group.signal_at, utc=True)
+            if (declared.isna() | (declared > calendar.at(day, 'close'))).any():
+                raise ContractError('signal was unavailable at declared signal close')
     groups = {d: f.set_index('instrument_id') for d, f in bars.groupby('date')}
     scheduled = {calendar.shift(d, 1): f.set_index('instrument_id').target_weight.to_dict() for d, f in targets.groupby('date')}
     cash, shares, nav, trades, rejected, positions = float(initial_cash), {}, [], [], [], []
