@@ -17883,6 +17883,20 @@
         }
       ],
       "reproduction": "Original source checkout plus original completed evidence and authorized study ledger inputs. Negative-result and evidence-limited conditions preserved, without uploading input payload."
+    },
+    {
+      "project": "reproduction/binance-model-study-controller",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "2f7ccae",
+      "assets": [
+        {
+          "source": "src/factorlab/research/binance_model_study.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d1cf983f3b23d6d3cea5970962b00abb2158ed5f",
+          "destination": "reproduction/binance_model_study/snapshot/src/factorlab/research/binance_model_study.py"
+        }
+      ],
+      "reproduction": "Original source checkout, fixed dependencies and separately authorized hourly snapshot. Original negative-result and evidence-limited criteria retained. Current public primitive extraction is not a frozen historical reproduction claim."
     }
   ]
 }

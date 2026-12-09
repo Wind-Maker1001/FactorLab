@@ -201241,7 +201241,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201251,7 +201251,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201261,7 +201261,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201271,7 +201271,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201281,7 +201281,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201291,7 +201291,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201301,7 +201301,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201311,7 +201311,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201321,7 +201321,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201331,7 +201331,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201341,7 +201341,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_model_study.py",
@@ -201351,7 +201351,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "src/factorlab/research/binance_perpetual.py",
@@ -473633,6 +473633,11 @@
     "src/factorlab/research/binance_model_evidence.py": {
       "destination": "reproduction/binance_model_evidence/snapshot/src/factorlab/research/binance_model_evidence.py",
       "research_commit": "9b4e0b59db293cdc73c358be5226989a15767a32",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "src/factorlab/research/binance_model_study.py": {
+      "destination": "reproduction/binance_model_study/snapshot/src/factorlab/research/binance_model_study.py",
+      "research_commit": "2f7ccae",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "src/factorlab/research/external_validation/audit.py": {

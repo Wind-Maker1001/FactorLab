@@ -15662,11 +15662,11 @@
     },
     {
       "source": "tests/research/test_binance_model_study.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Retain all seven synthetic causal, temporal, zero-skill, initial-equity drawdown and Decimal cumulative-fill accounting assertions; bind public trading.strategy_replay rather than fixed historical campaign.",
+      "status": "CURRENT_REPLAY_PRIMITIVES_VALIDATED",
       "purpose": "Targeted temporal and metric contracts on synthetic bars.",
       "fixtures": [],
       "test_functions": [

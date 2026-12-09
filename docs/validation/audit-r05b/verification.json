@@ -2043,10 +2043,18 @@
         "src/factorlab/research/binance_model_evidence.py"
       ],
       "validation": "Complete 37-line source reviewed: fixed historical report publication only, no embedded observations or credential values. No current executable consumer. Core financial/temporal/accounting/security tests and implementation untouched; no redundant tests."
+    },
+    {
+      "project": "binance-model-study-controller",
+      "research_commit": "2f7ccae",
+      "public_removed": [
+        "src/factorlab/research/binance_model_study.py"
+      ],
+      "validation": "Complete 223-line controller reviewed. Current minimal replay primitives moved without numerical changes to existing trading.strategy_replay; fixed model registry and run/CLI/report orchestration archived. Synthetic model/replay modules plus SQLite special-path and failed-query resource-release contract: 15 passed in 4.69 seconds before historical source removal. Retained all assertions in the seven existing model-study cases."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 631,
+    "removed_paths": 632,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

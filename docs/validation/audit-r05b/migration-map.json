@@ -39793,8 +39793,11 @@
       "source_blob": "d1cf983f3b23d6d3cea5970962b00abb2158ed5f",
       "bytes": 12381,
       "physical_lines": 223,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "2f7ccae",
+      "redistribution_review": "REVIEWED_AUTHORED_HISTORICAL_SOURCE_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Only tracked callers were historical publisher, current synthetic replay tests and SQLite safety test. Publisher already archived; both current tests now import trading.strategy_replay. All seven temporal, predictive, drawdown and cumulative-fill accounting tests remain public without assertion changes. Frozen training campaign removed, no financial calculation change."
     },
     {
       "source": "src/factorlab/research/binance_perpetual.py",
