@@ -27178,10 +27178,10 @@
     {
       "source": "tests/research/test_p4_02_pipeline_cli.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_cli_requires_config, test_conversion_fixed_models_and_feedback, test_existing_output_rejected_without_overwrite, test_missing_psutil_rejected_before_research. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Configuration, immutability and receipt contracts for the research CLI.",
       "fixtures": [
         "document"
@@ -27221,7 +27221,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954"
     },
     {
       "source": "tests/research/test_p4_03_controlled_inputs.py",
@@ -28275,10 +28276,10 @@
     {
       "source": "tests/research/test_pairs_trading.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_candidate_limit_and_missing_execution_prices, test_datahub_reader_preserves_missing_dates, test_future_perturbations_do_not_change_past_decisions_or_fills, test_log_model_hedge_maps_to_entry_price_notional_elasticity. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -28336,7 +28337,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954"
     },
     {
       "source": "tests/research/test_parameter_robustness.py",

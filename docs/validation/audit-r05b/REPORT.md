@@ -379,3 +379,5 @@ Current constrained runtime acceptance, recovery soak, read-only replacement pre
 Caller-driven runtime admission, installed signal recovery, synthetic TradFi projection and bounded GET-only Preview resource diagnostics remain current public operational tools. Synthetic workload constants are not historical campaign assets.
 
 Current tested deployment preparation, activation, bounded capability probes and read-only account evidence exports remain operational infrastructure. Existing deployed identities, budget recipes and parameter provenance are current safety knowledge rather than historical-only campaign assets.
+
+Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public.

@@ -351,7 +351,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p7-r14-regime-risk-budget.json",
@@ -361,7 +361,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p8-01-shared-portfolio.json",
@@ -371,7 +371,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p8-03/fixed.json",
@@ -471110,20 +471110,75 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "configs/research/p4-02-synthetic.json": {
+      "destination": "reproduction/p4-02-synthetic/snapshot/configs/research/p4-02-synthetic.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p5-b02-pairs-counterexample.json": {
+      "destination": "reproduction/p5-b02-pairs-counterexample/snapshot/configs/research/p5-b02-pairs-counterexample.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p5-b02-pairs-synthetic.json": {
+      "destination": "reproduction/p5-b02-pairs-synthetic/snapshot/configs/research/p5-b02-pairs-synthetic.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/p5-r02-601857-2018.json": {
       "destination": "reproduction/p5-r02-601857-2018/snapshot/configs/research/p5-r02-601857-2018.json",
       "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/p5-r03-real-pairs.json": {
+      "destination": "reproduction/p5-r03-real-pairs/snapshot/configs/research/p5-r03-real-pairs.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p6-d01-multisecurity.json": {
+      "destination": "reproduction/p6-d01-multisecurity/snapshot/configs/research/p6-d01-multisecurity.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p6-e01-601857-2018.json": {
+      "destination": "reproduction/p6-e01-601857-2018/snapshot/configs/research/p6-e01-601857-2018.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "configs/research/p6-r01-strategy-robustness.json": {
       "destination": "reproduction/p6-r01-strategy-robustness/snapshot/configs/research/p6-r01-strategy-robustness.json",
       "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "configs/research/p7-01-custom-daily.json": {
+      "destination": "reproduction/p7-01-custom-daily/snapshot/configs/research/p7-01-custom-daily.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p7-01-multisecurity.json": {
+      "destination": "reproduction/p7-01-multisecurity/snapshot/configs/research/p7-01-multisecurity.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/p7-02-risk-matched-comparison.json": {
       "destination": "reproduction/p7-02-risk-matched-comparison/snapshot/configs/research/p7-02-risk-matched-comparison.json",
       "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/p7-r14-regime-risk-budget.json": {
+      "destination": "reproduction/p7-r14-regime-risk-budget/snapshot/configs/research/p7-r14-regime-risk-budget.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p8-01-shared-portfolio.json": {
+      "destination": "reproduction/p8-01-shared-portfolio/snapshot/configs/research/p8-01-shared-portfolio.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p8-02-real-models.json": {
+      "destination": "reproduction/p8-02-real-models/snapshot/configs/research/p8-02-real-models.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "configs/research/p8-03/fixed.json": {
       "destination": "reproduction/p8-03/snapshot/configs/research/p8-03/fixed.json",
@@ -471155,8 +471210,18 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "configs/research/p9-01-oos-execution.json": {
+      "destination": "reproduction/p9-01-oos-execution/snapshot/configs/research/p9-01-oos-execution.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/p9-02/recovery.json": {
       "destination": "reproduction/p9-02/snapshot/configs/research/p9-02/recovery.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p9-c01/fee-contracts.json": {
+      "destination": "reproduction/p9-c01/snapshot/configs/research/p9-c01/fee-contracts.json",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },

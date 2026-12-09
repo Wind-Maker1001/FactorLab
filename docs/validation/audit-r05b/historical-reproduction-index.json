@@ -24916,6 +24916,89 @@
       ],
       "preservation_record_commit": "7e6cd0bf2f18108734ffd3fab44e11148da195e0",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-report-final-preservation"
+    },
+    {
+      "project": "remaining-configs-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "configs/research/p4-02-synthetic.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "107ff7a7328e585a15d8e815339d43e9c34335ae"
+        },
+        {
+          "source": "configs/research/p5-b02-pairs-counterexample.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "9696974a5a637c9d54a2c65fc5fc515f4f758097"
+        },
+        {
+          "source": "configs/research/p5-b02-pairs-synthetic.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "846a050560934b06dd96608123ad0897e1326cf2"
+        },
+        {
+          "source": "configs/research/p5-r03-real-pairs.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "371c441afcbcc09b65449b566505b0a4e766d9c5"
+        },
+        {
+          "source": "configs/research/p6-d01-multisecurity.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "f78d09dbdfddfe07e9abf526ed145ea3455599b2"
+        },
+        {
+          "source": "configs/research/p6-e01-601857-2018.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "3e6af71cb5d5aac638a6ee3b80b08d851ec1fb20"
+        },
+        {
+          "source": "configs/research/p7-01-custom-daily.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "2f0bf3f6b709a972aaa6eb0eb5060a3305a583e2"
+        },
+        {
+          "source": "configs/research/p7-01-multisecurity.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "e5664f617d3fa46337253072e510a059a93f2c4f"
+        },
+        {
+          "source": "configs/research/p7-r14-regime-risk-budget.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "3bf5e8cf3117265856e30b374a9b3b1da9e977aa"
+        },
+        {
+          "source": "configs/research/p8-02-real-models.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "a76682fb2068237b8de56c1ae279dfe33cf86399"
+        },
+        {
+          "source": "configs/research/p9-01-oos-execution.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "cdd5786802eaad7638e0f38a75810fe11614eae5"
+        },
+        {
+          "source": "configs/research/p9-c01/fee-contracts.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "cbb69efb097780034c68d3d4b3e57f217ce50402"
+        },
+        {
+          "source": "configs/research/p8-01-shared-portfolio.json",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "ff9a98ab269e7636bdad4115bbc87e06c6f1c213"
+        },
+        {
+          "source": "tests/research/test_p4_02_pipeline_cli.py",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "cb177c944083e30ac60c57ce84ee82816637f560"
+        },
+        {
+          "source": "tests/research/test_pairs_trading.py",
+          "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+          "source_blob": "532ce7c445dc8dafdc78a8292356d032a695fd37"
+        }
+      ],
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation"
     }
   ]
 }

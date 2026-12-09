@@ -835,7 +835,7 @@
     {
       "source": "configs/research/p4-02-synthetic.json",
       "family": "p4-02-synthetic",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -844,13 +844,17 @@
       "source_blob": "107ff7a7328e585a15d8e815339d43e9c34335ae",
       "bytes": 1283,
       "physical_lines": 19,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p5-b02-pairs-counterexample.json",
       "family": "p5-b02-pairs-counterexample",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -859,13 +863,17 @@
       "source_blob": "9696974a5a637c9d54a2c65fc5fc515f4f758097",
       "bytes": 941,
       "physical_lines": 8,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p5-b02-pairs-synthetic.json",
       "family": "p5-b02-pairs-synthetic",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -874,8 +882,12 @@
       "source_blob": "846a050560934b06dd96608123ad0897e1326cf2",
       "bytes": 939,
       "physical_lines": 8,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p5-r02-601857-2018.json",
@@ -898,7 +910,7 @@
     {
       "source": "configs/research/p5-r03-real-pairs.json",
       "family": "p5-r03-real-pairs",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -907,13 +919,17 @@
       "source_blob": "371c441afcbcc09b65449b566505b0a4e766d9c5",
       "bytes": 2790,
       "physical_lines": 31,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p6-d01-multisecurity.json",
       "family": "p6-d01-multisecurity",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -922,13 +938,17 @@
       "source_blob": "f78d09dbdfddfe07e9abf526ed145ea3455599b2",
       "bytes": 749,
       "physical_lines": 33,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p6-e01-601857-2018.json",
       "family": "p6-e01-601857-2018",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -937,8 +957,12 @@
       "source_blob": "3e6af71cb5d5aac638a6ee3b80b08d851ec1fb20",
       "bytes": 1228,
       "physical_lines": 9,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p6-r01-strategy-robustness.json",
@@ -961,7 +985,7 @@
     {
       "source": "configs/research/p7-01-custom-daily.json",
       "family": "p7-01-custom-daily",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -970,13 +994,17 @@
       "source_blob": "2f0bf3f6b709a972aaa6eb0eb5060a3305a583e2",
       "bytes": 1148,
       "physical_lines": 32,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p7-01-multisecurity.json",
       "family": "p7-01-multisecurity",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -985,8 +1013,12 @@
       "source_blob": "e5664f617d3fa46337253072e510a059a93f2c4f",
       "bytes": 1813,
       "physical_lines": 34,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p7-02-risk-matched-comparison.json",
@@ -1009,7 +1041,7 @@
     {
       "source": "configs/research/p7-r14-regime-risk-budget.json",
       "family": "p7-r14-regime-risk-budget",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1018,13 +1050,17 @@
       "source_blob": "3bf5e8cf3117265856e30b374a9b3b1da9e977aa",
       "bytes": 1020,
       "physical_lines": 30,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p8-01-shared-portfolio.json",
       "family": "p8-01-shared-portfolio",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1033,13 +1069,17 @@
       "source_blob": "ff9a98ab269e7636bdad4115bbc87e06c6f1c213",
       "bytes": 1127,
       "physical_lines": 22,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p8-02-real-models.json",
       "family": "p8-02-real-models",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1048,8 +1088,12 @@
       "source_blob": "a76682fb2068237b8de56c1ae279dfe33cf86399",
       "bytes": 2202,
       "physical_lines": 30,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p8-03/fixed.json",
@@ -1167,7 +1211,7 @@
     {
       "source": "configs/research/p9-01-oos-execution.json",
       "family": "p9-01-oos-execution",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1176,8 +1220,12 @@
       "source_blob": "cdd5786802eaad7638e0f38a75810fe11614eae5",
       "bytes": 1233,
       "physical_lines": 22,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p9-02/recovery.json",
@@ -1201,7 +1249,7 @@
     {
       "source": "configs/research/p9-c01/fee-contracts.json",
       "family": "p9-c01",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -1210,8 +1258,12 @@
       "source_blob": "cbb69efb097780034c68d3d4b3e57f217ce50402",
       "bytes": 708,
       "physical_lines": 23,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     },
     {
       "source": "configs/research/p9-d01/candidate.json",
@@ -68461,6 +68513,30 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-shared-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Shared portfolio keeps current calendar, NAV alignment, isolated-account aggregation and shared cash/inventory algorithms. Exclusive fixed historical campaign orchestration retires; causal calibration classification remains independently tested. Proxy paths and account capital are explicit caller inputs without historical report fallback."
+    },
+    {
+      "source": "tests/research/test_p4_02_pipeline_cli.py",
+      "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+      "source_blob": "cb177c944083e30ac60c57ce84ee82816637f560",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
+    },
+    {
+      "source": "tests/research/test_pairs_trading.py",
+      "source_commit": "afd89aba332a1d1cace4c80f25d5a8e76f601302",
+      "source_blob": "532ce7c445dc8dafdc78a8292356d032a695fd37",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-remaining-configs-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Closed historical pipeline, pairs, multisecurity, real-model and account campaign configurations retire after actual executable consumers close. Pipeline and pairs tests independently declare synthetic inputs while preserving numerical, replay and safety assertions. Shared portfolio fixed controller has already retired; generic account algorithms remain public."
     }
   ],
   "mixed_registration_closures": {

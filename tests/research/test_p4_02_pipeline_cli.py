@@ -11,12 +11,37 @@ from tools.research.pipeline_config import configure, identity, load_config, val
 from tools.research.run_pipeline import chinese_summary, main, run, verify
 
 ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE = ROOT / 'configs/research/p4-02-synthetic.json'
+
+
+def synthetic_document():
+    return dict(schema_version=1, experiment_id='synthetic-pipeline-contract', source_kind='SYNTHETIC',
+        data=dict(generator='make_synthetic_data-v1', seed=20261014, sessions=270,
+            securities=24, version='seed-20261014-v1'),
+        factors=[dict(name='MOM20', version='1'), dict(name='REV1', version='1')],
+        models=dict(factor_score=dict(version='1', seed=42, parameters={}),
+            ridge=dict(version='1', seed=42, parameters=dict(alpha=1.)),
+            lightgbm=dict(version='1', seed=42, parameters=dict(n_estimators=8, num_leaves=7, min_child_samples=10)),
+            xgboost=dict(version='1', seed=42, parameters=dict(n_estimators=8, max_depth=2))),
+        research=dict(start='2051-04-03', end='2051-12-15', risk_lookback=40, rebalance_sessions=5),
+        split=dict(initial_train_months=2, validation_months=1, test_months=1,
+            step_months=2, purge_days=5, embargo_days=5),
+        label=dict(holding_days=5, entry_price='next_open'),
+        portfolio=dict(objective='minimum_variance', investment=.8, max_weight=.15,
+            shrinkage=.2, turnover_limit=None),
+        execution=dict(mode='batch', initial_cash=100000),
+        costs=dict(commission_bps=3, minimum_commission_cny=5, slippage_bps=5))
 
 
 @pytest.fixture
 def document():
-    return load_config(EXAMPLE)
+    return synthetic_document()
+
+
+@pytest.fixture
+def example(tmp_path):
+    path = tmp_path / 'synthetic-config.json'
+    path.write_text(json.dumps(synthetic_document()), encoding='utf-8')
+    return path
 
 
 @pytest.mark.parametrize('section,key,value', [
@@ -97,7 +122,7 @@ def test_seeded_provider_reproducible(document, tmp_path):
     assert identity(document) == identity(json.loads(json.dumps(document, sort_keys=True)))
 
 
-def test_missing_psutil_rejected_before_research(monkeypatch, tmp_path):
+def test_missing_psutil_rejected_before_research(monkeypatch, tmp_path, example):
     import builtins
 
     original_import = builtins.__import__
@@ -110,17 +135,17 @@ def test_missing_psutil_rejected_before_research(monkeypatch, tmp_path):
     monkeypatch.setattr(builtins, '__import__', without_psutil)
     output = tmp_path / 'missing-psutil'
     with pytest.raises(ConfigurationError, match='pip install -r requirements/scalable-compute.txt'):
-        main(['--config', str(EXAMPLE), '--output', str(output)])
+        main(['--config', str(example), '--output', str(output)])
     assert not output.exists()
 
 
-def test_existing_output_rejected_without_overwrite(tmp_path):
+def test_existing_output_rejected_without_overwrite(tmp_path, example):
     target = tmp_path / 'existing'
     target.mkdir()
     marker = target / 'marker'
     marker.write_text('preserve', encoding='utf-8')
     with pytest.raises(FileExistsError):
-        run(EXAMPLE, target)
+        run(example, target)
     assert marker.read_text(encoding='utf-8') == 'preserve'
 
 
@@ -143,7 +168,7 @@ def test_workflow_receipts_and_negative_integrity(tmp_path):
     from tools.research.run_pipeline import write_json
 
     output = tmp_path
-    document = load_config(EXAMPLE)
+    document = synthetic_document()
     write_json(output / 'normalized-config.json', document)
     write_json(output / 'identity.json', {'data': {'fixture': 'receipt-only'}})
     summary = dict(execution_mode='batch', objective='minimum_variance', models={})
@@ -225,7 +250,7 @@ def test_ridge_reproduction_and_mode_contract(tmp_path):
     from tools.research.run_pipeline import summarize
 
     output = tmp_path / 'ridge-source'
-    document = load_config(EXAMPLE)
+    document = synthetic_document()
     config, hub, _ = configure(document, output)
     config = replace(config, models={'ridge': config.models['ridge']})
     from factorlab.experiments import ExperimentTracker
@@ -253,8 +278,8 @@ def test_ridge_reproduction_and_mode_contract(tmp_path):
         np.testing.assert_allclose(prediction.overall.iloc[0][metric], value['value'], rtol=1e-12, atol=1e-12)
     saved = pd.read_csv(output / 'ridge/targets.csv', parse_dates=['date'])
     pd.testing.assert_frame_equal(targets, saved, check_dtype=False, atol=1e-12, rtol=1e-12)
-    first, last = walk.predictions.date.min(), walk.predictions.date.max()
-    execution_dates = dates[(dates >= first) & (dates <= dates[dates.get_loc(last) + 1])]
+    first, last = walk.predictions.date.min(), pd.to_datetime(walk.predictions.exit_date).max()
+    execution_dates = dates[(dates >= first) & (dates <= last)]
     bars = provider.tables['daily_bars'].loc[lambda f: f.date.isin(execution_dates)].merge(
         provider.tables['security_status'], on=['date', 'symbol'], validate='one_to_one')
     benchmark = provider.tables['index_bars'].loc[lambda f: f.date.isin(execution_dates)]

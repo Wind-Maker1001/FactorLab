@@ -3672,10 +3672,30 @@
         "tools/research/mc05_f04c_02_report.py"
       ],
       "validation": "Scoped source/test/tool/CI search found no executable callers. Deletion-only historical reporting closure leaves current accounting, financial algorithms and assertions unchanged; no redundant tests."
+    },
+    {
+      "project": "remaining-configs-closure",
+      "preservation_record_commit": "6e8b2300ac4fd92a2f67ed6f174c5152f4be4954",
+      "public_removed": [
+        "configs/research/p4-02-synthetic.json",
+        "configs/research/p5-b02-pairs-counterexample.json",
+        "configs/research/p5-b02-pairs-synthetic.json",
+        "configs/research/p5-r03-real-pairs.json",
+        "configs/research/p6-d01-multisecurity.json",
+        "configs/research/p6-e01-601857-2018.json",
+        "configs/research/p7-01-custom-daily.json",
+        "configs/research/p7-01-multisecurity.json",
+        "configs/research/p7-r14-regime-risk-budget.json",
+        "configs/research/p8-02-real-models.json",
+        "configs/research/p9-01-oos-execution.json",
+        "configs/research/p9-c01/fee-contracts.json",
+        "configs/research/p8-01-shared-portfolio.json"
+      ],
+      "validation": "Authoritative initial suite52passed4failed; corrected independent provider-calendar dates and replay bars through maximum prediction exit_date without changing numerical assertions or holding semantics. All4 failed cases then passed in9.01s. Previous52 passing cases reused."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1627,
+    "removed_paths": 1640,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
