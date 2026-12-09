@@ -605,7 +605,8 @@ def test_public_local_file_failure_blocks_research_until_verified_recovery(
     assert repaired["resolved_download_receipts"] == [fatal[0]["receipt_id"]]
     assert repaired["unresolved_download_receipts"] == []
 
-    # Repaired history is usable offline without becoming formal evidence.
+    # TODO: Supply replayable v2 qualification before expecting research success;
+    # repairing downloads does not qualify this schema-v1 diagnostic fixture.
     recovered_metadata = {
         symbol: cache.load_snapshot(symbol).metadata_sha256 for symbol in SYMBOLS
     }

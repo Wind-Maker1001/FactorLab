@@ -47,11 +47,22 @@ that those components are present in either artifact. If build outputs include
 such components, their actual contents and redistribution obligations require a
 separate review rather than this addendum's scope.
 
-TODO: After building the final wheel and sdist, record their exact identities and
-member inventories; inspect newly included source/assets/fixtures and provenance,
-confirm both artifacts retain LICENSE and NOTICE and the Qlib adaptation's full
-MIT text, and check METADATA/PKG-INFO license declarations. Confirm no dependency
-or native/toolchain binaries are bundled. Resolve the captured-API fixture terms
-for any included sdist members. Only that review can issue an artifact-specific
-license conclusion; this source-scope addendum issues no blanket PASS for new
-bytes and does not change historical receipts.
+## Verified local build scope
+
+The implementation subject is commit `e05039128982a30eeee740a9dbcbd9453bc5d601`.
+The commit-pinned research wheel has 867 members; the source distribution has
+2,275 members. [DISTRIBUTION-CONTENTS.json](DISTRIBUTION-CONTENTS.json) records the
+actual license members and captured prediction fixtures. Both artifacts retain
+LICENSE, NOTICE and the Qlib adaptation's complete MIT text; METADATA and PKG-INFO
+declare `License-Expression: MIT`. Neither inventory contains dependency wheels,
+shared-library/extension binaries, executables or bundled compiler payloads.
+Optional external dependencies remain separately installed requirements, not
+redistributed code in these artifacts.
+
+The sdist contains 105 JSON/CSV/Parquet/compressed-JSON test fixtures, including
+six members under `tests/prediction/fixtures/`. The captured API response terms
+remain unresolved as stated above. Therefore this review supports the corrected
+source and wheel scope but **does not authorize publishing that sdist**. Resolving
+those provider permissions is a release gate, not a reason to alter historical
+fixtures or expand packaging in this repair. No new GitHub Release or PyPI
+artifact is issued by this change. Historical license receipts remain unchanged.

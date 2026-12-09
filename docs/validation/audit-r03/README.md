@@ -4,16 +4,16 @@ The ten findings below follow the independently reviewed scope. Existing histori
 
 | Finding | Required contract | State |
 |---|---|---|
-| AUD-D-001 | Native Runner execution reuse remains unprovable without worker evidence; expose gaps and preserve original UTF-8 bytes | Implemented; integrated verification pending |
-| AUD-D-002 | Declare entry-specific comparison support; reject unsupported or insufficient identities | Implemented; integrated verification pending |
-| AUD-D-003 | Preserve entry extras selection, including model benchmark without Monte Carlo extras | Implemented; integrated verification pending |
-| AUD-F-002 | Authenticated transports reject redirects without contacting destinations | Implemented; integrated verification pending |
+| AUD-D-001 | Native Runner execution reuse remains unprovable without worker evidence; expose gaps and preserve original UTF-8 bytes | Implemented; directed regressions and installed acceptance passed |
+| AUD-D-002 | Declare entry-specific comparison support; reject unsupported or insufficient identities | Implemented; directed regressions and installed acceptance passed |
+| AUD-D-003 | Preserve entry extras selection, including model benchmark without Monte Carlo extras | Implemented; directed regressions and installed acceptance passed |
+| AUD-F-002 | Authenticated transports reject redirects without contacting destinations | Implemented; directed regressions and installed acceptance passed |
 | AUD-F-003 | Local current-domain test selection includes trading, integrations, prediction and root tests; retain justified historical exclusions | Implemented; selection-contract regression passed |
-| AUD-F-004 | Core help remains independent of research packages; documented research installs request their extras | Implemented; integrated verification pending |
-| AUD-F-006 | Encode SQLite file URIs, close scoped connections and initialize schema/version atomically | Implemented; integrated verification pending |
-| AUD-F-009 | Reject invalid credential encodings before persistence; sanitized DPAPI errors retain no plaintext document | Implemented; integrated verification pending |
-| AUD-F-011 | Current distribution and operation claims match shipped code; license review covers actual new artifacts | Implemented; integrated verification pending |
-| AUD-F-012 | Quote remote shell values, isolate temporary files and explicitly apply tar data filtering | Implemented; integrated verification pending |
+| AUD-F-004 | Core help remains independent of research packages; documented research installs request their extras | Implemented; directed regressions and installed acceptance passed |
+| AUD-F-006 | Encode SQLite file URIs, close scoped connections and initialize schema/version atomically | Implemented; directed regressions and installed acceptance passed |
+| AUD-F-009 | Reject invalid credential encodings before persistence; sanitized DPAPI errors retain no plaintext document | Implemented; directed regressions and installed acceptance passed |
+| AUD-F-011 | Current distribution and operation claims match shipped code; license review covers actual new artifacts | Corrected; artifact contents verified, captured-response permissions remain an explicit sdist release gate |
+| AUD-F-012 | Quote remote shell values, isolate temporary files and explicitly apply tar data filtering | Implemented; directed regressions and installed acceptance passed |
 
 ## Implemented contracts
 
@@ -35,8 +35,29 @@ An independent high-effort review found an SCP protocol mismatch: default SFTP t
 ## Recorded checks
 
 - Integrated directed regressions: **279 passed, 1 deselected**. The selected files cover the modified credential, transport, SQLite, maintenance, catalog, batch, comparison, reuse, CLI and local-selection contracts.
-- The separately exercised local-download recovery test reaches the existing `MARKET DATA QUALIFICATION REQUIRED` refusal after recovery because its fixture is schema-v1 diagnostic data. It is not counted as passing; a baseline reproduction is pending.
-- Initial source-external wheel checks passed: core root/cross-market help, Binance execution help, dependency consistency, and the documented offline four-model research demo. Final commit-pinned wheel acceptance is pending.
+- The separately exercised local-download recovery test reaches `MARKET DATA QUALIFICATION REQUIRED` after recovery because its fixture is schema-v1 diagnostic data. It is not counted as passing. Its deferred fixture update has a TODO at the expectation; the qualification gate is unchanged. A separate baseline archive attempt failed earlier on the required Git identity and is not evidence for the same failure.
+- Final acceptance used the research wheel pinned to implementation commit `e05039128982a30eeee740a9dbcbd9453bc5d601`, CPython 3.14, and separate core/research virtual environments. Commands ran outside the source checkout with `-I` and wheel-installed modules.
+- Core-only acceptance passed with NumPy, pandas, SciPy and PyYAML absent: root CLI help, cross-market help, Binance execution entry help and research-batch help. Both installed environments passed `pip check`.
+- A real installed `model_benchmark` worker completed a synthetic factor-score task and produced all declared outputs while `ziglang`, `nvidia-ml-py` and `cupy-cuda13x` were absent. This verifies the repaired dependency selection beyond mocked metadata.
+- The documented offline four-model demo completed from the installed research wheel. Its built-in network prohibition remained enabled and results retain `SYNTHETIC / SOFTWARE_ONLY / NOT FINANCIAL EVIDENCE`.
+- Wheel and sdist builds completed. Their [actual member inventory](DISTRIBUTION-CONTENTS.json) verifies MIT metadata, LICENSE/NOTICE and the Qlib adaptation's MIT text, with no bundled native binaries or dependency wheels. Captured prediction fixtures occur in the sdist and retain the release gate described in the license addendum.
+
+### Directed regression command
+
+```bash
+python -m pytest -q \
+  tests/test_audit_r03_security_boundaries.py \
+  tests/integrations/test_alpaca_market_data.py \
+  tests/integrations/test_demo_cloud_monitor.py \
+  tests/integrations/test_alpaca_cloud_runtime.py \
+  tests/research/test_maintenance.py tests/research/test_research_catalog.py \
+  tests/research/test_research_batch.py \
+  tests/research/test_research_catalog_comparison.py \
+  tests/research/test_research_catalog_reuse.py \
+  tests/security/test_local_acceptance_selection.py \
+  tests/research/test_cli_download_contract.py \
+  --deselect=tests/research/test_cli_download_contract.py::test_public_local_file_failure_blocks_research_until_verified_recovery
+```
 
 ## Verification boundary
 
