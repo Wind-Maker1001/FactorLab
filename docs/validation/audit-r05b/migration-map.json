@@ -785,8 +785,11 @@
       "source_blob": "9be45c12da48e6a05504ee7680136e52b8c0c58a",
       "bytes": 1074,
       "physical_lines": 22,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "Current comparison, risk, robustness and workflow tests use independent synthetic configurations. Tracked executable search finds no remaining fixed-path consumer; references between these historical configurations migrate together. Historical documentation commands require original checkout."
     },
     {
       "source": "configs/research/p5-r03-real-pairs.json",
@@ -845,8 +848,11 @@
       "source_blob": "16555a49a374bc588f3e25e0ae0bb6c4fbf1b0e4",
       "bytes": 1698,
       "physical_lines": 21,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "Current comparison, risk, robustness and workflow tests use independent synthetic configurations. Tracked executable search finds no remaining fixed-path consumer; references between these historical configurations migrate together. Historical documentation commands require original checkout."
     },
     {
       "source": "configs/research/p7-01-custom-daily.json",
@@ -890,8 +896,11 @@
       "source_blob": "07cf45c153fd22b6639477c5554bcdc28e334bb1",
       "bytes": 1116,
       "physical_lines": 20,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
+      "redistribution_review": "REVIEWED_AUTHORED_ENGINEERING_NARRATIVE_AGGREGATE_METRICS",
+      "consumer_closure": "Current comparison, risk, robustness and workflow tests use independent synthetic configurations. Tracked executable search finds no remaining fixed-path consumer; references between these historical configurations migrate together. Historical documentation commands require original checkout."
     },
     {
       "source": "configs/research/p7-r14-regime-risk-budget.json",

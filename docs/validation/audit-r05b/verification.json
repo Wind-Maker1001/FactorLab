@@ -1937,10 +1937,20 @@
         "docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/resumed.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Saved qualified graph edges and tracked executable search show no current fixed-directory consumer. No runtime or assertion changes. Embedded demo binding identity and frozen warmup series excluded from redistribution; complete receipts and failures retained locally."
+    },
+    {
+      "project": "comparison-fixed-configs",
+      "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
+      "public_removed": [
+        "configs/research/p5-r02-601857-2018.json",
+        "configs/research/p6-r01-strategy-robustness.json",
+        "configs/research/p7-02-risk-matched-comparison.json"
+      ],
+      "validation": "All three configurations read; authored parameters/universes/identities only. Current synthetic consumer closure passed 33 module tests and one subsequent targeted missing-input test. No financial algorithm or assertion change."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 610,
+    "removed_paths": 613,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

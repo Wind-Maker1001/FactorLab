@@ -321,7 +321,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p7-02-risk-matched-comparison.json",
@@ -331,7 +331,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p7-02-risk-matched-comparison.json",
@@ -341,7 +341,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p7-r14-regime-risk-budget.json",
@@ -470970,6 +470970,21 @@
     "No zero-residue or complete-closure claim is made."
   ],
   "delivered_removals": {
+    "configs/research/p5-r02-601857-2018.json": {
+      "destination": "reproduction/p5-r02-601857-2018/snapshot/configs/research/p5-r02-601857-2018.json",
+      "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/p6-r01-strategy-robustness.json": {
+      "destination": "reproduction/p6-r01-strategy-robustness/snapshot/configs/research/p6-r01-strategy-robustness.json",
+      "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/p7-02-risk-matched-comparison.json": {
+      "destination": "reproduction/p7-02-risk-matched-comparison/snapshot/configs/research/p7-02-risk-matched-comparison.json",
+      "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "configs/research/p8-03/fixed.json": {
       "destination": "reproduction/p8-03/snapshot/configs/research/p8-03/fixed.json",
       "research_commit": "5738777e056c1a9542bf36abbe8ea84fa9c6d1f8",
