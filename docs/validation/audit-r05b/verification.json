@@ -3378,6 +3378,21 @@
         "src/factorlab/experiments/model_benchmark_workloads.py"
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    },
+    {
+      "paths": [
+        "src/factorlab/experiments/grid_execution_audit.py",
+        "src/factorlab/experiments/grid_execution_clock.py",
+        "src/factorlab/experiments/grid_inventory_risk.py",
+        "src/factorlab/experiments/grid_forward.py",
+        "src/factorlab/experiments/grid_forward_evidence.py",
+        "src/factorlab/experiments/grid_forward_observation.py",
+        "src/factorlab/experiments/grid_parameter_inference.py",
+        "src/factorlab/experiments/grid_permutation.py",
+        "src/factorlab/experiments/grid_synthetic.py",
+        "src/factorlab/experiments/grid_fifo.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
   ],
   "installed_validation": [

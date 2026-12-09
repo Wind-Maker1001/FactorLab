@@ -29253,21 +29253,21 @@
     },
     {
       "path": "src/factorlab/experiments/grid_execution_audit.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Supplied-account reconciliation, reservation-price validation and paired execution diagnostics.",
       "bytes": 15307,
       "physical_lines": 286,
       "baseline_bytes": 15307,
       "baseline_physical_lines": 286,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_execution_clock.py",
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
-      "reason": "Current minute/hour quote scheduling, capacity envelope and fill diagnostics operate on caller observations and orders. Current MC execution safety consumers require these causal execution contracts; no historical campaign inputs.",
+      "reason": "Shared hourly capacity accounting and later-observation execution diagnostics.",
       "bytes": 6484,
       "physical_lines": 128,
       "baseline_bytes": 6484,
@@ -29306,7 +29306,7 @@
       "path": "src/factorlab/experiments/grid_fifo.py",
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
-      "reason": "Current caller-directory PaperStore attribution adapter delegates the existing trading FIFO algorithm and reads actual fills, closes and funding; no fixed campaign or historical input. Current batch, Monte Carlo and financial tests consume it.",
+      "reason": "PaperStore attribution wrapper, not a duplicate financial algorithm.",
       "bytes": 1721,
       "physical_lines": 39,
       "baseline_bytes": 1721,
@@ -29316,39 +29316,39 @@
     },
     {
       "path": "src/factorlab/experiments/grid_forward.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Immutable protocol identity and causal forward admission gates; historical reference windows belong to the hashed contract.",
       "bytes": 8760,
       "physical_lines": 154,
       "baseline_bytes": 8760,
       "baseline_physical_lines": 154,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_forward_evidence.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Protocol identity, financial preflight and receipt/quote validation; qualification remains blocked without approval.",
       "bytes": 25945,
       "physical_lines": 475,
       "baseline_bytes": 25945,
       "baseline_physical_lines": 475,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_forward_observation.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Preserves original proposal facts and validates receipts, bindings and independent observation identities.",
       "bytes": 16587,
       "physical_lines": 289,
       "baseline_bytes": 16587,
       "baseline_physical_lines": 289,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_funding.py",
@@ -29403,15 +29403,15 @@
     },
     {
       "path": "src/factorlab/experiments/grid_inventory_risk.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "FIFO inventory-age, loss-budget, pending-buy cap, cancellation and exit financial policy.",
       "bytes": 4518,
       "physical_lines": 98,
       "baseline_bytes": 4518,
       "baseline_physical_lines": 98,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_lifecycle.py",
@@ -29451,15 +29451,15 @@
     },
     {
       "path": "src/factorlab/experiments/grid_parameter_inference.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Seed-level uncertainty, multiplicity correction, matched controls and Pareto refinement.",
       "bytes": 11191,
       "physical_lines": 216,
       "baseline_bytes": 11191,
       "baseline_physical_lines": 216,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_parameter_space.py",
@@ -29499,15 +29499,15 @@
     },
     {
       "path": "src/factorlab/experiments/grid_permutation.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Caller-frozen identity verification and transformed OHLCV replay through authoritative Paper execution.",
       "bytes": 4464,
       "physical_lines": 86,
       "baseline_bytes": 4464,
       "baseline_physical_lines": 86,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_r10_study.py",
@@ -29538,15 +29538,15 @@
     },
     {
       "path": "src/factorlab/experiments/grid_synthetic.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Replayable independent synthetic examples and supplied-snapshot stochastic generation.",
       "bytes": 16436,
       "physical_lines": 317,
       "baseline_bytes": 16436,
       "baseline_physical_lines": 317,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/grid_temporal_stability.py",

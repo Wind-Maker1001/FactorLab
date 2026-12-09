@@ -309,3 +309,5 @@ Fixed empirical study, lifecycle reproduction, funding benchmark campaign and we
 Window freezing requires independent caller snapshot identity, explicit boundaries and provenance; actual bytes remain independently verified by existing loader. Fixed certified-snapshot campaign defaults retire with complete originals. Replay and financial audit contracts remain unchanged.
 
 Monte Carlo reliability requires caller grid configuration and instrument rules, including explicit CLI inputs. Repository historical NVDA configuration fallback retires with original sources preserved. Registered workers, group completeness, budget admission and statistical behavior remain unchanged.
+
+Scoped grid consumer review retains current execution, financial policy, forward admission, inference and synthetic replay contracts. Fixed campaign controller slices retired separately; immutable admission knowledge is not removed as a historical default.

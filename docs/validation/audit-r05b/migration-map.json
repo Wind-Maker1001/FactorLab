@@ -28858,10 +28858,9 @@
     {
       "source": "src/factorlab/experiments/grid_execution_audit.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Supplied-account reconciliation, reservation-price validation and paired execution diagnostics.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_execution_audit.py",
       "module_header": "Reconcile the paired execution study against the Paper event journal.",
       "callables": [
@@ -28939,14 +28938,16 @@
       "bytes": 15307,
       "physical_lines": 286,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Supplied-account reconciliation, reservation-price validation and paired execution diagnostics."
     },
     {
       "source": "src/factorlab/experiments/grid_execution_clock.py",
       "family": "grid-paper-scenarios",
       "action": "KEEP",
       "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "reason": "Current minute/hour quote scheduling, capacity envelope and fill diagnostics operate on caller observations and orders. Current MC execution safety consumers require these causal execution contracts; no historical campaign inputs.",
+      "reason": "Shared hourly capacity accounting and later-observation execution diagnostics.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_execution_clock.py",
       "module_header": "Quote scheduling and price diagnostics for bounded hourly Paper research.",
       "callables": [
@@ -28970,7 +28971,7 @@
       "preservation": "COPIED_NOT_YET_COMMITTED",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "consumer_closure": "Current minute/hour quote scheduling, capacity envelope and fill diagnostics operate on caller observations and orders. Current MC execution safety consumers require these causal execution contracts; no historical campaign inputs."
+      "consumer_closure": "Shared hourly capacity accounting and later-observation execution diagnostics."
     },
     {
       "source": "src/factorlab/experiments/grid_exposure_benchmark.py",
@@ -29378,7 +29379,7 @@
       "family": "grid-paper-scenarios",
       "action": "KEEP",
       "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "reason": "Current caller-directory PaperStore attribution adapter delegates the existing trading FIFO algorithm and reads actual fills, closes and funding; no fixed campaign or historical input. Current batch, Monte Carlo and financial tests consume it.",
+      "reason": "PaperStore attribution wrapper, not a duplicate financial algorithm.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_fifo.py",
       "module_header": "Research-only FIFO attribution of authoritative long-only Paper fills.",
       "callables": [
@@ -29458,15 +29459,14 @@
       "preservation": "COPIED_NOT_YET_COMMITTED",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "consumer_closure": "Current caller-directory PaperStore attribution adapter delegates the existing trading FIFO algorithm and reads actual fills, closes and funding; no fixed campaign or historical input. Current batch, Monte Carlo and financial tests consume it."
+      "consumer_closure": "PaperStore attribution wrapper, not a duplicate financial algorithm."
     },
     {
       "source": "src/factorlab/experiments/grid_forward.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Immutable protocol identity and causal forward admission gates; historical reference windows belong to the hashed contract.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_forward.py",
       "module_header": "Immutable forward-study engineering contracts; no live trading authorization.",
       "callables": [
@@ -29539,15 +29539,16 @@
       "bytes": 8760,
       "physical_lines": 154,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Immutable protocol identity and causal forward admission gates; historical reference windows belong to the hashed contract."
     },
     {
       "source": "src/factorlab/experiments/grid_forward_evidence.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Protocol identity, financial preflight and receipt/quote validation; qualification remains blocked without approval.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_forward_evidence.py",
       "module_header": "Read-only forward evidence gate. Shadow observations never authorize fills.",
       "callables": [
@@ -29615,15 +29616,16 @@
       "bytes": 25945,
       "physical_lines": 475,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Protocol identity, financial preflight and receipt/quote validation; qualification remains blocked without approval."
     },
     {
       "source": "src/factorlab/experiments/grid_forward_observation.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Preserves original proposal facts and validates receipts, bindings and independent observation identities.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_forward_observation.py",
       "module_header": "Normalize bounded R13 shadow observations without changing R12 admission.",
       "callables": [
@@ -29665,7 +29667,9 @@
       "bytes": 16587,
       "physical_lines": 289,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Preserves original proposal facts and validates receipts, bindings and independent observation identities."
     },
     {
       "source": "src/factorlab/experiments/grid_funding.py",
@@ -30327,10 +30331,9 @@
     {
       "source": "src/factorlab/experiments/grid_inventory_risk.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "FIFO inventory-age, loss-budget, pending-buy cap, cancellation and exit financial policy.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_inventory_risk.py",
       "module_header": "Research-only FIFO inventory gates on the existing Paper Grid lifecycle.",
       "callables": [
@@ -30358,7 +30361,9 @@
       "bytes": 4518,
       "physical_lines": 98,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "FIFO inventory-age, loss-budget, pending-buy cap, cancellation and exit financial policy."
     },
     {
       "source": "src/factorlab/experiments/grid_lifecycle.py",
@@ -30875,10 +30880,9 @@
     {
       "source": "src/factorlab/experiments/grid_parameter_inference.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Seed-level uncertainty, multiplicity correction, matched controls and Pareto refinement.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_parameter_inference.py",
       "module_header": "Stage-level grid selection and independent-seed validation inference.",
       "callables": [
@@ -30955,7 +30959,9 @@
       "bytes": 11191,
       "physical_lines": 216,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Seed-level uncertainty, multiplicity correction, matched controls and Pareto refinement."
     },
     {
       "source": "src/factorlab/experiments/grid_parameter_space.py",
@@ -31216,10 +31222,9 @@
     {
       "source": "src/factorlab/experiments/grid_permutation.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Caller-frozen identity verification and transformed OHLCV replay through authoritative Paper execution.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_permutation.py",
       "module_header": "Frozen Grid OHLCV null replay using the existing close-quote Paper executor.",
       "callables": [
@@ -31246,7 +31251,9 @@
       "bytes": 4464,
       "physical_lines": 86,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Caller-frozen identity verification and transformed OHLCV replay through authoritative Paper execution."
     },
     {
       "source": "src/factorlab/experiments/grid_r10_study.py",
@@ -31504,10 +31511,9 @@
     {
       "source": "src/factorlab/experiments/grid_synthetic.py",
       "family": "grid-paper-scenarios",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Replayable independent synthetic examples and supplied-snapshot stochastic generation.",
       "destination": "reproduction/grid-paper-scenarios/snapshot/src/factorlab/experiments/grid_synthetic.py",
       "module_header": "Deterministic grid experiments and replayable synthetic research evidence.",
       "callables": [
@@ -31570,7 +31576,9 @@
       "bytes": 16436,
       "physical_lines": 317,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Replayable independent synthetic examples and supplied-snapshot stochastic generation."
     },
     {
       "source": "src/factorlab/experiments/grid_temporal_stability.py",
