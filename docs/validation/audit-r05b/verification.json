@@ -2205,10 +2205,40 @@
         "tools/validation/p21_03_execution_study.py"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped Python/test searches show complete fixed-input consumer closure through P21 historical controller, retired jointly. Controller contains historical account-derived regulatory-charge literals, so source too stays restricted locally, no source payload uploaded. No runtime or assertion changes."
+    },
+    {
+      "project": "p6-market-snapshot",
+      "preservation_record_commit": "c5b1a7a69ab5423ffca2dfe056ffde3cb4c94b82",
+      "public_removed": [
+        "configs/binance_tradfi_research.json",
+        "docs/validation/p6-b01/.gitattributes",
+        "docs/validation/p6-b01/nvda/latest.json",
+        "docs/validation/p6-b01/nvda/runs/real/bars.parquet",
+        "docs/validation/p6-b01/nvda/runs/real/funding.parquet",
+        "docs/validation/p6-b01/nvda/runs/real/manifest.json",
+        "docs/validation/p6-b01/nvda/runs/real/mark.parquet",
+        "docs/validation/p6-b01/nvda/runs/real/raw/1d4400d586be3f475a7fb7529049cf967e011f7bd4fb2b3d4f65dee0bd50dfa8.bin",
+        "docs/validation/p6-b01/nvda/runs/real/raw/2d9b47553f06a854003e458931d5b99d51b94d0081e3721edd2a79321db48a07.bin",
+        "docs/validation/p6-b01/nvda/runs/real/raw/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945.bin",
+        "docs/validation/p6-b01/nvda/runs/real/raw/bb6cc37b014e203eefccfdedf8a1258ebe3de52ac878d46c26aa40a58c642d10.bin",
+        "docs/validation/p6-b01/nvda/runs/real/raw/d0722e7052628621237b1268699b7e50b780137cc9aacc6e9673f8dd4753e501.bin",
+        "docs/validation/p6-b01/nvda/runs/real/requests/170f9ca8a8624942968445cef39804e9.json",
+        "docs/validation/p6-b01/nvda/runs/real/requests/1ee968d925d5497c8d79d397aa2839ce.json",
+        "docs/validation/p6-b01/nvda/runs/real/requests/2b03852f3466464c902524b79d56dd9b.json",
+        "docs/validation/p6-b01/nvda/runs/real/requests/440d8bf3c8984673815e84a8802d4546.json",
+        "docs/validation/p6-b01/nvda/runs/real/requests/8fa57c373b575fd4f640b5e4b3b8a537172d04aefb1e9e0ba5710f7e04f3f84b.json",
+        "docs/validation/p6-b01/nvda/runs/real/requests/a15a66102f184040ac3f9404f9899a01.json",
+        "docs/validation/p6-b01/nvda/runs/real/requests/c5cdbd30fd9577e63894a2953fc6e4ff06602e792709d9ad893c96b52f6fcc23.json",
+        "docs/validation/p6-b01/nvda/runs/real/requests/d41e653e14654faba589750e9aa1db90.json",
+        "docs/validation/p6-b01/nvda/runs/real/requests/f0963f9002c27e41d493ace5d6623b3e19d18a7c02fbd2bc013cfaa9ad9913a6.json",
+        "docs/validation/p6-b01/nvda/runs/real/requests/f93b7d9c0f40c74544db110d339e9cab3740f2e674dbf3351afc7242543fd539.json",
+        "examples/binance_tradfi_research.py"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped executable/config searches close the only archive readers. Bridge suite 20 passed. Windows synthetic checkout passed after shortening its synthetic archive path to fit the tested Windows path budget; initial longer synthetic path correctly failed checkout. Original historical test modules preserved intact. No market observation payload uploaded."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 697,
+    "removed_paths": 720,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

@@ -18335,6 +18335,129 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "p6-market-snapshot",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "c5b1a7a69ab5423ffca2dfe056ffde3cb4c94b82",
+      "assets": [
+        {
+          "source": "configs/binance_tradfi_research.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "146a3f1c7f07ef064ed6f8eccf8520a15bb12f36"
+        },
+        {
+          "source": "docs/validation/p6-b01/.gitattributes",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "428760695879685f05a0a966dbc6e9ff14c1e104"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/latest.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9f1b503837a5ac183126a099125f28a8549ba16f"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/bars.parquet",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "af01fc88bf1526e042fb23f00311a1f0af6c6529"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/funding.parquet",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d9488fbd3dbe6dd6a4966beff2c6142eac3e3bf3"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/manifest.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "02029b960ee1c2bf2f0ba9141b9955367199ceff"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/mark.parquet",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "80bf437380df98bc54331982d737e42fa93b203a"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/raw/1d4400d586be3f475a7fb7529049cf967e011f7bd4fb2b3d4f65dee0bd50dfa8.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d3ae33d06bb344902acfdf1d474827e2ab59abdc"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/raw/2d9b47553f06a854003e458931d5b99d51b94d0081e3721edd2a79321db48a07.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5fee668475e09e63fa715d804eeecf1643714428"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/raw/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/raw/bb6cc37b014e203eefccfdedf8a1258ebe3de52ac878d46c26aa40a58c642d10.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3df3517e742aef52511884a587962532137c8153"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/raw/d0722e7052628621237b1268699b7e50b780137cc9aacc6e9673f8dd4753e501.bin",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "439ddc6f6da34c5e382d469d15def8bac1080a6f"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/170f9ca8a8624942968445cef39804e9.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "df8e078d20f2cad5989ab2f7837bd6b9375ac3c2"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/1ee968d925d5497c8d79d397aa2839ce.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b38a0757b78d499ca1b31a848762f3ad1ddea90c"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/2b03852f3466464c902524b79d56dd9b.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "cb363ee85f82b1f9e9f7ea887b4c1bbe1c4d25bc"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/440d8bf3c8984673815e84a8802d4546.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d8174c30baf08982a4c5b287df155b7f44ddbfb2"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/8fa57c373b575fd4f640b5e4b3b8a537172d04aefb1e9e0ba5710f7e04f3f84b.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ab56d7ee89e77a2bcff19ac5105bb7898f4375f8"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/a15a66102f184040ac3f9404f9899a01.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ab56d7ee89e77a2bcff19ac5105bb7898f4375f8"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/c5cdbd30fd9577e63894a2953fc6e4ff06602e792709d9ad893c96b52f6fcc23.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2908bd5204115dc945eb2396b63fca74f7fb17aa"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/d41e653e14654faba589750e9aa1db90.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2908bd5204115dc945eb2396b63fca74f7fb17aa"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/f0963f9002c27e41d493ace5d6623b3e19d18a7c02fbd2bc013cfaa9ad9913a6.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "df8e078d20f2cad5989ab2f7837bd6b9375ac3c2"
+        },
+        {
+          "source": "docs/validation/p6-b01/nvda/runs/real/requests/f93b7d9c0f40c74544db110d339e9cab3740f2e674dbf3351afc7242543fd539.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "cb363ee85f82b1f9e9f7ea887b4c1bbe1c4d25bc"
+        },
+        {
+          "source": "examples/binance_tradfi_research.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c7361e3d338de291bd44d9979ea979d44f1aa505"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }

@@ -114491,7 +114491,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "examples/binance_tradfi_research.py",
@@ -114501,7 +114501,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "examples/binance_tradfi_research.py",
@@ -114511,7 +114511,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "examples/binance_tradfi_research.py",
@@ -114521,7 +114521,7 @@
       "symbols": "",
       "consumer_action": "KEEP",
       "consumer_category": "UNRESOLVED",
-      "disposition": "REQUIRES_PUBLIC_CLOSURE_REVIEW"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "examples/research/accept_yhh30m.py",
@@ -470970,6 +470970,11 @@
     "No zero-residue or complete-closure claim is made."
   ],
   "delivered_removals": {
+    "configs/binance_tradfi_research.json": {
+      "destination": "reproduction/historical_workflows/snapshot/configs/binance_tradfi_research.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/mc_colab_02.json": {
       "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02.json",
       "research_commit": "3b9f3f8a4ca9cdeb60e061001daac458dfed059c",
@@ -473837,6 +473842,116 @@
     },
     "docs/validation/p4-d02/tests.xml": {
       "destination": "projects/data_audits/source_qualification/snapshot/docs/validation/p4-d02/tests.xml",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/.gitattributes": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/.gitattributes",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/latest.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/latest.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/bars.parquet": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/funding.parquet": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/manifest.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/manifest.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/mark.parquet": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/raw/1d4400d586be3f475a7fb7529049cf967e011f7bd4fb2b3d4f65dee0bd50dfa8.bin": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/raw/2d9b47553f06a854003e458931d5b99d51b94d0081e3721edd2a79321db48a07.bin": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/raw/4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945.bin": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/raw/bb6cc37b014e203eefccfdedf8a1258ebe3de52ac878d46c26aa40a58c642d10.bin": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/raw/d0722e7052628621237b1268699b7e50b780137cc9aacc6e9673f8dd4753e501.bin": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/170f9ca8a8624942968445cef39804e9.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/170f9ca8a8624942968445cef39804e9.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/1ee968d925d5497c8d79d397aa2839ce.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/1ee968d925d5497c8d79d397aa2839ce.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/2b03852f3466464c902524b79d56dd9b.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/2b03852f3466464c902524b79d56dd9b.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/440d8bf3c8984673815e84a8802d4546.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/440d8bf3c8984673815e84a8802d4546.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/8fa57c373b575fd4f640b5e4b3b8a537172d04aefb1e9e0ba5710f7e04f3f84b.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/8fa57c373b575fd4f640b5e4b3b8a537172d04aefb1e9e0ba5710f7e04f3f84b.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/a15a66102f184040ac3f9404f9899a01.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/a15a66102f184040ac3f9404f9899a01.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/c5cdbd30fd9577e63894a2953fc6e4ff06602e792709d9ad893c96b52f6fcc23.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/c5cdbd30fd9577e63894a2953fc6e4ff06602e792709d9ad893c96b52f6fcc23.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/d41e653e14654faba589750e9aa1db90.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/d41e653e14654faba589750e9aa1db90.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/f0963f9002c27e41d493ace5d6623b3e19d18a7c02fbd2bc013cfaa9ad9913a6.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/f0963f9002c27e41d493ace5d6623b3e19d18a7c02fbd2bc013cfaa9ad9913a6.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p6-b01/nvda/runs/real/requests/f93b7d9c0f40c74544db110d339e9cab3740f2e674dbf3351afc7242543fd539.json": {
+      "destination": "projects/pairs/snapshot/docs/validation/p6-b01/nvda/runs/real/requests/f93b7d9c0f40c74544db110d339e9cab3740f2e674dbf3351afc7242543fd539.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "examples/binance_tradfi_research.py": {
+      "destination": null,
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },

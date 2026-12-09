@@ -199,3 +199,5 @@ Historical P16 protocol configurations preserved at `78d94b65b305b65daea84e02fc6
 Legacy model benchmark orchestration, two CLIs and complete historical tests privately preserved before removal. Registered model execution remains public. Session maturity, receipt unknown-clock/provenance/overwrite and immutable failed-attempt history boundaries now run through existing public APIs; 19 cases passed initially and the two corrected serialization cases passed on targeted rerun.
 
 P17/P21 历史账户证据及其唯一控制器 3 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前 TCA、只读账户解析、金融核算和执行能力保持不变。
+
+P6 历史行情快照、固定配置及示例 23 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传行情观测。当前 bridge 20 项断言与 Windows 深路径回归使用独立合成快照；完整原测试保全。

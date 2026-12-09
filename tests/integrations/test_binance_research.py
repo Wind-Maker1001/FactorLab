@@ -169,10 +169,7 @@ def test_funding_special_decimal_and_perpetual_corruption(tmp_path):
     root = tmp_path / 'perpetual'
     pending = root / 'pending'
     (pending / 'requests').mkdir(parents=True)
-    real = Path(__file__).resolve().parents[2] / 'docs/validation/p6-b01/nvda/runs/real/manifest.json'
-    metadata = json.loads(real.read_text())
-    for key in ('schema_version', 'boundaries', 'tables', 'raw_receipts', 'data_version'):
-        metadata.pop(key)
+    metadata = perpetual_metadata()
     start = metadata['range']['start_ms']
     end = metadata['range']['end_ms']
     events = funding([dict(symbol='NVDAUSDT', fundingTime=start,
@@ -195,12 +192,44 @@ def test_funding_special_decimal_and_perpetual_corruption(tmp_path):
                         expected_data_version=native.manifest['data_version'])
 
 
+def perpetual_metadata():
+    from factorlab.integrations.binance.market import identity, milliseconds
+
+    return dict(
+        acquired_at='2026-11-10T12:00:00Z',
+        history_cutoff_at='2026-11-10T00:00:00Z',
+        contract=identity(dict(symbol='NVDAUSDT', contractType='TRADIFI_PERPETUAL',
+            status='TRADING', quoteAsset='USDT', marginAsset='USDT',
+            onboardDate=0, underlyingType='EQUITY')),
+        range=dict(start_ms=milliseconds('2026-10-31'),
+                   end_ms=milliseconds('2026-11-10'), end_exclusive=True),
+        interval='1d', funding_end_ms=milliseconds('2026-11-10'),
+        integrity=dict(complete=True, missing_ranges=[]), parent_version=None)
+
+
 @pytest.fixture
-def perpetual():
-    root = Path(__file__).resolve().parents[2] / 'docs/validation/p6-b01/nvda/runs/real'
-    manifest = json.loads((root / 'manifest.json').read_text())
-    return BinanceResearch('BINANCE_USDM_PUBLIC_REST', root,
-                          expected_data_version=manifest['data_version'])
+def perpetual(tmp_path):
+    from factorlab.integrations.binance.market import bars, funding, mark
+    from factorlab.integrations.binance.store import publish
+
+    root = tmp_path / 'perpetual'
+    pending = root / 'pending'
+    (pending / 'requests').mkdir(parents=True)
+    metadata = perpetual_metadata()
+    start, end = metadata['range']['start_ms'], metadata['range']['end_ms']
+    step = 86400000
+    candles = [[t, '20', '23', '19', '22', '1200', t + step - 1,
+                '26400', 12, '500', '11000', '0'] for t in range(start, end, step)]
+    events = [dict(symbol='NVDAUSDT', fundingTime=t,
+                   fundingRate='0.000002', rateType='Regular')
+              for t in range(start, end, step // 3)]
+    tables = dict(bars=bars(candles, start, end, step, end),
+                  funding=funding(events, 'NVDAUSDT', start, end),
+                  mark=mark(dict(symbol='NVDAUSDT', time=end, markPrice='22',
+                                 indexPrice='21'), 'NVDAUSDT'))
+    native = publish(root, pending, tables, metadata)
+    return BinanceResearch('BINANCE_USDM_PUBLIC_REST', native.root,
+                          expected_data_version=native.manifest['data_version'])
 
 
 def perp_read(bridge, kind, **kwargs):

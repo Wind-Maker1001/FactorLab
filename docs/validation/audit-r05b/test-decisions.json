@@ -5885,10 +5885,10 @@
     {
       "source": "tests/integrations/test_binance_research.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_bad_source_rows_rejected, test_cutoff_versions_precision_and_offline, test_duplicate_observations_rejected, test_funding_special_decimal_and_perpetual_corruption. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Complete historical original retained; public bridge and Windows checkout contracts use independently constructed synthetic snapshots instead of vendor observations.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic contract tests, not real financial observations.",
       "fixtures": [
         "perpetual"
@@ -5920,7 +5920,9 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "research_commit": "c5b1a7a69ab5423ffca2dfe056ffde3cb4c94b82",
+      "historical_destination": "reproduction/p6-market-snapshot/snapshot/tests/integrations/test_binance_research.py"
     },
     {
       "source": "tests/integrations/test_bounded_demo_preparation.py",
@@ -15699,10 +15701,10 @@
     {
       "source": "tests/research/test_binance_windows_checkout.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_nested_checkout_and_real_archive_replay. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Complete historical original retained; public bridge and Windows checkout contracts use independently constructed synthetic snapshots instead of vendor observations.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Real nested Windows Git checkout with long-path support disabled.",
       "fixtures": [],
       "test_functions": [
@@ -15712,7 +15714,9 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "research_commit": "c5b1a7a69ab5423ffca2dfe056ffde3cb4c94b82",
+      "historical_destination": "reproduction/p6-market-snapshot/snapshot/tests/research/test_binance_windows_checkout.py"
     },
     {
       "source": "tests/research/test_browser_notice_observations.py",
