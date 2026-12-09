@@ -137,3 +137,5 @@ Runtime migration 与单包更新测量工具归属修正为当前离线运维�
 P13-02/P13-03 两份完整历史工程报告按原 Git blob 保全推送至 `0406fa2f5bb7d2e5b9facf82f920cb6a25efe8ee` 后迁出；原性能限定、输入缺口、失败及旧删除/复现映射保持原样，不冒充本轮验证。无当前可执行消费者，不变更金融实现或测试。
 
 GET-only recovery tooling remains a current bounded Preview capability; offline consumers retain account-freshness, write-refusal, resource-release and credential-redaction contracts.
+
+P19-06 固定结果族 113 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传原始行情锚点。当前 regime 注册能力和合成断言不变。

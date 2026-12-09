@@ -16916,6 +16916,579 @@
         }
       ],
       "reproduction": "Original benchmark/deletion mapping and original execution/wheel identities from each report; authorized external inputs separately required."
+    },
+    {
+      "project": "p19-06-restricted-evidence",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "5b9127071bda17609d3b7df78cade896aae764b5",
+      "assets": [
+        {
+          "source": "docs/validation/p19-06/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c7bce4aee48f71963a6a87f1b442c6b301ba1e40"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/fixed/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "97fbc478c0c988ee61c22f3bd497b57eeb3fa65b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/fixed/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ab79f0ee976dd93c3acdd3894dc81f58af7dca0b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/performance.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "71de3480dfa91c5b0f2d5157b5bbca4812691408"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/013bc683a3a6c268dd618eaebad6e4674b6aa301a8cc2dde3857e866e5e795c8/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/15101c1b39c47dfc14bddd8191a7d440150370f0f3f115708ab428cd3c1d56b5/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/291170a1f5b761bc231069c2803c35bdf28725b8bdbec061410bed18fd6d3173/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/2f3570a10541fbbffa203b808c2bfa98638ae43dc2fb8b3b0460aebdcc3688f5/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/373a2f3dd6e5f635189a9b4c094b2c643c1a0cf78d46a0264e853b616b496fae/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/399814fce59669d44e3f393f205f88fb3dbb6462f4ca1208c9e41c57d9a02f83/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/41d32ac4a06dcac053d7ab063609b8b11255cccf7f6ad0f7dffba0f44f4432ea/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/5861f1d05049326ef3fb237c465c4df84ef31f5e1d58c6bcee86be74a993048e/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/61e31e8ad38ca38d3ae0d18b0fbb03dfb4535d23ed712755ca82cc68eb3d08e2/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/6c8fd659089692f5d4bcf93c44320db673f316146986591de49806d724e7bc3f/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/6daf73fe996ec8ccf661ab5147072f4c8618f647a841028ed3fc997938dfac9a/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/708d8668b628d2686aa7d6025a5b3aae8f4d0fa36f8249560ba228a079b3e078/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/85cfd4d2a773172c8cebf418e4a9134ee93c0f34402f14eac47b2a59e7765c4d/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/8765a81dbd2e45a6aa894543983db736e1b95cbafb7dd7f385b021c055cc26a4/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/8cc009236c9c6b1db74b7c209ddc56844457b345d29986faabce83f8bf8296e3/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/9128256d202c49b904b0e187553755b9d13a4a28f785d8cd521612d408c78306/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/a88e0a0538f0d5f1e23fbab893fe260dc1261ece0dc913383ff9529bda41a5d7/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/ab3af04858175c739afa10ebe904bd8dee206c31560410a9b81b0dc29bce5499/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/af5431feb68c8dddebb22caa6adf054537830438d5ecd8465d1bd34bddfba380/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/bb9735b24e92edd7ddbd42a57e27b49cd8a1c8b734f277cc7303ecd4c698ff9c/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/bfad79bb6c2501d83f15a4c490bc03f4ed4b5aca5baa01c63a688ac75ce343d9/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/ce7b6d8954f93915d0184b8980ad5f3e271387f94642ccd0c4b0a851a766e365/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/d01fcd2039841a28a6480bcec0b5055ef0b8a570cc7ef97fff7202e3f260d52e/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/d2b04f0b392f2c6e41707f0db2cec9757ce1a67e5529efaa88e20845951b5ed0/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/d2e3a296d83e5b72febd26d55107c41640467bf6e84e1c524362ef1fc228294d/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/d5d149dd60202691b18544c96d2cd22eac3251f2002bd8f43c658cdf0e3dc101/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/e5b6956bdf8800cf32b2f62e82cab781e40c65b6fd15a0cf32551e87584c9896/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "187fdaa87dcd6d602fe4dd08d6d72ca602c8a5ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/ece411825685d2c045d91d67ebb44d3002ff2d9e840f18559765345ca268a24b/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d94055d1b2bd35ad244b407b5a8cb944d16b298b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ddde09aafb0cd8f5807c5dc7413f6643e9814ace"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/risk/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "02d3ddf9474026624f8a01a13dfeb570279a8df6"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/risk/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6ded842594f48ba2c89416bffdcfe95a629047c7"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/trend/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5aa13dcbe068aeadfc170e1925cf474f135719d8"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f1/trend/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "22d9db7461bcca3aeae64ea7b7404403c9122bde"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/fixed/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "eacbffb2d83476a66dce971195de25f314899edd"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/fixed/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a1bcae996205f23a57380d7b3ccf0f420346b7ec"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/performance.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f6ba775df52d379e988b03faee12e2bd2142bdd9"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/012d474646d0a4b2174d4603c301a2fb1bc5717f05c550f8a8dbc9075cf2b356/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/06b0641affdd14147e634254fdf40c5c5c04f14b28f5e6ea0a70dd026f46e07c/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/108a3230ca42f67af5a81290ef8c5772cd8ef07772ebf3af9a65ed4a41e5932f/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/15e5b39218f364a8249337423d4878ad91535c6a028042f4f17c8188274ac6e0/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/1c8fda653a2dd5cfd861f9fbffe426ac1487dc22d5af1622d58ba607fe95db95/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/21e9b19cffb7abc7cd1bdc8b9d2ec5b350f70e7ae4034051d5d3fb2dead9e090/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/302246235e73768d9f9a9ae3614810b8e39e6b4693eb1a18e090f9787710585d/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/33b10ebd229b3663ca77cc457b605e1932affe225dd2c5de8125664fddbdbc5a/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/3ac4395095e256c166f040e2c02d98d797bb56f4192b4e456e52d19177a88d36/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/3de15ae1363999da5aa14ace2e21300d2c67230d83493a6918eb205ba5bc249a/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/402ae350c7d4dc17f24277a4e6b6a46a08b0ef6cbefbeb3efa66a8c66506c35b/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/45f83f3edd1a7d980643a94fb266d630941dbc692a26ceebb824d73d943e552a/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/4656b66790ee6cc9cf93cb922d3497c69b4c406c65f5c546133efa68d2987eb5/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/4c2846958a0b1179f9169a3701712bb0fdd7d208abc24cb207ded89fbd3e3458/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/5e6741927c6ea04496fa98afd765a3c6d74e9026b52d311fb624d37cadc5bd71/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/6ff614b5d194af963494f5b5a749d1f112d074f71e7303e38a441afe3f87a29d/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/744df0a5989e60ad06244d6dee0ed5c6593d08479402bef53753597d80e84500/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/7562c10e763f578e9a8622bab896783e55ea69d3a9bd76a949284151994f1313/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/75f7d16e27d0c6b4be38e20f1fa56c30e2e68f94a7084d9a8450d3325b4394a0/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/7dfb62963dd83790b22afdbfb3ee432c4c54e56738d5942d46b5186347c32159/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/811a1e8134cd8f291db76a8ad9128a577a4f3b0bdd79e6df99787cd3dae250a9/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/89dafd479b3cc4e5b8ca700d7603bd590abd75287b0f005afd3d7f9cd37a8d40/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/a582f62968d446164c5024f6901ee2e586d0a79bd4a7a2e3045db0693cb58a60/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/a5bec655522d72e1b8225a62fc7c104cbf131e13a7c6ff85d33e4f974bdec133/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/c74917f57e34e23a14d7229f57ed7bbf7d48ebcb922e3172231660a5822d48d4/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/d1adcfde83515cea3f22ef5916a3aff9b5198c23b016f0ec00e5161ddb23464a/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/d6c5aa8a9073b254ae62847310f682de9c5718208eda404284fab3346b7fb8f2/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/e1275cacb44e6e2e1eed73180690f16c4025135e04e55ae8114ab7c813a00abc/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/e7c18bb9008c4c06929b7dc75bd99e5ce5273db6d97b0fb3243285a025776be7/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0c9f175a82bc60ff138e8254ebd292e5f071d112"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/ea75205eb69c7f372ba808ff31255afa672d4737660ffdd8ecdebc893668bdda/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4695ea9d5e01ec754141687e4f323dc80061dbd5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/edcc95857c1aa7aebe710a205e61b2638d26bfcaadaad1828936b2dce09d3fc0/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/replays/fea1c2a9d19dff6c53b2d0fbd6fa8111a03ddb0fa9ffadedc03b133e4a6af7e3/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "271a0070d5e7ca4d134bda0ba8d1314567c43a6d"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/risk/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e10e99cfb1597354627b26d94ec52bb8f6597da5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/risk/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "bbd83d7a2256958e7afa50e28a8329e02e911642"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/trend/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "80a987bee0da3b8207297314be3f88fc1f50de3a"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/f2/trend/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "05698d463e970efef26312d2607cb8797a0a6b1b"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/test/A/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3abab339791c9728243e98564b2597acdd5c26ec"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/test/B/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "079b26e1479ee7e4dac4bf45b950236bf13e7768"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/test/C/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e9a659f3e52c22fa7d5acde44f18f119fd94737e"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/test/D/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "396ad8483d47a33f59b9b8f2b8707d331a3d2d14"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/grid/test/STATIC/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a9fe2eb35bcc554731b9250713de7e4c6145cbd4"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/protocol.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "8b13d5437e2617750d3c0d6d83d19fb00a7cf717"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "705decac92973fa517a488d9058cc7e9d8c29cdb"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/4a55387a5c190627b307b809542d438ad62895c9f833a3f2c778807dd07eea2f/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d3a8f5ca5f9058d73f1d738673e25540df5cf2d3"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/58272149c13eecc884fb4526ef8811881465f35320043be0cbaa631ece01ddf9/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b81a3a50f03a3421db0408021bf4c241e876996c"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/5939b786abd32921703cd7b0479c0cecf744fabe15a95670c5734c67383c50d2/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3a2a951934f4845094fc005fac8c524c48d1a8f1"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/5945777d39e958f93ffc7f67abe8ffced6a460f54e8886265e973f8b3d5eeb17/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2f7cf2968217df65b8a292753cffb6b86d53a04f"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/6358e1aa506f5a8c0fc162ad3c42342756d522200c2a1edf5ee5158f69276e7f/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "098d13fdff16482eb7aba2014fa04931732524cb"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/c0bb061f9e19c91bc16c6f773942319bf9487d4a4e67b1f3c13c40e35e9c935e/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "04f4a041d8c09d4748bce0f3152b9b36417931a2"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/d8ddb5935e4af899798c4036a34b73ecf904b028299ec051e2017aa26f04ab0c/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d516ccde8cebf7a5c63734cc89353fb760da0cc8"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d3a8f5ca5f9058d73f1d738673e25540df5cf2d3"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/f8f2769a27e00b419a660e678bad9d4b2398d2e724c29b09bcf036d1370b221c/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d43c7acece55677d9e10cd680843d497c88a7907"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f1/replays/fb3b845e6ccf40ceb3abe80fe9639472209460cd027e8ee9acfd929a34e01e88/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5e0495091d31aebe56e84bd76cba7e091e8143ad"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/1dce42b931a4c737d1a06e08e591f51a4387ba6480e86acd571c170a688e4a97/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9a878379e43324dbc5fcc7fb236ae3b4a5ad150a"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/249baf262eea3c5b53533324e51d37434ad58035df616d4a3a007c34c480a2af/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0a2a34c7e3a465711cafccc2a6c68c1f9184af7e"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/4a55387a5c190627b307b809542d438ad62895c9f833a3f2c778807dd07eea2f/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "287e1c4024a55fa0c699243159520f464e45ac3e"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/58272149c13eecc884fb4526ef8811881465f35320043be0cbaa631ece01ddf9/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "047022eb00a57e9f89632955d928d3f225a8b392"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/5939b786abd32921703cd7b0479c0cecf744fabe15a95670c5734c67383c50d2/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6c75b38db6aa01de249fcae81f715db495800310"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/5945777d39e958f93ffc7f67abe8ffced6a460f54e8886265e973f8b3d5eeb17/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "afaffd79743ea6664e903233f580504d198c71af"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/6358e1aa506f5a8c0fc162ad3c42342756d522200c2a1edf5ee5158f69276e7f/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b2394873a25468ffce6b433dd733ff3f4b9e53b5"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/c0bb061f9e19c91bc16c6f773942319bf9487d4a4e67b1f3c13c40e35e9c935e/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0749cafb9ced91f1c7641aeaef3702bc00404c8c"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/d8ddb5935e4af899798c4036a34b73ecf904b028299ec051e2017aa26f04ab0c/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a8f4b614ed2d658896ee1a9fa1ef2fce951368a9"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/e9481707256b7517488b233cb1799901b1c37a2b64780261cb275187438a5076/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "287e1c4024a55fa0c699243159520f464e45ac3e"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/f8f2769a27e00b419a660e678bad9d4b2398d2e724c29b09bcf036d1370b221c/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1a0292ad0515ca0d0e8d2281b7bcaf96699244d3"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/f2/replays/fb3b845e6ccf40ceb3abe80fe9639472209460cd027e8ee9acfd929a34e01e88/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "22bf130b8f0b7241fed45ad52530c8c1d05a7efe"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/test/A/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "46e4cb1feb532a1fd79985bffa107f96b564e341"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/test/B/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ea50437681cdf14c7ee723fed83e8b27cefa5156"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/test/C/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b0299a3e458301bcb8acd226a9efd1443ea769b6"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/test/D/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d4a99c15cfcdd2f1d2079a9b84d8eba1fd92bb85"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/signal/test/STATIC/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "09cc9423428cb22802da715e3fbe491f2fc8f6b0"
+        },
+        {
+          "source": "docs/validation/p19-06/historical/summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2a4ac7f22c5ad992a522f1353fa7b8f8355dbb5d"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }
