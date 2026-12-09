@@ -33165,15 +33165,15 @@
     },
     {
       "path": "src/factorlab/research/cross_sectional_portfolios_frozen.py",
-      "category": "CORE",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
       "planned_action": "KEEP",
-      "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
+      "reason": "Current candidate_registry expands caller contract and construct_targets implements caller-selected portfolio methods; no concrete historical campaign payload. Frozen naming denotes method contract, not ownership.",
       "bytes": 6465,
       "physical_lines": 118,
       "baseline_bytes": 6465,
       "baseline_physical_lines": 118,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/research/cross_sectional_registered.py",
@@ -33228,15 +33228,15 @@
     },
     {
       "path": "src/factorlab/research/cross_sectional_workflow.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current CLI stages require caller-supplied data/output/config; qualification, universe and freeze/economic dispatch contain no fixed market/window campaign. Installed source-layout handling tracked with current CLI implementation work.",
       "bytes": 9445,
       "physical_lines": 160,
       "baseline_bytes": 9445,
       "baseline_physical_lines": 160,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/research/cross_strategy/__init__.py",
@@ -34149,15 +34149,15 @@
     },
     {
       "path": "src/factorlab/research/model_drift/controlled.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current registered model_drift controlled mode consumes caller protocol to exercise synthetic known-mechanism detector scenarios. No acquired market data, fixed historical result identity or external campaign orchestration; synthetic scenario defaults are current diagnostic workload behavior.",
       "bytes": 8063,
       "physical_lines": 123,
       "baseline_bytes": 8063,
       "baseline_physical_lines": 123,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/research/model_drift/distributions.py",
@@ -34269,15 +34269,15 @@
     },
     {
       "path": "src/factorlab/research/multi_mechanism.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current registered supplied-definition history execution, Champion/cash handling and OOS reservation/completion. Known consumed history and prior-study boundaries are current safety knowledge, not removable campaign defaults.",
       "bytes": 18793,
       "physical_lines": 313,
       "baseline_bytes": 18793,
       "baseline_physical_lines": 313,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/research/multi_mechanism_bh.py",

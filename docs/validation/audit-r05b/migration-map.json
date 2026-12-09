@@ -42266,9 +42266,8 @@
       "source": "src/factorlab/research/cross_sectional_portfolios_frozen.py",
       "family": "p11-cross-sectional",
       "action": "KEEP",
-      "lifecycle": "CORE",
-      "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
-      "suggested_minimal_adaptations": "Preserve public API and algorithm; update imports to extracted public callables where listed.",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current candidate_registry expands caller contract and construct_targets implements caller-selected portfolio methods; no concrete historical campaign payload. Frozen naming denotes method contract, not ownership.",
       "module_header": "Causal cross-sectional target construction; execution remains in PaperBroker.",
       "callables": [
         {
@@ -42319,7 +42318,10 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "4cc09dc69bf40c46c5ae1fc16145e5cf3418d81b",
       "bytes": 6465,
-      "physical_lines": 118
+      "physical_lines": 118,
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "consumer_closure": "Current candidate_registry expands caller contract and construct_targets implements caller-selected portfolio methods; no concrete historical campaign payload. Frozen naming denotes method contract, not ownership."
     },
     {
       "source": "src/factorlab/research/cross_sectional_registered.py",
@@ -42564,10 +42566,9 @@
     {
       "source": "src/factorlab/research/cross_sectional_workflow.py",
       "family": "p11-cross-sectional",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "factor_workloads needs qualify (17-36), freeze_contract (39-68), qualify_universe (71-93) and save. Extract those into public factor/data workflow; archive main (96-156) and original source-layout binding; new contracts get new identity.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current CLI stages require caller-supplied data/output/config; qualification, universe and freeze/economic dispatch contain no fixed market/window campaign. Installed source-layout handling tracked with current CLI implementation work.",
       "destination": "reproduction/p11-cross-sectional/snapshot/src/factorlab/research/cross_sectional_workflow.py",
       "module_header": "Reproducible P11-05 data qualification and frozen factor research.",
       "callables": [
@@ -42620,13 +42621,15 @@
       "bytes": 9445,
       "physical_lines": 160,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "implemented_public_extractions": {
         "qualify": "src/factorlab/experiments/factor_workloads.py",
         "freeze_contract": "src/factorlab/experiments/factor_workloads.py",
         "qualify_universe": "src/factorlab/experiments/factor_workloads.py"
       },
-      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED"
+      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current CLI stages require caller-supplied data/output/config; qualification, universe and freeze/economic dispatch contain no fixed market/window campaign. Installed source-layout handling tracked with current CLI implementation work."
     },
     {
       "source": "src/factorlab/research/cross_strategy/__init__.py",
@@ -46841,10 +46844,9 @@
     {
       "source": "src/factorlab/research/model_drift/controlled.py",
       "family": "model_drift",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Extract exactly the symbol/data dependency closure requested by public_consumers into the existing public owner subsystem; repoint these consumers, then archive original historical module and historical callers unchanged. No reverse dependency, new execution engine, or permanent re-export. Original commit/layout reproduces old hashes.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current registered model_drift controlled mode consumes caller protocol to exercise synthetic known-mechanism detector scenarios. No acquired market data, fixed historical result identity or external campaign orchestration; synthetic scenario defaults are current diagnostic workload behavior.",
       "destination": "reproduction/model_drift/snapshot/src/factorlab/research/model_drift/controlled.py",
       "module_header": "Known-mechanism synthetic detector experiments, not financial evidence.",
       "callables": [
@@ -46872,7 +46874,9 @@
       "bytes": 8063,
       "physical_lines": 123,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current registered model_drift controlled mode consumes caller protocol to exercise synthetic known-mechanism detector scenarios. No acquired market data, fixed historical result identity or external campaign orchestration; synthetic scenario defaults are current diagnostic workload behavior."
     },
     {
       "source": "src/factorlab/research/model_drift/distributions.py",
@@ -47793,10 +47797,9 @@
     {
       "source": "src/factorlab/research/multi_mechanism.py",
       "family": "p11-multi-mechanism",
-      "action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "research_batch needs run_registered; cross_sectional_study needs walk_forward_dates. Extract generic supplied-declaration replay and date-window closure; archive fixed candidate matrix/campaign/report scheduling and original identity. Preserve every registered stage.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current registered supplied-definition history execution, Champion/cash handling and OOS reservation/completion. Known consumed history and prior-study boundaries are current safety knowledge, not removable campaign defaults.",
       "destination": "reproduction/p11-multi-mechanism/snapshot/src/factorlab/research/multi_mechanism.py",
       "module_header": "Frozen multi-market campaign adapters for existing Paper and Champion engines.",
       "callables": [
@@ -47910,14 +47913,16 @@
       "bytes": 18793,
       "physical_lines": 313,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "implemented_public_extractions": {
         "funding_events": "src/factorlab/research/cross_sectional_data.py",
         "signal_funding_events": "src/factorlab/research/cross_sectional_data.py",
         "load_panel": "src/factorlab/research/cross_sectional_data.py",
         "walk_forward_dates": "src/factorlab/research/cross_sectional_study.py"
       },
-      "extraction_status": "PARTIAL_REGISTERED_CAMPAIGN_CONSUMER_REMAINS"
+      "extraction_status": "PARTIAL_REGISTERED_CAMPAIGN_CONSUMER_REMAINS",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current registered supplied-definition history execution, Champion/cash handling and OOS reservation/completion. Known consumed history and prior-study boundaries are current safety knowledge, not removable campaign defaults."
     },
     {
       "source": "src/factorlab/research/multi_mechanism_bh.py",

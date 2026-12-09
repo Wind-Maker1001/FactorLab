@@ -2734,5 +2734,16 @@
       "status": "TARGETED_PUBLIC_CONTRACT_PASSED",
       "contract": "Original function body unchanged; daily null variance approximation and sample-standardized moments retained, not replaced by empirical cross-trial DSR. Historical caller imports current primitive; synthetic public test imports metrics directly."
     }
+  ],
+  "ownership_corrections": [
+    {
+      "paths": [
+        "src/factorlab/research/cross_sectional_portfolios_frozen.py",
+        "src/factorlab/research/multi_mechanism.py",
+        "src/factorlab/research/cross_sectional_workflow.py",
+        "src/factorlab/research/model_drift/controlled.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    }
   ]
 }

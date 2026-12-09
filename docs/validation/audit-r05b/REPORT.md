@@ -247,3 +247,5 @@ Fixed prediction-market controllers and original rule-observation fixture retain
 Fixed MC eleven-window declarations and exclusive calendar assertion retired after local preservation. Current execution screening, terminal-touch and native wallet safety retained with caller-owned economics; four affected cases passed.
 
 PM 历史固定工程验收控制器 6 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
+
+Current ownership review corrected stale extraction decisions for caller-owned cross-sectional portfolios/workflow, registered multi-mechanism history with OOS safety, and controlled synthetic model-drift diagnostics. These are current public capabilities, not historical campaign residue; no financial behavior changed.
