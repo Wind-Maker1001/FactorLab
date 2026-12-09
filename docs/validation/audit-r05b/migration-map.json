@@ -69764,6 +69764,72 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Completed on-host S04 engineering controller retires after unchanged acceptance planning, timeout downgrade and exact fill/fee evidence helpers move to existing demo_acceptance owner. Current Decimal budget, atomic exit reservation, recovery, health, order and trade assertions remain; only exclusive controller source-text assertion retires with the preserved original."
+    },
+    {
+      "source": "tests/research/test_p8_r11_review_remediation.py",
+      "source_commit": "13622d85081004f9d668bcd70a409cf09a405a61",
+      "source_blob": "94125054e4a7c2a4af6d6a37bd23dff0f613705a",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged."
+    },
+    {
+      "source": "tests/fixtures/p8_r11/README.md",
+      "source_commit": "13622d85081004f9d668bcd70a409cf09a405a61",
+      "source_blob": "34c675c9e0ad4a9e7fc18221c471c1860ed183bb",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged."
+    },
+    {
+      "source": "tests/fixtures/p8_r11/mc_expanded_key_scenarios.csv",
+      "source_commit": "13622d85081004f9d668bcd70a409cf09a405a61",
+      "source_blob": "80febc2cedc72f7697e86102be23406ae69948c5",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged."
+    },
+    {
+      "source": "tests/fixtures/p8_r11/paired_ablations.csv",
+      "source_commit": "13622d85081004f9d668bcd70a409cf09a405a61",
+      "source_blob": "63993de7601c0de2e94e035509fd9a308f85b594",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged."
+    },
+    {
+      "source": "tests/fixtures/p8_r11/s02_handoff.json.gz",
+      "source_commit": "13622d85081004f9d668bcd70a409cf09a405a61",
+      "source_blob": "07d9b022fb5d582a4287ccb9f9c6539fbe2392a0",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged."
+    },
+    {
+      "source": "tests/fixtures/p8_r11/summary.json.gz",
+      "source_commit": "13622d85081004f9d668bcd70a409cf09a405a61",
+      "source_blob": "2c963be7918550b899f7d43cb2e4e965f9c8d827",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged."
     }
   ],
   "mixed_registration_closures": {

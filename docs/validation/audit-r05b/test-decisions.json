@@ -1752,63 +1752,68 @@
     },
     {
       "source": "tests/fixtures/p8_r11/README.md",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "HISTORICAL_RESEARCH_FIXTURE",
+      "action": "MIGRATE",
       "family": "grid-unified-lifecycle",
-      "reason": "Composed-path consumer is established; historical published campaign assertions and current financial remediation need a node partition.",
-      "status": "UNRESOLVED_RESOURCE_PARTITION",
+      "reason": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/research/test_p8_r11_review_remediation.py"
       ],
-      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py"
+      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation"
     },
     {
       "source": "tests/fixtures/p8_r11/mc_expanded_key_scenarios.csv",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "HISTORICAL_RESEARCH_FIXTURE",
+      "action": "MIGRATE",
       "family": "grid-unified-lifecycle",
-      "reason": "Composed-path consumer is established; historical published campaign assertions and current financial remediation need a node partition.",
-      "status": "UNRESOLVED_RESOURCE_PARTITION",
+      "reason": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/research/test_p8_r11_review_remediation.py"
       ],
-      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py"
+      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation"
     },
     {
       "source": "tests/fixtures/p8_r11/paired_ablations.csv",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "HISTORICAL_RESEARCH_FIXTURE",
+      "action": "MIGRATE",
       "family": "grid-unified-lifecycle",
-      "reason": "Composed-path consumer is established; historical published campaign assertions and current financial remediation need a node partition.",
-      "status": "UNRESOLVED_RESOURCE_PARTITION",
+      "reason": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/research/test_p8_r11_review_remediation.py"
       ],
-      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py"
+      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation"
     },
     {
       "source": "tests/fixtures/p8_r11/s02_handoff.json.gz",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "HISTORICAL_RESEARCH_FIXTURE",
+      "action": "MIGRATE",
       "family": "grid-unified-lifecycle",
-      "reason": "Composed-path consumer is established; historical published campaign assertions and current financial remediation need a node partition.",
-      "status": "UNRESOLVED_RESOURCE_PARTITION",
+      "reason": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/research/test_p8_r11_review_remediation.py"
       ],
-      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py"
+      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation"
     },
     {
       "source": "tests/fixtures/p8_r11/summary.json.gz",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "HISTORICAL_RESEARCH_FIXTURE",
+      "action": "MIGRATE",
       "family": "grid-unified-lifecycle",
-      "reason": "Composed-path consumer is established; historical published campaign assertions and current financial remediation need a node partition.",
-      "status": "UNRESOLVED_RESOURCE_PARTITION",
+      "reason": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "consumers": [
         "tests/research/test_p8_r11_review_remediation.py"
       ],
-      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py"
+      "fixture_entry_dependency": "tests/research/test_p8_r11_review_remediation.py",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation"
     },
     {
       "source": "tests/fixtures/research/bars.csv",
@@ -27594,11 +27599,11 @@
     },
     {
       "source": "tests/research/test_p8_r11_review_remediation.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "CURRENT_SOFTWARE_TEST",
+      "action": "KEEP_AFTER_SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Published P8-R11 parity and paired-ablation CSV outcome assertions move with all five frozen resources. Full original current and committed test/resources are preserved locally and in original Git. Synthetic comparison/null serialization, unrounded Holm precision, lifecycle peak/overlap and all checkpoint/recovery assertions remain unchanged.",
+      "status": "SPLIT_APPLIED",
       "purpose": "Targeted regression tests for PR #252 independent review remediation:\n\n- P2-1: MC missing L0 comparison null semantics, path identity matching, serialization & handoff parity.\n- P2-2: Strict separation of fixed-parameter mechanism ablations vs lifecycle-reoptimized pipelines + unrounded Holm.\n- P2-3: Event-level authoritative exit-order peak monitoring across scenarios A..I (including injected overlap=2).\n- P3-1: Exact 36-cell historical B2/B5 equivalence scope & zero-slippage counterexample preservation.\n- Preexisting R10 defect: FundingSensitiveGrid entry_time_utc & explicit decision state checkpoint recovery\n  (continuous vs restored parity, partial fills, age exit, full exit cleanup, F08 rotation, legacy checkpoint).",
       "fixtures": [],
       "test_functions": [
@@ -27663,7 +27668,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation"
     },
     {
       "source": "tests/research/test_p8_r11_unified_lifecycle.py",

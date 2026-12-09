@@ -479135,6 +479135,31 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "tests/fixtures/p8_r11/README.md": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tests/fixtures/p8_r11/mc_expanded_key_scenarios.csv": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tests/fixtures/p8_r11/paired_ablations.csv": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tests/fixtures/p8_r11/s02_handoff.json.gz": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "tests/fixtures/p8_r11/summary.json.gz": {
+      "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "tests/integrations/measure_demo_reconciliation_m14.py": {
       "destination": "archives/engineering/reconciliation-measurement/snapshot/tests/integrations/measure_demo_reconciliation_m14.py",
       "research_commit": null,

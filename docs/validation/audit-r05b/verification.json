@@ -2,8 +2,8 @@
   "status": "IN_PROGRESS",
   "public_baseline": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
   "research_baseline": "88cb5c2fb15104aebd9b5d8e568f9b3b9498aa95",
-  "public_removal": "NOT_STARTED",
-  "research_preservation": "COPIED_NOT_YET_COMMITTED",
+  "public_removal": "IN_PROGRESS_PRESERVED_BATCHES_COMMITTED_PUSHED",
+  "research_preservation": "RESEARCH_FIRST_PUSHED_WITH_RESTRICTED_LOCAL_ARCHIVE_EXCLUSIONS",
   "checks": [
     {
       "name": "signed_fifo_current_consumers",
@@ -3954,10 +3954,22 @@
         "tools/validate_p8_s04_demo.py"
       ],
       "validation": "Targeted acceptance budget and health-schema tests passed after unchanged helper extraction. Operational controller was not executed."
+    },
+    {
+      "project": "p8-r11-published-parity",
+      "public_removed": [
+        "tests/fixtures/p8_r11/README.md",
+        "tests/fixtures/p8_r11/mc_expanded_key_scenarios.csv",
+        "tests/fixtures/p8_r11/paired_ablations.csv",
+        "tests/fixtures/p8_r11/s02_handoff.json.gz",
+        "tests/fixtures/p8_r11/summary.json.gz"
+      ],
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p8r11-parity-final-preservation",
+      "validation": "Patch preparation preserved AST of all other test functions; synthetic Holm prefix retained. No test execution recorded by this helper."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1853,
+    "removed_paths": 1858,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
