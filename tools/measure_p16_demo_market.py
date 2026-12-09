@@ -10,7 +10,7 @@ from time import monotonic, process_time
 import urllib.parse
 import urllib.request
 
-from capture_p11_01_binance_market import BASE
+from factorlab.integrations.binance_futures_trading.protocol import Environment
 from factorlab.integrations.binance_futures_trading.market_admission import PublicHistoryAdmission, HISTORY_PATHS
 from factorlab.integrations.binance.market import symbol_name
 from factorlab.integrations.binance_futures_trading.demo_market_feed import read_closed_bars
@@ -47,7 +47,7 @@ class CaptureReader:
         self.counts[path] += 1
         started = monotonic()
         query = urllib.parse.urlencode(params or {})
-        url = BASE + path + ('?' + query if query else '')
+        url = Environment.DEMO.host + path + ('?' + query if query else '')
         with urllib.request.urlopen(url, timeout=15) as response:
             headers = dict(response.headers.items())
             payload = json.load(response)

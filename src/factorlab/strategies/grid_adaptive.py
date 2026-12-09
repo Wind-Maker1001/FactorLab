@@ -12,6 +12,7 @@ from typing import Any
 from factorlab.trading.fifo import D
 from factorlab.trading.contracts import Side, ZERO
 from .grid_execution import GridExecution
+from .grid import GridConfig
 
 
 def parse_utc(value: str | datetime) -> datetime:
@@ -600,3 +601,94 @@ class VolatilityAdaptiveGrid(GridExecution):
                 )
                 self._rebuild(price_f, spacing)
 
+
+
+def validate_hourly_timeline(
+    values: Any, *, start: datetime | None = None, end: datetime | None = None,
+) -> pd.DatetimeIndex:
+    """Reject malformed hours in source order; never sort, deduplicate or fill."""
+    import pandas as pd
+
+    stamps = [pd.Timestamp(v) for v in values]
+    if not stamps or any(pd.isna(t) or t.tzinfo is None for t in stamps):
+        raise ValueError("Complete timezone-aware UTC hourly timeline required")
+    times = pd.DatetimeIndex([t.tz_convert("UTC") for t in stamps])
+    if times.has_duplicates:
+        raise ValueError("Duplicate hourly timestamps")
+    if not times.is_monotonic_increasing:
+        raise ValueError("Hourly timestamps must be strictly increasing")
+    if not times.equals(times.floor("h")):
+        raise ValueError("UTC timestamps must align to whole hours")
+    expected = pd.date_range(
+        start if start is not None else times[0],
+        end if end is not None else times[-1] + pd.Timedelta(hours=1),
+        freq="h", inclusive="left",
+    )
+    if not times.equals(expected):
+        raise ValueError("Missing hourly bars or incorrect coverage boundary; no filling permitted")
+    return times
+
+def synthetic_hourly_funding_events(
+    dates: Any, closes: Any, *, constant_hourly_bps: float | None = None,
+    regime_switch_bps: tuple[int, float, float] | None = None,
+) -> list[tuple[datetime, Decimal, Decimal, str]]:
+    """One settlement per observed bar close, shared by signals and accounting."""
+    events = []
+    for i, (date, close) in enumerate(zip(dates, closes)):
+        if constant_hourly_bps is not None:
+            bps = constant_hourly_bps
+        else:
+            assert regime_switch_bps is not None
+            switch, pre, post = regime_switch_bps
+            bps = pre if i < switch else post
+        events.append((
+            parse_utc(date) + timedelta(hours=1, microseconds=-1),
+            D(str(close)), D(str(bps)) / D(10000), "SyntheticHourly",
+        ))
+    return events
+
+def make_grid_config(
+    anchor_price: float,
+    *,
+    half_width_pct: float = 0.01,
+    max_cash_committed: float = 10.0,
+    fee_bps: float = 3.0,
+    slippage_bps: float = 2.0,
+    order_ttl: int = 100,
+    breakout: str = "pause",
+) -> GridConfig:
+    """Create a GridConfig aligned to the R08 single-level control structure."""
+    half_w = max(0.002, min(0.20, float(half_width_pct)))
+    lower = round(anchor_price * (1.0 - half_w), 2)
+    upper = round(anchor_price * (1.0 + half_w), 2)
+    if lower >= anchor_price:
+        lower = round(anchor_price - 0.02, 2)
+    if upper <= anchor_price:
+        upper = round(anchor_price + 0.02, 2)
+    return GridConfig(
+        mode="arithmetic",
+        lower=lower,
+        upper=upper,
+        levels=1,
+        initial_cash=10000.0,
+        initial_inventory=0,
+        initial_price=round(anchor_price, 2),
+        quantity=1,
+        max_inventory=1,
+        max_cash_committed=float(max_cash_committed),
+        atr_window=3,
+        atr_multiplier=1.0,
+        rebuild_threshold=2.0,
+        min_rebuild_interval=3,
+        max_turnover=10.0,
+        breakout=breakout,
+        max_drawdown=0.2,
+        minimum_price=0.01,
+        minimum_quantity=1,
+        fee_bps=float(fee_bps),
+        slippage_bps=float(slippage_bps),
+        order_ttl=int(order_ttl),
+        center_rule="last_close",
+        expiry_reseed_limit=0,
+        expiry_reseed_interval=100,
+    )

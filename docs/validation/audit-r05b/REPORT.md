@@ -91,3 +91,9 @@ Regime campaign：353 份派生回放、统计及合成诊断结果已保全推�
 Regime 派生结果公共闭包：科研提交 `b78563dff4b9184717a3376b0a017cfafbcc7227` 保全后移除 351 份历史结果；保留仍被历史 benchmark 使用的 A-schedule.csv 及旧审计引用的 protocol.json，继续处理其消费者。112 份许可待确认原件保持不动。
 
 P20 混合测试已物理拆分：原测试完整保全于科研提交 `552a15e4b2147bff4aa7da7e59fd022f7aa41a2a` 后迁出；共享预处理、状态传递及 reload 断言留在 test_neural_models.py，复用此前两个参数用例通过结果。历史固定矩阵与 P20 dispatcher 断言原样保留。
+
+现有 factorlab-py313 环境默认收集通过：14493/14501 项，8 deselected，287.41s；torch/mcp 可选模块各有模块级 skip。测量工具依赖修复定向验证 5 passed in 1.09s。该收集口径在后续 P20 测试迁出之前。
+
+Binance 金融依赖闭包：预算持久化 broker、执行假设、限价退出规划提取到 research.paper_execution；因果小时输入、合成 funding 和 Grid 配置构造扩展既有 strategies.grid_adaptive。函数体不变，旧研究入口改为使用同一公共实现，定向回归运行中。原始文件在仓库外本地保全，未据此授权上传含历史观察的源码。
+
+执行原语提取定向回归：18 passed in 17.16s，覆盖离线生命周期、限价退出及因果 funding。
