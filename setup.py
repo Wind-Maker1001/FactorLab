@@ -59,7 +59,8 @@ class SourceDistribution(sdist):
         provenance = source_provenance()
         if (ROOT / '.git').exists():
             tracked = subprocess.check_output(
-                ['git', '-C', str(ROOT), 'ls-files', '-z']).decode('utf-8').split('\0')
+                ['git', '-C', str(ROOT), 'ls-tree', '-rz', '--name-only', 'HEAD']
+            ).decode('utf-8').split('\0')
             manifest = manifest_maker(self.distribution)
             manifest.ensure_finalized()
             manifest.filelist = FileList()

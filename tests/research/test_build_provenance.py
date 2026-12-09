@@ -174,7 +174,7 @@ def test_dirty_build_inputs_are_rejected(checkout, path):
         runpy.run_path(str(checkout / 'setup.py'))['source_provenance']()
 
 
-@pytest.mark.parametrize('change', ['modified', 'deleted', 'staged', 'untracked'])
+@pytest.mark.parametrize('change', ['modified', 'deleted', 'staged', 'staged_deleted', 'untracked'])
 def test_dirty_sdist_only_input_is_rejected(checkout, change):
     config = checkout / 'configs/study.json'
     config.parent.mkdir()
@@ -184,8 +184,10 @@ def test_dirty_sdist_only_input_is_rejected(checkout, change):
     git(checkout, 'add', '.')
     git(checkout, '-c', 'user.name=Packaging Test', '-c', 'user.email=packaging@example.invalid',
         '-c', 'commit.gpgsign=false', 'commit', '-m', 'Include source-only configuration')
-    if change == 'deleted':
+    if change in ('deleted', 'staged_deleted'):
         config.unlink()
+        if change == 'staged_deleted':
+            git(checkout, 'add', str(config))
     elif change == 'untracked':
         (config.parent / 'new.json').write_text('{}')
     else:
