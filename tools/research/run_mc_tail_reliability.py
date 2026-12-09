@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 
 from factorlab.experiments.mc_tail_reliability import run_reliability
 
@@ -23,8 +23,10 @@ def main(argv=None):
     parser.add_argument('--grid-paths', type=int, default=2)
     parser.add_argument('--grid-config', type=Path, required=True)
     parser.add_argument('--grid-rules', type=Path, required=True)
+    parser.add_argument('--execution', type=Path, required=True)
     args = parser.parse_args(argv)
     values = vars(args)
+    values['execution'] = json.loads(values['execution'].read_text())
     values['config'] = GridConfig(**json.loads(values.pop('grid_config').read_text()))
     values['rules'] = GridRules(**{k: D(v) for k, v in json.loads(values.pop('grid_rules').read_text()).items()})
     result = run_reliability(**vars(args), command=[sys.executable, *sys.argv])

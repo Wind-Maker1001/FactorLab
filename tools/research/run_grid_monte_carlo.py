@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 from factorlab.experiments.grid_monte_carlo import historical_input
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 
@@ -21,8 +21,7 @@ def add_path_arguments(parser):
 
 
 def load_grid_inputs(snapshot, as_of, *, root=None,
-                     baseline_config='configs/grid_paper_nvda_hourly.json',
-                     baseline_rules='configs/grid_paper_nvda_rules.json', mode='geometric'):
+                     baseline_config, baseline_rules, mode='geometric'):
     root = Path(__file__).resolve().parents[2] if root is None else root
     config = replace(GridConfig(**json.loads((root / baseline_config).read_text())), mode=mode)
     rules = GridRules(**{k: D(v) for k, v in json.loads((root / baseline_rules).read_text()).items()})

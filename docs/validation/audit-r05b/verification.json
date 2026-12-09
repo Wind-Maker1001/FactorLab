@@ -3534,7 +3534,13 @@
       "public_removed": [
         "docs/validation/p8-s04/official-demo-acceptance.json"
       ],
-      "validation": "Synthetic account schema targeted validation is recorded separately after patch application; all existing safety assertions are retained."
+      "validation": "48 account-health schema tests passed in 1.02 seconds using an independently declared synthetic account. All existing reserved-exit, last-post, NAV, margin and invalid-funds safety assertions are retained."
+    },
+    {
+      "project": "mc-execution-consumer-closure",
+      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
+      "public_removed": [],
+      "validation": "64 affected execution cases passed before import switch; two explicit execution/F06 constructor cases and 15 direct Paper assertions passed after owner rebinding. Caller capital=2000 reaches actual account equity and matching return/utilization denominators; neutral original-economics export identity remains unchanged."
     }
   ],
   "incremental_delivered_inventory": {

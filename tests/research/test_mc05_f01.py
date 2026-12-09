@@ -13,7 +13,7 @@ from tests.research.test_mc_grid_tail_convergence import settings
 def harness(tmp_path, monkeypatch, *, budget=1.1, models=('gbm', 'moving_block_bootstrap')):
     definition, config, rules = settings()
     row = study.account_metrics(np.full(5, config.initial_price), start=definition['start'],
-        config=config, rules=rules, capacity='0.10', output=tmp_path/'reference')
+        config=config, rules=rules, execution=definition, capacity='0.10', output=tmp_path/'reference')
     definition['models'] = list(models)
     definition['experiment'] |= dict(admission_unit='model_all_seeds', sizes=[8, 16],
         steps=4, resamples=9, budget_seconds=budget)

@@ -1,5 +1,6 @@
 """Run bounded MC-03 close-only research; never connects to a trading venue."""
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -19,11 +20,15 @@ def main():
     add_input_arguments(parser)
     parser.add_argument('--threshold-as-of', required=True, help='observation-time prefix boundary, not acquisition time')
     add_path_arguments(parser)
+    parser.add_argument('--baseline-config', required=True)
+    parser.add_argument('--baseline-rules', required=True)
+    parser.add_argument('--execution', type=Path, required=True)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    config, rules, inputs, receipt = load_grid_inputs(args.snapshot, args.as_of, root=root)
+    config, rules, inputs, receipt = load_grid_inputs(args.snapshot, args.as_of, root=root,
+        baseline_config=args.baseline_config, baseline_rules=args.baseline_rules)
     run_study(args.output, inputs=inputs, receipt=receipt, config=config, rules=rules,
-        start=args.start, threshold_as_of=args.threshold_as_of,
+        start=args.start, threshold_as_of=args.threshold_as_of, execution=json.loads(args.execution.read_text()),
         plan=PathPlan(n_paths=args.paths, n_steps=args.steps, batch_size=args.batch_size, seed=args.seed),
         regime_config=RegimeConfig(), code=capture_provenance(root)['code'], command=[sys.executable, *sys.argv])
 

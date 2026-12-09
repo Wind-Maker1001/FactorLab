@@ -24116,6 +24116,154 @@
       ],
       "preservation_record_commit": "b260d0aab2b82145f39ad013627f9915db2578ff",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-s04-fixture-final-preservation"
+    },
+    {
+      "project": "mc-execution-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/profile_grid_batch.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "c9a20f9ad0be6252089db092da9e967b8749eba2"
+        },
+        {
+          "source": "tools/research/run_grid_batch.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "77ec7d9aaa67981db37f75ed089646e2f2561bb6"
+        },
+        {
+          "source": "tests/research/test_grid_monte_carlo.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "40d7be135a288d5199c067b873359f863d970333"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_monte_carlo.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "fc1ec413d0efe8f13d8a38e3d15ed7b99d165e5f"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_grid_tail_convergence.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "cb8a7478364ed7385b5532c9915b5b23ee6e4ee5"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_regime_jump.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "f1c81b97876d1395b29e73bab3042cdddc58ed54"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_regime_risk_budget.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "562b0b50ac1a03cffecb6e87def504bfbd678577"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_tail_reliability.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "f906b18add9afb69583f07d3b95b8afd8ae9d0b6"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_grid_tail_f04a.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "99ca3ad1c5d3f8a37f41570922f316ddaac5138a"
+        },
+        {
+          "source": "src/factorlab/experiments/mc05_f06.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "ead6054fd031a3e6d76cd70b272485c4b12f0a88"
+        },
+        {
+          "source": "src/factorlab/experiments/mc05_f06_audit.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "0f8345f392df8d7ab06c47cbd05a84f371f47acf"
+        },
+        {
+          "source": "tools/research/run_mc_regime_risk_budget.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "ac2b2de159a8033960b42ac514a8028e31fa62dd"
+        },
+        {
+          "source": "tools/research/run_mc_regime_jump.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "ef10894f6392aa5c1af631bc4dd6ba335719073b"
+        },
+        {
+          "source": "tools/research/run_grid_monte_carlo.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "13bad1235e52282178b1b2013bb15f0129b0d5a9"
+        },
+        {
+          "source": "tools/research/run_mc_tail_reliability.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "f2f00f3b8e4e5758f6b67d2dc441f794ec4661d7"
+        },
+        {
+          "source": "tools/research/run_mc05_f06.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "47f95e33ecd23ced48eff6cd9b2d11489b222515"
+        },
+        {
+          "source": "tools/research/validate_grid_permutation.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "5591f96171bc37a4d33540d40e078258cb1a9046"
+        },
+        {
+          "source": "tests/research/test_mc_regime_jump.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "66f876005279bbd7ef619dab1d61e88edbca5999"
+        },
+        {
+          "source": "tests/research/test_mc_regime_risk_budget.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "60b05d73e0728ca6749c5ef4e45c05c206a31030"
+        },
+        {
+          "source": "tests/research/test_mc_tail_reliability.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "28ee0545c3f49cc35b21a9718408239130033cac"
+        },
+        {
+          "source": "tests/research/test_mc05_f01.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "11c69800ffd4c61210de289fba5272f0869795fc"
+        },
+        {
+          "source": "tests/research/test_mc_grid_tail_convergence.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "d4e198ff1cd7112f7df0a8ccd2ec654b24d574de"
+        },
+        {
+          "source": "tools/research/run_mc05_f03.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "cd1f568fcc30da7b8d28a84d438cfd050636be8c"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_grid_tail_f03_report.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "9ae69ea7f5041a4b31a29b127240c222e07c0bd0"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_grid_tail_f03_financial.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "7f95b28b4ad5f7deac260de5133eec0327b394e7"
+        },
+        {
+          "source": "src/factorlab/experiments/mc_grid_tail_f04a_diagnostics.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "9297060c5ea8f221b3b685c6eb172479ed4fac4f"
+        },
+        {
+          "source": "tests/research/test_mc05_f04c_02.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "377d501dadfd7826632e1f7a45bd741a609e4d9a"
+        },
+        {
+          "source": "tools/research/run_mc_grid_tail_convergence.py",
+          "source_commit": "b5fa419bce70adad8a720449e00c78bfb88e54f5",
+          "source_blob": "eb07922f0911d39a8ee6a9c6cc9d9d1b8dd06053"
+        }
+      ],
+      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation"
     }
   ]
 }

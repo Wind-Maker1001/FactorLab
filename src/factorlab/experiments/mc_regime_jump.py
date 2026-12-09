@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from factorlab.experiments.grid_monte_carlo import distribution, evaluate_path, stress_paths
-from factorlab.experiments.grid_paper import _write
+from factorlab.research.paper import _write
 from factorlab.experiments.tracker import ExperimentTracker
 from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloRunner
 from factorlab.research.regime_jump import CalibrationError, JumpConfig, JumpStress, PathPlan, RegimeBootstrap, RegimeConfig
@@ -54,11 +54,11 @@ def scenario_models(inputs, receipt, *, threshold_as_of, regime_config=RegimeCon
     return models, rejection
 
 
-def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of,
+def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of, execution,
               plan=PathPlan(), regime_config=RegimeConfig(), code=None, command=()):
     """Keep only compact rows and one terminal-worst price path per arm."""
-    if len(inputs.assets) != 1 or inputs.assets[0] != 'BINANCE:USDM:NVDAUSDT':
-        raise ValueError('existing Grid adapter requires the single NVDAUSDT asset')
+    if len(inputs.assets) != 1 or inputs.assets[0] != execution['instrument_id']:
+        raise ValueError('Grid adapter requires the declared single asset')
     if plan.n_paths > 64 or plan.n_steps > 336:
         raise ValueError('Grid comparison is bounded to 64 paths/model and 336 steps')
     if plan.seed + (plan.n_paths - 1) // plan.batch_size >= 2**32:
@@ -83,7 +83,7 @@ def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of,
 
         def execute(model, path_id, prices, stochastic):
             result = evaluate_path(prices, start=start, config=config, rules=rules,
-                capacity='0.10', output=account)
+                capacity='0.10', output=account, execution=execution)
             rows.append(dict(model=model, path_id=path_id, stochastic=stochastic, **result))
             if model not in representatives or result['terminal_nav'] < representatives[model]['terminal_nav']:
                 representatives[model] = dict(path_id=path_id, terminal_nav=result['terminal_nav'],
@@ -121,16 +121,16 @@ def run_study(output, *, inputs, receipt, config, rules, start, threshold_as_of,
     summaries = {name: distribution([r for r in rows if r['model'] == name])
         for name in ('gbm', 'moving_block_bootstrap', *models)}
     definition = dict(model='mc_regime_jump/v1', parameters=dict(plan=asdict(plan),
-        regime=asdict(regime_config), threshold_as_of=threshold_as_of, start=start,
+        regime=asdict(regime_config), threshold_as_of=threshold_as_of, start=start, execution=execution,
         grid=asdict(config), rules={k: str(v) for k, v in asdict(rules).items()},
         synthetic_capacity='0.10', scenario='CLOSE_ONLY_SCENARIO'), dataset=receipt,
         factors=[], label={}, windows=dict(train=receipt['observations'], validation=None, test=None),
-        walk_forward={}, costs=dict(fee_rate='.0004', slippage='.0006', funding='NOT_SIMULATED'))
+        walk_forward={}, costs=execution['costs'])
     summary = dict(distributions=summaries, deterministic=[r for r in rows if not r['stochastic']],
         historical_calibration_rejection=rejection, confidence=.95,
         tail_observations=.05 * plan.n_paths, deterministic_in_probability_distribution=False,
         qualification='SYNTHETIC_RISK_SCENARIO; NOT_MARKET_STATISTICALLY_VALIDATED',
-        risk_definition=dict(loss='1-terminal_NAV/1000', var='linear loss quantile',
+        risk_definition=dict(loss='1-terminal_NAV/initial_capital', var='linear loss quantile',
             cvar='fractional worst (1-confidence)*n loss mean', maximum_drawdown='hourly fraction from running peak including initial equity'),
         evidence=['NO LIVE MONEY', 'SIMULATED_CLOSE_ONLY_PRICES', 'SYNTHETIC_PAPER_EXECUTION'],
         performance=dict(total_seconds=perf_counter() - started, generation_seconds=generation_seconds,

@@ -7,7 +7,7 @@ from factorlab.experiments.mc05_f06 import load_definition, run_study
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--definition', type=Path, default=Path('configs/research/mc05_f06.json'))
+    parser.add_argument('--definition', type=Path, required=True)
     parser.add_argument('--snapshot', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--steps', type=int, choices=(168, 720, 2160), default=168)

@@ -22260,10 +22260,10 @@
     {
       "source": "tests/research/test_grid_monte_carlo.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Close-only scenario accounting, timing and shared numerical contracts.",
       "fixtures": [
         "setup"
@@ -22313,7 +22313,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b"
     },
     {
       "source": "tests/research/test_grid_p2_regressions.py",
@@ -23920,10 +23921,10 @@
     {
       "source": "tests/research/test_mc05_f01.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -23957,7 +23958,8 @@
           "family": "mc-05-grid-tail",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b"
     },
     {
       "source": "tests/research/test_mc05_f02.py",
@@ -24058,7 +24060,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Fixed eleven-window declarations/exclusive calendar assertion retired. Generic order screening and native Paper wallet reconstruction retain explicit caller-owned symbol/capital/fee inputs and independent synthetic identities. Complete originals locally retained.",
+      "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
@@ -24135,7 +24137,7 @@
           "lifecycle": "CORE"
         }
       ],
-      "preservation_record_commit": "375fa4fe611b98cf507bb622aa4dc6ab15c6b05f"
+      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b"
     },
     {
       "source": "tests/research/test_mc05_f04c_02_offline.py",
@@ -24525,7 +24527,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "F06 and convergence current tests use independent synthetic grid and study declarations instead of historical repository configuration. Versioned RNG seed and slot semantics, conditioned-tail inventory and participation assertions remain intact.",
+      "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
@@ -24584,7 +24586,7 @@
           "lifecycle": "CORE"
         }
       ],
-      "preservation_record_commit": "dbbba1c366ebba9daa0be359c2152c2c24bd8764"
+      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b"
     },
     {
       "source": "tests/research/test_mc_grid_tail_f04a.py",
@@ -24656,10 +24658,10 @@
     {
       "source": "tests/research/test_mc_regime_jump.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "MC-03 orchestration separates probability groups and reuses Paper authority.",
       "fixtures": [],
       "test_functions": [
@@ -24721,14 +24723,15 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b"
     },
     {
       "source": "tests/research/test_mc_regime_risk_budget.py",
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Current registered regime and budget consumers use equivalent existing owners. Duplicate budget module and fixed funding base/stress run retired; complete originals locally preserved.",
+      "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "status": "SPLIT_VALIDATED",
       "purpose": "Causal paired research, accounting and retained low-participation outcomes.",
       "fixtures": [],
@@ -24796,14 +24799,14 @@
           "lifecycle": "CORE"
         }
       ],
-      "preservation_record_commit": "cc5a2e5c6fa4fa13851997f07fca69c16ffe4688"
+      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b"
     },
     {
       "source": "tests/research/test_mc_tail_reliability.py",
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Monte Carlo reliability requires caller grid configuration and instrument rules, including explicit CLI inputs. Repository historical NVDA configuration fallback retires with original sources preserved. Registered workers, group completeness, budget admission and statistical behavior remain unchanged.",
+      "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
       "status": "SPLIT_VALIDATED",
       "purpose": "Independent references for conditional path uncertainty and experiment records.",
       "fixtures": [],
@@ -24842,7 +24845,7 @@
           "lifecycle": "CORE"
         }
       ],
-      "preservation_record_commit": "e4bb8a9a42f1b3797c68fb34d75055fa47497908"
+      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b"
     },
     {
       "source": "tests/research/test_model_benchmark_exchange.py",

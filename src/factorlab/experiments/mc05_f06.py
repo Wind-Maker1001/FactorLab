@@ -55,7 +55,7 @@ def load_definition(path, root):
 def batch_configuration(definition):
     return BatchGridConfig(GridConfig(**definition['grid']),
         GridRules(**{k: Decimal(v) for k, v in definition['rules'].items()}),
-        capital=Decimal(str(definition['grid']['initial_cash'])),
+        capital=Decimal(str(definition['capital'])),
         fee_rate=Decimal(definition['costs']['fee_rate']),
         slippage=Decimal(definition['costs']['slippage']),
         capacity=Decimal(definition['capacity']))

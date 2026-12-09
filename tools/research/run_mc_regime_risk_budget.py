@@ -18,7 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--snapshot', required=True)
     parser.add_argument('--output', required=True)
-    parser.add_argument('--config', default='configs/research/p7-r14-regime-risk-budget.json')
+    parser.add_argument('--config', required=True)
     parser.add_argument('--smoke', action='store_true', help='frozen 2-model/2-path/48-hour A/B engineering gate')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
@@ -38,7 +38,7 @@ def main():
     if args.smoke:
         command.append('--smoke')
     result = run_study(args.output, inputs=inputs, receipt=receipt, config=config, rules=rules,
-        start=design['start'], threshold_as_of=design['threshold_as_of'], plan=plan,
+        start=design['start'], threshold_as_of=design['threshold_as_of'], execution=design, plan=plan,
         models=('jump_background', 'jump_down') if args.smoke else tuple(design['models']),
         calibration_seed=design['calibration_seed'], calibration_paths=design['calibration_paths'],
         static_control=not args.smoke, capacity=design['capacity'],

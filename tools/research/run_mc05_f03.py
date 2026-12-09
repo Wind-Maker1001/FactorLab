@@ -40,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phase', choices=('pilot', 'formal', 'report'))
     parser.add_argument('--snapshot', required=True)
-    parser.add_argument('--definition', default='configs/mc05_f03_grid_tail.json')
+    parser.add_argument('--definition', required=True)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--calibration', type=Path)
     parser.add_argument('--baseline-run', type=Path)

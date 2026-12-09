@@ -7,7 +7,7 @@ import sqlite3
 
 import pandas as pd
 
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 from factorlab.experiments.mc_grid_tail_convergence import price_digest
 from factorlab.experiments.mc_grid_tail_f03_financial import capture_account_diagnostics
 from factorlab.trading.contracts import OrderStatus, ZERO

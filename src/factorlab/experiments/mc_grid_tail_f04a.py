@@ -18,7 +18,7 @@ import pandas as pd
 from factorlab._identity import source_context_root
 from factorlab.dataset.partitioned import directory_bytes
 from factorlab.experiments.grid_monte_carlo import historical_input
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 from factorlab.experiments.mc_grid_tail_convergence import _account_results, account_metrics, batches, price_digest, write
 from factorlab.experiments.mc_grid_tail_f03_resources import ResourceMonitor
 from factorlab.experiments.mc_grid_tail_f04a_diagnostics import capture_ttl_account
@@ -126,7 +126,7 @@ def _replay(prices, payload, *, definition, temporary, rules, configs, provenanc
                              config=asdict(config), rules=rules)
         row = account_metrics(
             prices, start=definition['start'], config=config, rules=rules, capacity=definition['capacity'],
-            output=account, provenance=provenance, diagnostic=diagnostic, latent=deepcopy(latent),
+            output=account, execution=definition, provenance=provenance, diagnostic=diagnostic, latent=deepcopy(latent),
             accounting_evidence=True, account_id=account_id,
         )
         if any(row[key] != 0 for key in RESIDUALS):

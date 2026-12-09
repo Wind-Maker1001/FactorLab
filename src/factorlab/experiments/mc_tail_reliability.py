@@ -10,7 +10,7 @@ import pandas as pd
 
 from factorlab.compute import ComputeConfig
 from factorlab.experiments.grid_monte_carlo import historical_input, evaluate_path
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 from factorlab.experiments.provenance import capture_provenance
 from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloRunner
 from factorlab.research.monte_carlo.reliability import summarize_paths, repeat_summary
@@ -53,7 +53,7 @@ def _write(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False, default=str)+'\n', encoding='utf-8')
 
 
-def run_reliability(output, *, snapshot, as_of, start, config, rules, budget_seconds=600.,
+def run_reliability(output, *, snapshot, as_of, start, config, rules, execution, budget_seconds=600.,
                     seeds=SEEDS, sizes=SIZES, resamples=999, steps=168,
                     batch_size=256, grid_paths=2, command=()):
     """Run complete seed groups when measured costs fit, recording every skipped cell.
@@ -175,7 +175,7 @@ def run_reliability(output, *, snapshot, as_of, start, config, rules, budget_sec
             begin = perf_counter()
             with tempfile.TemporaryDirectory(prefix='factorlab-mc02-') as temporary:
                 account = evaluate_path(prices, start=start, config=config, rules=rules,
-                    capacity='.10', output=Path(temporary)/'account')
+                    capacity='.10', output=Path(temporary)/'account', execution=execution)
             grid_rows.append(dict(model=model, seed=seeds[0], path_index=i, seconds=perf_counter()-begin,
                 metrics=account, generation=result.metadata,
                 qualification='ENGINEERING_INTERFACE_ONLY_NOT_GRID_TAIL_CONVERGENCE'))
@@ -185,7 +185,7 @@ def run_reliability(output, *, snapshot, as_of, start, config, rules, budget_sec
     for model in MODELS:
         sample = [r['metrics'] for r in grid_rows if r['model']==model]
         if sample:
-            grid_statistics[model] = summarize_paths([1-r['terminal_nav']/1000 for r in sample],
+            grid_statistics[model] = summarize_paths([1-r['terminal_nav']/r['initial_capital'] for r in sample],
                 [r['maximum_drawdown'] for r in sample], resamples=resamples,
                 bootstrap_seed=(seeds[0]+1000003) % 2**32)
     result = dict(rows=rows, skipped=skipped, seed_summaries=repeat_summary(rows),

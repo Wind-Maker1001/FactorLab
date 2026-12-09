@@ -5,7 +5,7 @@ import numpy as np
 
 from factorlab.experiments.grid_fifo import attribution
 from factorlab.experiments.grid_monte_carlo import close_bars
-from factorlab.experiments.grid_paper import run_experiment
+from factorlab.research.paper import run_experiment
 from factorlab.experiments.mc_grid_tail_convergence import write
 from factorlab.research.grid_simulation import COLUMNS, UnsupportedGridSimulation, simulate
 from factorlab.trading.contracts import Market
@@ -71,8 +71,8 @@ def audit_selected(output, *, definition, config, model, seed, steps, terminal,
         efficiency_ratio='abs(log endpoint return) / sum(abs(log increments)); flat paths have zero efficiency',
         costs=dict(fee_rate=str(config.fee_rate), slippage=str(config.slippage),
                    slippage_accounting='included in execution price; not deducted twice'),
-        funding='NOT_SIMULATED', market='BINANCE_USDM',
-        instrument_id='BINANCE:USDM:NVDAUSDT', rtol=RTOL, atol=ATOL,
+        funding='NOT_SIMULATED', market=definition['market'],
+        instrument_id=definition['instrument_id'], rtol=RTOL, atol=ATOL,
         columns=list(COLUMNS), cases=[])
     write(output / 'audit.json', receipt, atomic=True)
     for path_id, case_labels in sorted(labels.items()):
@@ -98,7 +98,7 @@ def audit_selected(output, *, definition, config, model, seed, steps, terminal,
         run_experiment(paper_directory, bars=close_bars(prices, definition['start']),
             config=config.grid, rules=config.rules, capital=config.capital,
             fee_rate=config.fee_rate, slippage=config.slippage, interval='1h',
-            market=Market.BINANCE_USDM, instrument_id=receipt['instrument_id'],
+            market=Market(receipt['market']), instrument_id=receipt['instrument_id'],
             scenario='CLOSE_ONLY_SCENARIO', synthetic_capacity=config.capacity,
             research_wal=True)
         fifo = attribution(paper_directory)['summary']

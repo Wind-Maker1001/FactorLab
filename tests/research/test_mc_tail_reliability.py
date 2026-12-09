@@ -131,7 +131,7 @@ def test_all_sizes_seeds_recorded_and_compact_output(tmp_path,monkeypatch):
     inputs=historical()
     monkeypatch.setattr(study,'historical_input',lambda *args:(inputs,{'as_of':'2026-04-02T00:00:00Z'}))
     monkeypatch.setattr(study,'capture_provenance',lambda root:{'code':{'commit':'test'}})
-    result=study.run_reliability(tmp_path/'run',snapshot='unused',config=grid_config(),rules=grid_rules(),as_of='2026-04-02T00:00:00Z',
+    result=study.run_reliability(tmp_path/'run',snapshot='unused',execution=dict(capital=1000, market='BINANCE_USDM', instrument_id='BINANCE:USDM:NVDAUSDT', costs=dict(fee_rate='.0004', slippage='.0006')),config=grid_config(),rules=grid_rules(),as_of='2026-04-02T00:00:00Z',
         start='2026-04-03T00:00:00Z',seeds=(7,11),sizes=(20,40),resamples=9,steps=4,grid_paths=0)
     primary=[r for r in result['rows'] if r['phase']=='primary']
     assert {(r['model'],r['n_paths'],r['seed']) for r in primary} == {
@@ -149,7 +149,7 @@ def test_budget_skips_are_explicit(tmp_path,monkeypatch):
     inputs=historical()
     monkeypatch.setattr(study,'historical_input',lambda *args:(inputs,{}))
     monkeypatch.setattr(study,'capture_provenance',lambda root:{'code':{}})
-    result=study.run_reliability(tmp_path/'run',snapshot='unused',config=grid_config(),rules=grid_rules(),as_of='2026-04-02T00:00:00Z',
+    result=study.run_reliability(tmp_path/'run',snapshot='unused',execution=dict(capital=1000, market='BINANCE_USDM', instrument_id='BINANCE:USDM:NVDAUSDT', costs=dict(fee_rate='.0004', slippage='.0006')),config=grid_config(),rules=grid_rules(),as_of='2026-04-02T00:00:00Z',
         start='2026-04-03T00:00:00Z',budget_seconds=1e-9,seeds=(7,),sizes=(20,),resamples=9,grid_paths=0)
     assert not result['rows']
     assert any(r['reason']=='TIME_BUDGET' for r in result['skipped'])
@@ -171,6 +171,8 @@ def test_cli_arguments(monkeypatch,capsys,tmp_path):
     config_path, rules_path = tmp_path/'grid.json', tmp_path/'rules.json'
     config_path.write_text(json.dumps(asdict(grid_config())))
     rules_path.write_text(json.dumps(asdict(grid_rules()), default=str))
-    cli.main(['--grid-config',str(config_path),'--grid-rules',str(rules_path),'--snapshot','s','--as-of','a','--start','b','--output','o','--budget-seconds','15'])
+    execution_path = tmp_path/'execution.json'
+    execution_path.write_text(json.dumps(dict(capital=1000, market='BINANCE_USDM', instrument_id='BINANCE:USDM:NVDAUSDT', costs=dict(fee_rate='.0004', slippage='.0006'))))
+    cli.main(['--execution',str(execution_path),'--grid-config',str(config_path),'--grid-rules',str(rules_path),'--snapshot','s','--as-of','a','--start','b','--output','o','--budget-seconds','15'])
     assert received['budget_seconds']==15
     assert json.loads(capsys.readouterr().out)['status']=='COMPLETED'

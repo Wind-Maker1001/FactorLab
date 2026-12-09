@@ -7,7 +7,7 @@ from factorlab.experiments.mc_grid_tail_f04c_cases import extract_execution_case
 from factorlab.integrations.binance.market import MarketData
 from factorlab.experiments.grid_execution_audit import audit_account
 from factorlab.experiments.grid_execution_clock import ResearchExecution
-from factorlab.experiments.grid_paper import run_experiment
+from factorlab.research.paper import run_experiment
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
 from factorlab.trading.contracts import Market

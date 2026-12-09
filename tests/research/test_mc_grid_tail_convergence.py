@@ -7,7 +7,7 @@ import pandas as pd
 from types import SimpleNamespace
 
 from factorlab.experiments import mc_grid_tail_convergence as study
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 from factorlab.experiments.mc_grid_tail_convergence import account_metrics, grouped_statistics, batches
 from factorlab.research.monte_carlo.reliability import summarize_paths
 from factorlab.strategies.grid import GridConfig
@@ -24,7 +24,7 @@ def settings():
         rebuild_threshold=2, min_rebuild_interval=72, max_turnover=10,
         max_drawdown=.2, fee_bps=4, slippage_bps=6, mode='geometric', order_ttl=100)
     rules = GridRules(*map(D, ['.01','.01','.01','.01','5']))
-    definition = dict(grid=asdict(config), rules={k:str(v) for k,v in asdict(rules).items()},
+    definition = dict(capital=1000, market='BINANCE_USDM', instrument_id='BINANCE:USDM:NVDAUSDT', grid=asdict(config), rules={k:str(v) for k,v in asdict(rules).items()},
         start='2051-07-03T00:00:00Z', as_of='2051-07-02T00:00:00Z',
         threshold_as_of='2051-06-01T00:00:00Z', capacity='.10',
         costs=dict(fee_rate='.0004',slippage='.0006',funding='NOT_SIMULATED'),
@@ -38,7 +38,7 @@ def settings():
 def test_zero_fill_and_reproducibility(tmp_path):
     definition, config, rules = settings()
     metrics = [account_metrics(np.full(25, config.initial_price), start=definition['start'],
-        config=config, rules=rules, capacity='0.10', output=tmp_path/str(i)) for i in range(2)]
+        config=config, rules=rules, execution=definition, capacity='0.10', output=tmp_path/str(i)) for i in range(2)]
     assert metrics[0] == metrics[1]
     row = metrics[0]
     assert row['participation_class'] == 'zero_fills'
@@ -51,7 +51,7 @@ def test_zero_fill_and_reproducibility(tmp_path):
 def test_conditioned_tail_uses_mc02_definition(tmp_path):
     definition, config, rules = settings()
     row = account_metrics(np.linspace(config.initial_price, config.initial_price*.85, 25),
-        start=definition['start'], config=config, rules=rules, capacity='0.10', output=tmp_path/'down')
+        start=definition['start'], config=config, rules=rules, execution=definition, capacity='0.10', output=tmp_path/'down')
     assert row['traded'] and row['has_terminal_inventory']
     assert abs(row['reconciliation_residual']) < 1e-8
     flat = row | dict(terminal_nav=1000, traded=False, ever_inventory=False,
@@ -87,7 +87,7 @@ def test_budget_preserves_all_seeds_and_excludes_deterministic(tmp_path, monkeyp
 def test_complete_seed_group_statistics(tmp_path, monkeypatch):
     definition, config, rules = settings()
     row = account_metrics(np.full(5, config.initial_price), start=definition['start'],
-        config=config, rules=rules, capacity='0.10', output=tmp_path/'reference')
+        config=config, rules=rules, execution=definition, capacity='0.10', output=tmp_path/'reference')
     definition['experiment'] |= dict(sizes=[8], steps=4, resamples=9, budget_seconds=900)
     monkeypatch.setattr(study, 'scenario_models', lambda *a, **kw: ({'regime_historical': object(), 'jump_down': object()}, None))
     def execute(prices, **kw):

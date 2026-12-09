@@ -61,7 +61,7 @@ def _audit_paths(frame, path_evidence, *, inputs, receipt, config, rules, defini
     matches = 0
     serial_accounts = []
     with TemporaryDirectory(prefix='factorlab-mc05-f03-serial-') as temporary:
-        replay = partial(_replay_account, start=definition['start'], config=config, rules=rules,
+        replay = partial(_replay_account, start=definition['start'], config=config, rules=rules, execution=definition,
             capacity=definition['capacity'], temporary=temporary, include_path_evidence=True,
             provenance=capture_provenance(source_context_root()), diagnostic=capture_account_diagnostics)
         for model, size in completed.items():
@@ -134,7 +134,7 @@ def _execution_report(definition, actual, calibration, audit, completed, coverag
     d = definition['dataset']
     settings = definition['experiment']
     lines = ['# MC-05-F03 执行', '', ' '.join(outcome.values()), '',
-        f"NVDAUSDT，{d['source']}，1,000 USDT 初始资金，168 小时收盘模拟。",
+        f"{definition['instrument_id']}，{d['source']}，{definition['capital']} 初始资金，{settings['steps']} 小时收盘模拟。",
         f"数据版本 `{d['data_version']}`，bars SHA-256 `{d['bars_sha256']}`。",
         f"历史观察 {d['observations'][0]} 至 {d['observations'][1]}，{d['returns']} 条小时收益。",
         f"快照采集 {d['acquired_at']}，校准截止 {d['as_of']}，模拟起点 {definition['start']}。",

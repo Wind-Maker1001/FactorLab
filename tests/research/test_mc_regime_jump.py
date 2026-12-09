@@ -7,12 +7,15 @@ import pandas as pd
 import pytest
 
 from factorlab.experiments.grid_monte_carlo import close_bars, evaluate_path
-from factorlab.experiments.grid_paper import D
+from factorlab.research.paper import D
 from factorlab.experiments.mc_regime_jump import run_study, scenario_models
 from factorlab.research.monte_carlo import MonteCarloInput
 from factorlab.research.regime_jump import JumpConfig, JumpStress, PathPlan, RegimeConfig
 from factorlab.strategies.grid import GridConfig
 from factorlab.strategies.grid_execution import GridRules
+
+
+EXECUTION = dict(capital=1000, market='BINANCE_USDM', instrument_id='BINANCE:USDM:NVDAUSDT', costs=dict(fee_rate='.0004', slippage='.0006'))
 
 
 def study_input():
@@ -49,7 +52,7 @@ def test_generated_close_only_prices_use_existing_account(tmp_path):
     assert all(not {'high', 'low', 'volume'} & set(bar) for bar in bars)
     config, rules = grid()
     metrics = evaluate_path(prices, start='2025-02-05T00:00:00Z', config=config,
-        rules=rules, capacity='0.10', output=tmp_path / 'account')
+        rules=rules, execution=EXECUTION, capacity='0.10', output=tmp_path / 'account')
     assert metrics['terminal_inventory'] > 0
     assert metrics['residual_inventory_loss'] > 0
     assert abs(metrics['reconciliation_residual']) < 1e-8
@@ -64,13 +67,13 @@ def test_study_probability_separation_compact_artifacts_and_cleanup(tmp_path, mo
         output.mkdir()
         (output / 'paper.sqlite').write_bytes(b'test')
         accounts.append(output)
-        return dict(terminal_nav=float(prices[-1] * 10), maximum_drawdown=.1,
+        return dict(initial_capital=1000, terminal_nav=float(prices[-1] * 10), maximum_drawdown=.1,
             terminal_inventory=.1, max_inventory=.2, inventory_mean_age_hours=1.,
             residual_inventory_loss=1., completed_cycle_net=0., fees=.01, slippage=.01)
 
     monkeypatch.setattr('factorlab.experiments.mc_regime_jump.evaluate_path', account)
     result = run_study(tmp_path / 'study', inputs=inputs, receipt=receipt, config=config, rules=rules,
-        start='2025-02-05T00:00:00Z', threshold_as_of=threshold, regime_config=cfg,
+        start='2025-02-05T00:00:00Z', threshold_as_of=threshold, execution=EXECUTION, regime_config=cfg,
         plan=PathPlan(n_paths=3, n_steps=7, batch_size=2))
     assert len(result['distributions']) == 8
     assert len(result['deterministic']) == 6
@@ -110,7 +113,7 @@ def test_study_rejects_invalid_origin_and_unbounded_work(tmp_path, change):
     inputs, receipt, threshold, cfg = study_input()
     config, rules = grid()
     args = dict(output=tmp_path / 'study', inputs=inputs, receipt=receipt, config=config, rules=rules,
-        start='2025-02-05T00:00:00Z', threshold_as_of=threshold, regime_config=cfg)
+        start='2025-02-05T00:00:00Z', threshold_as_of=threshold, execution=EXECUTION, regime_config=cfg)
     args.update(change)
     with pytest.raises(ValueError):
         run_study(**args)

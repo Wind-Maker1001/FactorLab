@@ -11,7 +11,7 @@ import pandas as pd
 from factorlab.experiments.grid_empirical import load_hourly
 from factorlab.experiments.grid_fifo import attribution
 from factorlab.experiments.grid_lifecycle import lifecycle_metrics
-from factorlab.experiments.grid_paper import D, run_experiment
+from factorlab.research.paper import D, run_experiment
 from factorlab.research.monte_carlo import MonteCarloInput, _loss_tail
 from factorlab.trading.contracts import Market
 
@@ -89,14 +89,15 @@ def close_bars(prices, start):
                  close=float(p), completed_bar=True) for i, (t, p) in enumerate(zip(times, prices))]
 
 
-def evaluate_path(prices, *, start, config, rules, capacity, output, research_wal=True,
+def evaluate_path(prices, *, start, config, rules, capacity, output, execution, research_wal=True,
                   grid_factory=None, provenance=None, accounting_evidence=False,
                   account_id='research-grid'):
     """Persist one auditable temporary account; aggregate before disposal."""
     output = Path(output)
     run_experiment(output, bars=close_bars(prices, start), config=config, rules=rules,
-        capital=1000, fee_rate=D('.0004'), slippage=D('.0006'), interval='1h',
-        market=Market.BINANCE_USDM, instrument_id='BINANCE:USDM:NVDAUSDT',
+        capital=execution['capital'], fee_rate=D(execution['costs']['fee_rate']),
+        slippage=D(execution['costs']['slippage']), interval='1h',
+        market=Market(execution['market']), instrument_id=execution['instrument_id'],
         scenario=SCENARIO, synthetic_capacity=capacity, research_wal=research_wal, provenance=provenance,
         account_id=account_id,
         **({'grid_factory': grid_factory} if grid_factory is not None else {}))
@@ -104,7 +105,7 @@ def evaluate_path(prices, *, start, config, rules, capacity, output, research_wa
     nav = pd.read_csv(output / 'daily.csv')
     fifo = attribution(output)['summary']
     life = lifecycle_metrics(output)
-    metrics = dict(terminal_nav=float(fifo['final_equity']), maximum_drawdown=float(nav.drawdown.max()),
+    metrics = dict(initial_capital=float(execution['capital']), terminal_nav=float(fifo['final_equity']), maximum_drawdown=float(nav.drawdown.max()),
         terminal_inventory=float(fifo['residual_inventory']), max_inventory=float(nav.inventory.max()),
         inventory_mean_age_hours=life['inventory_mean_age_hours'],
         inventory_max_age_hours=life['inventory_max_age_hours'], position_hours=life['position_hours'],
@@ -131,11 +132,12 @@ def evaluate_path(prices, *, start, config, rules, capacity, output, research_wa
 
 def distribution(rows, confidence=.95):
     terminals = np.asarray([r['terminal_nav'] for r in rows])
-    var, cvar = _loss_tail(1 - terminals / 1000, confidence)
+    capitals = np.asarray([r['initial_capital'] for r in rows])
+    var, cvar = _loss_tail(1 - terminals / capitals, confidence)
     numeric = ('terminal_nav', 'maximum_drawdown', 'terminal_inventory', 'max_inventory',
         'inventory_mean_age_hours', 'residual_inventory_loss', 'completed_cycle_net', 'fees', 'slippage')
     return dict(paths=len(rows), var=var, cvar=cvar, confidence=confidence,
-        loss_probability=float(np.mean(terminals < 1000)),
+        loss_probability=float(np.mean(terminals < capitals)),
         quantiles={key: {str(q): float(np.quantile([r[key] for r in rows], q)) for q in QUANTILES}
                    for key in numeric})
 
