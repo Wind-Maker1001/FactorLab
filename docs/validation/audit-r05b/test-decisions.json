@@ -26746,11 +26746,11 @@
     },
     {
       "source": "tests/research/test_p16_liquidity_carry.py",
-      "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "category": "HISTORICAL_RESEARCH_TEST",
+      "action": "ARCHIVE",
       "family": "funding_carry/p16",
-      "reason": "All nodes exercise the concrete frozen liquidity-carry candidate, controls, 18-cell family and its freeze/export/report protocol; synthetic inputs do not make the project protocol a public software contract.",
-      "status": "ASSERTIONS_INSPECTED",
+      "reason": "All eight assertions exercise the frozen P16 named hypothesis or campaign source-freeze/export/report contract; original complete test retained with campaign. Current factor/account/inference primitives unchanged.",
+      "status": "ARCHIVED_COMMITTED_PUSHED",
       "purpose": "Causal score boundaries and the frozen registered-account study contract.",
       "fixtures": [],
       "test_functions": [
@@ -26799,7 +26799,9 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "destination": "projects/funding_carry/p16/snapshot/tests/research/test_p16_liquidity_carry.py"
+      "destination": "projects/funding_carry/p16/snapshot/tests/research/test_p16_liquidity_carry.py",
+      "research_commit": "718dc2a22ecf1a5f7af3f4036efdb4684aeda92b",
+      "historical_destination": "projects/funding_carry/p16/snapshot/tests/research/test_p16_liquidity_carry.py"
     },
     {
       "source": "tests/research/test_p16_retained_evidence.py",

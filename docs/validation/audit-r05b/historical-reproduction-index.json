@@ -18000,6 +18000,32 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "reproduction/p16-liquidity-carry-campaign",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "718dc2a22ecf1a5f7af3f4036efdb4684aeda92b",
+      "assets": [
+        {
+          "source": "src/factorlab/research/p16_liquidity_carry.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1b979a6db819d57d4c86661047d98a1c7096119a",
+          "destination": "reproduction/p16-carry-discovery/snapshot/src/factorlab/research/p16_liquidity_carry.py"
+        },
+        {
+          "source": "tools/research/run_p16_liquidity_carry.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "db92a56174bfad74690dc2b350c100922b14a1fc",
+          "destination": "projects/funding_carry/liquidity/snapshot/tools/research/run_p16_liquidity_carry.py"
+        },
+        {
+          "source": "tests/research/test_p16_liquidity_carry.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9f3c2454ad9f338e4ad4a5a36be681f2dcd59104",
+          "destination": "projects/funding_carry/p16/snapshot/tests/research/test_p16_liquidity_carry.py"
+        }
+      ],
+      "reproduction": "Original source checkout and original P14/P16 configuration with separately authorized inputs. All eight original tests retained, including causal/tie/missing-funding, source freeze, complete missing-account family, independent report audit and rebalance schedule export assertions. Frozen environment uses original cross-sectional remediation audit location."
     }
   ]
 }

@@ -33747,12 +33747,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 14922,
-      "physical_lines": 240,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 14922,
       "baseline_physical_lines": 240,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "718dc2a22ecf1a5f7af3f4036efdb4684aeda92b",
+      "destination": "reproduction/p16-carry-discovery/snapshot/src/factorlab/research/p16_liquidity_carry.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "src/factorlab/research/paper.py",
@@ -45504,12 +45507,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "All nodes exercise the concrete frozen liquidity-carry candidate, controls, 18-cell family and its freeze/export/report protocol; synthetic inputs do not make the project protocol a public software contract.",
-      "bytes": 8793,
-      "physical_lines": 171,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 8793,
       "baseline_physical_lines": 171,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "ASSERTIONS_INSPECTED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "ASSERTIONS_INSPECTED",
+      "research_commit": "718dc2a22ecf1a5f7af3f4036efdb4684aeda92b",
+      "destination": "projects/funding_carry/p16/snapshot/tests/research/test_p16_liquidity_carry.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tests/research/test_p16_retained_evidence.py",
@@ -52173,12 +52179,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 1600,
-      "physical_lines": 40,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1600,
       "baseline_physical_lines": 40,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "718dc2a22ecf1a5f7af3f4036efdb4684aeda92b",
+      "destination": "projects/funding_carry/liquidity/snapshot/tools/research/run_p16_liquidity_carry.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/run_p8_e02.py",
@@ -53402,8 +53411,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3636,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 516,
+    "BASELINE_RETAINED": 3633,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 519,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 124,
     "NEW": 10
   }
