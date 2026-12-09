@@ -3120,10 +3120,22 @@
         "docs/validation/p4-01/input-definition.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
+    },
+    {
+      "project": "distribution-consumer-closure",
+      "preservation_record_commit": "3bcbfb2421cec748a94da78699c4dafb91722975",
+      "public_removed": [
+        "docs/validation/p4-d01/bundle/EVIDENCE_MATRIX.csv",
+        "docs/validation/p4-d01/bundle/additional-observations.json",
+        "docs/validation/p4-d01/bundle/evidence-index.json",
+        "docs/validation/p4-d01/bundle/local-observations.json",
+        "docs/validation/p4-d01/bundle/receipt.json"
+      ],
+      "validation": "Final wheel and sdist scanning pending with final package build. Scoped current consumers have no remaining P4 dossier readers."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1303,
+    "removed_paths": 1308,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

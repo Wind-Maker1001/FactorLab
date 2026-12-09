@@ -40,10 +40,6 @@ def scan(directory, output):
         frozen=json.loads((ROOT/fixture_root/'source-manifest.json').read_text(encoding='utf-8'))
         golden.update({fixture_root+name:meta['sha256'] for name,meta in frozen['files'].items()
                        if name.endswith('.parquet')})
-    evidence=json.loads((ROOT/'docs/validation/p4-d01/bundle/evidence-index.json').read_text(encoding='utf-8'))
-    frozen_data={'tests/fixtures/p4_d01/repository/'+item['original_path_or_url']:item['content_sha256']
-                 for item in evidence if item['location_kind']=='REPOSITORY_FILE' and
-                 item['original_path_or_url'].startswith(('docs/data/', 'tools/data/'))}
     for archive_path in sorted(directory.glob('*')):
         if archive_path.suffix=='.whl':
             with zipfile.ZipFile(archive_path) as archive:
@@ -73,11 +69,9 @@ def scan(directory, output):
         for name, body in members.items():
             path=PurePosixPath(name)
             logical=path.relative_to(path.parts[0]).as_posix() if archive_path.name.endswith('.tar.gz') else name
-            frozen_input=(archive_path.name.endswith('.tar.gz') and logical in frozen_data and
-                          hashlib.sha256(body.replace(b'\r\n',b'\n')).hexdigest()==frozen_data[logical])
             if any(part in ('qbot','local-private-archive','data','results') for part in path.parts):
                 # factorlab/data is production code, not supplier data.
-                if not (frozen_input or ('factorlab' in path.parts and path.parts[path.parts.index('factorlab')+1]=='data')):
+                if not ('factorlab' in path.parts and path.parts[path.parts.index('factorlab')+1]=='data'):
                     findings.append({'file':name,'reason':'prohibited data/legacy directory'})
             if path.suffix in ('.ipynb','.log','.xml','.pem','.key'):
                 findings.append({'file':name,'reason':'prohibited private/notebook/raw-evidence file'})

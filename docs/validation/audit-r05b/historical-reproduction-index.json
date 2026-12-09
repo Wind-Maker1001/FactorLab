@@ -22339,6 +22339,44 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "distribution-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/migration/scan_distribution.py",
+          "source_commit": "e0fbdc698a2041f9450f994fb53d9ba7a362f5ce",
+          "source_blob": "4e2e48c15e53091c92f14fe4c75e9bad4059046f"
+        },
+        {
+          "source": "docs/validation/p4-d01/bundle/EVIDENCE_MATRIX.csv",
+          "source_commit": "e0fbdc698a2041f9450f994fb53d9ba7a362f5ce",
+          "source_blob": "28171bfeaaf07f1ee4b2bbe0542ccf1aa848990a"
+        },
+        {
+          "source": "docs/validation/p4-d01/bundle/additional-observations.json",
+          "source_commit": "e0fbdc698a2041f9450f994fb53d9ba7a362f5ce",
+          "source_blob": "2e05b1cf58668139335270a0dcffa588f51bcb43"
+        },
+        {
+          "source": "docs/validation/p4-d01/bundle/evidence-index.json",
+          "source_commit": "e0fbdc698a2041f9450f994fb53d9ba7a362f5ce",
+          "source_blob": "b277e2d0f312ac6e5d680df74e32feec9ae7af93"
+        },
+        {
+          "source": "docs/validation/p4-d01/bundle/local-observations.json",
+          "source_commit": "e0fbdc698a2041f9450f994fb53d9ba7a362f5ce",
+          "source_blob": "e3576a616c87081fce163514de438404636eea73"
+        },
+        {
+          "source": "docs/validation/p4-d01/bundle/receipt.json",
+          "source_commit": "e0fbdc698a2041f9450f994fb53d9ba7a362f5ce",
+          "source_blob": "e5b9519556c7339d617f3c0e80b3075b00f9ef0c"
+        }
+      ],
+      "preservation_record_commit": "3bcbfb2421cec748a94da78699c4dafb91722975",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-distribution-final-preservation"
     }
   ]
 }
