@@ -3549,10 +3549,19 @@
         "src/factorlab/experiments/grid_paper.py"
       ],
       "validation": "67 targeted Paper and inventory tests passed during owner extraction; exclusive retired campaign-summary test removed separately. MC import closure must complete before duplicate owner removal."
+    },
+    {
+      "project": "stationary-consumer-closure",
+      "preservation_record_commit": "8c906a74fba672971b897bbeef7fa3bc818e8ab9",
+      "public_removed": [
+        "src/factorlab/experiments/stationary_bootstrap_study.py",
+        "src/factorlab/experiments/parameter_surface_plot.py"
+      ],
+      "validation": "Scoped executable consumer search found only regime optimization peak RSS measurement, rebound to existing byte-valued process peak RSS primitive. No financial algorithm, bootstrap/statistical kernel or parameter surface model changes."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1591,
+    "removed_paths": 1593,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

@@ -24382,6 +24382,29 @@
       ],
       "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation"
+    },
+    {
+      "project": "stationary-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/stationary_bootstrap_study.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "e4d5104b0283395c147848edee56660960fae2fb"
+        },
+        {
+          "source": "src/factorlab/experiments/parameter_surface_plot.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "6024ab13375f9cba37ce1e3ed3312e11b66af8ff"
+        },
+        {
+          "source": "src/factorlab/experiments/regime_optimization_study.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "79870db2f584549134cadc170d7c76ca61472aaa"
+        }
+      ],
+      "preservation_record_commit": "8c906a74fba672971b897bbeef7fa3bc818e8ab9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-stationary-final-preservation"
     }
   ]
 }

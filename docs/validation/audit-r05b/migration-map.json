@@ -36004,7 +36004,7 @@
     {
       "source": "src/factorlab/experiments/parameter_surface_plot.py",
       "family": "public-orchestration-operation",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -36028,8 +36028,12 @@
       "source_blob": "6024ab13375f9cba37ce1e3ed3312e11b66af8ff",
       "bytes": 7241,
       "physical_lines": 127,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "8c906a74fba672971b897bbeef7fa3bc818e8ab9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-stationary-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical stationary-bootstrap controller binds the v179/v182 account package and QQQ/AAPL/JPM input layout. Its sole external capability consumer now reuses existing research_resources peak RSS measurement. Unconsumed parameter surface renderer contains exclusive campaign selection-lock and pseudo-OOS reporting conventions; generic parameter surface contracts remain public."
     },
     {
       "source": "src/factorlab/experiments/permutation_workloads.py",
@@ -36336,9 +36340,9 @@
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
-      "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.",
-      "preservation_record_commit": "b551d1c7043ca307bf1f221bb2fa1d31bd34b934",
-      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
+      "consumer_closure": "Historical stationary-bootstrap controller binds the v179/v182 account package and QQQ/AAPL/JPM input layout. Its sole external capability consumer now reuses existing research_resources peak RSS measurement. Unconsumed parameter surface renderer contains exclusive campaign selection-lock and pseudo-OOS reporting conventions; generic parameter surface contracts remain public.",
+      "preservation_record_commit": "8c906a74fba672971b897bbeef7fa3bc818e8ab9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-stationary-final-preservation",
       "redistribution_review": "EXCLUDED"
     },
     {
@@ -38192,7 +38196,7 @@
     {
       "source": "src/factorlab/experiments/stationary_bootstrap_study.py",
       "family": "public-orchestration-operation",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -38242,8 +38246,12 @@
       "source_blob": "e4d5104b0283395c147848edee56660960fae2fb",
       "bytes": 11504,
       "physical_lines": 196,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "8c906a74fba672971b897bbeef7fa3bc818e8ab9",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-stationary-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Historical stationary-bootstrap controller binds the v179/v182 account package and QQQ/AAPL/JPM input layout. Its sole external capability consumer now reuses existing research_resources peak RSS measurement. Unconsumed parameter surface renderer contains exclusive campaign selection-lock and pseudo-OOS reporting conventions; generic parameter surface contracts remain public."
     },
     {
       "source": "src/factorlab/experiments/statistical_workloads.py",

@@ -343,3 +343,5 @@ Account-health schema tests use an independently declared synthetic account inst
 Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.
 
 Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain.
+
+Historical stationary-bootstrap controller binds the v179/v182 account package and QQQ/AAPL/JPM input layout. Its sole external capability consumer now reuses existing research_resources peak RSS measurement. Unconsumed parameter surface renderer contains exclusive campaign selection-lock and pseudo-OOS reporting conventions; generic parameter surface contracts remain public.
