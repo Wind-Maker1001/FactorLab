@@ -1,10 +1,12 @@
 """Frozen market observations and exact funding coefficients for batch research."""
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from decimal import Decimal
 from fractions import Fraction
 
 import numpy as np
+import pandas as pd
 
 HOUR_US = 3_600_000_000
 
@@ -163,3 +165,19 @@ class PreparedMarketInputs:
         return (self.bars[begin:end], self.observation_us, self.funding_us,
                 self.funding_rates[begin:end], self.funding_marks[begin:end],
                 self.funding_coeff[begin:end], self.warmup[begin:end])
+
+
+@lru_cache(maxsize=64)
+def _hourly_utc_timestamps(start: str, count: int) -> tuple[str, ...]:
+    ts = pd.Timestamp(start)
+    if ts.tzinfo is None:
+        raise ValueError('scenario start requires UTC timezone')
+    base = ts.tz_convert('UTC').to_pydatetime()
+    step = timedelta(hours=1)
+    return tuple((base + step * i).isoformat() for i in range(count))
+
+
+def close_bars(prices, start):
+    times = _hourly_utc_timestamps(str(start), len(prices))
+    return [dict(id=f'step-{i}', time=t, price=float(p),
+                 close=float(p), completed_bar=True) for i, (t, p) in enumerate(zip(times, prices))]

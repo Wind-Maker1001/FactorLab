@@ -10,6 +10,8 @@ import pytest
 from factorlab.dataset.identity import IDENTITY_ATTR, frame_hash, seal
 from factorlab.factors.registry_v2 import FactorDefinition, FactorRegistryV2
 from factorlab.models.base import ResearchModel
+from factorlab.factors.expression_contracts import DiscoveryError
+from factorlab.validation.factor_selection import RedundancyConfig, diagnose_redundancy
 from factorlab.validation import (
     ExpandingWalkForwardSplitter, FactorSelectionConfig, FactorSelectionError,
     TrainFactorSelector, WalkForwardRunner, WalkForwardRunError,
@@ -246,11 +248,9 @@ def test_dataset_identity_checked_and_bound():
 
 
 def test_summary_only_redundancy_preserves_existing_math():
-    from factorlab.exploratory.factor_discovery.redundancy import diagnose_redundancy
-    from factorlab.exploratory.factor_discovery.contracts import DiscoveryConfig
     _, frame = panel()
-    config = DiscoveryConfig(development_start="2020-01-01", development_end="2020-06-30",
-                             minimum_cross_section=4, minimum_evaluation_dates=5)
+    config = RedundancyConfig(development_start="2020-01-01", development_end="2020-06-30",
+                              minimum_cross_section=4, minimum_evaluation_dates=5)
     original, daily = diagnose_redundancy(frame, ["REV1", "MOM20"], [], config)
     summary, omitted = diagnose_redundancy(frame, ["REV1", "MOM20"], [], config, summary_only=True)
     assert not daily.empty and omitted.empty
@@ -273,3 +273,35 @@ def test_semantic_column_names_and_undefined_label_evidence():
 def test_invalid_config(overrides):
     with pytest.raises(FactorSelectionError):
         FactorSelectionConfig(**overrides)
+
+
+@pytest.mark.parametrize("changes", [
+    {"development_start": "2020-1-01"},
+    {"development_end": "2023-02-30"},
+    {"development_start": "2024-01-01"},
+    {"minimum_cross_section": True},
+    {"minimum_evaluation_dates": 0},
+    {"minimum_pair_coverage": float("nan")},
+    {"redundancy_threshold": 0},
+    {"max_diagnostic_records": 500001},
+])
+def test_public_redundancy_config_rejects_invalid_fields(changes):
+    with pytest.raises(DiscoveryError):
+        RedundancyConfig(**changes)
+
+
+def test_public_redundancy_preserves_daily_evidence_and_record_budget():
+    dates = pd.bdate_range("2020-01-01", periods=3)
+    frame = pd.MultiIndex.from_product([dates, range(4)], names=["date", "symbol"]).to_frame(index=False)
+    frame["A"] = np.tile([1., 2., 3., 4.], 3)
+    frame["B"] = -frame.A
+    config = RedundancyConfig(development_start="2020-01-01", development_end="2020-01-03",
+                              minimum_cross_section=4, minimum_evaluation_dates=3,
+                              max_diagnostic_records=1)
+    summary, daily = diagnose_redundancy(frame, ["A", "B"], [], config, summary_only=True)
+    assert daily.empty
+    assert summary.iloc[0]["status"] == "HIGHLY_REDUNDANT"
+    assert summary.iloc[0]["mean_pearson"] == pytest.approx(-1)
+    assert summary.iloc[0]["paired_observations"] == 12
+    with pytest.raises(DiscoveryError, match="BUDGET_EXCEEDED"):
+        diagnose_redundancy(frame, ["A", "B"], [], config)

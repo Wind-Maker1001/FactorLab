@@ -1,10 +1,16 @@
 """Truthful host resource probes and process-tree measurements for research workers."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 import os
 from pathlib import Path
 import time
+import sys
+from threading import Event, Lock, Thread
+from time import perf_counter
+
+from factorlab.dataset.partitioned import _require_psutil, directory_bytes
 from typing import Any, Callable
 
 
@@ -150,3 +156,162 @@ def supervise_process_tree(pid: int, run: Callable[[], Any], *, declared: dict[s
 
 __all__ = ["HostResources", "ResourceMeasurement", "admitted_workers", "physical_cpu_count",
            "probe_host_resources", "supervise_process_tree", "worker_cpu_demand"]
+
+
+def peak_rss_bytes():
+    if os.name == 'nt':
+        import ctypes
+        from ctypes import wintypes
+        class Counters(ctypes.Structure):
+            _fields_ = [('cb', wintypes.DWORD), ('PageFaultCount', wintypes.DWORD)] + [
+                (name, ctypes.c_size_t) for name in ('PeakWorkingSetSize', 'WorkingSetSize',
+                'QuotaPeakPagedPoolUsage', 'QuotaPagedPoolUsage', 'QuotaPeakNonPagedPoolUsage',
+                'QuotaNonPagedPoolUsage', 'PagefileUsage', 'PeakPagefileUsage')]
+        value = Counters()
+        value.cb = ctypes.sizeof(value)
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel.GetCurrentProcess.restype = wintypes.HANDLE
+        api = ctypes.WinDLL('psapi', use_last_error=True).GetProcessMemoryInfo
+        api.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+        if not api(kernel.GetCurrentProcess(), ctypes.byref(value), value.cb):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return value.PeakWorkingSetSize
+    import resource
+    import sys
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == 'darwin' else 1024)
+
+
+@contextmanager
+def _cpu_accounting(psutil):
+    if sys.platform != 'win32':
+        import resource
+
+        def seconds():
+            # The parent reaps the pool before the final sample. Group samples also
+            # include live workers whose CPU has yet to enter RUSAGE_CHILDREN.
+            own = resource.getrusage(resource.RUSAGE_SELF)
+            reaped = resource.getrusage(resource.RUSAGE_CHILDREN)
+            active = 0.
+            for child in psutil.Process().children():
+                try:
+                    usage = child.cpu_times()
+                except psutil.NoSuchProcess:
+                    continue
+                active += usage.user + usage.system + usage.children_user + usage.children_system
+            return own.ru_utime + own.ru_stime + reaped.ru_utime + reaped.ru_stime + active
+
+        yield seconds, 'getrusage self and reaped children, with live children at group boundaries'
+        return
+
+    import ctypes
+    from ctypes import wintypes
+
+    class BasicAccounting(ctypes.Structure):
+        _fields_ = [('user_time', ctypes.c_int64), ('kernel_time', ctypes.c_int64),
+                    ('period_user_time', ctypes.c_int64), ('period_kernel_time', ctypes.c_int64),
+                    ('page_faults', wintypes.DWORD), ('processes', wintypes.DWORD),
+                    ('active_processes', wintypes.DWORD), ('terminated_processes', wintypes.DWORD)]
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.CreateJobObjectW.argtypes = (wintypes.LPVOID, wintypes.LPCWSTR)
+    kernel.CreateJobObjectW.restype = wintypes.HANDLE
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.AssignProcessToJobObject.argtypes = (wintypes.HANDLE, wintypes.HANDLE)
+    kernel.QueryInformationJobObject.argtypes = (wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID,
+                                                wintypes.DWORD, wintypes.LPVOID)
+    kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+    job = kernel.CreateJobObjectW(None, None)
+    if not job:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        if not kernel.AssignProcessToJobObject(job, kernel.GetCurrentProcess()):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        def seconds():
+            counters = BasicAccounting()
+            if not kernel.QueryInformationJobObject(job, 1, ctypes.byref(counters), ctypes.sizeof(counters), None):
+                raise ctypes.WinError(ctypes.get_last_error())
+            return (counters.user_time + counters.kernel_time) / 10_000_000
+
+        yield seconds, 'Windows Job user + kernel time, including exited descendants'
+    finally:
+        kernel.CloseHandle(job)
+
+
+class ResourceMonitor:
+    """Track study-wide and per-group resources around the existing replay scheduler."""
+
+    def __init__(self):
+        self.psutil = _require_psutil()
+        self.root = self.psutil.Process()
+        self.lock = Lock()
+        self.temporary = None
+        self.group = None
+        self.groups = []
+
+    def _sample(self):
+        with self.lock:
+            peak_rss = 0
+            for process in [self.root, *self.root.children(recursive=True)]:
+                try:
+                    peak_rss += process.memory_info().rss
+                except self.psutil.NoSuchProcess:
+                    # A Git or worker process can exit between enumeration and sampling.
+                    continue
+            disk = directory_bytes(self.temporary) if self.temporary is not None else 0
+            for measurement in (self.overall, self.group):
+                if measurement is not None:
+                    measurement['peak_tree_rss_bytes'] = max(measurement['peak_tree_rss_bytes'], peak_rss)
+                    measurement['peak_temporary_disk_bytes'] = max(measurement['peak_temporary_disk_bytes'], disk)
+
+    @contextmanager
+    def measure(self):
+        self.started = perf_counter()
+        self.overall = dict(peak_tree_rss_bytes=0, peak_temporary_disk_bytes=0,
+                            groups=self.groups, sample_interval_seconds=0.1,
+                            startup_wall_seconds=None, startup_tree_cpu_seconds=None)
+        stop = Event()
+
+        def sample_until_stop():
+            while not stop.wait(self.overall['sample_interval_seconds']):
+                self._sample()
+
+        with _cpu_accounting(self.psutil) as (self.cpu_seconds, method):
+            self.cpu_start = self.cpu_seconds()
+            self._sample()
+            thread = Thread(target=sample_until_stop, daemon=True)
+            thread.start()
+            try:
+                yield self.overall
+            finally:
+                stop.set()
+                thread.join()
+                self._sample()
+                self.overall.update(wall_seconds=perf_counter()-self.started,
+                                    tree_cpu_seconds=self.cpu_seconds()-self.cpu_start,
+                                    cpu_measurement=method)
+
+    @contextmanager
+    def observe(self, model, size, temporary, output):
+        started, cpu = perf_counter(), self.cpu_seconds()
+        if not self.groups:
+            self.overall.update(startup_wall_seconds=started-self.started,
+                                startup_tree_cpu_seconds=cpu-self.cpu_start)
+        initial_evidence = directory_bytes(output)
+        group = dict(model=model, size=size, peak_tree_rss_bytes=0, peak_temporary_disk_bytes=0)
+        with self.lock:
+            self.temporary = temporary
+            self.group = group
+        self._sample()
+        complete = False
+        try:
+            yield
+            complete = True
+        finally:
+            self._sample()
+            group.update(complete=complete, wall_seconds=perf_counter()-started,
+                         tree_cpu_seconds=self.cpu_seconds()-cpu,
+                         additional_evidence_bytes=max(0, directory_bytes(output)-initial_evidence))
+            with self.lock:
+                self.group = None
+            self.groups.append(group)

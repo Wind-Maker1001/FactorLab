@@ -18,6 +18,7 @@ from factorlab.dataset.identity import file_hash, frame_hash, json_hash
 from factorlab.experiments import ExperimentTracker
 from factorlab.experiments.provenance import capture_provenance
 from factorlab.forward.integrity import research_source_sha256, workflow_lock
+# TODO: separate the NVDA campaign execution mode from generic custom-strategy research.
 from factorlab.research.binance_perpetual import (
     BINANCE_EXECUTION,
     complete_oos_registry_entry,

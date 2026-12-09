@@ -41,7 +41,7 @@ from factorlab.experiments.grid_f11_f08_offline import (
     _synthetic_book,
     execution_profile,
 )
-from factorlab.experiments.grid_funding import (
+from factorlab.trading.funding import (
     cashflow as funding_cashflow,
     position_settlements,
 )

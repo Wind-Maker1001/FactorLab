@@ -7,7 +7,7 @@ import pandas as pd
 
 from factorlab.backtest.corporate_actions import _dividend_amounts
 from factorlab.errors import SchemaError
-from factorlab.strategies.real_shared_portfolio import audit_accounting
+from factorlab.backtest.accounting import audit_accounting
 
 
 @dataclass(frozen=True)

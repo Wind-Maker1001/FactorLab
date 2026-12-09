@@ -51,7 +51,7 @@ def run_paper_reference(values, config, prepared, trace, collect_fills=True):
     cancellations first requested by complete_bar remain pending until next time.
     """
     from . import BatchGridResult, COLUMNS, REASONS, STATES, UnsupportedGridSimulation
-    from factorlab.experiments.grid_funding_adaptive import FundingSensitiveGrid, VolatilityAdaptiveGrid
+    from factorlab.strategies.grid_adaptive import FundingSensitiveGrid, VolatilityAdaptiveGrid
 
     started = perf_counter()
     terminal = np.empty((len(values), len(COLUMNS)))

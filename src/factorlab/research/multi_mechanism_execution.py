@@ -205,7 +205,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
     for s, f in funding.items():
         if s in spot_symbols:
             continue
-        from .multi_mechanism import funding_events
+        from .cross_sectional_data import funding_events
         previous = None
         for row in funding_events(f).to_dict("records"):
             timestamp = pd.to_datetime(row["timestamp"], utc=True)
@@ -656,7 +656,7 @@ def replay(bars, weights, funding, rules, start, end, capital=10000,
             "funding_economics": funding_economics,
             "funding_source_types": sorted({event[5] or 'UNTYPED' for event in events})}}
     if not legacy:
-        from factorlab.research.cross_sectional_neutrality import performance
+        from factorlab.metrics.risk import performance
 
         eligible = daily['return'].dropna().to_numpy(dtype=float)
         risk = performance(eligible) if len(eligible) else {'status': 'NO_INVESTABLE_RETURNS', 'days': 0}

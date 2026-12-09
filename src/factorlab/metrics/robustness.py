@@ -37,6 +37,19 @@ class RobustnessEvaluation:
     evidence: Dict[str, str]
 
 
+def hac_mean_se(values, lag=20):
+    """Bartlett HAC standard error of the equal-date mean (no IID row test)."""
+    x = np.asarray(values, dtype=float)
+    x = x[np.isfinite(x)]
+    if len(x) < 2:
+        return None
+    centered = x - x.mean()
+    variance = np.dot(centered, centered) / len(x)
+    for k in range(1, min(lag, len(x) - 1) + 1):
+        variance += 2 * (1 - k / (lag + 1)) * np.dot(centered[k:], centered[:-k]) / len(x)
+    return float(np.sqrt(max(variance, 0) / len(x)))
+
+
 def inference_protocol(options: RobustnessOptions) -> Dict[str, Any]:
     """Fixed hypothesis family; this is not a model-selection policy."""
     if not isinstance(options, RobustnessOptions):

@@ -61,7 +61,7 @@ def environment(device, *, extras=None):
 def execute_task(task, device, output, input_root, commit):
     import numpy as np
     from factorlab.compute import ComputeConfig
-    from factorlab.experiments.mc_colab_benchmark import make_inputs, point_statistics
+    from factorlab.experiments.monte_carlo_benchmark import make_inputs, point_statistics
     from factorlab.research.monte_carlo import MonteCarloConfig, MonteCarloInput, MonteCarloRunner
     from factorlab.experiments.research_workloads import execution_parameters
     params = execution_parameters(task)
@@ -255,7 +255,7 @@ def execute_task(task, device, output, input_root, commit):
         report = dict(entry='static_grid', paths=size, definition=definition,
                       risk=BatchGridResult(terminal, None, {}).risk(config.capital), batches=parts)
     else:
-        from factorlab.experiments.mc_colab_benchmark import run_study
+        from factorlab.experiments.monte_carlo_benchmark import run_study
         config = json.loads(files('factorlab').joinpath(
             'resources/' + params['benchmark'] + '.json').read_text(encoding='utf-8'))
         config['host_memory_budget_mb'] = task['memory_budget_mb']

@@ -8,7 +8,7 @@ import pytest
 from factorlab.metrics.risk import (
     compound_nav, downside_rms, nav_drawdowns, sample_beta, sortino_ratio,
 )
-from factorlab.research.cross_sectional_neutrality import performance
+from factorlab.metrics.risk import performance
 from factorlab.research.external_validation.replay import compute_risk_metrics
 from factorlab.research.supplement_metrics import return_metrics
 
@@ -44,13 +44,20 @@ def crypto_reference(returns, market=None):
     std = r.std(ddof=1) if len(r) > 1 else np.nan
     downside = np.sqrt(np.mean(np.minimum(r, 0.)**2))
     annual = nav[-1]**(365/len(r))-1 if nav[-1] > 0 else -1.
-    var = float(np.quantile(r, .05))
+    losses = np.sort(-r)[::-1]
+    mass = (1 - .95) * len(r)
+    whole = int(np.floor(mass))
+    fraction = mass - whole
+    tail_sum = losses[:whole].sum()
+    if fraction:
+        tail_sum += fraction * losses[whole]
+    var = -float(np.quantile(-r, .95))
     result = dict(status='OK', days=len(r), net_return=float(nav[-1]-1),
         annual_return=float(annual), max_drawdown=float(-drawdown.min()),
         sharpe=float(r.mean()/std*np.sqrt(365)) if std else None,
         sortino=float(r.mean()/downside*np.sqrt(365)) if downside else None,
         calmar=float(annual/-drawdown.min()) if drawdown.min() else None,
-        var_95=var, cvar_95=float(r[r <= var].mean()))
+        var_95=var, cvar_95=-float(tail_sum / mass))
     if market is not None:
         m = np.asarray(market, dtype=float)
         joint = np.isfinite(m)

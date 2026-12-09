@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from factorlab.compute import ComputeConfig
-from factorlab.experiments.mc_colab_benchmark import (
+from factorlab.experiments.monte_carlo_benchmark import (
     analytic_gbm, compare_studies, cu_cost, make_inputs, memory_plan,
     performance_comparison, point_statistics, run_study, seed_summary, simulation_config, validate_config,
 )

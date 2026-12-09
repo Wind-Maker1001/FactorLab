@@ -128,7 +128,7 @@ def test_benchmark_gpu_auto_batch_and_pool_limits(tmp_path, monkeypatch):
 
 def test_benchmark_plan_matches_prepared_persistent_arrays():
     from factorlab.experiments.research_workloads import benchmark_memory
-    from factorlab.experiments.mc_colab_benchmark import make_inputs, simulation_config
+    from factorlab.experiments.monte_carlo_benchmark import make_inputs, simulation_config
     from factorlab.research.monte_carlo import _prepare
     for model in ('gbm', 'moving_block_bootstrap'):
         cell = dict(model=model, n_paths=100, n_steps=8, assets=2,
@@ -162,7 +162,7 @@ def test_benchmark_disk_admission_matches_execution_budget(tmp_path, monkeypatch
 def test_benchmark_execution_uses_actual_seed_concurrency(tmp_path, monkeypatch):
     import pytest
     from pathlib import Path
-    from factorlab.experiments import mc_colab_benchmark as benchmark
+    from factorlab.experiments import monte_carlo_benchmark as benchmark
     config = json.loads((Path(__file__).parents[2]/'configs/research/mc_colab_02_scale.json').read_text())
     class Planned(Exception):
         pass

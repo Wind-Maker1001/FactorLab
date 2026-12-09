@@ -19,7 +19,7 @@ from factorlab.research.automatic import write_json
 from factorlab.research.cross_sectional_data import eligibility, load_public_panel
 from factorlab.research.cross_sectional_economic_data import prepare_execution_panel
 from factorlab.research.cross_sectional_factors import forward_labels, mature_slice
-from factorlab.research.cross_sectional_neutrality import performance
+from factorlab.metrics.risk import performance
 from factorlab.research.cross_sectional_statistics import daily_diagnostics, summarize
 from factorlab.research.monte_carlo import _loss_tail
 

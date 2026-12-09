@@ -10,7 +10,7 @@ import numpy as np
 from factorlab.research.monte_carlo import _loss_tail
 from factorlab.strategies.grid import GridConfig, GridStrategy
 from factorlab.strategies.grid_execution import GridRules
-from factorlab.experiments.grid_funding_adaptive import FundingPolicy, VolatilityPolicy
+from factorlab.strategies.grid_adaptive import FundingPolicy, VolatilityPolicy
 from .inputs import BatchMarketInputs
 
 PRICE_SCALE = 1_000_000
@@ -342,8 +342,8 @@ def _native(quotes, config, trace, batch_size, prepared, collect_fills):
 
 
 def _reference(values, config, trace, collect_fills):
-    from factorlab.experiments.grid_paper import run_experiment
-    from factorlab.experiments.grid_monte_carlo import close_bars
+    from factorlab.research.paper import run_experiment
+    from .inputs import close_bars
     from factorlab.trading.contracts import Market
     started = perf_counter()
     terminal = np.empty((len(values), len(COLUMNS)))

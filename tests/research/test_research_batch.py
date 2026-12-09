@@ -439,7 +439,7 @@ def test_probe_consuming_deadline_prevents_worker_launch(local_batch, monkeypatc
 
 @pytest.mark.parametrize('status', ['COMPLETED', 'PARTIAL', 'FAILED'])
 def test_benchmark_caps_configuration_and_retains_partial_report(tmp_path, manifest, monkeypatch, status):
-    from factorlab.experiments import mc_colab_benchmark as benchmark
+    from factorlab.experiments import monte_carlo_benchmark as benchmark
     task = dict(manifest['tasks'][0], entry='benchmark',
                 parameters={'benchmark': tasks.BENCHMARKS[0]},
                 memory_budget_mb=384, gpu_memory_limit_mb=256, timeout_seconds=12)

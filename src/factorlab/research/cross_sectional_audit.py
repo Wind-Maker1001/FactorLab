@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pandas as pd
 
-from factorlab.experiments.grid_exposure_benchmark import fifo_control
+from factorlab.trading.fifo import fifo_control
 
 
 def audit_replay(result, funding, *, capital, start, end, tolerance=1e-6,
