@@ -18833,10 +18833,10 @@
     {
       "source": "tests/research/test_demo_grid_performance.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "ARCHIVE",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Exclusive R08 snapshot/report campaign assertions archived with full original. Current native reservation lifecycle and invalid-input assertions retain explicit synthetic economics. Current Paper accounting contracts unchanged.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Offline unit tests for FactorLab R08 Demo Grid empirical performance analysis.",
       "fixtures": [],
       "test_functions": [
@@ -18859,7 +18859,8 @@
           "family": "grid-paper-scenarios",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "c32fa02e40c91679ce2f1e18517057f01fbbfa72"
     },
     {
       "source": "tests/research/test_dividend_execution.py",
@@ -24115,10 +24116,10 @@
     {
       "source": "tests/research/test_mc05_f04c_02_reservation.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Exclusive R08 snapshot/report campaign assertions archived with full original. Current native reservation lifecycle and invalid-input assertions retain explicit synthetic economics. Current Paper accounting contracts unchanged.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -24147,7 +24148,8 @@
           "family": "mc-05-grid-tail",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "c32fa02e40c91679ce2f1e18517057f01fbbfa72"
     },
     {
       "source": "tests/research/test_mc05_f04c_execution.py",

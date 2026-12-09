@@ -19859,6 +19859,24 @@
       ],
       "preservation_record_commit": "0269a01d89b15c064adb7f4ca33818e1d3edb5a8",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-alpha-final-preservation"
+    },
+    {
+      "project": "grid-collection-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tests/research/test_demo_grid_performance.py",
+          "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+          "source_blob": "29fe61a3531437c1b3d1d604c0a5807c4b7a2be6"
+        },
+        {
+          "source": "tests/research/test_mc05_f04c_02_reservation.py",
+          "source_commit": "4760d813cef412b9ed87dec010fcc73886ee0b36",
+          "source_blob": "594d77f6cb863c7ed54ca7a6cdf0b652cf7a8b0f"
+        }
+      ],
+      "preservation_record_commit": "c32fa02e40c91679ce2f1e18517057f01fbbfa72",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-collection-preservation"
     }
   ]
 }

@@ -43950,12 +43950,15 @@
       "category": "UNRESOLVED",
       "planned_action": "REVIEW",
       "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "bytes": 29428,
-      "physical_lines": 643,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 29428,
       "baseline_physical_lines": 643,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "UNRESOLVED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "UNRESOLVED",
+      "research_commit": null,
+      "destination": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tests/research/test_dividend_execution.py",
@@ -54254,8 +54257,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3352,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 374,
+    "BASELINE_RETAINED": 3351,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 375,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

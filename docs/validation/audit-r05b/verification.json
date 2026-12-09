@@ -2604,10 +2604,18 @@
         "src/factorlab/research/alpha_workflow.py"
       ],
       "validation": "Authoritative affected suite20 passed in11.73s after integration with current shared risk metrics."
+    },
+    {
+      "project": "grid-collection-consumer-closure",
+      "preservation_record_commit": "c32fa02e40c91679ce2f1e18517057f01fbbfa72",
+      "public_removed": [
+        "tests/research/test_demo_grid_performance.py"
+      ],
+      "validation": "Nine reservation tests passed against authoritative implementation. Default collection identified precisely these two unresolved imports; corresponding consumers now closed."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 924,
+    "removed_paths": 925,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

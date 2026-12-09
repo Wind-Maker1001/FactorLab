@@ -251,3 +251,5 @@ PM 历史固定工程验收控制器 6 项按受限本地归档和原 Git 对象
 Current ownership review corrected stale extraction decisions for caller-owned cross-sectional portfolios/workflow, registered multi-mechanism history with OOS safety, and controlled synthetic model-drift diagnostics. These are current public capabilities, not historical campaign residue; no financial behavior changed.
 
 Registered alpha execution now uses existing alpha_discovery with caller source names and study identity. Strict hashes, locks, reveal order, no test reselection and account qualification retained; original historical controller locally preserved.
+
+Exclusive R08 snapshot/report campaign assertions archived with full original. Current native reservation lifecycle and invalid-input assertions retain explicit synthetic economics. Current Paper accounting contracts unchanged.
