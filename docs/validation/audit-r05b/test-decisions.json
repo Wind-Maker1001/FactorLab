@@ -41042,7 +41042,7 @@
       "action": "MIGRATE",
       "family": "funding_carry/multi_mechanism",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Public mainnet GET acquisition with raw receipts and explicit qualifications.",
       "fixtures": [],
       "test_functions": [],
@@ -41054,7 +41054,8 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/acquire_multi_mechanism_data.py",
-      "decision_source": "tool-decisions.json"
+      "decision_source": "tool-decisions.json",
+      "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b"
     },
     {
       "source": "tools/research/analyze_cross_sectional_neighborhoods.py",
@@ -41152,7 +41153,7 @@
       "action": "MIGRATE",
       "family": "funding_carry/multi_mechanism",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Independent FIFO and event-time funding reconciliation of persisted Paper fills.",
       "fixtures": [],
       "test_functions": [],
@@ -41164,7 +41165,8 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/audit_multi_mechanism_study.py",
-      "decision_source": "tool-decisions.json"
+      "decision_source": "tool-decisions.json",
+      "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b"
     },
     {
       "source": "tools/research/audit_p11_03_overlays.py",
@@ -42195,7 +42197,7 @@
       "action": "MIGRATE",
       "family": "funding_carry/multi_mechanism",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Render static research figures beside their machine-readable source tables.",
       "fixtures": [],
       "test_functions": [],
@@ -42203,7 +42205,8 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/plot_multi_mechanism_study.py",
-      "decision_source": "tool-decisions.json"
+      "decision_source": "tool-decisions.json",
+      "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b"
     },
     {
       "source": "tools/research/prepare_cross_strategy_smoke.py",
@@ -43303,7 +43306,7 @@
       "action": "MIGRATE",
       "family": "funding_carry/multi_mechanism",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Prepare and freeze explicit research inputs, or execute a frozen campaign.",
       "fixtures": [],
       "test_functions": [],
@@ -43316,7 +43319,8 @@
       "literal_dependencies": [],
       "fixture_dependencies": [],
       "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/run_multi_mechanism_study.py",
-      "decision_source": "tool-decisions.json"
+      "decision_source": "tool-decisions.json",
+      "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b"
     },
     {
       "source": "tools/research/run_oos_execution.py",

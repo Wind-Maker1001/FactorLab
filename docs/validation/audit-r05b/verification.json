@@ -1648,10 +1648,21 @@
       ],
       "validation": "Two relocated financial tests passed in existing factorlab-py313 environment. Synthetic data and economic assertions unchanged; serialization uses existing public write_json rather than historical overlay helper.",
       "remaining": "Five overlay-specific function contracts and registered campaign sources await closure."
+    },
+    {
+      "project": "multi-mechanism-original-tools",
+      "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b",
+      "public_removed": [
+        "tools/research/acquire_multi_mechanism_data.py",
+        "tools/research/audit_multi_mechanism_study.py",
+        "tools/research/plot_multi_mechanism_study.py",
+        "tools/research/run_multi_mechanism_study.py"
+      ],
+      "validation": "All four tool sources reviewed; scoped current src/tests/tools/CI searches found no callers. Historical documentation retains original execution/supplement commit identities. Registered execution stages and financial implementations unchanged; no numerical retest or external acquisition performed."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 435,
+    "removed_paths": 439,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

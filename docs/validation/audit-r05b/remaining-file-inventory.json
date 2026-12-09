@@ -49831,12 +49831,14 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 9419,
-      "physical_lines": 149,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 9419,
       "baseline_physical_lines": 149,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b",
+      "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/acquire_multi_mechanism_data.py"
     },
     {
       "path": "tools/research/analyze_cross_sectional_neighborhoods.py",
@@ -49891,12 +49893,14 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 3785,
-      "physical_lines": 69,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 3785,
       "baseline_physical_lines": 69,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b",
+      "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/audit_multi_mechanism_study.py"
     },
     {
       "path": "tools/research/audit_p11_03_overlays.py",
@@ -50507,12 +50511,14 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 10141,
-      "physical_lines": 183,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 10141,
       "baseline_physical_lines": 183,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b",
+      "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/plot_multi_mechanism_study.py"
     },
     {
       "path": "tools/research/prepare_cross_strategy_smoke.py",
@@ -51105,12 +51111,14 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 4932,
-      "physical_lines": 91,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 4932,
       "baseline_physical_lines": 91,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "257563ed6dfbfd5ab11cc84eef06762f73d26e5b",
+      "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/run_multi_mechanism_study.py"
     },
     {
       "path": "tools/research/run_oos_execution.py",
@@ -52352,8 +52360,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3841,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 435,
+    "BASELINE_RETAINED": 3837,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 439,
     "NEW": 10
   }
 }

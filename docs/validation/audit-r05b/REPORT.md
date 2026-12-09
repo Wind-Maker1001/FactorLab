@@ -107,3 +107,5 @@ TDX 交付混合测试已拆分：原 V1/V2 发布 checkout 节点完整保全�
 Grid replay 两个历史测量控制器保全推送至 `5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e` 后迁出，原 A-schedule.csv 已在 regime 保全提交中保存，随最后执行消费者一并移出。P19-07 命令明确使用原始 checkout 与授权输入，历史性能及金融回执身份不变。
 
 Overlay 混合测试原件保全推送至 `e976ac70c483a22260c2b903e78530e86269a6ca`；两个当前金融断言已移入既有 test_financial_risk_primitives.py，覆盖 fractional tail、成交损益及按小时而非事件数加权的敞口。两项定向测试通过，其余五个 overlay 专属函数仍随 campaign 消费者闭包处理。
+
+Multi-mechanism 四个独立 acquisition/freeze-run/audit/plot 工具源码保全推送至 `257563ed6dfbfd5ab11cc84eef06762f73d26e5b` 后迁出；当前源码、测试、工具及 CI 无调用。仅保全源码，不执行采集、不上传外部行情，原始执行与 supplement 身份保留。注册 batch 阶段及公共金融实现不变。
