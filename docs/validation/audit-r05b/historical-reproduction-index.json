@@ -19546,6 +19546,169 @@
       ],
       "preservation_record_commit": "ca30242f5908cea57e45d1ce994af038ba14c660",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-standard-path-final-preservation"
+    },
+    {
+      "project": "numerical-engineering-dossiers",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "99de7dee3897945dded1cd8b85ee130cc4b83d63",
+      "assets": [
+        {
+          "source": "docs/validation/p19-01/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a92ccbe384d92bd9fc161b5eecfdfc45020bdd73"
+        },
+        {
+          "source": "docs/validation/p19-01/historical.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "7c281210586f4bd23e6252e8255a3af60985dc50"
+        },
+        {
+          "source": "docs/validation/p19-01/numerical-validation.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "211a7b4efd25b9fec4d6d77d478e293c1b043f28"
+        },
+        {
+          "source": "docs/validation/p19-01/regression.xml",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5c0cf1c89cd871275dc36850a786dbd076263c2f"
+        },
+        {
+          "source": "docs/validation/p19-02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9457812da53865e2a939438bf164c9619fca6578"
+        },
+        {
+          "source": "docs/validation/p20-02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b208f19bc8e1cdf3cf8b5e2269b5faab9591386e"
+        },
+        {
+          "source": "docs/validation/p20-02/evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f979e98a9a5db640ab8619cf7c6a3a6a06cc4178"
+        },
+        {
+          "source": "docs/validation/p20-05/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "db5a68dbfca2609e4cc310ed383fc3a33cea1772"
+        },
+        {
+          "source": "docs/validation/p20-05/evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2e915a4491bbed0b848a53a1851a7432b85d18e5"
+        },
+        {
+          "source": "docs/validation/p21-04/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f0429220351bfb513d1919e2c4f172e05b571e81"
+        },
+        {
+          "source": "docs/validation/p21-04/controlled-summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b689eae0edf738da618fb3f920aa31ca2ba9c4cd"
+        },
+        {
+          "source": "docs/validation/p21-04/historical-summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d56d819e8193c85dcd9738fc5969c18ccd2da86c"
+        },
+        {
+          "source": "docs/validation/p21-04/historical-tracker.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2b0b6e00366c87fe15ccbdbcd1b0c5c0a497133a"
+        },
+        {
+          "source": "docs/validation/p21-04/protocol.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "96b960c600bf1c3cc72bca06f00c61c8e5ea1f9c"
+        },
+        {
+          "source": "docs/validation/p21-04/resources.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1fcbc9b743165c6832aeae3246257f00624c43a7"
+        },
+        {
+          "source": "docs/validation/p21-04/runner-state.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4c7021e767543d6821069ac15cc6c93517250e7a"
+        },
+        {
+          "source": "docs/validation/p21-04/warning.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "40a17fa90302231d680ba509d2d701da71198019"
+        },
+        {
+          "source": "docs/validation/p21-06/DEFINITIONS.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9abcc0d12f99919ebbf4a486326383b351fe1638"
+        },
+        {
+          "source": "docs/validation/p21-06/INSTALLED_RESULTS.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f90dd2333980b72f5d6eba6a440cb36b51e21d48"
+        },
+        {
+          "source": "docs/validation/p21-06/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a17e17c9d1ace4bdbd3bf56dae0fe841477d2872"
+        },
+        {
+          "source": "docs/validation/p21-06/REPRODUCE.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "09768ea1baa7848ae3c86cbc986dbfebbab4f39f"
+        },
+        {
+          "source": "docs/validation/p21-06/RESULTS.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "47a2028a7035c3f759798d561e2ddfa340fca1cb"
+        },
+        {
+          "source": "docs/validation/p21-06/REVIEW.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5896a1b1e4aae9f792fc32376279f8ecad78dfdd"
+        },
+        {
+          "source": "docs/validation/p21-06/SOURCES.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5ad1daf985164a8820d2621cb8aa109feb692b10"
+        },
+        {
+          "source": "docs/validation/p21-06/acceptance.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "818b08fd31ec4da158463e4f06be3f6de46e58e0"
+        },
+        {
+          "source": "docs/validation/p22-02/HISTORICAL_INPUT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4f53b43d69d1590ccc12609fa1a9b7ef0a4ef889"
+        },
+        {
+          "source": "docs/validation/p22-02/PERFORMANCE.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2df6f1496745813d5f9bd208840fc14d852d8535"
+        },
+        {
+          "source": "docs/validation/p22-02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a4453d1f1613e1707b016555d8bc9fc615df3317"
+        },
+        {
+          "source": "docs/validation/p22-02/REPRODUCE.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5287a635874dc0b16ff90b332222e0c476ac8d6a"
+        },
+        {
+          "source": "docs/validation/p22-02/REVIEW.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4fec758fc2020e31e031f36927484a15d68e7661"
+        },
+        {
+          "source": "docs/validation/p22-02/checks.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "86ddfe2a03752cf5089b00577cd662ce99d6c23e"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }

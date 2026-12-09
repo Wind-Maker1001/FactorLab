@@ -2522,10 +2522,48 @@
         "tools/evidence/p20_03_proxy.py"
       ],
       "validation": "Authoritative current standard-path three cases passed in1.65s. Fixed study/training/proxy tools have no remaining current executable consumer; dependent lifecycle CLI already separately archived."
+    },
+    {
+      "project": "numerical-engineering-dossiers",
+      "preservation_record_commit": "99de7dee3897945dded1cd8b85ee130cc4b83d63",
+      "public_removed": [
+        "docs/validation/p19-01/REPORT.md",
+        "docs/validation/p19-01/historical.json",
+        "docs/validation/p19-01/numerical-validation.json",
+        "docs/validation/p19-01/regression.xml",
+        "docs/validation/p19-02/REPORT.md",
+        "docs/validation/p20-02/REPORT.md",
+        "docs/validation/p20-02/evidence.json",
+        "docs/validation/p20-05/REPORT.md",
+        "docs/validation/p20-05/evidence.json",
+        "docs/validation/p21-04/REPORT.md",
+        "docs/validation/p21-04/controlled-summary.json",
+        "docs/validation/p21-04/historical-summary.json",
+        "docs/validation/p21-04/historical-tracker.json",
+        "docs/validation/p21-04/protocol.json",
+        "docs/validation/p21-04/resources.json",
+        "docs/validation/p21-04/runner-state.json",
+        "docs/validation/p21-04/warning.json",
+        "docs/validation/p21-06/DEFINITIONS.md",
+        "docs/validation/p21-06/INSTALLED_RESULTS.json",
+        "docs/validation/p21-06/REPORT.md",
+        "docs/validation/p21-06/REPRODUCE.md",
+        "docs/validation/p21-06/RESULTS.json",
+        "docs/validation/p21-06/REVIEW.md",
+        "docs/validation/p21-06/SOURCES.md",
+        "docs/validation/p21-06/acceptance.py",
+        "docs/validation/p22-02/HISTORICAL_INPUT.md",
+        "docs/validation/p22-02/PERFORMANCE.md",
+        "docs/validation/p22-02/REPORT.md",
+        "docs/validation/p22-02/REPRODUCE.md",
+        "docs/validation/p22-02/REVIEW.md",
+        "docs/validation/p22-02/checks.json"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped executable/config search for p19-01,p19-02,p20-02,p20-05,p21-04,p21-06,p22-02 found only historical example output naming and unrelated local-artifact naming, no dossier input reader. Saved lifecycle mapping classifies completed engineering dossiers. Complete production/performance/failed-attempt records retained locally; no contents uploaded. Current implementation/tests unchanged; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 882,
+    "removed_paths": 913,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
