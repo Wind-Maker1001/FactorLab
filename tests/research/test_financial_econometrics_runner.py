@@ -29,7 +29,8 @@ def test_consumer_retains_failed_model_and_fixed_family(tmp_path):
     (tmp_path/'definition.json').write_text(json.dumps(definition),encoding='utf-8')
     task=dict(id='bounded-study',entry='financial_econometrics',parameters={},
         inputs={'definition':'definition.json','data':'data.parquet'},device='cpu',
-        memory_budget_mb=1024,gpu_memory_limit_mb=None,timeout_seconds=30)
+        memory_budget_mb=1024,gpu_memory_limit_mb=None,timeout_seconds=30,
+        outputs=['definition.json','study.json'])
     start_task(task,{'commit':'a'*40},tmp_path/'manifest.json',tmp_path/'batch',{})
     record=ExperimentTracker(tmp_path/'batch'/'tracker').get_run('bounded-study-start')
     assert record['payload']['run']['qualification']=='REAL_CANDIDATE'
