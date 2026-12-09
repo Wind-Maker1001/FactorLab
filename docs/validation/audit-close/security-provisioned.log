@@ -1,0 +1,364 @@
+........................................................................ [ 57%]
+............................FFFFFFFFF.................                   [100%]
+================================== FAILURES ===================================
+_ test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[False] _
+
+cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+pinned = False
+
+    @pytest.mark.parametrize("pinned", [False, True])
+    def test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs(cached, pinned):
+        config, membership = cached
+        benchmark = service_application_market_inputs._load_benchmark_with_warmup(config)
+        calendar = service_data.TradingCalendar.from_benchmark_bars(benchmark).dates
+        supplied = None
+        if pinned:
+            with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+                supplied = service_application_market_inputs._load_bar_inputs(config, membership)
+>       dataset, _, _ = service_application_dataset_workflow._load_verified_dataset(
+            config, service_application_market_inputs._research_calendar(config, calendar),
+            full_calendar=calendar, bar_inputs=supplied)
+
+tests\market_admission\test_admission.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+>       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError
+_ test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[True] __
+
+cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+pinned = True
+
+    @pytest.mark.parametrize("pinned", [False, True])
+    def test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs(cached, pinned):
+        config, membership = cached
+        benchmark = service_application_market_inputs._load_benchmark_with_warmup(config)
+        calendar = service_data.TradingCalendar.from_benchmark_bars(benchmark).dates
+        supplied = None
+        if pinned:
+            with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
+                supplied = service_application_market_inputs._load_bar_inputs(config, membership)
+>       dataset, _, _ = service_application_dataset_workflow._load_verified_dataset(
+            config, service_application_market_inputs._research_calendar(config, calendar),
+            full_calendar=calendar, bar_inputs=supplied)
+
+tests\market_admission\test_admission.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+>       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError
+______ test_offline_commands_compute_without_formal_qualification[build] ______
+
+cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_0')
+command = 'build'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+>       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+        ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\dataset_workflow.py:82: in command_build_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+>       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError
+____ test_offline_commands_compute_without_formal_qualification[evaluate] _____
+
+cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_1')
+command = 'evaluate'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+>       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+        ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\dataset_workflow.py:158: in command_evaluate
+    dataset, dataset_sha256, universe_version = _load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+>       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError
+__ test_offline_commands_compute_without_formal_qualification[factor_score] ___
+
+cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_2')
+command = 'factor_score'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+>       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\model_training.py:227: in command_walk_forward
+    dataset, dataset_sha256, universe_version = dataset_workflow._load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+>       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError
+______ test_offline_commands_compute_without_formal_qualification[ridge] ______
+
+cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_3')
+command = 'ridge'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+>       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\model_training.py:227: in command_walk_forward
+    dataset, dataset_sha256, universe_version = dataset_workflow._load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+>       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError
+____ test_offline_commands_compute_without_formal_qualification[lightgbm] _____
+
+cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_4')
+command = 'lightgbm'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+>       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\model_training.py:227: in command_walk_forward
+    dataset, dataset_sha256, universe_version = dataset_workflow._load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+>       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError
+_____ test_offline_commands_compute_without_formal_qualification[xgboost] _____
+
+cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_offline_commands_compute_5')
+command = 'xgboost'
+
+    @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
+    def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+        import shutil
+        config, _ = cached
+        data_root = tmp_path / "data"
+        shutil.copytree(config.paths.data_root, data_root)
+        config = replace(config, paths=replace(config.paths, data_root=data_root,
+                                              results_root=tmp_path / "results"))
+        run = _Run("exploratory-" + command)
+        operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
+>       operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\market_admission\test_admission.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\factorlab\application\model_training.py:227: in command_walk_forward
+    dataset, dataset_sha256, universe_version = dataset_workflow._load_verified_dataset(
+src\factorlab\application\dataset_workflow.py:206: in _load_verified_dataset
+    admission = market_inputs._admit_bar_inputs(
+src\factorlab\application\market_inputs.py:507: in _admit_bar_inputs
+    return data_admission_api.assert_formal_market_admission(
+src\factorlab\data\admission.py:68: in assert_formal_market_admission
+    _reject("research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = 'research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only'
+
+    def _reject(message):
+>       raise ProviderError(PREFIX + message)
+E       factorlab.errors.ProviderError: MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+
+src\factorlab\data\admission.py:25: ProviderError
+__________ test_cli_offline_model_run_publishes_uncertified_results ___________
+
+cached = (ResearchConfig(project=ProjectConfig(name='factorlab-phase2-cli-test'), data=DataConfig(start=datetime.date(2020, 1, ...008.SZ       True
+3898 2021-06-30  000009.SZ       True
+3899 2021-06-30  000010.SZ       True
+
+[3900 rows x 3 columns])
+tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/_runtimes/audit-close-security-provisioned/test_cli_offline_model_run_pub0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000270EABD07D0>
+
+    def test_cli_offline_model_run_publishes_uncertified_results(cached, tmp_path, monkeypatch):
+        config, _ = cached
+        config = replace(config, paths=replace(config.paths, results_root=tmp_path / "results"))
+        monkeypatch.setattr(service_config, 'load_config', lambda path: config)
+>       assert cli.main(["walk-forward", "--config", "synthetic.yaml", "--model", "ridge"]) == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x00000270E9AB3ED0>(['walk-forward', '--config', 'synthetic.yaml', '--model', 'ridge'])
+E        +    where <function main at 0x00000270E9AB3ED0> = cli.main
+
+tests\market_admission\test_admission.py:249: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    factorlab:cli.py:218 MARKET DATA QUALIFICATION REQUIRED: research requires replayable v2 qualification; provider has no qualification package; schema-v1 bundles are diagnostic only
+=========================== short test summary info ===========================
+FAILED tests/market_admission/test_admission.py::test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[False]
+FAILED tests/market_admission/test_admission.py::test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs[True]
+FAILED tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[build]
+FAILED tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[evaluate]
+FAILED tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[factor_score]
+FAILED tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[ridge]
+FAILED tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[lightgbm]
+FAILED tests/market_admission/test_admission.py::test_offline_commands_compute_without_formal_qualification[xgboost]
+FAILED tests/market_admission/test_admission.py::test_cli_offline_model_run_publishes_uncertified_results
+9 failed, 117 passed in 368.48s (0:06:08)

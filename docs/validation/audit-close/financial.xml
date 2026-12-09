@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="143" time="64.752" timestamp="2026-12-09T20:31:51.862866+08:00" hostname="Desktop"><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_qualified_mixed_decision_uses_official_asset_rules_and_recovers" time="0.231" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_mixed_precision_reverse_closes_fractional_long_before_integer_short" time="0.248" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_mixed_short_risk_clipping_uses_integer_units" time="0.158" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_mixed_short_cover_and_reverse_preserve_fractional_quantity" time="0.277" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_mixed_target_weights_use_directional_quantity_grid[weight0-expected0]" time="0.165" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_mixed_target_weights_use_directional_quantity_grid[weight1-expected1]" time="0.170" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_mixed_partial_short_keeps_original_target_after_cancel" time="0.175" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_mixed_subshare_short_has_no_order" time="0.135" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_mixed_partial_close_cancel_does_not_open_short" time="0.221" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_short_buying_power_rejection_stays_in_plan" time="0.263" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_same_direction_short_owners_keep_separate_inventory_and_nav" time="0.388" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_v2_signed_decision_execution_and_nav[target_weights-targets0-expected0]" time="0.214" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_v2_signed_decision_execution_and_nav[target_weights-targets1-expected1]" time="0.219" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_v2_signed_decision_execution_and_nav[target_weights-targets2-expected2]" time="0.427" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_v2_signed_decision_execution_and_nav[target_weights-targets3-expected3]" time="0.232" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_v2_signed_decision_execution_and_nav[target_quantities-targets4-expected4]" time="0.224" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_v2_signed_decision_execution_and_nav[quantity_deltas-targets5-expected5]" time="0.227" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_reverse_closes_before_open_and_survives_restart[first0-second0]" time="0.288" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_reverse_closes_before_open_and_survives_restart[first1-second1]" time="0.303" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_unborrowable_target_has_no_order" time="0.180" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_partial_short_then_cancel_never_reissues_residual" time="0.241" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_broker_equity_basis_funds_thousand_dollar_owner_without_nav_deduction[targets0]" time="0.223" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_broker_equity_basis_funds_thousand_dollar_owner_without_nav_deduction[targets1]" time="0.218" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_broker_equity_basis_funds_thousand_dollar_owner_without_nav_deduction[targets2]" time="0.264" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_nonmarginable_confirmed_holding_keeps_full_initial_equity_requirement" time="0.220" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_persisted_legacy_order_rate_converts_only_in_opted_in_policy" time="0.300" /><testcase classname="tests.integrations.test_alpaca_signed_execution" name="test_unknown_ack_recovery_does_not_duplicate_short" time="0.245" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_official_cash_activities_adjust_nav_across_restart" time="0.494" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_concurrent_orders_share_the_account_gross_limit" time="0.591" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_same_symbol_limit_and_owned_exit" time="0.799" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_concentration_uses_confirmed_diversification" time="1.214" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_scoped_rules_only_block_affected_openings[limits0-PORTFOLIO_STRATEGY_EXPOSURE_LIMIT]" time="0.440" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_scoped_rules_only_block_affected_openings[limits1-PORTFOLIO_STRATEGY_PAUSED]" time="0.431" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_scoped_rules_only_block_affected_openings[limits2-PORTFOLIO_SYMBOL_PAUSED]" time="0.421" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_partial_fill_retains_uncertain_remainder_through_restart" time="1.114" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_owner_tick_reconciles_partial_fill_before_risk_cancellation" time="1.288" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_tqqq_dividend_and_split_keep_nominal_cash_separate" time="0.593" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_unprepared_buy_is_unknown_risk_but_owned_reduction_remains_legal" time="1.322" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_pending_capital_defers_original_order_until_preparation_recovers[gross_limit0-alpaca]" time="0.775" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_pending_capital_defers_original_order_until_preparation_recovers[gross_limit0-binance]" time="0.472" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_pending_capital_defers_original_order_until_preparation_recovers[gross_limit1-alpaca]" time="0.711" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_pending_capital_defers_original_order_until_preparation_recovers[gross_limit1-binance]" time="0.472" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_recorded_direct_admission_keeps_pending_capital_retryable" time="0.541" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_partial_preparation_keeps_original_child_retryable" time="0.610" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_stale_quote_cannot_dispatch_reserved_order" time="0.467" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_account_fact_age_recovers_after_fresh_observation" time="0.408" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_account_stop_cancels_opening_and_retains_own_exit_after_restart" time="1.448" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_risk_snapshot_consumes_updated_public_capital_view" time="0.248" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_observed_daily_loss_blocks_prepared_order_without_post" time="0.403" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_remote_loss_after_last_observation_is_seen_on_recovery" time="0.426" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_alpaca_drawdown_arms_configured_owner_reduction" time="0.962" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_binance_official_transfers_overlap_restart_and_retention_gap" time="0.309" /><testcase classname="tests.integrations.test_portfolio_account_risk_http" name="test_binance_official_margin_missing_margin_and_funding_through_http" time="0.507" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_official_extended_assets_keep_stable_identity_and_cash_only_requirements[None]" time="0.108"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'cash-only'&#10;  Actual message: 'Alpaca shorting requires whole-share quantities'">tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-financial/test_official_extended_assets_0')
+calendar_event = None
+
+    @pytest.mark.parametrize('calendar_event', [None, 'phase_open', 'trading_day_open'])
+    def test_official_extended_assets_keep_stable_identity_and_cash_only_requirements(tmp_path, calendar_event):
+        account = Account()
+        store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+        assets = StrategyAssets(account, store, clock=lambda: NOW)
+        spec = BalancedPortfolio('paper').describe()
+        if calendar_event is not None:
+            spec = replace(spec, schedule=dict(kind='calendar', calendar_id='alpaca',
+                timezone='America/New_York', event=calendar_event,
+                phase_policy={'version': 'EXH_V1', 'decision_phases': ['REGULAR']}))
+        binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,
+                       instance_id='balanced', allocation_id='balanced-usd')
+        allocation = dict(currency='USD', capital=D(100))
+        assets.qualify(spec, binding, allocation)
+        assert [(i.instrument_id, i.symbol) for i in assets.instruments(spec.symbols)] == [
+            ('official-SPY', 'SPY'), ('official-IWM', 'IWM')]
+&gt;       with pytest.raises(ValueError, match='cash-only'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'cash-only'
+E         Actual message: 'Alpaca shorting requires whole-share quantities'
+
+tests\integrations\test_alpaca_strategy_assets.py:32: AssertionError</failure></testcase><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_official_extended_assets_keep_stable_identity_and_cash_only_requirements[phase_open]" time="0.127"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'cash-only'&#10;  Actual message: 'Alpaca shorting requires whole-share quantities'">tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-financial/test_official_extended_assets_1')
+calendar_event = 'phase_open'
+
+    @pytest.mark.parametrize('calendar_event', [None, 'phase_open', 'trading_day_open'])
+    def test_official_extended_assets_keep_stable_identity_and_cash_only_requirements(tmp_path, calendar_event):
+        account = Account()
+        store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+        assets = StrategyAssets(account, store, clock=lambda: NOW)
+        spec = BalancedPortfolio('paper').describe()
+        if calendar_event is not None:
+            spec = replace(spec, schedule=dict(kind='calendar', calendar_id='alpaca',
+                timezone='America/New_York', event=calendar_event,
+                phase_policy={'version': 'EXH_V1', 'decision_phases': ['REGULAR']}))
+        binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,
+                       instance_id='balanced', allocation_id='balanced-usd')
+        allocation = dict(currency='USD', capital=D(100))
+        assets.qualify(spec, binding, allocation)
+        assert [(i.instrument_id, i.symbol) for i in assets.instruments(spec.symbols)] == [
+            ('official-SPY', 'SPY'), ('official-IWM', 'IWM')]
+&gt;       with pytest.raises(ValueError, match='cash-only'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'cash-only'
+E         Actual message: 'Alpaca shorting requires whole-share quantities'
+
+tests\integrations\test_alpaca_strategy_assets.py:32: AssertionError</failure></testcase><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_official_extended_assets_keep_stable_identity_and_cash_only_requirements[trading_day_open]" time="0.117"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'cash-only'&#10;  Actual message: 'Alpaca shorting requires whole-share quantities'">tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-financial/test_official_extended_assets_2')
+calendar_event = 'trading_day_open'
+
+    @pytest.mark.parametrize('calendar_event', [None, 'phase_open', 'trading_day_open'])
+    def test_official_extended_assets_keep_stable_identity_and_cash_only_requirements(tmp_path, calendar_event):
+        account = Account()
+        store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+        assets = StrategyAssets(account, store, clock=lambda: NOW)
+        spec = BalancedPortfolio('paper').describe()
+        if calendar_event is not None:
+            spec = replace(spec, schedule=dict(kind='calendar', calendar_id='alpaca',
+                timezone='America/New_York', event=calendar_event,
+                phase_policy={'version': 'EXH_V1', 'decision_phases': ['REGULAR']}))
+        binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,
+                       instance_id='balanced', allocation_id='balanced-usd')
+        allocation = dict(currency='USD', capital=D(100))
+        assets.qualify(spec, binding, allocation)
+        assert [(i.instrument_id, i.symbol) for i in assets.instruments(spec.symbols)] == [
+            ('official-SPY', 'SPY'), ('official-IWM', 'IWM')]
+&gt;       with pytest.raises(ValueError, match='cash-only'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'cash-only'
+E         Actual message: 'Alpaca shorting requires whole-share quantities'
+
+tests\integrations\test_alpaca_strategy_assets.py:32: AssertionError</failure></testcase><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_rules_preserve_official_margin_facts[facts0]" time="0.116" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_rules_preserve_official_margin_facts[facts1]" time="0.313" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_account_optional_margin_facts_preserve_old_payloads" time="0.001" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[False-True-multiplier0-asset_change0-False-cash-only]" time="0.101" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[True-False-multiplier1-asset_change1-False-account]" time="0.111" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[True-True-None-asset_change2-False-account]" time="0.107" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[True-True-multiplier3-asset_change3-False-account]" time="0.105" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[True-True-multiplier4-asset_change4-False-shorting]" time="0.123" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[True-True-multiplier5-asset_change5-False-shorting]" time="0.108" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[True-True-multiplier6-asset_change6-False-shorting]" time="0.123" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[True-True-multiplier7-asset_change7-True-None]" time="0.100"><failure message="factorlab.integrations.alpaca.strategy_assets.StrategyAssetIneligible: Alpaca shorting requires whole-share quantities">tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-financial/test_short_qualification_requi7')
+allow_short = True, enabled = True, multiplier = Decimal('2'), asset_change = {}
+fractional = True, reason = None
+
+    @pytest.mark.parametrize('allow_short,enabled,multiplier,asset_change,fractional,reason', [
+        (False, True, D(2), {}, False, 'cash-only'),
+        (True, False, D(2), {}, False, 'account'),
+        (True, True, None, {}, False, 'account'),
+        (True, True, D(1), {}, False, 'account'),
+        (True, True, D(2), {'shortable': False}, False, 'shorting'),
+        (True, True, D(2), {'easy_to_borrow': False}, False, 'shorting'),
+        (True, True, D(2), {'marginable': False}, False, 'shorting'),
+        (True, True, D(2), {}, True, None),
+        (True, True, D(2), {'fractionable': False}, True, 'fractional'),
+        (True, True, D(2), {}, False, None),
+    ])
+    def test_short_qualification_requires_policy_account_and_asset(
+            tmp_path, allow_short, enabled, multiplier, asset_change, fractional, reason):
+        account = Account()
+        original = account.read_asset
+        account.read_asset = lambda symbol: dict(original(symbol), **dict(
+            dict(marginable=True, shortable=True, easy_to_borrow=True), **asset_change))
+        account.read_account_details = lambda: SimpleNamespace(
+            account_id='paper', status='ACTIVE', shorting_enabled=enabled,
+            multiplier=multiplier, trading_blocked=False, account_blocked=False,
+            trade_suspended_by_user=False)
+        calls = []
+        def policy(account_id, owner):
+            calls.append((account_id, owner))
+            return SimpleNamespace(allow_short=allow_short)
+        store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+        assets = StrategyAssets(account, store, clock=lambda: NOW,
+                                capital_policy=SimpleNamespace(equity_margin_policy=policy))
+        spec = BalancedPortfolio('paper').describe()
+        spec = replace(spec, execution=dict(spec.execution, shorting=True,
+                                            fractional_quantities=fractional))
+        binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,
+                       instance_id='balanced', allocation_id='balanced-usd')
+        if reason:
+            with pytest.raises(ValueError, match=reason):
+                assets.qualify(spec, binding, dict(capital=D(100)))
+        else:
+&gt;           assets.qualify(spec, binding, dict(capital=D(100)))
+
+tests\integrations\test_alpaca_strategy_assets.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;factorlab.integrations.alpaca.strategy_assets.StrategyAssets object at 0x00000151FD99D9B0&gt;
+spec = StrategySpecV2(strategy_id='alpaca-balanced', version='1', market='ALPACA_US_EQUITY', account_id='paper', symbols=['SP...er_types': ['LIMIT'], 'time_in_force': ['DAY'], 'shorting': True, 'fractional_quantities': True, 'reduce_only': False})
+binding = {'market': 'ALPACA_US_EQUITY', 'account_id': 'paper', 'strategy_id': 'alpaca-balanced', 'instance_id': 'balanced', ...}
+allocation = {'capital': Decimal('100')}
+
+    def qualify(self, spec, binding, allocation):
+        spec.require_binding(binding)
+        if spec.market != Market.ALPACA_US_EQUITY.value or spec.capital['currency'] != 'USD':
+            raise StrategyAssetIneligible('Alpaca US equity USD binding required')
+        if spec.execution.get('extended_hours', False) and (set(spec.execution['order_types']) != {'LIMIT'}
+                                    or set(spec.execution['time_in_force']) != {'DAY'}):
+            raise StrategyAssetIneligible('extended-hours execution requires LIMIT DAY')
+        shorting = spec.execution['shorting']
+        if shorting and spec.execution['fractional_quantities']:
+&gt;           raise StrategyAssetIneligible('Alpaca shorting requires whole-share quantities')
+E           factorlab.integrations.alpaca.strategy_assets.StrategyAssetIneligible: Alpaca shorting requires whole-share quantities
+
+src\factorlab\integrations\alpaca\strategy_assets.py:30: StrategyAssetIneligible</failure></testcase><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[True-True-multiplier8-asset_change8-True-fractional]" time="0.100"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'fractional'&#10;  Actual message: 'Alpaca shorting requires whole-share quantities'">tmp_path = WindowsPath('D:/Code/FactorLab-worktrees/audit-close/.pytest-audit-close-financial/test_short_qualification_requi8')
+allow_short = True, enabled = True, multiplier = Decimal('2')
+asset_change = {'fractionable': False}, fractional = True, reason = 'fractional'
+
+    @pytest.mark.parametrize('allow_short,enabled,multiplier,asset_change,fractional,reason', [
+        (False, True, D(2), {}, False, 'cash-only'),
+        (True, False, D(2), {}, False, 'account'),
+        (True, True, None, {}, False, 'account'),
+        (True, True, D(1), {}, False, 'account'),
+        (True, True, D(2), {'shortable': False}, False, 'shorting'),
+        (True, True, D(2), {'easy_to_borrow': False}, False, 'shorting'),
+        (True, True, D(2), {'marginable': False}, False, 'shorting'),
+        (True, True, D(2), {}, True, None),
+        (True, True, D(2), {'fractionable': False}, True, 'fractional'),
+        (True, True, D(2), {}, False, None),
+    ])
+    def test_short_qualification_requires_policy_account_and_asset(
+            tmp_path, allow_short, enabled, multiplier, asset_change, fractional, reason):
+        account = Account()
+        original = account.read_asset
+        account.read_asset = lambda symbol: dict(original(symbol), **dict(
+            dict(marginable=True, shortable=True, easy_to_borrow=True), **asset_change))
+        account.read_account_details = lambda: SimpleNamespace(
+            account_id='paper', status='ACTIVE', shorting_enabled=enabled,
+            multiplier=multiplier, trading_blocked=False, account_blocked=False,
+            trade_suspended_by_user=False)
+        calls = []
+        def policy(account_id, owner):
+            calls.append((account_id, owner))
+            return SimpleNamespace(allow_short=allow_short)
+        store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
+        assets = StrategyAssets(account, store, clock=lambda: NOW,
+                                capital_policy=SimpleNamespace(equity_margin_policy=policy))
+        spec = BalancedPortfolio('paper').describe()
+        spec = replace(spec, execution=dict(spec.execution, shorting=True,
+                                            fractional_quantities=fractional))
+        binding = dict(market=spec.market, account_id='paper', strategy_id=spec.strategy_id,
+                       instance_id='balanced', allocation_id='balanced-usd')
+        if reason:
+&gt;           with pytest.raises(ValueError, match=reason):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'fractional'
+E             Actual message: 'Alpaca shorting requires whole-share quantities'
+
+tests\integrations\test_alpaca_strategy_assets.py:119: AssertionError</failure></testcase><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_short_qualification_requires_policy_account_and_asset[True-True-multiplier9-asset_change9-False-None]" time="0.117" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_official_asset_capability_refusals[change0-active tradable]" time="0.101" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_official_asset_capability_refusals[change1-active tradable]" time="0.105" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_official_asset_capability_refusals[change2-active tradable]" time="0.101" /><testcase classname="tests.integrations.test_alpaca_strategy_assets" name="test_official_asset_capability_refusals[change3-fractional]" time="0.102" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_missing_split_terms_block_without_posting[old_rate]" time="0.114" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_missing_split_terms_block_without_posting[new_rate]" time="0.118" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_missing_split_terms_block_without_posting[ex_date]" time="0.115" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_nontrade_activity_pagination_preserves_filters_and_dividend_eligibility" time="0.000" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_official_split_batch_and_dividend_post_without_changing_dividend_shares" time="0.143" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_account_receipt_is_apportioned_once_across_shared_owners" time="0.148" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_late_dividend_for_flat_inventory_still_requires_historical_entitlement" time="0.119" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_partially_posted_legacy_receipt_cannot_be_reallocated_in_full" time="0.126" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_ex_to_payment_orders_block_current_owner_allocation[sides0-DIV]" time="0.142" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_ex_to_payment_orders_block_current_owner_allocation[sides0-DIVNRA]" time="0.133" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_ex_to_payment_orders_block_current_owner_allocation[sides0-DIVFEE]" time="0.145" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_ex_to_payment_orders_block_current_owner_allocation[sides1-DIV]" time="0.140" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_ex_to_payment_orders_block_current_owner_allocation[sides1-DIVNRA]" time="0.142" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_ex_to_payment_orders_block_current_owner_allocation[sides1-DIVFEE]" time="0.151" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_ex_to_payment_orders_block_current_owner_allocation[sides2-DIV]" time="0.151" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_ex_to_payment_orders_block_current_owner_allocation[sides2-DIVNRA]" time="0.169" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_ex_to_payment_orders_block_current_owner_allocation[sides2-DIVFEE]" time="0.157" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_requires_unique_payment_association[missing]" time="0.121" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_requires_unique_payment_association[missing_ex]" time="0.126" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_requires_unique_payment_association[wrong_payment]" time="0.125" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_requires_unique_payment_association[ambiguous]" time="0.144" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_requires_unique_payment_association[stock]" time="0.148" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_requires_unique_payment_association[missing_subtype]" time="0.145" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_dividend_without_any_saved_owner_is_blocked" time="0.135" /><testcase classname="tests.integrations.test_alpaca_corporate_activities" name="test_receipts_survive_restart_without_interpreting_dividend_qty" time="0.154" /><testcase classname="tests.integrations.test_alpaca_announcement_windows" name="test_saturated_window_is_partitioned_without_overlapping_dates_or_lost_ids" time="0.002" /><testcase classname="tests.integrations.test_alpaca_announcement_windows" name="test_missing_date_blocks_only_an_affected_strategy_asset" time="0.001" /><testcase classname="tests.integrations.test_alpaca_announcement_windows" name="test_announcement_without_target_preserves_initiating_symbol_and_date_checks[]" time="0.001" /><testcase classname="tests.integrations.test_alpaca_announcement_windows" name="test_announcement_without_target_preserves_initiating_symbol_and_date_checks[IPFX]" time="0.001" /><testcase classname="tests.integrations.test_alpaca_announcement_windows" name="test_announcement_without_target_preserves_initiating_symbol_and_date_checks[AAPL]" time="0.001" /><testcase classname="tests.integrations.test_alpaca_announcement_windows" name="test_saturated_single_day_remains_blocked" time="0.001" /><testcase classname="tests.integrations.test_alpaca_announcement_windows" name="test_parent_evidence_cannot_disappear_or_change_during_partition[child0]" time="0.001" /><testcase classname="tests.integrations.test_alpaca_announcement_windows" name="test_parent_evidence_cannot_disappear_or_change_during_partition[child1]" time="0.001" /><testcase classname="tests.integrations.test_alpaca_announcement_windows" name="test_conflicting_official_identity_is_not_silently_deduplicated" time="0.001" /><testcase classname="tests.integrations.test_alpaca_http_recovery" name="test_non_json_gateway_response_preserves_http_retry_status" time="0.001"><failure message="AttributeError: &lt;module 'factorlab.integrations.alpaca.market_data.client' from 'D:\\Code\\FactorLab-worktrees\\audit-close\\src\\factorlab\\integrations\\alpaca\\market_data\\client.py'&gt; has no attribute 'urlopen'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000151FD539350&gt;
+
+    def test_non_json_gateway_response_preserves_http_retry_status(monkeypatch):
+        def failed(*args, **kwargs):
+            raise HTTPError('https://data.alpaca.markets', 502, 'gateway', {}, BytesIO(b'&lt;html&gt;gateway&lt;/html&gt;'))
+&gt;       monkeypatch.setattr(module, 'urlopen', failed)
+E       AttributeError: &lt;module 'factorlab.integrations.alpaca.market_data.client' from 'D:\\Code\\FactorLab-worktrees\\audit-close\\src\\factorlab\\integrations\\alpaca\\market_data\\client.py'&gt; has no attribute 'urlopen'
+
+tests\integrations\test_alpaca_http_recovery.py:12: AttributeError</failure></testcase><testcase classname="tests.integrations.test_alpaca_http_recovery" name="test_http_date_retry_after_uses_received_time" time="0.001" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_bounded_instance_preparation_preserves_existing_registration" time="0.267" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_real_signed_package_instance_tick_and_restart_do_not_duplicate_short" time="4.725" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_paper_lifecycle_advances_only_after_confirmed_owned_positions" time="0.001" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_lifecycle_worker_restart_uses_persisted_json_checkpoint" time="4.313" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_lifecycle_long_checkpoint_preserves_exact_cash_across_json_restart[None]" time="0.001" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_lifecycle_long_checkpoint_preserves_exact_cash_across_json_restart[official_cash1]" time="0.001" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_signed_v2_adapter_admission_requires_explicit_margin_policy[False]" time="0.147" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_signed_v2_adapter_admission_requires_explicit_margin_policy[True]" time="0.258" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_legacy_cash_v2_adapter_remains_admissible_without_margin_policy" time="0.186" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_explicit_margin_still_requires_broker_short_capabilities[changes0-account]" time="0.125" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_explicit_margin_still_requires_broker_short_capabilities[changes1-account]" time="0.141" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_explicit_margin_still_requires_broker_short_capabilities[changes2-account]" time="0.135" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_explicit_margin_still_requires_broker_short_capabilities[changes3-whole-share]" time="0.141" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_explicit_margin_still_requires_broker_short_capabilities[changes4-available for shorting]" time="0.154" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_explicit_margin_still_requires_broker_short_capabilities[changes5-available for shorting]" time="0.137" /><testcase classname="tests.integrations.test_alpaca_signed_admission" name="test_explicit_margin_still_requires_broker_short_capabilities[changes6-available for shorting]" time="0.139" /><testcase classname="tests.integrations.test_alpaca_extended_recovery" name="test_original_day_order_survives_midnight_and_expires_at_twenty[False-2026-11-23T23:30:00-05:00-False]" time="0.004" /><testcase classname="tests.integrations.test_alpaca_extended_recovery" name="test_original_day_order_survives_midnight_and_expires_at_twenty[False-2026-11-24T00:30:00-05:00-False]" time="0.006" /><testcase classname="tests.integrations.test_alpaca_extended_recovery" name="test_original_day_order_survives_midnight_and_expires_at_twenty[False-2026-11-24T19:59:59-05:00-False]" time="0.005" /><testcase classname="tests.integrations.test_alpaca_extended_recovery" name="test_original_day_order_survives_midnight_and_expires_at_twenty[False-2026-11-24T20:00:00-05:00-True]" time="0.007" /><testcase classname="tests.integrations.test_alpaca_extended_recovery" name="test_original_day_order_survives_midnight_and_expires_at_twenty[True-2026-11-23T23:30:00-05:00-False]" time="0.005" /><testcase classname="tests.integrations.test_alpaca_extended_recovery" name="test_original_day_order_survives_midnight_and_expires_at_twenty[True-2026-11-24T00:30:00-05:00-False]" time="0.004" /><testcase classname="tests.integrations.test_alpaca_extended_recovery" name="test_original_day_order_survives_midnight_and_expires_at_twenty[True-2026-11-24T19:59:59-05:00-False]" time="0.005" /><testcase classname="tests.integrations.test_alpaca_extended_recovery" name="test_original_day_order_survives_midnight_and_expires_at_twenty[True-2026-11-24T20:00:00-05:00-True]" time="0.005" /><testcase classname="tests.integrations.test_alpaca_disaster_recovery" name="test_restore_recovers_original_lost_post_and_later_partial_fill" time="0.368" /><testcase classname="tests.integrations.test_alpaca_blocked_short_reduction" name="test_invalid_short_cover_quote_blocks_only_its_plan[False-target_weights]" time="0.647" /><testcase classname="tests.integrations.test_alpaca_blocked_short_reduction" name="test_invalid_short_cover_quote_blocks_only_its_plan[False-target_quantities]" time="0.404" /><testcase classname="tests.integrations.test_alpaca_blocked_short_reduction" name="test_invalid_short_cover_quote_blocks_only_its_plan[True-target_weights]" time="0.408" /><testcase classname="tests.integrations.test_alpaca_blocked_short_reduction" name="test_invalid_short_cover_quote_blocks_only_its_plan[True-target_quantities]" time="0.418" /><testcase classname="tests.integrations.test_alpaca_pending_capital" name="test_restarted_alpaca_owner_protects_frozen_decision_before_plan_and_ack" time="4.740" /><testcase classname="tests.integrations.test_alpaca_pending_capital" name="test_acknowledged_alpaca_plan_protects_cash_after_restart[target_weights]" time="3.055" /><testcase classname="tests.integrations.test_alpaca_pending_capital" name="test_acknowledged_alpaca_plan_protects_cash_after_restart[target_quantities]" time="3.151" /><testcase classname="tests.integrations.test_alpaca_pending_capital" name="test_acknowledged_alpaca_plan_protects_cash_after_restart[quantity_deltas]" time="3.086" /><testcase classname="tests.integrations.test_alpaca_pending_capital" name="test_direct_order_reservation_replaces_the_unacknowledged_commitment" time="2.101" /></testsuite></testsuites>

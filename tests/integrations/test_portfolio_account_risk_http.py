@@ -404,6 +404,15 @@ def test_alpaca_tqqq_dividend_and_split_keep_nominal_cash_separate(tmp_path):
                               ex_date=split_date, old_rate='1', new_rate='2')]
         receipts = runner.adapter.read_corporate_activities(after=today.isoformat() + 'T00:00:00Z')
         journal = CorporateReceiptJournal(store, ACCOUNT)
+        refusal = {'TQQQ': 'DIVIDEND_ANNOUNCEMENT_ASSOCIATION_REQUIRED'}
+        assert journal.reconcile_account(runner.executor, announcements=announcements, receipts=receipts) == refusal
+        dividend = dict(id='dividend-announcement', ca_type='dividend', ca_sub_type='cash',
+                        initiating_symbol='TQQQ', ex_date=dividend_date, payable_date=dividend_date)
+        mismatched = dict(dividend, payable_date=split_date)
+        assert journal.reconcile_account(runner.executor,
+            announcements=[*announcements, mismatched], receipts=receipts) == refusal
+        assert store.holdings(ACCOUNT, 'A') == {'TQQQ': D(1)}
+        announcements.append(dividend)
         assert journal.reconcile_account(runner.executor, announcements=announcements, receipts=receipts) == {}
         after = alpaca_snapshot(runner, http)
         assert after.gross_exposure == D(300)
@@ -625,23 +634,62 @@ def test_alpaca_risk_snapshot_consumes_updated_public_capital_view(tmp_path):
         assert after.projected_gross_exposure == 0
 
 
-def test_alpaca_rechecks_new_daily_loss_at_the_http_dispatch_boundary(tmp_path):
+def test_alpaca_observed_daily_loss_blocks_prepared_order_without_post(tmp_path):
+    http = AlpacaRiskHTTP()
+    with ExitStack() as stack:
+        runner, store = alpaca_runner(stack, tmp_path, http)
+        setup_pair(runner, store)
+        runner.executor.configure_portfolio_risk(ACCOUNT, PortfolioRiskLimits(max_daily_loss=D(20)))
+        identity = alpaca_direct(runner, 'B', 'MSFT', 'observed-loss')
+        http.cash = D(970)
+        assert alpaca_snapshot(runner, http).daily_loss == D(30)
+        result = alpaca_advance(runner, identity, 'MSFT')
+        assert result.reasons['MSFT'] == 'PORTFOLIO_DAILY_LOSS_LIMIT'
+        assert http.post_ids == []
+        assert alpaca_snapshot(runner, http).pending_open_exposure == ZERO
+
+
+def test_alpaca_remote_loss_after_last_observation_is_seen_on_recovery(tmp_path):
     class LateLoss(AlpacaRiskHTTP):
+        def __init__(self):
+            super().__init__()
+            self.facts = []
+
         def __call__(self, method, path, params, body):
             if method == 'GET' and path == '/v2/assets/MSFT':
                 self.cash = D(970)
-            return super().__call__(method, path, params, body)
+                self.facts.append(('remote-change', D(self.cash)))
+            if method == 'POST' and path == '/v2/orders':
+                self.facts.append(('POST', body['client_order_id']))
+            status, payload = super().__call__(method, path, params, body)
+            if method == 'GET' and path == '/v2/account':
+                self.facts.append(('account-observed', D(payload['equity'])))
+            return status, payload
 
     http = LateLoss()
     with ExitStack() as stack:
         runner, store = alpaca_runner(stack, tmp_path, http)
         setup_pair(runner, store)
         runner.executor.configure_portfolio_risk(ACCOUNT, PortfolioRiskLimits(max_daily_loss=D(20)))
-        identity = alpaca_direct(runner, 'B', 'MSFT', 'fresh-loss')
+        identity = alpaca_direct(runner, 'B', 'MSFT', 'remote-loss')
+        http.facts.clear()
         result = alpaca_advance(runner, identity, 'MSFT')
-        assert result.reasons['MSFT'] == 'PORTFOLIO_DAILY_LOSS_LIMIT'
-        assert http.post_ids == []
-        assert alpaca_snapshot(runner, http).pending_open_exposure == ZERO
+        assert not result.reasons
+        assert http.post_ids == ['remote-loss']
+        changed = http.facts.index(('remote-change', D(970)))
+        posted = http.facts.index(('POST', 'remote-loss'))
+        observed = [index for index, fact in enumerate(http.facts[:changed])
+                    if fact[0] == 'account-observed']
+        assert observed
+        assert http.facts[observed[-1]] == ('account-observed', D(1000))
+        assert observed[-1] < changed < posted
+        assert not any(fact[0] == 'account-observed' for fact in http.facts[changed:posted])
+        recovered = alpaca_snapshot(runner, http)
+        assert recovered.daily_loss == D(30)
+        assert any(fact == ('account-observed', D(970)) for fact in http.facts[posted + 1:])
+        with pytest.raises(ValueError, match='PORTFOLIO_DAILY_LOSS_LIMIT'):
+            alpaca_direct(runner, 'B', 'MSFT', 'observed-after-recovery')
+        assert http.post_ids == ['remote-loss']
 
 
 def test_alpaca_drawdown_arms_configured_owner_reduction(tmp_path):

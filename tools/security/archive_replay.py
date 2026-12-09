@@ -21,6 +21,7 @@ def main():
     p.add_argument("--source", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--prepare-only", action="store_true")
+    p.add_argument("--tests", nargs="+", help="Original archive pytest nodes; defaults to the retained failure inventory")
     a = p.parse_args()
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -32,7 +33,20 @@ def main():
         raise ValueError("Archive must be inside the independent candidate, source must differ")
     def git(cwd, *args):
         return subprocess.check_output(["git", "-C", str(cwd), *args], env=env, stderr=subprocess.PIPE)
-    git(source, "cat-file", "-e", SOURCE_COMMIT + "^{commit}")
+    prerequisite = subprocess.run(
+        ["git", "-C", str(source), "cat-file", "-e", SOURCE_COMMIT + "^{commit}"],
+        env=env, capture_output=True, text=True,
+    )
+    if prerequisite.returncode:
+        receipt = {"schema": "QBOT_READONLY_ARCHIVE_REPLAY_V1", "source_commit": SOURCE_COMMIT,
+                   "source": str(source), "status": "NOT_RUN",
+                   "reason": "ORIGINAL_SOURCE_COMMIT_UNAVAILABLE", "exit_code": 2,
+                   "prerequisite_stderr": prerequisite.stderr,
+                   "requested_tests": a.tests,
+                   "approval": "BLOCKED", "financial_admission": False}
+        (out/"receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        print("NOT_RUN: original historical evidence unavailable:", SOURCE_COMMIT, flush=True)
+        return 2
     before = {"head": git(source, "rev-parse", "HEAD").decode().strip(),
               "status": git(source, "status", "--porcelain=v1").decode()}
     subprocess.run(["git", "clone", "--shared", "--no-checkout", str(source), str(snapshot)], check=True, env=env, capture_output=True)
@@ -59,15 +73,22 @@ def main():
     print("Prepared genuine archive", snapshot, len(bodies), "files", flush=True)
     if a.prepare_only:
         return
-    review = json.loads((ROOT/"docs/migration/evidence/full-failure-review.json").read_bytes())
-    nodes = []
-    for group in review["distinct_message_groups"]:
-        for case in group["cases"]:
-            module = group["module"] or case["name"]
-            node = module.replace(".", "/") + ".py"
-            if group["module"]:
-                node += "::" + case["name"]
-            nodes.append(node)
+    nodes = a.tests
+    if nodes is None:
+        review = json.loads((ROOT/"docs/migration/evidence/full-failure-review.json").read_bytes())
+        nodes = []
+        for group in review["distinct_message_groups"]:
+            for case in group["cases"]:
+                module = group["module"] or case["name"]
+                node = module.replace(".", "/") + ".py"
+                if group["module"]:
+                    node += "::" + case["name"]
+                nodes.append(node)
+    for node in nodes:
+        name = node.split('::', 1)[0]
+        if name not in bodies or not (snapshot/name).resolve().is_relative_to(snapshot):
+            raise ValueError('Historical test must be a tracked file inside the pinned archive: ' + name)
+    receipt["selected_tests"] = list(dict.fromkeys(nodes))
     command = [sys.executable, "-m", "pytest", *dict.fromkeys(nodes), "-q", "-ra",
                "--continue-on-collection-errors", "-p", "no:cacheprovider",
                "--basetemp="+str(out/"tmp"), "--junitxml="+str(out/"tests.xml")]

@@ -30,7 +30,8 @@ def test_official_extended_assets_keep_stable_identity_and_cash_only_requirement
     assert [(i.instrument_id, i.symbol) for i in assets.instruments(spec.symbols)] == [
         ('official-SPY', 'SPY'), ('official-IWM', 'IWM')]
     with pytest.raises(ValueError, match='cash-only'):
-        assets.qualify(replace(spec, execution=dict(spec.execution, shorting=True)), binding, allocation)
+        assets.qualify(replace(spec, execution=dict(spec.execution, shorting=True,
+            fractional_quantities=False)), binding, allocation)
     with pytest.raises(ValueError, match='exceeds'):
         assets.qualify(spec, binding, dict(allocation, capital=D(99)))
     original = account.read_asset
@@ -89,8 +90,8 @@ def test_account_optional_margin_facts_preserve_old_payloads():
     (True, True, D(2), {'shortable': False}, False, 'shorting'),
     (True, True, D(2), {'easy_to_borrow': False}, False, 'shorting'),
     (True, True, D(2), {'marginable': False}, False, 'shorting'),
-    (True, True, D(2), {}, True, None),
-    (True, True, D(2), {'fractionable': False}, True, 'fractional'),
+    (True, True, D(2), {}, True, 'whole-share'),
+    (True, True, D(2), {'fractionable': False}, True, 'whole-share'),
     (True, True, D(2), {}, False, None),
 ])
 def test_short_qualification_requires_policy_account_and_asset(
@@ -120,7 +121,7 @@ def test_short_qualification_requires_policy_account_and_asset(
             assets.qualify(spec, binding, dict(capital=D(100)))
     else:
         assets.qualify(spec, binding, dict(capital=D(100)))
-    assert calls == [('paper', 'balanced')]
+    assert calls == ([] if fractional else [('paper', 'balanced')])
     store.close()
 
 

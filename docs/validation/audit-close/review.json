@@ -1,0 +1,16 @@
+{
+  "scope": "Actual AUDIT-CLOSE source/test/control documentation diff and new archive replay tests",
+  "effort": "high",
+  "initial_confirmed_findings": [
+    {
+      "file": "tools/security/archive_replay.py",
+      "issue": "Targeted historical replay accepted external file paths or pytest option-shaped selectors and could report PASS without original archive tests",
+      "resolution": "Require selected file membership in the original tracked-file inventory and resolved snapshot containment before invoking pytest",
+      "regression_cases": ["absolute external path", "parent traversal", "untracked path", "--help option", "original body PASS", "original body FAIL"],
+      "outcome": "fixed"
+    }
+  ],
+  "final_confirmed_findings": [],
+  "final_result": "No surviving confirmed defects in the corrected reviewed diff",
+  "additional_reviewed_change": "pytest response-file selection preserving all targets and deselections"
+}

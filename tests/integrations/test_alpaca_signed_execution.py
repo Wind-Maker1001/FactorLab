@@ -127,7 +127,7 @@ def mixed_plan(executor, delta, event):
 
 
 def test_qualified_mixed_decision_uses_official_asset_rules_and_recovers(tmp_path):
-    from factorlab.integrations.alpaca.strategy_assets import StrategyAssets
+    from factorlab.integrations.alpaca.strategy_assets import StrategyAssetIneligible, StrategyAssets
     from test_alpaca_instance_runtime import Account
 
     broker, store, executor = setup_engine(tmp_path)
@@ -145,6 +145,10 @@ def test_qualified_mixed_decision_uses_official_asset_rules_and_recovers(tmp_pat
         instance_id='alpha', allocation_id='alpha-usd')
     assets = StrategyAssets(broker, store, clock=lambda: NOW,
         capital_policy=executor.capital_policy)
+    with pytest.raises(StrategyAssetIneligible, match='shorting requires whole-share quantities'):
+        assets.qualify(spec, binding, dict(capital=D(1000)))
+    assert broker.posts == []
+    spec = replace(spec, execution=dict(spec.execution, fractional_quantities=False))
     assets.qualify(spec, binding, dict(capital=D(1000)))
     adapter = AlpacaDecisionExecution(executor, assets, spec, binding, {},
         clock=lambda: NOW, allocation_policy='original_order')
@@ -152,16 +156,16 @@ def test_qualified_mixed_decision_uses_official_asset_rules_and_recovers(tmp_pat
         input_identity='offline-inputs', event=dict(binding=binding,
             allocation={'positions': {}}, context={'execution_session': '2026-11-24'}),
         decision=decision_payload(DecisionV2('quantity_deltas',
-            {'SPY': D('2.75'), 'IWM': D('-3.75')}, order_sequence=('SPY', 'IWM'))))
+            {'SPY': D(2), 'IWM': D(-3)}, order_sequence=('SPY', 'IWM'))))
     adapter.execute(receipt)
     identity = adapter.plan_id(receipt)
     quotes = {s: ExecutionQuote(s, D(10), D(10), NOW, NOW, '2026-11-24', 'offline-test')
               for s in spec.symbols}
-    rules = assets.rules(spec.symbols, fractional_quantities=True)
+    rules = assets.rules(spec.symbols, fractional_quantities=False)
     executor.run_once(identity, equity=D(10000), quotes=quotes, rules=rules, now=NOW)
     assert executor.run_once(identity, equity=D(10000), quotes=quotes, rules=rules,
         now=NOW).phase == 'COMPLETE'
-    assert store.holdings('paper', 'alpha') == {'SPY': D('2.75'), 'IWM': D(-3)}
+    assert store.holdings('paper', 'alpha') == {'SPY': D(2), 'IWM': D(-3)}
     store.close()
     store = PortfolioStore(tmp_path / 'portfolio.sqlite3')
     try:
@@ -172,7 +176,7 @@ def test_qualified_mixed_decision_uses_official_asset_rules_and_recovers(tmp_pat
         assert executor.run_once(identity, equity=D(10000), quotes=quotes, rules=rules,
             now=NOW).phase == 'COMPLETE'
         assert len(broker.posts) == 2
-        assert store.holdings('paper', 'alpha') == {'SPY': D('2.75'), 'IWM': D(-3)}
+        assert store.holdings('paper', 'alpha') == {'SPY': D(2), 'IWM': D(-3)}
     finally:
         store.close()
 
