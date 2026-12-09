@@ -17981,10 +17981,10 @@
     {
       "source": "tests/research/test_cross_strategy_comparison_records.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_new_allocation_records_bind_actual_results. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current cross-strategy record binding retains all metrics, protocol, capital, window and sample assertions using independently constructed synthetic inputs. Fixed installed acceptance and joint historical receipt controllers and complete result dossiers locally preserved and retired together.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -18019,7 +18019,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "7b7d3952e65762293d394b09d4c53f5d2fd714ec"
     },
     {
       "source": "tests/research/test_cross_strategy_risk.py",

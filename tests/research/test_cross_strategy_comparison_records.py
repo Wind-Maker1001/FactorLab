@@ -1,6 +1,5 @@
-import importlib.util
+from datetime import datetime, timedelta, timezone
 import json
-from pathlib import Path
 
 from factorlab.experiments.cross_strategy_workloads import run_cross_strategy
 from factorlab.experiments.research_records import start_task, finish_task
@@ -8,12 +7,34 @@ from factorlab.experiments.tracker import ExperimentTracker
 
 
 def test_new_allocation_records_bind_actual_results(tmp_path):
-    spec = importlib.util.spec_from_file_location('acceptance', Path(__file__).parents[2] /
-        'docs/validation/p22-06/acceptance.py')
-    acceptance = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(acceptance)
-    manifest_path = acceptance.controlled_manifest(tmp_path, 'a' * 40)
-    manifest = json.loads(manifest_path.read_text())
+    inputs = tmp_path / 'inputs'
+    inputs.mkdir()
+    definition = dict(schema_version=1, qualification='CONDITIONAL_SYNTHETIC',
+        timestamp_semantics='INTERVAL_START',
+        protocol=dict(methods=['equal', 'minimum_variance'], lookback=8,
+                      rebalance_every=4, bootstrap_paths=24, seed=17))
+    origin = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    observations = []
+    for index in range(48):
+        start = origin + timedelta(days=index)
+        observations.append(dict(timestamp=start.isoformat(),
+            available_at=(start + timedelta(days=1)).isoformat(),
+            **{'alpha@1': .001 + .002 * (index % 5 - 2),
+               'beta@1': .0005 + .0015 * (index % 7 - 3)}))
+    strategies = [dict(strategy_id=name, version='1', account_id='synthetic-account',
+        currency='USD', calendar='UTC_CONTINUOUS', return_period='daily',
+        evidence_status='SYNTHETIC') for name in ('alpha', 'beta')]
+    (inputs / 'definition.json').write_text(json.dumps(definition))
+    (inputs / 'data.json').write_text(json.dumps(dict(schema_version=1,
+        strategies=strategies, observations=observations)))
+    task = dict(id='allocation', entry='cross_strategy', parameters={},
+        inputs=dict(definition='definition.json', data='data.json'), device='cpu',
+        memory_budget_mb=1024, gpu_memory_limit_mb=None, timeout_seconds=120,
+        outputs=['definition.json', 'study.json'])
+    manifest = dict(schema_version=1, commit='a' * 40, timeout_seconds=180,
+                    budget_cu=0, tasks=[task])
+    manifest_path = inputs / 'manifest.json'
+    manifest_path.write_text(json.dumps(manifest))
     output = tmp_path / 'run'
     for identifier in ('first', 'second'):
         task = dict(manifest['tasks'][0], id=identifier)

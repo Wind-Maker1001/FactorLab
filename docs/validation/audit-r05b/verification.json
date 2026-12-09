@@ -2885,10 +2885,56 @@
         "docs/validation/p19-r01/traded-grid-validation-daily.csv"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Current registered workload APIs remain independent of these completed result dossiers. Tools containing a historical study-id string do not read these dossier paths. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
+    },
+    {
+      "project": "p22-engineering-consumer-closure",
+      "preservation_record_commit": "7b7d3952e65762293d394b09d4c53f5d2fd714ec",
+      "public_removed": [
+        "docs/validation/p22-06/acceptance.py",
+        "docs/validation/p22-06/AGENT_GUIDE.md",
+        "docs/validation/p22-06/capabilities.json",
+        "docs/validation/p22-06/diagnostics.json",
+        "docs/validation/p22-06/funding-match.json",
+        "docs/validation/p22-06/interface.json",
+        "docs/validation/p22-06/measurements.json",
+        "docs/validation/p22-06/positive-comparison.json",
+        "docs/validation/p22-06/positive_comparison.py",
+        "docs/validation/p22-06/real-submission.json",
+        "docs/validation/p22-06/REPORT.md",
+        "docs/validation/p22-06/requirements-funding.json",
+        "docs/validation/p22-06/REVIEW.md",
+        "docs/validation/p22-06/supplemental.py",
+        "docs/validation/p22-r01/acceptance.json",
+        "docs/validation/p22-r01/alpaca-admission-correction-tests.xml",
+        "docs/validation/p22-r01/batch-state-correction-tests.xml",
+        "docs/validation/p22-r01/CAPABILITY_MATRIX.md",
+        "docs/validation/p22-r01/collect_initial.py",
+        "docs/validation/p22-r01/dataset-cli-correction-tests.xml",
+        "docs/validation/p22-r01/evidence-index.json",
+        "docs/validation/p22-r01/failures.json",
+        "docs/validation/p22-r01/final-installed-tests.xml",
+        "docs/validation/p22-r01/final-joint-acceptance.json",
+        "docs/validation/p22-r01/findings.json",
+        "docs/validation/p22-r01/information-ratio-correction-tests.xml",
+        "docs/validation/p22-r01/initial-acceptance.json",
+        "docs/validation/p22-r01/INSTALLED_ACCEPTANCE.md",
+        "docs/validation/p22-r01/metric-correction-tests.xml",
+        "docs/validation/p22-r01/PERFORMANCE.md",
+        "docs/validation/p22-r01/replay-correction-tests.xml",
+        "docs/validation/p22-r01/REPORT.md",
+        "docs/validation/p22-r01/REPRODUCE.md",
+        "docs/validation/p22-r01/RESEARCH_RESULTS.md",
+        "docs/validation/p22-r01/REVIEW.md",
+        "docs/validation/p22-r01/strategy_acceptance.py",
+        "docs/validation/p22-r01/SUMMARY.md",
+        "docs/validation/p22-r01/turnover-correction.json",
+        "docs/validation/p22-r01/turnover_correction.py"
+      ],
+      "validation": "Current comparison record regression passed configured environment. Scoped source/test/tool consumers closed; historical acceptance scripts reference only same-family helpers or fixed receipt layouts."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1123,
+    "removed_paths": 1162,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

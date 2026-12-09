@@ -21205,6 +21205,214 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "p22-engineering-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "docs/validation/p22-06/acceptance.py",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "8c818e11a4b7133806330942a9147e05468e7504"
+        },
+        {
+          "source": "docs/validation/p22-06/AGENT_GUIDE.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "da982a0891400254e03328fe8322fb3e875d6cbe"
+        },
+        {
+          "source": "docs/validation/p22-06/capabilities.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "54c0286ba89bde2d4bd9be560fe8718202197537"
+        },
+        {
+          "source": "docs/validation/p22-06/diagnostics.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "72d2e63c83a3f832b84d132ac1f168cb6d82f968"
+        },
+        {
+          "source": "docs/validation/p22-06/funding-match.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "6fc535ae1c7c2f6735b5867a05e99934813702ed"
+        },
+        {
+          "source": "docs/validation/p22-06/interface.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "06fae3b6576616177304b5c985dcd666ffff339a"
+        },
+        {
+          "source": "docs/validation/p22-06/measurements.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "4714f5993b6c43cb75e414cd16233e2e3bb30793"
+        },
+        {
+          "source": "docs/validation/p22-06/positive-comparison.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "e55b29414899ce0ce85f03e2f0f535a047bfb32f"
+        },
+        {
+          "source": "docs/validation/p22-06/positive_comparison.py",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "05aa8b0e30e8bef0e3aaece8fe45d18cd138c9f3"
+        },
+        {
+          "source": "docs/validation/p22-06/real-submission.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "fd29ec643061d88158e47c627dda367f2b087c62"
+        },
+        {
+          "source": "docs/validation/p22-06/REPORT.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "0bd4680f6945876afbf536aeef7a4bb8332aca68"
+        },
+        {
+          "source": "docs/validation/p22-06/requirements-funding.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "750a8b4c9ec14128753fe716f58aaecf7a35a063"
+        },
+        {
+          "source": "docs/validation/p22-06/REVIEW.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "e88001cc9219335c0b6890b748d25c7f0babeb13"
+        },
+        {
+          "source": "docs/validation/p22-06/supplemental.py",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "00a8842a53d1b061d3d8b4c3b6b30595420ed007"
+        },
+        {
+          "source": "docs/validation/p22-r01/acceptance.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "d5ffeb262826fd05dde7d36b4a43e302070d8069"
+        },
+        {
+          "source": "docs/validation/p22-r01/alpaca-admission-correction-tests.xml",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "24502481fb9945a4add1925264b71709e1ef365a"
+        },
+        {
+          "source": "docs/validation/p22-r01/batch-state-correction-tests.xml",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "dce972cca7ed7ce9b64a50f4081c08887e3d3312"
+        },
+        {
+          "source": "docs/validation/p22-r01/CAPABILITY_MATRIX.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "847e7812d326d36c91abed4670c09478c62a23fd"
+        },
+        {
+          "source": "docs/validation/p22-r01/collect_initial.py",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "181b3fc653f62f3ac664e00eaecb28fc416c61eb"
+        },
+        {
+          "source": "docs/validation/p22-r01/dataset-cli-correction-tests.xml",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "b7f5d98b75220bc54603fc949a0c5ac233074fa1"
+        },
+        {
+          "source": "docs/validation/p22-r01/evidence-index.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "737a716cb28d183faa31c9263a758247dc050e86"
+        },
+        {
+          "source": "docs/validation/p22-r01/failures.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "612bb8c4c3c8eb648d3fc77051977d304f154450"
+        },
+        {
+          "source": "docs/validation/p22-r01/final-installed-tests.xml",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "32042a0df17bf50f45620726802d71ed60942228"
+        },
+        {
+          "source": "docs/validation/p22-r01/final-joint-acceptance.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "1f9bd21820a1596c43ebc347a4b79723b42d9de0"
+        },
+        {
+          "source": "docs/validation/p22-r01/findings.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "3e2d92b49a3c61f81c7a4941e7795a16863cda0b"
+        },
+        {
+          "source": "docs/validation/p22-r01/information-ratio-correction-tests.xml",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "3a3654f3235b6f3e2e71a4007cd57b4912b42f02"
+        },
+        {
+          "source": "docs/validation/p22-r01/initial-acceptance.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "4aa670ae612bccc9b041f9bd6292fd59ba9440f4"
+        },
+        {
+          "source": "docs/validation/p22-r01/INSTALLED_ACCEPTANCE.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "495dd7fdb597b70ea14f8250d3624a75eafc3299"
+        },
+        {
+          "source": "docs/validation/p22-r01/metric-correction-tests.xml",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "2845de197f40cd905b2ee5dbf650f475c2871713"
+        },
+        {
+          "source": "docs/validation/p22-r01/PERFORMANCE.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "5ba8d7a4c27f15e80dc7d1f74a3b97ce48d4c384"
+        },
+        {
+          "source": "docs/validation/p22-r01/replay-correction-tests.xml",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "e9e284e64f1d5211645bb957aca03c21e5f55584"
+        },
+        {
+          "source": "docs/validation/p22-r01/REPORT.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "d62912908907454ee2f457edb7124402601b8c7d"
+        },
+        {
+          "source": "docs/validation/p22-r01/REPRODUCE.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "5b62cbcf701995355a08edf0945eb6b9721fde33"
+        },
+        {
+          "source": "docs/validation/p22-r01/RESEARCH_RESULTS.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "5ea4094705320d71cae7f39278d98f3840f20f07"
+        },
+        {
+          "source": "docs/validation/p22-r01/REVIEW.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "ec8ec85bc8a9b24e5869447531b4b298f44cee4e"
+        },
+        {
+          "source": "docs/validation/p22-r01/strategy_acceptance.py",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "d9c12d35b1de55204a652c39a3a0696ddb0a7d4a"
+        },
+        {
+          "source": "docs/validation/p22-r01/SUMMARY.md",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "95ef6e8f2699c1a5e2e24061530d8223409db201"
+        },
+        {
+          "source": "docs/validation/p22-r01/turnover-correction.json",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "2bae9bb67843ffb89d3356cb8220564ff5e204be"
+        },
+        {
+          "source": "docs/validation/p22-r01/turnover_correction.py",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "3359e85228733d62e6b9aa70f935f20a1453c351"
+        },
+        {
+          "source": "tests/research/test_cross_strategy_comparison_records.py",
+          "source_commit": "77ec0c91252c5a3d7ab5af485c0ac9fb2fe317ac",
+          "source_blob": "4e18f911f0bb44dddaab5f6ffb615e7abf6edf36"
+        }
+      ],
+      "preservation_record_commit": "7b7d3952e65762293d394b09d4c53f5d2fd714ec",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-engineering-preservation"
     }
   ]
 }
