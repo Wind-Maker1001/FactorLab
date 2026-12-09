@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
+from enum import Enum
 from http.client import HTTPException
 from types import MappingProxyType
 from uuid import uuid4
@@ -19,6 +20,18 @@ MAJOR_CODES = frozenset({
     'RECONCILIATION_UNCONFIRMED', 'RECONCILE_REQUIRED', 'RISK_BLOCKED', 'SERVICE_UNAVAILABLE',
     'STANDBY_STATE_UNEXPECTED', 'TRADE_STREAM_UNAVAILABLE',
 })
+
+
+class DeliveryResult(Enum):
+    """Queue disposition, independent of recipient-delivery confirmation."""
+
+    PENDING = 'PENDING'
+    SEND_OPERATION_SUCCEEDED = 'SEND_OPERATION_SUCCEEDED'
+    FAILED = 'FAILED'
+    DELIVERY_UNKNOWN = 'DELIVERY_UNKNOWN'
+
+    def __bool__(self):
+        return self is DeliveryResult.SEND_OPERATION_SUCCEEDED
 
 
 def observations(node, receipt, now, *, expected_roles=DEFAULT_EXPECTED_ROLES):
@@ -172,7 +185,7 @@ def watch_once(status_blobs, state_blobs, deliver, *, now=None,
         pending = incident['pending']
         while pending:
             event = pending[0]
-            if (event['kind'] == 'RECOVERY' and not incident['reported']):
+            if event['kind'] == 'RECOVERY' and not incident['reported'] and not retain_pending:
                 pending.clear()
                 close_incident(incident)
                 persist()
@@ -186,10 +199,14 @@ def watch_once(status_blobs, state_blobs, deliver, *, now=None,
                     continue
                 renew_delivery(event, now)
                 persist()
-            delivered = deliver(event)
+            result = deliver(event)
+            delivered = bool(result)
+            terminal = isinstance(result, DeliveryResult) and result is not DeliveryResult.PENDING
             outcomes.append(dict(event_id=event['event_id'], node=event['node'],
-                                 kind=event['kind'], channel=event['channel'], delivered=delivered))
-            if not delivered:
+                                 kind=event['kind'], channel=event['channel'], delivered=delivered,
+                                 disposition=result.value if isinstance(result, DeliveryResult) else (
+                                     'SEND_OPERATION_SUCCEEDED' if delivered else 'PENDING')))
+            if not delivered and not terminal:
                 break
             pending.pop(0)
             if event['kind'] == 'RECOVERY':
@@ -197,7 +214,7 @@ def watch_once(status_blobs, state_blobs, deliver, *, now=None,
                     incident['reported'] = False
                 else:
                     close_incident(incident)
-            else:
+            elif delivered:
                 incident['reported'] = True
             persist()
     return outcomes

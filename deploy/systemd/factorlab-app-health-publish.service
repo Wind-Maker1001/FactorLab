@@ -19,4 +19,4 @@ ProtectKernelModules=true
 ProtectControlGroups=true
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 TemporaryFileSystem=/var/lib:ro
-InaccessiblePaths=-/etc/factorlab-demo -/etc/factorlab-alpaca -/run/credentials
+InaccessiblePaths=-/etc/factorlab-demo -/etc/factorlab-alpaca -/etc/factorlab-alpaca-paper -/etc/factorlab-dr -/run/credentials

@@ -10,6 +10,7 @@ from urllib.request import Request
 from uuid import uuid4
 
 from .app_health import direct_https, managed_identity_token
+from .app_health_watch import DeliveryResult
 
 
 API_VERSION = '2025-09-01'
@@ -22,7 +23,7 @@ LEDGER_BLOB = 'email/budget.json'
 
 
 class EmailDelivery:
-    """Return true only after send-operation success; retain independent audit blobs.
+    """Return a queue disposition and retain independent audit blobs.
 
     Operation success is not a recipient-delivery receipt. Concurrent workers use
     conditional Blob writes before each external operation; uncertain sends never
@@ -83,7 +84,7 @@ class EmailDelivery:
         except HTTPError as error:
             if error.code == 412:
                 # A competing invocation owns the conditional claim.
-                return False
+                return DeliveryResult.PENDING
             raise
 
     def _deliver(self, event):
@@ -107,12 +108,10 @@ class EmailDelivery:
                           provider_accepted=False, operation_succeeded=False,
                           delivery_confirmed=False)
             etag = self.blobs.put_versioned(name, record, None)
-        if record['operation_succeeded']:
-            return True
-        if record['state'] in ('DELIVERY_UNKNOWN', 'FAILED'):
-            return False
+        if record['operation_succeeded'] or record['state'] in ('DELIVERY_UNKNOWN', 'FAILED'):
+            return self._outcome(record)
         if now < datetime.fromisoformat(record['next_attempt_at']):
-            return False
+            return DeliveryResult.PENDING
 
         def persist():
             nonlocal etag
@@ -123,11 +122,11 @@ class EmailDelivery:
         if method == 'GET' and record['status_reads'] >= MAX_STATUS_READS:
             record['state'] = 'DELIVERY_UNKNOWN'
             persist()
-            return False
+            return self._outcome(record)
         if not self._reserve(now, method):
             record['next_attempt_at'] = (now + timedelta(hours=1)).isoformat()
             persist()
-            return False
+            return self._outcome(record)
         if method == 'POST':
             record.update(first_sent=format_datetime(now, usegmt=True),
                           first_sent_utc=now.isoformat(), state='SENDING')
@@ -158,11 +157,11 @@ class EmailDelivery:
             else:
                 record['state'] = 'FAILED'
             persist()
-            return False
+            return self._outcome(record)
         except (OSError, HTTPException):
             record['last_error'] = 'TRANSPORT_UNCERTAIN'
             persist()
-            return False
+            return self._outcome(record)
         return self._result(name, record, etag, method, result)
 
     def _repeat(self, name, record, etag):
@@ -170,7 +169,7 @@ class EmailDelivery:
         if self.clock() - datetime.fromisoformat(record['first_sent_utc']) >= REPEATABILITY_WINDOW:
             record['state'] = 'DELIVERY_UNKNOWN'
             self.blobs.put_versioned(name, record, etag)
-            return False
+            return self._outcome(record)
         try:
             result = self._request('POST', record['operation_id'], record=record, token=token)
         except HTTPError as error:
@@ -184,7 +183,7 @@ class EmailDelivery:
         else:
             return self._result(name, record, etag, 'POST', result)
         self.blobs.put_versioned(name, record, etag)
-        return False
+        return self._outcome(record)
 
     def _result(self, name, record, etag, method, result):
         if method == 'POST':
@@ -197,4 +196,12 @@ class EmailDelivery:
             elif result['status'] in ('Failed', 'Canceled'):
                 record['state'] = 'FAILED'
         self.blobs.put_versioned(name, record, etag)
-        return record['operation_succeeded']
+        return self._outcome(record)
+
+    @staticmethod
+    def _outcome(record):
+        if record['operation_succeeded']:
+            return DeliveryResult.SEND_OPERATION_SUCCEEDED
+        if record['state'] in ('FAILED', 'DELIVERY_UNKNOWN'):
+            return DeliveryResult(record['state'])
+        return DeliveryResult.PENDING
