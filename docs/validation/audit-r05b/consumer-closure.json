@@ -381,7 +381,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p8-03/fixed.json",
@@ -391,7 +391,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p8_r10_strategy_b_funding_sensitive.json",
@@ -470970,6 +470970,10 @@
     "No zero-residue or complete-closure claim is made."
   ],
   "delivered_removals": {
+    "configs/research/p8-03/fixed.json": {
+      "destination": "reproduction/p8-03/snapshot/configs/research/p8-03/fixed.json",
+      "research_commit": "5738777e056c1a9542bf36abbe8ea84fa9c6d1f8"
+    },
     "docs/validation/p13-01/REPORT.md": {
       "destination": "archives/engineering/p13-01/snapshot/docs/validation/p13-01/REPORT.md",
       "research_commit": "5482d7db4bc692ac9e85384487f8ca5b3f329d5b"

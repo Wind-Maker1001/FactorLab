@@ -1029,12 +1029,14 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 18382,
-      "physical_lines": 377,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 18382,
       "baseline_physical_lines": 377,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "5738777e056c1a9542bf36abbe8ea84fa9c6d1f8",
+      "destination": "reproduction/p8-03/snapshot/configs/research/p8-03/fixed.json"
     },
     {
       "path": "configs/research/p8_r10_strategy_a_fixed.json",
@@ -52370,8 +52372,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3832,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 444,
+    "BASELINE_RETAINED": 3831,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 445,
     "NEW": 10
   }
 }

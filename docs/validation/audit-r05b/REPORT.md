@@ -119,3 +119,5 @@ P17 parallel/precision 两个历史控制器完成联合迁出；固定 24 账�
 测试归属修正：adjustment foundation 的 15 个函数及 factor candidates 的六个函数均为当前软件合同，独立合成 rational golden 与公共 catalog 定义快照保留，不做历史节点拆分。ordered-allocation 的 actual-input 历史节点含来源未确认的观察价格及持仓/account-like 数值，完整原件已按原 Git blob 本地受限保全，禁止科研上传；当前分配、部分成交和 opening-budget 断言在等价合成拆分完成前保留。
 
 P8 固定报表控制器迁出；原测试保全于 `516ebfb1d8c8cdd45768ac2dcfef30ec77b5be05`。当前身份绑定、单位语义、缺失值、归档隐私与 admission 合同保留；分红 entitlement 对账改用独立合成回执，仍拒绝来源错配、重复/多版本事件与金额漂移。
+
+P8 固定配置保全推送至 `5738777e056c1a9542bf36abbe8ea84fa9c6d1f8` 后迁出；其中仅有符号、日期、schema/member 路径及身份 hash，不含供应商观察数据。历史命令明确使用原 checkout，当前合成测试无需该配置。

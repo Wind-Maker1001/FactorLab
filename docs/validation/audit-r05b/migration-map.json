@@ -950,8 +950,11 @@
       "source_blob": "8986910651e4e7d28459cdc20103f5d7bd8d6db6",
       "bytes": 18382,
       "physical_lines": 377,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "5738777e056c1a9542bf36abbe8ea84fa9c6d1f8",
+      "redistribution_review": "AUTHORED_SOURCE_IDENTITY_METADATA_ONLY",
+      "consumer_closure": "Only historical report command remains; explicitly requires original checkout and authorized external inputs."
     },
     {
       "source": "configs/research/p8_r10_strategy_a_fixed.json",

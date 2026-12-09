@@ -1700,10 +1700,18 @@
       ],
       "public_primitives": "src/factorlab/data/bounded_evidence.py",
       "validation": "Targeted complete bounded-evidence test module passed before controller removal; synthetic exact entitlement, source mismatch, duplicates/revisions and drift retain financial rejection contracts."
+    },
+    {
+      "project": "p8-fixed-config",
+      "research_commit": "5738777e056c1a9542bf36abbe8ea84fa9c6d1f8",
+      "public_removed": [
+        "configs/research/p8-03/fixed.json"
+      ],
+      "validation": "Complete configuration content reviewed: symbols, date bounds, schemas, member paths and hashes only. Reused saved consumer graph and already-passed 25 synthetic bounded evidence tests; no affected executable change."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 444,
+    "removed_paths": 445,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
