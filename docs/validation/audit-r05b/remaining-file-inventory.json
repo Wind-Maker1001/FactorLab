@@ -33969,12 +33969,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 8515,
-      "physical_lines": 158,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 8515,
       "baseline_physical_lines": 158,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/oos_execution_study/snapshot/src/factorlab/research/oos_execution_study.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/research/open_interest.py",
@@ -34131,12 +34134,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "EXTRACT_PUBLIC_THEN_ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 11481,
-      "physical_lines": 210,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11481,
       "baseline_physical_lines": 210,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/real_model_study/snapshot/src/factorlab/research/real_model_study.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "src/factorlab/research/receipt_clients.py",
@@ -52416,12 +52422,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 18661,
-      "physical_lines": 263,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 18661,
       "baseline_physical_lines": 263,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "destination": "projects/research_workflows/snapshot/tools/research/run_oos_execution.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/run_oos_recovery.py",
@@ -52614,12 +52623,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 10975,
-      "physical_lines": 173,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 10975,
       "baseline_physical_lines": 173,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
+      "destination": "projects/research_workflows/snapshot/tools/research/run_real_model_walkforward.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/run_real_pairs.py",
@@ -53747,8 +53759,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3521,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 210,
+    "BASELINE_RETAINED": 3517,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 214,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 545,
     "NEW": 10
   }

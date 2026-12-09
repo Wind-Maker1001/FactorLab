@@ -18726,6 +18726,54 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "real-model-oos-controller-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/research/real_model_study.py",
+          "source_commit": "cca0bda669f701b7534eb4cc2849605d57707a13",
+          "source_blob": "409628f91b12822a769d6f088011771e68faa450"
+        },
+        {
+          "source": "src/factorlab/research/oos_execution_study.py",
+          "source_commit": "cca0bda669f701b7534eb4cc2849605d57707a13",
+          "source_blob": "f218d0c0d51aefc42aa0e38ca8ec5ab559a51cfb"
+        },
+        {
+          "source": "tools/research/run_real_model_walkforward.py",
+          "source_commit": "cca0bda669f701b7534eb4cc2849605d57707a13",
+          "source_blob": "280e628b6038d9f8148008e58474a0ff7268e572"
+        },
+        {
+          "source": "tools/research/run_oos_execution.py",
+          "source_commit": "cca0bda669f701b7534eb4cc2849605d57707a13",
+          "source_blob": "9d1c9a09424cc21eca0094f628ce35289855bd63"
+        },
+        {
+          "source": "tests/research/test_real_model_study.py",
+          "source_commit": "cca0bda669f701b7534eb4cc2849605d57707a13",
+          "source_blob": "c9f35578cbe8c8c2540058bcac7c24f1020b7c6b"
+        },
+        {
+          "source": "tests/research/test_oos_execution.py",
+          "source_commit": "cca0bda669f701b7534eb4cc2849605d57707a13",
+          "source_blob": "6268a77b8b9c97138946d566e52a51bd07ed2937"
+        },
+        {
+          "source": "tests/research/test_compute_public_plumbing.py",
+          "source_commit": "cca0bda669f701b7534eb4cc2849605d57707a13",
+          "source_blob": "85adb996b6140e401baae29d50c4f549d19568ce"
+        },
+        {
+          "source": "tests/research/test_price_consumption.py",
+          "source_commit": "cca0bda669f701b7534eb4cc2849605d57707a13",
+          "source_blob": "0f899bed656928e0fad86d1d384eec0b07d3ff88"
+        }
+      ],
+      "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-real-model-final-preservation"
     }
   ]
 }

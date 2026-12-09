@@ -91,7 +91,7 @@ def main():
     from factorlab.portfolio.optimizer import PortfolioOptimizer, OptimizerConfig, OptimizationInput
     from factorlab.research.monte_carlo import _loss_tail as loss_tail
     from factorlab.research.monte_carlo.resampling import stationary_indices
-    from factorlab.research.real_model_study import hac_mean_se
+    from factorlab.evaluation.research import hac_mean_se
     from factorlab.research.cross_strategy.study import AllocationProtocol
     protocol_path = Path(__file__).with_name('protocol.json')
     protocol = json.loads(protocol_path.read_text())

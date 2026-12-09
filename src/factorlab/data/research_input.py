@@ -179,3 +179,123 @@ class ResearchInputAdapter:
         elif kind == 'security_status':
             frame = frame[['date', 'symbol', 'trade_status', 'is_st']]
         return QueryResult(frame, SourceMetadata(**self.manifest['metadata']))
+
+
+KEYS = ["date", "symbol"]
+
+
+def require_raw(config):
+    if config['price_basis'] != 'RAW_PRICE_EXPLORATORY':
+        raise ValueError('HFQ_UNVERIFIED: only explicitly named RAW_PRICE_EXPLORATORY is permitted')
+
+
+def check_source_identity(actual, expected):
+    pins = {(r['archive'], r['member']): r['actual_sha256'] for r in expected if 'archive' in r}
+    for row in actual:
+        if pins.get((row['archive'], row['member'])) != row['actual_sha256']:
+            raise ValueError('data identity drift: ' + row['archive'] + '/' + row['member'])
+        if row.get('hash_matches_receipt') is False:
+            raise ValueError('vendor receipt identity drift')
+
+
+def build_panel(bars, members, calendar, config, *, snapshot, refs, target, history_sessions, holding_sessions, data_source):
+    """Normalize on signal-known eligibility, never future-label availability."""
+    require_raw(config)
+    dates = pd.DatetimeIndex(calendar)
+    if dates.has_duplicates or not dates.is_monotonic_increasing:
+        raise ValueError('calendar must be unique and increasing')
+    if bars.duplicated(KEYS).any() or members.duplicated(KEYS).any():
+        raise ValueError('duplicate security-date identity')
+    symbols = sorted(bars.symbol.unique())
+    grid = pd.MultiIndex.from_product([symbols, dates], names=['symbol', 'date'])
+    panel = bars.set_index(['symbol', 'date']).reindex(grid).reset_index()
+    values = panel[PRICES + ['volume']].to_numpy(dtype=float)
+    ready = (np.isfinite(values).all(axis=1) & panel[PRICES].gt(0).all(axis=1)
+             & panel.volume.gt(0) & panel.suspended.eq(0) & panel.st_status.eq(0)
+             & panel.raw_low.le(panel[['raw_open', 'raw_close']].min(axis=1))
+             & panel.raw_high.ge(panel[['raw_open', 'raw_close']].max(axis=1))
+             & panel.raw_low.le(panel.raw_high))
+    missing_keys = int(panel.raw_open.isna().sum())
+    invalid_ohlc = int((panel.raw_low.gt(panel[['raw_open', 'raw_close']].min(axis=1)) | panel.raw_high.lt(panel[['raw_open', 'raw_close']].max(axis=1))).sum())
+    panel.loc[~ready, PRICES + ['volume']] = np.nan
+    # Interpreter requires its full whitelist; unavailable, unused fields stay NaN.
+    from factorlab.factors.expression_contracts import FIELDS as expression_fields
+    from factorlab.factors.registry_v2 import FactorDataContext
+    for name in expression_fields:
+        if name != 'RET1' and name not in panel:
+            panel[name] = np.nan
+    features = snapshot.compute(panel, refs, calendar=dates, context=FactorDataContext(data_source=data_source))
+    names = [ref.factor_id for ref in refs]
+    history_ready = ready.groupby(panel.symbol, sort=False).transform(lambda v: v.rolling(history_sessions, min_periods=history_sessions).sum().eq(history_sessions))
+    eligible = members.merge(panel[KEYS].assign(signal_ready=history_ready.to_numpy()), on=KEYS, how='left', validate='one_to_one')
+    eligible = eligible.merge(features, on=KEYS, how='left', validate='one_to_one')
+    signal = eligible.signal_ready.eq(True) & eligible[names].notna().all(axis=1)
+    scaled = eligible.loc[signal, KEYS + names].copy()
+    grouped = scaled.groupby('date')[names]
+    mu, sigma = grouped.transform('mean'), grouped.transform(lambda v: v.std(ddof=0))
+    scaled[names] = (scaled[names] - mu) / sigma.replace(0, np.nan)
+    grouped_panel = panel.groupby('symbol', sort=False)
+    entry = grouped_panel.raw_open.shift(-1)
+    exit_price = grouped_panel.raw_open.shift(-(holding_sessions + 1))
+    path = pd.Series(ready.to_numpy(), index=panel.index)
+    valid_path = path.copy()
+    for offset in range(1, holding_sessions + 2):
+        valid_path &= path.groupby(panel.symbol, sort=False).shift(-offset).eq(True)
+    labels = panel[KEYS].copy()
+    labels[target] = (exit_price / entry - 1).where(valid_path)
+    jump = grouped_panel.raw_close.pct_change(fill_method=None).abs().gt(0.2)
+    jump_path = jump.copy()
+    for offset in range(1, holding_sessions + 2):
+        jump_path |= jump.groupby(panel.symbol, sort=False).shift(-offset).eq(True)
+    labels['possible_action_jump_path'] = jump_path
+    position = dates.get_indexer(panel.date)
+    for name, offset in [('entry_date', 1), ('exit_date', holding_sessions + 1)]:
+        labels[name] = pd.to_datetime([dates[p + offset] if p + offset < len(dates) else pd.NaT for p in position])
+    combined = scaled.merge(labels, on=KEYS, validate='one_to_one')
+    complete = combined[names + [target]].notna().all(axis=1)
+    data = combined.loc[complete].sort_values(KEYS).reset_index(drop=True)
+    counts = data.groupby('date').symbol.transform('size')
+    data = data.loc[counts.ge(config['minimum_cross_section'])].reset_index(drop=True)
+    profile = dict(member_days=len(members), signal_feature_ready=int(signal.sum()),
+        complete_feature_label_rows=int(complete.sum()), common_rows=len(data), common_dates=int(data.date.nunique()),
+        missing_raw_open_grid_rows=missing_keys, rejected_grid_rows=int((~ready).sum()),
+        common_possible_action_jump_paths=int(data.possible_action_jump_path.sum()),
+        suspended_source_rows=int(panel.suspended.eq(1).sum()),
+        unknown_status_grid_rows=int((~panel.suspended.isin([0, 1]) | panel.st_status.isna()).sum()),
+        nonfinite_ohlcv_grid_rows=int((~np.isfinite(values).all(axis=1)).sum()),
+        invalid_ohlc_source_rows=invalid_ohlc,
+        feature_missing_rate={n: float(eligible[n].isna().mean()) for n in names},
+        feature_coverage=float(signal.mean()), label_evaluable_given_features=float(complete.mean()),
+        label_evaluable_member_rate=float(eligible[KEYS].merge(labels, on=KEYS, how='left')[target].notna().mean()))
+    return data, profile, snapshot, refs
+
+
+def signal_candidates(bars, members, calendar, *, snapshot, refs, history_sessions, data_source):
+    """Compute only trailing signal features, independently of label availability."""
+    dates = pd.DatetimeIndex(calendar)
+    if bars.duplicated(KEYS).any() or members.duplicated(KEYS).any():
+        raise ValueError('duplicate signal input keys')
+    grid = pd.MultiIndex.from_product([sorted(bars.symbol.unique()), dates], names=['symbol', 'date'])
+    panel = bars.set_index(['symbol', 'date']).reindex(grid).reset_index()
+    values = panel[PRICES + ['volume']].to_numpy(dtype=float)
+    ready = (np.isfinite(values).all(axis=1) & panel[PRICES].gt(0).all(axis=1)
+        & panel.volume.gt(0) & panel.suspended.eq(0) & panel.st_status.eq(0)
+        & panel.raw_low.le(panel[['raw_open', 'raw_close']].min(axis=1))
+        & panel.raw_high.ge(panel[['raw_open', 'raw_close']].max(axis=1))
+        & panel.raw_low.le(panel.raw_high))
+    panel.loc[~ready, PRICES + ['volume']] = np.nan
+    from factorlab.factors.expression_contracts import FIELDS as expression_fields
+    from factorlab.factors.registry_v2 import FactorDataContext
+    for name in expression_fields:
+        if name != 'RET1' and name not in panel:
+            panel[name] = np.nan
+    features = snapshot.compute(panel, refs, calendar=dates,
+        context=FactorDataContext(data_source=data_source))
+    names = [ref.factor_id for ref in refs]
+    trailing = ready.groupby(panel.symbol, sort=False).transform(lambda v: v.rolling(history_sessions, min_periods=history_sessions).sum().eq(history_sessions))
+    eligible = members.merge(panel[KEYS].assign(signal_ready=trailing.to_numpy()), on=KEYS, validate='one_to_one')
+    eligible = eligible.merge(features, on=KEYS, how='left', validate='one_to_one')
+    data = eligible.loc[eligible.signal_ready.eq(True) & eligible[names].notna().all(axis=1), KEYS + names].copy()
+    grouped = data.groupby('date')[names]
+    data[names] = (data[names] - grouped.transform('mean')) / grouped.transform(lambda v: v.std(ddof=0)).replace(0, np.nan)
+    return data.loc[data[names].notna().all(axis=1)].sort_values(KEYS).reset_index(drop=True)

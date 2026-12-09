@@ -2325,10 +2325,21 @@
         "docs/validation/exh-02/paper-capabilities.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped executable/config search found no EXH dossier reader. Complete family conservatively restricted because it includes account capability and feed observations. No runtime or assertion changes; no redundant tests."
+    },
+    {
+      "project": "real-model-oos-controller-closure",
+      "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1",
+      "public_removed": [
+        "src/factorlab/research/real_model_study.py",
+        "src/factorlab/research/oos_execution_study.py",
+        "tools/research/run_real_model_walkforward.py",
+        "tools/research/run_oos_execution.py"
+      ],
+      "validation": "Agent impacted88 cases plus new caller-owned registry/target/history/horizon case passed. Authoritative integrated four-module run:89 passed in7.59s. Price adapter needed manual integration because authoritative tree already contained historical panel implementation; fixed registry removed and explicit choices forwarded."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 755,
+    "removed_paths": 759,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

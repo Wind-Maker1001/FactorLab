@@ -16834,10 +16834,10 @@
     {
       "source": "tests/research/test_compute_public_plumbing.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current panel, runner, diagnostics and execution safety use existing public machinery with caller-owned registry, refs, target, history, horizon and source identity. Fixed campaign and complete original tests preserved locally; no restricted payload uploaded.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Public compute requests and execution receipts remain separate from candidates.",
       "fixtures": [],
       "test_functions": [
@@ -16871,7 +16871,8 @@
           "family": "real_model_study",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1"
     },
     {
       "source": "tests/research/test_config.py",
@@ -26231,10 +26232,10 @@
     {
       "source": "tests/research/test_oos_execution.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current panel, runner, diagnostics and execution safety use existing public machinery with caller-owned registry, refs, target, history, horizon and source identity. Fixed campaign and complete original tests preserved locally; no restricted payload uploaded.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Causal candidate, frozen inference and shared-account contracts.",
       "fixtures": [
         "fixture",
@@ -26291,7 +26292,8 @@
           "family": "strategy-protocol-execution-research",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1"
     },
     {
       "source": "tests/research/test_open_interest.py",
@@ -29220,10 +29222,10 @@
     {
       "source": "tests/research/test_price_consumption.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current panel, runner, diagnostics and execution safety use existing public machinery with caller-owned registry, refs, target, history, horizon and source identity. Fixed campaign and complete original tests preserved locally; no restricted payload uploaded.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Research-use gates do not promote source or financial admission.",
       "fixtures": [],
       "test_functions": [
@@ -29285,7 +29287,8 @@
           "family": "real_model_study",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1"
     },
     {
       "source": "tests/research/test_prospective_carry.py",
@@ -29686,10 +29689,10 @@
     {
       "source": "tests/research/test_real_model_study.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current panel, runner, diagnostics and execution safety use existing public machinery with caller-owned registry, refs, target, history, horizon and source identity. Fixed campaign and complete original tests preserved locally; no restricted payload uploaded.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic fixtures test causality contracts, not real financial performance.",
       "fixtures": [
         "fixture"
@@ -29724,7 +29727,8 @@
           "family": "real_model_study",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "41c69f329a29b9a682b3255a8b32012fcc5be5f1"
     },
     {
       "source": "tests/research/test_real_total_return.py",

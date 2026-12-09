@@ -211,7 +211,7 @@ def test_builtin_liquidity_requires_units_without_breaking_legacy():
 
 def test_raw_study_adapter_gates_before_existing_label_builder():
     from factorlab.research.price_inputs import build_raw_panel
-    from factorlab.research.real_model_study import build_panel
+    from .test_real_model_study import build_panel, raw_registry, TARGET
     rng = np.random.default_rng(12)
     dates = pd.bdate_range("2020-01-01", periods=100)
     pieces = []
@@ -227,10 +227,13 @@ def test_raw_study_adapter_gates_before_existing_label_builder():
     members = frame[["date", "symbol"]]
     config = dict(price_basis="RAW_PRICE_EXPLORATORY", minimum_cross_section=2)
     expected = build_panel(frame, members, dates, config)
-    actual = build_raw_panel(result, members, dates, config, identity=IDENTITY)
+    snapshot, refs = raw_registry()
+    options = dict(identity=IDENTITY, snapshot=snapshot, refs=refs, target=TARGET,
+                   history_sessions=61, holding_sessions=5, data_source='SYNTHETIC')
+    actual = build_raw_panel(result, members, dates, config, **options)
     assert len(actual[0]) > 0
     pd.testing.assert_frame_equal(actual[0], expected[0], check_exact=True)
     assert actual[1] == expected[1]
     result = replace(result, metadata=replace(result.metadata, field_semantics={}))
     with pytest.raises(PriceConsumptionError, match="CONTRACT_MISSING"):
-        build_raw_panel(result, members, dates, config, identity=IDENTITY)
+        build_raw_panel(result, members, dates, config, **options)

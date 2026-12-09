@@ -7,7 +7,7 @@ import pytest
 from factorlab.compute import ComputeConfig
 from factorlab.errors import ConfigurationError
 from factorlab.experiments.adapters import walk_forward_metadata
-from factorlab.research import real_model_study
+from factorlab.validation import walk_forward as real_model_study
 from tools.research.pipeline_config import compute_config
 
 
@@ -35,7 +35,7 @@ def test_real_study_forwards_compute_only_to_trees(monkeypatch, model, explicit)
                     'xgboost': {'max_depth': 2}, 'lightgbm': {'num_leaves': 4}})
     if explicit:
         config['compute'] = {'device': 'gpu', 'allow_fallback': True}
-    options = real_model_study.make_runner(config, model, ['MOM20'])
+    options = real_model_study.make_runner(config, model, ['MOM20'], target='synthetic_target')
     if explicit and model in {'xgboost', 'lightgbm'}:
         assert options['compute'] == ComputeConfig(device='gpu', allow_fallback=True)
         assert 'compute' not in options[model + '_candidates'][0]
