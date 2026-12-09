@@ -189,6 +189,12 @@ publications. Inspect these bounded outputs rather than loading raw large data.
 ## Comparison and conservative reuse
 
 Compare returns rows plus `comparable` and structured `issues`, not rankings.
+For Runner records carrying `validation.research_entry`, the exhaustive capability
+map is `research_tasks.COMPARISON_CAPABILITIES`: `credit_risk` supports completed
+PD temporal holdout only; `cross_strategy` supports completed methods with recorded
+sample/evaluation identities. The other 24 registered entries are unsupported,
+even if a caller supplies identity-shaped fields. Unknown entries are rejected.
+Generic Tracker records without entry metadata retain their existing comparison contract.
 It requires succeeded runs with known matching dataset, label, costs,
 walk-forward protocol, test window, evidence qualification, evaluated sample
 hash and evaluation identity. Financial evaluation additionally needs benchmark
@@ -197,6 +203,13 @@ and capital definition; exact prediction-only costs
 Unknown identities and differences produce `comparable:false` with field-qualified
 issues; receipt/storage failures refuse the operation rather than substituting
 cache values. Integrity hashes are not trusted financial attestations.
+
+Runner strict reuse is currently unsupported: its parent command and environment
+are not a worker execution proof, and its external results directory has no verified
+directory-content receipt. New Runner records declare `validation.strict_reuse.supported:false`.
+Reuse reports that declaration and every other evidence gap in `evidence_gaps`,
+including when the outcome is `NOT_IDENTICAL`; the CLI emits the full report.
+No historical provenance, hashes, or outcomes are upgraded.
 
 Reuse compares exact definitions, code/environment dictionaries, command argv,
 `validation.randomness_identity`, recorded sample/evaluation identity and evidence qualification. JSON types and missing/null identity fields remain distinct. It requires explicit clean code (`code.dirty:false`) and

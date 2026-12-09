@@ -20,7 +20,9 @@ from threading import Lock, Thread
 from time import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener
+
+from factorlab.integrations.binance.client import _NoRedirect
 
 from factorlab._filesystem import _atomic_write_lines, append_bounded_jsonl, record_worker_receipt
 
@@ -1739,7 +1741,7 @@ def post_webhook(payload: dict, alert_config: AlertDeliveryConfig, *, open_url=N
 
     req = Request(url, data=body, headers=headers, method='POST')
     try:
-        with (urlopen if open_url is None else open_url)(req, timeout=alert_config.timeout_seconds) as resp:
+        with (build_opener(_NoRedirect()).open if open_url is None else open_url)(req, timeout=alert_config.timeout_seconds) as resp:
             code = getattr(resp, 'status', 200)
             return dict(
                 configured=True,

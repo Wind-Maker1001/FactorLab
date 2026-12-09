@@ -2,15 +2,15 @@
 import argparse
 import json
 from pathlib import Path
-import numpy as np
-import pandas as pd
-
-from .contracts import ResearchSpec, ContractError
-from .synthetic import build_us
-from .research import run_research
 
 
 def run_command(arguments):
+    import numpy as np
+    import pandas as pd
+    from .contracts import ResearchSpec, ContractError
+    from .synthetic import build_us
+    from .research import run_research
+
     if arguments.scenario != 'us-synthetic':
         raise ContractError('use source-inspected CN experiment tool for unverified real inputs')
     spec = ResearchSpec('US', 'ALL_US_COMMON', arguments.start_date, arguments.end_date,

@@ -132,6 +132,23 @@ def comparison_report_records(entries):
     bindings, rows, issues = [], [], []
     for identifier, record, definition in entries:
         run = record['payload']['run']
+        if 'research_entry' in run['validation']:
+            from .research_tasks import COMPARISON_CAPABILITIES
+            entry = run['validation']['research_entry']
+            capability = COMPARISON_CAPABILITIES.get(entry) if isinstance(entry, str) else None
+            evaluation = run['validation'].get('evaluation') or {}
+            if capability is None:
+                issues.append(dict(run_id=identifier, field='/validation/research_entry',
+                                   code='UNKNOWN_RESEARCH_ENTRY', actual=entry))
+            elif capability == 'UNSUPPORTED':
+                issues.append(dict(run_id=identifier, field='/validation/research_entry',
+                                   code='UNSUPPORTED_RESEARCH_COMPARISON', actual=entry))
+            elif (not run['validation'].get('sample_hash') or not evaluation
+                  or (entry == 'credit_risk'
+                      and evaluation.get('protocol') != 'CREDIT_PD_TEMPORAL_HOLDOUT')):
+                issues.append(dict(run_id=identifier, field='/validation/evaluation',
+                                   code='RESEARCH_COMPARISON_CONDITION_NOT_MET',
+                                   capability=capability))
         binding = {key: definition[key] for key in ('dataset', 'label', 'costs', 'walk_forward')}
         binding.update(test=definition['windows']['test'], qualification=run['qualification'],
                        sample_hash=run['validation'].get('sample_hash'),

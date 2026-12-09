@@ -10,6 +10,19 @@ entrypoint remains `python tools/ci/run_checks.py --suite software --output <new
 Install pinned environments with `python tools/ci/environment.py --profile <profile> --install`.
 Production acceptance, disaster recovery and P18 probes remain separate tools.
 
+Both `software` (`runtime` is an alias) and `full` derive current domains from
+`[tool.pytest.ini_options].testpaths` in `pyproject.toml`. Root-file globs are
+expanded by the runner rather than passed literally to pytest. New configured
+domains therefore enter local acceptance without a second directory allowlist.
+Software selection retains the explicit `UPSTREAM_BOUND` and `PUBLISHED_HISTORY`
+file exclusions, `HISTORY_NODES` deselections, and selected synthetic cases from
+mixed historical modules. `full` selects configured domains without those
+historical exclusions; `tests/validation` remains explicitly selected separately.
+Neither suite overrides pytest's default `not network` marker filter. Network
+integration acceptance needs separate explicit authorization and invocation.
+A software receipt describes its recorded targets, not unselected historical or
+network cases; old receipts retain their original target scope.
+
 Current-software validation and historical certification are separate contracts.
 Replaying genuine archives or an approved append-only migration is required for
 historical certification; creating replacement pins is forbidden. The original

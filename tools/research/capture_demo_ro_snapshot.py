@@ -9,6 +9,8 @@ import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 import shutil
+import shlex
+import tarfile
 import subprocess
 import sys
 
@@ -24,7 +26,8 @@ import time
 from datetime import datetime, timezone
 
 STATE_ROOT = pathlib.Path(sys.argv[1])
-OUT_DIR = pathlib.Path(sys.argv[2])
+OUT_ROOT = pathlib.Path(sys.argv[2])
+OUT_DIR = OUT_ROOT / 'retry'
 MAX_ATTEMPTS = int(sys.argv[3])
 
 
@@ -168,9 +171,7 @@ def capture_ssh_snapshot(
     remote_python: str = "/opt/factorlab/venv/bin/python",
     max_attempts: int = 6,
 ) -> Path:
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    remote_dir = f"/tmp/r08-ro-snapshot-{stamp}"
-    remote_tar = f"{remote_dir}.tar.gz"
+    quote = shlex.quote
     ssh_base = [
         "ssh",
         "-o",
@@ -183,6 +184,7 @@ def capture_ssh_snapshot(
     ]
     scp_base = [
         "scp",
+        "-O",  # Remote paths below use the legacy protocol's shell quoting contract.
         "-o",
         "IdentitiesOnly=yes",
         "-o",
@@ -192,50 +194,57 @@ def capture_ssh_snapshot(
     ]
 
     output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    local_tar = output_dir / "snapshot.tar.gz"
-
+    output_dir.mkdir(parents=True, exist_ok=False)
+    local_tar = output_dir.parent / (output_dir.name + '.tar.gz')
+    with local_tar.open('xb'):
+        pass
+    remote_root = _run(ssh_base + ['mktemp -d']).stdout.strip()
+    remote_dir = remote_root + '/snapshot'
+    remote_tar = remote_root + '/snapshot.tar.gz'
     try:
+        _run(ssh_base + [f'set -e; chmod 711 -- {quote(remote_root)}; mkdir -m 700 -- {quote(remote_dir)}; '
+                         f'sudo chown -- {quote(remote_service_user)} {quote(remote_dir)}'])
         # 1. Take verified read-only SQLite Backup API snapshot as service user
         res = _run(
             ssh_base
             + [
-                f"sudo -u {remote_service_user} {remote_python} - "
-                f"'{remote_state_root}' '{remote_dir}' {max_attempts}"
+                f"sudo -u {quote(remote_service_user)} -- {quote(remote_python)} - "
+                f"{quote(remote_state_root)} {quote(remote_dir)} {quote(str(max_attempts))}"
             ],
             input_text=REMOTE_BACKUP_SCRIPT,
         )
         print(res.stdout)
 
         # 2. Collect read-only systemd & journald operational records (zero secrets)
-        ops_cmd = (
-            f"set -e; sudo mkdir -p '{remote_dir}/ops'; "
-            f"sudo systemctl show factorlab-demo-execute.service -p Id -p ActiveState -p SubState "
-            f"-p MainPID -p NRestarts -p ExecMainStartTimestamp -p ExecMainStatus -p MemoryCurrent "
-            f"> /tmp/r08-sys-exec.txt; "
-            f"sudo systemctl show factorlab-demo-health.timer -p Id -p ActiveState -p SubState "
-            f"-p LastTriggerUSec -p NextElapseUSecRealtime > /tmp/r08-sys-timer.txt; "
-            f"sudo journalctl --no-pager --output=short-iso -u factorlab-demo-execute.service "
-            f"> /tmp/r08-journal-execute.log || true; "
-            f"sudo journalctl --no-pager --output=short-iso -u factorlab-demo-health.service "
-            f"> /tmp/r08-journal-health.log || true; "
-            f"sudo journalctl --no-pager --output=short-iso -u factorlab-demo-handoff.service "
-            f"> /tmp/r08-journal-handoff.log || true; "
-            f"uname -a > /tmp/r08-uname.txt; "
-            f"sudo mv /tmp/r08-sys-exec.txt /tmp/r08-sys-timer.txt /tmp/r08-journal-execute.log "
-            f"/tmp/r08-journal-health.log /tmp/r08-journal-handoff.log /tmp/r08-uname.txt '{remote_dir}/ops/'; "
-            f"sudo tar -czf '{remote_tar}' -C '{remote_dir}' .; "
-            f"sudo chown {ssh_user}:{ssh_user} '{remote_tar}'; chmod 600 '{remote_tar}'"
-        )
+        ops_dir = remote_root + '/ops'
+        commands = [f'set -e; mkdir -m 700 -- {quote(ops_dir)}']
+        for name, command in (
+            ('sys-exec.txt', 'sudo systemctl show factorlab-demo-execute.service -p Id -p ActiveState -p SubState -p MainPID -p NRestarts -p ExecMainStartTimestamp -p ExecMainStatus -p MemoryCurrent'),
+            ('sys-timer.txt', 'sudo systemctl show factorlab-demo-health.timer -p Id -p ActiveState -p SubState -p LastTriggerUSec -p NextElapseUSecRealtime'),
+            ('journal-execute.log', 'sudo journalctl --no-pager --output=short-iso -u factorlab-demo-execute.service'),
+            ('journal-health.log', 'sudo journalctl --no-pager --output=short-iso -u factorlab-demo-health.service'),
+            ('journal-handoff.log', 'sudo journalctl --no-pager --output=short-iso -u factorlab-demo-handoff.service'),
+            ('uname.txt', 'uname -a'),
+        ):
+            suffix = ' || true' if name.startswith('journal-') else ''
+            commands.append(f'{command} > {quote(ops_dir + "/" + name)}{suffix}')
+        commands.extend([
+            f'sudo mv -- {quote(ops_dir)} {quote(remote_dir + "/retry/ops")}',
+            f'sudo tar -czf {quote(remote_tar)} -C {quote(remote_dir + "/retry")} .',
+            f'sudo chown -- {quote(ssh_user + ":" + ssh_user)} {quote(remote_tar)}',
+            f'chmod 600 -- {quote(remote_tar)}',
+        ])
+        ops_cmd = '; '.join(commands)
         _run(ssh_base + [ops_cmd])
 
         # 3. Download archive to private local directory and unpack
-        _run(scp_base + [f"{ssh_user}@{ssh_host}:{remote_tar}", str(local_tar)])
-        shutil.unpack_archive(str(local_tar), str(output_dir))
+        _run(scp_base + [f"{ssh_user}@{ssh_host}:{quote(remote_tar)}", str(local_tar)])
+        with tarfile.open(local_tar) as archive:
+            archive.extractall(output_dir, filter='data')
         local_tar.unlink(missing_ok=True)
     finally:
         # 4. Always clean temporary remote staging files
-        subprocess.run(ssh_base + [f"sudo rm -rf '{remote_dir}' '{remote_tar}'"], check=False)
+        subprocess.run(ssh_base + [f"sudo rm -rf -- {quote(remote_root)}"], check=False)
 
     return output_dir
 

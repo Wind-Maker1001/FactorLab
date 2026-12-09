@@ -1,0 +1,34 @@
+[
+  {
+    "artifact": "factorlab-0.1.0.dev0-py3-none-any.whl",
+    "members": 867,
+    "license_expression": "MIT",
+    "notice": [
+      "factorlab-0.1.0.dev0.dist-info/licenses/NOTICE"
+    ],
+    "license": [
+      "factorlab-0.1.0.dev0.dist-info/licenses/LICENSE"
+    ],
+    "bundled_native_binaries": []
+  },
+  {
+    "artifact": "factorlab-0.1.0.dev0.tar.gz",
+    "members": 2275,
+    "notice": [
+      "factorlab-0.1.0.dev0/NOTICE"
+    ],
+    "license": [
+      "factorlab-0.1.0.dev0/LICENSE"
+    ],
+    "bundled_native_binaries": [],
+    "data_fixture_count": 105,
+    "captured_prediction_fixtures": [
+      "factorlab-0.1.0.dev0/tests/prediction/fixtures/kalshi_book.json",
+      "factorlab-0.1.0.dev0/tests/prediction/fixtures/kalshi_market.json",
+      "factorlab-0.1.0.dev0/tests/prediction/fixtures/manifest.json",
+      "factorlab-0.1.0.dev0/tests/prediction/fixtures/pm02-real-candidates.json",
+      "factorlab-0.1.0.dev0/tests/prediction/fixtures/polymarket_book.json",
+      "factorlab-0.1.0.dev0/tests/prediction/fixtures/polymarket_market.json"
+    ]
+  }
+]

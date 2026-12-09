@@ -279,7 +279,6 @@ def worker(spec_path):
     installed_commit(spec['commit'])
     extras = (('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else
               () if spec['task']['entry'] == 'model_benchmark' else None)
-    extras = ('maintenance-ridge',) if spec['task']['entry'] == 'v179_v182_ridge' else None
     if spec['task']['entry'] == 'strategy_package_replay':
         extras = ('research-portfolio', 'cross-market', 'strategy-numeric')
     if spec['task']['entry'] == 'credit_risk':

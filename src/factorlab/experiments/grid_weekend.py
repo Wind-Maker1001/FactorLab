@@ -1,5 +1,6 @@
 """Weekend attribution of frozen hourly research exports, without account execution."""
 import argparse
+from contextlib import closing
 import json
 import math
 import sqlite3
@@ -139,7 +140,7 @@ def account(source, funding):
 
 def order_cohorts(source):
     """Final dispositions by first observed submission event, not by fill hour."""
-    with sqlite3.connect((source/'paper.sqlite').resolve().as_uri()+'?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect((source/'paper.sqlite').resolve().as_uri()+'?mode=ro', uri=True)) as db:
         state = decode(json.loads(db.execute('SELECT payload FROM snapshot').fetchone()[0]))
         events = [decode(json.loads(row[0])) for row in db.execute('SELECT payload FROM events')]
     first = {}

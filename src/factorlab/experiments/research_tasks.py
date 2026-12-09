@@ -14,6 +14,42 @@ RESEARCH_ENTRIES = ('factor_research', 'alpha_discovery', 'strategy_replay', 'ti
                     'parameter_robustness', 'strategy_stress', 'model_benchmark', 'model_lifecycle', 'cross_strategy', 'model_drift', 'market_economics', 'financial_econometrics', 'credit_risk', 'fixed_income', 'strategy_package_replay')
 ENTRIES = ('gbm', 'bootstrap', 'static_grid', 'grid_scan', 'benchmark', 'multi_mechanism') + RESEARCH_ENTRIES
 CPU_ENTRIES = ('multi_mechanism', 'grid_scan') + RESEARCH_ENTRIES
+COMPARISON_CAPABILITIES = {
+    'gbm': 'UNSUPPORTED',
+    'bootstrap': 'UNSUPPORTED',
+    'static_grid': 'UNSUPPORTED',
+    'grid_scan': 'UNSUPPORTED',
+    'benchmark': 'UNSUPPORTED',
+    'multi_mechanism': 'UNSUPPORTED',
+    'factor_research': 'UNSUPPORTED',
+    'alpha_discovery': 'UNSUPPORTED',
+    'strategy_replay': 'UNSUPPORTED',
+    'tier2_mc': 'UNSUPPORTED',
+    'v179_v182_ridge': 'UNSUPPORTED',
+    'stationary_bootstrap': 'UNSUPPORTED',
+    'overfitting': 'UNSUPPORTED',
+    'permutation_replay': 'UNSUPPORTED',
+    'regime_optimization': 'UNSUPPORTED',
+    'parameter_robustness': 'UNSUPPORTED',
+    'strategy_stress': 'UNSUPPORTED',
+    'model_benchmark': 'UNSUPPORTED',
+    'model_lifecycle': 'UNSUPPORTED',
+    'cross_strategy': 'COMPLETED_METHODS_WITH_SAMPLE_AND_EVALUATION_IDENTITY',
+    'model_drift': 'UNSUPPORTED',
+    'market_economics': 'UNSUPPORTED',
+    'financial_econometrics': 'UNSUPPORTED',
+    'credit_risk': 'COMPLETED_PD_TEMPORAL_HOLDOUT_ONLY',
+    'fixed_income': 'UNSUPPORTED',
+    'strategy_package_replay': 'UNSUPPORTED',
+}
+
+
+def comparison_capability(entry):
+    if not isinstance(entry, str) or entry not in COMPARISON_CAPABILITIES:
+        raise ValueError('Unregistered research entry')
+    return COMPARISON_CAPABILITIES[entry]
+
+
 DEVICES = ('cpu', 'local_gpu', 'colab', 'auto')
 BENCHMARKS = ('mc_colab_02_reliability', 'mc_colab_02_scale')
 PARAMETERS = {

@@ -433,3 +433,98 @@ def test_worker_verifies_declared_outputs(tmp_path, manifest, monkeypatch):
     observed = json.loads((output / 'environment.json').read_text())
     assert observed['device'] == 'cpu'
     assert 'pools_after_execution' in observed['numerical_threads']
+
+
+@pytest.mark.parametrize('entry, expected', [
+    ('model_benchmark', ()),
+    ('v179_v182_ridge', ('maintenance-ridge',)),
+    ('gbm', None),
+    ('credit_risk', ('research', 'research-econometrics')),
+    ('cross_strategy', ('research-portfolio',)),
+])
+def test_worker_preserves_entry_dependency_selection(tmp_path, monkeypatch, entry, expected):
+    output = tmp_path / 'output'
+    output.mkdir()
+    spec = tmp_path / 'worker.json'
+    spec.write_text(json.dumps(dict(output=str(output), commit='a' * 40,
+        compute_device='cpu', input_root=str(tmp_path), task=dict(entry=entry, outputs=[]))))
+    observed = []
+    monkeypatch.setattr(batch, 'installed_commit', lambda commit: {})
+    def environment(device, *, extras=None):
+        observed.append(extras)
+        return dict(device=device)
+    monkeypatch.setattr(batch, 'environment', environment)
+    monkeypatch.setattr(batch, 'execute_task', lambda *args: None)
+    batch.worker(spec)
+    assert observed == [expected]
+
+
+def test_model_worker_metadata_does_not_require_mc_distributions(tmp_path, monkeypatch):
+    import scipy
+    output = tmp_path / 'output'
+    output.mkdir()
+    spec = tmp_path / 'worker.json'
+    spec.write_text(json.dumps(dict(output=str(output), commit='a' * 40,
+        compute_device='cpu', input_root=str(tmp_path),
+        task=dict(entry='model_benchmark', outputs=[]))))
+    monkeypatch.setattr(batch, 'installed_commit', lambda commit: {})
+    monkeypatch.setattr(batch, 'execute_task', lambda *args: None)
+    monkeypatch.setattr(batch.metadata, 'metadata', lambda name: {'Requires-Python': '>=3.13'})
+    monkeypatch.setattr(batch.metadata, 'requires', lambda name: [
+        'numpy>=1', 'scipy>=1', 'missing-mc-native>=1; extra == "monte-carlo-native"',
+        'missing-mc-benchmark>=1; extra == "monte-carlo-benchmark"'])
+    versions = {'numpy': np.__version__, 'scipy': scipy.__version__}
+    def version(name):
+        if name not in versions:
+            raise batch.metadata.PackageNotFoundError(name)
+        return versions[name]
+    monkeypatch.setattr(batch.metadata, 'version', version)
+    batch.worker(spec)
+    assert json.loads((output / 'environment.json').read_text())['dependency_constraints_validated']
+
+
+@pytest.mark.parametrize('module, argv', [
+    ('factorlab.cli', ['--help']),
+    ('factorlab.cli', ['cross-market', '--help']),
+    ('factorlab.cross_market.cli', ['cross-market', '--help']),
+])
+def test_core_help_does_not_import_research_dependencies(module, argv):
+    script = '''
+import importlib.abc
+import runpy
+import sys
+class RejectResearch(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.split('.')[0] in {'numpy', 'pandas', 'scipy', 'sklearn', 'matplotlib', 'yaml', 'pyarrow', 'exchange_calendars'}:
+            raise AssertionError('help imported optional dependency: ' + fullname)
+sys.meta_path.insert(0, RejectResearch())
+sys.path.insert(0, sys.argv.pop(1))
+sys.argv = [sys.argv[1], *sys.argv[2:]]
+runpy.run_module(sys.argv[0], run_name='__main__')
+'''
+    result = subprocess.run([sys.executable, '-c', script,
+                             str(Path(__file__).resolve().parents[2] / 'src'), module, *argv],
+                            text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
+    assert 'usage:' in result.stdout
+
+
+def test_start_task_preserves_utf8_definition_bytes(tmp_path, manifest, monkeypatch):
+    from factorlab.experiments import research_records
+    from hashlib import sha256
+    content = b'{\r\n  "name": "caf\xc3\xa9"\r\n}\r\n'
+    (tmp_path / 'definition.json').write_bytes(content)
+    task = deepcopy(manifest['tasks'][0])
+    task.update(entry='gbm', inputs={'definition': 'definition.json'})
+    captured = {}
+    def start(tracker, experiment_id, run_id, definition, **kwargs):
+        captured.update(definition=definition, **kwargs)
+        return captured
+    monkeypatch.setattr(research_records, 'start_run', start)
+    research_records.start_task(task, manifest, tmp_path / 'manifest.json',
+                                tmp_path / 'output', {})
+    definition = captured['definition']
+    text = definition['parameters']['definition_sources']['definition']
+    assert text.encode('utf-8') == content
+    assert sha256(text.encode('utf-8')).hexdigest() == definition['dataset']['inputs']['definition']['sha256']
+    assert captured['validation']['strict_reuse']['supported'] is False

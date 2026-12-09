@@ -32,6 +32,27 @@ def pair(tmp_path):
     return catalog, refs, records
 
 
+def test_runner_unsupported_retains_all_evidence_gaps_with_differences(pair):
+    catalog, refs, records = pair
+    for _, record, _ in records:
+        run = record['payload']['run']
+        run['validation']['strict_reuse'] = dict(supported=False)
+        run['validation'].pop('randomness_identity')
+        run['validation'].pop('execution_identity')
+        run['code']['tree'] = None
+        run['code'].pop('dirty')
+        run['environment'].pop('dependencies')
+    records[1][1]['payload']['run']['command'].append('--different')
+    result = catalog.reuse(refs)
+    assert result['outcome'] == 'NOT_IDENTICAL'
+    for ref in refs:
+        gaps = {gap['field']: gap['code'] for gap in result['evidence_gaps']
+                if gap['reference'] == ref}
+        assert gaps['validation.strict_reuse'] == 'RUNNER_STRICT_REUSE_UNSUPPORTED'
+        assert {'code.tree', 'code.clean', 'environment.dependencies', 'randomness',
+                'validation.execution_identity'} <= gaps.keys()
+
+
 def test_complete_matching_proof(pair):
     catalog, refs, _ = pair
     result = catalog.reuse(refs)

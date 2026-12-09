@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -112,7 +113,7 @@ def risk_summary(replay):
 
 def ledger_summary(path, replay):
     from factorlab.trading.storage import decode
-    with sqlite3.connect(f'file:{path.resolve().as_posix()}?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
         events = [decode(json.loads(row[0])) for row in db.execute('SELECT payload FROM events')]
     rejections = Counter(e['reason'] for e in events if isinstance(e, dict) and e.get('kind') == 'TARGET_REJECTED')
     fills = replay['fill_confirmations']
