@@ -723,13 +723,26 @@ class PortfolioExecutor:
         if event_writer is None:
             return self._create(**request)
         event_writer.resume()
-        self.reconcile(request['account_id'], event_writer=event_writer)
+        observed_account = self.reconcile(request['account_id'], event_writer=event_writer,
+                                          observe=getattr(self.adapter, 'observe_recovery', None))
+        observed_assets = {}
+        signal_id = request.get('rebalance_id')
+        existing = self.store.plan(plan_identity(request['account_id'], request['strategy_id'],
+            request['trading_session'], request['trading_session'] if signal_id is None else signal_id))
+        if existing is None and request.get('direct_orders') is not None:
+            request['direct_orders'] = tuple(request['direct_orders'])
+            if observed_account is None:
+                observed_account = self.adapter.read_account()
+            if self.capital_policy.equity_margin_policy(request['account_id'], request['strategy_id']) is not None:
+                observed_assets = {intent.instrument_id: self.adapter.read_asset(intent.instrument_id)
+                                   for intent, _ in request['direct_orders']}
         events = []
         self.store.db.execute('BEGIN IMMEDIATE')
         try:
             confirmation_cut = self.store.db.execute(
                 'SELECT coalesce(max(rowid),0) FROM portfolio_confirmations').fetchone()[0]
-            identity = self._create(**request, _prepared_events=events)
+            identity = self._create(**request, _prepared_events=events,
+                                    _observed_account=observed_account, _observed_assets=observed_assets)
             plan = self.store.plan(identity)
             event = dict(event_id='portfolio-plan:' + identity, targets=['portfolio'],
                          kind='PORTFOLIO_PLAN_ADMITTED', plan=dumps(plan),
@@ -756,6 +769,7 @@ class PortfolioExecutor:
                quantity_deltas=None, signal_inputs=None, direct_orders=None,
                concurrent_direct_orders=False, record_risk_rejection=False, emergency_only=False,
                allocation_policy='legacy', order_sequence=None, _prepared_events=None,
+               _observed_account=None, _observed_assets=None,
                extended_hours=False, fill_phase_policy=None, pricing='execution_quote', submission_deadline=None):
         """Persist a complete target vector before any external order side effect.
 
@@ -948,7 +962,7 @@ class PortfolioExecutor:
                 if margin_policy is None and any(quantity > self.store.available_inventory(account_id, strategy_id, symbol)
                        for symbol, quantity in sells.items()):
                     raise ValueError('direct orders exceed owned inventory')
-                account = self.adapter.read_account()
+                account = self.adapter.read_account() if _prepared_events is None else _observed_account
                 for intent, price in direct_orders:
                     if intent.market != account.market:
                         raise ValueError('direct order market differs from the account')
@@ -957,7 +971,8 @@ class PortfolioExecutor:
                                  attempted=False, uncertain=False)
                     if request.get('equity_margin', False):
                         from factorlab.integrations.alpaca.models import maintenance_rate
-                        asset = self.adapter.read_asset(intent.instrument_id)
+                        asset = (self.adapter.read_asset(intent.instrument_id) if _prepared_events is None
+                                 else _observed_assets[intent.instrument_id])
                         requirement = asset.get('maintenance_margin_requirement')
                         if requirement is not None:
                             order['maintenance_margin_rate'] = maintenance_rate(price,
@@ -977,36 +992,8 @@ class PortfolioExecutor:
                                  + self._funding_adjustment(account, strategy_id)) < ZERO):
                         raise DirectOrderCapitalRejected('direct orders exceed capital after funding')
                     balance = next(a for a in account.assets if a.currency == self.quote_currency)
-                    registered = {order['record'].snapshot.intent.client_order_id: order
-                                  for _, order in self.store.account_orders(account_id)}
-                    broker_ids = set()
-                    pending = ZERO
-                    for snapshot in account.open_orders:
-                        if snapshot.status in TERMINAL:
-                            continue
-                        broker_ids.add(snapshot.intent.client_order_id)
-                        if snapshot.intent.side == Side.BUY:
-                            saved = registered.get(snapshot.intent.client_order_id)
-                            price = (saved['reservation_price'] if saved is not None
-                                     and saved['record'].snapshot.intent == snapshot.intent
-                                     else snapshot.intent.limit_price)
-                            if price is None:
-                                raise ValueError('unpriced foreign order risk')
-                            pending += ((snapshot.intent.quantity - snapshot.cumulative_filled_quantity) * price)
-                    broker_pending = pending
-                    local_pending = ZERO
-                    for payload, in self.store.db.execute(
-                            'SELECT o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
-                            'WHERE p.account=?', (account_id,)):
-                        order = decode(json.loads(payload))
-                        snapshot = order['record'].snapshot
-                        if (snapshot.intent.side == Side.BUY and (snapshot.status not in TERMINAL or order['uncertain'])
-                                and snapshot.intent.client_order_id not in broker_ids):
-                            local_pending += (snapshot.intent.quantity - snapshot.cumulative_filled_quantity) * order['reservation_price']
-                    fee_row = self.store.db.execute('SELECT fee_rate FROM capital_accounts WHERE account=?',
-                                                    (account_id,)).fetchone()
-                    fee_factor = 1 + (ZERO if fee_row is None else D(fee_row[0]))
-                    if max(broker_pending * fee_factor, balance.reserved) + local_pending * fee_factor > balance.total:
+                    committed, _ = self._cash_commitments(account)
+                    if committed > balance.total:
                         raise DirectOrderCapitalRejected('direct orders exceed available account cash')
                 risk_ids = ids if len({intent.side for intent, _ in direct_orders}) == 1 else None
                 try:
@@ -1496,14 +1483,20 @@ class PortfolioExecutor:
                 account, query_order = observe()
                 if account.account_id != account_id:
                     raise ValueError('matching official account required')
-            identities = self.store.db.execute(
-                'SELECT id FROM portfolio_plans WHERE account=? ORDER BY rowid', (account_id,)).fetchall()
-            for identity, in identities:
-                client_ids = [order['record'].snapshot.intent.client_order_id
-                              for order in self.store.orders(identity)]
-                for client_id in client_ids:
-                    self.reconcile_order(identity, client_id, event_writer=event_writer,
-                                         query_order=query_order)
+            pending = []
+            for identity, payload in self.store.db.execute(
+                    'SELECT o.plan,o.payload FROM portfolio_orders o JOIN portfolio_plans p ON p.id=o.plan '
+                    'WHERE p.account=? ORDER BY p.rowid,o.id', (account_id,)):
+                order = decode(json.loads(payload))
+                if (order['record'].snapshot.status not in {OrderStatus.FILLED, OrderStatus.REJECTED}
+                        or order['uncertain']):
+                    pending.append((identity, order['record'].snapshot.intent.client_order_id))
+            batch = getattr(self.adapter, 'query_orders', None)
+            if observe is None and batch is not None and pending:
+                query_order = batch([client_id for _, client_id in pending])
+            for identity, client_id in pending:
+                self.reconcile_order(identity, client_id, event_writer=event_writer,
+                                     query_order=query_order)
             return account
         with self.store.transaction():
             if observe is None:
@@ -1542,40 +1535,70 @@ class PortfolioExecutor:
                 waiting = True
         return 'SYMBOL_ORDER_PENDING' if waiting else ''
 
-    def _available_cash(self, account, quotes, request, now, not_before, *, exclude_id=None):
-        balances = [a for a in account.assets if a.currency == self.quote_currency]
-        if len(balances) != 1:
-            raise ValueError('one explicit settlement balance required')
-        balance = balances[0]
-        broker_ids, committed = set(), ZERO
-        for order in account.open_orders:
-            intent = order.intent
-            if order.status in TERMINAL or intent.client_order_id == exclude_id:
+    def _cash_commitments(self, account, *, market_prices=None, exclude_id=None):
+        """Official freezes overlap broker orders, never absent local outbox entries."""
+        balance, = (a for a in account.assets if a.currency == self.quote_currency)
+        registered = {order['record'].snapshot.intent.client_order_id: order
+                      for _, order in self.store.active_orders(account.account_id)}
+        broker_ids, broker_pending, projected_pending = set(), ZERO, ZERO
+        projected = account.market is Market.ALPACA_US_EQUITY and account.official_order_ids is not None
+        for snapshot in account.open_orders:
+            intent = snapshot.intent
+            if snapshot.status in TERMINAL or intent.client_order_id == exclude_id:
                 continue
             broker_ids.add(intent.client_order_id)
             if intent.side != Side.BUY:
                 continue
-            price = intent.limit_price
+            saved = registered.get(intent.client_order_id)
+            if saved is None:
+                row = self.store.db.execute('SELECT payload FROM portfolio_orders WHERE id=?',
+                                            (intent.client_order_id,)).fetchone()
+                if row is not None:
+                    saved = decode(json.loads(row[0]))
+            price = (saved['reservation_price'] if saved is not None
+                     and saved['record'].snapshot.intent == intent else intent.limit_price)
             if price is None:
-                quote = quotes.get(intent.instrument_id)
-                if self._quote_reason(intent.instrument_id, quote, request, now, not_before):
-                    return ZERO, 'UNPRICED_FOREIGN_BUY_RESERVATION'
-                price = quote.ask
-            committed += (intent.quantity - order.cumulative_filled_quantity) * price
-        for (payload,) in self.store.db.execute(
-                'SELECT o.payload FROM portfolio_orders o JOIN portfolio_plans p ON o.plan=p.id WHERE p.account=?',
-                (request['account'],)):
-            saved = decode(json.loads(payload))
-            snapshot = saved['record'].snapshot
-            intent = snapshot.intent
-            if ((snapshot.status not in TERMINAL or saved['uncertain']) and intent.side == Side.BUY
-                    and intent.client_order_id not in broker_ids and intent.client_order_id != exclude_id):
-                committed += ((intent.quantity - snapshot.cumulative_filled_quantity)
-                              * saved.get('reservation_price', intent.limit_price))
+                price = (market_prices or {}).get(intent.instrument_id)
+            if price is None:
+                raise ValueError('unpriced foreign order risk')
+            amount = (intent.quantity - snapshot.cumulative_filled_quantity) * price
+            if projected and intent.client_order_id not in account.official_order_ids:
+                projected_pending += amount
+            else:
+                broker_pending += amount
+        local_pending = projected_pending + sum(((order['record'].snapshot.intent.quantity
+                              - order['record'].snapshot.cumulative_filled_quantity)
+                             * order['reservation_price']
+                             for client_id, order in registered.items()
+                             if client_id not in broker_ids and client_id != exclude_id
+                             and order['record'].snapshot.intent.side == Side.BUY), ZERO)
         fee_row = self.store.db.execute('SELECT fee_rate FROM capital_accounts WHERE account=?',
-                                        (request['account'],)).fetchone()
+                                        (account.account_id,)).fetchone()
         fee_factor = 1 + (ZERO if fee_row is None else D(fee_row[0]))
-        cash = max(ZERO, balance.total - max(balance.reserved, committed * fee_factor))
+        # Alpaca's balance reservation is a local projection; its official
+        # availability, unlike that projection, already covers broker freezes.
+        frozen = (max(ZERO, balance.total - account.official_available)
+                  if projected else balance.reserved)
+        return max(frozen, broker_pending * fee_factor) + local_pending * fee_factor, fee_factor
+
+    def _available_cash(self, account, quotes, request, now, not_before, *, exclude_id=None):
+        balance, = (a for a in account.assets if a.currency == self.quote_currency)
+        market_prices = {}
+        for snapshot in account.open_orders:
+            intent = snapshot.intent
+            if (snapshot.status not in TERMINAL and intent.side == Side.BUY
+                    and intent.limit_price is None and intent.client_order_id != exclude_id):
+                quote = quotes.get(intent.instrument_id)
+                if not self._quote_reason(intent.instrument_id, quote, request, now, not_before):
+                    market_prices[intent.instrument_id] = quote.ask
+        try:
+            committed, fee_factor = self._cash_commitments(
+                account, market_prices=market_prices, exclude_id=exclude_id)
+        except ValueError as error:
+            if str(error) != 'unpriced foreign order risk':
+                raise
+            return ZERO, 'UNPRICED_FOREIGN_BUY_RESERVATION'
+        cash = max(ZERO, balance.total - committed)
         if self.store.allocation(request['account'], request['strategy']) is not None:
             try:
                 funding = self._funding_adjustment(account, request['strategy'])
@@ -2098,11 +2121,10 @@ class PortfolioExecutor:
                         self.store.save_plan(plan)
                         continue
                     if intent.side == Side.BUY and not margin:
-                        balance = next(a for a in account.assets if a.currency == self.quote_currency)
-                        # Every local outbox has already reserved its notional.
-                        # Official available cash must still fund this child order.
-                        if balance.available < intent.quantity * order.get('reservation_price', intent.limit_price):
-                            plan['reasons'][intent.instrument_id] = 'INSUFFICIENT_CASH'
+                        cash, reason = self._available_cash(account, quotes, request, now,
+                                                            not_before, exclude_id=client_id)
+                        if reason or cash < intent.quantity * order.get('reservation_price', intent.limit_price):
+                            plan['reasons'][intent.instrument_id] = reason or 'INSUFFICIENT_CASH'
                             self.store.save_plan(plan)
                             continue
                     order['attempted'] = True
