@@ -235,7 +235,7 @@ CLI exit code is 0 for a completed operation and 2 for rejected/unsuccessful ope
 
 ## Real hourly data and shared market features
 
-The Binance observed-history route remains separate from the D01 daily workflow above. Select an immutable version from an external research data store; do not substitute it into a historical frozen contract. Recovery and coverage evidence are recorded in [the data inventory](data/DATA_ASSET_INVENTORY.md).
+The Binance observed-history route remains separate from the D01 daily workflow above. Select an immutable version from an external research data store; do not substitute it into a historical frozen contract. Recovery and coverage evidence are recorded in [the data inventory](https://github.com/Wind-Maker1001/FactorLab/blob/32ec677f6ae02249ab8a3a2ae6121451b9a33d6b/docs/data/DATA_ASSET_INVENTORY.md).
 
 ```sh
 python -I tools/research/update_research_data.py update --root '<EXTERNAL_STORE>' --collect --symbols BTCUSDT ETHUSDT --start 2025-01-01T00:00:00Z --end 2025-02-02T00:00:00Z
