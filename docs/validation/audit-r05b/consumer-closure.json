@@ -472402,6 +472402,10 @@
       "destination": "archives/engineering/publication-controller/snapshot/tests/market_admission/test_revision_contract.py",
       "research_commit": "7fe9a8101813c5afe6b6bba69264e5f64a70a621"
     },
+    "tests/model_readiness/source_hash_audit.py": {
+      "destination": "archives/engineering/source-identity-forensics/snapshot/tests/model_readiness/source_hash_audit.py",
+      "research_commit": "d5324379f115c59c18e6d1645f5fe722f8ea641e"
+    },
     "tests/test_p20_standard_study.py": {
       "destination": "reproduction/p20-model-benchmark/snapshot/tests/test_p20_standard_study.py",
       "research_commit": "552a15e4b2147bff4aa7da7e59fd022f7aa41a2a"

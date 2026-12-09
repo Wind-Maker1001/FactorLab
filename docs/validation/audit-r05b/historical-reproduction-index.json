@@ -16615,6 +16615,34 @@
         "tests/research/test_binance_champion_research.py"
       ],
       "reproduction": "Original checkout and original campaign protocol. Current public simulator/release fixtures have separate identities; no requalification of old Tracker/OOS receipts."
+    },
+    {
+      "project": "archives/engineering/source-identity-forensics",
+      "status": "NOT_RUN_MISSING_ORIGINAL_FORENSIC_RECEIPT",
+      "original_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+      "required_factorlab": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+      "research_commit": "d5324379f115c59c18e6d1645f5fe722f8ea641e",
+      "tests": [
+        "tests/model_readiness/test_source_identity.py::test_historical_git_blobs_and_eol_map_reconstruct_original_raw_receipt"
+      ],
+      "entrypoints": [
+        "tests/model_readiness/source_hash_audit.py"
+      ],
+      "assets": [
+        {
+          "source": "tests/model_readiness/test_source_identity.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "bbc1f04851ef017c234b0e30c49f935fcc4901a3",
+          "destination": "archives/engineering/source-identity-forensics/snapshot/tests/model_readiness/test_source_identity.py"
+        },
+        {
+          "source": "tests/model_readiness/source_hash_audit.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ecc891062f0e02b7fa786bbaaa56266a7cbad1d0",
+          "destination": "archives/engineering/source-identity-forensics/snapshot/tests/model_readiness/source_hash_audit.py"
+        }
+      ],
+      "reproduction": "Original qbot source objects and original-head-forensics.json EOL-map receipt; absent receipt is not synthesized."
     }
   ]
 }

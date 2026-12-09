@@ -13429,7 +13429,7 @@
       "action": "MIGRATE",
       "family": "source-identity-forensics",
       "reason": "Independent v1 forensic reproducer for original/corrected source-hash checkouts; archive the forensic entrypoint, not the current CLI source identity tests.",
-      "status": "SEMANTIC_CONTRACT_INVENTORY",
+      "status": "RESEARCH_COMMITTED_PUSHED_PUBLIC_REMOVED",
       "purpose": "Independent v1 forensic reproduction; does not import the production hasher.\n\nRun on the original or corrected tree with --revision and three checkout roots.\nThe EOL map can reconstruct the original mixed-EOL Windows bytes from Git blobs.",
       "fixtures": [],
       "test_functions": [],
@@ -13440,7 +13440,8 @@
         "tests/model_readiness/test_source_identity.py"
       ],
       "source_decision_evidence": [],
-      "destination": "archives/engineering/source-identity-forensics/snapshot/tests/model_readiness/source_hash_audit.py"
+      "destination": "archives/engineering/source-identity-forensics/snapshot/tests/model_readiness/source_hash_audit.py",
+      "research_commit": "d5324379f115c59c18e6d1645f5fe722f8ea641e"
     },
     {
       "source": "tests/model_readiness/test_cli_source.py",
@@ -13539,8 +13540,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Current source-integrity attacks retained unchanged; original 138-file qbot legacy digest and EOL reconstruction node preserved with its one-time forensic helper.",
+      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
       "purpose": "Adversarial identity tests, independent reference digest and historical replay.",
       "fixtures": [
         "repository"
@@ -13568,7 +13569,10 @@
         "from tests.model_readiness.source_hash_audit import legacy_digest, reconstruct",
         "tests/model_readiness/source_hash_audit.py"
       ],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "research_commit": "d5324379f115c59c18e6d1645f5fe722f8ea641e",
+      "historical_node": "test_historical_git_blobs_and_eol_map_reconstruct_original_raw_receipt",
+      "reproduction_status": "NOT_RUN_MISSING_ORIGINAL_FORENSIC_RECEIPT"
     },
     {
       "source": "tests/prediction/fixtures/kalshi_book.json",

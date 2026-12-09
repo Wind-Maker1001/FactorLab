@@ -11,7 +11,6 @@ from factorlab.diagnostics.model_readiness.source_identity import (
     NORMALIZATION, PROTOCOL, SCOPE, SourceIntegrityError, assert_source_unchanged,
     canonical_digest, git_source_snapshot, source_snapshot,
 )
-from tests.model_readiness.source_hash_audit import legacy_digest, reconstruct
 
 
 def git(root, *args):
@@ -114,20 +113,3 @@ def test_inherited_git_routing_cannot_redirect_source_snapshot(repository, monke
     monkeypatch.setenv("GIT_DIR", str(tmp_path / "nonexistent.git"))
     monkeypatch.setenv("GIT_WORK_TREE", str(tmp_path / "elsewhere"))
     assert source_snapshot(repository) == expected
-
-
-def test_historical_git_blobs_and_eol_map_reconstruct_original_raw_receipt():
-    root = Path(__file__).resolve().parents[2]
-    evidence = json.loads((root / "docs/research/evidence/model-readiness-source-v2/original-head-forensics.json").read_text(encoding="utf-8"))
-    original = {}
-    for record in evidence["files"]:
-        name = record["path"]
-        blob = git(root, "show", evidence["revision"] + ":" + name)
-        assert hashlib.sha256(blob).hexdigest() == record["git_objects"]["raw_sha256"]
-        replay = reconstruct(blob, evidence["windows_crlf_lf_ordinals"][name])
-        assert hashlib.sha256(replay).hexdigest() == record["windows_worktree"]["raw_sha256"]
-        assert record["windows_worktree"]["lf_equal_git"]
-        original[name] = replay
-    assert len(original) == 138
-    assert legacy_digest(original) == evidence["replayed_windows_legacy_sha256"] == "c4c5e400ff44abdd968be10c81cd66e10fc8312422987ff7009d1e8c884a00c5"
-    assert evidence["views"]["git_objects"]["raw_legacy_sha256"] == "abad7e91e31fbd881b81ffaaa9a7766fe1bf26850ec802f83dff7c72dd0fc64f"

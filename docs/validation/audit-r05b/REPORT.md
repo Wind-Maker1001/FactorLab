@@ -99,3 +99,5 @@ Binance 金融依赖闭包：预算持久化 broker、执行假设、限价退�
 Factor metrics golden 测试按断言职责确认为当前软件回归，不再列为混合迁移：八个函数针对固定 seed 合成输入验证当前数学、异常、输入隔离及分位成员。冻结参考源码和合成 golden tables 是仍在使用的数学 oracle，不是历史策略结果；原断言及 fixture 保持不动。
 
 Binance 物理拆分已完成：完整金融模拟器及预算/funding/halt/exit 断言留在公共侧，固定 NVDA 选拔、历史 OOS 和导出断言由原测试快照保全。发布 envelope 归入既有 release adapter，测试改用合成 selection fixture；压力情景显式传入，不带入观察 funding 默认值。金融/发布测试 17 passed（8.75s）、通用 automatic 15 passed（180.80s）、历史 multi-mechanism 消费者 4 passed（5.34s）。原 engine/test 保全提交 `bda2eed66a1c170e22d652d7d567ece4d4361b85`。
+
+源码身份混合测试已拆分：138 文件旧 qbot/EOL 回执重建节点及一次性 source_hash_audit 控制器保全推送至 `d5324379f115c59c18e6d1645f5fe722f8ea641e` 后迁出；当前 framed identity、编码、额外文件、提交变更及 Git 路由攻击断言原样保留。原 forensic receipt 缺失记录为 NOT_RUN_MISSING_ORIGINAL_FORENSIC_RECEIPT，不伪造历史证据。CI 仅移除该历史节点选择记录。

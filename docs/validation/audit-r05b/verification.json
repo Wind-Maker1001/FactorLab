@@ -1605,10 +1605,20 @@
       ],
       "remaining_campaign_consumer": "src/factorlab/research/multi_mechanism.py",
       "closure": "Consumption ledger original bodies moved into their actual remaining historical consumer; no reverse research dependency, no simulator campaign registry, historical family migration still required."
+    },
+    {
+      "project": "source-identity-forensics",
+      "research_commit": "d5324379f115c59c18e6d1645f5fe722f8ea641e",
+      "public_removed": [
+        "tests/model_readiness/source_hash_audit.py"
+      ],
+      "public_test_split": "tests/model_readiness/test_source_identity.py",
+      "historical_node": "test_historical_git_blobs_and_eol_map_reconstruct_original_raw_receipt",
+      "validation": "Only historical node/import and historical selector removed. All current assertion and fixture bodies unchanged, no redundant rerun. Original prerequisite absence recorded, not repaired by fabricated evidence."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 431,
+    "removed_paths": 432,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

@@ -19,7 +19,6 @@ ROOT = Path(__file__).resolve().parents[2]
 # Historical/control-bound cases remain mandatory in the complete full job.
 HISTORY_NODES = [
     'tests/research/test_factor_discovery_integration.py::test_old_factor_golden_configs_and_historical_artifacts_unchanged',
-    'tests/model_readiness/test_source_identity.py::test_historical_git_blobs_and_eol_map_reconstruct_original_raw_receipt',
     'tests/research/test_pit_event_evidence.py::test_existing_public_metadata_stays_unknown_without_original_bytes',
     'tests/research/test_pit_event_evidence.py::test_public_receipts_bind_exact_published_bytes_across_checkouts',
     'tests/research/test_tdx_delivery_seal.py::test_all_published_tdx_files_in_clean_checkout',

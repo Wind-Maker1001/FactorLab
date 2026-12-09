@@ -40313,12 +40313,14 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Independent v1 forensic reproducer for original/corrected source-hash checkouts; archive the forensic entrypoint, not the current CLI source identity tests.",
-      "bytes": 5283,
-      "physical_lines": 112,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 5283,
       "baseline_physical_lines": 112,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "SEMANTIC_CONTRACT_INVENTORY"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "SEMANTIC_CONTRACT_INVENTORY",
+      "research_commit": "d5324379f115c59c18e6d1645f5fe722f8ea641e",
+      "destination": "archives/engineering/source-identity-forensics/snapshot/tests/model_readiness/source_hash_audit.py"
     },
     {
       "path": "tests/model_readiness/test_cli_source.py",
@@ -52344,8 +52346,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3845,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 431,
+    "BASELINE_RETAINED": 3844,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 432,
     "NEW": 10
   }
 }
