@@ -50105,12 +50105,14 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed fixed engineering measurement/acceptance; preserve its original checkout execution context.",
-      "bytes": 9665,
-      "physical_lines": 174,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 9665,
       "baseline_physical_lines": 174,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+      "destination": "archives/engineering/research_workflows/snapshot/tools/research/benchmark_research_feature_cache.py"
     },
     {
       "path": "tools/research/benchmark_structured_risk.py",
@@ -52360,8 +52362,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3837,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 439,
+    "BASELINE_RETAINED": 3836,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 440,
     "NEW": 10
   }
 }

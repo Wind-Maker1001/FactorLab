@@ -1659,10 +1659,22 @@
         "tools/research/run_multi_mechanism_study.py"
       ],
       "validation": "All four tool sources reviewed; scoped current src/tests/tools/CI searches found no callers. Historical documentation retains original execution/supplement commit identities. Registered execution stages and financial implementations unchanged; no numerical retest or external acquisition performed."
+    },
+    {
+      "project": "feature-cache-benchmark-closure",
+      "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
+      "public_removed": [
+        "tools/research/benchmark_research_feature_cache.py"
+      ],
+      "validation": "Reused existing source preservation and review. Existing graph and scoped tools search establish no current executable caller; historical report/inventory identities remain unchanged. Current workflow documentation points to original checkout. No current cache implementation or numerical test changed.",
+      "current_tools_retained": [
+        "tools/measure_signal_resources.py",
+        "tools/measure_tradfi_projection.py"
+      ]
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 439,
+    "removed_paths": 440,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

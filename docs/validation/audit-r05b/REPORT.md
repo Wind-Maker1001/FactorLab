@@ -109,3 +109,5 @@ Grid replay 两个历史测量控制器保全推送至 `5b6b0e19c757fb1b7b8f969f
 Overlay 混合测试原件保全推送至 `e976ac70c483a22260c2b903e78530e86269a6ca`；两个当前金融断言已移入既有 test_financial_risk_primitives.py，覆盖 fractional tail、成交损益及按小时而非事件数加权的敞口。两项定向测试通过，其余五个 overlay 专属函数仍随 campaign 消费者闭包处理。
 
 Multi-mechanism 四个独立 acquisition/freeze-run/audit/plot 工具源码保全推送至 `257563ed6dfbfd5ab11cc84eef06762f73d26e5b` 后迁出；当前源码、测试、工具及 CI 无调用。仅保全源码，不执行采集、不上传外部行情，原始执行与 supplement 身份保留。注册 batch 阶段及公共金融实现不变。
+
+Feature-cache 历史 benchmark 复用已推送保全提交 `857fcc77b802df1a534e4d461597c793c5324c43` 后迁出，当前缓存 API 和数学测试不变；工作流文档指向原 checkout。两项资源测量工具按完整源码及当前文档合同改判 ACTIVE_OPERATION_TOOL/KEEP：已安装 signal 的 checkpoint/worker 资源，以及 TradFi projection/observation-storage 资源验证均属当前公共能力，不因旧归档标签而删除。
