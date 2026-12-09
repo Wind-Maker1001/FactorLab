@@ -16691,6 +16691,21 @@
         }
       ],
       "reproduction": "Original P19 checkout and authorized market inputs; previous financial and runtime identities unchanged."
+    },
+    {
+      "project": "reproduction/p11-multi-mechanism/overlay-mixed-test",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_REQUIRED",
+      "research_commit": "e976ac70c483a22260c2b903e78530e86269a6ca",
+      "original_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+      "assets": [
+        {
+          "source": "tests/research/test_multi_mechanism_overlay.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "55caa468ef88d84dacd07bf3bda696d561f056db",
+          "destination": "reproduction/p11-multi-mechanism/snapshot/tests/research/test_multi_mechanism_overlay.py"
+        }
+      ],
+      "reproduction": "Original P11 overlay configuration and original checkout; current metric assertion relocation does not change original result identities."
     }
   ]
 }

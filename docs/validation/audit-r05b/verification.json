@@ -1636,6 +1636,18 @@
         "docs/validation/p19-06/historical/grid/A-schedule.csv"
       ],
       "validation": "Two controller sources reviewed in full; synthetic prices generated locally; no embedded observations. Scoped tools/tests consumer lookup finds only sibling benchmark invocation and its schedule consumer. Historical report now explicitly requires original checkout. No financial implementation changed."
+    },
+    {
+      "project": "overlay-public-metric-assertions",
+      "research_commit": "e976ac70c483a22260c2b903e78530e86269a6ca",
+      "public_test_source": "tests/research/test_multi_mechanism_overlay.py",
+      "public_destination": "tests/research/test_financial_risk_primitives.py",
+      "functions": [
+        "test_fractional_tail_and_fill_metrics",
+        "test_hourly_mean_not_weighted_by_execution_event_count"
+      ],
+      "validation": "Two relocated financial tests passed in existing factorlab-py313 environment. Synthetic data and economic assertions unchanged; serialization uses existing public write_json rather than historical overlay helper.",
+      "remaining": "Five overlay-specific function contracts and registered campaign sources await closure."
     }
   ],
   "incremental_delivered_inventory": {

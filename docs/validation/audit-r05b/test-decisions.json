@@ -25704,11 +25704,11 @@
     },
     {
       "source": "tests/research/test_multi_mechanism_overlay.py",
-      "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "category": "MIXED_CURRENT_AND_HISTORICAL",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Fractional-tail, filled-order economics and hourly exposure sampling are current public contracts. Remaining overlay-specific tests still await campaign consumer closure; original complete test preserved.",
+      "status": "CURRENT_METRICS_RELOCATED_HISTORICAL_CLOSURE_PENDING",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -25756,6 +25756,12 @@
           "family": "supplement_metrics",
           "lifecycle": "CORE"
         }
+      ],
+      "research_commit": "e976ac70c483a22260c2b903e78530e86269a6ca",
+      "public_destination": "tests/research/test_financial_risk_primitives.py",
+      "public_functions": [
+        "test_fractional_tail_and_fill_metrics",
+        "test_hourly_mean_not_weighted_by_execution_event_count"
       ]
     },
     {

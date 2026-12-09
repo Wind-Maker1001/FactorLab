@@ -46,7 +46,7 @@ P19-R01 的 `traded-grid-funding-events.csv` 经协议输入链确认派生自�
 
 ## 未闭合的公共消费者
 
-`research/automatic.py` 的 Binance 模式仍依赖 `research/binance_perpetual.py`。该合同显式限定 NVDAUSDT，并包含历史消费截止时间及既有研究身份；模拟器同时依赖 `experiments/grid_f11_f08_offline.py` 的 campaign 生命周期。POST 配额、限价带、合成订单簿及退出尝试语义已从原实验提取至 `research/paper_execution.py`，因果输入及配置构造扩展既有 `strategies/grid_adaptive.py`，18 项定向回归通过。金融模拟器必须完整保留，不能仅保留资金费算术或 target_quantity。固定 NVDA 选拔、历史消费注册与导出仍需迁出；`automatic.py` 历史分支及混合测试已按此边界拆分；multi-mechanism 的历史 OOS 注册逻辑已归回其自身，项目族仍需整体迁移。
+`automatic.py` 已移除固定 Binance campaign 分支；公共金融模拟器及执行依赖已完成拆分，原金融合同保持。multi-mechanism 的历史注册 campaign、overlay 和 BH 消费者仍需整体迁移，现有公共 replay、信号、风险及当前注册能力不得随其删除。
 
 ## 验证
 
@@ -105,3 +105,5 @@ Binance 物理拆分已完成：完整金融模拟器及预算/funding/halt/exit
 TDX 交付混合测试已拆分：原 V1/V2 发布 checkout 节点完整保全于科研提交 `05fa9248d92ea789df95ff5e3c9426a7e4bf11b5`；当前字节封存工具原样归入 tools/security/seal_delivery.py，合成篡改、EOL 与路径拒绝断言留在公共测试。旧 wire schema 和路径准入合同不变，历史 receipt 资格不重写。
 
 Grid replay 两个历史测量控制器保全推送至 `5b6b0e19c757fb1b7b8f969fcbededd7b9820d2e` 后迁出，原 A-schedule.csv 已在 regime 保全提交中保存，随最后执行消费者一并移出。P19-07 命令明确使用原始 checkout 与授权输入，历史性能及金融回执身份不变。
+
+Overlay 混合测试原件保全推送至 `e976ac70c483a22260c2b903e78530e86269a6ca`；两个当前金融断言已移入既有 test_financial_risk_primitives.py，覆盖 fractional tail、成交损益及按小时而非事件数加权的敞口。两项定向测试通过，其余五个 overlay 专属函数仍随 campaign 消费者闭包处理。
