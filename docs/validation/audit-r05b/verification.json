@@ -2412,10 +2412,19 @@
         "tools/validation/p20_01_qlib_oracle.py"
       ],
       "validation": "Complete63/146-line authored oracle generator/comparator reviewed. Scoped executable/config search finds no callers beyond self-documentation. No implementation or assertion change; no redundant tests."
+    },
+    {
+      "project": "historical-prospective-engineering",
+      "research_commit": "91f8f91bfdac308dcb2725ac4dac60861ff30a66",
+      "public_removed": [
+        "tools/validation/p21_05_prospective_research.py",
+        "tests/research/test_prospective_integration.py"
+      ],
+      "validation": "Complete212-line historical controller and74-line exclusive preparation tests reviewed. Joint consumer closure removes historical preparation only. Current prospective providers and natural maturity/source-binding assertions unchanged; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 807,
+    "removed_paths": 809,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

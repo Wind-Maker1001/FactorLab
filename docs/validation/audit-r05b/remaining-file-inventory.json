@@ -46641,12 +46641,15 @@
       "category": "CURRENT_SOFTWARE_TEST",
       "planned_action": "KEEP",
       "reason": "Observed contract cases include test_prepare_rejects_ambiguous_original_training, test_prepare_reuses_training_and_hides_engineering_labels. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "bytes": 3856,
-      "physical_lines": 74,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 3856,
       "baseline_physical_lines": 74,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "CONTRACT_INVENTORY_REVIEW"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "CONTRACT_INVENTORY_REVIEW",
+      "research_commit": "91f8f91bfdac308dcb2725ac4dac60861ff30a66",
+      "destination": "archives/engineering/historical-prospective/snapshot/tests/research/test_prospective_integration.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tests/research/test_prospective_natural_labels.py",
@@ -53805,12 +53808,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 11126,
-      "physical_lines": 212,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 11126,
       "baseline_physical_lines": 212,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "91f8f91bfdac308dcb2725ac4dac60861ff30a66",
+      "destination": "archives/engineering/historical-prospective/snapshot/tools/validation/p21_05_prospective_research.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/validation/p23_03_research_catalog.py",
@@ -53903,9 +53909,9 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3469,
+    "BASELINE_RETAINED": 3467,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 259,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 548,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }
 }

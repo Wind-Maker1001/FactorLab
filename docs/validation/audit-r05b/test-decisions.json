@@ -29365,10 +29365,10 @@
     {
       "source": "tests/research/test_prospective_integration.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "ARCHIVE",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_prepare_rejects_ambiguous_original_training, test_prepare_reuses_training_and_hides_engineering_labels. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Complete fixed historical acceptance preparation assertions archived with controller; current prospective providers and maturity/source-binding/recovery tests remain public.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL_PREPARATION",
       "purpose": "Acceptance preparation preserves original training and explicit label clocks.",
       "fixtures": [
         "original"
@@ -29383,7 +29383,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "research_commit": "91f8f91bfdac308dcb2725ac4dac60861ff30a66"
     },
     {
       "source": "tests/research/test_prospective_natural_labels.py",

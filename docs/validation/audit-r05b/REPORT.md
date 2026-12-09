@@ -227,3 +227,5 @@ Historical independent-grid, passive-control and temporal/MC campaign controller
 Historical two-cycle checkpoint reuse/interruption engineering probe privately preserved before retirement. Current maintenance providers, handlers and model financial/recovery contracts remain public.
 
 Historical Qlib reference generator and comparator privately preserved before retirement. Current feature algorithms and numerical/missingness contracts remain public.
+
+Historical two-cycle Ridge reuse and simulated-availability preparation controller/tests privately preserved and retired jointly. Current prospective maintenance and natural label/model safety contracts remain public.
