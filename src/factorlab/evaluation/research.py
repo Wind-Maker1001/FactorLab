@@ -232,9 +232,10 @@ class ResearchEvaluation:
             {"factors": list(factor_names), "minimum_cross_section": minimum_cross_section,
              "quantiles": quantiles})
 
-    def benchmark(self, name, nav):
-        """Evaluate a benchmark-only NAV using the same portfolio conventions."""
-        return self.portfolio(name, nav, benchmark_only=True)
+    def benchmark(self, name, nav, *, turnover_convention=None):
+        """Evaluate benchmark NAV; a convention does not supply missing turnover."""
+        return self.portfolio(name, nav, benchmark_only=True,
+                              turnover_convention=turnover_convention)
 
     def portfolio(self, name, nav, *, trades=None, positions=None, benchmark_only=False,
                   turnover_convention=None):

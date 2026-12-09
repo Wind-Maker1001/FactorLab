@@ -234,6 +234,48 @@ def test_benchmark_and_portfolio_pairing(context):
         compare_results([a, c])
 
 
+@pytest.mark.parametrize('benchmark_has_turnover', [False, True])
+def test_benchmark_explicit_turnover_convention_pairing(context, benchmark_has_turnover):
+    service = ResearchEvaluation(context)
+    convention = 'MAX_BUY_SELL_OVER_PRETRADE_NAV'
+    nav = nav_sample(context)
+    strategy = service.portfolio('strategy', nav.assign(turnover=.1),
+                                 turnover_convention=convention)
+    benchmark_nav = nav.assign(strategy_return=nav.benchmark_return,
+                               strategy_nav=nav.benchmark_nav)
+    if benchmark_has_turnover:
+        benchmark_nav = benchmark_nav.assign(turnover=.02)
+    benchmark = service.benchmark('benchmark', benchmark_nav,
+                                  turnover_convention=convention)
+    assert not compare_results([strategy, benchmark]).empty
+    options = RobustnessOptions(holding_days=1, hac_lags=1, bootstrap_block_days=2,
+        min_valid_days=4, bootstrap_repetitions=100)
+    inference = paired_inference([strategy, benchmark], baseline='benchmark',
+                                 metric='strategy_return', options=options)
+    expected = mean_uncertainty(nav.strategy_return - nav.benchmark_return,
+        signal_dates=len(nav), options=options, identity='benchmark:strategy:strategy_return')
+    assert inference.iloc[0]['name'] == 'strategy'
+    assert inference.iloc[0]['mean'] == pytest.approx(expected['mean'])
+    turnover = benchmark.metrics['portfolio_turnover']
+    if benchmark_has_turnover:
+        assert turnover.value == pytest.approx(.24)
+    else:
+        assert turnover.status == 'NOT_COMPUTABLE' and turnover.value is None
+        assert 'turnover' not in benchmark.tables['daily']
+    different = service.benchmark('different', benchmark_nav,
+        turnover_convention='SUM_BUY_PLUS_SELL_OVER_PRIOR_NAV')
+    with pytest.raises(ValueError, match='settings differ'):
+        compare_results([strategy, different])
+    with pytest.raises(ValueError, match='settings differ'):
+        paired_inference([strategy, different], baseline='different',
+                         metric='strategy_return', options=options)
+    undeclared = service.benchmark('undeclared', benchmark_nav)
+    legacy_strategy = service.portfolio('legacy_strategy', nav)
+    assert not compare_results([legacy_strategy, undeclared]).empty
+    assert undeclared.metrics['portfolio_turnover'].value is None
+    assert undeclared.metrics['portfolio_turnover'].status == 'NOT_COMPUTABLE'
+
+
 def test_holm_family_recomputed(context):
     from factorlab.metrics.robustness import holm_adjust
     frame, folds = prediction_sample(context)

@@ -45,6 +45,14 @@ A034 年化收益限定为无外部现金流的非负权益简单收益路径；
 
 独立审查分别覆盖账户/预算/指标、因子/sequence、模型/原生以及数据/时间的实现与相关测试。确认的预算舍入、完全损失吸收性、drawdown 元数据及冷发布测试同步问题均已修正并定向回归；因子与数据/时间审查未发现其他已证实问题。
 
+## A012 benchmark 口径透传补验
+
+`ResearchEvaluation.benchmark()` 增加可选 keyword-only `turnover_convention=None`，原样传给 portfolio；未修改 `_compatible()` 或缺失指标政策。同口径策略与 benchmark 可执行比较及日收益配对推断，不同口径仍拒绝两类操作。声明口径不生成成交数据：缺少真实 turnover 列时仍为 NOT_COMPUTABLE，原始表不补零；有真实列时按其声明口径计算。
+
+检查全部 Python benchmark 调用：grid_synthetic 的策略与 benchmark 均未声明口径，保留兼容调用；既有 evaluation 配对测试同样保留。新增参数化回归分别覆盖 benchmark 有、无真实 turnover 的情形，并保留未声明口径行为。
+
+仅运行 `python -m pytest tests/research/test_research_evaluation.py -q`：**19 passed，5.11 秒**；未重复其他 R07 回归。实现与新增回归经只读独立复审，无已证实问题。
+
 ## 历史处置与结论
 
 16 项处置均见 remediation-status.json。A019 源身份与逐事件情景已实现，但 Regular/Special 同刻经济关系没有可靠供应商合同；信号聚合明确拒绝，Special 默认费用回放拒绝，仅显式 linear_scenario 可执行，相关 TODO 和暂缓依据见 data-time.md。
