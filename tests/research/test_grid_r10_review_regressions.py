@@ -6,7 +6,7 @@ import pytest
 
 from factorlab.experiments.grid_funding_adaptive import (
     compute_equal_bh_benchmark, compute_funding_overlay_series,
-    load_and_audit_r10_dataset, validate_hourly_timeline,
+    validate_hourly_timeline,
 )
 from factorlab.experiments.grid_r10_study import (
     build_nonoverlapping_weekly_windows, precompute_ac_multi_regime,
@@ -150,23 +150,19 @@ def test_168_hours_and_six_walk_forward_boundaries(monkeypatch):
 
 @pytest.mark.parametrize("damage", ["inside", "boundary", "duplicate", "order"])
 def test_dataset_audit_rejects_corrupted_cache_before_research(tmp_path, monkeypatch, damage):
-    from factorlab.experiments import grid_funding_adaptive as g
-    start = datetime(2026, 8, 12, tzinfo=timezone.utc)
-    times = list(pd.date_range(start, "2026-11-23T00:00:00+00:00", inclusive="left", freq="h"))
+    import socket
+    from factorlab.integrations.binance.market import read_hourly_cache
+    start = datetime(2050, 1, 1, tzinfo=timezone.utc)
+    end = start + timedelta(hours=168)
+    times = list(pd.date_range(start, end, inclusive="left", freq="h"))
     if damage in {"inside", "boundary"}:
         del times[80 if damage == "inside" else 0]
     elif damage == "duplicate":
         times.insert(80, times[80])
     else:
         times[80], times[81] = times[81], times[80]
-    pd.DataFrame({"open_time": times}).to_parquet(tmp_path / "nvdausdt_1h_r07_post_20260812_20261123.parquet")
-    root = tmp_path / "docs" / "validation" / "p7-r09"
-    root.mkdir(parents=True)
-    for name in ("R04B", "R07"):
-        pd.DataFrame([{"time": start.isoformat(), "mark_price": 200, "rate": 0, "rate_type": "Regular"}]).to_csv(
-            root / f"{name}-base-baseline-funding-settlements.csv", index=False)
-    monkeypatch.setattr("factorlab.experiments.grid_empirical.load_hourly", lambda _: ([], {}))
-    monkeypatch.setattr(g, "_http_get_json", lambda _: pytest.fail("Offline audit must not fetch data"))
+    cache = tmp_path / "synthetic-hourly.parquet"
+    pd.DataFrame({"open_time": times}).to_parquet(cache)
+    monkeypatch.setattr(socket, "create_connection", lambda *_, **__: pytest.fail("Offline audit must not fetch data"))
     with pytest.raises(ValueError, match="hourly|Hourly"):
-        load_and_audit_r10_dataset(repo_root=tmp_path, r04b_snapshot=tmp_path, cache_dir=tmp_path,
-                                  allow_network_supplement=False)
+        read_hourly_cache(cache, start=start, end=end)

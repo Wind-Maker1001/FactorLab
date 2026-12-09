@@ -2503,10 +2503,18 @@
         "docs/validation/p23-r01/results.json"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped executable/config search for p20-04,p21-02,p23-r01,p22-03,p22-01,p22-07,p19-03,p19-05 found no reader. Saved lifecycle mapping classifies completed engineering dossiers; p23-r01 fixed BTC/ETH October allocation preparation source reviewed completely and has no external executable consumer. Complete production/performance/failed-attempt records retained locally; no contents uploaded. Current implementation/tests unchanged; no redundant tests."
+    },
+    {
+      "project": "r10-r11-fixed-loader-closure",
+      "preservation_record_commit": "8acfc4b4178baca8737f0c8398f7f90916255250",
+      "public_removed": [
+        "tools/research/run_p8_r11_study.py"
+      ],
+      "validation": "Agent25 current funding/window cases,9 R11 remediation cases and4 cache cases passed. Authoritative integrated three-module suite38 passed in9.27s."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 877,
+    "removed_paths": 878,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

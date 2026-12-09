@@ -322,3 +322,39 @@ def _aggregate(children, parents, count, name):
                                          aggregate=str(expected[field]), source=str(parent[field])))
     return dict(ohlcv_matches=len(parents), auxiliary_mismatches=differences, examples=examples)
 
+
+
+
+def validate_hourly_timeline(
+    values, *, start=None, end=None,
+):
+    """Reject malformed hours in source order; never sort, deduplicate or fill."""
+    import pandas as pd
+
+    stamps = [pd.Timestamp(v) for v in values]
+    if not stamps or any(pd.isna(t) or t.tzinfo is None for t in stamps):
+        raise ValueError("Complete timezone-aware UTC hourly timeline required")
+    times = pd.DatetimeIndex([t.tz_convert("UTC") for t in stamps])
+    if times.has_duplicates:
+        raise ValueError("Duplicate hourly timestamps")
+    if not times.is_monotonic_increasing:
+        raise ValueError("Hourly timestamps must be strictly increasing")
+    if not times.equals(times.floor("h")):
+        raise ValueError("UTC timestamps must align to whole hours")
+    expected = pd.date_range(
+        start if start is not None else times[0],
+        end if end is not None else times[-1] + pd.Timedelta(hours=1),
+        freq="h", inclusive="left",
+    )
+    if not times.equals(expected):
+        raise ValueError("Missing hourly bars or incorrect coverage boundary; no filling permitted")
+    return times
+
+
+
+def read_hourly_cache(path, *, start, end):
+    """Read an exact local cache without acquisition, sorting or gap repair."""
+    import pandas as pd
+    frame = pd.read_parquet(path)
+    validate_hourly_timeline(frame['open_time'], start=start, end=end)
+    return frame

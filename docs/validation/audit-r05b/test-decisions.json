@@ -21946,10 +21946,10 @@
     {
       "source": "tests/research/test_grid_funding_adaptive_r10.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current funding, paired windows, causal execution and local-cache timeline safety retained. Only fixed R04B/R07 acquisition and R10/R11 campaign runner slices leave mixed modules; complete originals retained locally without redistribution.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Unit tests for P8-R10 funding-sensitive and volatility-adaptive Grid research.",
       "fixtures": [],
       "test_functions": [
@@ -21981,7 +21981,8 @@
           "family": "p8-r10-adaptive-grid",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "8acfc4b4178baca8737f0c8398f7f90916255250"
     },
     {
       "source": "tests/research/test_grid_funding_benchmark.py",
@@ -22649,10 +22650,10 @@
     {
       "source": "tests/research/test_grid_r10_review_regressions.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current funding, paired windows, causal execution and local-cache timeline safety retained. Only fixed R04B/R07 acquisition and R10/R11 campaign runner slices leave mixed modules; complete originals retained locally without redistribution.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Settlement ties and invalid-hour rejection for PR #238's two P2 findings.",
       "fixtures": [],
       "test_functions": [
@@ -22692,7 +22693,8 @@
           "family": "p8-r10-adaptive-grid",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "8acfc4b4178baca8737f0c8398f7f90916255250"
     },
     {
       "source": "tests/research/test_grid_regime_budget.py",

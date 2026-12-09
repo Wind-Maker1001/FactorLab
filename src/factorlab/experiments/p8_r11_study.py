@@ -29,11 +29,10 @@ from factorlab.experiments.grid_f11_f08_offline import DEFAULT_DEMO_WALLET
 from factorlab.experiments.grid_funding_adaptive import (
     FundingPolicy,
     VolatilityPolicy,
-    load_and_audit_r10_dataset,
 )
 from factorlab.experiments.grid_synthetic import generate_stochastic_grid_paths
 from factorlab.experiments.grid_monte_carlo import close_bars, stress_paths
-from factorlab.experiments.grid_r10_study import DEMO_ANCHOR_CAPITAL, DEMO_ANCHOR_PRICE, HISTORICAL_REPLAY_CAPITAL, _compute_ref_vol_from_bars, build_nonoverlapping_weekly_windows, load_strategy_configs, validate_research_windows
+from factorlab.experiments.grid_r10_study import DEMO_ANCHOR_CAPITAL, DEMO_ANCHOR_PRICE, HISTORICAL_REPLAY_CAPITAL, _compute_ref_vol_from_bars, build_nonoverlapping_weekly_windows, validate_research_windows
 from factorlab.experiments.p8_r11_unified_lifecycle import (
     ALL_EXECUTION_PROFILES,
     ALL_FUNDING_REGIMES,
@@ -1835,133 +1834,3 @@ def derive_r11_conclusions(
     }
 
 
-def run_p8_r11_study(
-    *,
-    repo_root: Path,
-    r04b_snapshot: Path,
-    cache_dir: Path,
-    output_dir: Path | None = None,
-    screen_paths: int = 64,
-    expand_paths: int = 512,
-    tail_expand_paths: int = 1024,
-    cross_seed_paths: int = 256,
-    primary_seed: int = 1100,
-    cross_seed: int = 2200,
-    max_workers: int | None = None,
-) -> dict[str, Any]:
-    """Execute the complete P8-R11 unified lifecycle comparative study."""
-    t_total = perf_counter()
-    workers = max_workers if max_workers is not None else min(20, max(1, (os.cpu_count() or 2) - 4))
-    print(
-        f"[P8-R11] Starting unified lifecycle study: workers={workers}, "
-        f"screen_paths={screen_paths}, expand_paths={expand_paths}, "
-        f"tail_expand_paths={tail_expand_paths}, cross_seed_paths={cross_seed_paths}",
-        flush=True,
-    )
-
-    # 1. Load certified local dataset without network mutation
-    all_bars, all_funding, data_audit = load_and_audit_r10_dataset(
-        repo_root=repo_root,
-        r04b_snapshot=r04b_snapshot,
-        cache_dir=cache_dir,
-        allow_network_supplement=False,
-    )
-    data_audit["execution_model"] = UNIFIED_EXECUTION_MODEL_VERSION
-    data_audit["data_independence_notice"] = (
-        "Reuses certified R10 193-day / 4632-bar / 593-funding dataset for comparable historical re-validation. "
-        "Does NOT constitute unseen independent OOS qualification evidence."
-    )
-    _, b_policies, c_policies = load_strategy_configs(repo_root)
-    b_map = {p.candidate_id: p for p in b_policies}
-    c_map = {p.candidate_id: p for p in c_policies}
-
-    # 2. Deterministic stress suite first (small-scale deterministic verification)
-    t_det = perf_counter()
-    init_sigma_ref = _compute_ref_vol_from_bars(
-        all_bars, build_nonoverlapping_weekly_windows(all_bars)[9]["start_bar_index"]
-    )
-    c5_frozen = replace(c_map["C5"], reference_vol_1h=init_sigma_ref)
-    deterministic_rows = run_r11_deterministic_stress(b_map["B2"], b_map["B5"], c5_frozen, max_workers=workers)
-    det_elapsed = round(perf_counter() - t_det, 2)
-    print(f"[P8-R11] Deterministic stress suite: {len(deterministic_rows)} runs ({det_elapsed:.1f}s)", flush=True)
-
-    # 3. Full historical 27-window & 6-fold WF + 2D ablations + execution realism matrix
-    historical = run_r11_historical_study(
-        all_bars,
-        all_funding,
-        b_policies,
-        c_policies,
-        repo_root=repo_root,
-        max_workers=workers,
-    )
-    print(
-        f"[P8-R11] Historical study: {historical['total_unique_window_runs']} unique runs "
-        f"({historical['elapsed_seconds']:.1f}s), all_zero_fifo={historical['all_zero_fifo_residual']}",
-        flush=True,
-    )
-
-    # 4. Progressive Monte Carlo & Cross-Seed Convergence
-    monte_carlo = run_r11_monte_carlo(
-        r04b_snapshot,
-        b_map["B2"],
-        b_map["B5"],
-        c5_frozen,
-        screen_paths=screen_paths,
-        expand_paths=expand_paths,
-        tail_expand_paths=tail_expand_paths,
-        cross_seed_paths=cross_seed_paths,
-        primary_seed=primary_seed,
-        cross_seed=cross_seed,
-        max_workers=workers,
-    )
-
-    conclusions = derive_r11_conclusions(historical, deterministic_rows, monte_carlo)
-    elapsed_total = round(perf_counter() - t_total, 2)
-
-    s02_handoff = build_s02_handoff_contract(
-        repo_root=repo_root,
-        conclusions=conclusions,
-        historical_oos_summary=historical["wf_results_index"],
-        mc_key_summary=monte_carlo["expanded_key_scenarios"],
-        data_audit=data_audit,
-        paired_ablations=historical["paired_ablations"],
-    )
-
-    study: dict[str, Any] = {
-        "schema_version": 1,
-        "study_id": "P8-R11",
-        "execution_model_version": UNIFIED_EXECUTION_MODEL_VERSION,
-        "conclusions": conclusions,
-        "timing": {
-            "deterministic_seconds": det_elapsed,
-            "historical_seconds": historical["elapsed_seconds"],
-            "monte_carlo_seconds": monte_carlo["elapsed_seconds"],
-            "total_seconds": elapsed_total,
-            "workers": workers,
-        },
-        "ledger_verification": {
-            "historical_unique_runs": historical["total_unique_window_runs"],
-            "deterministic_runs": len(deterministic_rows),
-            "monte_carlo_unique_runs": monte_carlo["total_unique_mc_runs"],
-            "total_unique_runs": (
-                historical["total_unique_window_runs"]
-                + len(deterministic_rows)
-                + monte_carlo["total_unique_mc_runs"]
-            ),
-            "all_zero_fifo_residual": conclusions["invariants"]["all_zero_fifo_residual"],
-            "single_authoritative_exit_order_verified": conclusions["invariants"][
-                "single_authoritative_exit_order_verified"
-            ],
-        },
-        "data_audit": data_audit,
-        "historical": historical,
-        "deterministic_stress": deterministic_rows,
-        "monte_carlo": monte_carlo,
-        "s02_handoff": s02_handoff,
-    }
-
-    if output_dir is not None:
-        from factorlab.experiments.p8_r11_report import write_p8_r11_artifacts
-
-        write_p8_r11_artifacts(study, Path(output_dir))
-    return study

@@ -19475,6 +19475,44 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "r10-r11-fixed-loader-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/run_p8_r11_study.py",
+          "source_commit": "807133ae692d803e947d7350b5bf17a5ba34a0e8",
+          "source_blob": "0bb714a4365ce51ffe6630b1423f0c2af57f7fe2"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_funding_adaptive.py",
+          "source_commit": "807133ae692d803e947d7350b5bf17a5ba34a0e8",
+          "source_blob": "939754ea03f0bef1f526ca3ef858cc7eb4fe1ec0"
+        },
+        {
+          "source": "src/factorlab/experiments/grid_r10_study.py",
+          "source_commit": "807133ae692d803e947d7350b5bf17a5ba34a0e8",
+          "source_blob": "82a1d8a121b0baf91ecb7c415853761904e25154"
+        },
+        {
+          "source": "src/factorlab/experiments/p8_r11_study.py",
+          "source_commit": "807133ae692d803e947d7350b5bf17a5ba34a0e8",
+          "source_blob": "3eef3219b06e0511cb2946c29dd9d740945d0d9f"
+        },
+        {
+          "source": "tests/research/test_grid_funding_adaptive_r10.py",
+          "source_commit": "807133ae692d803e947d7350b5bf17a5ba34a0e8",
+          "source_blob": "6b4c0cb7fee1f32481dc91f6416d0a660d49fac4"
+        },
+        {
+          "source": "tests/research/test_grid_r10_review_regressions.py",
+          "source_commit": "807133ae692d803e947d7350b5bf17a5ba34a0e8",
+          "source_blob": "b1c816c18f8580d9dc57fe9bc8c262320f3adb43"
+        }
+      ],
+      "preservation_record_commit": "8acfc4b4178baca8737f0c8398f7f90916255250",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-r10-final-preservation"
     }
   ]
 }
