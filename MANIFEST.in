@@ -1,4 +1,4 @@
-include LICENSE NOTICE README.md RELEASE_NOTES.md CONTRIBUTING.md SECURITY.md pyproject.toml MANIFEST.in
+include LICENSE NOTICE README.md RELEASE_NOTES.md CONTRIBUTING.md SECURITY.md pyproject.toml setup.py MANIFEST.in
 recursive-include src/factorlab *.py *.yaml
 recursive-include src/factorlab/research/external_validation *.cpp
 recursive-include src/factorlab/integrations/binance_equity_trading *.md
