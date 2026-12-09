@@ -37,7 +37,6 @@ from tests.research.test_cli_reproducibility import (
 from tests.research.test_akshare_provider import _vendor_frame
 from tests.research.test_local_cli_pipeline import (
     _commands,
-    _assert_exploratory_outputs,
     _run_payloads,
     local_files,
 )
@@ -530,18 +529,52 @@ def test_public_local_file_failure_blocks_research_until_verified_recovery(
 ):
     """Only an artificial provider fault is injected; networking is prohibited."""
 
+    from dataclasses import replace
+
+    import yaml
+
+    from factorlab.universe.status import validate_security_data
+    from factorlab.data.market_qualification import publish_qualification
+    from factorlab.data.providers.local import publish_local_market_data
+    from tests.research.market_data_fixture import qualification_inputs
+
     files = local_files
-    commands = _commands(files)
-    assert [cli.main(command) for command in commands[:3]] == [0, 0, 0]
+    root = files["config_path"].parent
+    inputs, keys, dates, stocks, benchmark = qualification_inputs(root, periods=85)
+    status, listings = validate_security_data(
+        inputs.status, inputs.listings, calendar=dates, membership=inputs.membership,
+    )
+    inputs = replace(inputs, status=status, listings=listings)
+    SYMBOLS = ("600000.SH",)
+    files["config"]["universe"]["expected_member_count"] = 1
+    files["config_path"].write_text(yaml.safe_dump(files["config"]), encoding="utf-8")
+    files["stock_path"] = root / "qualified-stocks.parquet"
+    stocks.to_parquet(files["stock_path"], index=False)
+    benchmark.to_parquet(files["benchmark_path"], index=False)
+    membership = inputs.membership.loc[inputs.membership.date.isin(files["research_dates"])]
+    membership.to_csv(files["membership_path"], index=False)
+    inputs.status.to_csv(files["status_path"], index=False)
+    inputs.listings.to_csv(files["listings_path"], index=False)
+    qualification = publish_qualification(
+        inputs, keys, dates, stocks=stocks, benchmark=benchmark,
+        output_root=root / "qualification",
+    )
     config = load_config(files["config_path"])
-    assert _read_json(config.paths.market_input_root / "manifest.json")["schema_version"] == 1
+    publish_local_market_data(
+        files["stock_path"], files["benchmark_path"], config.paths.market_input_root,
+        "TDX-SYNTHETIC-SOFTWARE-TEST", "synthetic-v1",
+        qualification_manifest=qualification,
+    )
+    commands = _commands(files)
+    assert [cli.main(command) for command in commands[1:3]] == [0, 0]
+    assert _read_json(config.paths.market_input_root / "manifest.json")["schema_version"] == 2
     provider = LocalParquetProvider(
         config.paths.market_input_root, benchmark_symbol=config.data.benchmark
     )
     cache = ParquetBarCache(config.paths.raw_dir / "local_parquet" / "daily")
     dates = files["dates"]
     for symbol in SYMBOLS:
-        # Both real on-disk generations precede the failed incremental request.
+        # The on-disk generation precedes the failed incremental request.
         cache.update(
             symbol,
             provider.get_daily_bars(symbol, dates.min(), dates[-2]),
@@ -605,26 +638,34 @@ def test_public_local_file_failure_blocks_research_until_verified_recovery(
     assert repaired["resolved_download_receipts"] == [fatal[0]["receipt_id"]]
     assert repaired["unresolved_download_receipts"] == []
 
-    # TODO: Supply replayable v2 qualification before expecting research success;
-    # repairing downloads does not qualify this schema-v1 diagnostic fixture.
+    loaded = service_application_market_inputs._load_bar_inputs(config, membership)
+    pd.testing.assert_frame_equal(loaded[0], benchmark)
+    pd.testing.assert_frame_equal(loaded[1], stocks)
+    report = loaded.provider.qualification_report
+    assert report["synthetic_only"] is True
+    assert report["formal_admission"] is False
+    assert report["execution_admission"] is False
+    assert report["stages"]["FORMAL"] == "SOFTWARE_ONLY"
     recovered_metadata = {
         symbol: cache.load_snapshot(symbol).metadata_sha256 for symbol in SYMBOLS
     }
     for command in commands[4:]:
-        assert cli.main(command) == 0
+        assert cli.main(command) == 1
         recovered = max(_run_payloads(files), key=lambda item: item["run_id"])
         assert recovered["command"] == command[0]
-        assert recovered["status"] == "success"
-        assert recovered["outputs"]
-    _assert_exploratory_outputs(config, files)
+        assert recovered["status"] == "failed"
+        assert "SOFTWARE_ONLY" in recovered["error"]
+        assert not recovered["outputs"]
+    assert not (config.paths.processed_dir / "dataset.parquet").exists()
+    assert not (config.paths.factor_results_dir / "summary.md").exists()
     assert list_unresolved(receipt_root) == []
     assert {
         symbol: cache.load_snapshot(symbol).metadata_sha256 for symbol in SYMBOLS
     } == recovered_metadata
     runs = _run_payloads(files)
-    assert len(runs) == 9
-    assert sum(run["status"] == "failed" for run in runs) == 3
-    assert sum(run["status"] == "success" for run in runs) == 6
+    assert len(runs) == 8
+    assert sum(run["status"] == "failed" for run in runs) == 5
+    assert sum(run["status"] == "success" for run in runs) == 3
     failed_download = next(
         run for run in runs if run["command"] == "download-data" and run["status"] == "failed"
     )

@@ -32,17 +32,27 @@ The ten findings below follow the independently reviewed scope. Existing histori
 
 An independent high-effort review found an SCP protocol mismatch: default SFTP treats shell-quoted paths literally. Selecting legacy SCP explicitly fixes the mismatch. The reviewer independently confirmed the correction. Regression coverage checks the protocol and remote-path round trip, ordinary archive extraction, traversal, escaping links and special-file rejection.
 
+The focused follow-up review found no defects in the v2 recovery fixture or the committed inventory. It confirmed that canonical security tables are bound before qualification publication, preserving exact input checks and synthetic-only refusal.
+
 ## Recorded checks
 
 - Integrated directed regressions: **279 passed, 1 deselected**. The selected files cover the modified credential, transport, SQLite, maintenance, catalog, batch, comparison, reuse, CLI and local-selection contracts.
-- The separately exercised local-download recovery test reaches `MARKET DATA QUALIFICATION REQUIRED` after recovery because its fixture is schema-v1 diagnostic data. It is not counted as passing. Its deferred fixture update has a TODO at the expectation; the qualification gate is unchanged. A separate baseline archive attempt failed earlier on the required Git identity and is not evidence for the same failure.
+- The download-recovery follow-up replaces the old schema-v1 fixture with the existing replayable synthetic v2 qualification recipe. An unresolved fatal download blocks both research commands; verified full-range refetch resolves the exact receipt and restores exact stock/benchmark input loading. Recovery does not confer financial qualification: both formal research commands must still reject `SOFTWARE_ONLY`, leave no dataset/report and preserve the repaired cache. Formal admission is neither mocked nor relaxed. A separate earlier baseline archive attempt failed on the required Git identity and is not evidence for the same qualification failure.
 - Final acceptance used the research wheel pinned to implementation commit `e05039128982a30eeee740a9dbcbd9453bc5d601`, CPython 3.14, and separate core/research virtual environments. Commands ran outside the source checkout with `-I` and wheel-installed modules.
 - Core-only acceptance passed with NumPy, pandas, SciPy and PyYAML absent: root CLI help, cross-market help, Binance execution entry help and research-batch help. Both installed environments passed `pip check`.
 - A real installed `model_benchmark` worker completed a synthetic factor-score task and produced all declared outputs while `ziglang`, `nvidia-ml-py` and `cupy-cuda13x` were absent. This verifies the repaired dependency selection beyond mocked metadata.
 - The documented offline four-model demo completed from the installed research wheel. Its built-in network prohibition remained enabled and results retain `SYNTHETIC / SOFTWARE_ONLY / NOT FINANCIAL EVIDENCE`.
 - Wheel and sdist builds completed. Their [actual member inventory](DISTRIBUTION-CONTENTS.json) verifies MIT metadata, LICENSE/NOTICE and the Qlib adaptation's MIT text, with no bundled native binaries or dependency wheels. Captured prediction fixtures occur in the sdist and retain the release gate described in the license addendum.
 
-### Directed regression command
+The inventory was omitted from the original commit because `docs/validation/**` is ignored. The follow-up explicitly tracks this existing inventory without changing packaging or ignore rules. It describes the original local artifacts, not a new build or publication; captured-response redistribution permission remains unresolved.
+
+Follow-up affected-test result: **1 passed in 29.35s**. Only the recovery node below was run; the original 279-test regression set was not repeated.
+
+```bash
+python -m pytest -q tests/research/test_cli_download_contract.py::test_public_local_file_failure_blocks_research_until_verified_recovery
+```
+
+### Original directed regression command
 
 ```bash
 python -m pytest -q \
