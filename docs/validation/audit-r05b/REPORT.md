@@ -331,3 +331,5 @@ Forward evidence tests construct independent synthetic observations and freshly 
 Fixed PM01 representative event acquisition, thematic alignment and initial endpoint supplement controllers have no executable public source, test, tool or CI consumer. Historical module digest provenance remains an unchanged historical fact. Current providers, schema, client, store and collector capabilities remain intact; full original controllers are locally preserved.
 
 Current package and factor tests use independent synthetic market and catalog declarations. Ownership, causal orders, sizing, exact package promotion, full candidate registration and train-only deterministic selection remain; exclusive V69 historical discovery controller and test retire together.
+
+Exact source-candidate and heldout-window rejection extends existing parameter stability, retaining synthetic safety assertions. Complete historical robustness controller and its exclusive CLI case retire. Unconsumed experiments strategy_stress duplicate retires; registered stress workloads use the retained research strategy stress owner.

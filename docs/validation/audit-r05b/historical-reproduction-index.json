@@ -23954,6 +23954,34 @@
       ],
       "preservation_record_commit": "c8aa8e87e1929a89fccd196d57e8665e7e1c9ad7",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-packages-final-preservation"
+    },
+    {
+      "project": "parameter-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/parameter_robustness_study.py",
+          "source_commit": "55fbc6c6b3f147e246e43702bed452f49c007a67",
+          "source_blob": "640fe039edc846b86232de6739b2a6ef1b7dd427"
+        },
+        {
+          "source": "src/factorlab/experiments/strategy_stress.py",
+          "source_commit": "55fbc6c6b3f147e246e43702bed452f49c007a67",
+          "source_blob": "15c8a311870a968b6c931bf63d21ad7adb7af9d4"
+        },
+        {
+          "source": "src/factorlab/research/parameter_stability.py",
+          "source_commit": "55fbc6c6b3f147e246e43702bed452f49c007a67",
+          "source_blob": "0aae16326dcc309b8da46277cebf384d916551ca"
+        },
+        {
+          "source": "tests/research/test_parameter_robustness.py",
+          "source_commit": "55fbc6c6b3f147e246e43702bed452f49c007a67",
+          "source_blob": "d491be48fd3352bbf39f0904298e5d64d08b8a6d"
+        }
+      ],
+      "preservation_record_commit": "683438ced24df7bb523b868fa38257363d51245c",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-parameter-final-preservation"
     }
   ]
 }

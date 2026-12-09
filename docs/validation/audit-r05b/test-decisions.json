@@ -28311,10 +28311,10 @@
     {
       "source": "tests/research/test_parameter_robustness.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Exact source-candidate and heldout-window rejection extends existing parameter stability, retaining synthetic safety assertions. Complete historical robustness controller and its exclusive CLI case retire. Unconsumed experiments strategy_stress duplicate retires; registered stress workloads use the retained research strategy stress owner.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Financial and protocol boundaries for offline parameter research.",
       "fixtures": [],
       "test_functions": [
@@ -28384,7 +28384,8 @@
           "family": "regime_optimization",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "683438ced24df7bb523b868fa38257363d51245c"
     },
     {
       "source": "tests/research/test_partitioned_dataset.py",

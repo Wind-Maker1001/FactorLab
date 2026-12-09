@@ -227,3 +227,26 @@ def cross_window_stability(diagnostics):
         region_jaccard=len(intersection) / len(union) if union else None,
         jaccard_reason='' if union else 'no stable region in any window',
         local_decay={k: [d['diagnostics'][k].get('local_decay') for d in diagnostics] for k in ids})
+
+
+def validate_protocol(spec, source_spec, folds):
+    """Require exact source candidates and Test after every inspected validation window."""
+    import pandas as pd
+    from factorlab.research.multi_mechanism_signals import candidates as signal_definitions
+    definitions = {d['id']: d for d in signal_definitions()}
+    expected = dict(grid=[dict(id=str(v), entry_factor=v) for v in source_spec['grid_entry_factors']],
+        signal=[dict(id=k, horizon_multiplier=definitions[k]['short_hours']/24)
+                for k in source_spec['signal_candidates']])
+    if spec['candidates'] != expected or spec['diagnostic_candidates']:
+        raise ValueError('demonstration requires exact source fixed candidates and no extra diagnostics')
+    if any(definitions[k]['long_hours']/168 != definitions[k]['short_hours']/24
+           for k in source_spec['signal_candidates']):
+        raise ValueError('signal definitions do not have a common horizon multiplier')
+    selected = spec['validation_sources']
+    known = {f.fold_id for f in folds}
+    if (len(set(selected)) != len(selected) or set(selected) != known
+            or spec['selection_window'] not in selected):
+        raise ValueError('exact uniquely declared source windows required')
+    test_start, test_end = map(pd.Timestamp, spec['test'])
+    if not test_start < test_end or any(f.validation_end > test_start for f in folds):
+        raise ValueError('Test must follow every inspected validation window')

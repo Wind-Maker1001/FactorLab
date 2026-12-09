@@ -3484,10 +3484,19 @@
         "docs/validation/v69-f01/evidence_manifest.json"
       ],
       "validation": "Three package and six factor tests passed; only historical digest equality and exclusive V69 report reproduction retire."
+    },
+    {
+      "project": "parameter-consumer-closure",
+      "preservation_record_commit": "683438ced24df7bb523b868fa38257363d51245c",
+      "public_removed": [
+        "src/factorlab/experiments/parameter_robustness_study.py",
+        "src/factorlab/experiments/strategy_stress.py"
+      ],
+      "validation": "23 parameter robustness tests passed. Scoped current strategy_stress consumers use research.strategy_stress.study, with no executable import of the retired duplicate."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1567,
+    "removed_paths": 1569,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
