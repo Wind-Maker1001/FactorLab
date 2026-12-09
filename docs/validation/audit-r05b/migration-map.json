@@ -495,7 +495,7 @@
     {
       "source": "configs/research/p11_03_f01_overlay_frozen.json",
       "family": "p11_03_f01_overlay_frozen",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -504,13 +504,17 @@
       "source_blob": "6c33cfb8821d5ea894740723577de0fc3a35f4ff",
       "bytes": 1590,
       "physical_lines": 26,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
     },
     {
       "source": "configs/research/p11_03_f02_comparison_frozen.json",
       "family": "p11_03_f02_comparison_frozen",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -519,13 +523,17 @@
       "source_blob": "c5cbf2f44a4b184afc8d2e70dde056c698fb1ad6",
       "bytes": 1594,
       "physical_lines": 28,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
     },
     {
       "source": "configs/research/p11_03_multi_mechanism_frozen.json",
       "family": "p11-multi-mechanism",
-      "action": "ARCHIVE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "lifecycle": "REPRODUCTION_ONLY",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
       "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
@@ -534,8 +542,12 @@
       "source_blob": "e798cc0c7555776e2ffe7ad1480883d7818a4412",
       "bytes": 18091,
       "physical_lines": 644,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
     },
     {
       "source": "configs/research/p11_05_cross_sectional_frozen.json",
@@ -43555,7 +43567,7 @@
     {
       "source": "src/factorlab/research/champion.py",
       "family": "champion",
-      "action": "KEEP",
+      "action": "SPLIT",
       "lifecycle": "CORE",
       "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
       "suggested_minimal_adaptations": "Preserve public API and algorithm; update imports to extracted public callables where listed.",
@@ -43689,7 +43701,13 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "527d8690be0e8fbde2e9d05a436be4103d87c4a8",
       "bytes": 15404,
-      "physical_lines": 286
+      "physical_lines": 286,
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
     },
     {
       "source": "src/factorlab/research/config.py",
@@ -52879,7 +52897,7 @@
     {
       "source": "src/factorlab/research/supplement_metrics.py",
       "family": "supplement_metrics",
-      "action": "KEEP",
+      "action": "SPLIT",
       "lifecycle": "CORE",
       "reason": "Reusable public capability, active operation, formal algorithm or general example; research location is not migration grounds.",
       "suggested_minimal_adaptations": "Preserve public API and algorithm; update imports to extracted public callables where listed.",
@@ -52917,7 +52935,13 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "5a8f4106386065406768629e91c56746bfafaf97",
       "bytes": 5827,
-      "physical_lines": 105
+      "physical_lines": 105,
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
     },
     {
       "source": "src/factorlab/research/workflow.py",
@@ -63280,7 +63304,7 @@
       "purpose": "Paired historical comparison of frozen rank policies and supplemental BH books.",
       "physical_lines": 110,
       "bytes": 6533,
-      "action": "MIGRATE",
+      "action": "EXTERNAL_PRESERVATION_COMPLETED",
       "category": "HISTORICAL_RESEARCH",
       "family": "funding_carry/multi_mechanism",
       "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/compare_p11_03_benchmarks.py",
@@ -63288,8 +63312,12 @@
       "status": "REVIEWED_GROUP",
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "479ca913b4c3de95b8f5f779ad864d0f7e3c9fac",
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "public_removal": "REMOVED_WORKTREE",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
     },
     {
       "source": "tools/research/complete_cross_sectional_remediation.py",
@@ -66263,10 +66291,14 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "p11-multi-mechanism",
-      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
       "research_commit": "e976ac70c483a22260c2b903e78530e86269a6ca",
-      "public_removal": "CURRENT_METRIC_ASSERTIONS_RELOCATED_HISTORICAL_CLOSURE_PENDING",
-      "public_destination": "tests/research/test_financial_risk_primitives.py"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "public_destination": "tests/research/test_financial_risk_primitives.py",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
     },
     {
       "source": "tests/research/test_p17_parallel_features.py",
@@ -67940,6 +67972,18 @@
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-paper-final-preservation",
       "redistribution_review": "EXCLUDED",
       "consumer_closure": "Existing research.paper receives the missing current inventory-risk and passive-control contracts, preserving exact execution behavior. Current synthetic demo, FIFO and stress consumers retain deterministic bars and four-arm comparisons. Duplicate grid_paper retires after MC import closure. Only the exclusive retired campaign-summary test is removed; financial inventory assertions remain."
+    },
+    {
+      "source": "tests/research/test_p11_03_benchmark_comparison.py",
+      "source_commit": "fcc448f1b6a8a717013b1a15236e02e1406bbc0b",
+      "source_blob": "d50e859aa48d488d85c6406c84fea23a2a0fd7fe",
+      "action": "SPLIT",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation",
+      "redistribution_review": "EXCLUDED",
+      "consumer_closure": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact."
     }
   ],
   "mixed_registration_closures": {

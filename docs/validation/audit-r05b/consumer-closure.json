@@ -261,7 +261,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p15_r01_funding_carry.json",
@@ -422211,7 +422211,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422221,7 +422221,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422231,7 +422231,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422241,7 +422241,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422251,7 +422251,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422261,7 +422261,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422271,7 +422271,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422281,7 +422281,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422291,7 +422291,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422301,7 +422301,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422311,7 +422311,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422321,7 +422321,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422331,7 +422331,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422341,7 +422341,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422351,7 +422351,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422361,7 +422361,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422371,7 +422371,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422381,7 +422381,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422391,7 +422391,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422401,7 +422401,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422411,7 +422411,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422421,7 +422421,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422431,7 +422431,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422441,7 +422441,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422451,7 +422451,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422461,7 +422461,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422471,7 +422471,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422481,7 +422481,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422491,7 +422491,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422501,7 +422501,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422511,7 +422511,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422521,7 +422521,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422531,7 +422531,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422541,7 +422541,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422551,7 +422551,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422561,7 +422561,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422571,7 +422571,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422581,7 +422581,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422591,7 +422591,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422601,7 +422601,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422611,7 +422611,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422621,7 +422621,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422631,7 +422631,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422641,7 +422641,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422651,7 +422651,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422661,7 +422661,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422671,7 +422671,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422681,7 +422681,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422691,7 +422691,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422701,7 +422701,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422711,7 +422711,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422721,7 +422721,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422731,7 +422731,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422741,7 +422741,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422751,7 +422751,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422761,7 +422761,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422771,7 +422771,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422781,7 +422781,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422791,7 +422791,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422801,7 +422801,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422811,7 +422811,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422821,7 +422821,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422831,7 +422831,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422841,7 +422841,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422851,7 +422851,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422861,7 +422861,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422871,7 +422871,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422881,7 +422881,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422891,7 +422891,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422901,7 +422901,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422911,7 +422911,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422921,7 +422921,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422931,7 +422931,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422941,7 +422941,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422951,7 +422951,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422961,7 +422961,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422971,7 +422971,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422981,7 +422981,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -422991,7 +422991,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423001,7 +423001,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423011,7 +423011,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423021,7 +423021,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423031,7 +423031,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423041,7 +423041,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423051,7 +423051,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423061,7 +423061,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423071,7 +423071,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423081,7 +423081,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423091,7 +423091,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423101,7 +423101,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423111,7 +423111,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423121,7 +423121,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423131,7 +423131,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423141,7 +423141,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423151,7 +423151,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423161,7 +423161,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423171,7 +423171,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423181,7 +423181,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423191,7 +423191,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423201,7 +423201,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423211,7 +423211,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423221,7 +423221,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423231,7 +423231,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/compare_p11_03_benchmarks.py",
@@ -423241,7 +423241,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "tools/research/complete_cross_sectional_remediation.py",
@@ -471010,6 +471010,21 @@
       "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "configs/research/p11_03_f01_overlay_frozen.json": {
+      "destination": "reproduction/p11_03_f01_overlay_frozen/snapshot/configs/research/p11_03_f01_overlay_frozen.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p11_03_f02_comparison_frozen.json": {
+      "destination": "reproduction/p11_03_f02_comparison_frozen/snapshot/configs/research/p11_03_f02_comparison_frozen.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "configs/research/p11_03_multi_mechanism_frozen.json": {
+      "destination": "reproduction/p11-multi-mechanism/snapshot/configs/research/p11_03_multi_mechanism_frozen.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "configs/research/p15_r01_funding_carry.json": {
       "destination": "reproduction/p15_r01_funding_carry/snapshot/configs/research/p15_r01_funding_carry.json",
       "research_commit": null,
@@ -478434,6 +478449,11 @@
       "destination": "projects/research_workflows/snapshot/tools/research/capture_demo_ro_snapshot.py",
       "research_commit": "f74597832404f73843f45dd63c8e661f2060fbdc",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "tools/research/compare_p11_03_benchmarks.py": {
+      "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/compare_p11_03_benchmarks.py",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "tools/research/complete_cross_sectional_remediation.py": {
       "destination": "projects/cross_sectional/snapshot/tools/research/complete_cross_sectional_remediation.py",

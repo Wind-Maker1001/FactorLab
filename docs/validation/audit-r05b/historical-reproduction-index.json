@@ -24405,6 +24405,54 @@
       ],
       "preservation_record_commit": "8c906a74fba672971b897bbeef7fa3bc818e8ab9",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-stationary-final-preservation"
+    },
+    {
+      "project": "p11-current-consumer-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/compare_p11_03_benchmarks.py",
+          "source_commit": "fcc448f1b6a8a717013b1a15236e02e1406bbc0b",
+          "source_blob": "479ca913b4c3de95b8f5f779ad864d0f7e3c9fac"
+        },
+        {
+          "source": "configs/research/p11_03_f02_comparison_frozen.json",
+          "source_commit": "fcc448f1b6a8a717013b1a15236e02e1406bbc0b",
+          "source_blob": "c5cbf2f44a4b184afc8d2e70dde056c698fb1ad6"
+        },
+        {
+          "source": "configs/research/p11_03_f01_overlay_frozen.json",
+          "source_commit": "fcc448f1b6a8a717013b1a15236e02e1406bbc0b",
+          "source_blob": "6c33cfb8821d5ea894740723577de0fc3a35f4ff"
+        },
+        {
+          "source": "configs/research/p11_03_multi_mechanism_frozen.json",
+          "source_commit": "fcc448f1b6a8a717013b1a15236e02e1406bbc0b",
+          "source_blob": "e798cc0c7555776e2ffe7ad1480883d7818a4412"
+        },
+        {
+          "source": "src/factorlab/research/supplement_metrics.py",
+          "source_commit": "fcc448f1b6a8a717013b1a15236e02e1406bbc0b",
+          "source_blob": "5a8f4106386065406768629e91c56746bfafaf97"
+        },
+        {
+          "source": "src/factorlab/research/champion.py",
+          "source_commit": "fcc448f1b6a8a717013b1a15236e02e1406bbc0b",
+          "source_blob": "527d8690be0e8fbde2e9d05a436be4103d87c4a8"
+        },
+        {
+          "source": "tests/research/test_p11_03_benchmark_comparison.py",
+          "source_commit": "fcc448f1b6a8a717013b1a15236e02e1406bbc0b",
+          "source_blob": "d50e859aa48d488d85c6406c84fea23a2a0fd7fe"
+        },
+        {
+          "source": "tests/research/test_multi_mechanism_overlay.py",
+          "source_commit": "fcc448f1b6a8a717013b1a15236e02e1406bbc0b",
+          "source_blob": "79a42e80c8057a05fb8801516fa5d3edc1acc704"
+        }
+      ],
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p11-final-preservation"
     }
   ]
 }

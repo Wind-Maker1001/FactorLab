@@ -681,36 +681,45 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 1590,
-      "physical_lines": 26,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1590,
       "baseline_physical_lines": 26,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/p11_03_f01_overlay_frozen/snapshot/configs/research/p11_03_f01_overlay_frozen.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "configs/research/p11_03_f02_comparison_frozen.json",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 1594,
-      "physical_lines": 28,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1594,
       "baseline_physical_lines": 28,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/p11_03_f02_comparison_frozen/snapshot/configs/research/p11_03_f02_comparison_frozen.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "configs/research/p11_03_multi_mechanism_frozen.json",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 18091,
-      "physical_lines": 644,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 18091,
       "baseline_physical_lines": 644,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "reproduction/p11-multi-mechanism/snapshot/configs/research/p11_03_multi_mechanism_frozen.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "configs/research/p11_05_cross_sectional_frozen.json",
@@ -53928,12 +53937,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 6533,
-      "physical_lines": 110,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 6533,
       "baseline_physical_lines": 110,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/funding_carry/multi_mechanism/snapshot/tools/research/compare_p11_03_benchmarks.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/complete_cross_sectional_remediation.py",
@@ -56261,8 +56273,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2683,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1043,
+    "BASELINE_RETAINED": 2679,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1047,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

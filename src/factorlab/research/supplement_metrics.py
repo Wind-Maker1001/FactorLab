@@ -103,3 +103,24 @@ def execution_metrics(result, bars, capital, targets=None, *, include_returns=Tr
         metrics.update(mean_target_gross=float(gross.mean()),
             exposure_utilization=float((observed[active] / intended[active]).mean()) if active.any() else None)
     return metrics
+
+
+def benchmark_calendar(rows, *, complete_days):
+    """Keep obligation valuations on the complete calendar without imputing returns."""
+    rows = rows.copy()
+    rows['date'] = pd.to_datetime(rows.date, utc=True).dt.normalize().dt.tz_localize(None)
+    rows = rows.sort_values('date').reset_index(drop=True)
+    if len(rows) != complete_days or rows.date.duplicated().any():
+        raise ValueError('Incomplete supplemental calendar')
+    return rows
+
+
+def benchmark_valuation(rows, *, capital):
+    """Describe account marks separately from executable investment performance."""
+    rows = rows.sort_values('date')
+    return dict(terminal_equity_usdt=float(rows.equity.iloc[-1]),
+        terminal_pnl_usdt=float(rows.equity.iloc[-1]-capital),
+        minimum_equity_usdt=float(rows.equity.min()),
+        valuation_only_days=int(rows.valuation_only.sum()),
+        interpretation='Unresolved obligation valuation, not investment performance'
+            if rows.valuation_only.any() else 'Executable account marks')

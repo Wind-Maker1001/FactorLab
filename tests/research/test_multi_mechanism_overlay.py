@@ -13,7 +13,33 @@ from factorlab.research.multi_mechanism_signals import candidates, target_weight
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = json.loads((ROOT / 'configs/research/p11_03_f01_overlay_frozen.json').read_text())
+SPEC = dict(
+    bases=[c['id'] for c in candidates() if c['mechanism'] in
+           {'dual_ma', 'vol_deviation', 'relative_strength'}],
+    arms=['A', 'B', 'C', 'D', 'E', 'static_B', 'static_C', 'static_D', 'static_E'],
+    public_risk_ceiling=.15, additional_volatility_ceiling=.10,
+    market_state=dict(positive_multiplier=1., nonpositive_multiplier=.5),
+    funding=dict(nonpositive_multiplier=1., positive_multiplier=.5, missing_active_rate_multiplier=0.),
+    expected_folds=10, expected_symbols=3, expected_cost_cases=3,
+    expected_cells=1620, primary_case='base', primary_family_size=48,
+    primary_contrasts=['B-A', 'C-A', 'D-A', 'E-A', 'B-static_B', 'C-static_C', 'D-static_D', 'E-static_E'],
+    inference=dict(confidence=.95, block_days=10, resamples=100, seed=42, periods_per_year=365))
+
+
+def synthetic_definition():
+    return dict(candidate_registry=candidates(), symbols=['BTC', 'ETH', 'SOL'],
+        folds=[dict(id=f'synthetic-{i}', train=['2019-01-01', '2019-06-01'],
+                    test=['2020-01-01', '2020-02-01']) for i in range(10)],
+        cost_cases=[dict(id=name, fee_multiplier=1, slippage_multiplier=1,
+            capacity_multiplier=1, fill_ratio=1., delay_bars=delay)
+            for name, delay in [('base', 0), ('cost', 0), ('delay', 1)]],
+        rebalance_hours=24, initial_capital_usdt=10000.,
+        execution=dict(fee_rate=.0005, slippage_bps=3., participation=.01),
+        rules={s: dict(stepSize='.001', minQty='.001', minNotional='1', tickSize='.01')
+               for s in ['BTC', 'ETH', 'SOL']},
+        state_diagnostics=dict(volatility_lookback_days=20,
+            high_volatility_train_quantile=.75, direction_lookback_days=30,
+            bull_threshold=.05, bear_threshold=-.05))
 
 
 def panel():
@@ -65,8 +91,9 @@ def test_static_calibration_excludes_future_and_missing_funding_reduces():
 
 def test_freeze_embeds_original_and_cannot_overwrite(tmp_path):
     output = tmp_path / 'frozen.json'
-    original = ROOT / 'configs/research/p11_03_multi_mechanism_frozen.json'
-    spec = ROOT / 'configs/research/p11_03_f01_overlay_frozen.json'
+    original, spec = tmp_path / 'original.json', tmp_path / 'spec.json'
+    original.write_text(json.dumps(synthetic_definition()))
+    spec.write_text(json.dumps(SPEC))
     frozen = freeze(original, spec, output, 'frozen-code')
     assert len(frozen['original']['folds']) == 10
     assert frozen['overlay']['primary_family_size'] == 48
@@ -80,7 +107,7 @@ def test_freeze_embeds_original_and_cannot_overwrite(tmp_path):
 def test_runner_persists_complete_synthetic_cells(tmp_path, monkeypatch):
     from factorlab.research import multi_mechanism_overlay as module
     close = panel()
-    original = json.loads((ROOT / 'configs/research/p11_03_multi_mechanism_frozen.json').read_text())
+    original = synthetic_definition()
     original['symbols'] = list(close.columns)
     original['folds'] = [dict(id='synthetic', train=[close.index[0].isoformat(), close.index[750].isoformat()], test=[close.index[768].isoformat(), close.index[840].isoformat()])]
     original['cost_cases'] = original['cost_cases'][:1]

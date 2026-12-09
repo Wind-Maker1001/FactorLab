@@ -25812,8 +25812,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Fractional-tail, filled-order economics and hourly exposure sampling are current public contracts. Remaining overlay-specific tests still await campaign consumer closure; original complete test preserved.",
-      "status": "CURRENT_METRICS_RELOCATED_HISTORICAL_CLOSURE_PENDING",
+      "reason": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -25867,7 +25867,8 @@
       "public_functions": [
         "test_fractional_tail_and_fill_metrics",
         "test_hourly_mean_not_weighted_by_execution_event_count"
-      ]
+      ],
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679"
     },
     {
       "source": "tests/research/test_multi_mechanism_risk.py",
@@ -26646,10 +26647,10 @@
     {
       "source": "tests/research/test_p11_03_benchmark_comparison.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_origin_loss_is_included_in_drawdown, test_terminated_benchmark_keeps_calendar_without_investment_inference. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Calendar completeness, obligation valuation and terminated-benchmark inference refusal extend existing supplement_metrics and champion owners. Independent synthetic overlay declarations retain causal risk, calibration, exclusive freeze and runner assertions. Historical comparison controller and three concrete campaign definitions retire; registered caller-driven overlay and BH workloads remain intact.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Calendar and origin-inclusive risk checks for supplemental comparisons.",
       "fixtures": [],
       "test_functions": [
@@ -26663,7 +26664,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679"
     },
     {
       "source": "tests/research/test_p12_02_stochastic_generation_baseline.py",

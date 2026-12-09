@@ -3558,10 +3558,21 @@
         "src/factorlab/experiments/parameter_surface_plot.py"
       ],
       "validation": "Scoped executable consumer search found only regime optimization peak RSS measurement, rebound to existing byte-valued process peak RSS primitive. No financial algorithm, bootstrap/statistical kernel or parameter surface model changes."
+    },
+    {
+      "project": "p11-current-consumer-closure",
+      "preservation_record_commit": "aa5699ac332424458ebcf06e29b7cfd6129e2679",
+      "public_removed": [
+        "tools/research/compare_p11_03_benchmarks.py",
+        "configs/research/p11_03_f02_comparison_frozen.json",
+        "configs/research/p11_03_f01_overlay_frozen.json",
+        "configs/research/p11_03_multi_mechanism_frozen.json"
+      ],
+      "validation": "25 P11 comparison, overlay and inference-boundary tests passed in 4.15 seconds. Drawdown origin, complete calendars, noninvestment refusal, causal scalar reductions, train-only calibration, exclusive freezing and runner execution timing remain covered."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1593,
+    "removed_paths": 1597,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
