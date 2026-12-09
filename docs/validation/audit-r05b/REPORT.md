@@ -179,3 +179,5 @@ Historical P11-05 remediation entrypoints preserved at `0c496e87976cd2765096c81a
 Historical P11-05 remediation controller preserved at `68a50587f61c59321e6cb856d3705a7861ea9063` before removal. Original campaign and supplemental-freeze test preserved before splitting. Current target/ranking/input-integrity/journal and account-audit primitives moved unchanged into existing modules; 31 impacted cases passed. Fixed historical roots and 7840/5712 campaign orchestration removed.
 
 Historical P11-05 neutrality registry preserved at `4e78225bd27c38bd575ba63a958e97d25aa500a5` before removal. Fixed 152-hypothesis registry and complete original test module preserved before splitting. Current paired inference, performance and realized exposure calculations moved unchanged to existing metrics and portfolio modules; 18 impacted cases passed.
+
+Historical P16 basis-carry exporter preserved at `2d1daac3422c745ec88d833622c981dc90543d8e` before removal. Frozen campaign bindings preserved. Current registered account engine and dual-wallet financial/safety regressions remain public; mixed strategy tests are a separate closure.

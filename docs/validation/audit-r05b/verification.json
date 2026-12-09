@@ -2076,10 +2076,18 @@
         "src/factorlab/research/cross_sectional_neutrality.py"
       ],
       "validation": "Complete 211-line original module reviewed. Current mathematical bodies moved unchanged into metrics and portfolio modules. Three current tests plus neutrality boundary reviews, remediation exposure reviews and inference-boundary regressions: 18 passed in 3.57 seconds. Fixed historical family test preserved privately before split."
+    },
+    {
+      "project": "p16-basis-carry-export",
+      "research_commit": "2d1daac3422c745ec88d833622c981dc90543d8e",
+      "public_removed": [
+        "tools/research/export_p16_basis_accounts.py"
+      ],
+      "validation": "Complete 93-line historical exporter reviewed; no embedded payload or credential values, no tracked Python caller. No financial implementation or tests changed; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 636,
+    "removed_paths": 637,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

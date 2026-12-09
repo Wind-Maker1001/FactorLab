@@ -51261,12 +51261,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 5307,
-      "physical_lines": 92,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 5307,
       "baseline_physical_lines": 92,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "2d1daac3422c745ec88d833622c981dc90543d8e",
+      "destination": "projects/funding_carry/basis/snapshot/tools/research/export_p16_basis_accounts.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/gpu_model_benchmark.py",
@@ -53390,8 +53393,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3640,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 513,
+    "BASELINE_RETAINED": 3639,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 514,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }
