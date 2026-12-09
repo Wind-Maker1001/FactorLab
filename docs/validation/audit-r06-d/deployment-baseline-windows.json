@@ -1,0 +1,39 @@
+{
+  "platform": "win32",
+  "source_root": "D:\\Code\\FactorLab-worktrees\\audit-r10",
+  "runs": [
+    {
+      "event": "STRATEGY_INBOX_CYCLE",
+      "delegated_cold_starts": 1,
+      "import_and_drive_seconds": 0.7131894000340253,
+      "total_cold_seconds": 0.858304199995473
+    },
+    {
+      "event": "STRATEGY_INBOX_CYCLE",
+      "delegated_cold_starts": 1,
+      "import_and_drive_seconds": 0.6814219999941997,
+      "total_cold_seconds": 0.826370200025849
+    },
+    {
+      "event": "STRATEGY_INBOX_CYCLE",
+      "delegated_cold_starts": 1,
+      "import_and_drive_seconds": 0.6823253000038676,
+      "total_cold_seconds": 0.8224414000287652
+    },
+    {
+      "event": "STRATEGY_INBOX_CYCLE",
+      "delegated_cold_starts": 1,
+      "import_and_drive_seconds": 0.7233366000000387,
+      "total_cold_seconds": 0.8809590999735519
+    },
+    {
+      "event": "STRATEGY_INBOX_CYCLE",
+      "delegated_cold_starts": 1,
+      "import_and_drive_seconds": 0.7114302999689244,
+      "total_cold_seconds": 0.8691165000200272
+    }
+  ],
+  "parent_cold_starts": 5,
+  "delegated_cold_starts": 5,
+  "median_cold_seconds": 0.858304199995473
+}

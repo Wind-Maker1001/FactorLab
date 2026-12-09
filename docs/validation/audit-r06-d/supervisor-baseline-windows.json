@@ -1,0 +1,252 @@
+{
+  "source_root": "D:\\Code\\FactorLab-worktrees\\audit-r10",
+  "platform": "win32",
+  "rounds": [
+    {
+      "round": 0,
+      "phase": "steady",
+      "cpu_seconds": 0.015625,
+      "seconds": 0.023546599957626313,
+      "peak_process_rss_bytes": 62713856,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 55,
+        "write_ops": 14,
+        "other_ops": 239,
+        "read_transfer": 50763,
+        "write_transfer": 32711,
+        "other_transfer": 4048
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 1,
+      "phase": "steady",
+      "cpu_seconds": 0.015625,
+      "seconds": 0.01331670000217855,
+      "peak_process_rss_bytes": 62734336,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38476,
+        "write_transfer": 11690,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 2,
+      "phase": "steady",
+      "cpu_seconds": 0.015625,
+      "seconds": 0.014760299993213266,
+      "peak_process_rss_bytes": 62746624,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38475,
+        "write_transfer": 11691,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 3,
+      "phase": "steady",
+      "cpu_seconds": 0.015625,
+      "seconds": 0.013232900004368275,
+      "peak_process_rss_bytes": 62746624,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38476,
+        "write_transfer": 11691,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 4,
+      "phase": "steady",
+      "cpu_seconds": 0.015625,
+      "seconds": 0.01333750004414469,
+      "peak_process_rss_bytes": 62746624,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38476,
+        "write_transfer": 11691,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 5,
+      "phase": "steady",
+      "cpu_seconds": 0.0,
+      "seconds": 0.014830300002358854,
+      "peak_process_rss_bytes": 62746624,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38476,
+        "write_transfer": 11691,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 6,
+      "phase": "steady",
+      "cpu_seconds": 0.015625,
+      "seconds": 0.01412860001437366,
+      "peak_process_rss_bytes": 62754816,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38476,
+        "write_transfer": 11690,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 7,
+      "phase": "steady",
+      "cpu_seconds": 0.0,
+      "seconds": 0.01396409998415038,
+      "peak_process_rss_bytes": 62758912,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38475,
+        "write_transfer": 11691,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 8,
+      "phase": "steady",
+      "cpu_seconds": 0.015625,
+      "seconds": 0.013893699971958995,
+      "peak_process_rss_bytes": 62771200,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38476,
+        "write_transfer": 11691,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 9,
+      "phase": "steady",
+      "cpu_seconds": 0.015625,
+      "seconds": 0.01386469998396933,
+      "peak_process_rss_bytes": 62791680,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38476,
+        "write_transfer": 11691,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 10,
+      "phase": "paused_stale",
+      "cpu_seconds": 0.03125,
+      "seconds": 0.018889999948441982,
+      "peak_process_rss_bytes": 62808064,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 58,
+        "write_ops": 21,
+        "other_ops": 239,
+        "read_transfer": 63052,
+        "write_transfer": 45100,
+        "other_transfer": 4048
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    },
+    {
+      "round": 11,
+      "phase": "paused_stale",
+      "cpu_seconds": 0.0,
+      "seconds": 0.013545900001190603,
+      "peak_process_rss_bytes": 62857216,
+      "sampled_pss_bytes": null,
+      "os_io_delta": {
+        "read_ops": 51,
+        "write_ops": 3,
+        "other_ops": 212,
+        "read_transfer": 38546,
+        "write_transfer": 11776,
+        "other_transfer": 3966
+      },
+      "consumer_projections": 2,
+      "worker_metrics": 2,
+      "storage_inventories": 1,
+      "health_writes": 1
+    }
+  ],
+  "totals": {
+    "consumer_projections": 26,
+    "worker_metrics": 27,
+    "storage_inventories": 14,
+    "health_writes": 14
+  }
+}

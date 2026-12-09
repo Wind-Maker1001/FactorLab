@@ -1003,7 +1003,7 @@ def test_failed_drill_cleans_even_when_retention_was_requested(tmp_path, monkeyp
     snapshot = backup_mod.create_backup(state, root)
     def fail(*args):
         raise SafetyBlocked('injected restore failure')
-    monkeypatch.setattr(storage, 'restore_state', fail)
+    monkeypatch.setattr(storage, '_publish_expanded_restore', fail)
     with pytest.raises(SafetyBlocked, match='injected'):
         backup_mod.drill_restore(snapshot, keep_restored=True)
     assert not list(root.glob('.kept-restore-drill-*'))

@@ -2,6 +2,7 @@
 
 from contextlib import closing
 from pathlib import Path, PurePosixPath
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -143,6 +144,39 @@ def test_oversize_source_stops_before_payload_copy(receiver, monkeypatch):
     with pytest.raises(SafetyBlocked, match='byte limit'):
         offsite_backup.pull_snapshot(source=FIRST, **receiver)
     assert not (receiver['root'] / FIRST).exists()
+
+
+def test_existing_copy_keeps_hourly_deep_check_and_rejects_equal_stat_corruption(receiver, monkeypatch):
+    root = receiver['root']
+    root.mkdir(mode=0o700)
+    previous = _published(root, FIRST)
+    current = _published(root, SECOND)
+    checks = []
+    integrity = storage._integrity
+
+    def checked(path, **kwargs):
+        checks.append(path)
+        return integrity(path, **kwargs)
+
+    def unexpected_transfer(*args):
+        raise AssertionError('existing copy must not transfer')
+
+    monkeypatch.setattr(storage, '_integrity', checked)
+    monkeypatch.setattr(offsite_backup, '_rsync', unexpected_transfer)
+    options = dict(receiver, keep=2)
+    for _ in range(2):
+        assert offsite_backup.pull_snapshot(source=SECOND, **options)['status'] == 'ALREADY_VERIFIED'
+    assert checks == [current / 'runtime.sqlite3'] * 2
+    database = current / 'runtime.sqlite3'
+    info = database.stat()
+    content = bytearray(database.read_bytes())
+    content[-1] ^= 1
+    database.write_bytes(content)
+    os.utime(database, ns=(info.st_atime_ns, info.st_mtime_ns))
+    with pytest.raises(SafetyBlocked, match='inventory or digest'):
+        offsite_backup.pull_snapshot(source=SECOND, **receiver)
+    assert previous.is_dir()
+    assert storage.verify_snapshot(previous)['market'] == 'alpaca'
 
 
 @pytest.mark.parametrize('limit,accepted', [(1, False), (65536, True)])

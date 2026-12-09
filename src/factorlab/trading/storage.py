@@ -390,6 +390,9 @@ class PaperStore:
                 primary.add_note('PaperStore rollback failed: ' + type(cleanup).__name__)
             self._cached_payload = None
             self._cached_state = None
+            self._encoded_orders_json.clear()
+            self._encoded_confirmations_json.clear()
+            self._encoded_funding_json.clear()
             self._record_cache.clear()
             self._records_loaded = False
             self._sqlite_failure(primary, phase, started, rollback_error)
@@ -403,6 +406,11 @@ class PaperStore:
         if type(state) is not PaperState:
             return dumps(state)
         enc = _ENCODER.encode
+        for cache, values in ((self._encoded_orders_json, state.orders),
+                              (self._encoded_confirmations_json, state.confirmations),
+                              (self._encoded_funding_json, state.funding_events)):
+            for key in cache.keys() - values.keys():
+                del cache[key]
 
         ord_cache = self._encoded_orders_json
         order_parts = []

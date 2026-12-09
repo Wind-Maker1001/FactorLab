@@ -1,6 +1,6 @@
 """NO LIVE MONEY: Scheduled coherent backup, retention, and isolated DR verification."""
 
-from contextlib import closing, nullcontext
+from contextlib import closing, contextmanager, nullcontext
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 import argparse
@@ -436,6 +436,18 @@ def inspect_state_snapshot(root, *, expect_backup_manifest=False, expect_quarant
     root = storage._root(root)
     databases, files = storage._inventory(root)
     _check_no_forbidden_secret_files(root, files)
+    if expect_backup_manifest:
+        if not (root / storage._BACKUP_MANIFEST).exists():
+            raise SafetyBlocked('backup manifest missing')
+        storage._verify_database_manifest(root, databases)
+    for db_path in databases:
+        storage._integrity(db_path, recover=False)
+    return _snapshot_report(root, databases, files, expect_backup_manifest=expect_backup_manifest,
+                            expect_quarantine=expect_quarantine)
+
+
+def _snapshot_report(root, databases, files, *, expect_backup_manifest, expect_quarantine):
+    _check_no_forbidden_secret_files(root, files)
     rel_databases = [path.relative_to(root).as_posix() for path in databases]
 
     manifest_path = root / storage._BACKUP_MANIFEST
@@ -443,7 +455,6 @@ def inspect_state_snapshot(root, *, expect_backup_manifest=False, expect_quarant
     if expect_backup_manifest:
         if not manifest_present:
             raise SafetyBlocked('backup manifest missing')
-        storage._verify_database_manifest(root, databases)
 
     quarantine_path = root / storage._QUARANTINE
     quarantine_present = quarantine_path.exists()
@@ -454,11 +465,6 @@ def inspect_state_snapshot(root, *, expect_backup_manifest=False, expect_quarant
     if expect_quarantine:
         if not quarantine_present or quarantine_reason != 'restored-state-requires-GET-only-recovery':
             raise SafetyBlocked('restore quarantine marker missing or invalid')
-
-    integrity = {}
-    for db_path in databases:
-        storage._integrity(db_path, recover=False)
-        integrity[db_path.relative_to(root).as_posix()] = 'ok'
 
     metrics = storage._storage_metrics(root, databases, files)
     binding_path = root / 'binding.json'
@@ -527,16 +533,42 @@ def inspect_state_snapshot(root, *, expect_backup_manifest=False, expect_quarant
     )
 
 
+@contextmanager
+def _verified_backup_view(backup_dir, *, work_parent=None):
+    root = storage._root(backup_dir)
+    _, source_files = storage._inventory(root)
+    _check_no_forbidden_secret_files(root, source_files)
+    compressed = root / storage._COMPRESSION_MANIFEST
+    encoded = json.loads(compressed.read_bytes()) if compressed.exists() else None
+    with storage.snapshot_view(root, work_parent=work_parent) as expanded:
+        databases, files = storage._inventory(expanded)
+        # Compressed views have already verified their manifest and SQLite content.
+        if expanded == root:
+            if (expanded / storage._RECOVERY_MANIFEST).exists():
+                storage._verify_snapshot(expanded)
+            else:
+                storage._verify_database_manifest(expanded, databases)
+                for path in databases:
+                    storage._integrity(path)
+        report = _snapshot_report(expanded, databases, files,
+                                  expect_backup_manifest=True, expect_quarantine=False)
+        report['path'] = str(root)
+        report['total_bytes'] = sum(path.stat().st_size for path in source_files)
+        if encoded is not None:
+            stored = {record['path'] for record in encoded['databases'].values()}
+            expected = {name: digest for name, digest in encoded['files'].items() if name not in stored}
+            expected.update((name, record['sha256']) for name, record in encoded['databases'].items())
+            # Reporting must not change the verified bytes subsequently published by a drill.
+            actual = {path.relative_to(expanded).as_posix(): storage.file_sha256(path)
+                      for path in storage._inventory(expanded)[1]}
+            if actual != expected:
+                raise SafetyBlocked('snapshot view changed during reporting')
+        yield expanded, report
+
+
 def verify_backup(backup_dir, *, work_parent=None):
     """Validate a completed backup snapshot directory."""
-    root = storage._root(backup_dir)
-    _check_no_forbidden_secret_files(root, storage._inventory(root)[1])
-    with storage.snapshot_view(root, work_parent=work_parent) as expanded:
-        if (expanded / storage._RECOVERY_MANIFEST).exists():
-            storage._verify_snapshot(expanded)
-        report = inspect_state_snapshot(expanded, expect_backup_manifest=True, expect_quarantine=False)
-        report['path'] = str(root)
-        report['total_bytes'] = sum(path.stat().st_size for path in storage._inventory(root)[1])
+    with _verified_backup_view(backup_dir, work_parent=work_parent) as (_, report):
         return report
 
 
@@ -644,8 +676,12 @@ def _verify_restore_quarantine(backup_dir, restored_dir):
 def drill_restore(backup_dir, *, work_parent=None, keep_restored=False):
     """Restore a backup into an isolated private directory and verify data + quarantine invariants."""
     backup_dir = storage._root(backup_dir)
-    source_report = verify_backup(backup_dir)
     parent = storage._root(work_parent if work_parent is not None else backup_dir.parent)
+    with _verified_backup_view(backup_dir, work_parent=parent) as (expanded, source_report):
+        return _drill_restore_view(backup_dir, expanded, source_report, parent, keep_restored)
+
+
+def _drill_restore_view(backup_dir, expanded, source_report, parent, keep_restored):
     prefix = '.kept-restore-drill-' if keep_restored else '.restore-drill-'
     drill_base = Path(tempfile.mkdtemp(prefix=prefix + backup_dir.name + '.', dir=parent))
     if os.name != 'nt':
@@ -653,7 +689,10 @@ def drill_restore(backup_dir, *, work_parent=None, keep_restored=False):
     restored_dir = drill_base / 'restored-state'
     passed = False
     try:
-        storage.restore_state(backup_dir, restored_dir)
+        if expanded != backup_dir:
+            storage._publish_expanded_restore(expanded, restored_dir)
+        else:
+            storage.restore_state(backup_dir, restored_dir)
         restored_report = inspect_state_snapshot(
             restored_dir,
             expect_backup_manifest=True,

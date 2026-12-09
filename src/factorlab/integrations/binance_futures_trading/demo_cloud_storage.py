@@ -344,19 +344,27 @@ def _compress_snapshot(root, names):
     for name in names:
         source = root / name
         target = root / (name + '.gz')
-        size, digest = source.stat().st_size, file_sha256(source)
+        size, digest = 0, sha256()
         with source.open('rb') as reader, target.open('xb') as output:
             os.chmod(target, 0o600)
             with gzip.GzipFile(filename='', mode='wb', fileobj=output, mtime=0, compresslevel=6) as writer:
-                shutil.copyfileobj(reader, writer, 1024 * 1024)
+                while block := reader.read(1024 * 1024):
+                    size += len(block)
+                    digest.update(block)
+                    writer.write(block)
             output.flush()
             os.fsync(output.fileno())
-        records[name] = dict(path=name + '.gz', bytes=size, sha256=digest,
+        records[name] = dict(path=name + '.gz', bytes=size, sha256=digest.hexdigest(),
                              stored_bytes=target.stat().st_size, stored_sha256=file_sha256(target))
         source.unlink()
     _, files = _inventory(root)
+    stored_digests = {record['path']: record['stored_sha256'] for record in records.values()}
+    inventory = {}
+    for path in files:
+        name = path.relative_to(root).as_posix()
+        inventory[name] = stored_digests[name] if name in stored_digests else file_sha256(path)
     atomic_json(root / _COMPRESSION_MANIFEST, dict(version=1, codec='gzip', databases=records,
-        files={path.relative_to(root).as_posix(): file_sha256(path) for path in files}))
+        files=inventory))
 
 
 @contextmanager
@@ -429,10 +437,10 @@ def snapshot_view(root, *, work_parent=None, workspace_copies=1, max_expanded_by
         databases, _ = _inventory(expanded)
         if set(captured['databases']) != set(records):
             raise SafetyBlocked('compressed snapshot database inventory mismatch')
-        _verify_database_manifest(expanded, databases)
         if (expanded / _RECOVERY_MANIFEST).exists():
             _verify_snapshot(expanded)
         else:
+            _verify_database_manifest(expanded, databases)
             expected = set(databases) | set(_strategy_files(expanded)) | {expanded / _BACKUP_MANIFEST}
             expected |= {expanded / name for name in ('binding.json', _QUARANTINE) if (expanded / name).exists()}
             if set(_inventory(expanded)[1]) != expected:

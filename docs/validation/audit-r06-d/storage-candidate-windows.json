@@ -1,0 +1,100 @@
+{
+  "platform": "win32",
+  "python": "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 13:17:27) [MSC v.1929 64 bit (AMD64)]",
+  "source_root": "D:\\Code\\FactorLab-worktrees\\audit-r06-d",
+  "revision": "d962206a7133f44d96b25ddf0861e1e3979b2ca7",
+  "fixture": "T:\\TEMP\\r06d-storage-windows",
+  "fixture_stored_bytes": 16808027,
+  "workspace_free_bytes": 92201680896,
+  "operations": [
+    {
+      "operation": "verify",
+      "seconds": 0.17118120001396164,
+      "cpu_seconds": 0.171875,
+      "peak_process_rss_bytes": 44703744,
+      "sampled_peak_pss_bytes": null,
+      "sampled_peak_workspace_bytes": 16921056,
+      "python_read_bytes": 33732336,
+      "expansions": 1,
+      "python_write_bytes": 16921056,
+      "sqlite_integrity_checks": 4,
+      "os_io_delta": {
+        "read_ops": 4704,
+        "write_ops": 22,
+        "other_ops": 1406,
+        "read_transfer": 67721726,
+        "write_transfer": 16921056,
+        "other_transfer": 64008
+      }
+    },
+    {
+      "operation": "drill",
+      "seconds": 0.316785900038667,
+      "cpu_seconds": 0.234375,
+      "peak_process_rss_bytes": 45142016,
+      "sampled_peak_pss_bytes": null,
+      "sampled_peak_workspace_bytes": 16921171,
+      "python_read_bytes": 33732946,
+      "expansions": 1,
+      "python_write_bytes": 16921056,
+      "sqlite_integrity_checks": 8,
+      "os_io_delta": {
+        "read_ops": 8933,
+        "write_ops": 24,
+        "other_ops": 2504,
+        "read_transfer": 84803496,
+        "write_transfer": 16921364,
+        "other_transfer": 115514
+      }
+    },
+    {
+      "operation": "create",
+      "seconds": 0.7579553999821655,
+      "cpu_seconds": 0.640625,
+      "peak_process_rss_bytes": 47788032,
+      "sampled_peak_pss_bytes": null,
+      "sampled_peak_workspace_bytes": 16920576,
+      "python_read_bytes": 33727000,
+      "sqlite_integrity_checks": 8,
+      "python_write_bytes": 16805768,
+      "os_io_delta": {
+        "read_ops": 12583,
+        "write_ops": 4166,
+        "other_ops": 1345,
+        "read_transfer": 84591669,
+        "write_transfer": 33731223,
+        "other_transfer": 41562
+      }
+    }
+  ],
+  "expanded_bytes": 16921056,
+  "memo": {
+    "cpu_seconds": 0.171875,
+    "growth": [
+      {
+        "cycles": 10,
+        "live_orders": 1,
+        "live_confirmations": 1,
+        "order_memo": 1,
+        "confirmation_memo": 1,
+        "encoded_fragment_bytes": 1131
+      },
+      {
+        "cycles": 100,
+        "live_orders": 1,
+        "live_confirmations": 1,
+        "order_memo": 1,
+        "confirmation_memo": 1,
+        "encoded_fragment_bytes": 1133
+      },
+      {
+        "cycles": 1000,
+        "live_orders": 1,
+        "live_confirmations": 1,
+        "order_memo": 1,
+        "confirmation_memo": 1,
+        "encoded_fragment_bytes": 1135
+      }
+    ]
+  }
+}
