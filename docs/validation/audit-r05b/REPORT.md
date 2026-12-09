@@ -279,3 +279,5 @@ Current benchmark launcher uses existing generic owner. Duplicate legacy benchma
 参数、压力及机制历史结果 74 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。
 
 Current cross-strategy record binding retains all metrics, protocol, capital, window and sample assertions using independently constructed synthetic inputs. Fixed installed acceptance and joint historical receipt controllers and complete result dossiers locally preserved and retired together.
+
+Alpha 及组合历史结果 6 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传账户观测或账户派生金额。当前扩展时段运行时和金融安全测试保持不变。

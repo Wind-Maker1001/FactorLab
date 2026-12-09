@@ -2931,10 +2931,23 @@
         "docs/validation/p22-r01/turnover_correction.py"
       ],
       "validation": "Current comparison record regression passed configured environment. Scoped source/test/tool consumers closed; historical acceptance scripts reference only same-family helpers or fixed receipt layouts."
+    },
+    {
+      "project": "portfolio-study-dossiers",
+      "preservation_record_commit": "5c55ae3895630d28280939cb7cf874da92997955",
+      "public_removed": [
+        "docs/validation/p14-02/REPORT.md",
+        "docs/validation/p14-02/measurements.json",
+        "docs/validation/p14-03/REPORT.md",
+        "docs/validation/p15-02/REPORT.md",
+        "docs/validation/p15-03/REPORT.md",
+        "docs/validation/p15-04/REPORT.md"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1162,
+    "removed_paths": 1168,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

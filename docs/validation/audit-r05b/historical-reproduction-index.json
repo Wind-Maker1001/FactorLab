@@ -21413,6 +21413,44 @@
       ],
       "preservation_record_commit": "7b7d3952e65762293d394b09d4c53f5d2fd714ec",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-p22-engineering-preservation"
+    },
+    {
+      "project": "portfolio-study-dossiers",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "5c55ae3895630d28280939cb7cf874da92997955",
+      "assets": [
+        {
+          "source": "docs/validation/p14-02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ecef380761bd5d921ec8193afb2641d06a66709e"
+        },
+        {
+          "source": "docs/validation/p14-02/measurements.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d924b8e2abb52945693d2b3740a867413e4dc447"
+        },
+        {
+          "source": "docs/validation/p14-03/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "022bc7d39f064dc5e16ecb3a60dfdf5d004e4355"
+        },
+        {
+          "source": "docs/validation/p15-02/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2bfce5b26d56efdd4b6aa1b6a1634dc88de79814"
+        },
+        {
+          "source": "docs/validation/p15-03/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d987bf5174325f1d6d58d48a4a8ad63c35c0559c"
+        },
+        {
+          "source": "docs/validation/p15-04/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "fb98902df0492217a1cbbf538ac8f19b7e122c67"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }
