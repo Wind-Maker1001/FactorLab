@@ -163,3 +163,5 @@ Historical P19-06 fixed configuration preserved and pushed at `6a6f46b06dd810e7a
 Historical P19-08 fixed configuration preserved and pushed at `eb6baa3d7480417573a4ea3bfaee5b72247da144` before removal. Current protocol rejection test uses minimal synthetic declarations and CLI requires explicit specification; historical source/data identities are not fixture inputs.
 
 Historical P19-09 fixed stress configuration preserved at `d7fdcc4f8192c82733a5618828f40266c2cc255b` before public removal. Its historical controller was already separated; current stress implementations and financial assertions remain unchanged.
+
+Three retired heterogeneous benchmark configurations preserved at `b1c5045a4d2b71217029d5f532883d2ba59cee3f` before public removal. Registered reliability/scale benchmark profiles and current launcher remain public; no executable consumers of these three fixed configurations remain.

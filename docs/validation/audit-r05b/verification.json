@@ -2008,10 +2008,20 @@
         "configs/research/p19_09_strategy_stress.json"
       ],
       "validation": "Complete 41-line configuration reviewed: authored stress declarations and fixed identities only, no input rows or credentials. Reused qualified graph confirms historical controller already removed. No executable or assertion change; no redundant tests."
+    },
+    {
+      "project": "retired-heterogeneous-benchmark-configurations",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "public_removed": [
+        "configs/research/mc_colab_02_crossover.json",
+        "configs/research/mc_colab_02_large.json",
+        "configs/research/mc_colab_03.json"
+      ],
+      "validation": "All three configurations read completely: authored resource/path/seed declarations and frozen source identity only. No qualified graph consumer or tracked Python path consumer. Registered benchmark profiles unchanged; no executable or assertion change and no redundant test rerun."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 624,
+    "removed_paths": 627,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

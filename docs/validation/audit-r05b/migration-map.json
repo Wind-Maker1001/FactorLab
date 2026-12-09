@@ -355,8 +355,11 @@
       "source_blob": "1ebc507e738a02b8f305bba439c5239ed74c16f6",
       "bytes": 1174,
       "physical_lines": 18,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "redistribution_review": "REVIEWED_AUTHORED_FIXED_CONFIGURATION_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Saved qualified graph has no edges to these three configurations; scoped tracked Python search confirms no executable consumer. Registered benchmark reliability/scale profiles, launcher and their tests remain unchanged."
     },
     {
       "source": "configs/research/mc_colab_02_large.json",
@@ -370,8 +373,11 @@
       "source_blob": "4574b9693f6298037fe906d798d5364fd7e7d281",
       "bytes": 556,
       "physical_lines": 14,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "redistribution_review": "REVIEWED_AUTHORED_FIXED_CONFIGURATION_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Saved qualified graph has no edges to these three configurations; scoped tracked Python search confirms no executable consumer. Registered benchmark reliability/scale profiles, launcher and their tests remain unchanged."
     },
     {
       "source": "configs/research/mc_colab_02_reliability.json",
@@ -415,8 +421,11 @@
       "source_blob": "37b9635cbaed947c5752836f7076214b623c5dcc",
       "bytes": 1035,
       "physical_lines": 11,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "redistribution_review": "REVIEWED_AUTHORED_FIXED_CONFIGURATION_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Saved qualified graph has no edges to these three configurations; scoped tracked Python search confirms no executable consumer. Registered benchmark reliability/scale profiles, launcher and their tests remain unchanged."
     },
     {
       "source": "configs/research/mc_grid_opt_01.json",

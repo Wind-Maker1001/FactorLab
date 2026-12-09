@@ -561,24 +561,30 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 1174,
-      "physical_lines": 18,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1174,
       "baseline_physical_lines": 18,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02_crossover.json",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "configs/research/mc_colab_02_large.json",
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 556,
-      "physical_lines": 14,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 556,
       "baseline_physical_lines": 14,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02_large.json",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "configs/research/mc_colab_02_reliability.json",
@@ -609,12 +615,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 1035,
-      "physical_lines": 11,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 1035,
       "baseline_physical_lines": 11,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_03.json",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "configs/research/mc_grid_opt_01.json",
@@ -53354,8 +53363,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3652,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 501,
+    "BASELINE_RETAINED": 3649,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 504,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

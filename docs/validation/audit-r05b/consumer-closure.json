@@ -470970,6 +470970,21 @@
     "No zero-residue or complete-closure claim is made."
   ],
   "delivered_removals": {
+    "configs/research/mc_colab_02_crossover.json": {
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02_crossover.json",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/mc_colab_02_large.json": {
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_02_large.json",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/mc_colab_03.json": {
+      "destination": "reproduction/heterogeneous-mc-benchmark/snapshot/configs/research/mc_colab_03.json",
+      "research_commit": "b1c5045a4d2b71217029d5f532883d2ba59cee3f",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "configs/research/p10_04_external_validation.json": {
       "destination": "reproduction/independent-strategy-validation/snapshot/configs/research/p10_04_external_validation.json",
       "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
