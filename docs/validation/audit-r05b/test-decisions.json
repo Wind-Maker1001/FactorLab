@@ -14682,10 +14682,10 @@
     {
       "source": "tests/research/mc05_frozen.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "family": "mc-05-grid-tail",
-      "reason": "Verifies the exact original MC-05 commit, fixed original path set and frozen report/config/result hashes; preserve the complete original evidence and tamper tests in the research project.",
-      "status": "INSPECTED_ASSERTIONS",
+      "reason": "Original MC05 report and run evidence, exact original-byte manifest verifier and its exclusive test suite retire together. The mixed F01 suite loses only its original historical evidence identity assertion; current simulation, nested RNG streams, financial replay and calibration rejection tests remain unchanged. Historical grid configuration remains until separate current fixture consumers close.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "Validate the original MC-05 evidence using independently frozen byte hashes.",
       "fixtures": [],
       "test_functions": [],
@@ -14702,7 +14702,8 @@
       "source_decision_evidence": [],
       "review_depth": "Purpose and import/consumer inventory; dynamic input closure not fully reviewed.",
       "destination": "projects/mc-05-grid-tail/snapshot/tests/research/mc05_frozen.py",
-      "fixture_entry_dependency": "tests/research/mc05_frozen.py::verify_frozen"
+      "fixture_entry_dependency": "tests/research/mc05_frozen.py::verify_frozen",
+      "preservation_record_commit": "23f42a879764329381e859bfbf7460203a8e44a7"
     },
     {
       "source": "tests/research/reference/.gitattributes",
@@ -14774,12 +14775,13 @@
     {
       "source": "tests/research/reference/mc05_frozen_manifest.json",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "family": "mc-05-grid-tail",
-      "reason": "Verifies the exact original MC-05 commit, fixed original path set and frozen report/config/result hashes; preserve the complete original evidence and tamper tests in the research project.",
-      "status": "INSPECTED_ASSERTIONS",
+      "reason": "Original MC05 report and run evidence, exact original-byte manifest verifier and its exclusive test suite retire together. The mixed F01 suite loses only its original historical evidence identity assertion; current simulation, nested RNG streams, financial replay and calibration rejection tests remain unchanged. Historical grid configuration remains until separate current fixture consumers close.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "destination": "projects/mc-05-grid-tail/snapshot/tests/research/reference/mc05_frozen_manifest.json",
-      "fixture_entry_dependency": "tests/research/mc05_frozen.py::verify_frozen"
+      "fixture_entry_dependency": "tests/research/mc05_frozen.py::verify_frozen",
+      "preservation_record_commit": "23f42a879764329381e859bfbf7460203a8e44a7"
     },
     {
       "source": "tests/research/status_candidate/__init__.py",
@@ -23927,7 +23929,7 @@
       "category": "UNRESOLVED",
       "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner.",
+      "reason": "Original MC05 report and run evidence, exact original-byte manifest verifier and its exclusive test suite retire together. The mixed F01 suite loses only its original historical evidence identity assertion; current simulation, nested RNG streams, financial replay and calibration rejection tests remain unchanged. Historical grid configuration remains until separate current fixture consumers close.",
       "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
@@ -23963,7 +23965,7 @@
           "lifecycle": "REPRODUCTION_ONLY"
         }
       ],
-      "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b"
+      "preservation_record_commit": "23f42a879764329381e859bfbf7460203a8e44a7"
     },
     {
       "source": "tests/research/test_mc05_f02.py",
@@ -24400,10 +24402,10 @@
     {
       "source": "tests/research/test_mc05_frozen_manifest.py",
       "category": "HISTORICAL_RESEARCH",
-      "action": "MIGRATE",
+      "action": "ARCHIVE",
       "family": "mc-05-grid-tail",
-      "reason": "Verifies the exact original MC-05 commit, fixed original path set and frozen report/config/result hashes; preserve the complete original evidence and tamper tests in the research project.",
-      "status": "INSPECTED_ASSERTIONS",
+      "reason": "Original MC05 report and run evidence, exact original-byte manifest verifier and its exclusive test suite retire together. The mixed F01 suite loses only its original historical evidence identity assertion; current simulation, nested RNG streams, financial replay and calibration rejection tests remain unchanged. Historical grid configuration remains until separate current fixture consumers close.",
+      "status": "ARCHIVED_EXCLUSIVE_HISTORICAL",
       "purpose": "",
       "fixtures": [
         "frozen_copy"
@@ -24424,7 +24426,8 @@
       "source_decision_evidence": [],
       "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
       "destination": "projects/mc-05-grid-tail/snapshot/tests/research/test_mc05_frozen_manifest.py",
-      "fixture_entry_dependency": "tests/research/mc05_frozen.py::verify_frozen"
+      "fixture_entry_dependency": "tests/research/mc05_frozen.py::verify_frozen",
+      "preservation_record_commit": "23f42a879764329381e859bfbf7460203a8e44a7"
     },
     {
       "source": "tests/research/test_mc_colab_benchmark.py",

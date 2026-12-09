@@ -107,11 +107,6 @@ def test_nested_stream_prefix_for_every_model(model):
     np.testing.assert_array_equal(collect(16, 32), full[16:])
 
 
-def test_original_mc05_evidence_remains_frozen():
-    from tests.research.mc05_frozen import verify_frozen
-    verify_frozen(Path(__file__).resolve().parents[2])
-
-
 def test_simulation_cannot_start_before_calibration(tmp_path, monkeypatch):
     run, definition, clock, calls = harness(tmp_path, monkeypatch)
     definition['start'] = definition['as_of']

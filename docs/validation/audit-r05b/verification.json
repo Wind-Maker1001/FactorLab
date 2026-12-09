@@ -3575,10 +3575,28 @@
       "preservation_record_commit": "ea661fcf5f6ffcd1ed37833ebe27d165b647393a",
       "public_removed": [],
       "validation": "58 acquisition/pilot tests passed. Two CLI callers initially omitted newly required dates; after explicit synthetic declarations both targeted cases passed, without rerunning the58 passing cases. Historical statistical input pins and report changes excluded."
+    },
+    {
+      "project": "mc-original-evidence-closure",
+      "preservation_record_commit": "23f42a879764329381e859bfbf7460203a8e44a7",
+      "public_removed": [
+        "tests/research/mc05_frozen.py",
+        "tests/research/test_mc05_frozen_manifest.py",
+        "tests/research/reference/mc05_frozen_manifest.json",
+        "docs/validation/mc-05/REPORT.md",
+        "docs/validation/mc-05/run/definition.json",
+        "docs/validation/mc-05/run/deterministic.csv",
+        "docs/validation/mc-05/run/generation.json",
+        "docs/validation/mc-05/run/groups.json",
+        "docs/validation/mc-05/run/paths.csv",
+        "docs/validation/mc-05/run/summary.json",
+        "docs/validation/mc-05/run/tails.json"
+      ],
+      "validation": "Scoped executable consumer closure identifies only original-evidence verifier/helper and one historical identity assertion. Complete mixed test originals preserved before deletion-only split; current algorithms and safety assertions untouched, without redundant numerical testing."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1597,
+    "removed_paths": 1608,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
