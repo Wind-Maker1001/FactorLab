@@ -51720,12 +51720,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 4166,
-      "physical_lines": 73,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 4166,
       "baseline_physical_lines": 73,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": "b94d8b4082fefbd9096d21b9aa1fee09d5d1bc35",
+      "destination": "projects/funding_carry/p16/snapshot/tools/research/report_p16_accounts.py",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "tools/research/run_alpha_discovery.py",
@@ -53396,8 +53399,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3638,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 515,
+    "BASELINE_RETAINED": 3637,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 516,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

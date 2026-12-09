@@ -2092,10 +2092,18 @@
         "src/factorlab/research/p16_basis_carry.py"
       ],
       "validation": "Complete 105-line source and 219-line original test reviewed. Current paired-wallet replay wrapper extracted without numerical changes; fixed selection removed from current tests, replaced with explicit independent synthetic targets. Ten account/financial/reserve cases passed in 1.78 seconds. Three strategy-specific cases preserved privately with all original assertions."
+    },
+    {
+      "project": "p16-combined-carry-report",
+      "research_commit": "b94d8b4082fefbd9096d21b9aa1fee09d5d1bc35",
+      "public_removed": [
+        "tools/research/report_p16_accounts.py"
+      ],
+      "validation": "Complete 74-line historical reporter reviewed; no embedded payload or credentials and no tracked Python caller. Fixed combined family and insufficient 140-day equity coverage conclusion preserved privately. Current inference and independent account audit primitives unchanged; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 638,
+    "removed_paths": 639,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
