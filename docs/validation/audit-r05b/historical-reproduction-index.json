@@ -16643,6 +16643,34 @@
         }
       ],
       "reproduction": "Original qbot source objects and original-head-forensics.json EOL-map receipt; absent receipt is not synthesized."
+    },
+    {
+      "project": "archives/engineering/tdx-delivery-seal",
+      "status": "NOT_RUN_MISSING_ORIGINAL_DELIVERY_INDEX",
+      "original_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+      "required_factorlab": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+      "research_commit": "05fa9248d92ea789df95ff5e3c9426a7e4bf11b5",
+      "assets": [
+        {
+          "source": "tests/research/test_tdx_delivery_seal.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "90ca8701a33ba1712524ac0ded593313f59915b0",
+          "destination": "archives/engineering/tdx-delivery-seal/snapshot/tests/research/test_tdx_delivery_seal.py"
+        },
+        {
+          "source": "examples/research/seal_tdx_delivery.py",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "988c50c4765156f70330aeecbe21bfb3fa5085a4",
+          "destination": "archives/engineering/tdx-delivery-seal/snapshot/examples/research/seal_tdx_delivery.py"
+        }
+      ],
+      "tests": [
+        "tests/research/test_tdx_delivery_seal.py::test_all_published_tdx_files_in_clean_checkout"
+      ],
+      "entrypoints": [
+        "examples/research/seal_tdx_delivery.py"
+      ],
+      "reproduction": "Original TDX Git checkout and V1/V2 delivery index, not current relocated tool identity."
     }
   ]
 }

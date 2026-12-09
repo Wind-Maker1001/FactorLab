@@ -34116,8 +34116,8 @@
       "category": "MIXED_CURRENT_AND_HISTORICAL",
       "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "Separate historical artifact or exact predecessor identity from current synthetic API assertions.",
-      "status": "EXISTING_NODE_PARTITION",
+      "reason": "Synthetic current seal/verify tamper, checkout EOL and path rejection contracts remain public; historical V1/V2 delivery clone assertion retained in original test snapshot.",
+      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
       "purpose": "Commit/checkout byte contracts; these are software delivery tests only.",
       "fixtures": [
         "repository"
@@ -34135,7 +34135,10 @@
         ".gitattributes"
       ],
       "fixture_dependencies": [],
-      "node_decision_reference": "mixed_node_details"
+      "node_decision_reference": "mixed_node_details",
+      "research_commit": "05fa9248d92ea789df95ff5e3c9426a7e4bf11b5",
+      "historical_node": "test_all_published_tdx_files_in_clean_checkout",
+      "reproduction_status": "NOT_RUN_MISSING_ORIGINAL_DELIVERY_INDEX"
     },
     {
       "source": "tests/research/test_tdx_quality_audit.py",

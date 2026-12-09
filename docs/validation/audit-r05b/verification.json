@@ -1615,6 +1615,17 @@
       "public_test_split": "tests/model_readiness/test_source_identity.py",
       "historical_node": "test_historical_git_blobs_and_eol_map_reconstruct_original_raw_receipt",
       "validation": "Only historical node/import and historical selector removed. All current assertion and fixture bodies unchanged, no redundant rerun. Original prerequisite absence recorded, not repaired by fabricated evidence."
+    },
+    {
+      "project": "tdx-delivery-seal",
+      "research_commit": "05fa9248d92ea789df95ff5e3c9426a7e4bf11b5",
+      "public_relocation": {
+        "source": "examples/research/seal_tdx_delivery.py",
+        "destination": "tools/security/seal_delivery.py"
+      },
+      "public_test_split": "tests/research/test_tdx_delivery_seal.py",
+      "historical_node": "test_all_published_tdx_files_in_clean_checkout",
+      "validation": "Targeted collection passed:14 tests collected in 0.67s. Tool bytes and all current assertion bodies unchanged; no numerical tests rerun."
     }
   ],
   "incremental_delivered_inventory": {

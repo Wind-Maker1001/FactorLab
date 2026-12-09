@@ -21,7 +21,6 @@ HISTORY_NODES = [
     'tests/research/test_factor_discovery_integration.py::test_old_factor_golden_configs_and_historical_artifacts_unchanged',
     'tests/research/test_pit_event_evidence.py::test_existing_public_metadata_stays_unknown_without_original_bytes',
     'tests/research/test_pit_event_evidence.py::test_public_receipts_bind_exact_published_bytes_across_checkouts',
-    'tests/research/test_tdx_delivery_seal.py::test_all_published_tdx_files_in_clean_checkout',
     'tests/migration/test_market_structure_preservation.py::test_protected_tracked_content_is_unchanged',
 ]
 UPSTREAM_BOUND = {
