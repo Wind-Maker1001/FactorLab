@@ -54129,12 +54129,15 @@
       "category": "HISTORICAL_RESEARCH",
       "planned_action": "MIGRATE",
       "reason": "Concrete historical project input, orchestration, analysis or frozen reproduction, not a public algorithm.",
-      "bytes": 28343,
-      "physical_lines": 421,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 28343,
       "baseline_physical_lines": 421,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "INHERITED_EXISTING_PER_FILE_DECISION",
+      "research_commit": null,
+      "destination": "projects/monte_carlo/MC05/snapshot/tools/research/mc05_f04c_02_report.py",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "tools/research/measure_research_agent.py",
@@ -56321,7 +56324,7 @@
     "CORE": 365,
     "REPRODUCTION_ONLY": 63,
     "PUBLIC_RESEARCH_INFRASTRUCTURE": 108,
-    "HISTORICAL_RESEARCH": 228,
+    "HISTORICAL_RESEARCH": 227,
     "CURRENT_SOFTWARE_TEST": 936,
     "PUBLIC_FINANCIAL_DOMAIN": 4,
     "TEST_PACKAGE_SUPPORT": 6,
@@ -56338,7 +56341,7 @@
   },
   "counts_by_planned_action": {
     "REVIEW": 706,
-    "MIGRATE": 222,
+    "MIGRATE": 221,
     "KEEP": 1611,
     "ARCHIVE": 60,
     "EXTRACT_PUBLIC_THEN_ARCHIVE": 3,
@@ -56358,8 +56361,8 @@
   },
   "unreviewed_count": 643,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 2650,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1076,
+    "BASELINE_RETAINED": 2649,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 1077,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

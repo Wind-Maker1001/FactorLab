@@ -3664,10 +3664,18 @@
         "configs/research/p21_06_market_economics.json"
       ],
       "validation": "All4 model worker synthetic-fixture tests passed in2.77s; checkpoint, availability, prediction arithmetic, seed/protocol/artifact rejection and weight assertions retained."
+    },
+    {
+      "project": "mc-fixed-report-closure",
+      "preservation_record_commit": "7e6cd0bf2f18108734ffd3fab44e11148da195e0",
+      "public_removed": [
+        "tools/research/mc05_f04c_02_report.py"
+      ],
+      "validation": "Scoped source/test/tool/CI search found no executable callers. Deletion-only historical reporting closure leaves current accounting, financial algorithms and assertions unchanged; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1626,
+    "removed_paths": 1627,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

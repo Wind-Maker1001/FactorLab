@@ -24903,6 +24903,19 @@
       ],
       "preservation_record_commit": "318171a484ec95a5f2245db002441cc8517a1148",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-model-configs-final-preservation"
+    },
+    {
+      "project": "mc-fixed-report-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tools/research/mc05_f04c_02_report.py",
+          "source_commit": "b7d83486f3079c4970834d20f69e154e09b46b2e",
+          "source_blob": "74f00b25fe1a5d572bf27ccd5e413f266678d046"
+        }
+      ],
+      "preservation_record_commit": "7e6cd0bf2f18108734ffd3fab44e11148da195e0",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-report-final-preservation"
     }
   ]
 }
