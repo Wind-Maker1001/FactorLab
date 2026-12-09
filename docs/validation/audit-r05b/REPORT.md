@@ -141,3 +141,5 @@ GET-only recovery tooling remains a current bounded Preview capability; offline 
 P19-06 固定结果族 113 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传原始行情锚点。当前 regime 注册能力和合成断言不变。
 
 P18-02 historical runtime measurement and exact-package qualification evidence archived after research push at `a56ca8eebaf36dd672b5a6d6d1a2c02213e59fd1`; original refusals, failed attempts and frozen-source limits retained. Current operational tools and runtime safety tests remain public.
+
+P19-06 固定结果族 10 项按受限本地归档和原 Git 对象保全后迁出；原版及当前文档版本均保留。科研仓库仅接收保全元数据，不上传内嵌账户标识和冻结 warmup 价格序列。当前 host/runtime 实现及安全断言不变。

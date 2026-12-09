@@ -111481,7 +111481,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p18-01/REPORT.md",
@@ -111491,7 +111491,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p18-01/REPORT.md",
@@ -111501,7 +111501,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p19-01/REPORT.md",
@@ -470999,6 +470999,56 @@
       "destination": "archives/engineering/p14-01/snapshot/docs/validation/p14-01/measurements.json",
       "research_commit": "c47f1b2e49e8909b05443dd05edb37c253d9ec34",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "docs/validation/p18-01/REPORT.md": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p18-01/active-host/44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2/reference.json": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/active-host/44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2/reference.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p18-01/active-host/44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2/replay.json": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/active-host/44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2/replay.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p18-01/active-host/44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2/resumed.json": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/active-host/44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2/resumed.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p18-01/active-host/472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0/reference.json": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/active-host/472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0/reference.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p18-01/active-host/472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0/replay.json": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/active-host/472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0/replay.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p18-01/active-host/472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0/resumed.json": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/active-host/472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0/resumed.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/reference.json": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/reference.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/replay.json": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/replay.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/resumed.json": {
+      "destination": "archives/engineering/p18-01/snapshot/docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/resumed.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     "docs/validation/p18-02/REPORT.md": {
       "destination": "archives/engineering/p18-02/snapshot/docs/validation/p18-02/REPORT.md",

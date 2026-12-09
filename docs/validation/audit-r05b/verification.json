@@ -1920,10 +1920,27 @@
         "docs/validation/p18-02/timeout-backup-qualification.json"
       ],
       "validation": "Full narrative and recursive JSON schemas/string values inspected: timings/resources, package and source identities, rejection/mutation outcomes and test receipts only. No observation rows or account state. Both actual-fleet results declare production_state_used=false. Qualified consumer graph and tracked executable search reviewed; no runtime or assertion change."
+    },
+    {
+      "project": "p18-01-restricted-evidence",
+      "preservation_record_commit": "4f71711ea04e81562223991cdf046088fd3dae35",
+      "public_removed": [
+        "docs/validation/p18-01/REPORT.md",
+        "docs/validation/p18-01/active-host/44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2/reference.json",
+        "docs/validation/p18-01/active-host/44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2/replay.json",
+        "docs/validation/p18-01/active-host/44268d884f53732c67bb8f5999970b1ca3cc7129d90c6e7bbe612ee1d2bf54d2/resumed.json",
+        "docs/validation/p18-01/active-host/472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0/reference.json",
+        "docs/validation/p18-01/active-host/472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0/replay.json",
+        "docs/validation/p18-01/active-host/472fa7508a957e10bc3dd98e065a4c5904732af6d0a8a96f38eeec4fb3c3dfb0/resumed.json",
+        "docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/reference.json",
+        "docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/replay.json",
+        "docs/validation/p18-01/active-host/9f2b272ef0cf96a2da7aafddf95a857b7bfbfabf6830c0e27c22b4011c679c2d/resumed.json"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Saved qualified graph edges and tracked executable search show no current fixed-directory consumer. No runtime or assertion changes. Embedded demo binding identity and frozen warmup series excluded from redistribution; complete receipts and failures retained locally."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 600,
+    "removed_paths": 610,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
