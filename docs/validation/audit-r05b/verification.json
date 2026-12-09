@@ -2944,10 +2944,21 @@
         "docs/validation/p15-04/REPORT.md"
       ],
       "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
+    },
+    {
+      "project": "allocation-study-dossiers",
+      "preservation_record_commit": "6b3152bd1bf33d37789dd812b4c76eb8a8dcd2e9",
+      "public_removed": [
+        "docs/validation/p17-03/REPORT.md",
+        "docs/validation/p17-04/evidence.json",
+        "docs/validation/p17-05/REPORT.md",
+        "docs/validation/p17-06/REPORT.md"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1168,
+    "removed_paths": 1172,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

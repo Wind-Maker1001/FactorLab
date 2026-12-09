@@ -6954,36 +6954,45 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 5834,
-      "physical_lines": 38,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 5834,
       "baseline_physical_lines": 38,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/p17-03/snapshot/docs/validation/p17-03/REPORT.md",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/p17-04/evidence.json",
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 7100,
-      "physical_lines": 208,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 7100,
       "baseline_physical_lines": 208,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/p17-04/snapshot/docs/validation/p17-04/evidence.json",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/p17-05/REPORT.md",
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 95763,
-      "physical_lines": 312,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 95763,
       "baseline_physical_lines": 312,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/p17-05/snapshot/docs/validation/p17-05/REPORT.md",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/p17-05/evidence.json",
@@ -7005,12 +7014,15 @@
       "category": "HISTORICAL_ENGINEERING",
       "planned_action": "MIGRATE",
       "reason": "Completed engineering acceptance/performance dossier, retained as historical evidence rather than current acceptance.",
-      "bytes": 9283,
-      "physical_lines": 150,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 9283,
       "baseline_physical_lines": 150,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT",
+      "decision_status": "RECORDED",
+      "research_commit": null,
+      "destination": "archives/engineering/p17-06/snapshot/docs/validation/p17-06/REPORT.md",
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
     {
       "path": "docs/validation/p18-01/REPORT.md",
@@ -54986,8 +54998,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3108,
-    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 618,
+    "BASELINE_RETAINED": 3104,
+    "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 622,
     "REMOVED_RESEARCH_COMMITTED_PUSHED": 550,
     "NEW": 10
   }

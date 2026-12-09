@@ -21451,6 +21451,34 @@
         }
       ],
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    {
+      "project": "allocation-study-dossiers",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "6b3152bd1bf33d37789dd812b4c76eb8a8dcd2e9",
+      "assets": [
+        {
+          "source": "docs/validation/p17-03/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "2c052872165275fd7a72fd85c24055bec99851d5"
+        },
+        {
+          "source": "docs/validation/p17-04/evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6828f2509b6a494ab9af149115203f39b277942f"
+        },
+        {
+          "source": "docs/validation/p17-05/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e27c058702c072895f621af27d64d3c48eefa3f6"
+        },
+        {
+          "source": "docs/validation/p17-06/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b94b8263047475a049a3187a0771fec798cd68cd"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }
