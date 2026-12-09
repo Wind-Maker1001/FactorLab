@@ -2764,10 +2764,44 @@
         "tools/research/run_grid_parameter_study.py"
       ],
       "validation": "Authoritative current scan and parameter financial suite23 passed in2.65s."
+    },
+    {
+      "project": "model-study-dossiers",
+      "preservation_record_commit": "3ce37a78c70095a891025eb68d606e5837afc1ad",
+      "public_removed": [
+        "docs/validation/p20-r01/REPORT.md",
+        "docs/validation/p20-r01/alpaca-cache-summary.json",
+        "docs/validation/p20-r01/daily-prediction-metrics.csv",
+        "docs/validation/p20-r01/financial-source-audit.json",
+        "docs/validation/p20-r01/implementation-evidence.json",
+        "docs/validation/p20-r01/legacy-maturity-mapping.json",
+        "docs/validation/p20-r01/receipt-upgrade.json",
+        "docs/validation/p20-r01/standard-daily-metrics.csv",
+        "docs/validation/p20-r01/standard-feature-diffs.json",
+        "docs/validation/p20-r01/standard-feature-support.json",
+        "docs/validation/p20-r01/standard-results.json",
+        "docs/validation/p21-03/DEFINITIONS.md",
+        "docs/validation/p21-03/REPORT.md",
+        "docs/validation/p21-03/capacity/capacity.jsonl",
+        "docs/validation/p21-03/empirical/binance-demo/fills.jsonl",
+        "docs/validation/p21-03/empirical/binance-demo/groups.jsonl",
+        "docs/validation/p21-03/empirical/binance-demo/orders.jsonl",
+        "docs/validation/p21-03/empirical/binance-demo/summary.json",
+        "docs/validation/p21-03/empirical/funding-carry/fills.jsonl",
+        "docs/validation/p21-03/empirical/funding-carry/groups.jsonl",
+        "docs/validation/p21-03/empirical/funding-carry/orders.jsonl",
+        "docs/validation/p21-03/empirical/funding-carry/summary.json",
+        "docs/validation/p21-03/empirical/reconciliation.json",
+        "docs/validation/p21-03/nautilus-environment.txt",
+        "docs/validation/p21-03/nautilus.json",
+        "docs/validation/p21-03/performance-10000.json",
+        "docs/validation/p21-03/performance-100000.json"
+      ],
+      "validation": "Original Git objects readable; original and current file versions written and byte-compared in exclusive local archive before removal. Scoped source/test/tool searches found no dossier reader. Existing lifecycle/controller extraction complete. Result payloads restricted locally; no current runtime or assertion changes and no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 1022,
+    "removed_paths": 1049,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

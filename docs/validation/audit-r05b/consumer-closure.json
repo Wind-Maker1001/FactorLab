@@ -112051,7 +112051,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p20-r01/REPORT.md",
@@ -112061,7 +112061,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p20-r01/REPORT.md",
@@ -112071,7 +112071,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p20-r01/legacy-maturity-mapping.json",
@@ -112081,7 +112081,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p20-r01/legacy-maturity-mapping.json",
@@ -112091,7 +112091,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_RESEARCH",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p21-01/REPORT.md",
@@ -112111,7 +112111,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p21-03/REPORT.md",
@@ -112121,7 +112121,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p21-03/REPORT.md",
@@ -112131,7 +112131,7 @@
       "symbols": "",
       "consumer_action": "MIGRATE",
       "consumer_category": "HISTORICAL_ENGINEERING",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "docs/validation/p21-03/empirical/alpaca-paper.json",
@@ -474175,6 +474175,61 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/p20-r01/REPORT.md": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/alpaca-cache-summary.json": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/alpaca-cache-summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/daily-prediction-metrics.csv": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/daily-prediction-metrics.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/financial-source-audit.json": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/financial-source-audit.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/implementation-evidence.json": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/implementation-evidence.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/legacy-maturity-mapping.json": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/legacy-maturity-mapping.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/receipt-upgrade.json": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/receipt-upgrade.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/standard-daily-metrics.csv": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/standard-daily-metrics.csv",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/standard-feature-diffs.json": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/standard-feature-diffs.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/standard-feature-support.json": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/standard-feature-support.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p20-r01/standard-results.json": {
+      "destination": "projects/model_benchmarks/snapshot/docs/validation/p20-r01/standard-results.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p21-02/IMPLEMENTATION.md": {
       "destination": "archives/engineering/p21-02/snapshot/docs/validation/p21-02/IMPLEMENTATION.md",
       "research_commit": null,
@@ -474195,8 +474250,88 @@
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },
+    "docs/validation/p21-03/DEFINITIONS.md": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/DEFINITIONS.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/REPORT.md": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/REPORT.md",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/capacity/capacity.jsonl": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/capacity/capacity.jsonl",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
     "docs/validation/p21-03/empirical/alpaca-paper.json": {
       "destination": null,
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/empirical/binance-demo/fills.jsonl": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/empirical/binance-demo/fills.jsonl",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/empirical/binance-demo/groups.jsonl": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/empirical/binance-demo/groups.jsonl",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/empirical/binance-demo/orders.jsonl": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/empirical/binance-demo/orders.jsonl",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/empirical/binance-demo/summary.json": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/empirical/binance-demo/summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/empirical/funding-carry/fills.jsonl": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/empirical/funding-carry/fills.jsonl",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/empirical/funding-carry/groups.jsonl": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/empirical/funding-carry/groups.jsonl",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/empirical/funding-carry/orders.jsonl": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/empirical/funding-carry/orders.jsonl",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/empirical/funding-carry/summary.json": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/empirical/funding-carry/summary.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/empirical/reconciliation.json": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/empirical/reconciliation.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/nautilus-environment.txt": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/nautilus-environment.txt",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/nautilus.json": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/nautilus.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/performance-10000.json": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/performance-10000.json",
+      "research_commit": null,
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
+    },
+    "docs/validation/p21-03/performance-100000.json": {
+      "destination": "archives/engineering/p21-03/snapshot/docs/validation/p21-03/performance-100000.json",
       "research_commit": null,
       "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     },

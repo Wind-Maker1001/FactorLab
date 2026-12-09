@@ -20661,6 +20661,149 @@
       ],
       "preservation_record_commit": "0ee623499fd9c1bcde83816073920423dd4160f8",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-campaigns-final-preservation"
+    },
+    {
+      "project": "model-study-dossiers",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "3ce37a78c70095a891025eb68d606e5837afc1ad",
+      "assets": [
+        {
+          "source": "docs/validation/p20-r01/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f0666433f90f492cd54a936486293be64dd27039"
+        },
+        {
+          "source": "docs/validation/p20-r01/alpaca-cache-summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f63708622bb22eeb8e755798b463dc4470595e1a"
+        },
+        {
+          "source": "docs/validation/p20-r01/daily-prediction-metrics.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f3835a58ca2a40801f56446d14da9648002b9d66"
+        },
+        {
+          "source": "docs/validation/p20-r01/financial-source-audit.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6ca7ca581dc0ee3866ee97f3ac8c3d26a63f8094"
+        },
+        {
+          "source": "docs/validation/p20-r01/implementation-evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "baf5713dd9e3c0a84065c624948c8a4ad12735c5"
+        },
+        {
+          "source": "docs/validation/p20-r01/legacy-maturity-mapping.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "55ebede2715a73951635aae9cda83f853c7c0d93"
+        },
+        {
+          "source": "docs/validation/p20-r01/receipt-upgrade.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f1e1f8a20d2eb376ff3f58c3f9575e62e241fff8"
+        },
+        {
+          "source": "docs/validation/p20-r01/standard-daily-metrics.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "83d34fba79d843ce39889f664abaa0e8fe370ece"
+        },
+        {
+          "source": "docs/validation/p20-r01/standard-feature-diffs.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d0c317024467a2ec4eb5861cac40b9a6757ca8f4"
+        },
+        {
+          "source": "docs/validation/p20-r01/standard-feature-support.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "7503c10aa40b152f9f7641365e0777a379ed76dd"
+        },
+        {
+          "source": "docs/validation/p20-r01/standard-results.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "05afb5f8fb53baf58db365a06e5f8195a874becd"
+        },
+        {
+          "source": "docs/validation/p21-03/DEFINITIONS.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "481fc6cdaf6a6479b0a2344de4ed76a966b6c9ac"
+        },
+        {
+          "source": "docs/validation/p21-03/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e57dd04e05bb5cb333b39128196d7cf0b3a87b94"
+        },
+        {
+          "source": "docs/validation/p21-03/capacity/capacity.jsonl",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "054324bd7e748d86cf9394f9d1054c93b0083752"
+        },
+        {
+          "source": "docs/validation/p21-03/empirical/binance-demo/fills.jsonl",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ba36bb55f3f145278f98deeb8addbeee3983b93b"
+        },
+        {
+          "source": "docs/validation/p21-03/empirical/binance-demo/groups.jsonl",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e7f3901c441a52aab4c73660729043daac255b08"
+        },
+        {
+          "source": "docs/validation/p21-03/empirical/binance-demo/orders.jsonl",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0d75c0c91df9af510c3135d5e576c059e0ba589f"
+        },
+        {
+          "source": "docs/validation/p21-03/empirical/binance-demo/summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d9d3a617760580e1294cb9b0c94e4ab4d7b0c6ae"
+        },
+        {
+          "source": "docs/validation/p21-03/empirical/funding-carry/fills.jsonl",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "8c00ffb6de30e4e442f4a0c6744f77bea94b187c"
+        },
+        {
+          "source": "docs/validation/p21-03/empirical/funding-carry/groups.jsonl",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a852fe3421d53696b2f9cbf41e07c83bccc94ebe"
+        },
+        {
+          "source": "docs/validation/p21-03/empirical/funding-carry/orders.jsonl",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "8b3a4fe39f481bbea3be803a1a7940fd2b18e948"
+        },
+        {
+          "source": "docs/validation/p21-03/empirical/funding-carry/summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "24cc30311b4c3a34b76d6e51f8c1fdf3e579bb43"
+        },
+        {
+          "source": "docs/validation/p21-03/empirical/reconciliation.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e5496cd2b8110108df660e775e009e9cf3494e6e"
+        },
+        {
+          "source": "docs/validation/p21-03/nautilus-environment.txt",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c840fcc6e68841dff3b610114dacb22004291faf"
+        },
+        {
+          "source": "docs/validation/p21-03/nautilus.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "8bc9950a34ba47e1205dd46df73170ca7f6e6e9b"
+        },
+        {
+          "source": "docs/validation/p21-03/performance-10000.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f6356e2c377983fbcec175971e0cd9528ee4d99b"
+        },
+        {
+          "source": "docs/validation/p21-03/performance-100000.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b56c12b739d2c2dcff0855fb67e8e372b770708a"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }
