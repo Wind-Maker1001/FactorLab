@@ -2913,5 +2913,33 @@
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
+  ],
+  "installed_validation": [
+    {
+      "wheel": "audit-r05b-p22-wheel/factorlab-0.1.0.dev0-py3-none-any.whl",
+      "kind": "COMMITTED_RESEARCH_WHEEL_INTERMEDIATE_NOT_FINAL",
+      "isolated_environment": "audit-r05b-installed",
+      "outside_checkout": true,
+      "pythonpath": false,
+      "console_scripts": {
+        "factorlab": 0,
+        "factorlab-demo": 0,
+        "factorlab-maintenance": 0,
+        "factorlab-research": 0,
+        "factorlab-research-mcp": 0
+      },
+      "maintenance_providers": {
+        "models": true,
+        "prospective": true,
+        "ridge": true
+      },
+      "resources": {
+        "colab_job.py": true,
+        "colab_resources.py": true,
+        "research-build.json": true
+      },
+      "subprocess_test": "1 passed in5.30s: isolated installed module, real RSS sampling and NOT_COMPUTABLE rejection",
+      "final_ordinary_wheel": "PENDING_REMAINING_SOURCE_CLOSURES"
+    }
   ]
 }

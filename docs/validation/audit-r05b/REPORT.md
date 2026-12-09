@@ -269,3 +269,5 @@ Current registered regime and budget consumers use equivalent existing owners. D
 Current shared accounting, valuation, execution, risk and entitlement contracts retained with caller-owned identities. Historical run/export/plot/tracker controllers and exclusive tests preserved locally and retired jointly.
 
 Fixed MC capacity runner, finite parameter enumeration, cell campaign orchestration and parameter CLI retired jointly. Generic registered scan, input helpers, financial reductions and passive controls retained; complete originals locally preserved.
+
+Intermediate committed research wheel validated outside checkout in an isolated environment without PYTHONPATH: all five console entrypoints, three maintenance providers and packaged Colab/build resources loaded. Actual isolated study subprocess/RSS/rejection test passed. Final ordinary-wheel validation follows remaining source closures.
