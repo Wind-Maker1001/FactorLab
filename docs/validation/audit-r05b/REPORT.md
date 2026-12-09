@@ -357,3 +357,5 @@ Current configuration, notice provenance, market admission, forward and diagnost
 Current lifecycle engine retains financial, FIFO, funding and cancel/fill contracts. Unified execution forwards caller instrument and opening wallet including CASH accounting. Unconsumed historical S02 handoff publisher and official Gen1/Gen2 reconstruction retire with only their exclusive assertions; unused imports are removed.
 
 Unconsumed P16 report controllers bind historical candidate/control capture layouts, fixed10000 capital and BTC benchmark assumptions. Complete source is preserved locally; current basis/liquidity replay, generic metrics and account audit contracts remain in their existing public owners.
+
+Current registered model workers, Monte Carlo execution/statistics/resource contracts and synthetic risk comparison remain public after concrete campaign boundaries close. Independently declared source identities and pre-execution admission remain safety contracts.

@@ -33854,10 +33854,9 @@
     {
       "source": "src/factorlab/experiments/mc05_f06.py",
       "family": "mc-05-grid-tail",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "caller-definition bounded chunk generation, versioned injective RNG allocation, unsupported-path retention and audit-before-completion.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc05_f06.py",
       "r05_previous_action": "HOLD",
       "r05_consumers": [
@@ -33922,15 +33921,15 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "caller-definition bounded chunk generation, versioned injective RNG allocation, unsupported-path retention and audit-before-completion.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/experiments/mc05_f06_audit.py",
       "family": "mc-05-grid-tail",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current independent selected-path replay, exact quote regeneration, backend/Paper trace and FIFO reconciliation. Caller execution identity now propagates to actual Paper owner; no fixed campaign instrument override remains.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc05_f06_audit.py",
       "module_header": "Selected-path Paper/FIFO evidence, not population risk estimation.",
       "callables": [
@@ -33962,15 +33961,15 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "Current independent selected-path replay, exact quote regeneration, backend/Paper trace and FIFO reconciliation. Caller execution identity now propagates to actual Paper owner; no fixed campaign instrument override remains.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/experiments/mc05_f06_statistics.py",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "reusable participation/tail intervals, paired nested-prefix differences and seed dispersion.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc05_f06_statistics.py",
       "module_header": "Exact all-path F06 summaries and shared-prefix simulation uncertainty.",
       "callables": [
@@ -34068,7 +34067,9 @@
       "bytes": 14343,
       "physical_lines": 278,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "reusable participation/tail intervals, paired nested-prefix differences and seed dispersion."
     },
     {
       "source": "src/factorlab/experiments/mc_colab_benchmark.py",
@@ -34209,10 +34210,9 @@
     {
       "source": "src/factorlab/experiments/mc_grid_tail_convergence.py",
       "family": "mc-05-grid-tail",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "bounded process workers, completed-prefix interruption evidence, digest identity and grouped statistics.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc_grid_tail_convergence.py",
       "module_header": "Participation-conditioned tail uncertainty for complete Grid Paper accounts.",
       "callables": [
@@ -34379,15 +34379,15 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "bounded process workers, completed-prefix interruption evidence, digest identity and grouped statistics.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f03_financial.py",
       "family": "mc-05-grid-tail",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "current account diagnostics, event/regime/participation attribution and tail-support sizing.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc_grid_tail_f03_financial.py",
       "module_header": "Economic diagnostics for MC-05-F03 close-quote Grid accounts.",
       "callables": [
@@ -34469,15 +34469,15 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "current account diagnostics, event/regime/participation attribution and tail-support sizing.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f03_report.py",
       "family": "mc-05-grid-tail",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "actual serial/parallel, quote digest, latent event and baseline comparison. Historical baseline path replaced by mandatory caller input and joint CLI closure.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc_grid_tail_f03_report.py",
       "r05_previous_action": "HOLD",
       "r05_consumers": [
@@ -34532,15 +34532,15 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "actual serial/parallel, quote digest, latent event and baseline comparison. Historical baseline path replaced by mandatory caller input and joint CLI closure.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f03_resources.py",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "measured resource monitoring/admission and whole-group refusal safety.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc_grid_tail_f03_resources.py",
       "module_header": "Offline F03 parallel resource measurements and complete-group admission.",
       "callables": [
@@ -34583,20 +34583,21 @@
       "bytes": 11201,
       "physical_lines": 223,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "implemented_public_extractions": {
         "ResourceMonitor": "src/factorlab/experiments/research_resources.py",
         "_cpu_accounting": "src/factorlab/experiments/research_resources.py"
       },
-      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED"
+      "extraction_status": "CURRENT_CONSUMERS_REDIRECTED_HISTORICAL_SOURCE_NOT_REMOVED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "measured resource monitoring/admission and whole-group refusal safety."
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f03_statistics.py",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "empirical tail support, grouped intervals and convergence precision diagnostics over supplied rows.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc_grid_tail_f03_statistics.py",
       "module_header": "Preregistered, nested path analysis for the MC-05-F03 offline Paper study.",
       "callables": [
@@ -34694,15 +34695,16 @@
       "bytes": 18186,
       "physical_lines": 339,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "empirical tail support, grouped intervals and convergence precision diagnostics over supplied rows."
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f04a.py",
       "family": "mc-05-grid-tail",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "caller-design paired TTL execution, exact baseline tuple identity, serial/parallel equality and resource/evidence caps.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc_grid_tail_f04a.py",
       "r05_previous_action": "HOLD",
       "r05_consumers": [
@@ -34808,15 +34810,15 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "caller-design paired TTL execution, exact baseline tuple identity, serial/parallel equality and resource/evidence caps.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f04a_diagnostics.py",
       "family": "mc-05-grid-tail",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "observed order lifecycle, terminal confirmation and market touch diagnostics from actual accounts.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc_grid_tail_f04a_diagnostics.py",
       "r05_previous_action": "HOLD",
       "r05_consumers": [
@@ -34861,15 +34863,15 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "observed order lifecycle, terminal confirmation and market touch diagnostics from actual accounts.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f04a_report.py",
       "family": "mc-05-grid-tail",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "paired participation transitions and financial/tail summaries over supplied complete account sets; protocol labels alone are not fixed dataset ownership.",
       "destination": "reproduction/mc-05-grid-tail/snapshot/src/factorlab/experiments/mc_grid_tail_f04a_report.py",
       "r05_previous_action": "HOLD",
       "r05_consumers": [
@@ -35016,7 +35018,9 @@
       "bytes": 26593,
       "physical_lines": 448,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "paired participation transitions and financial/tail summaries over supplied complete account sets; protocol labels alone are not fixed dataset ownership."
     },
     {
       "source": "src/factorlab/experiments/mc_grid_tail_f04c_cases.py",
@@ -35231,10 +35235,9 @@
     {
       "source": "src/factorlab/experiments/mc_regime_jump.py",
       "family": "public-orchestration-operation",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current calibrated generator construction and bounded scenarios. Caller execution identity/capital/costs now reach actual Paper accounts and matching statistical denominators.",
       "destination": "reproduction/historical_workflows/snapshot/src/factorlab/experiments/mc_regime_jump.py",
       "module_header": "Bounded MC-03 comparisons through the existing close-only Grid account.",
       "callables": [
@@ -35286,7 +35289,8 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "Current calibrated generator construction and bounded scenarios. Caller execution identity/capital/costs now reach actual Paper accounts and matching statistical denominators.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/experiments/mc_regime_risk_budget.py",
@@ -35354,10 +35358,9 @@
     {
       "source": "src/factorlab/experiments/mc_tail_reliability.py",
       "family": "public-orchestration-operation",
-      "action": "SPLIT",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "availability-aware calibration, complete seed/size groups, explicit budget skips and tail reliability. Implicit historical grid paths replaced with mandatory caller config/rules.",
       "destination": "reproduction/historical_workflows/snapshot/src/factorlab/experiments/mc_tail_reliability.py",
       "r05_previous_action": "HOLD",
       "r05_consumers": [
@@ -35402,7 +35405,8 @@
       "preservation_record_commit": "80d73e524711dd70d14ee6dfeff6420e932a7e4b",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-execution-final-preservation",
       "redistribution_review": "EXCLUDED",
-      "consumer_closure": "Current Monte Carlo workers retain execution, replay, RNG and statistical formulas. Caller-declared capital, market, instrument and costs drive actual Paper accounts and matching risk denominators. Launchers require caller definitions; Paper imports use the existing research.paper owner."
+      "consumer_closure": "availability-aware calibration, complete seed/size groups, explicit budget skips and tail reliability. Implicit historical grid paths replaced with mandatory caller config/rules.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/experiments/model_benchmark_workloads.py",
@@ -38614,10 +38618,9 @@
     {
       "source": "src/factorlab/experiments/structured_risk_study.py",
       "family": "public-orchestration-operation",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "suggested_minimal_adaptations": "Preserve original layout/commit and jointly migrate historical callers/assets; old hashes run original checkout.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current structured_risk_synthetic example and tests exercise supplied-input risk-arm comparison, actual execution feedback, failed-arm termination, search accounting and qualification gates.",
       "destination": "reproduction/historical_workflows/snapshot/src/factorlab/experiments/structured_risk_study.py",
       "module_header": "Frozen risk-arm comparison over the existing incremental execution account.",
       "callables": [
@@ -38639,7 +38642,9 @@
       "bytes": 10661,
       "physical_lines": 168,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current structured_risk_synthetic example and tests exercise supplied-input risk-arm comparison, actual execution feedback, failed-arm termination, search accounting and qualification gates."
     },
     {
       "source": "src/factorlab/experiments/tracker.py",
@@ -49250,10 +49255,9 @@
     {
       "source": "src/factorlab/research/model_benchmark/standard_worker.py",
       "family": "p20-model-benchmark",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Registered adapter consumes frozen P20 benchmark admission, seed matrix and receipt identities; generic TrainingRequest/model_lifecycle machinery already exists independently. Historical consumer migrates with protocol, not promoted by copying dated worker.",
-      "suggested_minimal_adaptations": "Archive frozen worker and registered benchmark adapter together; no duplicate generic training engine.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current model_benchmark_workloads.run_standard consumer executes caller-owned TrainingRequest/model choices with independently pinned protocol and public model source identities. Current model factory, sampler and train-fitted preprocessing remain public.",
       "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/standard_worker.py",
       "module_header": "One public TrainingRequest attempt against the new standard panel family.",
       "callables": [
@@ -49281,9 +49285,10 @@
       "bytes": 9326,
       "physical_lines": 139,
       "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "NOT_STARTED",
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
       "research_commit": "a113418bcb1904b83618dc7d26a8042390c1ad13",
-      "consumer_closure": "Registered standard worker no longer depends on frozen standard controller; caller declares study identity and seeds. Numerical differential extracted unchanged to existing diagnostics. Historical standard controller consumer closure still pending."
+      "consumer_closure": "Current model_benchmark_workloads.run_standard consumer executes caller-owned TrainingRequest/model choices with independently pinned protocol and public model source identities. Current model factory, sampler and train-fitted preprocessing remain public.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE"
     },
     {
       "source": "src/factorlab/research/model_benchmark/suite.py",
@@ -49377,10 +49382,9 @@
     {
       "source": "src/factorlab/research/model_benchmark/worker.py",
       "family": "p20-model-benchmark",
-      "action": "ARCHIVE",
-      "lifecycle": "REPRODUCTION_ONLY",
-      "reason": "Registered adapter consumes frozen P20 benchmark admission, seed matrix and receipt identities; generic TrainingRequest/model_lifecycle machinery already exists independently. Historical consumer migrates with protocol, not promoted by copying dated worker.",
-      "suggested_minimal_adaptations": "Archive frozen worker and registered benchmark adapter together; no duplicate generic training engine.",
+      "action": "KEEP",
+      "lifecycle": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "reason": "Current model_benchmark_workloads.run_model consumer executes declared public/external model arms over verified caller bundles. Pre-execution implementation admission and source-byte identity are current safety contracts, not historical result reproduction.",
       "destination": "reproduction/p20-model-benchmark/snapshot/src/factorlab/research/model_benchmark/worker.py",
       "module_header": "Single-process model arms on the verified external benchmark matrix.",
       "callables": [
@@ -49423,7 +49427,9 @@
       "bytes": 13625,
       "physical_lines": 243,
       "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "public_removal": "CURRENT_PUBLIC_CONTRACT_RETAINED",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "consumer_closure": "Current model_benchmark_workloads.run_model consumer executes declared public/external model arms over verified caller bundles. Pre-execution implementation admission and source-byte identity are current safety contracts, not historical result reproduction."
     },
     {
       "source": "src/factorlab/research/model_drift/__init__.py",

@@ -3807,6 +3807,27 @@
         "examples/research/grid_paper_demo.py"
       ],
       "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
+    },
+    {
+      "paths": [
+        "src/factorlab/experiments/mc05_f06.py",
+        "src/factorlab/experiments/mc05_f06_audit.py",
+        "src/factorlab/experiments/mc05_f06_statistics.py",
+        "src/factorlab/experiments/mc_grid_tail_convergence.py",
+        "src/factorlab/experiments/mc_grid_tail_f03_financial.py",
+        "src/factorlab/experiments/mc_grid_tail_f03_report.py",
+        "src/factorlab/experiments/mc_grid_tail_f03_resources.py",
+        "src/factorlab/experiments/mc_grid_tail_f03_statistics.py",
+        "src/factorlab/experiments/mc_grid_tail_f04a.py",
+        "src/factorlab/experiments/mc_grid_tail_f04a_diagnostics.py",
+        "src/factorlab/experiments/mc_grid_tail_f04a_report.py",
+        "src/factorlab/experiments/mc_regime_jump.py",
+        "src/factorlab/experiments/mc_tail_reliability.py",
+        "src/factorlab/research/model_benchmark/standard_worker.py",
+        "src/factorlab/research/model_benchmark/worker.py",
+        "src/factorlab/experiments/structured_risk_study.py"
+      ],
+      "evidence": "Scoped current source/consumer review corrects pre-extraction saved map. No implementation changes or tests required; registered/OOS safety contracts retained."
     }
   ],
   "installed_validation": [

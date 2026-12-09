@@ -30465,39 +30465,39 @@
     },
     {
       "path": "src/factorlab/experiments/mc05_f06.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "caller-definition bounded chunk generation, versioned injective RNG allocation, unsupported-path retention and audit-before-completion.",
       "bytes": 15414,
       "physical_lines": 274,
       "baseline_bytes": 15414,
       "baseline_physical_lines": 274,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc05_f06_audit.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current independent selected-path replay, exact quote regeneration, backend/Paper trace and FIFO reconciliation. Caller execution identity now propagates to actual Paper owner; no fixed campaign instrument override remains.",
       "bytes": 7904,
       "physical_lines": 137,
       "baseline_bytes": 7904,
       "baseline_physical_lines": 137,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc05_f06_statistics.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "reusable participation/tail intervals, paired nested-prefix differences and seed dispersion.",
       "bytes": 14343,
       "physical_lines": 278,
       "baseline_bytes": 14343,
       "baseline_physical_lines": 278,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_colab_benchmark.py",
@@ -30513,99 +30513,99 @@
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_convergence.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "bounded process workers, completed-prefix interruption evidence, digest identity and grouped statistics.",
       "bytes": 28868,
       "physical_lines": 480,
       "baseline_bytes": 28868,
       "baseline_physical_lines": 480,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_f03_financial.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "current account diagnostics, event/regime/participation attribution and tail-support sizing.",
       "bytes": 22383,
       "physical_lines": 363,
       "baseline_bytes": 22383,
       "baseline_physical_lines": 363,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_f03_report.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "actual serial/parallel, quote digest, latent event and baseline comparison. Historical baseline path replaced by mandatory caller input and joint CLI closure.",
       "bytes": 16322,
       "physical_lines": 236,
       "baseline_bytes": 16322,
       "baseline_physical_lines": 236,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_f03_resources.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "measured resource monitoring/admission and whole-group refusal safety.",
       "bytes": 11201,
       "physical_lines": 223,
       "baseline_bytes": 11201,
       "baseline_physical_lines": 223,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_f03_statistics.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "empirical tail support, grouped intervals and convergence precision diagnostics over supplied rows.",
       "bytes": 18186,
       "physical_lines": 339,
       "baseline_bytes": 18186,
       "baseline_physical_lines": 339,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_f04a.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "caller-design paired TTL execution, exact baseline tuple identity, serial/parallel equality and resource/evidence caps.",
       "bytes": 18627,
       "physical_lines": 334,
       "baseline_bytes": 18627,
       "baseline_physical_lines": 334,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_f04a_diagnostics.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "observed order lifecycle, terminal confirmation and market touch diagnostics from actual accounts.",
       "bytes": 6317,
       "physical_lines": 127,
       "baseline_bytes": 6317,
       "baseline_physical_lines": 127,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_f04a_report.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "paired participation transitions and financial/tail summaries over supplied complete account sets; protocol labels alone are not fixed dataset ownership.",
       "bytes": 26593,
       "physical_lines": 448,
       "baseline_bytes": 26593,
       "baseline_physical_lines": 448,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_grid_tail_f04c_cases.py",
@@ -30648,15 +30648,15 @@
     },
     {
       "path": "src/factorlab/experiments/mc_regime_jump.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current calibrated generator construction and bounded scenarios. Caller execution identity/capital/costs now reach actual Paper accounts and matching statistical denominators.",
       "bytes": 8890,
       "physical_lines": 149,
       "baseline_bytes": 8890,
       "baseline_physical_lines": 149,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/mc_regime_risk_budget.py",
@@ -30672,15 +30672,15 @@
     },
     {
       "path": "src/factorlab/experiments/mc_tail_reliability.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "availability-aware calibration, complete seed/size groups, explicit budget skips and tail reliability. Implicit historical grid paths replaced with mandatory caller config/rules.",
       "bytes": 12289,
       "physical_lines": 209,
       "baseline_bytes": 12289,
       "baseline_physical_lines": 209,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/model_benchmark_workloads.py",
@@ -31194,15 +31194,15 @@
     },
     {
       "path": "src/factorlab/experiments/structured_risk_study.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current structured_risk_synthetic example and tests exercise supplied-input risk-arm comparison, actual execution feedback, failed-arm termination, search accounting and qualification gates.",
       "bytes": 10661,
       "physical_lines": 168,
       "baseline_bytes": 10661,
       "baseline_physical_lines": 168,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/experiments/tracker.py",
@@ -35871,15 +35871,15 @@
     },
     {
       "path": "src/factorlab/research/model_benchmark/standard_worker.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Registered adapter consumes frozen P20 benchmark admission, seed matrix and receipt identities; generic TrainingRequest/model_lifecycle machinery already exists independently. Historical consumer migrates with protocol, not promoted by copying dated worker.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current model_benchmark_workloads.run_standard consumer executes caller-owned TrainingRequest/model choices with independently pinned protocol and public model source identities. Current model factory, sampler and train-fitted preprocessing remain public.",
       "bytes": 9326,
       "physical_lines": 139,
       "baseline_bytes": 9326,
       "baseline_physical_lines": 139,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/research/model_benchmark/suite.py",
@@ -35928,15 +35928,15 @@
     },
     {
       "path": "src/factorlab/research/model_benchmark/worker.py",
-      "category": "REPRODUCTION_ONLY",
-      "planned_action": "ARCHIVE",
-      "reason": "Registered adapter consumes frozen P20 benchmark admission, seed matrix and receipt identities; generic TrainingRequest/model_lifecycle machinery already exists independently. Historical consumer migrates with protocol, not promoted by copying dated worker.",
+      "category": "PUBLIC_RESEARCH_INFRASTRUCTURE",
+      "planned_action": "KEEP",
+      "reason": "Current model_benchmark_workloads.run_model consumer executes declared public/external model arms over verified caller bundles. Pre-execution implementation admission and source-byte identity are current safety contracts, not historical result reproduction.",
       "bytes": 13625,
       "physical_lines": 243,
       "baseline_bytes": 13625,
       "baseline_physical_lines": 243,
       "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "decision_status": "REVIEWED_CURRENT_CONSUMERS"
     },
     {
       "path": "src/factorlab/research/model_drift/__init__.py",
