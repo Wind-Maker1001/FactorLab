@@ -23,6 +23,48 @@ from factorlab.research.multi_mechanism_signals import candidates, target_weight
 from factorlab.research.regime_optimization import ParameterMapping, parameter_mappings, select_candidates
 
 
+def study_configuration():
+    return dict(
+        schema_version=1, study_id='synthetic-regime-contract',
+        qualification='CONDITIONAL_SYNTHETIC', data_version='0' * 64,
+        symbols=['BTCUSDT', 'ETHUSDT'], grid_symbol='BTCUSDT', regime_asset='BTCUSDT',
+        regime=dict(trend_window=168, volatility_window=24, trend_quantile=.33,
+                    volatility_quantile=.5, minimum_fit_observations=100),
+        minimum_state_observations=24,
+        selection_objective='maximum_mean_net_daily_account_return',
+        tie_break='declared_candidate_order', grid_entry_factors=[.5, .75, 1.],
+        signal_candidates=['dual_ma_24_168', 'dual_ma_72_504'],
+        high_volatility_risk_multipliers=[.5, .75, 1.],
+        low_volatility_risk_multiplier=1.,
+        unknown_state='validation_selected_fixed_candidate_and_fixed_risk',
+        arms=['A', 'B', 'C', 'D', 'STATIC'],
+        execution=dict(capital=10000., fee_rate=.0003, slippage_bps=2.,
+                       participation=.01, rebalance_hours=24, terminal_liquidation=False,
+                       funding='historical_settlements_before_exact_tie_fills',
+                       grid_execution='existing_close_quote_paper',
+                       signal_execution='existing_next_bar_shared_account'),
+        grid=dict(half_width=.2, levels=8, order_capital_fraction=.05,
+                  inventory_capital_fraction=.9, max_turnover=10, max_drawdown=.2,
+                  breakout='pause', budget_breach='EXISTING_FULL_POSITION_EXIT_NO_AUTO_RESTART',
+                  geometry='common_fixed_anchor_at_prior_close_of_account_inception'),
+        folds=[dict(id='f1', train=['2023-01-01T00:00:00Z', '2024-01-01T00:00:00Z'],
+                    validation=['2024-01-01T00:00:00Z', '2024-03-01T00:00:00Z'],
+                    test=['2024-03-01T00:00:00Z', '2024-07-01T00:00:00Z']),
+               dict(id='f2', train=['2023-01-01T00:00:00Z', '2024-05-01T00:00:00Z'],
+                    validation=['2024-05-01T00:00:00Z', '2024-07-01T00:00:00Z'],
+                    test=['2024-07-01T00:00:00Z', '2024-11-01T00:00:00Z'])],
+        primary=dict(contrast='D-A', statistic='mean_paired_daily_net_return',
+                     alternative='greater', alpha=.05, holm_family=['grid:D-A', 'signal:D-A']),
+        secondary_contrasts=['B-A', 'C-A', 'D-B', 'D-C', 'D-STATIC'],
+        inference=dict(confidence_level=.95, hac_lags=20, bootstrap_block_days=20,
+                       bootstrap_repetitions=2000, min_valid_days=60, min_coverage=.8,
+                       holding_days=1, random_seed=1906),
+        stationary_mean_block_length=20.,
+        overfitting=dict(partitions=8, benchmark_annual_sharpe=1.,
+                         actual_search_scope='per_fold_validation_mapping_family_only'),
+        no_test_rescue=True, production_execution=False)
+
+
 BARS = 2160
 
 

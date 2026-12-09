@@ -470975,6 +470975,11 @@
       "research_commit": "c39264c910cdfa77969fb4ed817b19b9a65b2040",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
+    "configs/research/p19_06_regime_optimization.json": {
+      "destination": "reproduction/p19_06_regime_optimization/snapshot/configs/research/p19_06_regime_optimization.json",
+      "research_commit": "6a6f46b06dd810e7a73d003a6cb0377f15f72a57",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
     "configs/research/p5-r02-601857-2018.json": {
       "destination": "reproduction/p5-r02-601857-2018/snapshot/configs/research/p5-r02-601857-2018.json",
       "research_commit": "13689e4c69dd44f7c8bd09f155cdde11ef2bc34a",

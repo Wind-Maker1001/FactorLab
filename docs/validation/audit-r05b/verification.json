@@ -1984,10 +1984,18 @@
         "docs/validation/p10-04/REPORT.md"
       ],
       "validation": "Full 225-line report reviewed: authored conclusions and aggregate metrics only, no raw vendor observations or credential payload. Qualified graph references are historical audit metadata. No executable or assertion change; no test rerun."
+    },
+    {
+      "project": "regime-fixed-configuration",
+      "research_commit": "6a6f46b06dd810e7a73d003a6cb0377f15f72a57",
+      "public_removed": [
+        "configs/research/p19_06_regime_optimization.json"
+      ],
+      "validation": "Configuration fully reviewed: parameters and source identity only, no input observations or credentials. Current consumer closure: 6 passed in 25.86 seconds across regime orchestration, full account workloads and protocol rejection. Assertions unchanged; includes selection maps, negative direction/Holm correction, funding/accounting, Tracker and selection lock."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 621,
+    "removed_paths": 622,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

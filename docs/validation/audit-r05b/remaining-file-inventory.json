@@ -768,12 +768,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 2924,
-      "physical_lines": 35,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 2924,
       "baseline_physical_lines": 35,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "6a6f46b06dd810e7a73d003a6cb0377f15f72a57",
+      "destination": "reproduction/p19_06_regime_optimization/snapshot/configs/research/p19_06_regime_optimization.json",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "configs/research/p19_08_parameter_robustness.json",
@@ -53345,8 +53348,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3655,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 498,
+    "BASELINE_RETAINED": 3654,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 499,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

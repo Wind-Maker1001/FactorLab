@@ -1,6 +1,5 @@
 """Orchestration tests without accessing the historical payoff panel."""
 import json
-from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -11,11 +10,11 @@ from factorlab.market.regime import fit_regime_classifier
 from factorlab.research.regime_optimization import ResearchFold
 
 
-SPEC = Path(__file__).parents[2] / 'configs/research/p19_06_regime_optimization.json'
+from .regime_synthetic import study_configuration
 
 
 def test_selection_freezes_separate_maps_and_persists_search(tmp_path):
-    spec = json.loads(SPEC.read_text())
+    spec = study_configuration()
     index = pd.date_range('2023-01-01', '2024-03-01', freq='h', tz='UTC')
     x = np.arange(len(index))
     close = pd.Series(100*np.exp(.00001*x + .01*np.sin(.01*x)), index=index)
@@ -44,7 +43,7 @@ def test_selection_freezes_separate_maps_and_persists_search(tmp_path):
 
 
 def test_paired_inference_holm_family_and_negative_direction():
-    spec = json.loads(SPEC.read_text())
+    spec = study_configuration()
     spec['inference']['bootstrap_repetitions'] = 100
     spec['inference']['confidence_level'] = .9
     index = pd.date_range('2024-03-01', periods=100, tz='UTC')

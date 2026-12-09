@@ -259,7 +259,8 @@ def test_study_protocol_rejects_unexecuted_coordinates_and_overlapping_test():
     from pathlib import Path
     from factorlab.experiments.parameter_robustness_study import validate_protocol
     from factorlab.research.regime_optimization import ResearchFold
-    source = json.loads(Path('configs/research/p19_06_regime_optimization.json').read_text())
+    from .regime_synthetic import study_configuration
+    source = study_configuration()
     spec = json.loads(Path('configs/research/p19_08_parameter_robustness.json').read_text())
     folds = [ResearchFold(f['id'],*f['train'],*f['validation'],*f['test']) for f in source['folds']]
     validate_protocol(spec,source,folds)

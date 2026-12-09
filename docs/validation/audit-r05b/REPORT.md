@@ -157,3 +157,5 @@ After external-validation historical campaign removal, the retained financial an
 Historical P10-04 external-validation fixed configuration preserved and pushed at `c39264c910cdfa77969fb4ed817b19b9a65b2040` before public removal. Current configuration API and financial regressions use caller-owned synthetic fixtures; original study reproduction requires original checkout and authorized inputs.
 
 Historical P10-04 report preserved verbatim at `4fcb52912620fedd808baf47e6b843c4cfba9d4d` before public removal, including negative returns, unstable-tail qualifications and no-promotion verdict. Original checkout and authorized external inputs remain required.
+
+Historical P19-06 fixed configuration preserved and pushed at `6a6f46b06dd810e7a73d003a6cb0377f15f72a57` before removal. Current selection, paired inference, protocol rejection and complete workload tests use independent synthetic configuration; all financial assertions retained.

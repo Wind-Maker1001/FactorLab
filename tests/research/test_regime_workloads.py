@@ -19,8 +19,10 @@ COMMIT = '20472893ad236c88bce02388889b0f9f94c73cf6'
 @pytest.fixture
 def submission(tmp_path):
     prepare = runpy.run_path(str(ROOT / 'tools/research/prepare_regime_entry_smoke.py'))['prepare']
-    path = prepare(tmp_path / 'input', COMMIT,
-                   ROOT / 'configs/research/p19_06_regime_optimization.json')
+    from .regime_synthetic import study_configuration
+    specification = tmp_path / 'specification.json'
+    specification.write_text(json.dumps(study_configuration()), encoding='utf-8')
+    path = prepare(tmp_path / 'input', COMMIT, specification)
     manifest = load_manifest(path)
     task = manifest['tasks'][0]
     inputs = {key: input_path(path.parent, name) for key, name in task['inputs'].items()}

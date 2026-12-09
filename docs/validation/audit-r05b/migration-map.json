@@ -623,8 +623,11 @@
       "source_blob": "bb2b9f42609992c3b0bdf0e261fcc9ae6b8c9d22",
       "bytes": 2924,
       "physical_lines": 35,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "6a6f46b06dd810e7a73d003a6cb0377f15f72a57",
+      "redistribution_review": "REVIEWED_AUTHORED_FIXED_CONFIGURATION_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Three tracked Python consumers now use study_configuration from existing synthetic fixture helper. Complete selection, inference, protocol rejection and account workload assertions retained. No production algorithm change."
     },
     {
       "source": "configs/research/p19_08_parameter_robustness.json",
