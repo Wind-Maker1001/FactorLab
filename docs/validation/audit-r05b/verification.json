@@ -2000,10 +2000,18 @@
         "configs/research/p19_08_parameter_robustness.json"
       ],
       "validation": "Configuration fully reviewed: parameters and source identity only, no input observations or credentials. Synthetic protocol rejection and required caller-owned CLI specification: 2 passed in 3.19 seconds. Original source qualifications, negative results and no-test-rescue constraints retained in original snapshot; financial assertions unchanged."
+    },
+    {
+      "project": "strategy-stress-fixed-configuration",
+      "research_commit": "d7fdcc4f8192c82733a5618828f40266c2cc255b",
+      "public_removed": [
+        "configs/research/p19_09_strategy_stress.json"
+      ],
+      "validation": "Complete 41-line configuration reviewed: authored stress declarations and fixed identities only, no input rows or credentials. Reused qualified graph confirms historical controller already removed. No executable or assertion change; no redundant tests."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 623,
+    "removed_paths": 624,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {

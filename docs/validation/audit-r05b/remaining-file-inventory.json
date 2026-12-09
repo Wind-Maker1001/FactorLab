@@ -798,12 +798,15 @@
       "category": "REPRODUCTION_ONLY",
       "planned_action": "ARCHIVE",
       "reason": "Concrete project, fixed market/window, historical scheduling or report/evidence shell; historical consumers migrate jointly.",
-      "bytes": 3130,
-      "physical_lines": 41,
+      "bytes": 0,
+      "physical_lines": 0,
       "baseline_bytes": 3130,
       "baseline_physical_lines": 41,
-      "presence": "BASELINE_RETAINED",
-      "decision_status": "RECORDED"
+      "presence": "REMOVED_RESEARCH_COMMITTED_PUSHED",
+      "decision_status": "RECORDED",
+      "research_commit": "d7fdcc4f8192c82733a5618828f40266c2cc255b",
+      "destination": "reproduction/p19_09_strategy_stress/snapshot/configs/research/p19_09_strategy_stress.json",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     {
       "path": "configs/research/p19_r01_traded_grid_protocol.json",
@@ -53351,8 +53354,8 @@
   },
   "unreviewed_count": 648,
   "counts_by_presence": {
-    "BASELINE_RETAINED": 3653,
-    "REMOVED_RESEARCH_COMMITTED_PUSHED": 500,
+    "BASELINE_RETAINED": 3652,
+    "REMOVED_RESEARCH_COMMITTED_PUSHED": 501,
     "REMOVED_LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT": 123,
     "NEW": 10
   }

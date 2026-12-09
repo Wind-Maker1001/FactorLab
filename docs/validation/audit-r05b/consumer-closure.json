@@ -301,7 +301,7 @@
       "symbols": "",
       "consumer_action": "ARCHIVE",
       "consumer_category": "UNRESOLVED",
-      "disposition": "HISTORICAL_FAMILY_EDGE"
+      "disposition": "HISTORICAL_CONSUMER_REMOVED_AFTER_RESEARCH_PUSH"
     },
     {
       "consumer": "configs/research/p19_r01_traded_grid_protocol.json",
@@ -470983,6 +470983,11 @@
     "configs/research/p19_08_parameter_robustness.json": {
       "destination": "reproduction/p19_08_parameter_robustness/snapshot/configs/research/p19_08_parameter_robustness.json",
       "research_commit": "eb6baa3d7480417573a4ea3bfaee5b72247da144",
+      "preservation": "RESEARCH_COMMITTED_PUSHED"
+    },
+    "configs/research/p19_09_strategy_stress.json": {
+      "destination": "reproduction/p19_09_strategy_stress/snapshot/configs/research/p19_09_strategy_stress.json",
+      "research_commit": "d7fdcc4f8192c82733a5618828f40266c2cc255b",
       "preservation": "RESEARCH_COMMITTED_PUSHED"
     },
     "configs/research/p5-r02-601857-2018.json": {

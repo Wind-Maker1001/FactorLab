@@ -659,8 +659,11 @@
       "source_blob": "0e2b4832aa42d0e6c644f6fbecb9d8a684379a75",
       "bytes": 3130,
       "physical_lines": 41,
-      "preservation": "COPIED_NOT_YET_COMMITTED",
-      "public_removal": "NOT_STARTED"
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "public_removal": "REMOVED_WORKTREE",
+      "research_commit": "d7fdcc4f8192c82733a5618828f40266c2cc255b",
+      "redistribution_review": "REVIEWED_AUTHORED_FIXED_CONFIGURATION_NO_INPUT_PAYLOAD",
+      "consumer_closure": "Saved qualified graph has only validate_strategy_stress.py, already removed after research preservation. Tracked Python search finds no remaining fixed configuration consumer. Current stress machinery and financial regressions unchanged."
     },
     {
       "source": "configs/research/p19_r01_traded_grid_protocol.json",

@@ -161,3 +161,5 @@ Historical P10-04 report preserved verbatim at `4fcb52912620fedd808baf47e6b843c4
 Historical P19-06 fixed configuration preserved and pushed at `6a6f46b06dd810e7a73d003a6cb0377f15f72a57` before removal. Current selection, paired inference, protocol rejection and complete workload tests use independent synthetic configuration; all financial assertions retained.
 
 Historical P19-08 fixed configuration preserved and pushed at `eb6baa3d7480417573a4ea3bfaee5b72247da144` before removal. Current protocol rejection test uses minimal synthetic declarations and CLI requires explicit specification; historical source/data identities are not fixture inputs.
+
+Historical P19-09 fixed stress configuration preserved at `d7fdcc4f8192c82733a5618828f40266c2cc255b` before public removal. Its historical controller was already separated; current stress implementations and financial assertions remain unchanged.
