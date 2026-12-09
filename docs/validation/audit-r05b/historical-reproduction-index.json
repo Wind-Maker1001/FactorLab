@@ -20827,6 +20827,384 @@
       ],
       "preservation_record_commit": "c473802f67476cb0f2ac22553e8c0e16da61ad42",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-colab-final-preservation"
+    },
+    {
+      "project": "p19-study-dossiers",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "preservation_record_commit": "a6d3513ab5061c7ab337d72a97591763ccd37d0f",
+      "assets": [
+        {
+          "source": "docs/validation/p19-04/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "81f390c609691c2a6a36498e8e83a8ff3bfd6e18"
+        },
+        {
+          "source": "docs/validation/p19-04/causal-regression-initial.txt",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9071a45e1a5728595a6457784c9217fd0c63a178"
+        },
+        {
+          "source": "docs/validation/p19-04/compatibility-regression.txt",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "34057d4f8b40fcf80d41f48e34750a0c41e0377b"
+        },
+        {
+          "source": "docs/validation/p19-04/final-regression.txt",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f8c05753f0cf5ffc3ac929a1527187b1ce29b043"
+        },
+        {
+          "source": "docs/validation/p19-04/historical.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "25c33abd6295517f4c23eb7256525aa02787d2e6"
+        },
+        {
+          "source": "docs/validation/p19-04/initial-regression.txt",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "cbb249cc936fdce0e95426fe603b3903e39af273"
+        },
+        {
+          "source": "docs/validation/p19-04/input-quality.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a6a332c1c755eb48aea7d84f6e5900c4b97162b5"
+        },
+        {
+          "source": "docs/validation/p19-04/parallel.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1ab7045b01d2e08021eae294c3a3e46aead19bf4"
+        },
+        {
+          "source": "docs/validation/p19-04/workflow-identity-rerun.txt",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d3cdb4eec0ca8abd4b205f5104774f27fe110a17"
+        },
+        {
+          "source": "docs/validation/p19-08/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c70d41488b00af13829f71c19ace57a641eec926"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/comparisons.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "458aa47ccb8e2d7980f30bb53d59bed2f7aaf651"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/executed-selection-lock.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f3d7d9a093fb66fff54a80ebb139a1c64549dcd0"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/execution-performance.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b45645c51af183c2f83516039f4dac21fa0f9c3f"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/cross-window.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3508c1ecda3a5a984add921b397c01d1050dad8f"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f1/candidate_daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "7780aaafa0caa9751158b9e2de9a8ee43dc10b1e"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f1/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "47a27b23d22989da212c4b17659253a506eb46cd"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f1/search.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c605d4cdcc3ac9751fde17f4b73dbb1c6e148897"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f1/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "427021f991fa636b9addec7209ec226cfaf80e75"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f1/stability.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f3f8bc6121d434d27b0b0accd72c0f0fc5d2a8a7"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f2/candidate_daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6b50d7c2a525388c66e0f9f63193322015d789af"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f2/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "75d37993940cebb4e295351d5fc17753f3ca6a24"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f2/search.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "fc41bc6a6cb8d636eb9ce4b6add7adbb393da1f0"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f2/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6cf9295c9cff97c20613ffba9d9c623606980661"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/f2/stability.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "be784d5d092bd89436d14c43370b3e9d008c23cb"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test-stability.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "663e57d9a79c85200d6343c7f2054ad980ba3785"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test/0.5/daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5ce3a86d9d528724e9c599eaa9029a4ee15ad25c"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test/0.5/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "48b3533b2069495340875808598a57aa390ce6a4"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test/0.5/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "dcab944d7e55ce42a40e5d6bdf8e014aa3740c9d"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test/0.75/daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b6db0568e292b87591ebc72a67c2c196011e1038"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test/0.75/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b54f19a654bacd52e56e01aa5a31b38383ea40d6"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test/0.75/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "04c62d975dd85a673577b9d094cfe180b8fec18e"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test/1.0/daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "53555a04e3322b09bd3a2d668d94add1da27b93e"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test/1.0/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "68508e25e0a33d8f43d131f022f0bd9a9c299ca0"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/grid/test/1.0/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "094a4a742ee5ccfee138e025c50106d61f2d7cbe"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/performance.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "bc0148c3f37d617dae04b0e3b1c60cb5d8227838"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/plots/grid-entry_factor-0-light.png",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f0daab64e45b08fbd280ba7a2b3451c44680266f"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/plots/signal-horizon_multiplier-1-light.png",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4e7ad88ea296802b687a7b5f2a7fd89128162596"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/plots/slice-values.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "75fb330fbb6ab92a5cabed0e6af99733b23eddfb"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/protocol.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "58a9cfee03dfd83a559a43753ada58921f97c967"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/selection-lock.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "dfaa0e5eb3418aa62e8b1015b5cae99633a4a046"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/cross-window.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "8178fe59282c954e3b92e10bb384ba372e4ad0d8"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f1/candidate_daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "e3f2dfe08307625d4f982109bc5ad704bf012ecf"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f1/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b98965681138fe07838a0cc800c76e56437e0ae5"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f1/search.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b03f7c102124c08c28505ca0d39c41f18c6fd691"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f1/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a03fbe08b08e409bb308d5f6b7cc7efd4d3b1f5e"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f1/stability.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "a67db399b1bc1ade888da5f530003e4763aaf973"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f2/candidate_daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "f43ee253a9d58d8abe39342df0409f0dbbf31832"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f2/overfitting.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "dee56ea0b902ea7b8c30fb055b8fb3b7430a37d4"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f2/search.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4098741c4ed6bbddd119610ca9ac52db3ac21c98"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f2/selection.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "d59129a4692842c60e7c8406254d5d6aea6a82ce"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/f2/stability.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9910c85fb224a6f5493170b3788643941833606f"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/test-stability.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "027f1b4c60990729c10fb69a4709296f8b901482"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/test/dual_ma_24_168/daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "6935ec82cfbe1af46f15816d74ad7baa7d76ce33"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/test/dual_ma_24_168/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c6ecace6ab523fce00afdd00d7486aa900347a1a"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/test/dual_ma_24_168/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0e5cdebc43c4d43665ec821132e1322ff7a7f87a"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/test/dual_ma_72_504/daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4d69add3edc979425f21edaed6cd4db387682e8e"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/test/dual_ma_72_504/fills.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "02df9b1af37cab2d8b4ad726f206fa1166d7c2af"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/signal/test/dual_ma_72_504/metrics.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "c41fd77e8cb8a8d3f944114b340d8f973beef389"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/summary.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9ceddb4fc23caca1998e7ce5e6bd4e49960d1fb7"
+        },
+        {
+          "source": "docs/validation/p19-08/evidence/surface.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "0706fbf10e41e4eeb501aef890281c750b30bb35"
+        },
+        {
+          "source": "docs/validation/p19-09/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "9d49b15524c042608aa908664cb100ea0571cb66"
+        },
+        {
+          "source": "docs/validation/p19-09/evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "28999a9d49aa6eb43bcd25b5ceafa5d241dd4eeb"
+        },
+        {
+          "source": "docs/validation/p19-r01/GRID_PROTOCOL.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "ada8971a4dbc382f5944c2bacfbc141d5e703330"
+        },
+        {
+          "source": "docs/validation/p19-r01/REPORT.md",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "89d0c397e17c2a72f5043da3333325357d479730"
+        },
+        {
+          "source": "docs/validation/p19-r01/entry-acceptance.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "31942cb1fae4f422382ccc983acde5ec2590857a"
+        },
+        {
+          "source": "docs/validation/p19-r01/grid-data-preparation.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "b3dd38ed7d8278387c7eaed7f2b733f1bebe1e0c"
+        },
+        {
+          "source": "docs/validation/p19-r01/regime-candidate-ledger.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "4181e60120ca9ce0522baed2fcb74bfdc2b72b19"
+        },
+        {
+          "source": "docs/validation/p19-r01/traded-grid-candidates.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "1abea89b1fb053bc1c34e0bc05fcecfc5fc136cf"
+        },
+        {
+          "source": "docs/validation/p19-r01/traded-grid-delivery.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "5044270a35f9b6613f1190b9f545eaead7a78b01"
+        },
+        {
+          "source": "docs/validation/p19-r01/traded-grid-evidence.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "3a503d2ff144018f0ee84bb8fdda224c866afdd4"
+        },
+        {
+          "source": "docs/validation/p19-r01/traded-grid-followup.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "776baa04a130c477083338ddefc2cd28ee17152f"
+        },
+        {
+          "source": "docs/validation/p19-r01/traded-grid-funding-events.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "87d05b9af367ef3bb615f95e136cb3338dd2895f"
+        },
+        {
+          "source": "docs/validation/p19-r01/traded-grid-funding.json",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "31d79cb39c4065f8017661841e3210a0401b18e8"
+        },
+        {
+          "source": "docs/validation/p19-r01/traded-grid-validation-daily.csv",
+          "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+          "source_blob": "49228b4de68dcd9b078e40e8b2676480f3b096cc"
+        }
+      ],
+      "preservation": "LOCAL_RESTRICTED_ARCHIVE_AND_ORIGINAL_GIT_NO_REDISTRIBUTION"
     }
   ]
 }
