@@ -93,6 +93,21 @@ def test_strict_event_thresholds_and_quantile_ties():
     assert tied['lower']==tied['upper']==0
 
 
+def grid_config():
+    from factorlab.strategies.grid import GridConfig
+    return GridConfig(lower=80, upper=120, levels=8, initial_cash=1000,
+        initial_inventory=0, initial_price=100, quantity=1, max_inventory=20,
+        max_cash_committed=1000, atr_window=24, atr_multiplier=1,
+        rebuild_threshold=2, min_rebuild_interval=24, max_turnover=10,
+        max_drawdown=.2, fee_bps=4, slippage_bps=6, mode='geometric')
+
+
+def grid_rules():
+    from factorlab.strategies.grid_execution import GridRules
+    from decimal import Decimal
+    return GridRules(*map(Decimal, ['.01','.01','.01','.01','5']))
+
+
 def historical():
     times=np.arange('2026-01-01T00','2026-04-01T00',dtype='datetime64[h]')
     returns=(.001*np.sin(np.arange(len(times))*.2))[:,None]
@@ -116,7 +131,7 @@ def test_all_sizes_seeds_recorded_and_compact_output(tmp_path,monkeypatch):
     inputs=historical()
     monkeypatch.setattr(study,'historical_input',lambda *args:(inputs,{'as_of':'2026-04-02T00:00:00Z'}))
     monkeypatch.setattr(study,'capture_provenance',lambda root:{'code':{'commit':'test'}})
-    result=study.run_reliability(tmp_path/'run',snapshot='unused',as_of='2026-04-02T00:00:00Z',
+    result=study.run_reliability(tmp_path/'run',snapshot='unused',config=grid_config(),rules=grid_rules(),as_of='2026-04-02T00:00:00Z',
         start='2026-04-03T00:00:00Z',seeds=(7,11),sizes=(20,40),resamples=9,steps=4,grid_paths=0)
     primary=[r for r in result['rows'] if r['phase']=='primary']
     assert {(r['model'],r['n_paths'],r['seed']) for r in primary} == {
@@ -134,14 +149,14 @@ def test_budget_skips_are_explicit(tmp_path,monkeypatch):
     inputs=historical()
     monkeypatch.setattr(study,'historical_input',lambda *args:(inputs,{}))
     monkeypatch.setattr(study,'capture_provenance',lambda root:{'code':{}})
-    result=study.run_reliability(tmp_path/'run',snapshot='unused',as_of='2026-04-02T00:00:00Z',
+    result=study.run_reliability(tmp_path/'run',snapshot='unused',config=grid_config(),rules=grid_rules(),as_of='2026-04-02T00:00:00Z',
         start='2026-04-03T00:00:00Z',budget_seconds=1e-9,seeds=(7,),sizes=(20,),resamples=9,grid_paths=0)
     assert not result['rows']
     assert any(r['reason']=='TIME_BUDGET' for r in result['skipped'])
     assert result['engineering_status']=='NOT_ESTABLISHED'
 
 
-def test_cli_arguments(monkeypatch,capsys):
+def test_cli_arguments(monkeypatch,capsys,tmp_path):
     path=Path(__file__).resolve().parents[2]/'tools/research/run_mc_tail_reliability.py'
     spec=importlib.util.spec_from_file_location('mc02_cli',path)
     cli=importlib.util.module_from_spec(spec)
@@ -152,6 +167,10 @@ def test_cli_arguments(monkeypatch,capsys):
         return dict(status='COMPLETED',rows=[],skipped=[],elapsed_seconds=0,
                     engineering_status='NOT_ESTABLISHED',financial_status='FINANCIAL_NOT_ESTABLISHED')
     monkeypatch.setattr(cli,'run_reliability',run)
-    cli.main(['--snapshot','s','--as-of','a','--start','b','--output','o','--budget-seconds','15'])
+    from dataclasses import asdict
+    config_path, rules_path = tmp_path/'grid.json', tmp_path/'rules.json'
+    config_path.write_text(json.dumps(asdict(grid_config())))
+    rules_path.write_text(json.dumps(asdict(grid_rules()), default=str))
+    cli.main(['--grid-config',str(config_path),'--grid-rules',str(rules_path),'--snapshot','s','--as-of','a','--start','b','--output','o','--budget-seconds','15'])
     assert received['budget_seconds']==15
     assert json.loads(capsys.readouterr().out)['status']=='COMPLETED'

@@ -24792,10 +24792,10 @@
     {
       "source": "tests/research/test_mc_tail_reliability.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Monte Carlo reliability requires caller grid configuration and instrument rules, including explicit CLI inputs. Repository historical NVDA configuration fallback retires with original sources preserved. Registered workers, group completeness, budget admission and statistical behavior remain unchanged.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Independent references for conditional path uncertainty and experiment records.",
       "fixtures": [],
       "test_functions": [
@@ -24832,7 +24832,8 @@
           "family": "monte_carlo",
           "lifecycle": "CORE"
         }
-      ]
+      ],
+      "preservation_record_commit": "e4bb8a9a42f1b3797c68fb34d75055fa47497908"
     },
     {
       "source": "tests/research/test_model_benchmark_exchange.py",

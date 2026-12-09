@@ -53,7 +53,7 @@ def _write(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False, default=str)+'\n', encoding='utf-8')
 
 
-def run_reliability(output, *, snapshot, as_of, start, budget_seconds=600.,
+def run_reliability(output, *, snapshot, as_of, start, config, rules, budget_seconds=600.,
                     seeds=SEEDS, sizes=SIZES, resamples=999, steps=168,
                     batch_size=256, grid_paths=2, command=()):
     """Run complete seed groups when measured costs fit, recording every skipped cell.
@@ -75,8 +75,6 @@ def run_reliability(output, *, snapshot, as_of, start, budget_seconds=600.,
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     root = Path(__file__).resolve().parents[3]
-    config = replace(GridConfig(**json.loads((root/'configs/grid_paper_nvda_hourly.json').read_text())), mode='geometric')
-    rules = GridRules(**{k: D(v) for k, v in json.loads((root/'configs/grid_paper_nvda_rules.json').read_text()).items()})
     inputs, receipt = historical_input(snapshot, as_of, config.initial_price)
     if pd.Timestamp(start) <= pd.Timestamp(as_of):
         raise ValueError('scenario start must follow calibration as_of')

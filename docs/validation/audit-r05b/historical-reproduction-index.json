@@ -22684,6 +22684,29 @@
       ],
       "preservation_record_commit": "90e16bd3e0170581ac9959bc958ce08b87048870",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-grid-validation-preservation"
+    },
+    {
+      "project": "mc-boundary-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "src/factorlab/experiments/mc_tail_reliability.py",
+          "source_commit": "5ff7ca1f4921f0379c68817f7b3ad774e60d32de",
+          "source_blob": "8e86111c4977c9f6af20ae1d82f383d619c701f9"
+        },
+        {
+          "source": "tools/research/run_mc_tail_reliability.py",
+          "source_commit": "5ff7ca1f4921f0379c68817f7b3ad774e60d32de",
+          "source_blob": "b3665e07b9af383242832d725e8f1d392162f8a5"
+        },
+        {
+          "source": "tests/research/test_mc_tail_reliability.py",
+          "source_commit": "5ff7ca1f4921f0379c68817f7b3ad774e60d32de",
+          "source_blob": "2467d84274a913590acaaab50f52fd183be17276"
+        }
+      ],
+      "preservation_record_commit": "e4bb8a9a42f1b3797c68fb34d75055fa47497908",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-boundary-preservation"
     }
   ]
 }

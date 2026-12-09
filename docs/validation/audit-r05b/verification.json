@@ -3206,6 +3206,12 @@
       "preservation_record_commit": "90e16bd3e0170581ac9959bc958ce08b87048870",
       "public_removed": [],
       "validation": "Eight grid parameter validation tests passed, including mismatched caller identity and altered snapshot-byte rejection."
+    },
+    {
+      "project": "mc-boundary-closure",
+      "preservation_record_commit": "e4bb8a9a42f1b3797c68fb34d75055fa47497908",
+      "public_removed": [],
+      "validation": "17 reliability tests passed, retaining group completeness, budget skips, availability, calibration and CLI forwarding."
     }
   ],
   "incremental_delivered_inventory": {
