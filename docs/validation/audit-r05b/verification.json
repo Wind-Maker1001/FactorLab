@@ -3593,6 +3593,12 @@
         "docs/validation/mc-05/run/tails.json"
       ],
       "validation": "Scoped executable consumer closure identifies only original-evidence verifier/helper and one historical identity assertion. Complete mixed test originals preserved before deletion-only split; current algorithms and safety assertions untouched, without redundant numerical testing."
+    },
+    {
+      "project": "config-consumers-closure",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652",
+      "public_removed": [],
+      "validation": "Existing passing batches reused: 186 initial,16 local/forward and189 remaining YAML cases. Authoritative-tree paired-worker case passed. Eleven stale admission expectations were corrected to the baseline strict rejection contract; all11 targeted cases passed in26.97s. Production admission unchanged; no fitting or successful outputs permitted for unqualified inputs."
     }
   ],
   "incremental_delivered_inventory": {

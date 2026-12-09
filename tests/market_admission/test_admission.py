@@ -212,7 +212,7 @@ def test_original_3900_row_probe_is_available_for_research(cached):
 
 
 @pytest.mark.parametrize("pinned", [False, True])
-def test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs(cached, pinned):
+def test_dataset_consumption_rejects_unqualified_pinned_or_loaded_inputs(cached, pinned):
     config, membership = cached
     benchmark = service_application_market_inputs._load_benchmark_with_warmup(config)
     calendar = service_data.TradingCalendar.from_benchmark_bars(benchmark).dates
@@ -220,14 +220,14 @@ def test_exploratory_dataset_consumption_accepts_pinned_or_loaded_inputs(cached,
     if pinned:
         with patch.object(service_data_admission, 'assert_formal_market_admission', return_value={"formal_admission": False}):
             supplied = service_application_market_inputs._load_bar_inputs(config, membership)
-    dataset, _, _ = service_application_dataset_workflow._load_verified_dataset(
-        config, service_application_market_inputs._research_calendar(config, calendar),
-        full_calendar=calendar, bar_inputs=supplied)
-    assert len(dataset) == 3900
+    with pytest.raises(ProviderError, match="no qualification package"):
+        service_application_dataset_workflow._load_verified_dataset(
+            config, service_application_market_inputs._research_calendar(config, calendar),
+            full_calendar=calendar, bar_inputs=supplied)
 
 
 @pytest.mark.parametrize("command", ["build", "evaluate", "factor_score", "ridge", "lightgbm", "xgboost"])
-def test_offline_commands_compute_without_formal_qualification(cached, tmp_path, command):
+def test_unqualified_commands_reject_before_computation_or_publication(cached, tmp_path, monkeypatch, command):
     import shutil
     config, _ = cached
     data_root = tmp_path / "data"
@@ -236,22 +236,26 @@ def test_offline_commands_compute_without_formal_qualification(cached, tmp_path,
                                           results_root=tmp_path / "results"))
     run = _Run("exploratory-" + command)
     operation = {"build": service_application_dataset_workflow.command_build_dataset, "evaluate": service_application_dataset_workflow.command_evaluate}.get(command)
-    operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
-    assert run.outputs
-    assert run.payload["market_admission"]["formal_admission"] is False
-    assert run.payload["market_admission"]["execution_admission"] is False
+    def forbidden(*args, **kwargs):
+        pytest.fail("Unqualified inputs reached fitting or publication")
+    monkeypatch.setattr(service_application_model_training.validation_walk_forward_api.WalkForwardRunner, 'run', forbidden)
+    with pytest.raises(ProviderError, match="no qualification package"):
+        operation(config, run) if operation else service_application_model_training.command_walk_forward(config, run, command)
+    assert run.outputs == {}
+    assert not config.paths.results_root.exists()
 
 
-def test_cli_offline_model_run_publishes_uncertified_results(cached, tmp_path, monkeypatch):
+def test_cli_unqualified_model_run_records_failure_without_outputs(cached, tmp_path, monkeypatch):
     config, _ = cached
     config = replace(config, paths=replace(config.paths, results_root=tmp_path / "results"))
     monkeypatch.setattr(service_config, 'load_config', lambda path: config)
-    assert cli.main(["walk-forward", "--config", "synthetic.yaml", "--model", "ridge"]) == 0
+    assert cli.main(["walk-forward", "--config", "synthetic.yaml", "--model", "ridge"]) == 1
     manifests = list(config.paths.runs_dir.glob("*/manifest.json"))
     assert len(manifests) == 1
     payload = json.loads(manifests[0].read_bytes())
-    assert payload["status"] == "success" and payload["outputs"]
-    assert payload["market_admission"]["formal_admission"] is False
+    assert payload["status"] == "failed"
+    assert payload["outputs"] == {}
+    assert "no qualification package" in payload["error"]
 
 
 @pytest.mark.parametrize("operation", ["freeze", "signal"])
@@ -295,7 +299,7 @@ def test_forward_realised_price_evaluation_cannot_skip_qualification(cached):
 
 def test_default_five_year_protocol_keeps_pit_blocked():
     from factorlab.config import load_config
-    config = load_config(Path(__file__).resolve().parents[2] / "configs/research/csi500_5y.yaml")
+    config = load_config(Path(__file__).resolve().parents[2] / "tests/fixtures/configuration/full.yaml")
     dates = pd.bdate_range(config.data.start, periods=3)
     with pytest.raises(FactorLabError, match="POINT-IN-TIME UNIVERSE REQUIRED"):
         service_application_market_inputs._load_verified_membership(config, dates)

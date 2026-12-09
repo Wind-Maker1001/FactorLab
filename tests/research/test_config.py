@@ -107,14 +107,14 @@ def test_point_in_time_universe_cannot_be_disabled(tmp_path):
     assert POINT_IN_TIME_UNIVERSE_REQUIRED in str(caught.value)
 
 
-def test_formal_and_smoke_configs_load():
+def test_independent_full_and_short_configs_load():
     repository = Path(__file__).resolve().parents[2]
 
-    formal = load_config("configs/research/csi500_5y.yaml", repo_root=repository)
-    smoke = load_config("configs/research/csi500_smoke.yaml", repo_root=repository)
+    formal = load_config("tests/fixtures/configuration/full.yaml", repo_root=repository)
+    smoke = load_config("tests/fixtures/configuration/short.yaml", repo_root=repository)
 
-    assert formal.data.start.isoformat() == "2021-09-13"
-    assert formal.data.end.isoformat() == "2026-09-11"
+    assert formal.data.start.isoformat() == "2020-01-02"
+    assert formal.data.end.isoformat() == "2025-12-31"
     assert formal.data.warmup_trading_days == 130
     assert formal.universe.status_provider == "baostock"
     assert formal.live_trading is False

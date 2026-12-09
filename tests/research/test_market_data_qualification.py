@@ -205,7 +205,7 @@ def test_synthetic_v2_supports_offline_inputs_but_not_formal_admission(tmp_path)
     from factorlab.config import load_config
     i, k, c, s, b, path = package(tmp_path, periods=85)
     local_bundle(tmp_path, s, b, path)
-    document = yaml.safe_load((Path(__file__).resolve().parents[2] / "configs/research/csi500_local_smoke.yaml").read_text(encoding="utf-8"))
+    document = yaml.safe_load((Path(__file__).resolve().parents[2] / "tests/fixtures/configuration/local.yaml").read_text(encoding="utf-8"))
     document["project"]["name"] = "SYNTHETIC_SOFTWARE_ONLY_V2_REJECTION"
     document["paths"] = {"data_root": str(tmp_path / "cache"), "results_root": str(tmp_path / "results"), "market_input_root": str(tmp_path / "bundle")}
     document["data"].update(start=str(c[-20].date()), end=str(c[-1].date()), warmup_trading_days=65)

@@ -222,7 +222,7 @@ def test_csv_history_background_statistics_and_png_metadata_agree(tmp_path):
 
 @pytest.fixture
 def cli(tmp_path, monkeypatch):
-    original = load_config("configs/research/csi500_5y.yaml")
+    original = load_config("tests/fixtures/configuration/full.yaml")
     config = replace(original, paths=PathsConfig(data_root=tmp_path / "data", results_root=tmp_path / "results"))
     object.__setattr__(config, "repo_root", original.repo_root)
     object.__setattr__(config, "config_path", original.config_path)

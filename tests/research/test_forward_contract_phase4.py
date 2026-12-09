@@ -15,7 +15,7 @@ from factorlab.forward.contract import (
 
 
 def _enabled_config():
-    base = load_config("configs/research/csi500_5y.yaml")
+    base = load_config("tests/fixtures/configuration/full.yaml")
     return replace(
         base,
         forward=ForwardConfig(

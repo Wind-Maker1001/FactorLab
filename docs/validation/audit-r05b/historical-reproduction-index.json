@@ -24549,6 +24549,94 @@
       ],
       "preservation_record_commit": "23f42a879764329381e859bfbf7460203a8e44a7",
       "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-mc-history-final-preservation"
+    },
+    {
+      "project": "config-consumers-closure",
+      "status": "FROZEN_ORIGINAL_CHECKOUT_AUTHORIZED_INPUTS_REQUIRED",
+      "assets": [
+        {
+          "source": "tests/research/test_adjustment_foundation.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "5c7a19632c1cd54bd586ce4c6f14a20e4157992d"
+        },
+        {
+          "source": "tests/research/test_browser_notice_observations.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "21f390c5accfbabfcfa9818143e57a16adc51732"
+        },
+        {
+          "source": "tests/research/test_cached_notice_attachments.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "0904e88c435da133831127f57137105480f71a37"
+        },
+        {
+          "source": "tests/research/test_config.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "eeb1ee5c19ae347571e2427e92aba7cc199b4133"
+        },
+        {
+          "source": "tests/research/test_factor_performance_diagnostic.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "99c997584acd522a544705af9fdab86422ed4d9c"
+        },
+        {
+          "source": "tests/research/test_forward_contract_phase4.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "bd8e629a9eaabae275c39343d91539c4ac812474"
+        },
+        {
+          "source": "tests/research/test_local_admission_boundaries.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "62d67bd896a24a45e7ad15669a9ff9cd949085cf"
+        },
+        {
+          "source": "tests/research/test_local_cli_pipeline.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "183b4797c54024a124b4166f3d50c5d36594cdb8"
+        },
+        {
+          "source": "tests/research/test_market_data_qualification.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "ac007b6736b500c6c2122654cc1101306f58617e"
+        },
+        {
+          "source": "tests/research/test_market_regime_diagnostic.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "982401e1266406708ae7aebbce954598b55afb9e"
+        },
+        {
+          "source": "tests/research/test_pdf_notice_example.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "39497aeae24f54b359296a5b91763263776e48c8"
+        },
+        {
+          "source": "tests/research/test_scale_factor_pipeline.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "01f6319b134515b53480f05f01fb9d25c599ad2a"
+        },
+        {
+          "source": "tests/research/test_source_coverage_cli.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "d624319135337922c91a2068b184f6b7e262a7b7"
+        },
+        {
+          "source": "tests/research/test_validation_phase2.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "73af43f9f51efaff7dc10dd4e8011662cc55e6f4"
+        },
+        {
+          "source": "tests/research/test_workbook_notice_example.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "9e87bf20bc7aa879d374de8ef9508db5a56c6cf4"
+        },
+        {
+          "source": "tests/market_admission/test_admission.py",
+          "source_commit": "bebc49fb5a4722f2723fc9f7c58708d27497552d",
+          "source_blob": "02e50f47eaf1f2965f8d256d8cb5bc4ed024693a"
+        }
+      ],
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652",
+      "local_preservation": "D:\\Code\\FactorLab-worktrees\\_runtimes\\audit-r05b-config-consumers-final-preservation"
     }
   ]
 }

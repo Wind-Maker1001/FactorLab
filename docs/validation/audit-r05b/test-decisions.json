@@ -12992,10 +12992,10 @@
     {
       "source": "tests/market_admission/test_admission.py",
       "category": "UNRESOLVED",
-      "action": "REVIEW",
+      "action": "SPLIT",
       "family": "unresolved",
-      "reason": "Per-file semantic lifecycle is not established by existing decisions; requires inspection of assertions and input identity, not directory or phase inference.",
-      "status": "UNRESOLVED",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Actual financial gate counterexamples; all inputs remain synthetic only.",
       "fixtures": [
         "cached",
@@ -13054,7 +13054,8 @@
           "family": "exploratory-vendor-hfq",
           "lifecycle": "REPRODUCTION_ONLY"
         }
-      ]
+      ],
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/market_admission/test_p1_review.py",
@@ -14941,10 +14942,10 @@
     {
       "source": "tests/research/test_adjustment_foundation.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "mixed-public-and-reproduction",
-      "reason": "All 15 function contracts exercise current adjustment/event/PIT/input-unit mathematics on authored synthetic fixtures. Frozen rational golden bytes are an independent current oracle, not historical research results.",
-      "status": "ASSERTION_OWNERSHIP_CONFIRMED",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Independent synthetic Golden and whole-Builder information-boundary tests.",
       "fixtures": [],
       "test_functions": [
@@ -14979,7 +14980,8 @@
       "fixture_dependencies": [
         "from tests.research.market_data_fixture import anchor, build, cutoffs, event, evidence, raw, snapshot",
         "tests/research/market_data_fixture.py"
-      ]
+      ],
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_akshare_failure_contract.py",
@@ -15774,10 +15776,10 @@
     {
       "source": "tests/research/test_browser_notice_observations.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_attachment_cli_archives_with_separate_http_receipt_then_cache_only, test_attachment_denial_stops_batch_and_preserves_failure_and_skip, test_bad_inline_table_is_partial_not_silently_valid_zero, test_bad_inputs_have_terminal_manifest_and_no_http. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Artificial containers and network boundaries; no real PIT claim.",
       "fixtures": [
         "cli"
@@ -15864,7 +15866,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_c01_preservation.py",
@@ -15995,10 +15998,10 @@
     {
       "source": "tests/research/test_cached_notice_attachments.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_access_denial_stops_further_attachment_requests, test_all_bodies_validated_before_any_attachment_request, test_attachment_cache_missing_never_falls_back_in_cache_only_mode, test_cache_only_replay_preserves_previous_run. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Artificial cached HTTP notices; never authentic historical constituent data.",
       "fixtures": [
         "cli"
@@ -16040,7 +16043,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_candidate_preflight.py",
@@ -16930,10 +16934,10 @@
     {
       "source": "tests/research/test_config.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_cache_lock_timeout_can_be_configured, test_cache_lock_timeout_rejects_unsafe_values, test_csi500_benchmark_and_universe_symbol_are_fixed, test_enabled_factor_score_forward_requires_pre_registered_weights. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "",
       "fixtures": [],
       "test_functions": [
@@ -16979,7 +16983,8 @@
         "tests/research/test_compute.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_config_import_boundary.py",
@@ -20293,10 +20298,10 @@
     {
       "source": "tests/research/test_factor_performance_diagnostic.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_benchmark_refuses_corrupt_synthetic_input, test_benchmark_worker_checks_source_tables_reports_and_memory, test_detailed_scale_run_keeps_all_reports_and_bound_artifacts, test_instrumentation_preserves_tables_and_restores_functions. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Measurement correctness, isolation and immutable synthetic benchmark evidence.",
       "fixtures": [
         "config"
@@ -20353,7 +20358,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_factor_registry_v2.py",
@@ -20912,10 +20918,10 @@
     {
       "source": "tests/research/test_forward_contract_phase4.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_contract_changes_when_a_research_choice_changes, test_contract_excludes_only_the_rolling_data_end, test_forward_version_selection_is_explicitly_frozen_before_outcomes, test_no_loose_version_selection_flag_is_accepted. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "The forward contract freezes research choices but permits a rolling end.",
       "fixtures": [],
       "test_functions": [
@@ -20935,7 +20941,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_forward_evaluation.py",
@@ -22977,10 +22984,10 @@
     {
       "source": "tests/research/test_local_admission_boundaries.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_cached_alias_v1_supports_offline_research_without_qualification, test_v1_source_name_cannot_grant_research_admission. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Legacy bundles remain readable diagnostics, never source-qualified research.",
       "fixtures": [],
       "test_functions": [
@@ -23001,15 +23008,16 @@
         "tests/research/market_data_fixture.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_local_cli_pipeline.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_import_market_data_refuses_nonlocal_provider_without_network, test_input_path_resolution_failure_becomes_domain_error, test_legacy_cli_imports_and_cache_remain_diagnostic_without_qualification, test_relative_import_paths_use_repository_root_from_another_cwd. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Synthetic public-CLI diagnostics cannot become source-qualified research.\n\nNo provider, cache, importer, dataset, evaluator, manifest, or report logic is\nmocked. Only networking is prohibited. These fixtures are deliberately two\nsynthetic stocks, not an authentic CSI500 constituent history.",
       "fixtures": [
         "local_files"
@@ -23033,7 +23041,8 @@
         "tests/research/test_cli_download_contract.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_local_market_provider.py",
@@ -23606,10 +23615,10 @@
     {
       "source": "tests/research/test_market_data_qualification.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_all_software_stages_never_imply_real_admission, test_changed_qualification_contract_invalidates_old_cache_even_with_same_prices, test_editing_report_and_rehashing_manifest_still_cannot_forge_pass, test_factor_payload_is_never_executed_or_coerced. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Replay, source binding, formal rejection, and v1 compatibility scenarios.",
       "fixtures": [],
       "test_functions": [
@@ -23650,7 +23659,8 @@
         "tests/research/market_data_fixture.py"
       ],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_market_economics_data.py",
@@ -23841,10 +23851,10 @@
     {
       "source": "tests/research/test_market_regime_diagnostic.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_absent_session_requires_explicit_actual_calendar_not_weekday_guess, test_all_missing_and_one_sample_have_explicit_unknown_and_unestimable_volatility, test_annual_shares_counts_transitions_and_spells_match_daily_rows, test_bad_independent_calendar_rejected. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Offline checks; all test prices and business-day sessions are artificial.",
       "fixtures": [
         "cli"
@@ -23895,7 +23905,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_market_regime_phase3.py",
@@ -28503,10 +28514,10 @@
     {
       "source": "tests/research/test_pdf_notice_example.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_corrupt_cache_is_partial_and_never_repairs_source, test_encrypted_or_unbounded_reader_rejected, test_failed_notice_does_not_discard_other_valid_candidates, test_invalid_inputs_terminal_manifest_before_cache_reads. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Offline file/manifest pipeline with artificial PDF bytes and page strings.",
       "fixtures": [
         "cli"
@@ -28554,7 +28565,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_permutation.py",
@@ -32386,10 +32398,10 @@
     {
       "source": "tests/research/test_scale_factor_pipeline.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_actual_engines_full_dimensions_future_mutation_label_tail_and_artifact_hashes, test_bounds_fail_before_allocating_inputs, test_engine_failure_records_terminal_manifest_without_formal_outputs, test_generator_seed_schema_and_explicit_artificial_dimensions. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Engineering benchmark regression; all prices/members/status are artificial.",
       "fixtures": [
         "cli"
@@ -32426,7 +32438,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_schema_numeric_integrity.py",
@@ -32886,10 +32899,10 @@
     {
       "source": "tests/research/test_source_coverage_cli.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_absent_archive_is_not_created_or_fetched, test_bad_archive_fails_without_http_repair, test_complete_scope_has_bound_bytes_but_no_pit_and_no_http, test_duplicate_input_directory_not_read_twice. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "File-level artificial coverage receipts; all real HTTP is forbidden.",
       "fixtures": [
         "inputs"
@@ -32933,7 +32946,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_stable_covariance.py",
@@ -35141,10 +35155,10 @@
     {
       "source": "tests/research/test_validation_phase2.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_checked_in_smoke_config_emits_one_complete_mature_fold, test_fold_label_windows_are_strictly_before_later_periods, test_history_that_only_enters_test_window_does_not_emit_partial_fold, test_incomplete_tail_labels_are_removed_and_indices_are_original_positions. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Tests for deterministic, leakage-safe expanding walk-forward splits.",
       "fixtures": [],
       "test_functions": [
@@ -35163,7 +35177,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/test_walk_forward_b3_reference_identity.py",
@@ -35364,10 +35379,10 @@
     {
       "source": "tests/research/test_workbook_notice_example.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_file_hashes_originals_and_offline_replay, test_invalid_identity_inventory_or_layout_not_negative_evidence, test_invalid_notice_selection, test_missing_attachment_does_not_request_http. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Current configuration, notice provenance, market admission, forward and diagnostic tests declare independent synthetic configurations rather than loading a concrete historical research campaign. Existing safety and financial assertions remain. No historical configuration is retired until its remaining consumers close.",
+      "status": "SPLIT_VALIDATED",
       "purpose": "Offline workflow with artificial ZIP metadata and simulated extracted cells.",
       "fixtures": [
         "cli"
@@ -35413,7 +35428,8 @@
           "lifecycle": "CORE"
         }
       ],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "preservation_record_commit": "06edd35dd6b437608aa1be84f1319df925b07652"
     },
     {
       "source": "tests/research/workflow_fixtures.py",

@@ -21,7 +21,7 @@ from tests.research.reference.compare import assert_evaluation_equal
 
 @pytest.fixture
 def config(tmp_path, monkeypatch):
-    original = load_config("configs/research/csi500_5y.yaml")
+    original = load_config("tests/fixtures/configuration/full.yaml")
     configured = replace(original, paths=PathsConfig(data_root=tmp_path / "data", results_root=tmp_path / "results"))
     object.__setattr__(configured, "repo_root", original.repo_root)
     object.__setattr__(configured, "config_path", original.config_path)

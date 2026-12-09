@@ -116,7 +116,7 @@ def test_history_that_only_enters_test_window_does_not_emit_partial_fold():
 def test_checked_in_smoke_config_emits_one_complete_mature_fold():
     repository = Path(__file__).resolve().parents[2]
     config = load_config(
-        "configs/research/csi500_smoke.yaml", repo_root=repository
+        "tests/fixtures/configuration/short.yaml", repo_root=repository
     )
     dates = pd.bdate_range(config.data.start, config.data.end)
     frame = pd.DataFrame(
