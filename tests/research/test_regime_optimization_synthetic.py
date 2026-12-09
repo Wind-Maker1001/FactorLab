@@ -1,15 +1,10 @@
 """Causal identification and production replay for synthetic regime diagnostics."""
-import importlib.util
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
-_PATH = Path(__file__).resolve().parents[2] / "tools/research/validate_regime_optimization.py"
-_SPEC = importlib.util.spec_from_file_location("validate_regime_optimization", _PATH)
-validation = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(validation)
+from . import regime_synthetic as validation
 
 
 def test_classifier_and_registered_targets_are_causal_under_future_mutation():
@@ -40,8 +35,6 @@ def test_negative_runs_and_ties_remain_in_uncertainty_summary():
     assert summary["zero_improvement_count"] == 1
     assert summary["positive_improvement_fraction"] == pytest.approx(1 / 3)
     assert summary["mean_normal_95_interval"][0] < 0 < summary["mean_normal_95_interval"][1]
-    assert validation.NULL_REPETITIONS == 100
-    assert validation.POSITIVE_REPETITIONS == 20
 
 
 def test_one_seed_uses_frozen_selection_and_real_execution_without_rescue():

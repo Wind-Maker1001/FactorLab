@@ -30068,10 +30068,10 @@
     {
       "source": "tests/research/test_regime_optimization_synthetic.py",
       "category": "CURRENT_SOFTWARE_TEST",
-      "action": "KEEP",
+      "action": "KEEP_AFTER_SPLIT",
       "family": "public-contract-regression",
-      "reason": "Observed contract cases include test_classifier_and_registered_targets_are_causal_under_future_mutation, test_negative_runs_and_ties_remain_in_uncertainty_summary, test_one_seed_uses_frozen_selection_and_real_execution_without_rescue. Retain current API, numerical, financial refusal, causality and recovery assertions; no migration follows from research directory or phase naming.",
-      "status": "CONTRACT_INVENTORY_REVIEW",
+      "reason": "Financial/causal/negative-result assertions retained; only fixed campaign repetition-count checks archived with original test. Test-only generator/replay support no longer imports a historical tool.",
+      "status": "PHYSICAL_SPLIT_COMPLETED_RESEARCH_PUSHED",
       "purpose": "Causal identification and production replay for synthetic regime diagnostics.",
       "fixtures": [],
       "test_functions": [
@@ -30085,7 +30085,8 @@
       ],
       "fixture_dependencies": [],
       "source_decision_evidence": [],
-      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding."
+      "review_depth": "Module purpose, test-function inventory, direct imports, literal tracked inputs and existing source lifecycle decisions; full assertion/input-closure inspection remains outstanding.",
+      "research_commit": "2d5cdfc"
     },
     {
       "source": "tests/research/test_regime_workloads.py",

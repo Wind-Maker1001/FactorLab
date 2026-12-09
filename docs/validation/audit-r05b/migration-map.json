@@ -60840,9 +60840,10 @@
       "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
       "source_blob": "ac8eccb4dbbfee1f1429688cef61248a187b053c",
       "preservation": "RESEARCH_COMMITTED_PUSHED",
-      "public_removal": "RETAINED_PENDING_CONSUMER_CLOSURE",
+      "public_removal": "REMOVED_WORKTREE",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43",
-      "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA"
+      "redistribution_review": "SOURCE_BODIES_REVIEWED_MIT_NO_EMBEDDED_PRIVATE_OBSERVATIONS_OR_VENDOR_DATA",
+      "consumer_closure": "Current synthetic integration contracts use test-only support without historical campaign CLI, fixed repetition counts or output orchestration."
     },
     {
       "source": "tools/research/validate_stationary_bootstrap.py",
@@ -61752,6 +61753,18 @@
       "family": "research_workflows",
       "preservation": "RESEARCH_COMMITTED_PUSHED",
       "research_commit": "516ebfb1d8c8cdd45768ac2dcfef30ec77b5be05",
+      "public_removal": "RETAINED_CURRENT_ASSERTIONS_AFTER_SPLIT"
+    },
+    {
+      "source": "tests/research/test_regime_optimization_synthetic.py",
+      "source_commit": "3e5f93c06aa9b2eb881ebd79c3881194ccbb3b82",
+      "source_blob": "ae9c57206b9361479a6690582083c81d6cb5cde0",
+      "destination": "reproduction/p19-06/snapshot/tests/research/test_regime_optimization_synthetic.py",
+      "category": "MIXED_CURRENT_AND_HISTORICAL",
+      "action": "SPLIT",
+      "family": "regime-optimization",
+      "preservation": "RESEARCH_COMMITTED_PUSHED",
+      "research_commit": "2d5cdfc",
       "public_removal": "RETAINED_CURRENT_ASSERTIONS_AFTER_SPLIT"
     }
   ],

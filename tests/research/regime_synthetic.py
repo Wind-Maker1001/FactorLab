@@ -1,24 +1,32 @@
-"""Seeded synthetic diagnostics through the ordinary target and replay engines."""
+"""Synthetic integration fixtures for causal selection and financial replay."""
 from __future__ import annotations
 
-import argparse
+
 import json
-from pathlib import Path
-import time
+
 
 import numpy as np
+
+
 import pandas as pd
 
+
 from factorlab.market.regime import RegimeSpecification, fit_regime_classifier
+
+
 from factorlab.research.multi_mechanism_execution import replay
+
+
 from factorlab.research.multi_mechanism_signals import candidates, target_weights
+
+
 from factorlab.research.regime_optimization import ParameterMapping, parameter_mappings, select_candidates
 
+
 BARS = 2160
+
+
 SPLIT = 720
-NULL_REPETITIONS = 100
-POSITIVE_REPETITIONS = 20
-BASE_SEED = 1906
 
 
 def synthetic_close(seed: int, positive: bool) -> pd.Series:
@@ -116,32 +124,3 @@ def summarize(records: list[dict]) -> dict:
             "negative_improvement_count": int((values < 0).sum()),
             "zero_improvement_count": int((values == 0).sum())}
 
-
-def run_experiments() -> dict:
-    started = time.perf_counter()
-    null = [run_repetition(BASE_SEED + seed, False) for seed in range(NULL_REPETITIONS)]
-    positive = [run_repetition(BASE_SEED + 10000 + seed, True) for seed in range(POSITIVE_REPETITIONS)]
-    return {"diagnostic": "synthetic only; ordinary target/replay engines; no financial acceptance claim",
-            "protocol": {"seed": BASE_SEED, "null_seed_offset": 0, "positive_seed_offset": 10000,
-                         "null_repetitions": NULL_REPETITIONS, "positive_repetitions": POSITIVE_REPETITIONS,
-                         "bars": BARS, "train_end": SPLIT, "validation_end": 2 * SPLIT,
-                         "selection": "highest validation mean net daily return; declared-order ties",
-                         "false_advantage": "strictly positive OOS paired mean under IID null; ties remain in denominator",
-                         "uncertainty": "normal mean interval across independent seeds; Wilson sign fraction"},
-            "null": {"summary": summarize(null), "runs": null},
-            "known_advantage": {"summary": summarize(positive), "runs": positive},
-            "elapsed_seconds": time.perf_counter() - started}
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", required=True, type=Path)
-    args = parser.parse_args()
-    # Exclusive creation prevents an old issued diagnostic being overwritten.
-    with args.output.open("x", encoding="utf-8") as stream:
-        json.dump(run_experiments(), stream, indent=2, allow_nan=False)
-        stream.write("\n")
-
-
-if __name__ == "__main__":
-    main()

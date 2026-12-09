@@ -28,7 +28,7 @@ HAC lag 20 and moving-block bootstrap length 20 use the full paired daily net-re
 
 ## Reproduction and artifact contract
 
-From the repository root in the Python 3.14 research environment:
+Run these historical commands from the original implementation checkout in the Python 3.14 research environment, with separately authorized inputs. The original synthetic controller is preserved in FactorLab-Research `projects/research_workflows/snapshot/tools/research/validate_regime_optimization.py`; its complete original test is in `reproduction/p19-06/snapshot/tests/research/`. Current public synthetic integration tests do not run the historical 100/20-repetition campaign.
 
 ```bash
 PYTHONPATH=src python tools/research/run_regime_optimization.py \

@@ -472754,6 +472754,10 @@
       "destination": "archives/engineering/research_workflows/snapshot/tools/research/validate_permutation_research.py",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43"
     },
+    "tools/research/validate_regime_optimization.py": {
+      "destination": "archives/engineering/research_workflows/snapshot/tools/research/validate_regime_optimization.py",
+      "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43"
+    },
     "tools/research/validate_stationary_bootstrap.py": {
       "destination": "archives/engineering/research_workflows/snapshot/tools/research/validate_stationary_bootstrap.py",
       "research_commit": "857fcc77b802df1a534e4d461597c793c5324c43"

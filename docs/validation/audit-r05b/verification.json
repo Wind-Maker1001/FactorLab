@@ -1746,10 +1746,19 @@
         "docs/validation/p22-r01-010/review.json"
       ],
       "validation": "Reviewed all six markdown reports; parsed all five JSON evidence schemas and four XML records (no captured text). Numerical/performance/impact record shapes match reviewed source producer and contain aggregate results, not vendor source series. Tracked executable path search has no consumer. Current algorithm/assertions unchanged; no historical run repeated."
+    },
+    {
+      "project": "regime-synthetic-contract",
+      "research_commit": "2d5cdfc",
+      "public_removed": [
+        "tools/research/validate_regime_optimization.py"
+      ],
+      "test_support": "tests/research/regime_synthetic.py",
+      "validation": "Complete three-test synthetic causality/uncertainty/production replay module passed with relocated test-only support. No production algorithm change and no 120-run historical campaign repeated."
     }
   ],
   "incremental_delivered_inventory": {
-    "removed_paths": 463,
+    "removed_paths": 464,
     "method": "Existing map decisions applied to inventory and consumer edges; no repository rescan."
   },
   "post_workflow_collection": {
